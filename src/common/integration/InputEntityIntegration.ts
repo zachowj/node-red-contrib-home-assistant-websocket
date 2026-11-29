@@ -1,3 +1,4 @@
+import { companionSupportsInputEntity } from '../../helpers/entityAvailable';
 import { HaEvent } from '../../homeAssistant';
 import InputError from '../errors/InputError';
 import { getErrorData } from '../errors/inputErrorHandler';
@@ -27,6 +28,12 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
                 previousValue,
             );
         }
+    }
+
+    protected companionSupportsAvailable(): boolean {
+        return companionSupportsInputEntity(
+            this.homeAssistant.integrationVersion,
+        );
     }
 
     protected getStateData(state?: State): Partial<EntityMessage> {

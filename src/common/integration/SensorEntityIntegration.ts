@@ -1,4 +1,4 @@
-import { companionSupportsEntityAvailable } from '../../helpers/entityAvailable';
+import { companionSupportsSensorEntityAvailable } from '../../helpers/entityAvailable';
 import State from '../State';
 import EntityIntegration, { EntityMessage } from './EntityIntegration';
 
@@ -26,7 +26,7 @@ export default class SensorEntityIntegration extends EntityIntegration {
     }
 
     protected companionSupportsAvailable(): boolean {
-        return companionSupportsEntityAvailable(
+        return companionSupportsSensorEntityAvailable(
             this.homeAssistant.integrationVersion,
         );
     }

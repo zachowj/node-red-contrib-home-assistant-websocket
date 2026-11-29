@@ -8,11 +8,11 @@ import InputOutputController, {
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import {
-    COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
 } from '../../const';
 import {
-    companionSupportsEntityAvailable,
+    companionSupportsSensorEntityAvailable,
     isDefaultAvailableConfig,
 } from '../../helpers/entityAvailable';
 import { parseAvailableValue } from '../../helpers/utils';
@@ -159,7 +159,7 @@ export default abstract class SensorBase<
         let available = availableOrMissing;
         if (
             available !== undefined &&
-            !companionSupportsEntityAvailable(
+            !companionSupportsSensorEntityAvailable(
                 this.homeAssistant.integrationVersion,
             )
         ) {
@@ -219,7 +219,7 @@ export default abstract class SensorBase<
 
     #assertCompanionSupportsAvailable(): void {
         if (
-            companionSupportsEntityAvailable(
+            companionSupportsSensorEntityAvailable(
                 this.homeAssistant.integrationVersion,
             )
         ) {
@@ -229,7 +229,7 @@ export default abstract class SensorBase<
             [
                 'home-assistant.error.companion_version_required',
                 {
-                    min_version: COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+                    min_version: COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
                     version: this.homeAssistant.integrationVersion,
                 },
             ],

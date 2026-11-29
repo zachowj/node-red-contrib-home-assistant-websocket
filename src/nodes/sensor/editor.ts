@@ -5,7 +5,11 @@ import {
     EditorWidgetTypedInputType,
 } from 'node-red';
 
-import { EntityType, NodeType } from '../../const';
+import {
+    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
+    EntityType,
+    NodeType,
+} from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -97,6 +101,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
                 v: string,
             ) {
                 return exposeNode.validateAvailableCompanion(
+                    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
                     v,
                     this.availableType,
                     this,
@@ -129,7 +134,9 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
             // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
             type: this.availableType,
         });
-        exposeNode.setupAvailableCompanionWarning();
+        exposeNode.setupAvailableCompanionWarning(
+            COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
+        );
         saveEntityType(EntityType.Sensor);
         $('#attributes')
             .editableList({

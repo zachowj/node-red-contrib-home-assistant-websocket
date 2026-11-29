@@ -9,8 +9,13 @@ export const INTEGRATION_UNLOADED = 'unloaded';
 export const NO_VERSION = '0.0.0';
 /** Companion version that accepts optional contrib_version on nodered/version */
 export const COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE = '4.2.4';
-/** Companion version that accepts optional `available` / state-less entity updates */
-export const COMPANION_MIN_VERSION_ENTITY_AVAILABLE = '4.2.4';
+/** Companion version that accepts optional `available` / state-less sensor and binary_sensor updates */
+export const COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE = '4.2.4';
+/**
+ * Companion version for number, select, text and time: optional `available`
+ * and state-less updates, value versions, and value changes without an echo
+ */
+export const COMPANION_MIN_VERSION_INPUT_ENTITY = '5.1.0';
 export const STATE_CONNECTING = 0;
 export const STATE_CONNECTED = 1;
 export const STATE_DISCONNECTED = 2;

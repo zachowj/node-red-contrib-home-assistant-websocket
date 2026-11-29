@@ -1,5 +1,6 @@
 import {
-    COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+    COMPANION_MIN_VERSION_INPUT_ENTITY,
+    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
 } from '../const';
 import { companionVersionAtLeast } from './companionVersion';
@@ -12,9 +13,15 @@ export function isDefaultAvailableConfig(
     return availableType === TypedInputTypes.Boolean && available === 'true';
 }
 
-export function companionSupportsEntityAvailable(version: string): boolean {
+export function companionSupportsSensorEntityAvailable(
+    version: string,
+): boolean {
     return companionVersionAtLeast(
         version,
-        COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+        COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     );
+}
+
+export function companionSupportsInputEntity(version: string): boolean {
+    return companionVersionAtLeast(version, COMPANION_MIN_VERSION_INPUT_ENTITY);
 }
