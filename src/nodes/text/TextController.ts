@@ -1,3 +1,7 @@
+import {
+    resolveInputEntityAvailable,
+    sendAvailableOnly,
+} from '../../common/controllers/inputEntityAvailable';
 import InputOutputController, {
     InputOutputControllerOptions,
     InputProperties,
@@ -63,6 +67,14 @@ export default class TextController extends InputOutputController<
             );
         }
 
+        const available = await resolveInputEntityAvailable({
+            companionVersion: this.homeAssistant.integrationVersion,
+            config: this.node.config,
+            message,
+            parsedMessage,
+            typedInputService: this.typedInputService,
+        });
+
         const value = await this.typedInputService.getValue(
             parsedMessage.value.value,
             parsedMessage.valueType.value,
@@ -70,6 +82,13 @@ export default class TextController extends InputOutputController<
                 message,
             },
         );
+
+        if (value === undefined) {
+            await sendAvailableOnly(this.integration, this.status, available);
+            send(message);
+            done();
+            return;
+        }
 
         // Home Assistant can't set a text entity to null
         if (value === null) {
@@ -89,7 +108,7 @@ export default class TextController extends InputOutputController<
         // get previous value before updating
         const previousValue = this.#entityConfigNode?.state?.getLastPayload()
             ?.state as string | undefined;
-        await this.integration?.updateValue(value);
+        await this.integration?.updateValue(value, available);
 
         // send value change to all number nodes
         this.#entityConfigNode?.emit(
@@ -106,7 +125,11 @@ export default class TextController extends InputOutputController<
                 previousValue,
             },
         );
-        this.status.setSuccess(value);
+        if (available === false) {
+            this.status.setUnavailable();
+        } else {
+            this.status.setSuccess(value);
+        }
         send(message);
         done();
     }

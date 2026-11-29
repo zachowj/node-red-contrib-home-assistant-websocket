@@ -1,3 +1,4 @@
+import { COMPANION_MIN_VERSION_INPUT_ENTITY } from '../../const';
 import { companionSupportsInputEntity } from '../../helpers/entityAvailable';
 import { HaEvent } from '../../homeAssistant';
 import InputError from '../errors/InputError';
@@ -95,24 +96,57 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
         return data;
     }
 
-    public async updateValue(value: string | number) {
-        // Store only what Home Assistant got
-        if (!this.isIntegrationLoaded) {
-            throw new InputError(
-                'home-assistant.error.integration_not_loaded',
-                'home-assistant.status.error',
-            );
-        }
-        const reply = await this.homeAssistant.websocket.send(
-            this.getEntityPayload(value),
-        );
+    /**
+     * Send the value, and availability when given, then store what Home
+     * Assistant got
+     */
+    public async updateValue(value: string | number, available?: boolean) {
+        this.#assertIntegrationLoaded();
+        const payload = this.getEntityPayload(value, undefined, available);
+        const reply = await this.homeAssistant.websocket.send(payload);
         const version = this.#companionKeepsVersions()
             ? this.#checkVersion(
                   (reply as { version?: unknown } | null)?.version,
                   'nodered/entity reply',
               )
             : undefined;
-        await this.#storeValue(value, version);
+        // available is left out for companions that don't accept it
+        await this.#storeValue(value, version, payload.available);
+    }
+
+    /** Send availability on its own, keeping the value */
+    public async updateAvailable(available: boolean) {
+        this.#assertIntegrationLoaded();
+        // Older companions clear the value on an update without a state
+        if (!this.companionSupportsAvailable()) {
+            throw new InputError(
+                [
+                    'home-assistant.error.companion_version_required',
+                    {
+                        min_version: COMPANION_MIN_VERSION_INPUT_ENTITY,
+                        version: this.homeAssistant.integrationVersion,
+                    },
+                ],
+                'home-assistant.status.companion_version',
+            );
+        }
+        await this.homeAssistant.websocket.send(
+            this.getEntityPayload(undefined, undefined, available),
+        );
+        await this.state.setLastPayload({
+            ...this.state.getLastPayload(),
+            available,
+        });
+    }
+
+    // Store only what Home Assistant got
+    #assertIntegrationLoaded() {
+        if (!this.isIntegrationLoaded) {
+            throw new InputError(
+                'home-assistant.error.integration_not_loaded',
+                'home-assistant.status.error',
+            );
+        }
     }
 
     #companionKeepsVersions(): boolean {
@@ -137,14 +171,17 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     }
 
     /**
-     * Store the value with its version. Without one, any stored version is
-     * dropped, as it was for an older value.
+     * Store the value with its version, and availability when given. Without
+     * a version, any stored version is dropped, as it was for an older value.
      */
-    #storeValue(value: string | number, version?: number) {
+    #storeValue(value: string | number, version?: number, available?: boolean) {
         const lastPayload: LastPayloadData = {
             ...this.state.getLastPayload(),
             state: value,
         };
+        if (available !== undefined) {
+            lastPayload.available = available;
+        }
         if (version === undefined) {
             delete lastPayload.version;
         } else {

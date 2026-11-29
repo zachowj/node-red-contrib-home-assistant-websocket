@@ -124,6 +124,7 @@ describe('NumberController', function () {
 
             expect(integration.updateValue).toHaveBeenCalledExactlyOnceWith(
                 sent,
+                undefined,
             );
         },
     );

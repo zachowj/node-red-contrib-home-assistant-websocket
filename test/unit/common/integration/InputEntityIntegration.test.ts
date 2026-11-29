@@ -250,6 +250,77 @@ describe('InputEntityIntegration', function () {
         });
     });
 
+    describe('Available', function () {
+        it('is sent and stored with the value', async function () {
+            const { integration, stored, websocket } = createIntegration(
+                VERSIONED,
+                { state: 1, version: 2 },
+            );
+            websocket.send.mockResolvedValue({ version: 3 } as never);
+
+            await integration.updateValue(5, false);
+
+            expect(websocket.send).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ state: 5, available: false }),
+            );
+            expect(stored()).toEqual({
+                state: 5,
+                version: 3,
+                available: false,
+            });
+        });
+
+        it('is neither sent nor stored for an older companion', async function () {
+            const { integration, stored, websocket } = createIntegration(
+                UNVERSIONED,
+                { state: 1 },
+            );
+            websocket.send.mockResolvedValue(null as never);
+
+            await integration.updateValue(5, false);
+
+            expect(websocket.send.mock.calls[0][0]).not.toHaveProperty(
+                'available',
+            );
+            expect(stored()).toEqual({ state: 5 });
+        });
+
+        it('is sent on its own, keeping the value', async function () {
+            const { integration, stored, websocket } = createIntegration(
+                VERSIONED,
+                { state: 5, version: 3 },
+            );
+            websocket.send.mockResolvedValue(null as never);
+
+            await integration.updateAvailable(false);
+
+            const sent = websocket.send.mock.calls[0][0];
+            expect(sent).toMatchObject({
+                type: 'nodered/entity',
+                available: false,
+            });
+            expect(sent).not.toHaveProperty('state');
+            expect(stored()).toEqual({
+                state: 5,
+                version: 3,
+                available: false,
+            });
+        });
+
+        it('is refused on its own for an older companion', async function () {
+            const { integration, state, websocket } = createIntegration(
+                UNVERSIONED,
+                { state: 5 },
+            );
+
+            await expect(integration.updateAvailable(false)).rejects.toThrow(
+                InputError,
+            );
+            expect(websocket.send).not.toHaveBeenCalled();
+            expect(state.setLastPayload).not.toHaveBeenCalled();
+        });
+    });
+
     describe('discovery', function () {
         it('sends the version and availability', function () {
             const { discovery } = createIntegration(VERSIONED, {

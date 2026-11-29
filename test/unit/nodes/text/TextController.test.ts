@@ -100,6 +100,9 @@ describe('TextController', function () {
 
         await input('');
 
-        expect(integration.updateValue).toHaveBeenCalledExactlyOnceWith('');
+        expect(integration.updateValue).toHaveBeenCalledExactlyOnceWith(
+            '',
+            undefined,
+        );
     });
 });

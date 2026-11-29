@@ -25,6 +25,8 @@ export interface SelectNodeProperties extends EntityBaseNodeProperties {
     mode: ValueIntegrationMode;
     value: string;
     valueType: string;
+    available: string;
+    availableType: string;
     outputProperties: OutputProperty[];
     exposeAsEntityConfig: string;
 }
@@ -44,6 +46,16 @@ export const inputs: NodeInputs = {
         configProp: 'valueType',
         default: TypedInputTypes.Message,
     },
+    available: {
+        messageProp: 'payload.available',
+        configProp: 'available',
+        default: 'true',
+    },
+    availableType: {
+        messageProp: 'payload.availableType',
+        configProp: 'availableType',
+        default: TypedInputTypes.Boolean,
+    },
 };
 
 export const inputSchema: Joi.ObjectSchema = Joi.object({
@@ -55,6 +67,18 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
             TypedInputTypes.Global,
             TypedInputTypes.JSONata,
             TypedInputTypes.String,
+        )
+        .required(),
+    available: Joi.alternatives()
+        .try(Joi.string(), Joi.boolean(), Joi.number())
+        .required(),
+    availableType: Joi.string()
+        .valid(
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+            TypedInputTypes.JSONata,
+            TypedInputTypes.Boolean,
         )
         .required(),
 });
