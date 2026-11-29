@@ -2,6 +2,7 @@ import { EventEmitter } from 'events';
 import {
     Connection,
     ERR_CONNECTION_LOST,
+    HassConfig,
     HassEntities,
     HassEvent,
 } from 'home-assistant-js-websocket';
@@ -153,4 +154,55 @@ describe('Websocket send errors', function () {
             connectedWebsocket(apiError).send({ type: 'test' }),
         ).rejects.toBe(apiError);
     });
+});
+
+describe('Websocket integration version handshake', function () {
+    function connectedWebsocket(version: string) {
+        const websocket = new Websocket(
+            {} as WebsocketConfig,
+            new EventEmitter(),
+        );
+        websocket.connectionState = ClientState.Connected;
+        const sendMessagePromise = vi.fn().mockResolvedValue(version);
+        websocket.client = {
+            sendMessagePromise,
+        } as unknown as Connection;
+        return { websocket, sendMessagePromise };
+    }
+
+    async function loadConfig(websocket: Websocket) {
+        await websocket.onClientConfigUpdate({
+            components: ['nodered'],
+            state: 'NOT_RUNNING',
+        } as unknown as HassConfig);
+    }
+
+    it('announces the contrib version to a companion that accepts it', async function () {
+        const { websocket, sendMessagePromise } = connectedWebsocket('4.2.4');
+
+        await loadConfig(websocket);
+
+        expect(websocket.integrationVersion).toBe('4.2.4');
+        expect(sendMessagePromise).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                type: 'nodered/version',
+                contrib_version: expect.any(String),
+            }),
+        );
+    });
+
+    it.each(['4.2.3', 'dev'])(
+        'loads the integration without announcing to companion %s',
+        async function (version) {
+            const { websocket, sendMessagePromise } =
+                connectedWebsocket(version);
+
+            await loadConfig(websocket);
+
+            expect(websocket.integrationVersion).toBe(version);
+            expect(sendMessagePromise).toHaveBeenCalledExactlyOnceWith({
+                type: 'nodered/version',
+            });
+        },
+    );
 });

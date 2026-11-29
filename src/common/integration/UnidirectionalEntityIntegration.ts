@@ -1,6 +1,5 @@
-import { compareVersions } from 'compare-versions';
-
 import { EntityType } from '../../const';
+import { companionVersionAtLeast } from '../../helpers/companionVersion';
 import { companionSupportsEntityAvailable } from '../../helpers/entityAvailable';
 import { debugToClient } from '../../helpers/node';
 import { DeviceConfigNode } from '../../nodes/device-config/index';
@@ -343,11 +342,9 @@ export default class UnidirectionalIntegration extends Integration {
 
     // device endpoints are only available in 1.1.0+
     #isValidVersionforDevices() {
-        return (
-            compareVersions(
-                `${this.homeAssistant.websocket.integrationVersion}`,
-                '1.1',
-            ) >= 0
+        return companionVersionAtLeast(
+            `${this.homeAssistant.websocket.integrationVersion}`,
+            '1.1',
         );
     }
 

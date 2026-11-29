@@ -1,4 +1,3 @@
-import { compareVersions } from 'compare-versions';
 import Debug from 'debug';
 import { EventEmitter } from 'events';
 import {
@@ -37,6 +36,7 @@ import {
     NO_VERSION,
 } from '../const';
 import { RED } from '../globals';
+import { companionVersionAtLeast } from '../helpers/companionVersion';
 import {
     DeepReadonly,
     HassArea,
@@ -556,11 +556,13 @@ export default class Websocket {
         const version = await this.send<string>({
             type: 'nodered/version',
         });
+        // A version that isn't valid skips the announcement, so the
+        // integration still loads
         if (
-            version &&
-            version !== NO_VERSION &&
-            compareVersions(version, COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE) >=
-                0
+            companionVersionAtLeast(
+                version,
+                COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE,
+            )
         ) {
             try {
                 await this.send<string>({
