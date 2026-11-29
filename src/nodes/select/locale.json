@@ -5,6 +5,7 @@
       "mode_not_supported": "Mode not supported"
     },
     "label": {
+      "available": "Available",
       "entity_config": "Entity config",
       "mode": "Mode",
       "mode_option": {

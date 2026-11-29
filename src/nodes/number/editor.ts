@@ -1,6 +1,7 @@
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
 
 import {
+    COMPANION_MIN_VERSION_INPUT_ENTITY,
     EntityType,
     NodeType,
     TypedInputTypes,
@@ -10,12 +11,26 @@ import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { insertSocialBar } from '../../editor/socialbar';
-import { HassNodeProperties, OutputProperty } from '../../editor/types';
+import {
+    HassNodeProperties,
+    HATypedInputTypeOptions,
+    OutputProperty,
+} from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
 declare const RED: EditorRED;
 
+const availableTypes: HATypedInputTypeOptions = [
+    'msg',
+    'flow',
+    'global',
+    'bool',
+    'jsonata',
+];
+
 interface NumberEditorNodeProperties extends HassNodeProperties {
+    available: string;
+    availableType: string;
     entityConfig: any;
     mode: ValueIntegrationMode;
     outputProperties: OutputProperty[];
@@ -57,6 +72,21 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
         mode: { value: ValueIntegrationMode.Listen },
         value: { value: 'payload' },
         valueType: { value: TypedInputTypes.Message },
+        available: {
+            value: 'true',
+            validate: function (
+                this: EditorNodeInstance<NumberEditorNodeProperties>,
+                v: string,
+            ) {
+                return exposeNode.validateAvailableCompanion(
+                    COMPANION_MIN_VERSION_INPUT_ENTITY,
+                    v,
+                    this.availableType,
+                    this,
+                );
+            },
+        },
+        availableType: { value: 'bool' },
         outputProperties: {
             value: [
                 {
@@ -86,6 +116,7 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
             $('#node-input-value')
                 .parent()
                 .toggle(this.value === ValueIntegrationMode.Set);
+            $('#available-row').toggle(this.value === ValueIntegrationMode.Set);
             $('#node-input-inputs').val(
                 this.value === ValueIntegrationMode.Listen ? 0 : 1,
             );
@@ -103,6 +134,15 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
             // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
             type: this.valueType,
         });
+        $('#node-input-available').typedInput({
+            types: availableTypes,
+            typeField: '#node-input-availableType',
+            // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
+            type: this.availableType,
+        });
+        exposeNode.setupAvailableCompanionWarning(
+            COMPANION_MIN_VERSION_INPUT_ENTITY,
+        );
 
         haOutputs.createOutputs(this.outputProperties, {
             extraTypes: [TypedInputTypes.Value, TypedInputTypes.PreviousValue],
