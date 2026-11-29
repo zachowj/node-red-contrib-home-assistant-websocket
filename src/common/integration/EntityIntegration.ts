@@ -1,6 +1,5 @@
 import { EntityType } from '../../const';
 import { companionVersionAtLeast } from '../../helpers/companionVersion';
-import { companionSupportsEntityAvailable } from '../../helpers/entityAvailable';
 import { debugToClient } from '../../helpers/node';
 import { DeviceConfigNode } from '../../nodes/device-config/index';
 import { EntityConfigNode } from '../../nodes/entity-config/index';
@@ -131,29 +130,15 @@ export default class EntityIntegration extends Integration {
         };
     }
 
+    /** The stored state, attributes and availability to send at discovery */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     protected getStateData(state?: State): Partial<EntityMessage> {
-        if (!state) {
-            return {};
-        }
+        return {};
+    }
 
-        let data: Partial<EntityMessage> = {};
-
-        if (this.entityConfigNode.config.resend && state) {
-            const lastPayload = state.getLastPayload();
-            if (lastPayload) {
-                data = { ...lastPayload };
-                // Old companions reject unknown `available` on discovery
-                if (
-                    !companionSupportsEntityAvailable(
-                        this.homeAssistant.integrationVersion,
-                    )
-                ) {
-                    delete data.available;
-                }
-            }
-        }
-
-        return data;
+    /** Whether the companion accepts `available` for this entity type */
+    protected companionSupportsAvailable(): boolean {
+        return false;
     }
 
     protected getDiscoveryPayload({
@@ -198,12 +183,7 @@ export default class EntityIntegration extends Integration {
             message.attributes = attributes;
         }
         // Include available when resolved and the companion schema accepts it.
-        if (
-            available !== undefined &&
-            companionSupportsEntityAvailable(
-                this.homeAssistant.integrationVersion,
-            )
-        ) {
+        if (available !== undefined && this.companionSupportsAvailable()) {
             message.available = available;
         }
         return message;
@@ -294,26 +274,7 @@ export default class EntityIntegration extends Integration {
         available?: boolean,
     ) {
         const payload = this.getEntityPayload(state, attributes, available);
-        // Resend only what Home Assistant accepted
         await this.homeAssistant.websocket.send(payload);
-        if (this.entityConfigNode.config.resend) {
-            const previous = this.state.getLastPayload() ?? {};
-            const lastPayload: {
-                state?: any;
-                attributes?: Record<string, any>;
-                available?: boolean;
-            } = { ...previous };
-            if (state !== undefined) {
-                lastPayload.state = state;
-            }
-            if (attributes !== undefined) {
-                lastPayload.attributes = attributes;
-            }
-            if (available !== undefined) {
-                lastPayload.available = available;
-            }
-            this.state.setLastPayload(lastPayload);
-        }
 
         this.debugToClient('update state', payload);
 

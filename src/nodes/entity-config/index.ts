@@ -2,6 +2,7 @@ import ClientEvents from '../../common/events/ClientEvents';
 import BidirectionalEntityIntegration from '../../common/integration/BidirectionalEntityIntegration';
 import EntityIntegration from '../../common/integration/EntityIntegration';
 import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
+import SensorEntityIntegration from '../../common/integration/SensorEntityIntegration';
 import State from '../../common/State';
 import { EntityType } from '../../const';
 import { HassExposedConfig } from '../../editor/types';
@@ -57,7 +58,7 @@ export default function entityConfigNode(
     switch (this.config.entityType) {
         case EntityType.BinarySensor:
         case EntityType.Sensor: {
-            this.integration = new EntityIntegration(props);
+            this.integration = new SensorEntityIntegration(props);
             break;
         }
         case EntityType.Button:

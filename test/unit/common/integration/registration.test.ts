@@ -5,6 +5,7 @@ import { mock } from 'vitest-mock-extended';
 
 import EntityIntegration from '../../../../src/common/integration/EntityIntegration';
 import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
+import SensorEntityIntegration from '../../../../src/common/integration/SensorEntityIntegration';
 import { LastPayloadData } from '../../../../src/common/services/StorageService';
 import State from '../../../../src/common/State';
 import Status from '../../../../src/common/status/Status';
@@ -56,7 +57,7 @@ function createSetup(
 }
 
 function createSensor(setup: ReturnType<typeof createSetup>) {
-    const integration = new EntityIntegration({
+    const integration = new SensorEntityIntegration({
         clientEvents: mock(),
         homeAssistant: setup.homeAssistant,
         state: setup.state,
