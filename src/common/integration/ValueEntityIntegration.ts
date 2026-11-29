@@ -1,4 +1,5 @@
 import { HaEvent } from '../../homeAssistant';
+import InputError from '../errors/InputError';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
 import BidirectionalEntityIntegration, {
@@ -38,6 +39,14 @@ export default class ValueEntityIntegration extends BidirectionalEntityIntegrati
     }
 
     public async updateValue(value: string | number) {
+        // Store only what Home Assistant got: updateHomeAssistant() skips
+        // sending when the integration isn't loaded
+        if (!this.isIntegrationLoaded) {
+            throw new InputError(
+                'home-assistant.error.integration_not_loaded',
+                'home-assistant.status.error',
+            );
+        }
         await this.updateHomeAssistant(value);
         await this.state.setLastPayload({
             state: value,
