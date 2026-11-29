@@ -2,7 +2,7 @@ import Joi from 'joi';
 
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import Events from '../../common/events/Events';
-import BidirectionalIntegration from '../../common/integration/BidirectionalEntityIntegration';
+import BidirectionalEntityIntegration from '../../common/integration/BidirectionalEntityIntegration';
 import InputService, { NodeInputs } from '../../common/services/InputService';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -23,7 +23,7 @@ export interface SwitchNodeProperties extends EntityBaseNodeProperties {
 
 export interface SwitchNode extends BaseNode {
     config: SwitchNodeProperties;
-    integration: BidirectionalIntegration;
+    integration: BidirectionalEntityIntegration;
 }
 
 const inputs: NodeInputs = {

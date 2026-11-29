@@ -44,17 +44,17 @@ export interface EntityMessage extends MessageBase {
     available?: boolean;
 }
 
-export interface UnidirectionalIntegrationConstructor extends IntegrationConstructor {
+export interface EntityIntegrationConstructor extends IntegrationConstructor {
     deviceConfigNode?: DeviceConfigNode;
     entityConfigNode: EntityConfigNode;
 }
 
-export default class UnidirectionalIntegration extends Integration {
+export default class EntityIntegration extends Integration {
     protected readonly deviceConfigNode?: DeviceConfigNode;
     protected readonly entityConfigNode: EntityConfigNode;
     #entityRefHeld = false;
 
-    constructor(props: UnidirectionalIntegrationConstructor) {
+    constructor(props: EntityIntegrationConstructor) {
         super(props);
         this.deviceConfigNode = props.deviceConfigNode;
         this.entityConfigNode = props.entityConfigNode;

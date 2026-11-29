@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
-import ValueEntityIntegration from '../../../../src/common/integration/ValueEntityIntegration';
+import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import InputService from '../../../../src/common/services/InputService';
 import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes, ValueIntegrationMode } from '../../../../src/const';
@@ -39,7 +39,7 @@ class TestNode extends EventEmitter {
 
 function createNumberController(haConfig: Record<string, unknown> = {}) {
     const node = new TestNode();
-    const integration = mock<ValueEntityIntegration>({
+    const integration = mock<InputEntityIntegration>({
         isConnected: true,
         isIntegrationLoaded: true,
     });

@@ -5,10 +5,10 @@ import State from '../State';
 import BidirectionalEntityIntegration, {
     HaEventMessage,
 } from './BidirectionalEntityIntegration';
+import { EntityMessage } from './EntityIntegration';
 import { IntegrationEvent } from './Integration';
-import { EntityMessage } from './UnidirectionalEntityIntegration';
 
-export default class ValueEntityIntegration extends BidirectionalEntityIntegration {
+export default class InputEntityIntegration extends BidirectionalEntityIntegration {
     protected onHaEventMessage(evt: HaEventMessage) {
         super.onHaEventMessage(evt);
 

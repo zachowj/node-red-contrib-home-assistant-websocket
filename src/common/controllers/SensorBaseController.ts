@@ -27,9 +27,9 @@ import HomeAssistantError, {
     isHomeAssistantApiError,
 } from '../errors/HomeAssistantError';
 import InputError from '../errors/InputError';
-import UnidirectionalEntityIntegration, {
+import EntityIntegration, {
     EntityMessage,
-} from '../integration/UnidirectionalEntityIntegration';
+} from '../integration/EntityIntegration';
 import { Provides } from '../services/TypedInputService';
 
 function formatAvailableValue(value: unknown): string {
@@ -82,7 +82,7 @@ export default abstract class SensorBase<
     T extends SensorBaseNode,
     P extends SensorBaseNodeProperties,
 > extends InputOutputController<T, P, Provides<'data'>> {
-    protected readonly integration?: UnidirectionalEntityIntegration;
+    protected readonly integration?: EntityIntegration;
 
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);

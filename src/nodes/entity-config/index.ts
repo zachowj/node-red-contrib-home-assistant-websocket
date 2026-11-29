@@ -1,7 +1,7 @@
 import ClientEvents from '../../common/events/ClientEvents';
-import BidirectionalIntegration from '../../common/integration/BidirectionalEntityIntegration';
-import Integration from '../../common/integration/UnidirectionalEntityIntegration';
-import ValueEntityIntegration from '../../common/integration/ValueEntityIntegration';
+import BidirectionalEntityIntegration from '../../common/integration/BidirectionalEntityIntegration';
+import EntityIntegration from '../../common/integration/EntityIntegration';
+import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
 import State from '../../common/State';
 import { EntityType } from '../../const';
 import { HassExposedConfig } from '../../editor/types';
@@ -23,7 +23,7 @@ export interface EntityConfigNodeProperties extends BaseNodeProperties {
 export interface EntityConfigNode extends BaseNode {
     config: EntityConfigNodeProperties;
     enableInput: boolean;
-    integration: Integration;
+    integration: EntityIntegration;
     state: State;
 }
 
@@ -57,19 +57,19 @@ export default function entityConfigNode(
     switch (this.config.entityType) {
         case EntityType.BinarySensor:
         case EntityType.Sensor: {
-            this.integration = new Integration(props);
+            this.integration = new EntityIntegration(props);
             break;
         }
         case EntityType.Button:
         case EntityType.Switch: {
-            this.integration = new BidirectionalIntegration(props);
+            this.integration = new BidirectionalEntityIntegration(props);
             break;
         }
         case EntityType.Number:
         case EntityType.Select:
         case EntityType.Text:
         case EntityType.Time: {
-            this.integration = new ValueEntityIntegration(props);
+            this.integration = new InputEntityIntegration(props);
             break;
         }
         default:

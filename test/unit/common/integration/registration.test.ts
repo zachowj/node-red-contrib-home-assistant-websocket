@@ -3,8 +3,8 @@ import { NodeAPI } from 'node-red';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import UnidirectionalEntityIntegration from '../../../../src/common/integration/UnidirectionalEntityIntegration';
-import ValueEntityIntegration from '../../../../src/common/integration/ValueEntityIntegration';
+import EntityIntegration from '../../../../src/common/integration/EntityIntegration';
+import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import { LastPayloadData } from '../../../../src/common/services/StorageService';
 import State from '../../../../src/common/State';
 import Status from '../../../../src/common/status/Status';
@@ -56,7 +56,7 @@ function createSetup(
 }
 
 function createSensor(setup: ReturnType<typeof createSetup>) {
-    const integration = new UnidirectionalEntityIntegration({
+    const integration = new EntityIntegration({
         clientEvents: mock(),
         homeAssistant: setup.homeAssistant,
         state: setup.state,
@@ -67,7 +67,7 @@ function createSensor(setup: ReturnType<typeof createSetup>) {
 }
 
 // register() is protected; Integration.init() calls it once connected
-function register(integration: UnidirectionalEntityIntegration) {
+function register(integration: EntityIntegration) {
     return (integration as unknown as { register(): Promise<void> }).register();
 }
 
@@ -111,7 +111,7 @@ describe('registration with a stored state', function () {
         setup.websocket.subscribeMessage
             .mockRejectedValueOnce(REJECTED)
             .mockResolvedValueOnce(unsubscribe);
-        const integration = new ValueEntityIntegration({
+        const integration = new InputEntityIntegration({
             clientEvents: mock(),
             homeAssistant: setup.homeAssistant,
             state: setup.state,

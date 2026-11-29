@@ -2,11 +2,9 @@ import { HaEvent } from '../../homeAssistant/index';
 import { SubscriptionUnsubscribe } from '../../types/home-assistant';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
+import EntityIntegration, { EntityMessage } from './EntityIntegration';
 import { createHaConfig } from './helpers';
 import { MessageType } from './Integration';
-import UnidirectionalEntityIntegration, {
-    EntityMessage,
-} from './UnidirectionalEntityIntegration';
 
 export interface TriggerPayload {
     // 0 = all, 1 = first, 2 = second etc.
@@ -38,7 +36,7 @@ export interface StateChangePayload {
     changed: boolean;
 }
 
-export default class BidirectionalIntegration extends UnidirectionalEntityIntegration {
+export default class BidirectionalEntityIntegration extends EntityIntegration {
     #unsubscribe?: SubscriptionUnsubscribe;
 
     protected async register() {

@@ -1,6 +1,6 @@
 import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
 import OutputController from '../../common/controllers/OutputController';
-import ValueEntityIntegration from '../../common/integration/ValueEntityIntegration';
+import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
 import { Provides } from '../../common/services/TypedInputService';
 import { NodeMessage } from '../../types/nodes';
 import { TextNode } from '.';
@@ -9,7 +9,7 @@ const ExposeAsController = ExposeAsMixin(
     OutputController<TextNode, Provides<'value' | 'previousValue'>>,
 );
 export default class TextController extends ExposeAsController {
-    protected integration?: ValueEntityIntegration;
+    protected integration?: InputEntityIntegration;
 
     public async onValueChange(value: string, previousValue?: string) {
         if (!this.isEnabled) return;

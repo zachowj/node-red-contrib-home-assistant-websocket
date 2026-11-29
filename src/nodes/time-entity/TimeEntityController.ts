@@ -4,8 +4,8 @@ import InputOutputController, {
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
 import NoConnectionError from '../../common/errors/NoConnectionError';
+import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
 import { IntegrationEvent } from '../../common/integration/Integration';
-import ValueEntityIntegration from '../../common/integration/ValueEntityIntegration';
 import { Provides } from '../../common/services/TypedInputService';
 import { ValueIntegrationMode } from '../../const';
 import { EntityConfigNode } from '../entity-config';
@@ -21,7 +21,7 @@ export default class TimeEntityController extends InputOutputController<
     TimeEntityNodeProperties,
     Provides<'value' | 'previousValue'>
 > {
-    protected integration?: ValueEntityIntegration;
+    protected integration?: InputEntityIntegration;
     #entityConfigNode?: EntityConfigNode;
 
     constructor(props: TimeEntityControllerConstructor) {

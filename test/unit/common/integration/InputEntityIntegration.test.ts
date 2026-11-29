@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import InputError from '../../../../src/common/errors/InputError';
-import ValueEntityIntegration from '../../../../src/common/integration/ValueEntityIntegration';
+import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import State from '../../../../src/common/State';
 import { NO_VERSION } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
@@ -29,7 +29,7 @@ function createIntegration(integrationVersion = '4.2.4') {
         eventBus: new EventEmitter(),
     });
 
-    const integration = new ValueEntityIntegration({
+    const integration = new InputEntityIntegration({
         clientEvents: mock(),
         homeAssistant,
         state,
@@ -39,7 +39,7 @@ function createIntegration(integrationVersion = '4.2.4') {
     return { integration, state, websocket };
 }
 
-describe('ValueEntityIntegration', function () {
+describe('InputEntityIntegration', function () {
     it('does not cache a value when Home Assistant rejects the update', async function () {
         const { integration, state, websocket } = createIntegration();
         websocket.send.mockRejectedValue(new Error('Rejected update'));
