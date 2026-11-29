@@ -71,6 +71,14 @@ export default class TextController extends InputOutputController<
             },
         );
 
+        // Home Assistant can't set a text entity to null
+        if (value === null) {
+            throw new InputError(
+                'ha-text.error.value_null',
+                'home-assistant.status.validation_error',
+            );
+        }
+
         if (this.#isValidValue(value) === false) {
             throw new InputError(
                 'home-assistant.error.pattern_not_matched',
