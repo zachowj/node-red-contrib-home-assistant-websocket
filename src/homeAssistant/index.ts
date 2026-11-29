@@ -18,6 +18,7 @@ export enum HaEvent {
     AreaRegistryUpdated = 'areas_updated',
     AutomationTriggered = 'automation_triggered',
     DeviceRegistryUpdated = 'devices_updated',
+    EntitySync = 'entity_sync',
     FloorRegistryUpdated = 'floors_updated',
     Integration = 'nodered',
     LabelRegistryUpdated = 'labels_updated',

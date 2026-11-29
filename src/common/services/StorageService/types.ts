@@ -2,6 +2,8 @@ export interface LastPayloadData {
     state?: string | number | boolean;
     attributes?: Record<string, any>;
     available?: boolean;
+    // The companion's version for `state` (input entities)
+    version?: number;
 }
 
 export interface NodeData {

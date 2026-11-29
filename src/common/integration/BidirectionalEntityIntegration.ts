@@ -26,10 +26,19 @@ interface StateChangeEvent {
 export interface ValueChangedEvent {
     type: HaEvent.ValueChange;
     value: number | string;
+    // The value's version, from companion 5.1.0
+    version?: number;
+}
+
+/** A value Node-RED didn't send, such as a restored one. Fires no Listen nodes */
+export interface EntitySyncEvent {
+    type: HaEvent.EntitySync;
+    version: number;
+    payload: { type: string; value: number | string }[];
 }
 
 export type HaEventMessage =
-    StateChangeEvent | TriggerEvent | ValueChangedEvent;
+    StateChangeEvent | TriggerEvent | ValueChangedEvent | EntitySyncEvent;
 
 export interface StateChangePayload {
     state: boolean;

@@ -3,9 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import InputError from '../../../../src/common/errors/InputError';
+import { HaEventMessage } from '../../../../src/common/integration/BidirectionalEntityIntegration';
+import { DiscoveryMessage } from '../../../../src/common/integration/EntityIntegration';
 import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
+import { IntegrationEvent } from '../../../../src/common/integration/Integration';
+import { LastPayloadData } from '../../../../src/common/services/StorageService/types';
 import State from '../../../../src/common/State';
 import { NO_VERSION } from '../../../../src/const';
+import { HaEvent } from '../../../../src/homeAssistant';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
 import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
@@ -14,8 +19,19 @@ import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTe
 
 setupControllerTestHarnessGlobals();
 
-function createIntegration(integrationVersion = '4.2.4') {
+const VERSIONED = '5.1.0';
+const UNVERSIONED = '5.0.0';
+
+function createIntegration(
+    integrationVersion = UNVERSIONED,
+    lastPayload?: LastPayloadData,
+) {
+    let stored = lastPayload;
     const state = mock<State>();
+    state.getLastPayload.mockImplementation(() => stored);
+    state.setLastPayload.mockImplementation(async (payload) => {
+        stored = payload;
+    });
     const entityConfigNode = mock<EntityConfigNode>();
     entityConfigNode.id = 'entity_config_node';
     entityConfigNode.config = {
@@ -36,7 +52,32 @@ function createIntegration(integrationVersion = '4.2.4') {
         entityConfigNode,
     });
 
-    return { integration, state, websocket };
+    return {
+        entityConfigNode,
+        integration,
+        state,
+        stored: () => stored,
+        websocket,
+        // onHaEventMessage() is protected; the discovery subscription calls it
+        async haEvent(evt: HaEventMessage) {
+            (
+                integration as unknown as {
+                    onHaEventMessage(evt: HaEventMessage): void;
+                }
+            ).onHaEventMessage(evt);
+            // Let the store finish
+            await new Promise((resolve) => setImmediate(resolve));
+        },
+        discovery() {
+            return (
+                integration as unknown as {
+                    getDiscoveryPayload(args: {
+                        state: State;
+                    }): DiscoveryMessage;
+                }
+            ).getDiscoveryPayload({ state });
+        },
+    };
 }
 
 describe('InputEntityIntegration', function () {
@@ -58,5 +99,184 @@ describe('InputEntityIntegration', function () {
         );
         expect(websocket.send).not.toHaveBeenCalled();
         expect(state.setLastPayload).not.toHaveBeenCalled();
+    });
+
+    describe('a value set in Home Assistant', function () {
+        it('is stored with its version and not sent back', async function () {
+            const { entityConfigNode, haEvent, stored, websocket } =
+                createIntegration(VERSIONED, {
+                    state: 1,
+                    version: 2,
+                    available: false,
+                });
+
+            await haEvent({
+                type: HaEvent.ValueChange,
+                value: 5,
+                version: 3,
+            });
+
+            expect(websocket.send).not.toHaveBeenCalled();
+            expect(stored()).toEqual({
+                state: 5,
+                version: 3,
+                available: false,
+            });
+            expect(entityConfigNode.emit).toHaveBeenCalledExactlyOnceWith(
+                IntegrationEvent.ValueChange,
+                5,
+                1,
+            );
+        });
+
+        it('is stored without a version when the companion sends none', async function () {
+            const { entityConfigNode, haEvent, stored, websocket } =
+                createIntegration(VERSIONED, { state: 1, version: 2 });
+
+            await haEvent({ type: HaEvent.ValueChange, value: 5 });
+
+            expect(websocket.send).not.toHaveBeenCalled();
+            expect(stored()).toEqual({ state: 5 });
+            expect(entityConfigNode.error).toHaveBeenCalledWith(
+                expect.stringContaining('value_change'),
+            );
+        });
+
+        it('is sent back to an older companion', async function () {
+            const { entityConfigNode, haEvent, stored, websocket } =
+                createIntegration(UNVERSIONED, { state: 1 });
+            websocket.send.mockResolvedValue(null as never);
+
+            await haEvent({ type: HaEvent.ValueChange, value: 5 });
+
+            expect(websocket.send).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ type: 'nodered/entity', state: 5 }),
+            );
+            expect(stored()).toEqual({ state: 5 });
+            expect(entityConfigNode.emit).toHaveBeenCalledExactlyOnceWith(
+                IntegrationEvent.ValueChange,
+                5,
+                1,
+            );
+        });
+    });
+
+    describe('entity_sync', function () {
+        it('stores the value and version without firing Listen nodes', async function () {
+            const { entityConfigNode, haEvent, stored, websocket } =
+                createIntegration(VERSIONED, { state: 1, version: 1 });
+
+            await haEvent({
+                type: HaEvent.EntitySync,
+                version: 4,
+                payload: [{ type: 'state', value: 'restored' }],
+            });
+
+            expect(stored()).toEqual({ state: 'restored', version: 4 });
+            expect(entityConfigNode.emit).not.toHaveBeenCalled();
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
+
+        it.each([
+            {
+                name: 'no state',
+                evt: {
+                    version: 4,
+                    payload: [{ type: 'attributes', value: 1 }],
+                },
+            },
+            {
+                name: 'no version',
+                evt: { payload: [{ type: 'state', value: 1 }] },
+            },
+            {
+                name: 'a negative version',
+                evt: { version: -1, payload: [{ type: 'state', value: 1 }] },
+            },
+            { name: 'no payload', evt: { version: 4 } },
+        ])('is ignored with $name', async function ({ evt }) {
+            const { entityConfigNode, haEvent, stored } = createIntegration(
+                VERSIONED,
+                { state: 1, version: 1 },
+            );
+
+            await haEvent({
+                type: HaEvent.EntitySync,
+                ...evt,
+            } as HaEventMessage);
+
+            expect(stored()).toEqual({ state: 1, version: 1 });
+            expect(entityConfigNode.error).toHaveBeenCalledWith(
+                expect.stringContaining('Ignoring entity_sync'),
+            );
+        });
+    });
+
+    describe('a value set in Node-RED', function () {
+        it('stores the version from the reply', async function () {
+            const { integration, stored, websocket } = createIntegration(
+                VERSIONED,
+                { state: 1, version: 2, available: true },
+            );
+            websocket.send.mockResolvedValue({ version: 3 } as never);
+
+            await integration.updateValue(5);
+
+            expect(stored()).toEqual({ state: 5, version: 3, available: true });
+        });
+
+        it('drops the version when the reply has none', async function () {
+            const { entityConfigNode, integration, stored, websocket } =
+                createIntegration(VERSIONED, { state: 1, version: 2 });
+            websocket.send.mockResolvedValue(null as never);
+
+            await integration.updateValue(5);
+
+            expect(stored()).toEqual({ state: 5 });
+            expect(entityConfigNode.error).toHaveBeenCalledWith(
+                expect.stringContaining('nodered/entity reply'),
+            );
+        });
+
+        it('drops the version on an older companion', async function () {
+            const { entityConfigNode, integration, stored, websocket } =
+                createIntegration(UNVERSIONED, { state: 1, version: 2 });
+            websocket.send.mockResolvedValue(null as never);
+
+            await integration.updateValue(5);
+
+            expect(stored()).toEqual({ state: 5 });
+            expect(entityConfigNode.error).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('discovery', function () {
+        it('sends the version and availability', function () {
+            const { discovery } = createIntegration(VERSIONED, {
+                state: 5,
+                version: 3,
+                available: false,
+            });
+
+            expect(discovery()).toMatchObject({
+                state: 5,
+                version: 3,
+                available: false,
+            });
+        });
+
+        it('leaves out the version and availability for an older companion', function () {
+            const { discovery } = createIntegration(UNVERSIONED, {
+                state: 5,
+                version: 3,
+                available: false,
+            });
+
+            const payload = discovery();
+
+            expect(payload).toHaveProperty('state', 5);
+            expect(payload).not.toHaveProperty('version');
+            expect(payload).not.toHaveProperty('available');
+        });
     });
 });

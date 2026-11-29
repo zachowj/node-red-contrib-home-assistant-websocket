@@ -105,9 +105,11 @@ describe('registration with a stored state', function () {
 
     it('drops a rejected stored value for a value entity', async function () {
         const setup = createSetup(
-            { state: 'c', attributes: {} },
+            { state: 'c', attributes: {}, version: 3 },
             EntityType.Select,
         );
+        // A companion that takes versions at discovery
+        setup.websocket.integrationVersion = '5.1.0';
         const unsubscribe = async () => {};
         setup.websocket.subscribeMessage
             .mockRejectedValueOnce(REJECTED)
@@ -122,9 +124,15 @@ describe('registration with a stored state', function () {
         await register(integration);
 
         expect(setup.websocket.subscribeMessage).toHaveBeenCalledTimes(2);
+        expect(setup.websocket.subscribeMessage.mock.calls[0][1]).toMatchObject(
+            { state: 'c', version: 3 },
+        );
         expect(
             setup.websocket.subscribeMessage.mock.calls[1][1],
         ).not.toHaveProperty('state');
+        expect(
+            setup.websocket.subscribeMessage.mock.calls[1][1],
+        ).not.toHaveProperty('version');
         expect(setup.stored()).toEqual({ attributes: {} });
         expect(integration.isRegistered).toBe(true);
     });

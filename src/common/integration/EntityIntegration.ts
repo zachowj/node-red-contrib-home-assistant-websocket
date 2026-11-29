@@ -33,6 +33,8 @@ export interface DiscoveryMessage extends MessageBase {
     state?: any;
     attributes?: Record<string, any>;
     available?: boolean;
+    // The companion's version for `state` (input entities)
+    version?: number;
     device_info?: DeviceInfo;
 }
 
@@ -257,9 +259,11 @@ export default class EntityIntegration extends Integration {
             );
             const lastPayload = { ...this.state.getLastPayload() };
             delete lastPayload.state;
+            delete lastPayload.version;
             await this.state.setLastPayload(lastPayload);
             const withoutState = { ...payload };
             delete withoutState.state;
+            delete withoutState.version;
             return send(withoutState);
         }
     }
