@@ -173,15 +173,25 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     /**
      * Store the value with its version, and availability when given. Without
      * a version, any stored version is dropped, as it was for an older value.
+     *
+     * A value older than the stored one isn't stored: Home Assistant can send
+     * a reply and a newer value_change together, and the reply's value is
+     * stored last.
      */
     #storeValue(value: string | number, version?: number, available?: boolean) {
-        const lastPayload: LastPayloadData = {
-            ...this.state.getLastPayload(),
-            state: value,
-        };
+        const previous = this.state.getLastPayload();
+        const lastPayload: LastPayloadData = { ...previous };
         if (available !== undefined) {
             lastPayload.available = available;
         }
+        if (
+            version !== undefined &&
+            previous?.version !== undefined &&
+            version < previous.version
+        ) {
+            return this.state.setLastPayload(lastPayload);
+        }
+        lastPayload.state = value;
         if (version === undefined) {
             delete lastPayload.version;
         } else {

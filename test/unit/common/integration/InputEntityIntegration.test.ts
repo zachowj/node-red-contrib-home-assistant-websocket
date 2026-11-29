@@ -177,6 +177,21 @@ describe('InputEntityIntegration', function () {
             expect(websocket.send).not.toHaveBeenCalled();
         });
 
+        it('ignores an older value', async function () {
+            const { haEvent, stored } = createIntegration(VERSIONED, {
+                state: 7,
+                version: 11,
+            });
+
+            await haEvent({
+                type: HaEvent.EntitySync,
+                version: 10,
+                payload: [{ type: 'state', value: 5 }],
+            });
+
+            expect(stored()).toEqual({ state: 7, version: 11 });
+        });
+
         it.each([
             {
                 name: 'no state',
@@ -247,6 +262,29 @@ describe('InputEntityIntegration', function () {
 
             expect(stored()).toEqual({ state: 5 });
             expect(entityConfigNode.error).not.toHaveBeenCalled();
+        });
+
+        it('keeps a newer value set in Home Assistant before the reply', async function () {
+            const { haEvent, integration, stored, websocket } =
+                createIntegration(VERSIONED, { state: 1, version: 9 });
+            let reply!: (value: unknown) => void;
+            websocket.send.mockReturnValue(
+                new Promise((resolve) => {
+                    reply = resolve;
+                }) as never,
+            );
+
+            const update = integration.updateValue(5, false);
+            // Home Assistant sends the reply and the value_change together
+            await haEvent({ type: HaEvent.ValueChange, value: 7, version: 11 });
+            reply({ version: 10 });
+            await update;
+
+            expect(stored()).toEqual({
+                state: 7,
+                version: 11,
+                available: false,
+            });
         });
     });
 
