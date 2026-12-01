@@ -3,8 +3,9 @@ import { NodeAPI } from 'node-red';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import UnidirectionalEntityIntegration from '../../../../src/common/integration/UnidirectionalEntityIntegration';
-import ValueEntityIntegration from '../../../../src/common/integration/ValueEntityIntegration';
+import EntityIntegration from '../../../../src/common/integration/EntityIntegration';
+import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
+import SensorEntityIntegration from '../../../../src/common/integration/SensorEntityIntegration';
 import { LastPayloadData } from '../../../../src/common/services/StorageService';
 import State from '../../../../src/common/State';
 import Status from '../../../../src/common/status/Status';
@@ -56,7 +57,7 @@ function createSetup(
 }
 
 function createSensor(setup: ReturnType<typeof createSetup>) {
-    const integration = new UnidirectionalEntityIntegration({
+    const integration = new SensorEntityIntegration({
         clientEvents: mock(),
         homeAssistant: setup.homeAssistant,
         state: setup.state,
@@ -67,7 +68,7 @@ function createSensor(setup: ReturnType<typeof createSetup>) {
 }
 
 // register() is protected; Integration.init() calls it once connected
-function register(integration: UnidirectionalEntityIntegration) {
+function register(integration: EntityIntegration) {
     return (integration as unknown as { register(): Promise<void> }).register();
 }
 
@@ -104,14 +105,16 @@ describe('registration with a stored state', function () {
 
     it('drops a rejected stored value for a value entity', async function () {
         const setup = createSetup(
-            { state: 'c', attributes: {} },
+            { state: 'c', attributes: {}, version: 3 },
             EntityType.Select,
         );
+        // A companion that takes versions at discovery
+        setup.websocket.integrationVersion = '5.1.0';
         const unsubscribe = async () => {};
         setup.websocket.subscribeMessage
             .mockRejectedValueOnce(REJECTED)
             .mockResolvedValueOnce(unsubscribe);
-        const integration = new ValueEntityIntegration({
+        const integration = new InputEntityIntegration({
             clientEvents: mock(),
             homeAssistant: setup.homeAssistant,
             state: setup.state,
@@ -121,9 +124,15 @@ describe('registration with a stored state', function () {
         await register(integration);
 
         expect(setup.websocket.subscribeMessage).toHaveBeenCalledTimes(2);
+        expect(setup.websocket.subscribeMessage.mock.calls[0][1]).toMatchObject(
+            { state: 'c', version: 3 },
+        );
         expect(
             setup.websocket.subscribeMessage.mock.calls[1][1],
         ).not.toHaveProperty('state');
+        expect(
+            setup.websocket.subscribeMessage.mock.calls[1][1],
+        ).not.toHaveProperty('version');
         expect(setup.stored()).toEqual({ attributes: {} });
         expect(integration.isRegistered).toBe(true);
     });

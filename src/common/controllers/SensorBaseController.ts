@@ -8,14 +8,15 @@ import InputOutputController, {
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import {
-    COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
 } from '../../const';
 import {
-    companionSupportsEntityAvailable,
+    assertCompanionSupportsAvailable,
+    companionSupportsSensorEntityAvailable,
     isDefaultAvailableConfig,
+    resolveAvailable,
 } from '../../helpers/entityAvailable';
-import { parseAvailableValue } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
     BaseNode,
@@ -27,22 +28,9 @@ import HomeAssistantError, {
     isHomeAssistantApiError,
 } from '../errors/HomeAssistantError';
 import InputError from '../errors/InputError';
-import UnidirectionalEntityIntegration, {
-    EntityMessage,
-} from '../integration/UnidirectionalEntityIntegration';
+import { EntityMessage } from '../integration/EntityIntegration';
+import SensorEntityIntegration from '../integration/SensorEntityIntegration';
 import { Provides } from '../services/TypedInputService';
-
-function formatAvailableValue(value: unknown): string {
-    if (typeof value === 'string') {
-        return value;
-    }
-    try {
-        const encoded = JSON.stringify(value);
-        return encoded === undefined ? String(value) : encoded;
-    } catch {
-        return String(value);
-    }
-}
 
 interface Attribute {
     property: string;
@@ -82,7 +70,7 @@ export default abstract class SensorBase<
     T extends SensorBaseNode,
     P extends SensorBaseNodeProperties,
 > extends InputOutputController<T, P, Provides<'data'>> {
-    protected readonly integration?: UnidirectionalEntityIntegration;
+    protected readonly integration?: SensorEntityIntegration;
 
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);
@@ -110,19 +98,29 @@ export default abstract class SensorBase<
             this.node.config.availableType,
         );
         if (usesCustomAvailable) {
-            this.#assertCompanionSupportsAvailable();
+            assertCompanionSupportsAvailable(
+                this.homeAssistant.integrationVersion,
+                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
+            );
         }
         const availableOverridden =
             this.node.config.inputOverride !== 'block' &&
             (parsedMessage.available?.source === DataSource.Message ||
                 parsedMessage.availableType?.source === DataSource.Message);
         if (availableOverridden) {
-            this.#assertCompanionSupportsAvailable();
+            assertCompanionSupportsAvailable(
+                this.homeAssistant.integrationVersion,
+                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
+            );
         }
 
-        const availableOrMissing = await this.#resolveAvailable(
+        const availableOrMissing = await resolveAvailable(
+            this.typedInputService,
             parsedMessage,
             message,
+            this.node.config.inputOverride === 'block'
+                ? this.node.config
+                : undefined,
         );
 
         let state = parsedMessage.state.value;
@@ -160,7 +158,7 @@ export default abstract class SensorBase<
         let available = availableOrMissing;
         if (
             available !== undefined &&
-            !companionSupportsEntityAvailable(
+            !companionSupportsSensorEntityAvailable(
                 this.homeAssistant.integrationVersion,
             )
         ) {
@@ -216,73 +214,6 @@ export default abstract class SensorBase<
         );
         send(message);
         done();
-    }
-
-    #assertCompanionSupportsAvailable(): void {
-        if (
-            companionSupportsEntityAvailable(
-                this.homeAssistant.integrationVersion,
-            )
-        ) {
-            return;
-        }
-        throw new InputError(
-            [
-                'home-assistant.error.companion_version_required',
-                {
-                    min_version: COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
-                    version: this.homeAssistant.integrationVersion,
-                },
-            ],
-            'home-assistant.status.companion_version',
-        );
-    }
-
-    /**
-     * Resolve Available from config/message.
-     * @returns `boolean` when a value was present and valid; `undefined` when
-     * the typed-input path was missing (omit from the wire).
-     * Throws when a value was present but not a clear boolean.
-     */
-    async #resolveAvailable(
-        parsedMessage: ParsedMessage,
-        message: NodeMessage,
-    ): Promise<boolean | undefined> {
-        let available = parsedMessage.available?.value;
-        let availableType = parsedMessage.availableType?.value;
-        if (this.node.config.inputOverride === 'block') {
-            available = this.node.config.available;
-            availableType = this.node.config.availableType;
-        } else if (
-            parsedMessage.available?.source === DataSource.Message &&
-            availableType !== 'message'
-        ) {
-            // Message already carries the raw value; pass through like state
-            availableType = 'str';
-        }
-
-        const raw = await this.typedInputService.getValue(
-            available,
-            availableType,
-            { message },
-        );
-
-        // Path/context missing — omit Available from this update
-        if (raw === undefined) {
-            return undefined;
-        }
-
-        const parsed = parseAvailableValue(raw);
-        if (parsed === undefined) {
-            throw new InputError(
-                [
-                    'home-assistant.error.invalid_available',
-                    { value: formatAvailableValue(raw) },
-                ],
-                'home-assistant.status.invalid_input',
-            );
-        }
-        return parsed;
     }
 
     /**

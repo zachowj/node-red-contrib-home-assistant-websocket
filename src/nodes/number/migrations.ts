@@ -20,4 +20,16 @@ export default [
             return newSchema;
         },
     },
+    {
+        version: 2,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 2,
+                available: schema.available ?? 'true',
+                availableType: schema.availableType ?? 'bool',
+            };
+            return newSchema;
+        },
+    },
 ];

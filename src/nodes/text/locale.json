@@ -1,9 +1,11 @@
 {
   "ha-text": {
     "error": {
-      "mode_not_supported": "Mode not supported"
+      "mode_not_supported": "Mode not supported",
+      "value_null": "The value can't be null"
     },
     "label": {
+      "available": "Available",
       "entity_config": "Entity config",
       "mode": "Mode",
       "mode_option": {

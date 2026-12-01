@@ -8,7 +8,7 @@ import { beforeAll, vi } from 'vitest';
 import { mock, MockProxy } from 'vitest-mock-extended';
 
 import { createControllerDependencies } from '../../src/common/controllers/helpers';
-import UnidirectionalEntityIntegration from '../../src/common/integration/UnidirectionalEntityIntegration';
+import SensorEntityIntegration from '../../src/common/integration/SensorEntityIntegration';
 import InputService from '../../src/common/services/InputService';
 import storageService from '../../src/common/services/StorageService';
 import State from '../../src/common/State';
@@ -249,7 +249,7 @@ export function createControllerHarness({
     } as EntityConfigNodeProperties;
 
     const state = new State(entityConfigNode);
-    const integration = new UnidirectionalEntityIntegration({
+    const integration = new SensorEntityIntegration({
         clientEvents: mock<any>(),
         homeAssistant,
         state,

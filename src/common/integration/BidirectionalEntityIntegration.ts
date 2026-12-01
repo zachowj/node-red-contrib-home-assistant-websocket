@@ -2,11 +2,9 @@ import { HaEvent } from '../../homeAssistant/index';
 import { SubscriptionUnsubscribe } from '../../types/home-assistant';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
+import EntityIntegration, { EntityMessage } from './EntityIntegration';
 import { createHaConfig } from './helpers';
 import { MessageType } from './Integration';
-import UnidirectionalEntityIntegration, {
-    EntityMessage,
-} from './UnidirectionalEntityIntegration';
 
 export interface TriggerPayload {
     // 0 = all, 1 = first, 2 = second etc.
@@ -28,17 +26,26 @@ interface StateChangeEvent {
 export interface ValueChangedEvent {
     type: HaEvent.ValueChange;
     value: number | string;
+    // The value's version, from companion 5.1.0
+    version?: number;
+}
+
+/** A value Node-RED didn't send, such as a restored one. Fires no Listen nodes */
+export interface EntitySyncEvent {
+    type: HaEvent.EntitySync;
+    version: number;
+    payload: { type: string; value: number | string }[];
 }
 
 export type HaEventMessage =
-    StateChangeEvent | TriggerEvent | ValueChangedEvent;
+    StateChangeEvent | TriggerEvent | ValueChangedEvent | EntitySyncEvent;
 
 export interface StateChangePayload {
     state: boolean;
     changed: boolean;
 }
 
-export default class BidirectionalIntegration extends UnidirectionalEntityIntegration {
+export default class BidirectionalEntityIntegration extends EntityIntegration {
     #unsubscribe?: SubscriptionUnsubscribe;
 
     protected async register() {

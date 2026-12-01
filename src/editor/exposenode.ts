@@ -1,11 +1,6 @@
 import { EditorRED } from 'node-red';
 
-import {
-    COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
-    NO_VERSION,
-    NodeType,
-    ValueIntegrationMode,
-} from '../const';
+import { NO_VERSION, NodeType, ValueIntegrationMode } from '../const';
 import { SentenceMode } from '../nodes/sentence/const';
 import { HassExposedConfig, HassNodeProperties } from './types';
 import * as haUtils from './utils';
@@ -98,11 +93,12 @@ export function isIntegrationLoaded(editorNode?: {
 
 /**
  * Whether the current Available typed-input is allowed for the connected
- * companion. Default bool/true is always ok; custom settings need 4.2.4+.
+ * companion. Default bool/true is always ok; custom settings need `minVersion`.
  * Used as a node `defaults` validate so the node is marked invalid (orange
  * triangle) and deploy warns.
  */
 export function validateAvailableCompanion(
+    minVersion: string,
     available?: string,
     availableType?: string,
     editorNode?: HassNodeProperties & {
@@ -138,7 +134,7 @@ export function validateAvailableCompanion(
         return true;
     }
     return haUtils.compareVersion(
-        COMPANION_MIN_VERSION_ENTITY_AVAILABLE,
+        minVersion,
         getIntegrationVersion(editorNode),
     );
 }
@@ -147,17 +143,17 @@ export function validateAvailableCompanion(
  * Warn when Available is not the default bool/true and companion is too old
  * for optional available / availability-only entity updates.
  */
-export function setupAvailableCompanionWarning() {
+export function setupAvailableCompanionWarning(minVersion: string) {
     const $available = $('#node-input-available');
     const update = () => {
-        const companionOk = validateAvailableCompanion();
+        const companionOk = validateAvailableCompanion(minVersion);
 
         if (!$('#availableCompanionAlert').length) {
             const alertText = `
             <div id="availableCompanionAlert" class="ui-state-error ha-alert-box">
                 Available settings other than <code>bool</code>/<code>true</code> require the
                 <a href="https://github.com/zachowj/hass-node-red" target="_blank" rel="noopener noreferrer">
-                Node-RED custom integration version ${COMPANION_MIN_VERSION_ENTITY_AVAILABLE}+
+                Node-RED custom integration version ${minVersion}+
                 <i class="fa fa-external-link external-link"></i></a>.
             </div>`;
             $('#dialog-form').prepend(alertText);

@@ -1,11 +1,15 @@
+import {
+    resolveInputEntityAvailable,
+    sendAvailableOnly,
+} from '../../common/controllers/inputEntityAvailable';
 import InputOutputController, {
     InputOutputControllerOptions,
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
 import NoConnectionError from '../../common/errors/NoConnectionError';
+import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
 import { IntegrationEvent } from '../../common/integration/Integration';
-import ValueEntityIntegration from '../../common/integration/ValueEntityIntegration';
 import { Provides } from '../../common/services/TypedInputService';
 import { ValueIntegrationMode } from '../../const';
 import { EntityConfigNode } from '../entity-config';
@@ -21,7 +25,7 @@ export default class TextController extends InputOutputController<
     TextNodeProperties,
     Provides<'value' | 'previousValue'>
 > {
-    protected integration?: ValueEntityIntegration;
+    protected integration?: InputEntityIntegration;
     #entityConfigNode?: EntityConfigNode;
 
     constructor(props: TextControllerConstructor) {
@@ -63,6 +67,14 @@ export default class TextController extends InputOutputController<
             );
         }
 
+        const available = await resolveInputEntityAvailable({
+            companionVersion: this.homeAssistant.integrationVersion,
+            config: this.node.config,
+            message,
+            parsedMessage,
+            typedInputService: this.typedInputService,
+        });
+
         const value = await this.typedInputService.getValue(
             parsedMessage.value.value,
             parsedMessage.valueType.value,
@@ -70,6 +82,21 @@ export default class TextController extends InputOutputController<
                 message,
             },
         );
+
+        if (value === undefined) {
+            await sendAvailableOnly(this.integration, this.status, available);
+            send(message);
+            done();
+            return;
+        }
+
+        // Home Assistant can't set a text entity to null
+        if (value === null) {
+            throw new InputError(
+                'ha-text.error.value_null',
+                'home-assistant.status.validation_error',
+            );
+        }
 
         if (this.#isValidValue(value) === false) {
             throw new InputError(
@@ -81,7 +108,7 @@ export default class TextController extends InputOutputController<
         // get previous value before updating
         const previousValue = this.#entityConfigNode?.state?.getLastPayload()
             ?.state as string | undefined;
-        await this.integration?.updateValue(value);
+        await this.integration?.updateValue(value, available);
 
         // send value change to all number nodes
         this.#entityConfigNode?.emit(
@@ -98,7 +125,11 @@ export default class TextController extends InputOutputController<
                 previousValue,
             },
         );
-        this.status.setSuccess(value);
+        if (available === false) {
+            this.status.setUnavailable();
+        } else {
+            this.status.setSuccess(value);
+        }
         send(message);
         done();
     }

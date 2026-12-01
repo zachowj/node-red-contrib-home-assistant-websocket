@@ -3,7 +3,7 @@ import InputOutputController, {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import Events from '../../common/events/Events';
-import BidirectionalIntegration, {
+import BidirectionalEntityIntegration, {
     StateChangePayload,
     TriggerPayload,
 } from '../../common/integration/BidirectionalEntityIntegration';
@@ -32,13 +32,13 @@ export default class SwitchController extends InputOutputController<
     Provides<'entity'>
 > {
     #entityConfigNode: EntityConfigNode;
-    #integration: BidirectionalIntegration;
+    #integration: BidirectionalEntityIntegration;
 
     constructor(props: SwitchNodeConstructor) {
         super(props);
         this.#entityConfigNode = props.entityConfigNode;
         this.#integration = this.#entityConfigNode
-            .integration as BidirectionalIntegration;
+            .integration as BidirectionalEntityIntegration;
     }
 
     get #isSwitchEntityEnabled(): boolean {

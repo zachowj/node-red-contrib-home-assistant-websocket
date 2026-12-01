@@ -4,7 +4,7 @@ import InputOutputController, {
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
 import NoConnectionError from '../../common/errors/NoConnectionError';
-import UnidirectionalIntegration from '../../common/integration/UnidirectionalEntityIntegration';
+import EntityIntegration from '../../common/integration/EntityIntegration';
 import { Provides } from '../../common/services/TypedInputService';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { UpdateConfigNode, UpdateConfigNodeProperties } from '.';
@@ -21,7 +21,7 @@ export default class UpdateConfig<
     P extends UpdateConfigNodeProperties,
 > extends InputOutputController<T, P, Provides<never>> {
     readonly #homeAssistant: HomeAssistant;
-    protected integration?: UnidirectionalIntegration;
+    protected integration?: EntityIntegration;
 
     constructor(props: UpdateConfigControllerOptions<T, P>) {
         super(props);
