@@ -9,5 +9,6 @@
     "baseUrl": ".",
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true
-  }
+  },
+  "exclude": ["./test"]
 }
