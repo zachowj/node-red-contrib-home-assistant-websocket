@@ -1,6 +1,6 @@
 import {
-    HassEntities,
-    HassEntity as HomeAssistantEntity,
+    HassEntityState as HomeAssistantEntity,
+    HassEntityStates,
     HassServices,
 } from 'home-assistant-js-websocket';
 
@@ -84,7 +84,7 @@ export default class EditorContext {
         this.#setOnContext('isConnected', true);
     }
 
-    #onHaStatesUpdated(states: HassEntities) {
+    #onHaStatesUpdated(states: HassEntityStates) {
         this.#setOnContext('states', states);
     }
 

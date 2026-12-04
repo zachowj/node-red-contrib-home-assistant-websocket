@@ -1,4 +1,4 @@
-import { HassEntities, HassServices } from 'home-assistant-js-websocket';
+import { HassEntityStates, HassServices } from 'home-assistant-js-websocket';
 import { throttle } from 'lodash';
 
 import ClientEvents from '../../common/events/ClientEvents';
@@ -138,7 +138,7 @@ export default class Comms {
         this.#throttledStateChangedPublish();
     }
 
-    onStatesLoaded(entities: HassEntities): void {
+    onStatesLoaded(entities: HassEntityStates): void {
         const slimEntities: { [entity_id: string]: SlimHassEntity } = {};
         Object.keys(entities).forEach((entityId) => {
             const entity = entities[entityId];

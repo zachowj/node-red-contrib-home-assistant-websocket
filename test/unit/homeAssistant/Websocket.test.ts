@@ -3,7 +3,7 @@ import {
     Connection,
     ERR_CONNECTION_LOST,
     HassConfig,
-    HassEntities,
+    HassEntityStates,
     HassEvent,
 } from 'home-assistant-js-websocket';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -29,7 +29,7 @@ describe('Websocket state access', function () {
         websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
         websocket.states = {
             'sensor.a': entity('sensor.a', 'on'),
-        } as unknown as HassEntities;
+        } as unknown as HassEntityStates;
     });
 
     it('returns the cached objects without copying', function () {
@@ -71,11 +71,11 @@ describe('Websocket state access', function () {
         const websocket = new Websocket({} as WebsocketConfig, eventBus);
         const initialStates = {
             'sensor.a': entity('sensor.a', 'on'),
-        } as unknown as HassEntities;
+        } as unknown as HassEntityStates;
         const updatedStates = {
             ...initialStates,
             'sensor.a': entity('sensor.a', 'off'),
-        } as unknown as HassEntities;
+        } as unknown as HassEntityStates;
 
         websocket.onClientStates(initialStates);
         websocket.onClientStates(updatedStates);

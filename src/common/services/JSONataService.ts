@@ -1,4 +1,4 @@
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import { Expression } from 'jsonata';
 import { random, sampleSize } from 'lodash';
 import { Node } from 'node-red';
@@ -145,9 +145,9 @@ export default class JSONataService {
      * @param areaId - The ID of the area for which to retrieve the entities.
      * @returns An array of entities associated with the area, or an empty array if the area does not exist or has no associated entities.
      */
-    areaEntities(areaId: string): HassEntity[] {
+    areaEntities(areaId: string): HassEntityState[] {
         const areas = this.#homeAssistant?.websocket?.getArea(areaId);
-        const entitiesInArea: HassEntity[] = [];
+        const entitiesInArea: HassEntityState[] = [];
         if (areas) {
             const devices = this.#homeAssistant?.websocket?.getDevices();
             this.#homeAssistant?.websocket?.getEntities().forEach((entry) => {
@@ -289,9 +289,9 @@ export default class JSONataService {
      * @param deviceId - The ID of the device for which to retrieve the entities.
      * @returns An array of entities associated with the device, or an empty array if the device does not exist or has no associated entities.
      */
-    deviceEntities(deviceId: string): HassEntity[] {
+    deviceEntities(deviceId: string): HassEntityState[] {
         const devices = this.#homeAssistant?.websocket?.getDevice(deviceId);
-        const entities: HassEntity[] = [];
+        const entities: HassEntityState[] = [];
         if (devices) {
             this.#homeAssistant?.websocket?.getEntities().forEach((entry) => {
                 if (entry.device_id === deviceId) {

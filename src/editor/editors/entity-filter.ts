@@ -1,4 +1,4 @@
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import { EditorRED } from 'node-red';
 
 import { byPropertiesOf } from '../../helpers/sort';
@@ -13,11 +13,11 @@ declare global {
 }
 
 const filterIds = (
-    entities: HassEntity[],
+    entities: HassEntityState[],
     filter: string,
     filterType: 'regex' | 'substring',
 ) => {
-    let results: HassEntity[] = [];
+    let results: HassEntityState[] = [];
     if (filterType === 'regex') {
         try {
             const regex = new RegExp(filter);
@@ -32,7 +32,7 @@ const filterIds = (
     return results.sort(byPropertiesOf(['entity_id']));
 };
 
-const buildResults = (results: HassEntity[]): string => {
+const buildResults = (results: HassEntityState[]): string => {
     return results.length
         ? results.map((e) => `<li>${e.entity_id}</li>`).join('')
         : `<li>${i18n('home-assistant.label.no_matches_found')}</li>`;
@@ -41,7 +41,7 @@ const buildResults = (results: HassEntity[]): string => {
 interface EntityFilterShowOptions {
     filter: string;
     filterType: 'substring' | 'regex';
-    entities: HassEntity[];
+    entities: HassEntityState[];
     complete: (filterString: string) => void;
 }
 

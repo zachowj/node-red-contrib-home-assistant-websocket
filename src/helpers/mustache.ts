@@ -2,7 +2,7 @@
  * Modified from https://github.com/node-red/node-red/blob/master/nodes/core/core/80-template.js
  */
 
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 import mustache from 'mustache';
 import { NodeContext, NodeMessage } from 'node-red';
 import selectn from 'selectn';
@@ -32,13 +32,13 @@ function parseContext(key: string) {
 
 class CustomContext extends Context {
     readonly #nodeContext: NodeContext;
-    readonly #entities: HassEntities;
+    readonly #entities: HassEntityStates;
 
     constructor(
         view: any,
         parentContext: CustomContext | undefined,
         nodeContext: NodeContext,
-        entities: HassEntities,
+        entities: HassEntityStates,
     ) {
         super(view, parentContext);
         this.#nodeContext = nodeContext;
@@ -93,7 +93,7 @@ export function renderTemplate(
     str: string,
     message: NodeMessage,
     nodeContext: NodeContext,
-    entities: HassEntities,
+    entities: HassEntityStates,
     altTags = false,
 ): string {
     if (
@@ -115,7 +115,7 @@ export function renderTemplate(
 export function generateRenderTemplate(
     message: NodeMessage,
     context: NodeContext,
-    states: HassEntities,
+    states: HassEntityStates,
 ) {
     return (template: string, altTags = false) =>
         renderTemplate(template, message, context, states, altTags);
