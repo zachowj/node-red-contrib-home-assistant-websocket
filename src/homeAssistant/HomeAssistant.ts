@@ -1,6 +1,6 @@
 import Debug from 'debug';
 import { EventEmitter } from 'events';
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 
 import { NO_VERSION } from '../const';
 import { DeepReadonly, HassTags } from '../types/home-assistant';
@@ -130,7 +130,7 @@ export default class HomeAssistant {
     }
 
     getEntities(): string[] {
-        const states = this.websocket.getStates() as HassEntities;
+        const states = this.websocket.getStates() as HassEntityStates;
         const entities = Object.keys(states).sort();
 
         return entities;

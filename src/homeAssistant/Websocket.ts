@@ -10,8 +10,8 @@ import {
     ERR_INVALID_HTTPS_TO_HTTP,
     getUser,
     HassConfig,
-    HassEntities,
-    HassEntity,
+    HassEntityState,
+    HassEntityStates,
     HassEvent,
     HassServices,
     HassServiceTarget,
@@ -19,7 +19,7 @@ import {
     HaWebSocket,
     MessageBase,
     subscribeConfig,
-    subscribeEntities,
+    subscribeEntityStates,
     subscribeServices,
 } from 'home-assistant-js-websocket';
 
@@ -131,7 +131,7 @@ export default class Websocket {
     connectionState = ClientState.Disconnected;
     integrationVersion = NO_VERSION;
     isHomeAssistantRunning = false;
-    states: HassEntities = {};
+    states: HassEntityStates = {};
     services: HassServices = {};
     tags: HassTags | null = null;
 
@@ -266,7 +266,7 @@ export default class Websocket {
         subscribeConfig(this.client, (config) =>
             this.onClientConfigUpdate(config),
         );
-        subscribeEntities(this.client, this.onClientStates.bind(this));
+        subscribeEntityStates(this.client, this.onClientStates.bind(this));
         subscribeServices(this.client, this.onClientServices.bind(this));
 
         subscribeAreaRegistry(this.client, (areas) => {
@@ -422,7 +422,7 @@ export default class Websocket {
         );
     }
 
-    onClientStates(entities: HassEntities): void {
+    onClientStates(entities: HassEntityStates): void {
         if (!entities || Object.keys(entities).length === 0) {
             return;
         }
@@ -740,11 +740,11 @@ export default class Websocket {
         return this.labels.find((label) => label.label_id === labelId);
     }
 
-    getStates(): DeepReadonly<HassEntities> {
+    getStates(): DeepReadonly<HassEntityStates> {
         return this.states;
     }
 
-    getState(entityId: string): DeepReadonly<HassEntity> | undefined {
+    getState(entityId: string): DeepReadonly<HassEntityState> | undefined {
         return this.states[entityId];
     }
 

@@ -1,4 +1,4 @@
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 
 import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
 import OutputController, {
@@ -225,7 +225,7 @@ export default class EventsStateController extends ExposeAsController {
         this.onStatesLoaded(entities);
     }
 
-    onStatesLoaded(entities: HassEntities) {
+    onStatesLoaded(entities: HassEntityStates) {
         if (!this.isEnabled) return;
 
         for (const entityId in entities) {

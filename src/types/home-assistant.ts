@@ -1,6 +1,6 @@
 import {
-    HassEntity as HomeAssistantEntity,
-    HassEntityAttributeBase,
+    HassEntityState as HomeAssistantEntity,
+    HassEntityStateAttributeBase,
     HassEventBase,
 } from 'home-assistant-js-websocket';
 
@@ -185,7 +185,7 @@ export type SlimHassEntity = {
     entity_id: HomeAssistantEntity['entity_id'];
     state: HomeAssistantEntity['state'];
     attributes: Pick<
-        HassEntityAttributeBase,
+        HassEntityStateAttributeBase,
         'device_class' | 'friendly_name' | 'supported_features'
     >;
 };

@@ -1,6 +1,6 @@
 import axios, { AxiosInstance, AxiosRequestConfig, ResponseType } from 'axios';
 import Debug from 'debug';
-import { HassEntity } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import https from 'https';
 
 import HomeAssistantError from '../common/errors/HomeAssistantError';
@@ -35,7 +35,7 @@ export default class Http {
         filterEntityId?: string | null,
         endTimestamp?: string | null,
         flatten: boolean = false,
-    ): Promise<HassEntity[][] | HassEntity[]> {
+    ): Promise<HassEntityState[][] | HassEntityState[]> {
         let path = 'history/period';
 
         if (timestamp) {
@@ -51,15 +51,18 @@ export default class Http {
         }
 
         // History returns an array for each entity_id and that array contains objects for each history item
-        const results = await this.get<HassEntity[][]>(path, params);
+        const results = await this.get<HassEntityState[][]>(path, params);
 
         // Instead of returning the data from home assistant ( array for each entity_id ) return one flattened array
         // of one item per history entry
         if (flatten) {
             return results
-                .reduce((acc: HassEntity[], entityArr: HassEntity[]) => {
-                    return [...acc, ...entityArr];
-                }, [])
+                .reduce(
+                    (acc: HassEntityState[], entityArr: HassEntityState[]) => {
+                        return [...acc, ...entityArr];
+                    },
+                    [],
+                )
                 .sort((a, b) => {
                     if (a.last_updated < b.last_updated) {
                         return -1;

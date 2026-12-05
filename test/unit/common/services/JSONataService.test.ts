@@ -1,4 +1,4 @@
-import { HassEntities } from 'home-assistant-js-websocket';
+import { HassEntityStates } from 'home-assistant-js-websocket';
 import jsonata, { Expression } from 'jsonata';
 import { Node, NodeAPI, NodeMessage } from 'node-red';
 import {
@@ -207,7 +207,7 @@ describe('JSONata Service', function () {
                         parent_id: '0000',
                     },
                 },
-            } as HassEntities;
+            } as HassEntityStates;
 
             it('should return all entities', async function () {
                 const jsonataService = new JSONataService({
@@ -215,7 +215,7 @@ describe('JSONata Service', function () {
                     homeAssistant: homeAssistantStub,
                 });
                 homeAssistantStub.websocket.getStates.mockReturnValue(
-                    entities as unknown as HassEntities,
+                    entities as unknown as HassEntityStates,
                 );
                 const result = await jsonataService.evaluate(`$entities()`);
                 expect(result).toEqual(entities);
