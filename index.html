@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en-US" data-appearance="auto">
+  <head>
+    <script>
+      ;(() => {
+        const root = document.documentElement
+        // appearance is injected into this template at build time, so the very
+        // first paint can follow the site config instead of only the browser
+        // preferences and the storage
+        const appearance = root.dataset.appearance || 'auto'
+        const prefersDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches
+        let isDark = false
+
+        if (appearance === 'force-dark') {
+          isDark = true
+        } else if (appearance === 'force-auto') {
+          isDark = prefersDark
+        } else if (appearance === 'light') {
+          isDark = false
+        } else {
+          const fallback = appearance === 'dark' ? 'dark' : 'auto'
+          const preference =
+            localStorage.getItem('vuepress-color-scheme') || fallback
+
+          isDark = preference === 'auto' ? prefersDark : preference === 'dark'
+        }
+
+        root.dataset.theme = isDark ? 'dark' : 'light'
+      })()
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="generator" content="VuePress 2.0.0-rc.33" />
+    <style>
+      :root {
+        --vp-c-bg: #fff;
+      }
+
+      html[data-theme='dark'] {
+        --vp-c-bg: #1b1b1f;
+      }
+
+      html,
+      body {
+        background-color: var(--vp-c-bg);
+      }
+
+      /* the theme css is loaded asynchronously, so the first paint has to use
+         the theme text color to avoid a flash of the browser default color */
+      body {
+        color: #3c3c43;
+      }
+
+      html[data-theme='dark'] body {
+        color: #dfdfd6;
+      }
+    </style>
+    <link rel="icon" href="/node-red-contrib-home-assistant-websocket/favicon.ico" size="32x32"><link rel="icon" href="/node-red-contrib-home-assistant-websocket/icon.svg" type="image/svg+xml"><title>node-red-contrib-home-assistant-websocket</title><meta name="description" content="A suite of nodes that seamlessly integrates Home Assistant with Node-RED">
+    <link rel="preload" href="/node-red-contrib-home-assistant-websocket/assets/style-DgW7xFJB.css" as="style"><link rel="stylesheet" href="/node-red-contrib-home-assistant-websocket/assets/style-DgW7xFJB.css">
+    <link rel="modulepreload" href="/node-red-contrib-home-assistant-websocket/assets/app-B5Thbe2v.js"><link rel="modulepreload" href="/node-red-contrib-home-assistant-websocket/assets/docs-CSiGHuqw.js">
+    
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="vp-theme-container" data-v-086e2d25><!--[--><!--]--><!--[--><span tabindex="-1" data-v-cd285502></span><a href="#vp-content" class="vp-skip-link visually-hidden" data-v-cd285502>Skip to content</a><!--]--><!----><header class="vp-nav" data-v-086e2d25 data-v-bc9d4357><div class="vp-navbar home top" data-v-bc9d4357 data-v-a5721053><div class="wrapper" data-v-a5721053><div class="container" data-v-a5721053><div class="title" data-v-a5721053><div class="vp-navbar-title" data-v-a5721053 data-v-59a9b37d><a class="route-link title" href="/node-red-contrib-home-assistant-websocket/" title="HA Nodes" data-v-59a9b37d><!--[--><!--]--><!--[--><img class="vp-image logo" src="/node-red-contrib-home-assistant-websocket/logo-256.png" alt data-v-b509ed88><!--]--><span dir="auto" data-v-59a9b37d>HA Nodes</span><!--[--><!--]--></a></div></div><div class="content" data-v-a5721053><div class="content-body" data-v-a5721053><!--[--><!--]--><div class="vp-navbar-search search" data-v-a5721053 data-v-afeb9493><form class="search-box" role="search" data-v-afeb9493><input type="search" placeholder="Search" autocomplete="off" spellcheck="false" value><!----></form></div><nav aria-label="Main Navigation" class="vp-nav-menu vp-navbar-menu menu" data-v-a5721053 data-v-f3a4e438><ul class="list" data-v-f3a4e438><!--[--><li class="" data-v-f3a4e438><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/guide/" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Guides</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/node/" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Nodes</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/FAQ.html" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>FAQ</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/cookbook/" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Cookbook</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/scrubber/" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Scrubber</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="vp-link link vp-external-link-icon vp-nav-menu-link vp-navbar-menu-link" href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions" target="_blank" rel="noreferrer" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Discussions</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="vp-link link vp-external-link-icon vp-nav-menu-link vp-navbar-menu-link" href="https://discord.gg/QNdsZgNBnU" target="_blank" rel="noreferrer" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Discord</span><!--]--></a></li><li class="" data-v-f3a4e438><a class="vp-link link vp-external-link-icon vp-nav-menu-link vp-navbar-menu-link" href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket" target="_blank" rel="noreferrer" data-v-f3a4e438 data-v-671368ea data-v-c801250e><!--[--><!----><span dir="auto" data-v-671368ea>Github</span><!--]--></a></li><!--]--></ul></nav><!----><div class="vp-nav-appearance vp-navbar-appearance appearance" data-v-a5721053 data-v-6052409d><!----><button class="vp-switch vp-switch-appearance" type="button" role="switch" title aria-label="Appearance" aria-checked="false" data-v-6052409d data-v-c8c12488 data-v-50d150e6><span class="check" data-v-50d150e6><span class="icon" data-v-50d150e6><!--[--><span class="vpi-sun sun" aria-hidden="true" data-v-c8c12488></span><span class="vpi-moon moon" aria-hidden="true" data-v-c8c12488></span><!--]--></span></span></button></div><!----><!----><!--[--><!--]--><button type="button" class="vp-navbar-hamburger hamburger" aria-label="Menu" aria-expanded="false" data-v-a5721053 data-v-2886fd31><span class="container" aria-hidden="true" data-v-2886fd31><span class="top" data-v-2886fd31></span><span class="middle" data-v-2886fd31></span><span class="bottom" data-v-2886fd31></span></span></button></div></div></div></div><div class="divider" data-v-a5721053><div class="divider-line" data-v-a5721053></div></div></div><!----></header><!----><!----><div class="vp-content is-home" id="vp-content" vp-content data-v-086e2d25 data-v-dea9e688><div class="vp-home" data-v-dea9e688 data-v-0d2d4972><!--[--><!--]--><div class="vp-hero has-image vp-home-hero" data-v-0d2d4972 data-v-9bd6accd><div class="container" data-v-9bd6accd><div class="main" data-v-9bd6accd><!--[--><!--]--><!--[--><h1 class="heading" data-v-9bd6accd><span dir="auto" class="name clip" data-v-9bd6accd>Home Assistant nodes for Node-RED</span><span dir="auto" class="text" data-v-9bd6accd>A suite of nodes that seamlessly integrates Home Assistant with Node-RED.</span></h1><!----><!--]--><!--[--><!--]--><div class="actions" data-v-9bd6accd><!--[--><!--]--><!--[--><div class="action" data-v-9bd6accd><a class="route-link vp-button no-icon medium brand" href="/node-red-contrib-home-assistant-websocket/guide/" data-v-9bd6accd data-v-94ad28ff><!--[-->Get Started<!--]--></a></div><div class="action" data-v-9bd6accd><a class="route-link vp-button no-icon medium alt" href="/node-red-contrib-home-assistant-websocket/node/" data-v-9bd6accd data-v-94ad28ff><!--[-->Nodes<!--]--></a></div><!--]--></div><!--[--><!--]--></div><div class="image" data-v-9bd6accd><div class="image-container" data-v-9bd6accd><div class="image-bg" data-v-9bd6accd></div><!--[--><!--[--><img class="vp-image image-src" src="/node-red-contrib-home-assistant-websocket/hero.png" alt="Home Assistant nodes for Node-RED" data-v-b509ed88><!--]--><!--]--></div></div></div></div><!--[--><!--]--><!--[--><!--]--><div class="vp-features vp-home-features" data-v-0d2d4972 data-v-d493cfb6><div class="container" data-v-d493cfb6><ul class="items" data-v-d493cfb6><!--[--><li class="grid-3 item" data-v-d493cfb6><div class="vp-link no-icon vp-feature" data-v-d493cfb6 data-v-2260ad67 data-v-c801250e><!--[--><article class="box" data-v-2260ad67><!----><h2 class="title" data-v-2260ad67><bdi data-v-2260ad67>Seamless Integration</bdi></h2><p class="details" data-v-2260ad67><bdi data-v-2260ad67>Easily connect Home Assistant entities and services with Node-RED flows.</bdi></p><!----></article><!--]--></div></li><li class="grid-3 item" data-v-d493cfb6><div class="vp-link no-icon vp-feature" data-v-d493cfb6 data-v-2260ad67 data-v-c801250e><!--[--><article class="box" data-v-2260ad67><!----><h2 class="title" data-v-2260ad67><bdi data-v-2260ad67>Real-time Interaction</bdi></h2><p class="details" data-v-2260ad67><bdi data-v-2260ad67>Trigger Node-RED workflows based on Home Assistant events, states, and services.</bdi></p><!----></article><!--]--></div></li><li class="grid-3 item" data-v-d493cfb6><div class="vp-link no-icon vp-feature" data-v-d493cfb6 data-v-2260ad67 data-v-c801250e><!--[--><article class="box" data-v-2260ad67><!----><h2 class="title" data-v-2260ad67><bdi data-v-2260ad67>Custom Automation</bdi></h2><p class="details" data-v-2260ad67><bdi data-v-2260ad67>Build custom automations using a visual interface, combining Home Assistant's capabilities with Node-RED's powerful logic nodes.</bdi></p><!----></article><!--]--></div></li><!--]--></ul></div></div><!--[--><!--]--><div class="vp-home-content vp-doc container" data-v-0d2d4972 data-v-dccfb6c1><!--[--><div data-v-0d2d4972></div><!--]--></div></div></div><!----><!--[--><!--]--></div><!--[--><!----><!--]--><!--]--></div>
+    <script type="module" src="/node-red-contrib-home-assistant-websocket/assets/app-B5Thbe2v.js" defer></script>
+  </body>
+</html>
