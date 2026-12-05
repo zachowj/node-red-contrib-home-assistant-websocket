@@ -18,6 +18,8 @@ interface StoreInfo {
     confirmableStores: string[];
 }
 
+const contextStorageDocsUrl =
+    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/#context-storage';
 let startupNotificationShown = false;
 const persistenceWarningKey =
     'node-red-contrib-home-assistant-websocket.persistence-warning-dismissed';
@@ -49,6 +51,16 @@ function showPersistenceWarning(store: string, key: string) {
                     rememberDismissal();
                     RED.sidebar.show('ha_sidebar');
                     $('#home-assistant-storage-button').trigger('click');
+                },
+            },
+            {
+                text: textForStorage('read_setup_guide'),
+                click: () => {
+                    window.open(
+                        contextStorageDocsUrl,
+                        '_blank',
+                        'noopener,noreferrer',
+                    );
                 },
             },
             {
@@ -119,10 +131,7 @@ export function setupStorageButton() {
                 persistenceHelp,
             );
             const docsLink = $('<a>')
-                .attr(
-                    'href',
-                    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/#context-storage',
-                )
+                .attr('href', contextStorageDocsUrl)
                 .attr('target', '_blank')
                 .attr('rel', 'noopener noreferrer')
                 .text(text('context_docs'));

@@ -9,6 +9,7 @@
         "persistence_warning": "Some Home Assistant nodes rely on saved enabled states and last entity values to restore their behavior after Node-RED restarts. Choose a persistent context store to preserve these values; otherwise, they reset.",
         "choose_store": "Choose storage",
         "ignore": "Ignore",
+        "read_setup_guide": "Read setup guide",
         "persistent_warning": "The selected local filesystem store preserves saved Home Assistant node data across restarts. Writes may still be buffered and delayed.",
         "context_docs": "Home Assistant context storage setup and example",
         "waiting": "Waiting for a Home Assistant node before storage can be initialized.",
