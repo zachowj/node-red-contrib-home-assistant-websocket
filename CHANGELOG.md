@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.85.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.84.0...v0.85.0) (2026-12-05)
+
+
+### Features
+
+* add setup guide link to storage button and update locale messages ([a6e26b2](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/a6e26b2ed492c29604fbdea6ff3f1e5904cea3ae))
+
+
+### Code Refactoring
+
+* remove prismjs plugin and streamline sidebar link handling in VuePress config ([4c2cb14](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/4c2cb147fbd7c1d662020badcec004a1ed966c91))
+
 ## [0.84.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.83.0...v0.84.0) (2026-12-05)
 
 
