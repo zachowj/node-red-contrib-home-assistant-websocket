@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.85.1](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.85.0...v0.85.1) (2026-12-07)
+
+
+### Miscellaneous Chores
+
+* enhance persistence warnings and migration messages in locale and storage button ([59dcfb1](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/59dcfb19c7a0238b68ebccdbc813c16604fd53f9))
+
 ## [0.85.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.84.0...v0.85.0) (2026-12-05)
 
 
