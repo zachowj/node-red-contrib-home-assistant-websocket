@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.85.2](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.85.1...v0.85.2) (2026-12-07)
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @types/jqueryui to ^1.12.26 ([#2144](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2144)) ([f8ad9e6](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/f8ad9e62180ac84295ead8a904cdc02f94b4e847))
+* **deps:** update dependency autoprefixer to ^10.7.1 ([#2145](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2145)) ([6afc864](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/6afc864979395eca61257b0fb2f57e7fd3adae70))
+* implement migration notification handling and related UI updates ([ccd20cb](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ccd20cbf61ddcd7097bf35bf1fd4c26db1372cee))
+
 ## [0.85.1](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.85.0...v0.85.1) (2026-12-07)
 
 
