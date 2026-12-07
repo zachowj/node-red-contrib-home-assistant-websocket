@@ -231,8 +231,8 @@ importers:
         specifier: ^3.5.34
         version: 3.5.34
       '@types/jqueryui':
-        specifier: ^1.12.25
-        version: 1.12.25
+        specifier: ^1.12.26
+        version: 1.12.26
       '@types/lodash':
         specifier: ^4.17.28
         version: 4.17.28
@@ -1578,8 +1578,8 @@ packages:
   '@types/jquery@3.5.34':
     resolution: {integrity: sha512-3m3939S3erqmTLJANS/uy0B6V7BorKx7RorcGZVjZ62dF5PAGbKEDZK1CuLtKombJkFA2T1jl8LAIIs7IV6gBQ==}
 
-  '@types/jqueryui@1.12.25':
-    resolution: {integrity: sha512-GOCUaVjCJZgkFuxXN3hU6PzbhfQOI0VLs2lNVd6wdSk27/CeUl7nP+L/0qsXBDF7y0yeaIjVJU3XniYRBjKxnA==}
+  '@types/jqueryui@1.12.26':
+    resolution: {integrity: sha512-dF1sSxxYsVDNyOXO5IDP7pzEaZCA6YuIm73/I1QL0do2IZQ+bqfQKhQwbA8J7IVGtWleXd+QmQ0Zenxu9VQsWw==}
 
   '@types/json5@0.0.29':
     resolution: {integrity: sha512-dRLjCWHYg4oaA77cxO64oO+7JwCwnIzkZPdrrC71jQmQtlhM556pwKo5bUzqvZndkVbeFLIIi+9TC40JNF5hNQ==}
@@ -6778,7 +6778,7 @@ snapshots:
     dependencies:
       '@types/sizzle': 2.3.10
 
-  '@types/jqueryui@1.12.25':
+  '@types/jqueryui@1.12.26':
     dependencies:
       '@types/jquery': 3.5.34
 
