@@ -84,7 +84,7 @@
     "@vuepress/plugin-register-components": "^2.0.0-rc.142",
     "@vuepress/plugin-search": "^2.0.0-rc.142",
     "@vuepress/theme-default": "^2.0.0-rc.142",
-    "autoprefixer": "^10.7.0",
+    "autoprefixer": "^10.7.1",
     "browser-sync": "^3.0.4",
     "cheerio": "^1.2.0",
     "chokidar": "^6.0.0",
