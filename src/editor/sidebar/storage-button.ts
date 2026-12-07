@@ -11,6 +11,7 @@ interface StoreInfo {
     ready: boolean;
     failed: boolean;
     legacyImported: boolean;
+    migrationNotificationPending: boolean;
     migrationPending: boolean;
     persistenceConfirmed: boolean;
     persistentStores: string[];
@@ -55,6 +56,7 @@ function showPersistenceWarning(store: string, key: string) {
                 text: textForStorage('choose_store'),
                 click: () => {
                     rememberDismissal();
+                    notification.close();
                     RED.sidebar.show('ha_sidebar');
                     $('#home-assistant-storage-button').trigger('click');
                 },
@@ -71,10 +73,13 @@ function showPersistenceWarning(store: string, key: string) {
             },
             {
                 text: textForStorage('ignore'),
-                click: rememberDismissal,
+                click: () => {
+                    rememberDismissal();
+                    notification.close();
+                },
             },
         ],
-    });
+    }) as HTMLDivElement & { close: () => void };
     notification.addEventListener('click', rememberDismissal, {
         capture: true,
         once: true,
@@ -89,22 +94,34 @@ export function setupStorageButton() {
     const text = textForStorage;
     $.get('homeassistant/storage').done((data: StoreInfo) => {
         if (!startupNotificationShown) {
-            if (data.legacyImported) {
+            if (data.legacyImported && data.migrationPending) {
                 startupNotificationShown = true;
-                if (data.migrationPending) {
-                    showPersistenceWarning(
-                        data.selectedStore,
-                        'migration_pending',
-                    );
-                } else {
-                    RED.notify(text('migration_completed'), 'success');
-                }
+                showPersistenceWarning(data.selectedStore, 'migration_pending');
             } else if (!data.persistenceConfirmed) {
                 startupNotificationShown = true;
                 showPersistenceWarning(
                     data.selectedStore,
                     'persistence_warning',
                 );
+            } else if (
+                data.migrationNotificationPending &&
+                !data.migrationPending
+            ) {
+                startupNotificationShown = true;
+                $.ajax({
+                    url: 'homeassistant/storage/migration-notification',
+                    method: 'POST',
+                })
+                    .done((result: { show: boolean }) => {
+                        if (result.show)
+                            RED.notify(text('migration_completed'), 'success');
+                    })
+                    .fail(() =>
+                        RED.notify(
+                            text('migration_notification_failed'),
+                            'error',
+                        ),
+                    );
             }
         }
     });

@@ -15,6 +15,7 @@ vi.mock('../../src/common/services/StorageService', () => ({
             failed: false,
         })),
         setStore: vi.fn().mockResolvedValue(undefined),
+        claimMigrationNotification: vi.fn().mockResolvedValue(true),
     },
 }));
 
@@ -45,6 +46,9 @@ describe('storage routes', () => {
         expect(needsPermission).toHaveBeenCalledWith('flows.write');
         expect(routes.has('GET /homeassistant/storage')).toBe(true);
         expect(routes.has('POST /homeassistant/storage')).toBe(true);
+        expect(
+            routes.has('POST /homeassistant/storage/migration-notification'),
+        ).toBe(true);
     });
 
     it('rejects unknown store names without changing storage', async () => {
@@ -76,5 +80,26 @@ describe('storage routes', () => {
             response,
         );
         expect(storageService.setStore).toHaveBeenCalledWith('disk', true);
+    });
+
+    it('claims the migration notification', async () => {
+        const response = { json: vi.fn() };
+        await routes.get('POST /homeassistant/storage/migration-notification')!(
+            {},
+            response,
+        );
+        expect(response.json).toHaveBeenCalledWith({ show: true });
+    });
+
+    it('reports an error if the notification cannot be acknowledged', async () => {
+        vi.mocked(
+            storageService.claimMigrationNotification,
+        ).mockRejectedValueOnce(new Error('settings failed'));
+        const response = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+        await routes.get('POST /homeassistant/storage/migration-notification')!(
+            {},
+            response,
+        );
+        expect(response.status).toHaveBeenCalledWith(500);
     });
 });

@@ -1,8 +1,13 @@
 import { EventEmitter } from 'events';
+import { mkdtemp, rmdir, unlink, writeFile } from 'fs/promises';
 import { Node, NodeAPI } from 'node-red';
+import { tmpdir } from 'os';
+import { join } from 'path';
 import { describe, expect, it, vi } from 'vitest';
 
 import storageService, {
+    MIGRATION_NOTIFICATION_SETTING,
+    PACKAGE_NAME,
     PERSISTENT_STORES_SETTING,
     Storage,
     STORE_SETTING,
@@ -62,6 +67,66 @@ function createRuntime(initialStore = 'memory') {
 }
 
 describe('storage service', () => {
+    it('persists and atomically claims the completed import notification', async () => {
+        const directory = await mkdtemp(join(tmpdir(), 'ha-import-test-'));
+        const filename = join(directory, `${PACKAGE_NAME}.json`);
+        try {
+            await writeFile(filename, JSON.stringify({ nodes: {} }));
+            const { node, values, settings } = createRuntime('disk');
+            settings.userDir = directory;
+            values.delete(MIGRATION_SETTING);
+            const storage = new Storage();
+            await storage.attach(node);
+
+            expect(values.get(MIGRATION_NOTIFICATION_SETTING)).toBe(true);
+            const restarted = new Storage();
+            await restarted.attach(node);
+            expect(restarted.getStoreInfo().migrationNotificationPending).toBe(
+                true,
+            );
+            expect(
+                await Promise.all([
+                    restarted.claimMigrationNotification(),
+                    restarted.claimMigrationNotification(),
+                ]),
+            ).toEqual([true, false]);
+            expect(values.get(MIGRATION_NOTIFICATION_SETTING)).toBe(false);
+            expect(
+                new Storage().getStoreInfo().migrationNotificationPending,
+            ).toBe(false);
+        } finally {
+            await unlink(filename);
+            await rmdir(directory);
+        }
+    });
+
+    it('does not claim a pending import until a persistent store is selected', async () => {
+        const { node, values } = createRuntime();
+        values.set(MIGRATION_SETTING, false);
+        values.set(MIGRATION_NOTIFICATION_SETTING, true);
+        const storage = new Storage();
+        await storage.attach(node);
+
+        expect(await storage.claimMigrationNotification()).toBe(false);
+        expect(values.get(MIGRATION_NOTIFICATION_SETTING)).toBe(true);
+        await storage.setStore('disk');
+        expect(await storage.claimMigrationNotification()).toBe(true);
+    });
+
+    it('preserves the notification if acknowledging it fails', async () => {
+        const { node, values, settings } = createRuntime('disk');
+        values.set(MIGRATION_NOTIFICATION_SETTING, true);
+        const storage = new Storage();
+        await storage.attach(node);
+        settings.set.mockRejectedValueOnce(new Error('settings failed'));
+
+        await expect(storage.claimMigrationNotification()).rejects.toThrow(
+            'settings failed',
+        );
+        expect(values.get(MIGRATION_NOTIFICATION_SETTING)).toBe(true);
+        expect(await storage.claimMigrationNotification()).toBe(true);
+    });
+
     it('warns when the selected store is not known to persist data', async () => {
         const { log } = createRuntime('memory');
         await new Storage().init();

@@ -26,7 +26,8 @@
         "failed_fetch": "Unable to load context stores.",
         "failed_save": "Unable to change the context store.",
         "saved": "Context store updated.",
-        "migration_completed": "Existing Home Assistant data was imported into the configured persistent context store."
+        "migration_completed": "Existing Home Assistant data was imported into the configured persistent context store.",
+        "migration_notification_failed": "Unable to acknowledge the Home Assistant storage migration notification."
       },
       "diagnostics": {
         "close": "Close",

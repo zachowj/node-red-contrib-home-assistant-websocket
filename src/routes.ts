@@ -334,6 +334,21 @@ export function createRoutes(): void {
         },
     );
     RED.httpAdmin.post(
+        '/homeassistant/storage/migration-notification',
+        RED.auth.needsPermission('flows.write'),
+        async (_req: Request, res: Response) => {
+            try {
+                const show = await storageService.claimMigrationNotification();
+                res.json({ show });
+            } catch (error) {
+                RED.log.error(error as Error);
+                res.status(500).json({
+                    error: 'Unable to acknowledge storage migration',
+                });
+            }
+        },
+    );
+    RED.httpAdmin.post(
         '/homeassistant/storage',
         RED.auth.needsPermission('flows.write'),
         async (req: Request, res: Response) => {

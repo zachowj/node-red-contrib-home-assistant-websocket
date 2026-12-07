@@ -19,6 +19,7 @@ import { LastPayloadData, NodeData, PACKAGE_NAME } from './types';
 export { LastPayloadData, NodeData, PACKAGE_NAME, StorageData } from './types';
 export const STORE_SETTING = `${PACKAGE_NAME}.contextStore`;
 export const PERSISTENT_STORES_SETTING = `${PACKAGE_NAME}.persistentContextStores`;
+export const MIGRATION_NOTIFICATION_SETTING = `${PACKAGE_NAME}.contextMigrationNotificationPending`;
 
 export class Storage {
     #backend?: ContextStorage;
@@ -86,7 +87,8 @@ export class Storage {
             RED.settings,
             RED.settings.userDir,
             this.#isStorePersistenceConfirmed(this.#store!),
-            () => {
+            async () => {
+                await RED.settings.set(MIGRATION_NOTIFICATION_SETTING, true);
                 this.#legacyImported = true;
             },
         );
@@ -122,6 +124,8 @@ export class Storage {
             ready: this.isReady(),
             failed: this.#failed,
             legacyImported: this.#legacyImported,
+            migrationNotificationPending:
+                RED.settings.get(MIGRATION_NOTIFICATION_SETTING) === true,
             migrationPending: RED.settings.get(MIGRATION_SETTING) !== true,
             persistenceConfirmed:
                 this.#isStorePersistenceConfirmed(selectedStore),
@@ -131,6 +135,26 @@ export class Storage {
                 canConfirmContextStorePersistence(store, this.#configuration()),
             ),
         };
+    }
+
+    public claimMigrationNotification(): Promise<boolean> {
+        const claim = this.#operations.then(async () => {
+            const info = this.getStoreInfo();
+            if (
+                !info.migrationNotificationPending ||
+                info.migrationPending ||
+                !info.persistenceConfirmed
+            ) {
+                return false;
+            }
+            await RED.settings.set(MIGRATION_NOTIFICATION_SETTING, false);
+            return true;
+        });
+        this.#operations = claim.then(
+            () => undefined,
+            () => undefined,
+        );
+        return claim;
     }
 
     public async setStore(

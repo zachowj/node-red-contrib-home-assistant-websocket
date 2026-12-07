@@ -45,7 +45,7 @@ export async function initializeContextStorage(
     settings: Settings,
     userDir: string,
     persistentStore: boolean,
-    onLegacyImport?: () => void,
+    onLegacyImport?: () => void | Promise<void>,
 ): Promise<StorageData> {
     const existing = await storage.load();
     if (existing) {
@@ -73,7 +73,7 @@ export async function initializeContextStorage(
         }
     }
     await storage.initialize(data);
-    if (importedLegacy) onLegacyImport?.();
+    if (importedLegacy) await onLegacyImport?.();
     if (!migrated && persistentStore) {
         await settings.set(MIGRATION_SETTING, true);
     }
