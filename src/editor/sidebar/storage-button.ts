@@ -41,9 +41,15 @@ function showPersistenceWarning(store: string, key: string) {
     }
     if (dismissed) return;
 
-    const notification = RED.notify(textForStorage(key), {
+    const titleKey = `${key}_title`;
+    const message = $('<div>').append(
+        $('<strong>').text(textForStorage(titleKey)),
+        $('<p>').text(textForStorage(key)),
+    );
+
+    const notification = RED.notify(message, {
         type: 'warning',
-        timeout: 15000,
+        fixed: true,
         buttons: [
             {
                 text: textForStorage('choose_store'),

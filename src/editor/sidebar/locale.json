@@ -7,8 +7,11 @@
         "default": "default",
         "warning": "Some Home Assistant nodes save enabled states, last entity values, and hidden issue settings so they can restore them after a Node-RED restart. Choose a persistent context store to preserve these values; otherwise, they reset on restart.",
         "persistence_warning": "Some Home Assistant nodes rely on saved enabled states and last entity values to restore their behavior after Node-RED restarts. Choose a persistent context store to preserve these values; otherwise, they reset.",
+        "persistence_warning_title": "Home Assistant Data Persistence",
+        "migration_pending_title": "Home Assistant Data Migration",
+        "migration_pending": "Your Home Assistant integration data was loaded from a temporary storage location that will be lost when Node-RED restarts. To preserve your Home Assistant automation states, entity values, and settings, configure a persistent context store. The migration will automatically retry after each restart until you select a persistent filesystem store.",
         "choose_store": "Choose storage",
-        "ignore": "Ignore",
+        "ignore": "Ignore for now",
         "read_setup_guide": "Read setup guide",
         "persistent_warning": "The selected local filesystem store preserves saved Home Assistant node data across restarts. Writes may still be buffered and delayed.",
         "context_docs": "Home Assistant context storage setup and example",
@@ -23,8 +26,7 @@
         "failed_fetch": "Unable to load context stores.",
         "failed_save": "Unable to change the context store.",
         "saved": "Context store updated.",
-        "migration_completed": "Existing Home Assistant data was imported into the configured persistent context store.",
-        "migration_pending": "Only Home Assistant integration data is affected. It was loaded into a context store that may not survive a restart. The lowdb backup is retained, and migration will retry after restart until a persistent filesystem store is selected."
+        "migration_completed": "Existing Home Assistant data was imported into the configured persistent context store."
       },
       "diagnostics": {
         "close": "Close",
