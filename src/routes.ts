@@ -1,7 +1,6 @@
 import { Bonjour } from 'bonjour-service';
 import debug from 'debug';
 import { NextFunction, Request, Response } from 'express';
-import flatten from 'flat';
 
 import issueService from './common/services/IssueService';
 import storageService from './common/services/StorageService';
@@ -9,6 +8,7 @@ import { NO_VERSION } from './const';
 import { RED } from './globals';
 import { getEnvironmentData } from './helpers/diagnostics';
 import { getServerConfigNode } from './helpers/node';
+import { getSortedPropertyPaths } from './helpers/properties';
 import { Credentials, getHomeAssistant } from './homeAssistant';
 import HomeAssistant from './homeAssistant/HomeAssistant';
 import { HassTag } from './types/home-assistant';
@@ -165,56 +165,19 @@ function getServices(req: CustomRequest, res: Response): void {
     res.json(services ?? []);
 }
 
-/**
- * Returns every flattened property path of an object. Arrays are listed both
- * by index (e.g. `attributes.supported_color_modes.0`) and as a whole
- * (e.g. `attributes.supported_color_modes`).
- */
-export function getPropertyPaths(obj: object): string[] {
-    return Array.from(
-        new Set([
-            ...Object.keys(flatten(obj)),
-            ...Object.keys(flatten(obj, { safe: true })),
-        ]),
-    );
-}
-
 function getProperties(req: CustomRequest, res: Response): void {
-    let flat: (string | string[])[] = [];
-    const entityId = req.query.entityId?.toString();
-
-    const entity = entityId
-        ? req?.homeAssistant?.websocket.getState(entityId)
-        : req?.homeAssistant?.websocket.getStates();
-
-    if (Array.isArray(entity)) {
-        flat = getPropertyPaths(entity).filter(
-            (e) =>
-                req?.query?.term && e.indexOf(req.query.term.toString()) !== -1,
-        );
-    } else {
-        const entities = req.homeAssistant?.websocket.getStates();
-        if (!entities) {
-            res.json([]);
-            return;
-        }
-        flat = Object.values(entities).map((entity) =>
-            getPropertyPaths(entity),
-        );
+    const websocket = req?.homeAssistant?.websocket;
+    if (!websocket) {
+        res.json([]);
+        return;
     }
-    const uniqProperties = Array.from(
-        new Set(([] as string[]).concat(...flat)),
-    );
-    const sortedProperties = uniqProperties.sort((a, b) => {
-        if (!a.includes('.') && b.includes('.')) return -1;
-        if (a.includes('.') && !b.includes('.')) return 1;
-        if (a < b) return -1;
-        if (a > b) return 1;
 
-        return 0;
-    });
+    const entityId = req.query.entityId?.toString();
+    const entities = entityId
+        ? [websocket.getState(entityId)].filter((e) => e !== undefined)
+        : Object.values(websocket.getStates());
 
-    res.json(sortedProperties);
+    res.json(getSortedPropertyPaths(entities));
 }
 
 async function getTags(req: CustomRequest, res: Response): Promise<void> {

@@ -2,38 +2,32 @@ import { NodeAPI } from 'node-red';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { setRED } from '../../src/globals';
-import { createRoutes, getPropertyPaths } from '../../src/routes';
+import { createRoutes } from '../../src/routes';
 
-const entity = {
-    entity_id: 'light.kitchen',
-    state: 'on',
-    attributes: {
-        supported_color_modes: ['color_temp', 'hs'],
-        effect_list: [{ name: 'rainbow' }],
+const states: Record<string, object> = {
+    'light.kitchen': {
+        entity_id: 'light.kitchen',
+        attributes: { supported_color_modes: ['color_temp', 'hs'] },
+    },
+    'sensor.temp': {
+        entity_id: 'sensor.temp',
+        attributes: { unit_of_measurement: 'C' },
     },
 };
 
-describe('getPropertyPaths', () => {
-    it('lists arrays both by index and as a whole', () => {
-        const paths = getPropertyPaths(entity);
-
-        expect(paths).toEqual(
-            expect.arrayContaining([
-                'entity_id',
-                'state',
-                'attributes.supported_color_modes',
-                'attributes.supported_color_modes.0',
-                'attributes.supported_color_modes.1',
-                'attributes.effect_list',
-                'attributes.effect_list.0.name',
-            ]),
-        );
-        expect(new Set(paths).size).toBe(paths.length);
-    });
-});
+const websocket = {
+    getStates: () => states,
+    getState: (id: string) => states[id],
+};
 
 describe('properties route', () => {
     const routes = new Map<string, (...args: any[]) => any>();
+
+    const callRoute = (req: object) => {
+        const res = { json: vi.fn() };
+        routes.get('GET /homeassistant/properties/:serverId?')!(req, res);
+        return res.json.mock.calls[0][0] as string[];
+    };
 
     beforeEach(() => {
         routes.clear();
@@ -49,22 +43,29 @@ describe('properties route', () => {
         createRoutes();
     });
 
-    it('includes array properties without an index', () => {
-        const res = { json: vi.fn() };
-        routes.get('GET /homeassistant/properties/:serverId?')!(
-            {
-                query: {},
-                homeAssistant: {
-                    websocket: {
-                        getStates: () => ({ 'light.kitchen': entity }),
-                    },
-                },
-            },
-            res,
-        );
+    it('lists properties of all entities, including whole arrays', () => {
+        const result = callRoute({ query: {}, homeAssistant: { websocket } });
 
-        const result = res.json.mock.calls[0][0] as string[];
         expect(result).toContain('attributes.supported_color_modes');
         expect(result).toContain('attributes.supported_color_modes.0');
+        expect(result).toContain('attributes.unit_of_measurement');
+    });
+
+    it('limits properties to one entity when entityId is given', () => {
+        const result = callRoute({
+            query: { entityId: 'sensor.temp' },
+            homeAssistant: { websocket },
+        });
+
+        expect(result).toEqual(['entity_id', 'attributes.unit_of_measurement']);
+    });
+
+    it('returns an empty list for an unknown entity', () => {
+        const result = callRoute({
+            query: { entityId: 'light.missing' },
+            homeAssistant: { websocket },
+        });
+
+        expect(result).toEqual([]);
     });
 });
