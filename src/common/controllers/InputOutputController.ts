@@ -53,6 +53,7 @@ export default class InputOutputController<
     // order. Released together, they would race and could reach Home
     // Assistant out of order.
     #integrationQueue?: Promise<void>;
+    #queuedInputs = 0;
 
     protected readonly inputService: InputService<K>;
     protected readonly integration?: Integration;
@@ -104,12 +105,21 @@ export default class InputOutputController<
         const parsedMessage = this.inputService.parse(message);
 
         if (this.#integrationQueue || this.#isWaitingForIntegration()) {
+            this.#queuedInputs++;
+            // Once the integration loads, each input sets its own status
+            if (this.#isWaitingForIntegration()) {
+                this.status.setWaiting([
+                    'home-assistant.status.waiting_for_integration',
+                    { count: this.#queuedInputs },
+                ]);
+            }
             const previous =
                 this.#integrationQueue ??
                 this.integration!.waitForIntegration().then(() => undefined);
-            const run = previous.then(() =>
-                this.#runInput(parsedMessage, message, send, done),
-            );
+            const run = previous.then(() => {
+                this.#queuedInputs--;
+                return this.#runInput(parsedMessage, message, send, done);
+            });
             this.#integrationQueue = run;
             await run;
             if (this.#integrationQueue === run) {

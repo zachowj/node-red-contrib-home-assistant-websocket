@@ -87,4 +87,43 @@ describe('sensor input while the integration is starting', function () {
             state: 'second',
         });
     });
+
+    it('shows a waiting status with the number of queued inputs', async function () {
+        const harness = createControllerHarness({
+            kind: 'sensor',
+            integrationVersion: NO_VERSION,
+        });
+        let integrationLoaded!: () => void;
+        const loaded = new Promise<void>((resolve) => {
+            integrationLoaded = resolve;
+        });
+        harness.websocket.waitForIntegration.mockImplementation(async () => {
+            await loaded;
+            return true;
+        });
+
+        const inputs = [
+            harness.asyncInput({ payload: '1' }),
+            harness.asyncInput({ payload: '2' }),
+        ];
+        await new Promise((resolve) => setImmediate(resolve));
+
+        expect(harness.node.status).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                fill: 'yellow',
+                shape: 'ring',
+                text: expect.stringContaining(
+                    'waiting for integration (2 queued)',
+                ),
+            }),
+        );
+
+        harness.websocket.integrationVersion = '5.1.0';
+        integrationLoaded();
+        await Promise.all(inputs);
+
+        expect(harness.node.status).toHaveBeenLastCalledWith(
+            expect.objectContaining({ fill: 'green' }),
+        );
+    });
 });

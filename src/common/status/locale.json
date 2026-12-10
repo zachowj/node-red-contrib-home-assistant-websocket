@@ -24,7 +24,8 @@
       "triggered": "triggered",
       "unavailable": "Unavailable",
       "updated": "updated",
-      "validation_error": "validation error"
+      "validation_error": "validation error",
+      "waiting_for_integration": "waiting for integration (__count__ queued)"
     }
   }
 }
