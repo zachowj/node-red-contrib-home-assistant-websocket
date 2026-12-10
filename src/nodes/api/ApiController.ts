@@ -28,7 +28,7 @@ export default class ApiController extends InputOutputController<
         const renderTemplate = generateRenderTemplate(
             message,
             this.node.context(),
-            this.homeAssistant.websocket.getStates(),
+            (id) => this.homeAssistant.websocket.getState(id),
         );
 
         let data;

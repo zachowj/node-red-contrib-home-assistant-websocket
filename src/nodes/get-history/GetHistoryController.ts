@@ -39,7 +39,7 @@ export default class GetHistoryController extends SendSplitController {
                 parsedMessage.entityId.value,
                 message,
                 this.node.context(),
-                this.homeAssistant.websocket.getStates(),
+                (id) => this.homeAssistant.websocket.getState(id),
             );
         }
         if (parsedMessage.entityIdType.value === EntityFilterType.Regex) {

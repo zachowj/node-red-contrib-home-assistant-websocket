@@ -312,7 +312,7 @@ export default class TriggerStateController extends ExposeAsController {
                     output.messageValue,
                     eventMessage.event as NodeMessage,
                     this.node.context(),
-                    this.homeAssistant.websocket.getStates(),
+                    (id) => this.homeAssistant.websocket.getState(id),
                 );
             }
 

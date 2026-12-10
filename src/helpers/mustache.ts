@@ -2,7 +2,7 @@
  * Modified from https://github.com/node-red/node-red/blob/master/nodes/core/core/80-template.js
  */
 
-import { HassEntityStates } from 'home-assistant-js-websocket';
+import { HassEntityState } from 'home-assistant-js-websocket';
 import mustache from 'mustache';
 import { NodeContext, NodeMessage } from 'node-red';
 import selectn from 'selectn';
@@ -32,17 +32,17 @@ function parseContext(key: string) {
 
 class CustomContext extends Context {
     readonly #nodeContext: NodeContext;
-    readonly #entities: HassEntityStates;
+    readonly #getEntity: (entityId: string) => HassEntityState | undefined;
 
     constructor(
         view: any,
         parentContext: CustomContext | undefined,
         nodeContext: NodeContext,
-        entities: HassEntityStates,
+        getEntity: (entityId: string) => HassEntityState | undefined,
     ) {
         super(view, parentContext);
         this.#nodeContext = nodeContext;
-        this.#entities = entities;
+        this.#getEntity = getEntity;
     }
 
     lookup(name: string): string {
@@ -61,7 +61,7 @@ class CustomContext extends Context {
                     }
                 }
             }
-            if (value === undefined && this.#entities) {
+            if (value === undefined) {
                 // try state entities
                 // version 0.10.3 changed from states.domain.entity to entity.d.e
                 const match = /^(?:states|entity)\.(\w+\.\w+)(?:\.(.+))?/.exec(
@@ -71,7 +71,8 @@ class CustomContext extends Context {
                     const entityId = match[1];
                     const path = match[2] ?? 'state';
 
-                    value = selectn(path, this.#entities[entityId]);
+                    const entity = this.#getEntity(entityId);
+                    value = selectn(path, entity);
                 }
             }
         }
@@ -80,7 +81,12 @@ class CustomContext extends Context {
     }
 
     push(view: any) {
-        return new CustomContext(view, this, this.#nodeContext, this.#entities);
+        return new CustomContext(
+            view,
+            this,
+            this.#nodeContext,
+            this.#getEntity,
+        );
     }
 }
 
@@ -93,7 +99,7 @@ export function renderTemplate(
     str: string,
     message: NodeMessage,
     nodeContext: NodeContext,
-    entities: HassEntityStates,
+    getEntity: (entityId: string) => HassEntityState | undefined,
     altTags = false,
 ): string {
     if (
@@ -103,7 +109,7 @@ export function renderTemplate(
     ) {
         return render(
             str,
-            new CustomContext(message, undefined, nodeContext, entities),
+            new CustomContext(message, undefined, nodeContext, getEntity),
             undefined,
             altTags === true ? ['<%', '%>'] : undefined,
         );
@@ -115,8 +121,8 @@ export function renderTemplate(
 export function generateRenderTemplate(
     message: NodeMessage,
     context: NodeContext,
-    states: HassEntityStates,
+    getEntity: (entityId: string) => HassEntityState | undefined,
 ) {
     return (template: string, altTags = false) =>
-        renderTemplate(template, message, context, states, altTags);
+        renderTemplate(template, message, context, getEntity, altTags);
 }

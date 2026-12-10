@@ -39,12 +39,10 @@ export default class ActionController extends InputOutputController<
             throw new NoConnectionError();
         }
 
-        const states = this.homeAssistant.websocket.getStates();
-
         const render = generateRenderTemplate(
             message,
             this.node.context(),
-            states,
+            (id) => this.homeAssistant.websocket.getState(id),
         );
 
         let action: string = parsedMessage.action.value;
@@ -247,7 +245,7 @@ export default class ActionController extends InputOutputController<
         const render = generateRenderTemplate(
             message,
             this.node.context(),
-            this.homeAssistant.websocket.getStates(),
+            (id) => this.homeAssistant.websocket.getState(id),
         );
 
         const map: Record<string, string> = {
