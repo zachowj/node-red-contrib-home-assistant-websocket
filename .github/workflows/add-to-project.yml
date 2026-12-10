@@ -14,7 +14,8 @@ permissions: {}
 jobs:
   add-to-project:
     runs-on: ubuntu-latest
-    if: github.repository_owner == 'zachowj'
+    # Skip the issue written by project-board-report.yml.
+    if: github.repository_owner == 'zachowj' && github.event.issue.title != 'Project board weekly report'
     steps:
       - name: Add issue to board and set fields
         uses: actions/github-script@v9
