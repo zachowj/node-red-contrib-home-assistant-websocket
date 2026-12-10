@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 
 import {
+    entityLookup,
     generateRenderTemplate,
     renderTemplate,
 } from '../../../src/helpers/mustache';
@@ -720,6 +721,28 @@ describe('mustache', function () {
                 getEntity,
             );
             expect(result).toBe('');
+        });
+    });
+
+    describe('entityLookup', function () {
+        it('delegates single-entity reads to the websocket', function () {
+            const entity = { entity_id: 'light.kitchen', state: 'on' } as any;
+            const websocket = {
+                getState: vi.fn((id: string) =>
+                    id === 'light.kitchen' ? entity : undefined,
+                ),
+            };
+
+            const result = renderTemplate(
+                '{{entity.light.kitchen}} {{entity.light.missing}}',
+                { payload: 'test' },
+                {} as any,
+                entityLookup(websocket),
+            );
+
+            expect(result).toBe('on ');
+            expect(websocket.getState).toHaveBeenCalledWith('light.kitchen');
+            expect(websocket.getState).toHaveBeenCalledWith('light.missing');
         });
     });
 });

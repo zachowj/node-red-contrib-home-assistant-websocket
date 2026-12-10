@@ -7,7 +7,7 @@ import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
 import TransformState from '../../common/TransformState';
 import { ComparatorType } from '../../const';
-import { renderTemplate } from '../../helpers/mustache';
+import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { getTimeInMilliseconds } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { NodeMessage } from '../../types/nodes';
@@ -48,7 +48,7 @@ export default class CurrentStateController extends InputOutputController<
             parsedMessage.entityId.value,
             message,
             this.node.context(),
-            (id) => this.#homeAssistant.websocket.getState(id),
+            entityLookup(this.#homeAssistant.websocket),
         );
 
         const state = this.#homeAssistant.websocket.getState(entityId);

@@ -10,7 +10,7 @@ import ComparatorService from '../../common/services/ComparatorService';
 import State from '../../common/State';
 import TransformState from '../../common/TransformState';
 import { isRecord } from '../../helpers/assert';
-import { renderTemplate } from '../../helpers/mustache';
+import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { containsMustache, shouldIncludeEvent } from '../../helpers/utils';
 import { HaEvent } from '../../homeAssistant';
 import {
@@ -312,7 +312,7 @@ export default class TriggerStateController extends ExposeAsController {
                     output.messageValue,
                     eventMessage.event as NodeMessage,
                     this.node.context(),
-                    (id) => this.homeAssistant.websocket.getState(id),
+                    entityLookup(this.homeAssistant.websocket),
                 );
             }
 
