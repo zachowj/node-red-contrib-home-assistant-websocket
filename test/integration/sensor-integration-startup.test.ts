@@ -50,4 +50,41 @@ describe('sensor input while the integration is starting', function () {
         expect(send).not.toHaveBeenCalled();
         expect(harness.websocket.send).not.toHaveBeenCalled();
     });
+
+    it('sends inputs that waited in the order they arrived', async function () {
+        const harness = createControllerHarness({
+            kind: 'sensor',
+            integrationVersion: NO_VERSION,
+            resend: true,
+        });
+        let integrationLoaded!: () => void;
+        const loaded = new Promise<void>((resolve) => {
+            integrationLoaded = resolve;
+        });
+        harness.websocket.waitForIntegration.mockImplementation(async () => {
+            await loaded;
+            return true;
+        });
+
+        // The first input takes longer to process than the second
+        const inputs = [
+            harness.asyncInput({
+                payload: { state: 'first', attributes: { a: 1, b: 2 } },
+            }),
+            harness.asyncInput({ payload: { state: 'second' } }),
+        ];
+        await new Promise((resolve) => setImmediate(resolve));
+        harness.websocket.integrationVersion = '5.1.0';
+        integrationLoaded();
+        await Promise.all(inputs);
+
+        const states = harness.websocket.send.mock.calls
+            .map(([payload]) => payload as { type: string; state?: string })
+            .filter((payload) => payload.type === 'nodered/entity')
+            .map((payload) => payload.state);
+        expect(states).toEqual(['first', 'second']);
+        expect(harness.state.getLastPayload()).toMatchObject({
+            state: 'second',
+        });
+    });
 });

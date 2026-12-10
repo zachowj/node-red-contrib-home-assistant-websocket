@@ -49,6 +49,10 @@ export default class InputOutputController<
     E extends OutputData = OutputData,
 > extends OutputController<T, E> {
     #optionalInputs = new Map<string, OptionalInput>();
+    // Inputs that arrive before the integration loads run one at a time, in
+    // order. Released together, they would race and could reach Home
+    // Assistant out of order.
+    #integrationQueue?: Promise<void>;
 
     protected readonly inputService: InputService<K>;
     protected readonly integration?: Integration;
@@ -99,6 +103,37 @@ export default class InputOutputController<
 
         const parsedMessage = this.inputService.parse(message);
 
+        if (this.#integrationQueue || this.#isWaitingForIntegration()) {
+            const previous =
+                this.#integrationQueue ??
+                this.integration!.waitForIntegration().then(() => undefined);
+            const run = previous.then(() =>
+                this.#runInput(parsedMessage, message, send, done),
+            );
+            this.#integrationQueue = run;
+            await run;
+            if (this.#integrationQueue === run) {
+                this.#integrationQueue = undefined;
+            }
+            return;
+        }
+
+        await this.#runInput(parsedMessage, message, send, done);
+    }
+
+    #isWaitingForIntegration(): boolean {
+        return (
+            !!this.integration?.isConnected &&
+            !this.integration.isIntegrationLoaded
+        );
+    }
+
+    async #runInput(
+        parsedMessage: ParsedMessage,
+        message: NodeMessage,
+        send: NodeSend,
+        done: NodeDone,
+    ) {
         try {
             this.inputService.validate(parsedMessage);
 
