@@ -7,6 +7,9 @@ export const INTEGRATION_LOADED = 'loaded';
 export const INTEGRATION_NOT_LOADED = 'notloaded';
 export const INTEGRATION_UNLOADED = 'unloaded';
 export const NO_VERSION = '0.0.0';
+// How long input waits for the companion integration to load after Home
+// Assistant starts. Past this, input fails right away.
+export const INTEGRATION_STARTUP_TIMEOUT_MS = 30_000;
 /** Companion version that accepts optional contrib_version on nodered/version */
 export const COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE = '4.2.4';
 /** Companion version that accepts optional `available` / state-less sensor and binary_sensor updates */

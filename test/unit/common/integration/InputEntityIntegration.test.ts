@@ -39,6 +39,9 @@ function createIntegration(
     } as EntityConfigNode['config'];
     const websocket = mock<WebsocketAPI>();
     websocket.integrationVersion = integrationVersion;
+    websocket.waitForIntegration.mockImplementation(
+        async () => websocket.integrationVersion !== NO_VERSION,
+    );
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,
         httpAPI: mock<HttpAPI>(),

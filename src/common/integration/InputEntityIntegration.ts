@@ -101,7 +101,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
      * Assistant got
      */
     public async updateValue(value: string | number, available?: boolean) {
-        this.#assertIntegrationLoaded();
+        await this.#assertIntegrationLoaded();
         const payload = this.getEntityPayload(value, undefined, available);
         const reply = await this.homeAssistant.websocket.send(payload);
         const version = this.#companionKeepsVersions()
@@ -116,7 +116,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
 
     /** Send availability on its own, keeping the value */
     public async updateAvailable(available: boolean) {
-        this.#assertIntegrationLoaded();
+        await this.#assertIntegrationLoaded();
         // Older companions clear the value on an update without a state
         if (!this.companionSupportsAvailable()) {
             throw new InputError(
@@ -140,8 +140,8 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     }
 
     // Store only what Home Assistant got
-    #assertIntegrationLoaded() {
-        if (!this.isIntegrationLoaded) {
+    async #assertIntegrationLoaded() {
+        if (!(await this.waitForIntegration())) {
             throw new InputError(
                 'home-assistant.error.integration_not_loaded',
                 'home-assistant.status.error',

@@ -88,6 +88,11 @@ export default abstract class Integration {
         return this.homeAssistant.isIntegrationLoaded;
     }
 
+    /** See Websocket.waitForIntegration */
+    waitForIntegration(): Promise<boolean> {
+        return this.homeAssistant.waitForIntegration();
+    }
+
     get isRegistered(): boolean {
         return this.registered;
     }
