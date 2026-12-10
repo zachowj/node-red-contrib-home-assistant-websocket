@@ -128,7 +128,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             buttons: [
                 {
                     id: 'ha-tag-update-tag-list',
-                    label: i18n('ha-tag.label.update_tag_list'),
+                    label: i18n('ha-tag.label.refresh_tag_list'),
                     icon: 'fa fa-refresh',
                     click: () => {
                         haServer.getJSON(updateTagList, 'tags', {
@@ -182,12 +182,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             tags = data;
             $tags.editableList('addItems', this.tags as any[]);
             updateTagList(data);
-        });
-
-        $('#update-tag-list').on('click', () => {
-            haServer.getJSON(updateTagList, 'tags', {
-                params: { update: true },
-            });
         });
 
         $devices.editableList({
