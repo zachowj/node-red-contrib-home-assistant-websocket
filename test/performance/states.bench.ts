@@ -1,7 +1,28 @@
 /* eslint-disable @vitest/expect-expect, @vitest/valid-title */
+/*
+ * State-map benchmarks (`pnpm bench:states`).
+ *
+ * The first group compares isolated models of the state update/getter
+ * algorithms (see ./state-map.ts): deep-clone on read (before 94b9a43),
+ * copy on write (after 94b9a43), and the current lazy snapshot. They are not
+ * complete historical versions of the application.
+ *
+ * The last case exercises the real Websocket event handler without listeners.
+ * It compiles a temporary bundle and loads it with Node to avoid Vitest's
+ * module-runner getter overhead; the bundle is removed afterwards.
+ *
+ * Neither group includes network traffic, Node-RED flows, output cloning, or
+ * the Home Assistant library's entity subscription updates. Results depend on
+ * entity contents, read frequency, runtime and hardware; do not treat them as
+ * production latency or fixed thresholds. Vitest reports time per operation
+ * (the workload in each name), not per event.
+ *
+ * Subscription maps can be shared with global context, so event updates must
+ * never mutate them; the lazy model stages updates separately like Websocket.
+ */
 import { build } from 'esbuild';
 import { EventEmitter } from 'events';
-import { mkdtemp, rm, rmdir, writeFile } from 'fs/promises';
+import { mkdtemp, rm, writeFile } from 'fs/promises';
 import { HassEvent } from 'home-assistant-js-websocket';
 import { createRequire } from 'module';
 import { join } from 'path';
@@ -142,7 +163,6 @@ it(`${entityCount} entities: current Websocket event handler`, async ({
             { time: 200, iterations: 20, warmupTime: 100, warmupIterations: 2 },
         );
     } finally {
-        await rm(bundlePath, { force: true });
-        await rmdir(directory);
+        await rm(directory, { recursive: true, force: true });
     }
 }, 120000);
