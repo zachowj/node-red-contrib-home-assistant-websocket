@@ -1,0 +1,70 @@
+name: Add issues to project board
+
+# Adds every new issue to the Node-RED/Home Assistant project board
+# (https://github.com/users/zachowj/projects/1) with Status "Todo" and the
+# "Project" field set to this repository.
+# Needs a PROJECT_TOKEN secret: a classic token with the project and repo scopes.
+
+on:
+  issues:
+    types: [opened, reopened, transferred]
+
+permissions: {}
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'zachowj'
+    steps:
+      - name: Add issue to board and set fields
+        uses: actions/github-script@v9
+        env:
+          PROJECT_ID: PVT_kwHOAkGxDc0oNw
+          STATUS_FIELD_ID: PVTSSF_lAHOAkGxDc0oN84AASj4
+          STATUS_TODO_OPTION_ID: f75ad846
+          PROJECT_FIELD_ID: PVTSSF_lAHOAkGxDc0oN84bWfNU
+          PROJECT_OPTION_ID: b3d5e14e # Websocket nodes
+        with:
+          github-token: ${{ secrets.PROJECT_TOKEN }}
+          script: |
+            const env = process.env;
+            const { addProjectV2ItemById } = await github.graphql(
+              `mutation ($project: ID!, $content: ID!) {
+                addProjectV2ItemById(input: { projectId: $project, contentId: $content }) {
+                  item { id }
+                }
+              }`,
+              { project: env.PROJECT_ID, content: context.payload.issue.node_id },
+            );
+            const itemId = addProjectV2ItemById.item.id;
+
+            const setOption = (field, option) =>
+              github.graphql(
+                `mutation ($project: ID!, $item: ID!, $field: ID!, $option: String!) {
+                  updateProjectV2ItemFieldValue(input: {
+                    projectId: $project, itemId: $item, fieldId: $field,
+                    value: { singleSelectOptionId: $option }
+                  }) { projectV2Item { id } }
+                }`,
+                { project: env.PROJECT_ID, item: itemId, field, option },
+              );
+
+            await setOption(env.PROJECT_FIELD_ID, env.PROJECT_OPTION_ID);
+
+            // Only set Status when the item has none, so a reopened issue keeps its column.
+            const { node } = await github.graphql(
+              `query ($item: ID!) {
+                node(id: $item) {
+                  ... on ProjectV2Item {
+                    fieldValueByName(name: "Status") {
+                      ... on ProjectV2ItemFieldSingleSelectValue { optionId }
+                    }
+                  }
+                }
+              }`,
+              { item: itemId },
+            );
+            if (!node.fieldValueByName) {
+              await setOption(env.STATUS_FIELD_ID, env.STATUS_TODO_OPTION_ID);
+            }
+            core.info(`Issue #${context.payload.issue.number} is on the board as ${itemId}`);
