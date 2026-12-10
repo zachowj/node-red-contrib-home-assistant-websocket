@@ -18,6 +18,8 @@ export default defineUserConfig({
     title: 'node-red-contrib-home-assistant-websocket',
     description:
         'A suite of nodes that seamlessly integrates Home Assistant with Node-RED',
+    // VuePress defaults plus agent-skill config and ADRs, which are not user documentation.
+    pagePatterns: ['**/*.md', '!.vuepress', '!node_modules', '!agents', '!adr'],
     head: [
         [
             'link',

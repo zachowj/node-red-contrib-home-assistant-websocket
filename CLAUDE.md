@@ -72,3 +72,17 @@ Entity nodes (sensor, switch, button, number, select, text, time-entity...), dev
 ## Tests
 
 Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `homeAssistant/`, `helpers/`, `migrations/`, `editor/`), `integration/` holds multi-component scenarios, and `performance/` holds the benchmarks. Reusable controller harnesses live in `test/helpers/` (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`); use them rather than building node mocks by hand. Mocks use `vitest-mock-extended` and `nock` for HTTP. CI runs the suite against several Node and Node-RED versions.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default roles mapped to this repo's existing labels (`triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
