@@ -165,6 +165,20 @@ function getServices(req: CustomRequest, res: Response): void {
     res.json(services ?? []);
 }
 
+/**
+ * Returns every flattened property path of an object. Arrays are listed both
+ * by index (e.g. `attributes.supported_color_modes.0`) and as a whole
+ * (e.g. `attributes.supported_color_modes`).
+ */
+export function getPropertyPaths(obj: object): string[] {
+    return Array.from(
+        new Set([
+            ...Object.keys(flatten(obj)),
+            ...Object.keys(flatten(obj, { safe: true })),
+        ]),
+    );
+}
+
 function getProperties(req: CustomRequest, res: Response): void {
     let flat: (string | string[])[] = [];
     const entityId = req.query.entityId?.toString();
@@ -174,7 +188,7 @@ function getProperties(req: CustomRequest, res: Response): void {
         : req?.homeAssistant?.websocket.getStates();
 
     if (Array.isArray(entity)) {
-        flat = Object.keys(flatten(entity)).filter(
+        flat = getPropertyPaths(entity).filter(
             (e) =>
                 req?.query?.term && e.indexOf(req.query.term.toString()) !== -1,
         );
@@ -185,7 +199,7 @@ function getProperties(req: CustomRequest, res: Response): void {
             return;
         }
         flat = Object.values(entities).map((entity) =>
-            Object.keys(flatten(entity)),
+            getPropertyPaths(entity),
         );
     }
     const uniqProperties = Array.from(
