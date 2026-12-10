@@ -97,3 +97,25 @@ To run the tests, use:
 ```sh
 pnpm test
 ```
+
+### State Map Benchmarks
+
+Run `pnpm bench:states` to compare state-map operations before and after
+commit `94b9a43`, and a simplified lazy snapshot cache. Each benchmark operation
+uses 3,400 synthetic entities and the workload stated in its name; Vitest
+reports time and throughput per operation, not per event.
+Each case runs at least 20 measured samples, so slow cases can take a while.
+
+The three implementations are isolated models of the state update and getter
+algorithms, not complete historical versions of the application. The separate
+Websocket benchmarks exercise the current event handler without listeners. They
+compile a fresh temporary bundle and load it with Node to avoid Vitest's
+module-runner getter overhead; the bundle is removed after the benchmark.
+Neither benchmark includes network traffic, Node-RED flows, output cloning, or
+the Home Assistant library's entity subscription updates. Results depend on
+entity contents, read frequency, runtime, and hardware; do not treat them as
+production latency or fixed performance thresholds.
+
+The lazy snapshot model is simplified. The current Websocket handler stages
+updates separately from subscription maps, which can be shared with global
+context; its performance is measured by the separate handler benchmark.

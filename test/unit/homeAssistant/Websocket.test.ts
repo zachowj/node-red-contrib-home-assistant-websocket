@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import ClientEvents from '../../../src/common/events/ClientEvents';
 import { Credentials } from '../../../src/homeAssistant';
 import Websocket, {
+    ClientEvent,
     ClientState,
     WebsocketConfig,
 } from '../../../src/homeAssistant/Websocket';
@@ -24,9 +25,11 @@ function entity(id: string, state: string) {
 
 describe('Websocket state access', function () {
     let websocket: Websocket;
+    let eventBus: EventEmitter;
 
     beforeEach(function () {
-        websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
+        eventBus = new EventEmitter();
+        websocket = new Websocket({} as WebsocketConfig, eventBus);
         websocket.states = {
             'sensor.a': entity('sensor.a', 'on'),
         } as unknown as HassEntityStates;
@@ -39,9 +42,14 @@ describe('Websocket state access', function () {
         );
     });
 
-    it('replaces the states map on a state_changed event', function () {
+    it('caches snapshots and updates single-entity reads before emitting', function () {
         const before = websocket.getStates();
         const newState = entity('sensor.a', 'off');
+        const listener = vi.fn(() => {
+            expect(websocket.getState('sensor.a')).toBe(newState);
+            expect(websocket.getStates()['sensor.a']).toBe(newState);
+        });
+        eventBus.on('ha_events:state_changed', listener);
 
         websocket.onClientEvents({
             event_type: 'state_changed',
@@ -49,8 +57,109 @@ describe('Websocket state access', function () {
         } as unknown as HassEvent);
 
         expect(websocket.getState('sensor.a')).toBe(newState);
-        expect(websocket.getStates()).not.toBe(before);
+        const after = websocket.getStates();
+        expect(after).not.toBe(before);
+        expect(websocket.getStates()).toBe(after);
         expect(before['sensor.a'].state).toBe('on');
+        expect(listener).toHaveBeenCalledOnce();
+    });
+
+    it('combines multiple updates without changing subscription maps or snapshots', function () {
+        const initialStates = {
+            'sensor.a': entity('sensor.a', 'on'),
+            'sensor.b': entity('sensor.b', 'on'),
+        } as unknown as HassEntityStates;
+        websocket.onClientStates(initialStates);
+        const before = websocket.getStates();
+
+        for (const [id, state] of [
+            ['sensor.a', 'off'],
+            ['sensor.b', 'off'],
+            ['sensor.a', 'unavailable'],
+        ]) {
+            websocket.onClientEvents({
+                event_type: 'state_changed',
+                data: { entity_id: id, new_state: entity(id, state) },
+            } as unknown as HassEvent);
+        }
+
+        expect(initialStates['sensor.a'].state).toBe('on');
+        expect(initialStates['sensor.b'].state).toBe('on');
+        expect(before).toBe(initialStates);
+        expect(websocket.getState('sensor.a')?.state).toBe('unavailable');
+        expect(websocket.getState('sensor.b')?.state).toBe('off');
+        const after = websocket.getStates();
+        expect(after['sensor.a'].state).toBe('unavailable');
+        expect(after['sensor.b'].state).toBe('off');
+        expect(websocket.states).toBe(after);
+        expect(before['sensor.a'].state).toBe('on');
+
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.a',
+                new_state: entity('sensor.a', 'on'),
+            },
+        } as unknown as HassEvent);
+        expect(after['sensor.a'].state).toBe('unavailable');
+        expect(websocket.getStates()['sensor.a'].state).toBe('on');
+    });
+
+    it('discards pending updates when a new subscription map arrives', function () {
+        const eventBus = new EventEmitter();
+        const received = vi.fn();
+        eventBus.on(ClientEvent.StatesUpdated, received);
+        websocket = new Websocket({} as WebsocketConfig, eventBus);
+        const first = {
+            'sensor.a': entity('sensor.a', 'on'),
+            'sensor.b': entity('sensor.b', 'on'),
+        } as unknown as HassEntityStates;
+        websocket.onClientStates(first);
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.a',
+                new_state: entity('sensor.a', 'off'),
+            },
+        } as unknown as HassEvent);
+        const before = websocket.getStates();
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.b',
+                new_state: entity('sensor.b', 'off'),
+            },
+        } as unknown as HassEvent);
+
+        const replacement = {
+            'sensor.a': entity('sensor.a', 'idle'),
+        } as unknown as HassEntityStates;
+        websocket.onClientStates(replacement);
+
+        expect(websocket.getStates()).toBe(replacement);
+        expect(received).toHaveBeenLastCalledWith(replacement);
+        expect(websocket.getState('sensor.a')?.state).toBe('idle');
+        expect(websocket.getState('sensor.b')).toBeUndefined();
+        expect(before['sensor.a'].state).toBe('off');
+        expect(before['sensor.b'].state).toBe('on');
+    });
+
+    it('discards pending updates when the public states map is replaced', function () {
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.a',
+                new_state: entity('sensor.a', 'off'),
+            },
+        } as unknown as HassEvent);
+        const replacement = {
+            'sensor.b': entity('sensor.b', 'on'),
+        } as unknown as HassEntityStates;
+        websocket.states = replacement;
+
+        expect(websocket.getStates()).toBe(replacement);
+        expect(websocket.getState('sensor.a')).toBeUndefined();
+        expect(websocket.getState('sensor.b')).toBe(replacement['sensor.b']);
     });
 
     it('keeps global context synchronized with entity subscription updates', function () {
@@ -78,6 +187,20 @@ describe('Websocket state access', function () {
         } as unknown as HassEntityStates;
 
         websocket.onClientStates(initialStates);
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.a',
+                new_state: entity('sensor.a', 'pending'),
+            },
+        } as unknown as HassEvent);
+
+        expect(contextSet).toHaveBeenLastCalledWith(
+            'homeassistant.server.states',
+            initialStates,
+        );
+        expect(initialStates['sensor.a'].state).toBe('on');
+
         websocket.onClientStates(updatedStates);
 
         expect(editorContext).toBeInstanceOf(EditorContext);

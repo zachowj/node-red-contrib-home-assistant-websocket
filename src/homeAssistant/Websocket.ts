@@ -121,6 +121,8 @@ export default class Websocket {
     #isFloorRegistryLoaded = false;
     #isLabelRegistryLoaded = false;
     #isAllRegistriesLoaded = false;
+    #states: HassEntityStates = {};
+    #stateUpdates = new Map<string, HassEntityState>();
 
     areas: HassAreas = [];
     client!: Connection;
@@ -131,7 +133,6 @@ export default class Websocket {
     connectionState = ClientState.Disconnected;
     integrationVersion = NO_VERSION;
     isHomeAssistantRunning = false;
-    states: HassEntityStates = {};
     services: HassServices = {};
     tags: HassTags | null = null;
 
@@ -152,6 +153,23 @@ export default class Websocket {
 
     get isStatesLoaded(): boolean {
         return this.#statesLoaded;
+    }
+
+    get states(): HassEntityStates {
+        if (this.#stateUpdates.size > 0) {
+            const snapshot = { ...this.#states };
+            for (const [entityId, state] of this.#stateUpdates) {
+                snapshot[entityId] = state;
+            }
+            this.#states = snapshot;
+            this.#stateUpdates.clear();
+        }
+        return this.#states;
+    }
+
+    set states(states: HassEntityStates) {
+        this.#states = states;
+        this.#stateUpdates.clear();
     }
 
     #emitEvent(event: string, data?: DeepReadonly<object | string>) {
@@ -492,8 +510,8 @@ export default class Websocket {
             const state = event?.event?.new_state;
             // Validate a minimum state_changed event
             if (state && entityId) {
-                // Replace the map so readers holding the old one see a stable snapshot
-                this.states = { ...this.states, [entityId]: state };
+                // Subscription maps and previously returned snapshots may be shared.
+                this.#stateUpdates.set(entityId, state);
             } else {
                 debug(
                     `Not processing ${HaEvent.StateChanged} event: ${JSON.stringify(
@@ -745,7 +763,7 @@ export default class Websocket {
     }
 
     getState(entityId: string): DeepReadonly<HassEntityState> | undefined {
-        return this.states[entityId];
+        return this.#stateUpdates.get(entityId) ?? this.#states[entityId];
     }
 
     getServices(): DeepReadonly<HassServices> {
