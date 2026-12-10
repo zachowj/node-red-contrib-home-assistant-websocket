@@ -49,12 +49,13 @@ export default class Zone extends ExposeAsController {
     }
 
     #getZones() {
-        const entities = this.homeAssistant.websocket.getStates();
+        // Look up configured zones directly; getStates() would materialize a
+        // full snapshot on every state change.
+        const websocket = this.homeAssistant.websocket;
         const zones: DeepReadonly<HassEntity>[] = [];
-        for (const entityId in entities) {
-            if (this.node.config.zones.includes(entityId)) {
-                zones.push(entities[entityId]);
-            }
+        for (const entityId of new Set(this.node.config.zones)) {
+            const zone = websocket.getState(entityId);
+            if (zone) zones.push(zone);
         }
 
         return zones;
