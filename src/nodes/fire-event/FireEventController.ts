@@ -4,7 +4,7 @@ import InputOutputController, {
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource } from '../../common/services/InputService';
 import { TypedInputTypes } from '../../const';
-import { renderTemplate } from '../../helpers/mustache';
+import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { FireEventNode, FireEventNodeProperties } from '.';
 
 export default class FireEventController extends InputOutputController<
@@ -21,8 +21,7 @@ export default class FireEventController extends InputOutputController<
             throw new NoConnectionError();
         }
 
-        const getEntity = (id: string) =>
-            this.homeAssistant.websocket.getState(id);
+        const getEntity = entityLookup(this.homeAssistant.websocket);
 
         const eventType =
             parsedMessage.event.source === DataSource.Message

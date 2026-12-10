@@ -11,6 +11,18 @@ import { containsMustache } from './utils';
 
 const { Context, render } = mustache;
 
+export type EntityLookup = (entityId: string) => HassEntityState | undefined;
+
+/**
+ * Build a single-entity lookup for templates. Prefer this over passing
+ * getStates(), which can materialize a full state snapshot.
+ */
+export function entityLookup(websocket: {
+    getState(entityId: string): HassEntityState | undefined;
+}): EntityLookup {
+    return (entityId) => websocket.getState(entityId);
+}
+
 function parseContext(key: string) {
     const match = /^(flow|global)(\[(\w+)\])?\.(.+)/.exec(key);
     if (match) {
@@ -32,13 +44,13 @@ function parseContext(key: string) {
 
 class CustomContext extends Context {
     readonly #nodeContext: NodeContext;
-    readonly #getEntity: (entityId: string) => HassEntityState | undefined;
+    readonly #getEntity: EntityLookup;
 
     constructor(
         view: any,
         parentContext: CustomContext | undefined,
         nodeContext: NodeContext,
-        getEntity: (entityId: string) => HassEntityState | undefined,
+        getEntity: EntityLookup,
     ) {
         super(view, parentContext);
         this.#nodeContext = nodeContext;
@@ -99,7 +111,7 @@ export function renderTemplate(
     str: string,
     message: NodeMessage,
     nodeContext: NodeContext,
-    getEntity: (entityId: string) => HassEntityState | undefined,
+    getEntity: EntityLookup,
     altTags = false,
 ): string {
     if (
@@ -121,7 +133,7 @@ export function renderTemplate(
 export function generateRenderTemplate(
     message: NodeMessage,
     context: NodeContext,
-    getEntity: (entityId: string) => HassEntityState | undefined,
+    getEntity: EntityLookup,
 ) {
     return (template: string, altTags = false) =>
         renderTemplate(template, message, context, getEntity, altTags);

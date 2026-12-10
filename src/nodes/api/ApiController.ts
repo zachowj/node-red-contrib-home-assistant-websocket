@@ -6,7 +6,7 @@ import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
 import { TypedInputTypes } from '../../const';
-import { generateRenderTemplate } from '../../helpers/mustache';
+import { entityLookup, generateRenderTemplate } from '../../helpers/mustache';
 import { ApiNode, ApiNodeProperties } from '.';
 import { ApiMethod, ApiProtocol } from './const';
 
@@ -28,7 +28,7 @@ export default class ApiController extends InputOutputController<
         const renderTemplate = generateRenderTemplate(
             message,
             this.node.context(),
-            (id) => this.homeAssistant.websocket.getState(id),
+            entityLookup(this.homeAssistant.websocket),
         );
 
         let data;

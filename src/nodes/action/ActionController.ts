@@ -11,7 +11,7 @@ import { DataSource } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
-import { generateRenderTemplate } from '../../helpers/mustache';
+import { entityLookup, generateRenderTemplate } from '../../helpers/mustache';
 import { isNodeRedEnvVar } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
@@ -42,7 +42,7 @@ export default class ActionController extends InputOutputController<
         const render = generateRenderTemplate(
             message,
             this.node.context(),
-            (id) => this.homeAssistant.websocket.getState(id),
+            entityLookup(this.homeAssistant.websocket),
         );
 
         let action: string = parsedMessage.action.value;
@@ -245,7 +245,7 @@ export default class ActionController extends InputOutputController<
         const render = generateRenderTemplate(
             message,
             this.node.context(),
-            (id) => this.homeAssistant.websocket.getState(id),
+            entityLookup(this.homeAssistant.websocket),
         );
 
         const map: Record<string, string> = {

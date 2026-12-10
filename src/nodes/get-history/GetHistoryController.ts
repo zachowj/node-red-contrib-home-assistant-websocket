@@ -7,7 +7,7 @@ import SendSplitMixin from '../../common/controllers/SendSplitMixin';
 import InputError from '../../common/errors/InputError';
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource } from '../../common/services/InputService';
-import { renderTemplate } from '../../helpers/mustache';
+import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { GetHistoryNode, GetHistoryNodeProperties } from '.';
 import { EntityFilterType, OutputType } from './const';
 
@@ -39,7 +39,7 @@ export default class GetHistoryController extends SendSplitController {
                 parsedMessage.entityId.value,
                 message,
                 this.node.context(),
-                (id) => this.homeAssistant.websocket.getState(id),
+                entityLookup(this.homeAssistant.websocket),
             );
         }
         if (parsedMessage.entityIdType.value === EntityFilterType.Regex) {
