@@ -105,6 +105,23 @@ describe('Websocket state access', function () {
         expect(websocket.getStates()['sensor.a'].state).toBe('on');
     });
 
+    it('exposes new entities before and after snapshot materialization', function () {
+        const before = websocket.getStates();
+        const newState = entity('sensor.new', 'on');
+
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: { entity_id: 'sensor.new', new_state: newState },
+        } as unknown as HassEvent);
+
+        expect(websocket.getState('sensor.new')).toBe(newState);
+        expect(before['sensor.new']).toBeUndefined();
+        const after = websocket.getStates();
+        expect(after['sensor.new']).toBe(newState);
+        expect(before['sensor.new']).toBeUndefined();
+        expect(websocket.getState('sensor.new')).toBe(newState);
+    });
+
     it('discards pending updates when a new subscription map arrives', function () {
         const eventBus = new EventEmitter();
         const received = vi.fn();

@@ -48,24 +48,31 @@ export class AfterCommit implements StateMap {
 }
 
 export class LazySnapshot implements StateMap {
-    private snapshot: Readonly<HassEntityStates> | undefined;
     private states: HassEntityStates;
+    private updates = new Map<string, HassEntityState>();
 
     constructor(states: HassEntityStates) {
-        this.states = { ...states };
+        this.states = states;
     }
 
     update(state: HassEntityState): void {
-        this.states[state.entity_id] = state;
-        this.snapshot = undefined;
+        this.updates.set(state.entity_id, state);
     }
 
     getState(entityId: string): Readonly<HassEntityState> | undefined {
-        return this.states[entityId];
+        return this.updates.get(entityId) ?? this.states[entityId];
     }
 
     getStates(): Readonly<HassEntityStates> {
-        return (this.snapshot ??= { ...this.states });
+        if (this.updates.size > 0) {
+            const snapshot = { ...this.states };
+            for (const [entityId, state] of this.updates) {
+                snapshot[entityId] = state;
+            }
+            this.states = snapshot;
+            this.updates.clear();
+        }
+        return this.states;
     }
 }
 

@@ -155,6 +155,7 @@ export default class Websocket {
         return this.#statesLoaded;
     }
 
+    // Reading the full map materializes pending updates; avoid this on the event path.
     get states(): HassEntityStates {
         if (this.#stateUpdates.size > 0) {
             const snapshot = { ...this.#states };
