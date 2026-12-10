@@ -1,5 +1,6 @@
 import { HassServices } from 'home-assistant-js-websocket';
 
+import { getSortedPropertyPaths } from '../helpers/properties';
 import {
     HassArea,
     HassFloor,
@@ -231,45 +232,13 @@ export function getLabels(serverId: string): HassLabel[] {
 export function getProperties(serverId: string, entityId: string): string[] {
     if (!(serverId in entities)) return [];
 
-    const flat =
+    return getSortedPropertyPaths(
         entityId in entities[serverId]
-            ? Object.keys(flatten(entities[serverId][entityId]))
-            : Object.values(entities[serverId]).map((entity) =>
-                  Object.keys(flatten(entity)),
-              );
-    const uniqProperties = [
-        ...new Set([].concat(...(flat as any))),
-    ] as string[];
-    const sortedProperties = uniqProperties.sort((a, b) => {
-        if (!a.includes('.') && b.includes('.')) return -1;
-        if (a.includes('.') && !b.includes('.')) return 1;
-        if (a < b) return -1;
-        if (a > b) return 1;
-
-        return 0;
-    });
-
-    return sortedProperties;
+            ? [entities[serverId][entityId]]
+            : Object.values(entities[serverId]),
+    );
 }
 
 export function getServices(serverId: string): HassServices {
     return services[serverId] ?? {};
-}
-
-function flatten(object: any, path?: string, separator = '.'): any {
-    return Object.keys(object).reduce((acc, key) => {
-        const value = object[key];
-        const newPath = [path, key].filter(Boolean).join(separator);
-        const isObject = [
-            typeof value === 'object',
-            value !== null,
-            !(value instanceof Date),
-            !(value instanceof RegExp),
-            !(Array.isArray(value) && value.length === 0),
-        ].every(Boolean);
-
-        return isObject
-            ? { ...acc, ...flatten(value, newPath, separator) }
-            : { ...acc, [newPath]: value };
-    }, {});
 }
