@@ -197,11 +197,8 @@ export default class WaitUntil extends InputOutputController<
             config.entities[IdSelectorType.Entity] =
                 parsedMessage.entities.value[IdSelectorType.Entity].map(
                     (e: string) =>
-                        renderTemplate(
-                            e,
-                            message,
-                            this.node.context(),
-                            this.#homeAssistant.websocket.getStates(),
+                        renderTemplate(e, message, this.node.context(), (id) =>
+                            this.#homeAssistant.websocket.getState(id),
                         ),
                 );
         }

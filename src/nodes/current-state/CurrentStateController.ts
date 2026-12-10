@@ -48,7 +48,7 @@ export default class CurrentStateController extends InputOutputController<
             parsedMessage.entityId.value,
             message,
             this.node.context(),
-            this.#homeAssistant.websocket.getStates(),
+            (id) => this.#homeAssistant.websocket.getState(id),
         );
 
         const state = this.#homeAssistant.websocket.getState(entityId);

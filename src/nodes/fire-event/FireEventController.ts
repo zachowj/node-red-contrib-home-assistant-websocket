@@ -21,6 +21,9 @@ export default class FireEventController extends InputOutputController<
             throw new NoConnectionError();
         }
 
+        const getEntity = (id: string) =>
+            this.homeAssistant.websocket.getState(id);
+
         const eventType =
             parsedMessage.event.source === DataSource.Message
                 ? parsedMessage.event.value
@@ -28,7 +31,7 @@ export default class FireEventController extends InputOutputController<
                       parsedMessage.event.value,
                       message,
                       this.node.context(),
-                      this.homeAssistant.websocket.getStates(),
+                      getEntity,
                   );
 
         let eventData: unknown;
@@ -49,7 +52,7 @@ export default class FireEventController extends InputOutputController<
                         : parsedMessage.data.value,
                     message,
                     this.node.context(),
-                    this.homeAssistant.websocket.getStates(),
+                    getEntity,
                 );
                 try {
                     eventData = JSON.parse(dataString);
