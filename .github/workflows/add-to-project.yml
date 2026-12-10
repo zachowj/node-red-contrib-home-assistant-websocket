@@ -1,43 +1,83 @@
 name: Add issues to project board
 
-# Adds every new issue to the Node-RED/Home Assistant project board
-# (https://github.com/users/zachowj/projects/1) with Status "Todo" and the
-# "Project" field set to this repository.
+# Keeps issues in this repository in sync with the Node-RED/Home Assistant
+# project board (https://github.com/users/zachowj/projects/1):
+# - A new issue gets the "triage" label and lands on the board with Status
+#   "Triage" and the "Project" field set to this repository.
+# - Adding the "triage" label to any issue moves it to Triage.
+# - Removing the "triage" label moves it from Triage to Todo.
 # Needs a PROJECT_TOKEN secret: a classic token with the project and repo scopes.
 
 on:
   issues:
-    types: [opened, reopened, transferred]
+    types: [opened, reopened, transferred, labeled, unlabeled]
 
 permissions: {}
 
+concurrency:
+  group: project-board-issue-${{ github.event.issue.number }}
+
 jobs:
-  add-to-project:
+  sync:
     runs-on: ubuntu-latest
-    # Skip the issue written by project-board-report.yml.
-    if: github.repository_owner == 'zachowj' && github.event.issue.title != 'Project board weekly report'
+    # Skip the issue written by project-board-report.yml, and label events
+    # for any label other than "triage".
+    if: >-
+      github.repository_owner == 'zachowj' &&
+      github.event.issue.title != 'Project board weekly report' &&
+      (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
+      github.event.label.name == 'triage')
     steps:
-      - name: Add issue to board and set fields
+      - name: Sync issue with the board
         uses: actions/github-script@v9
         env:
           PROJECT_ID: PVT_kwHOAkGxDc0oNw
           STATUS_FIELD_ID: PVTSSF_lAHOAkGxDc0oN84AASj4
-          STATUS_TODO_OPTION_ID: f75ad846
           PROJECT_FIELD_ID: PVTSSF_lAHOAkGxDc0oN84bWfNU
           PROJECT_OPTION_ID: b3d5e14e # Websocket nodes
+          TRIAGE_LABEL: triage
         with:
           github-token: ${{ secrets.PROJECT_TOKEN }}
           script: |
             const env = process.env;
+            const action = context.payload.action;
+            const issue = context.payload.issue;
+
+            // Look up the Status options by name so new columns need no ID changes.
+            const { node: statusField } = await github.graphql(
+              `query ($field: ID!) {
+                node(id: $field) {
+                  ... on ProjectV2SingleSelectField { options { id name } }
+                }
+              }`,
+              { field: env.STATUS_FIELD_ID },
+            );
+            const statusOption = (name) => {
+              const option = statusField.options.find(
+                (o) => o.name.toLowerCase() === name.toLowerCase(),
+              );
+              if (!option) throw new Error(`The board has no "${name}" Status option`);
+              return option.id;
+            };
+
+            // Add the issue to the board (returns the existing item if it is already there).
             const { addProjectV2ItemById } = await github.graphql(
               `mutation ($project: ID!, $content: ID!) {
                 addProjectV2ItemById(input: { projectId: $project, contentId: $content }) {
-                  item { id }
+                  item {
+                    id
+                    status: fieldValueByName(name: "Status") {
+                      ... on ProjectV2ItemFieldSingleSelectValue { name }
+                    }
+                    project: fieldValueByName(name: "Project") {
+                      ... on ProjectV2ItemFieldSingleSelectValue { name }
+                    }
+                  }
                 }
               }`,
-              { project: env.PROJECT_ID, content: context.payload.issue.node_id },
+              { project: env.PROJECT_ID, content: issue.node_id },
             );
-            const itemId = addProjectV2ItemById.item.id;
+            const item = addProjectV2ItemById.item;
 
             const setOption = (field, option) =>
               github.graphql(
@@ -47,25 +87,35 @@ jobs:
                     value: { singleSelectOptionId: $option }
                   }) { projectV2Item { id } }
                 }`,
-                { project: env.PROJECT_ID, item: itemId, field, option },
+                { project: env.PROJECT_ID, item: item.id, field, option },
               );
 
-            await setOption(env.PROJECT_FIELD_ID, env.PROJECT_OPTION_ID);
-
-            // Only set Status when the item has none, so a reopened issue keeps its column.
-            const { node } = await github.graphql(
-              `query ($item: ID!) {
-                node(id: $item) {
-                  ... on ProjectV2Item {
-                    fieldValueByName(name: "Status") {
-                      ... on ProjectV2ItemFieldSingleSelectValue { optionId }
-                    }
-                  }
-                }
-              }`,
-              { item: itemId },
-            );
-            if (!node.fieldValueByName) {
-              await setOption(env.STATUS_FIELD_ID, env.STATUS_TODO_OPTION_ID);
+            if (!item.project) {
+              await setOption(env.PROJECT_FIELD_ID, env.PROJECT_OPTION_ID);
             }
-            core.info(`Issue #${context.payload.issue.number} is on the board as ${itemId}`);
+
+            const current = item.status ? item.status.name : null;
+            const hasTriageLabel = issue.labels.some((l) => l.name === env.TRIAGE_LABEL);
+            let status = null;
+
+            if (action === 'opened' || action === 'transferred' || (action === 'reopened' && !current)) {
+              status = 'Triage';
+              if (!hasTriageLabel) {
+                await github.rest.issues.addLabels({
+                  ...context.repo,
+                  issue_number: issue.number,
+                  labels: [env.TRIAGE_LABEL],
+                });
+              }
+            } else if (action === 'labeled') {
+              status = 'Triage';
+            } else if (action === 'unlabeled' && (!current || current === 'Triage')) {
+              status = 'Todo';
+            }
+
+            if (status && status !== current) {
+              await setOption(env.STATUS_FIELD_ID, statusOption(status));
+            }
+            core.info(
+              `Issue #${issue.number} (${action}): item ${item.id}, Status ${current || 'none'} -> ${status || current || 'none'}`,
+            );
