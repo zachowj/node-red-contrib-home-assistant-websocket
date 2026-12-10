@@ -12,7 +12,7 @@
       "server": "Server",
       "tag": "Tag",
       "tags": "Tags",
-      "update_tag_list": "update tag list"
+      "refresh_tag_list": "refresh tag list"
     }
   }
 }
