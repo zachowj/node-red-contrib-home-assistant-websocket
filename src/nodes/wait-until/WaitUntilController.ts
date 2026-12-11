@@ -45,6 +45,13 @@ interface SavedConfig extends Omit<
     done: NodeDone;
 }
 
+// One input's wait. `ended` is set by whichever outcome (match, timeout or
+// reset) finishes it first, so the others neither send nor call `done`.
+interface Wait {
+    done: NodeDone;
+    ended: boolean;
+}
+
 export const resetSchema = Joi.object({
     reset: Joi.any().required(),
 }).unknown(true);
@@ -63,6 +70,7 @@ export default class WaitUntil extends InputOutputController<
     #savedMessage?: NodeMessage;
     #timeoutId?: NodeJS.Timeout;
     #hasDeprecatedWarned = false;
+    #wait?: Wait;
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -140,6 +148,7 @@ export default class WaitUntil extends InputOutputController<
         }
 
         const { send, done } = this.#savedConfig;
+        const wait = this.#wait;
         clearTimeout(this.#timeoutId);
         this.#active = false;
         this.status.setSuccess('ha-wait-until.status.true');
@@ -151,6 +160,9 @@ export default class WaitUntil extends InputOutputController<
                 entity: event.new_state,
             },
         );
+
+        if (!wait || wait.ended) return;
+        wait.ended = true;
 
         send([this.#savedMessage, null]);
         done();
@@ -252,6 +264,8 @@ export default class WaitUntil extends InputOutputController<
 
         this.#savedMessage = message;
         this.#active = true;
+        const wait: Wait = { done, ended: false };
+        this.#wait = wait;
         let statusText = 'ha-wait-until.status.waiting';
 
         if (timeout > 0) {
@@ -260,6 +274,9 @@ export default class WaitUntil extends InputOutputController<
 
             this.#timeoutId = setTimeoutWithErrorHandling(
                 async () => {
+                    if (!this.#active) return;
+                    this.#active = false;
+
                     let state: DeepReadonly<HassEntity> | undefined;
                     if (this.#isSingleEntitySelected()) {
                         state = this.#homeAssistant.websocket.getState(
@@ -275,8 +292,13 @@ export default class WaitUntil extends InputOutputController<
                         },
                     );
 
-                    this.#active = false;
-                    this.status.setFailed('ha-wait-until.status.timed_out');
+                    if (wait.ended) return;
+                    wait.ended = true;
+
+                    // A newer wait owns the status
+                    if (this.#wait === wait) {
+                        this.status.setFailed('ha-wait-until.status.timed_out');
+                    }
                     send([null, message]);
                     done();
                 },
@@ -321,6 +343,11 @@ export default class WaitUntil extends InputOutputController<
     #onResetInput(): boolean {
         clearTimeout(this.#timeoutId);
         this.#active = false;
+        const wait = this.#wait;
+        if (wait && !wait.ended) {
+            wait.ended = true;
+            wait.done();
+        }
         this.status.setText('reset');
 
         return true;
