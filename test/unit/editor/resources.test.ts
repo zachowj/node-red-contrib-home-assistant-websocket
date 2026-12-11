@@ -1,18 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-type Translations = Record<string, string>;
-
 describe('editor resource helper', () => {
     let pending: {
         url: string;
-        resolve: (value: Translations) => void;
+        resolve: (value: unknown) => void;
         reject: () => void;
     }[];
     let getTranslations: typeof import('../../../src/editor/resources').getTranslations;
 
     const getJSON = vi.fn((url: string) => {
         const callbacks: {
-            done?: (value: Translations) => void;
+            done?: (value: unknown) => void;
             fail?: () => void;
         } = {};
         pending.push({
@@ -21,7 +19,7 @@ describe('editor resource helper', () => {
             reject: () => callbacks.fail?.(),
         });
         const jqXHR = {
-            done: (callback: (value: Translations) => void) => {
+            done: (callback: (value: unknown) => void) => {
                 callbacks.done = callback;
                 return jqXHR;
             },
@@ -116,4 +114,22 @@ describe('editor resource helper', () => {
 
         expect(await second).toEqual(hue);
     });
+
+    it.each([
+        ['an array', ['component.hue.a']],
+        ['a string', 'oops'],
+        ['null', null],
+    ])(
+        'resolves %s response to {} and does not remember it',
+        async (_, body) => {
+            const first = getTranslations('server1', 'device_automation', [
+                'hue',
+            ]);
+            pending[0].resolve(body);
+            expect(await first).toEqual({});
+
+            getTranslations('server1', 'device_automation', ['hue']);
+            expect(getJSON).toHaveBeenCalledTimes(2);
+        },
+    );
 });

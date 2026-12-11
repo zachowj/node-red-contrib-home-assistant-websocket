@@ -9,6 +9,10 @@ const remembered = new Map<string, HassTranslations>();
 // Requests in flight, so callers asking at the same time share one
 const inFlight = new Map<string, Promise<HassTranslations>>();
 
+function isTranslations(value: unknown): value is HassTranslations {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
 function request(url: string): Promise<HassTranslations> {
     const cached = remembered.get(url);
     if (cached) return Promise.resolve(cached);
@@ -18,12 +22,15 @@ function request(url: string): Promise<HassTranslations> {
 
     const promise = new Promise<HassTranslations>((resolve) => {
         $.getJSON(url)
-            .done((results: HassTranslations) => {
-                const valid = results && typeof results === 'object';
-                if (valid && Object.keys(results).length > 0) {
+            .done((results: unknown) => {
+                if (!isTranslations(results)) {
+                    resolve({});
+                    return;
+                }
+                if (Object.keys(results).length > 0) {
                     remembered.set(url, results);
                 }
-                resolve(valid ? results : {});
+                resolve(results);
             })
             // Translations are optional: fall back to raw keys quietly
             .fail(() => resolve({}));
