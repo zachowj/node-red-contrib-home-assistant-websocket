@@ -10,10 +10,22 @@ const ALERT_KEY = 'home-assistant.ui.integration_alert';
 
 let exposeNode: typeof ExposeNode;
 
+const configNodes: Record<string, { server?: string }> = {
+    withServer: { server: 'server1' },
+    withoutServer: { server: '' },
+};
+
 function setupDialog(serverId: string) {
     document.body.innerHTML = `
         <div id="dialog-form">
             <input id="node-input-server" value="${serverId}" />
+        </div>`;
+}
+
+function setupEntityDialog(entityConfigId: string) {
+    document.body.innerHTML = `
+        <div id="dialog-form">
+            <input id="node-input-entityConfig" value="${entityConfigId}" />
         </div>`;
 }
 
@@ -31,8 +43,19 @@ function initWebhookNode() {
     } as unknown as HassNodeProperties);
 }
 
+function initSensorNode(savedEntityConfig?: string) {
+    exposeNode.init({
+        type: NodeType.Sensor,
+        entityConfig: savedEntityConfig,
+    } as unknown as HassNodeProperties);
+}
+
 function selectServer(serverId: string) {
     jQuery('#node-input-server').val(serverId).trigger('change');
+}
+
+function selectEntityConfig(entityConfigId: string) {
+    jQuery('#node-input-entityConfig').val(entityConfigId).trigger('change');
 }
 
 function setIntegrationVersion(serverId: string, version?: string) {
@@ -49,7 +72,7 @@ describe('integration alert', () => {
             RED: {
                 _: (id: string, args?: Record<string, string>) =>
                     `${id}${args ? ` ${JSON.stringify(args)}` : ''}`,
-                nodes: { node: () => undefined },
+                nodes: { node: (id: string) => configNodes[id] },
             },
         });
         exposeNode = await import('../../../src/editor/exposenode');
@@ -125,5 +148,58 @@ describe('integration alert', () => {
 
         expect(isAlertShown()).toBe(true);
         expect(alert().text()).toContain(`${ALERT_KEY}.not_loaded`);
+    });
+
+    it('replaces the message when "Add new" is selected for the server', () => {
+        setupDialog('server1');
+        initWebhookNode();
+
+        selectServer('_ADD_');
+
+        expect(isAlertShown()).toBe(true);
+        expect(alert().text()).toContain(`${ALERT_KEY}.no_server`);
+        expect(alert().text()).not.toContain(`${ALERT_KEY}.not_loaded`);
+    });
+
+    describe('entity nodes', () => {
+        it('asks for an entity config when none is selected', () => {
+            setupEntityDialog('');
+
+            initSensorNode();
+
+            expect(isAlertShown()).toBe(true);
+            expect(alert().text()).toContain(`${ALERT_KEY}.no_entity_config`);
+        });
+
+        it('points at the entity config when it has no server', () => {
+            setupEntityDialog('withoutServer');
+
+            initSensorNode('withoutServer');
+
+            expect(isAlertShown()).toBe(true);
+            expect(alert().text()).toContain(
+                `${ALERT_KEY}.entity_config_no_server`,
+            );
+        });
+
+        it('checks the integration on the entity config server', () => {
+            setupEntityDialog('withServer');
+            setIntegrationVersion('server1', '4.1.3');
+
+            initSensorNode('withServer');
+
+            expect(isAlertShown()).toBe(false);
+        });
+
+        it('replaces the message when "Add new" is selected for the entity config', () => {
+            setupEntityDialog('withServer');
+            initSensorNode('withServer');
+            expect(alert().text()).toContain(`${ALERT_KEY}.not_loaded`);
+
+            selectEntityConfig('_ADD_');
+
+            expect(isAlertShown()).toBe(true);
+            expect(alert().text()).toContain(`${ALERT_KEY}.no_entity_config`);
+        });
     });
 });

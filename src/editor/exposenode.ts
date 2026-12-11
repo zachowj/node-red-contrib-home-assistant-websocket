@@ -59,36 +59,46 @@ function isEntityNode() {
     );
 }
 
-function getServerId(editorNode?: {
+function getEntityConfigId(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string | undefined {
     // Prefer live edit-dialog fields when present
-    let selectedServer = $('#node-input-server').val() as string | undefined;
-    const entityConfigFromDialog = $('#node-input-entityConfig').val() as
-        string | undefined;
+    const $field = $('#node-input-entityConfig');
+    const entityConfigFromDialog = $field.val() as string | undefined;
 
     if (entityConfigFromDialog && entityConfigFromDialog !== '_ADD_') {
-        const entity = RED.nodes.node(entityConfigFromDialog) as
-            Record<string, any> | undefined;
-        selectedServer = entity?.server;
-    } else if (editorNode?.entityConfig) {
-        const entity = RED.nodes.node(editorNode.entityConfig) as
+        return entityConfigFromDialog;
+    }
+    if (editorNode?.entityConfig) {
+        return editorNode.entityConfig;
+    }
+    // In an open dialog, an empty or "Add new" field means nothing is
+    // selected; don't fall back to the saved entity config
+    if ($field.length && !editorNode) {
+        return;
+    }
+    if (!editorNode?.server && node && isEntityNode()) {
+        return (
+            (node as HassNodeProperties & { entityConfig?: string })
+                .entityConfig || undefined
+        );
+    }
+}
+
+function getServerId(editorNode?: {
+    entityConfig?: string;
+    server?: string;
+}): string | undefined {
+    let selectedServer = $('#node-input-server').val() as string | undefined;
+    const entityConfigId = getEntityConfigId(editorNode);
+
+    if (entityConfigId) {
+        const entity = RED.nodes.node(entityConfigId) as
             Record<string, any> | undefined;
         selectedServer = entity?.server;
     } else if (editorNode?.server) {
         selectedServer = editorNode.server;
-    } else if (node && isEntityNode()) {
-        const entityConfigId = (
-            node as HassNodeProperties & {
-                entityConfig?: string;
-            }
-        ).entityConfig;
-        if (entityConfigId) {
-            const entity = RED.nodes.node(entityConfigId) as
-                Record<string, any> | undefined;
-            selectedServer = entity?.server;
-        }
     }
 
     if (!selectedServer || selectedServer === '_ADD_') {
@@ -196,10 +206,6 @@ export function setupAvailableCompanionWarning(minVersion: string) {
     update();
 }
 
-function isAddNodeSelected(selector: 'entityConfig' | 'server') {
-    return $(`#node-input-${selector}`).val() === '_ADD_';
-}
-
 export function init(n: HassNodeProperties) {
     node = n;
     alertNodeType = undefined;
@@ -216,24 +222,14 @@ export function init(n: HassNodeProperties) {
             case NodeType.Switch:
             case NodeType.Text:
             case NodeType.TimeEntity:
-                if (!isAddNodeSelected('entityConfig')) {
-                    renderAlert(type);
-                }
-                break;
             case NodeType.Device:
+            case NodeType.Webhook:
                 renderAlert(type);
                 break;
             case NodeType.Sentence:
                 {
                     const mode = $('#node-input-mode').val() as SentenceMode;
                     $('#exposed-as-row').toggle(mode === SentenceMode.Trigger);
-                    if (!isAddNodeSelected('server')) {
-                        renderAlert(type);
-                    }
-                }
-                break;
-            case NodeType.Webhook:
-                if (!isAddNodeSelected('server')) {
                     renderAlert(type);
                 }
                 break;
@@ -268,16 +264,10 @@ function render() {
         case NodeType.Switch:
         case NodeType.Text:
         case NodeType.TimeEntity:
-            if (!isAddNodeSelected('entityConfig')) {
-                renderAlert(type);
-            }
-            break;
         case NodeType.Device:
         case NodeType.Sentence:
         case NodeType.Webhook:
-            if (!isAddNodeSelected('server')) {
-                renderAlert(type);
-            }
+            renderAlert(type);
             break;
         case NodeType.EventsAll:
         case NodeType.EventsCalendar:
@@ -375,6 +365,8 @@ export function getValues() {
 }
 
 export enum IntegrationAlertState {
+    NoEntityConfig = 'no_entity_config',
+    EntityConfigNoServer = 'entity_config_no_server',
     NoServer = 'no_server',
     NotLoaded = 'not_loaded',
     Outdated = 'outdated',
@@ -385,13 +377,21 @@ export function getIntegrationAlertState({
     serverId,
     currentVersion,
     minVersion,
+    entityConfig,
 }: {
     serverId?: string;
     currentVersion: string;
     minVersion: string;
+    // Set for nodes that get their server from an entity config
+    entityConfig?: { selected: boolean };
 }): IntegrationAlertState {
+    if (entityConfig && !entityConfig.selected) {
+        return IntegrationAlertState.NoEntityConfig;
+    }
     if (!serverId) {
-        return IntegrationAlertState.NoServer;
+        return entityConfig
+            ? IntegrationAlertState.EntityConfigNoServer
+            : IntegrationAlertState.NoServer;
     }
     if (currentVersion === NO_VERSION) {
         return IntegrationAlertState.NotLoaded;
@@ -461,6 +461,9 @@ function renderAlert(type: IntegrationNodeType) {
         serverId: getServerId(),
         currentVersion,
         minVersion,
+        entityConfig: isEntityNode()
+            ? { selected: Boolean(getEntityConfigId()) }
+            : undefined,
     });
 
     let $alert = $('#integrationAlert');

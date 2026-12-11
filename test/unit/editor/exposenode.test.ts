@@ -46,4 +46,37 @@ describe('getIntegrationAlertState', () => {
             }),
         ).toBe(IntegrationAlertState.Ok);
     });
+
+    it('asks for an entity config when an entity node has none selected', () => {
+        expect(
+            getIntegrationAlertState({
+                serverId: undefined,
+                currentVersion: NO_VERSION,
+                minVersion: '1.1.0',
+                entityConfig: { selected: false },
+            }),
+        ).toBe(IntegrationAlertState.NoEntityConfig);
+    });
+
+    it('points at the entity config when it has no server', () => {
+        expect(
+            getIntegrationAlertState({
+                serverId: undefined,
+                currentVersion: NO_VERSION,
+                minVersion: '1.1.0',
+                entityConfig: { selected: true },
+            }),
+        ).toBe(IntegrationAlertState.EntityConfigNoServer);
+    });
+
+    it('checks the integration once the entity config has a server', () => {
+        expect(
+            getIntegrationAlertState({
+                serverId: 'server1',
+                currentVersion: NO_VERSION,
+                minVersion: '1.1.0',
+                entityConfig: { selected: true },
+            }),
+        ).toBe(IntegrationAlertState.NotLoaded);
+    });
 });
