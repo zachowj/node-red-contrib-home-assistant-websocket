@@ -45,16 +45,19 @@ interface SavedConfig extends Omit<
     done: NodeDone;
 }
 
-// One input's wait. A match or timeout sets `outcomeStarted` before it builds
-// its output; from then on a new input no longer ends the wait, but a reset
-// still can. `ended` is set by whichever outcome (match, timeout or reset)
-// finishes the wait first, so the others neither send nor call `done`.
+// - waiting: waiting for a match or its timeout
+// - settling: a match or timeout is building its output. A new input no
+//   longer ends the wait, but a reset still can.
+// - ended: finished by a match, timeout, reset or new input. Nothing else
+//   sends or calls `done` for it.
+type WaitState = 'waiting' | 'settling' | 'ended';
+
+// One input's wait
 interface Wait {
     config: SavedConfig;
     message: NodeMessage;
     timeoutId?: NodeJS.Timeout;
-    outcomeStarted: boolean;
-    ended: boolean;
+    state: WaitState;
 }
 
 export const resetSchema = Joi.object({
@@ -87,9 +90,41 @@ export default class WaitUntil extends InputOutputController<
         );
     }
 
-    // Whether the wait is still waiting for a match or its timeout
     #isWaiting(wait: Wait | undefined): wait is Wait {
-        return !!wait && !wait.outcomeStarted && !wait.ended;
+        return wait?.state === 'waiting';
+    }
+
+    // Builds the outcome's output, then sends it unless a reset ended the
+    // wait in the meantime
+    async #finish(
+        wait: Wait,
+        outcome: 'match' | 'timeout',
+        entity?: DeepReadonly<HassEntity>,
+    ) {
+        await this.setCustomOutputs(
+            this.node.config.outputProperties,
+            wait.message,
+            { entity },
+        );
+
+        if (wait.state === 'ended') return;
+        wait.state = 'ended';
+
+        // A newer wait owns the status
+        if (outcome === 'timeout' && this.#wait === wait) {
+            this.status.setFailed('ha-wait-until.status.timed_out');
+        }
+        wait.config.send(
+            outcome === 'match' ? [wait.message, null] : [null, wait.message],
+        );
+        wait.config.done();
+    }
+
+    // Completes the wait's input without sending
+    #end(wait: Wait) {
+        clearTimeout(wait.timeoutId);
+        wait.state = 'ended';
+        wait.config.done();
     }
 
     #validateAndConvertTimeout(result: unknown): number {
@@ -152,23 +187,11 @@ export default class WaitUntil extends InputOutputController<
             return;
         }
 
-        wait.outcomeStarted = true;
+        wait.state = 'settling';
         clearTimeout(wait.timeoutId);
         this.status.setSuccess('ha-wait-until.status.true');
 
-        await this.setCustomOutputs(
-            this.node.config.outputProperties,
-            message,
-            {
-                entity: event.new_state,
-            },
-        );
-
-        if (wait.ended) return;
-        wait.ended = true;
-
-        config.send([message, null]);
-        config.done();
+        await this.#finish(wait, 'match', event.new_state);
     }
 
     protected async onInput({
@@ -247,8 +270,7 @@ export default class WaitUntil extends InputOutputController<
         const wait: Wait = {
             config,
             message,
-            outcomeStarted: false,
-            ended: false,
+            state: 'waiting',
         };
 
         // Replace the previous wait only once the new input is valid
@@ -277,8 +299,7 @@ export default class WaitUntil extends InputOutputController<
         // wait's message. A wait whose match or timeout has already started
         // finishes with that outcome instead.
         if (this.#isWaiting(replaced)) {
-            replaced.ended = true;
-            replaced.config.done();
+            this.#end(replaced);
         }
 
         this.#wait = wait;
@@ -323,33 +344,16 @@ export default class WaitUntil extends InputOutputController<
 
     async #onTimeout(wait: Wait) {
         if (!this.#isWaiting(wait)) return;
-        wait.outcomeStarted = true;
+        wait.state = 'settling';
 
-        const { config, message } = wait;
         let state: DeepReadonly<HassEntity> | undefined;
         if (this.#isSingleEntitySelected()) {
             state = this.#homeAssistant.websocket.getState(
-                config.entities[IdSelectorType.Entity][0],
+                wait.config.entities[IdSelectorType.Entity][0],
             );
         }
 
-        await this.setCustomOutputs(
-            this.node.config.outputProperties,
-            message,
-            {
-                entity: state,
-            },
-        );
-
-        if (wait.ended) return;
-        wait.ended = true;
-
-        // A newer wait owns the status
-        if (this.#wait === wait) {
-            this.status.setFailed('ha-wait-until.status.timed_out');
-        }
-        config.send([null, message]);
-        config.done();
+        await this.#finish(wait, 'timeout', state);
     }
 
     protected onClose(removed: boolean, done?: NodeDone): void {
@@ -360,10 +364,8 @@ export default class WaitUntil extends InputOutputController<
 
     #onResetInput(): boolean {
         const wait = this.#wait;
-        if (wait && !wait.ended) {
-            clearTimeout(wait.timeoutId);
-            wait.ended = true;
-            wait.config.done();
+        if (wait && wait.state !== 'ended') {
+            this.#end(wait);
         }
         this.status.setText('reset');
 
