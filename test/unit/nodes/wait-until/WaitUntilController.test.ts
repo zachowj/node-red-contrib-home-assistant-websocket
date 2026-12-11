@@ -318,6 +318,29 @@ describe('WaitUntilController', () => {
         expect(done).toHaveBeenCalledTimes(1);
     });
 
+    it('completes a waiting input without sending when a new input replaces it', async () => {
+        const { onInput, parsedMessage } = createTestContext();
+        const send = vi.fn();
+        const done = vi.fn();
+
+        await onInput({
+            message: { payload: { entity_id: 'light.kitchen' } },
+            parsedMessage: parsedMessage(),
+            send,
+            done,
+        });
+        await onInput({
+            message: { payload: { entity_id: 'light.kitchen' } },
+            parsedMessage: parsedMessage(),
+            send: vi.fn(),
+            done: vi.fn(),
+        });
+
+        expect(send).not.toHaveBeenCalled();
+        expect(done).toHaveBeenCalledTimes(1);
+        expect(done).toHaveBeenCalledWith();
+    });
+
     describe('when the timeout is building its output', () => {
         beforeEach(() => {
             vi.useFakeTimers();
