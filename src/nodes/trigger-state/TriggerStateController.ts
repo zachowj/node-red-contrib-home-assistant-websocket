@@ -6,6 +6,7 @@ import InputOutputController, {
     InputOutputControllerOptions,
 } from '../../common/controllers/InputOutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import State from '../../common/State';
 import TransformState from '../../common/TransformState';
@@ -78,7 +79,7 @@ export default class TriggerStateController extends ExposeAsController {
     #comparatorService: ComparatorService;
     // Events for the same entity are processed one at a time, in arrival
     // order, so messages and status updates can't overtake each other.
-    #entityQueues = new Map<string, Promise<void>>();
+    #entityQueue = new KeyedSerialQueue();
     #state?: State;
     #transformState: TransformState;
 
@@ -397,24 +398,9 @@ export default class TriggerStateController extends ExposeAsController {
             return;
         }
 
-        return this.#enqueue(evt.entity_id, () =>
+        return this.#entityQueue.enqueue(evt.entity_id, () =>
             this.#handleStateChanged(evt),
         );
-    }
-
-    #enqueue(entityId: string, task: () => Promise<void>): Promise<void> {
-        const previous = this.#entityQueues.get(entityId) ?? Promise.resolve();
-        const result = previous.then(task);
-        // Keep the queue going when a task fails; the caller still gets the error
-        const settled = result.catch(() => undefined);
-        this.#entityQueues.set(entityId, settled);
-        settled.then(() => {
-            if (this.#entityQueues.get(entityId) === settled) {
-                this.#entityQueues.delete(entityId);
-            }
-        });
-
-        return result;
     }
 
     async #handleStateChanged(
