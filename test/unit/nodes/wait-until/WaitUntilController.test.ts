@@ -376,6 +376,40 @@ describe('WaitUntilController', () => {
             expect(send).toHaveBeenCalledWith([null, message]);
             expect(done).toHaveBeenCalledTimes(1);
         });
+
+        it('lets a newer wait match after the previous timeout finishes', async () => {
+            const {
+                clientEvents,
+                done,
+                finishOutput,
+                message,
+                onInput,
+                parsedMessage,
+                send,
+            } = await startTimeoutBuildingOutput();
+            const newMessage = { payload: { entity_id: 'light.kitchen' } };
+            const newSend = vi.fn();
+            const newDone = vi.fn();
+            await onInput({
+                message: newMessage,
+                parsedMessage: parsedMessage(),
+                send: newSend,
+                done: newDone,
+            });
+            const newEventHandler =
+                clientEvents.addListener.mock.calls.at(-1)?.[1];
+            if (!newEventHandler) {
+                throw new Error('Expected a state change listener');
+            }
+
+            await finishOutput();
+            await newEventHandler(matchingEvent);
+
+            expect(send).toHaveBeenCalledExactlyOnceWith([null, message]);
+            expect(done).toHaveBeenCalledOnce();
+            expect(newSend).toHaveBeenCalledExactlyOnceWith([newMessage, null]);
+            expect(newDone).toHaveBeenCalledOnce();
+        });
     });
 
     describe('reset', () => {
