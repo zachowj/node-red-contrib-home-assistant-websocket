@@ -129,6 +129,7 @@ describe('device editor', () => {
         deferredTranslations = jQuery.Deferred();
         handlers = {
             translations: () => deferredTranslations.promise(),
+            icons: resolved({}),
             deviceTriggers: resolved({ success: true, data: triggers }),
             deviceTriggerCapabilities: resolved({
                 success: true,
@@ -232,7 +233,11 @@ describe('device editor', () => {
             const node = savedNode();
 
             const editor = await openEditDialog(node);
-            await flush();
+            // translations, icons, the event list and its extra fields all
+            // load first, so wait for them rather than a fixed number of ticks
+            await vi.waitFor(() =>
+                expect(jQuery('#event').data('ready')).toBe(true),
+            );
             jQuery('#deviceExtra-for').val('10');
             jQuery('#deviceExtra-forUnits').val('seconds');
             editor.oneditsave?.call(node as any);

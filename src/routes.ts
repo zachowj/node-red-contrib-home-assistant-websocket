@@ -10,6 +10,7 @@ import { getEnvironmentData } from './helpers/diagnostics';
 import { getServerConfigNode } from './helpers/node';
 import { getSortedPropertyPaths } from './helpers/properties';
 import { Credentials, getHomeAssistant } from './homeAssistant';
+import { toHaLanguage } from './homeAssistant/FrontendResources';
 import HomeAssistant from './homeAssistant/HomeAssistant';
 import { HassTag } from './types/home-assistant';
 import { ServerNode } from './types/nodes';
@@ -198,24 +199,54 @@ async function getTags(req: CustomRequest, res: Response): Promise<void> {
     res.json(mappedTags ?? []);
 }
 
+// Comma-separated integration filter, e.g. ?integration=light,switch
+function getIntegrations(req: Request): string[] {
+    return (req.query.integration?.toString() ?? '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+}
+
+// Editor-only data: an empty result when the category is missing, Home
+// Assistant isn't connected or the command fails
+async function sendFrontendResource(
+    req: CustomRequest,
+    res: Response,
+    load: (homeAssistant: HomeAssistant, category: string) => Promise<object>,
+): Promise<void> {
+    const category = req.query.cat?.toString();
+    if (!category || !req.homeAssistant) {
+        res.json({});
+        return;
+    }
+    try {
+        res.json(await load(req.homeAssistant, category));
+    } catch (err) {
+        debug('home-assistant:routes')(`Frontend resource error: ${err}`);
+        res.json({});
+    }
+}
+
 async function getTranslations(
     req: CustomRequest,
     res: Response,
 ): Promise<void> {
-    const category = req.query.cat?.toString();
-    const language = req.query.lang?.toString() ?? 'en';
-
-    if (!category) {
-        res.json({});
-        return;
-    }
-
-    const results = await req?.homeAssistant?.websocket.getTranslations(
-        category,
-        language,
+    await sendFrontendResource(req, res, (homeAssistant, category) =>
+        homeAssistant.frontendResources.getTranslations(
+            category,
+            toHaLanguage(req.query.lang?.toString()),
+            getIntegrations(req),
+        ),
     );
+}
 
-    res.json(results ?? []);
+async function getIcons(req: CustomRequest, res: Response): Promise<void> {
+    await sendFrontendResource(req, res, (homeAssistant, category) =>
+        homeAssistant.frontendResources.getIcons(
+            category,
+            getIntegrations(req),
+        ),
+    );
 }
 
 function getIntegrationVersion(req: CustomRequest, res: Response): void {
@@ -270,6 +301,7 @@ export function createRoutes(): void {
         deviceTriggers: getDeviceTriggers,
         deviceTriggerCapabilities: getDeviceTriggerCapabilities,
         entities: getEntities,
+        icons: getIcons,
         properties: getProperties,
         services: getServices,
         states: getStates,

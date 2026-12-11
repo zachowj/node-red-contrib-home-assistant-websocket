@@ -5,6 +5,7 @@ import * as haOutputs from '../../../editor/components/output-properties';
 import * as haData from '../../../editor/data';
 import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
+import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
@@ -13,7 +14,8 @@ import {
     HassDeviceAction,
     HassDeviceCapabilities,
     HassDeviceTrigger,
-    HassTranslation,
+    HassIcons,
+    HassTranslations,
 } from '../../../types/home-assistant';
 import { saveEntityType } from '../../entity-config/editor/helpers';
 import { DeviceType } from '../const';
@@ -26,6 +28,16 @@ declare const RED: EditorRED;
 
 function getDevice(type: string) {
     return type === DeviceType.Action ? action : trigger;
+}
+
+type DeviceEvent = HassDeviceTrigger | HassDeviceAction;
+
+// Default icon of a domain from the entity_component icons
+function getDomainIcon(icons: HassIcons, domain?: string): string | undefined {
+    if (!domain) return;
+    const domainIcons = icons[domain] as
+        Record<string, { default?: string }> | undefined;
+    return domainIcons?._?.default;
 }
 
 function validateCapabilities(capabilities: any) {
@@ -124,8 +136,8 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         let event = getDevice($type.val() as string);
         let currentType = $type.val() as string;
         let currentServerId: string;
-        let translations: HassTranslation | undefined;
-        let translationsReady: Promise<void> = Promise.resolve();
+        let translations: HassTranslations = {};
+        let icons: HassIcons = {};
         // Each call takes a new number, so a response that arrives after a
         // newer call was made is dropped instead of overwriting it.
         let eventsRequest = 0;
@@ -144,7 +156,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
             if (serverId === SERVER_ADD) return;
 
-            loadTranslations();
             updateEvents($device.val() as string);
         });
         // read after init, which selects the default server for a new node
@@ -152,21 +163,30 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const fetchTranslations = async () => {
-            translations = undefined;
-            const lang = RED.i18n.lang();
-            try {
-                translations = await haServer.fetch('translations', {
-                    cat: 'device_automation',
-                    lang,
-                });
-            } catch (err) {
-                RED.notify('Error retrieving translations.');
-            }
+        const $eventIcon = $('<span id="ha-device-event-icon"></span>');
+        $event.after($eventIcon);
+
+        // Translations and icons for the domains in the event list; both
+        // are optional, so missing ones fall back to raw keys and no icon
+        const fetchResources = (data: DeviceEvent[]) => {
+            const serverId = $server.val() as string;
+            const domains = [
+                ...new Set(data.map((item) => item.domain).filter(Boolean)),
+            ];
+            return Promise.all([
+                haResources.getTranslations(
+                    serverId,
+                    'device_automation',
+                    domains,
+                ),
+                haResources.getIcons(serverId, 'entity_component', domains),
+            ]);
         };
 
-        const loadTranslations = () => {
-            translationsReady = fetchTranslations();
+        const updateEventIcon = (item?: DeviceEvent) => {
+            $eventIcon.empty();
+            const path = getDomainIcon(icons, item?.domain);
+            if (path) $eventIcon.append(haResources.renderHaIcon(path));
         };
 
         // Device selector
@@ -196,9 +216,16 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             'change',
             function (e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>) {
                 const value = e.currentTarget.value;
-                if (value === '__NONE__') return;
+                if (value === '__NONE__') {
+                    updateEventIcon();
+                    return;
+                }
                 const data = $event.data('events');
-                if (!data?.[value]) return;
+                if (!data?.[value]) {
+                    updateEventIcon();
+                    return;
+                }
+                updateEventIcon(data[value]);
                 updateCapabilities(data[value]);
             },
         );
@@ -265,7 +292,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 return;
             }
 
-            await translationsReady;
             const data = await event.getEventList(deviceId).catch((err) => {
                 RED.notify(err);
                 return [];
@@ -281,6 +307,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             // ignore if selected device has already changed
             if (data[0].device_id !== $device.val()) return;
 
+            const resources = await fetchResources(data);
+            // a newer request or device change may have happened meanwhile
+            if (request !== eventsRequest) return;
+            if (data[0].device_id !== $device.val()) return;
+            [translations, icons] = resources;
+
             const deviceType = $type.val() as string;
             $event.data('events', data).empty().prop('disabled', false);
             const options: HTMLOptionElement[] = [];
@@ -295,6 +327,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             );
             selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
             $('option', $event).eq(selectedIndex).prop('selected', true);
+            updateEventIcon(data[selectedIndex]);
             await updateCapabilities(data[selectedIndex], capabilities);
         };
 
@@ -328,7 +361,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             resetElements();
             if (!currentServerId || currentServerId === SERVER_ADD) return;
 
-            loadTranslations();
             await updateEvents(this.device, this.event, this.capabilities);
         };
 

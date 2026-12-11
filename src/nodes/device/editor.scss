@@ -31,3 +31,11 @@
 #ha-device {
     margin-left: 4px;
 }
+
+#ha-device-event-icon {
+    margin-left: 6px;
+
+    &:empty {
+        display: none;
+    }
+}
