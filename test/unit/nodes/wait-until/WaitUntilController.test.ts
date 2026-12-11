@@ -153,6 +153,17 @@ function createTestContext(
     return { clientEvents, node, onInput, parsedMessage };
 }
 
+function getStateChangeHandler(
+    clientEvents: ReturnType<typeof mock<ClientEvents>>,
+) {
+    const eventHandler = clientEvents.addListener.mock.calls.at(-1)?.[1];
+    if (!eventHandler) {
+        throw new Error('Expected a state change listener');
+    }
+
+    return eventHandler;
+}
+
 const matchingEvent = {
     event: {
         entity_id: 'light.kitchen',
@@ -202,11 +213,7 @@ async function startWaitWithPendingOutput() {
         done,
     });
 
-    const eventHandler =
-        context.clientEvents.addListener.mock.calls.at(-1)?.[1];
-    if (!eventHandler) {
-        throw new Error('Expected a state change listener');
-    }
+    const eventHandler = getStateChangeHandler(context.clientEvents);
 
     return {
         ...context,
@@ -298,10 +305,7 @@ describe('WaitUntilController', () => {
             done,
         });
 
-        const eventHandler = clientEvents.addListener.mock.calls.at(-1)?.[1];
-        if (!eventHandler) {
-            throw new Error('Expected a state change listener');
-        }
+        const eventHandler = getStateChangeHandler(clientEvents);
 
         const event = {
             event: {
@@ -419,11 +423,7 @@ describe('WaitUntilController', () => {
                 send: newSend,
                 done: newDone,
             });
-            const newEventHandler =
-                clientEvents.addListener.mock.calls.at(-1)?.[1];
-            if (!newEventHandler) {
-                throw new Error('Expected a state change listener');
-            }
+            const newEventHandler = getStateChangeHandler(clientEvents);
 
             await finishOutput();
             await newEventHandler(matchingEvent);
@@ -552,11 +552,7 @@ describe('WaitUntilController', () => {
                 done: firstDone,
             });
 
-            const eventHandler =
-                clientEvents.addListener.mock.calls.at(-1)?.[1];
-            if (!eventHandler) {
-                throw new Error('Expected a state change listener');
-            }
+            const eventHandler = getStateChangeHandler(clientEvents);
             const staleEvent = eventHandler(matchingEvent);
 
             const secondMessage = { payload: { entity_id: 'light.kitchen' } };
