@@ -573,8 +573,10 @@ describe('WaitUntilController', () => {
             comparisonResolvers[0](true);
             await staleEvent;
 
+            // The replaced input was completed when the second one arrived;
+            // the stale comparison must not complete it again.
             expect(firstSend).not.toHaveBeenCalled();
-            expect(firstDone).not.toHaveBeenCalled();
+            expect(firstDone).toHaveBeenCalledOnce();
             expect(secondSend).not.toHaveBeenCalled();
             expect(secondDone).not.toHaveBeenCalled();
 
@@ -585,7 +587,8 @@ describe('WaitUntilController', () => {
                 secondMessage,
             ]);
             expect(secondDone).toHaveBeenCalledOnce();
-            expect(firstDone).not.toHaveBeenCalled();
+            expect(firstSend).not.toHaveBeenCalled();
+            expect(firstDone).toHaveBeenCalledOnce();
         });
     });
 });
