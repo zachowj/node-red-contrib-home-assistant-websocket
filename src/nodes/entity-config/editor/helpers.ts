@@ -134,7 +134,7 @@ const slugify = (text: string) =>
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
 
-const createObjectId = (
+const createObjectIdField = (
     id: string,
     value: string,
     data: { id: any; type?: any },
@@ -173,7 +173,7 @@ const createObjectId = (
     const $help = $('<div />', {
         class: 'form-tips',
         style: 'margin-top: 6px;',
-        text: RED._(`${localePath}.${data.id}_help`),
+        text: RED._(`${localePath}.object_id_help`),
     });
 
     return [$field, $help];
@@ -248,7 +248,7 @@ export const createRow = (
             $row.append(createInput(id, value, data));
             break;
         case 'object_id':
-            $row.append(...createObjectId(id, value, data));
+            $row.append(...createObjectIdField(id, value, data));
             break;
     }
 
