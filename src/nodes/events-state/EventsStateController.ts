@@ -5,6 +5,7 @@ import OutputController, {
     OutputControllerConstructor,
 } from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
 import TransformState from '../../common/TransformState';
@@ -45,7 +46,7 @@ export default class EventsStateController extends ExposeAsController {
     #comparatorService: ComparatorService;
     // Events for the same entity are processed one at a time, in arrival
     // order, so an older event can never undo the timer of a newer one.
-    #entityQueues = new Map<string, Promise<void>>();
+    #entityQueue = new KeyedSerialQueue();
     #topics: Record<string, EntityTimer> = {};
 
     #transformState: TransformState;
@@ -106,7 +107,7 @@ export default class EventsStateController extends ExposeAsController {
         return true;
     }
 
-    public onHaEventsStateChanged(
+    public async onHaEventsStateChanged(
         evt: DeepReadonly<HassStateChangedEvent>,
         runAll = false,
     ): Promise<void> {
@@ -115,27 +116,12 @@ export default class EventsStateController extends ExposeAsController {
             !this.homeAssistant.isHomeAssistantRunning ||
             !this.#isEventValid(evt)
         ) {
-            return Promise.resolve();
+            return;
         }
 
-        return this.#enqueue(evt.entity_id, () =>
+        return this.#entityQueue.enqueue(evt.entity_id, () =>
             this.#handleStateChanged(evt, runAll),
         );
-    }
-
-    #enqueue(entityId: string, task: () => Promise<void>): Promise<void> {
-        const previous = this.#entityQueues.get(entityId) ?? Promise.resolve();
-        const result = previous.then(task);
-        // Keep the queue going when a task fails; the caller still gets the error
-        const settled = result.catch(() => undefined);
-        this.#entityQueues.set(entityId, settled);
-        settled.then(() => {
-            if (this.#entityQueues.get(entityId) === settled) {
-                this.#entityQueues.delete(entityId);
-            }
-        });
-
-        return result;
     }
 
     async #handleStateChanged(
@@ -220,7 +206,7 @@ export default class EventsStateController extends ExposeAsController {
         const topic: EntityTimer = { active: true };
         topic.timeoutId = setTimeout(() => {
             topic.timeoutId = undefined;
-            this.#enqueue(entityId, async () => {
+            this.#entityQueue.enqueue(entityId, async () => {
                 // A newer event, queued before this output, may have replaced
                 // or cancelled this timer
                 if (this.#topics[entityId] !== topic || !topic.active) return;
