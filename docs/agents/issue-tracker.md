@@ -1,6 +1,8 @@
-# Issue tracker: GitHub
+# Issue tracker: GitHub, with local markdown for large builds
 
-Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all operations.
+Issues and specs for this repo live as GitHub issues by default. Use the `gh` CLI for all operations.
+
+**Exception: large builds use local markdown.** When the user asks for a local build (for example "do this locally", "use .scratch", or a multi-ticket spec they don't want on GitHub), follow **Local markdown mode** at the end of this file for that feature instead of `gh`. Don't switch modes partway through a feature without asking. Create GitHub issues only in GitHub mode or when explicitly asked.
 
 ## Conventions
 
@@ -29,11 +31,11 @@ GitHub shares one number space across issues and PRs, so a bare `#42` may be eit
 
 ## When a skill says "publish to the issue tracker"
 
-Create a GitHub issue.
+In GitHub mode, create a GitHub issue. In local mode, write the file as described in **Local markdown mode**.
 
 ## When a skill says "fetch the relevant ticket"
 
-Read it as in **Read an issue** above.
+In GitHub mode, read it as in **Read an issue** above. In local mode, read the ticket file.
 
 ## Wayfinding operations
 
@@ -45,3 +47,16 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (`issue_dependencies_summary.blocked_by > 0`, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
 - **Resolve**: `gh issue comment <n> --body "<answer>"`, then `gh issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+
+## Local markdown mode
+
+Use this mode for a feature only when the user asks for it (see the top of this file). Everything lives under `.scratch/<feature>/`, which is gitignored. `<feature>` is a short kebab-case slug.
+
+- **Spec**: `.scratch/<feature>/spec.md`.
+- **Tickets**: `.scratch/<feature>/issues/NN-<slug>.md`, numbered sequentially (`01`, `02`, ...) in the order they should be worked.
+- **Status**: a `Status:` line near the top of each ticket: `open`, `claimed`, or `resolved`. Labels from `triage-labels.md` go on a `Labels:` line under it.
+- **Comments / answers**: append to a `## Comments` section in the ticket. A resolved ticket gets an `## Answer` section.
+- **Parent / sub-issue**: put `Part of: <feature>/spec.md` (or the parent ticket's file name) at the top of the child.
+- **Blocking**: a `Blocked by: 01, 03` line at the top of the ticket. A ticket is unblocked when every listed ticket is `resolved`.
+- **Wayfinding**: the map is `.scratch/<feature>/map.md` (Notes / Decisions-so-far / Fog). Its children are the ticket files. Type goes on a `Type:` line (`research`/`prototype`/`grilling`/`task`). **Frontier**: the lowest-numbered `open` ticket whose blockers are all resolved. **Claim**: set `Status: claimed`. **Resolve**: add `## Answer`, set `Status: resolved`, then add a one-line pointer to the map's Decisions-so-far.
+- **Promoting to GitHub**: if the user wants a local ticket on GitHub later, create it with `gh` as above and add an `Issue: #<n>` line to the file.

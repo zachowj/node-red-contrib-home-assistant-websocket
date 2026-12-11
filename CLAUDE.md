@@ -79,7 +79,7 @@ Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `home
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. Large builds can use local markdown under `.scratch/<feature>/` (gitignored) instead, when asked. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

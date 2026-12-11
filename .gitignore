@@ -13,3 +13,6 @@ dist/
 docs/.vuepress/.cache
 docs/.vuepress/.temp
 .node-red
+
+# Local agent specs and tickets (docs/agents/issue-tracker.md)
+.scratch/
