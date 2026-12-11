@@ -45,11 +45,19 @@ interface SavedConfig extends Omit<
     done: NodeDone;
 }
 
-// One input's wait. `ended` is set by whichever outcome (match, timeout or
-// reset) finishes it first, so the others neither send nor call `done`.
+// - waiting: waiting for a match or its timeout
+// - settling: a match or timeout is building its output. A new input no
+//   longer ends the wait, but a reset still can.
+// - ended: finished by a match, timeout, reset or new input. Nothing else
+//   sends or calls `done` for it.
+type WaitState = 'waiting' | 'settling' | 'ended';
+
+// One input's wait
 interface Wait {
-    done: NodeDone;
-    ended: boolean;
+    config: SavedConfig;
+    message: NodeMessage;
+    timeoutId?: NodeJS.Timeout;
+    state: WaitState;
 }
 
 export const resetSchema = Joi.object({
@@ -61,14 +69,10 @@ export default class WaitUntil extends InputOutputController<
     WaitUntilNodeProperties,
     Provides<'entity'>
 > {
-    #active = false;
     #comparatorService: ComparatorService;
     #clientEvents: ClientEvents;
     #homeAssistant: HomeAssistant;
     #jsonataService: JSONataService;
-    #savedConfig?: SavedConfig;
-    #savedMessage?: NodeMessage;
-    #timeoutId?: NodeJS.Timeout;
     #hasDeprecatedWarned = false;
     #wait?: Wait;
 
@@ -84,6 +88,43 @@ export default class WaitUntil extends InputOutputController<
             resetSchema,
             this.#onResetInput.bind(this),
         );
+    }
+
+    #isWaiting(wait: Wait | undefined): wait is Wait {
+        return wait?.state === 'waiting';
+    }
+
+    // Builds the outcome's output, then sends it unless a reset ended the
+    // wait in the meantime
+    async #finish(
+        wait: Wait,
+        outcome: 'match' | 'timeout',
+        entity?: DeepReadonly<HassEntity>,
+    ) {
+        await this.setCustomOutputs(
+            this.node.config.outputProperties,
+            wait.message,
+            { entity },
+        );
+
+        if (wait.state === 'ended') return;
+        wait.state = 'ended';
+
+        // A newer wait owns the status
+        if (outcome === 'timeout' && this.#wait === wait) {
+            this.status.setFailed('ha-wait-until.status.timed_out');
+        }
+        wait.config.send(
+            outcome === 'match' ? [wait.message, null] : [null, wait.message],
+        );
+        wait.config.done();
+    }
+
+    // Completes the wait's input without sending
+    #end(wait: Wait) {
+        clearTimeout(wait.timeoutId);
+        wait.state = 'ended';
+        wait.config.done();
     }
 
     #validateAndConvertTimeout(result: unknown): number {
@@ -113,17 +154,12 @@ export default class WaitUntil extends InputOutputController<
         // Capture the wait this event is compared against, so a new input
         // that replaces it while the comparison is pending isn't resolved by it
         const wait = this.#wait;
-        const config = this.#savedConfig;
-        const message = this.#savedMessage;
 
-        if (
-            !wait ||
-            !config ||
-            !this.#active ||
-            !this.#homeAssistant.isConnected
-        ) {
+        if (!this.#isWaiting(wait) || !this.#homeAssistant.isConnected) {
             return;
         }
+
+        const { config, message } = wait;
 
         // Check if the event should be included
         const valid = Object.entries(config.entities).some(([type, ids]) => {
@@ -147,28 +183,15 @@ export default class WaitUntil extends InputOutputController<
             },
         );
 
-        if (!result || !this.#active || this.#wait !== wait) {
+        if (!result || !this.#isWaiting(wait) || this.#wait !== wait) {
             return;
         }
 
-        const { send, done } = config;
-        clearTimeout(this.#timeoutId);
-        this.#active = false;
+        wait.state = 'settling';
+        clearTimeout(wait.timeoutId);
         this.status.setSuccess('ha-wait-until.status.true');
 
-        await this.setCustomOutputs(
-            this.node.config.outputProperties,
-            message ?? {},
-            {
-                entity: event.new_state,
-            },
-        );
-
-        if (wait.ended) return;
-        wait.ended = true;
-
-        send([message, null]);
-        done();
+        await this.#finish(wait, 'match', event.new_state);
     }
 
     protected async onInput({
@@ -244,8 +267,15 @@ export default class WaitUntil extends InputOutputController<
             );
         }
 
+        const wait: Wait = {
+            config,
+            message,
+            state: 'waiting',
+        };
+
         // Replace the previous wait only once the new input is valid
-        clearTimeout(this.#timeoutId);
+        const replaced = this.#wait;
+        clearTimeout(replaced?.timeoutId);
         this.#clientEvents.removeListeners();
         if (
             config.entities[IdSelectorType.Substring].length === 0 &&
@@ -267,16 +297,11 @@ export default class WaitUntil extends InputOutputController<
 
         // The new input replaces a wait that is still waiting, so complete that
         // wait's message. A wait whose match or timeout has already started
-        // (#active is false) finishes with that outcome instead.
-        const replaced = this.#wait;
-        if (this.#active && replaced && !replaced.ended) {
-            replaced.ended = true;
-            replaced.done();
+        // finishes with that outcome instead.
+        if (this.#isWaiting(replaced)) {
+            this.#end(replaced);
         }
 
-        this.#savedMessage = message;
-        this.#active = true;
-        const wait: Wait = { done, ended: false };
         this.#wait = wait;
         let statusText = 'ha-wait-until.status.waiting';
 
@@ -284,42 +309,13 @@ export default class WaitUntil extends InputOutputController<
             statusText = getWaitStatusText(timeout, config.timeoutUnits);
             timeout = getTimeInMilliseconds(timeout, config.timeoutUnits);
 
-            this.#timeoutId = setTimeoutWithErrorHandling(
-                async () => {
-                    if (!this.#active) return;
-                    this.#active = false;
-
-                    let state: DeepReadonly<HassEntity> | undefined;
-                    if (this.#isSingleEntitySelected()) {
-                        state = this.#homeAssistant.websocket.getState(
-                            config.entities[IdSelectorType.Entity][0],
-                        );
-                    }
-
-                    await this.setCustomOutputs(
-                        this.node.config.outputProperties,
-                        message,
-                        {
-                            entity: state,
-                        },
-                    );
-
-                    if (wait.ended) return;
-                    wait.ended = true;
-
-                    // A newer wait owns the status
-                    if (this.#wait === wait) {
-                        this.status.setFailed('ha-wait-until.status.timed_out');
-                    }
-                    send([null, message]);
-                    done();
-                },
+            wait.timeoutId = setTimeoutWithErrorHandling(
+                () => this.#onTimeout(wait),
                 timeout,
                 { done, status: this.status },
             );
         }
         this.status.setText(statusText);
-        this.#savedConfig = config;
 
         // Only check current state when filter type is exact
         if (
@@ -346,19 +342,30 @@ export default class WaitUntil extends InputOutputController<
         }
     }
 
+    async #onTimeout(wait: Wait) {
+        if (!this.#isWaiting(wait)) return;
+        wait.state = 'settling';
+
+        let state: DeepReadonly<HassEntity> | undefined;
+        if (this.#isSingleEntitySelected()) {
+            state = this.#homeAssistant.websocket.getState(
+                wait.config.entities[IdSelectorType.Entity][0],
+            );
+        }
+
+        await this.#finish(wait, 'timeout', state);
+    }
+
     protected onClose(removed: boolean, done?: NodeDone): void {
         this.#clientEvents.removeListeners();
-        clearTimeout(this.#timeoutId);
+        clearTimeout(this.#wait?.timeoutId);
         done?.();
     }
 
     #onResetInput(): boolean {
-        clearTimeout(this.#timeoutId);
-        this.#active = false;
         const wait = this.#wait;
-        if (wait && !wait.ended) {
-            wait.ended = true;
-            wait.done();
+        if (wait && wait.state !== 'ended') {
+            this.#end(wait);
         }
         this.status.setText('reset');
 
