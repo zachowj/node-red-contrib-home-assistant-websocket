@@ -13,7 +13,7 @@ import InputService from '../../src/common/services/InputService';
 import storageService from '../../src/common/services/StorageService';
 import State from '../../src/common/State';
 import Status from '../../src/common/status/Status';
-import { EntityType, TypedInputTypes } from '../../src/const';
+import { EntityType, NO_VERSION, TypedInputTypes } from '../../src/const';
 import { setRED } from '../../src/globals';
 import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../src/homeAssistant/Http';
@@ -229,6 +229,9 @@ export function createControllerHarness({
     websocket.connectionState = ClientState.Connected;
     websocket.integrationVersion = integrationVersion;
     websocket.isHomeAssistantRunning = true;
+    websocket.waitForIntegration.mockImplementation(
+        async () => websocket.integrationVersion !== NO_VERSION,
+    );
 
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,

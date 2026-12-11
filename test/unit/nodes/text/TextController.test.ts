@@ -43,6 +43,7 @@ function createTextController(haConfig: Record<string, unknown> = {}) {
         isConnected: true,
         isIntegrationLoaded: true,
     });
+    integration.waitForIntegration.mockResolvedValue(true);
     integration.getEntityHomeAssistantConfigValue.mockImplementation(
         (key) => haConfig[key] as string | number | undefined,
     );

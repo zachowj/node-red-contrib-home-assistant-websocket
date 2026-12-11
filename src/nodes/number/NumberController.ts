@@ -60,7 +60,7 @@ export default class NumberController extends InputOutputController<
         if (!this.integration?.isConnected) {
             throw new NoConnectionError();
         }
-        if (!this.integration?.isIntegrationLoaded) {
+        if (!(await this.integration?.waitForIntegration())) {
             throw new InputError(
                 'home-assistant.error.integration_not_loaded',
                 'home-assistant.status.error',

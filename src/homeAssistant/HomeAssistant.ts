@@ -109,6 +109,10 @@ export default class HomeAssistant {
         return this.integrationVersion !== NO_VERSION;
     }
 
+    waitForIntegration(timeout?: number): Promise<boolean> {
+        return this.websocket.waitForIntegration(timeout);
+    }
+
     get connectionState(): number {
         return this.websocket.connectionState;
     }
