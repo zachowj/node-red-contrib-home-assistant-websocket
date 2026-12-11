@@ -59,6 +59,8 @@ Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migr
 
 `createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/guide/development.md`).
 
+The editor never talks to Home Assistant directly: it gets Home Assistant data only through allowlisted, read-only admin routes, never a generic proxy. Follow `docs/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
+
 ### Custom integration (`src/common/integration/`)
 
 Entity nodes (sensor, switch, button, number, select, text, time-entity...), device triggers/actions, sentence, webhook and update-config rely on the companion **Node-RED custom integration** running in Home Assistant. `Integration` and its subclasses (`EntityIntegration`, `BidirectionalEntityIntegration`, `SensorEntityIntegration`, ...) send `nodered/*` WebSocket messages (`MessageType`) to register or update entities. Entity and device config nodes (`entity-config`, `device-config`) hold the shared HA entity/device definition.
