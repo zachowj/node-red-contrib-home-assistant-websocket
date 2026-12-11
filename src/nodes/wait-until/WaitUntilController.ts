@@ -110,9 +110,15 @@ export default class WaitUntil extends InputOutputController<
         };
     }) {
         const { event } = evt;
+        // Capture the wait this event is compared against, so a new input
+        // that replaces it while the comparison is pending isn't resolved by it
+        const wait = this.#wait;
+        const config = this.#savedConfig;
+        const message = this.#savedMessage;
 
         if (
-            !this.#savedConfig ||
+            !wait ||
+            !config ||
             !this.#active ||
             !this.#homeAssistant.isConnected
         ) {
@@ -120,51 +126,48 @@ export default class WaitUntil extends InputOutputController<
         }
 
         // Check if the event should be included
-        const valid = Object.entries(this.#savedConfig.entities).some(
-            ([type, ids]) => {
-                return ids?.some((id) =>
-                    shouldIncludeEvent(event.entity_id, id, type),
-                );
-            },
-        );
+        const valid = Object.entries(config.entities).some(([type, ids]) => {
+            return ids?.some((id) =>
+                shouldIncludeEvent(event.entity_id, id, type),
+            );
+        });
 
         if (!valid) {
             return;
         }
 
         const result = await this.#comparatorService.getComparatorResult(
-            this.#savedConfig.comparator,
-            this.#savedConfig.value,
-            selectn(this.#savedConfig.property, event.new_state),
-            this.#savedConfig.valueType,
+            config.comparator,
+            config.value,
+            selectn(config.property, event.new_state),
+            config.valueType,
             {
-                message: this.#savedMessage,
+                message,
                 entity: event.new_state,
             },
         );
 
-        if (!result || !this.#active) {
+        if (!result || !this.#active || this.#wait !== wait) {
             return;
         }
 
-        const { send, done } = this.#savedConfig;
-        const wait = this.#wait;
+        const { send, done } = config;
         clearTimeout(this.#timeoutId);
         this.#active = false;
         this.status.setSuccess('ha-wait-until.status.true');
 
         await this.setCustomOutputs(
             this.node.config.outputProperties,
-            this.#savedMessage ?? {},
+            message ?? {},
             {
                 entity: event.new_state,
             },
         );
 
-        if (!wait || wait.ended) return;
+        if (wait.ended) return;
         wait.ended = true;
 
-        send([this.#savedMessage, null]);
+        send([message, null]);
         done();
     }
 
@@ -174,8 +177,6 @@ export default class WaitUntil extends InputOutputController<
         send,
         done,
     }: InputProperties) {
-        clearTimeout(this.#timeoutId);
-
         const config: SavedConfig = {
             entities: {
                 ...parsedMessage.entities.value,
@@ -243,6 +244,8 @@ export default class WaitUntil extends InputOutputController<
             );
         }
 
+        // Replace the previous wait only once the new input is valid
+        clearTimeout(this.#timeoutId);
         this.#clientEvents.removeListeners();
         if (
             config.entities[IdSelectorType.Substring].length === 0 &&
