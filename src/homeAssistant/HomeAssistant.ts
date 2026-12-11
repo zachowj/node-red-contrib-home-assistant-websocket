@@ -3,7 +3,12 @@ import { EventEmitter } from 'events';
 import { HassEntityStates } from 'home-assistant-js-websocket';
 
 import { NO_VERSION } from '../const';
-import { DeepReadonly, HassTags } from '../types/home-assistant';
+import {
+    DeepReadonly,
+    HassTags,
+    HassTranslations,
+} from '../types/home-assistant';
+import FrontendResourceCache from './FrontendResourceCache';
 import httpAPI from './Http';
 import websocketAPI, { ClientState } from './Websocket';
 
@@ -18,7 +23,6 @@ const websocketMethods: string[] = [
     'getDeviceTriggerCapabilities',
     'getServices',
     'getStates',
-    'getTranslations',
     'getUser',
     'send',
     'subscribeMessage',
@@ -40,6 +44,8 @@ export default class HomeAssistant {
     eventBus: EventEmitter;
     http: httpAPI;
     websocket: websocketAPI;
+
+    readonly #frontendResources: FrontendResourceCache;
 
     /**
      * Registered entity integrations that may still need the websocket
@@ -63,6 +69,10 @@ export default class HomeAssistant {
         this.eventBus = eventBus;
         this.http = httpAPI;
         this.websocket = websocketAPI;
+        this.#frontendResources = new FrontendResourceCache(
+            websocketAPI,
+            eventBus,
+        );
 
         this.exposeMethods(this.websocket, websocketMethods);
         this.exposeMethods(this.http, httpMethods);
@@ -138,6 +148,23 @@ export default class HomeAssistant {
         const entities = Object.keys(states).sort();
 
         return entities;
+    }
+
+    /**
+     * Frontend translations for a category, optionally limited to some
+     * integrations. Resolves to an empty object when Home Assistant cannot
+     * provide them.
+     */
+    getTranslations(
+        category: string,
+        language: string,
+        integrations?: string[],
+    ): Promise<HassTranslations> {
+        return this.#frontendResources.getTranslations(
+            category,
+            language,
+            integrations,
+        );
     }
 
     getTags(): DeepReadonly<HassTags> {

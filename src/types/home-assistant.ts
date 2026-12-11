@@ -51,11 +51,13 @@ export type HassTag = {
 
 export type HassTags = HassTag[];
 
-export type HassTranslation = {
-    [id: string]: string;
-};
+// Flat map of translation key to translated string, e.g.
+// `component.light.device_automation.trigger_type.turned_on`
+export type HassTranslations = Record<string, string>;
 
-export type HassTranslations = HassTranslation[];
+export type HassTranslationsResponse = {
+    resources: HassTranslations;
+};
 
 export interface HassDeviceCapability {
     name: string;

@@ -6,6 +6,7 @@ import * as haData from '../../../editor/data';
 import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haServer from '../../../editor/haserver';
+import { getTranslations } from '../../../editor/resources';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import * as haUtils from '../../../editor/utils';
@@ -13,7 +14,7 @@ import {
     HassDeviceAction,
     HassDeviceCapabilities,
     HassDeviceTrigger,
-    HassTranslation,
+    HassTranslations,
 } from '../../../types/home-assistant';
 import { saveEntityType } from '../../entity-config/editor/helpers';
 import { DeviceType } from '../const';
@@ -129,27 +130,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
             if (serverId === SERVER_ADD) return;
 
-            await fetchTranslations();
             await updateEvents($device.val() as string);
         });
         exposeNode.init(this);
         let event = getDevice($type.val() as string);
-        let translations: HassTranslation;
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const fetchTranslations = async () => {
-            const lang = RED.i18n.lang();
-            try {
-                translations = await haServer.fetch('translations', {
-                    cat: 'device_automation',
-                    lang,
-                });
-            } catch (err) {
-                RED.notify('Error retrieving translations.');
-            }
-        };
-
-        await fetchTranslations();
 
         // Device selector
         // @ts-expect-error - VirtualSelect is not recognized
@@ -259,11 +244,24 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 // ignore if selected device has already changed
                 if (data[0].device_id !== $device.val()) return;
 
+                const domains = [...new Set(data.map((item) => item.domain))];
+                const translations = await getTranslations(
+                    $server.val() as string,
+                    'device_automation',
+                    domains,
+                );
+                // the selected device may have changed during the fetch
+                if (data[0].device_id !== $device.val()) return;
+
                 const deviceType = $type.val() as string;
                 $event.data('events', data).empty().prop('disabled', false);
                 const options: HTMLOptionElement[] = [];
                 for (let index = 0; index < data.length; index++) {
-                    const str = localizeDeviceEvent(deviceType, data[index]);
+                    const str = localizeDeviceEvent(
+                        deviceType,
+                        data[index],
+                        translations,
+                    );
                     options.push(new Option(str, index.toString()));
                 }
                 $event.append(options);
@@ -301,12 +299,13 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const localizeDeviceEvent = (
             eventType: string,
             event: Record<string, any>,
+            translations: HassTranslations,
         ) => {
             const translateKey = (type = 'type') =>
                 `component.${event.domain}.device_automation.${eventType}_${type}.${event[type]}`;
 
             let desc =
-                translations?.[translateKey()] ??
+                translations[translateKey()] ??
                 (event.subtype
                     ? `"${event.subtype}" ${event.type}`
                     : event.type);

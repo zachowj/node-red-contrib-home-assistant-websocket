@@ -10,6 +10,7 @@ import { getEnvironmentData } from './helpers/diagnostics';
 import { getServerConfigNode } from './helpers/node';
 import { getSortedPropertyPaths } from './helpers/properties';
 import { Credentials, getHomeAssistant } from './homeAssistant';
+import { toHomeAssistantLanguage } from './homeAssistant/FrontendResourceCache';
 import HomeAssistant from './homeAssistant/HomeAssistant';
 import { HassTag } from './types/home-assistant';
 import { ServerNode } from './types/nodes';
@@ -203,19 +204,25 @@ async function getTranslations(
     res: Response,
 ): Promise<void> {
     const category = req.query.cat?.toString();
-    const language = req.query.lang?.toString() ?? 'en';
+    const language = toHomeAssistantLanguage(req.query.lang?.toString());
 
     if (!category) {
         res.json({});
         return;
     }
 
-    const results = await req?.homeAssistant?.websocket.getTranslations(
+    const integrations = (req.query.integration?.toString() ?? '')
+        .split(',')
+        .map((integration) => integration.trim())
+        .filter(Boolean);
+
+    const results = await req?.homeAssistant?.getTranslations(
         category,
         language,
+        integrations,
     );
 
-    res.json(results ?? []);
+    res.json(results ?? {});
 }
 
 function getIntegrationVersion(req: CustomRequest, res: Response): void {

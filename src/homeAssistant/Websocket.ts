@@ -53,7 +53,6 @@ import {
     HassLabel,
     HassTag,
     HassTags,
-    HassTranslations,
     SubscriptionUnsubscribe,
 } from '../types/home-assistant';
 import packageVersion from '../version';
@@ -74,10 +73,6 @@ export type WebsocketConfig = Credentials & {
     rejectUnauthorizedCerts: boolean;
     connectionDelay: boolean;
     heartbeatInterval: number;
-};
-
-type HassTranslationsResponse = {
-    resources: HassTranslations;
 };
 
 type HassDeviceCapabilitiesResponse = {
@@ -844,21 +839,6 @@ export default class Websocket {
 
     getTag(tagId: string): DeepReadonly<HassTag> | undefined {
         return this.tags?.find((tag) => tag.id === tagId);
-    }
-
-    async getTranslations(
-        category: string,
-        language: string,
-    ): Promise<HassTranslations> {
-        if (!this.isConnected || !category) return [];
-
-        const results = await this.send<HassTranslationsResponse>({
-            type: 'frontend/get_translations',
-            language,
-            category,
-        });
-
-        return results.resources;
     }
 
     callService(
