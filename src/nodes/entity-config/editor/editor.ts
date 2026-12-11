@@ -7,7 +7,7 @@ import {
     HaConfigOption,
     haConfigOptions,
 } from './data';
-import { createRow, setEntityType } from './helpers';
+import { createRow, isValidObjectId, setEntityType } from './helpers';
 
 declare const RED: EditorRED;
 
@@ -53,6 +53,15 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         haConfig: {
             value: [],
             validate: function (v) {
+                const objectId = (v as unknown as HaConfig[]).find(
+                    (c) => c.property === 'object_id',
+                )?.value;
+                if (
+                    typeof objectId === 'string' &&
+                    !isValidObjectId(objectId)
+                ) {
+                    return false;
+                }
                 // Options are required for select entity types
                 if ($('#node-config-input-entityType').val() === 'select') {
                     const properties = v as unknown as HaConfig[];
@@ -176,6 +185,7 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                     haConfig.push({ property: id, value });
                     break;
                 }
+                case 'object_id':
                 case 'string': {
                     const id = $this.find('input').data('property') as string;
                     const value = $this.find('input').val() as string;

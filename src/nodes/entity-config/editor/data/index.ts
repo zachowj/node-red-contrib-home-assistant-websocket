@@ -14,6 +14,7 @@ export interface HaConfigOption {
 
 export const defaultHaConfigOptions: HaConfigOption[] = [
     { id: 'name', type: 'string' },
+    { id: 'object_id', type: 'object_id' },
     { id: 'icon', type: 'string' },
     { id: 'entity_picture', type: 'string' },
 ];

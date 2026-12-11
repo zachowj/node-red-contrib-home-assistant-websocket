@@ -109,6 +109,8 @@
           "text": "text"
         },
         "name": "Friendly name",
+        "object_id": "Entity ID",
+        "object_id_help": "Used only when the entity is first created in Home Assistant. Rename existing entities in Home Assistant.",
         "options": "Options",
         "pattern": "Pattern",
         "state_class": "State class",

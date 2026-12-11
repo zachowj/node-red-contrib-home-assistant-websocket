@@ -118,6 +118,67 @@ const createSelect = (
     return $select;
 };
 
+const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
+
+// Blank is valid: Home Assistant then derives the entity ID from the friendly name
+export const isValidObjectId = (value: string) =>
+    value === '' || OBJECT_ID_PATTERN.test(value);
+
+// Close to Home Assistant's slugify, for the placeholder only
+const slugify = (text: string) =>
+    text
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/['"]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+const createObjectId = (
+    id: string,
+    value: string,
+    data: { id: any; type?: any },
+) => {
+    const entityType = $('#node-config-input-entityType').val() as string;
+    const $prefix = $('<span />', {
+        class: 'ha-object-id-prefix',
+        text: `${entityType}.`,
+        style: 'margin-right: 2px; white-space: nowrap;',
+    });
+    const $input = createInput(id, value, data).css({
+        flex: '1',
+        width: 'auto',
+        minWidth: 0,
+    });
+    const validate = () => {
+        $input.toggleClass(
+            'input-error',
+            !isValidObjectId($input.val() as string),
+        );
+    };
+    $input.on('input', validate);
+    validate();
+
+    // The name row comes before this one, so it is already in the dialog
+    const $name = $('#ha-config-name');
+    const updatePlaceholder = () => {
+        $input.attr('placeholder', slugify(($name.val() as string) ?? ''));
+    };
+    $name.on('input', updatePlaceholder);
+    updatePlaceholder();
+
+    const $field = $('<div />', {
+        style: 'display: inline-flex; align-items: center; width: 70%;',
+    }).append($prefix, $input);
+    const $help = $('<div />', {
+        class: 'form-tips',
+        style: 'margin-top: 6px;',
+        text: RED._(`${localePath}.${data.id}_help`),
+    });
+
+    return [$field, $help];
+};
+
 export const createUnitOfMeasurement = (
     id: string,
     selectedValue: string,
@@ -185,6 +246,9 @@ export const createRow = (
         }
         case 'string':
             $row.append(createInput(id, value, data));
+            break;
+        case 'object_id':
+            $row.append(...createObjectId(id, value, data));
             break;
     }
 
