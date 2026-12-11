@@ -441,10 +441,42 @@ describe('frontend resource routes', () => {
             expect(websocket.send).not.toHaveBeenCalled();
         });
 
-        it('returns {} when the command fails', async () => {
-            websocket.send.mockRejectedValueOnce(new Error('bad category'));
+        it.each([ClientEvent.Open, ClientEvent.Close])(
+            'asks again after the client event %s',
+            async (event) => {
+                const query = { cat: 'entity_component' };
+                await callRoute('icons', query);
+                eventBus.emit(event);
+                await callRoute('icons', query);
 
-            expect(await callRoute('icons', { cat: 'nope' })).toEqual({});
+                expect(websocket.send).toHaveBeenCalledTimes(2);
+            },
+        );
+
+        it('asks again after Home Assistant loads an integration', async () => {
+            eventBus.emit(ClientEvent.Connected);
+            await vi.waitFor(() => expect(componentLoaded).toBeDefined());
+
+            const query = { cat: 'entity_component' };
+            await callRoute('icons', query);
+            componentLoaded!();
+            await callRoute('icons', query);
+
+            expect(websocket.send).toHaveBeenCalledTimes(2);
+        });
+
+        it('returns {} and caches nothing when the command fails', async () => {
+            respond = () => ({
+                resources: { light: { _: { default: 'mdi:lightbulb' } } },
+            });
+            websocket.send.mockRejectedValueOnce(new Error('bad category'));
+            const query = { cat: 'entity_component' };
+
+            expect(await callRoute('icons', query)).toEqual({});
+            expect(await callRoute('icons', query)).toEqual({
+                light: { _: { default: mdiLightbulb } },
+            });
+            expect(websocket.send).toHaveBeenCalledTimes(2);
         });
 
         it('returns {} when the category is missing', async () => {
