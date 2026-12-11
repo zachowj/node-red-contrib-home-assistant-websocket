@@ -259,7 +259,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             const request = ++eventsRequest;
             capabilitiesRequest++;
             $event.data('ready', false);
-            if (!deviceId) return;
+            if (!deviceId) {
+                clearEventSelect();
+                clearDeviceExtras();
+                return;
+            }
 
             await translationsReady;
             const data = await event.getEventList(deviceId).catch((err) => {

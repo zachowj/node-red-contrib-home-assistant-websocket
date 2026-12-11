@@ -199,6 +199,7 @@ describe('device editor', () => {
             await openEditDialog(savedNode());
             await flush();
 
+            // haServer.init attaches its server change listener after 500ms
             await new Promise((resolve) => setTimeout(resolve, 600));
             jQuery('#node-input-server').trigger('change');
             await flush();
@@ -209,23 +210,12 @@ describe('device editor', () => {
     });
 
     describe('clicking Done', () => {
-        it('keeps the stored config when events are still loading', async () => {
+        it.each([
+            ['events are still loading', () => jQuery.Deferred().promise()],
+            ['loading events failed', rejected()],
+        ])('keeps the stored config when %s', async (_, deviceTriggers) => {
             deferredTranslations.resolve({});
-            handlers.deviceTriggers = () => jQuery.Deferred().promise();
-            const node = savedNode();
-
-            const editor = await openEditDialog(node);
-            await flush();
-            editor.oneditsave?.call(node as any);
-
-            expect(node.device).toBe(DEVICE_ID);
-            expect(node.event).toEqual(savedEvent);
-            expect(node.capabilities).toEqual(savedCapabilities);
-        });
-
-        it('keeps the stored config when loading events failed', async () => {
-            deferredTranslations.resolve({});
-            handlers.deviceTriggers = rejected();
+            handlers.deviceTriggers = deviceTriggers;
             const node = savedNode();
 
             const editor = await openEditDialog(node);
