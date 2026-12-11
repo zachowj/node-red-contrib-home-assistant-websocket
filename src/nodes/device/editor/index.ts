@@ -126,27 +126,41 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         exposeToHomeAssistant: { value: undefined },
         haConfig: { value: undefined },
     },
-    oneditprepare: async function () {
+    oneditprepare: function () {
         const SERVER_ADD = '_ADD_';
         const $server = $<HTMLSelectElement>('#node-input-server');
         const $type = $<HTMLSelectElement>('#node-input-deviceType');
         const $device = $('#ha-device');
         const $event = $<HTMLSelectElement>('#event');
 
+        let event = getDevice($type.val() as string);
+        let currentType = $type.val() as string;
+        let currentServerId: string;
+        let translations: HassTranslations = {};
+        let icons: HassIcons = {};
+        // Each call takes a new number, so a response that arrives after a
+        // newer call was made is dropped instead of overwriting it.
+        let eventsRequest = 0;
+        let capabilitiesRequest = 0;
+
+        // Node-RED doesn't await oneditprepare and fires `change` on every
+        // input as soon as it returns, so everything below that has to see
+        // those events is set up before anything is awaited.
         ha.setup(this);
-        haServer.init(this, '#node-input-server', async (serverId) => {
+        haServer.init(this, '#node-input-server', (serverId) => {
+            if (serverId === currentServerId) return;
+            currentServerId = serverId;
             resetElements();
             // @ts-expect-error - VirtualSelect is not recognized
             $device[0].setOptions(buildDevices(serverId));
 
             if (serverId === SERVER_ADD) return;
 
-            await updateEvents($device.val() as string);
+            updateEvents($device.val() as string);
         });
+        // read after init, which selects the default server for a new node
+        currentServerId = $server.val() as string;
         exposeNode.init(this);
-        let event = getDevice($type.val() as string);
-        let translations: HassTranslations = {};
-        let icons: HassIcons = {};
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const $eventIcon = $('<span id="ha-device-event-icon"></span>');
@@ -154,12 +168,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
         // Translations and icons for the domains in the event list; both
         // are optional, so missing ones fall back to raw keys and no icon
-        const fetchResources = async (data: DeviceEvent[]) => {
+        const fetchResources = (data: DeviceEvent[]) => {
             const serverId = $server.val() as string;
             const domains = [
                 ...new Set(data.map((item) => item.domain).filter(Boolean)),
             ];
-            [translations, icons] = await Promise.all([
+            return Promise.all([
                 haResources.getTranslations(
                     serverId,
                     'device_automation',
@@ -193,44 +207,49 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         $device.on(
             // @ts-expect-error - no idea why this is not recognized
             'change',
-            async function (
-                e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>,
-            ) {
-                await updateEvents(e.currentTarget.value);
+            function (e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>) {
+                updateEvents(e.currentTarget.value);
             },
         );
 
         $event.on(
             'change',
-            async function (
-                e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>,
-            ) {
+            function (e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>) {
                 const value = e.currentTarget.value;
                 if (value === '__NONE__') {
                     updateEventIcon();
                     return;
                 }
                 const data = $event.data('events');
+                if (!data?.[value]) {
+                    updateEventIcon();
+                    return;
+                }
                 updateEventIcon(data[value]);
-                await updateCapabilities(data[value]);
+                updateCapabilities(data[value]);
             },
         );
 
         const resetElements = () => {
+            eventsRequest++;
+            capabilitiesRequest++;
             clearEventSelect();
             clearDeviceExtras();
         };
 
-        const onTypeChange = async (
+        const onTypeChange = (
             e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>,
         ) => {
-            const deviceId = $device.val() as string;
             const type = e.currentTarget.value as DeviceType;
+            // Node-RED's own change event on open doesn't change the type
+            if (type === currentType) return;
+            currentType = type;
 
-            clearDeviceExtras();
+            const deviceId = $device.val() as string;
+            event = getDevice(type);
+            resetElements();
             if (deviceId) {
-                event = getDevice(type);
-                await updateEvents(deviceId);
+                updateEvents(deviceId);
             }
             haOutputs.setTypes(getExtraTypes(type));
             const propertiesList =
@@ -244,19 +263,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 .closest('div.form-row')
                 .toggle(type === DeviceType.Trigger);
         };
-
-        $server.one('change', async () => {
-            resetElements();
-            if ($server.val() !== SERVER_ADD) {
-                await updateEvents(this.device, this.event, this.capabilities);
-            }
-            setTimeout(() => {
-                $type.on('change', onTypeChange);
-            }, 100);
-        });
+        $type.on('change', onTypeChange);
 
         const clearEventSelect = () => {
             $event
+                .removeData(['events', 'capabilities'])
+                .data('ready', false)
                 .html(`<option value="__NONE__">No ${$type.val()}s</option>`)
                 .trigger('change')
                 .prop('disabled', true);
@@ -268,66 +280,88 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
         const updateEvents = async (
             deviceId: string,
-            selected?: string,
+            selected?: unknown,
             capabilities?: any,
         ) => {
-            if (!deviceId) return;
+            const request = ++eventsRequest;
+            capabilitiesRequest++;
+            $event.data('ready', false);
+            if (!deviceId) {
+                clearEventSelect();
+                clearDeviceExtras();
+                return;
+            }
 
             const data = await event.getEventList(deviceId).catch((err) => {
                 RED.notify(err);
                 return [];
             });
+            if (request !== eventsRequest) return;
 
-            let selectedIndex: number;
             if (data.length === 0) {
                 clearEventSelect();
                 clearDeviceExtras();
-                selectedIndex = 0;
-            } else {
-                // ignore if selected device has already changed
-                if (data[0].device_id !== $device.val()) return;
-
-                await fetchResources(data);
-                if (data[0].device_id !== $device.val()) return;
-
-                const deviceType = $type.val() as string;
-                $event.data('events', data).empty().prop('disabled', false);
-                const options: HTMLOptionElement[] = [];
-                for (let index = 0; index < data.length; index++) {
-                    const str = localizeDeviceEvent(deviceType, data[index]);
-                    options.push(new Option(str, index.toString()));
-                }
-                $event.append(options);
-
-                selectedIndex = data.findIndex((item) =>
-                    haUtils.compareObjects(selected, item),
-                );
-                selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
-                updateEventIcon(data[selectedIndex]);
-                updateCapabilities(data[selectedIndex], capabilities);
+                return;
             }
+
+            // ignore if selected device has already changed
+            if (data[0].device_id !== $device.val()) return;
+
+            const resources = await fetchResources(data);
+            // a newer request or device change may have happened meanwhile
+            if (request !== eventsRequest) return;
+            if (data[0].device_id !== $device.val()) return;
+            [translations, icons] = resources;
+
+            const deviceType = $type.val() as string;
+            $event.data('events', data).empty().prop('disabled', false);
+            const options: HTMLOptionElement[] = [];
+            for (let index = 0; index < data.length; index++) {
+                const str = localizeDeviceEvent(deviceType, data[index]);
+                options.push(new Option(str, index.toString()));
+            }
+            $event.append(options);
+
+            let selectedIndex = data.findIndex((item) =>
+                haUtils.compareObjects(selected, item),
+            );
+            selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
             $('option', $event).eq(selectedIndex).prop('selected', true);
+            updateEventIcon(data[selectedIndex]);
+            await updateCapabilities(data[selectedIndex], capabilities);
         };
 
         const updateCapabilities = async (
             action: HassDeviceTrigger | HassDeviceAction,
             capabilities?: HassDeviceCapabilities,
         ) => {
-            clearDeviceExtras();
+            const request = ++capabilitiesRequest;
+            $event.data('ready', false);
             const data = await event
                 .getCapabilitiesList(action)
                 .catch((err) => {
                     RED.notify(err);
                     return [];
                 });
+            if (request !== capabilitiesRequest) return;
+
+            clearDeviceExtras();
+            $event.data('capabilities', data ?? []);
             if (data?.length) {
-                $event.data('capabilities', data);
                 const html = deviceUI.createDeviceExtraFields(
                     data,
                     capabilities,
                 );
                 $event.parent().after(html);
             }
+            $event.data('ready', true);
+        };
+
+        const restoreSavedConfig = async () => {
+            resetElements();
+            if (!currentServerId || currentServerId === SERVER_ADD) return;
+
+            await updateEvents(this.device, this.event, this.capabilities);
         };
 
         const localizeDeviceEvent = (
@@ -375,7 +409,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 },
                 // Change {subtype} to the subtype of the event
                 subtype: (): string =>
-                    translations[translateKey('subtype')] || event.subtype,
+                    translations?.[translateKey('subtype')] || event.subtype,
             };
             const objKeys = Object.keys(vars) as (keyof typeof vars)[];
             for (const key of objKeys) {
@@ -409,6 +443,8 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         });
 
         insertSocialBar('device');
+
+        restoreSavedConfig();
     },
     oneditsave: function () {
         const event = getDevice(
@@ -418,17 +454,22 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         // @ts-ignore - DefinitelyTyped is wrong
         this.inputs = event.inputCount;
 
-        // save device id
-        this.device = $('#ha-device').val() as string;
-
-        // save trigger/action data and capabilities
+        // Save device, trigger/action and capabilities together, and only once
+        // they have loaded. Otherwise keep what's stored, so clicking Done
+        // before loading finished (or after it failed) loses nothing.
         const $event = $<HTMLSelectElement>('#event');
-        const eventType = $event.val() as string;
-        if (eventType !== '__NONE__') {
-            const events = $event.data('events');
-            const capabilities = $event.data('capabilities');
-            this.event = events[eventType];
-            this.capabilities = deviceUI.getCapabilities(capabilities);
+        const eventIndex = $event.val() as string | null;
+        const events = $event.data('events');
+        const selectedEvent =
+            eventIndex !== null && eventIndex !== '__NONE__'
+                ? events?.[eventIndex]
+                : undefined;
+        if (selectedEvent && $event.data('ready') === true) {
+            this.device = $('#ha-device').val() as string;
+            this.event = selectedEvent;
+            this.capabilities = deviceUI.getCapabilities(
+                $event.data('capabilities'),
+            );
         }
         this.outputProperties = haOutputs.getOutputs();
     },
