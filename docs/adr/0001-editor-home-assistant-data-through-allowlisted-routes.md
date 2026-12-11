@@ -1,6 +1,6 @@
 # Editor gets Home Assistant data only through allowlisted Node-RED routes
 
-The Node-RED editor gets Home Assistant data (translations, icons, and anything added later) **only** through allowlisted, read-only Node-RED admin routes. Each route sends one specific Home Assistant WebSocket command over the connection the server config node already has open. There is no generic proxy, no pass-through route and no connection from the browser to Home Assistant.
+The Node-RED editor gets Home Assistant data (translations, icons, and anything added later) **only** through allowlisted, read-only Node-RED admin routes. Each route either returns data the server already holds or sends one specific read-only Home Assistant WebSocket command over the connection the server config node already has open. There is no generic proxy, no pass-through route and no connection from the browser to Home Assistant.
 
 ## Why
 
@@ -18,7 +18,7 @@ The Node-RED editor gets Home Assistant data (translations, icons, and anything 
 
 Follow the shape of the translations and icons routes:
 
-1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. When Home Assistant isn't connected or the command fails, it returns 200 with an empty result, not an error status.
+1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. Once the server lookup has found the server, it returns 200 with `{}`, not an error status, when Home Assistant isn't connected or the command fails.
 2. **One cached method** on the server-side frontend resource cache (`src/homeAssistant/FrontendResources.ts`, one per Home Assistant client), cleared the same way as the rest of the cache: on connection open/close and on Home Assistant's `component_loaded` event.
 3. **One function** on the editor resource helper (`src/editor/haResources.ts`), so every node gets the same session caching, shared pending requests and quiet failure.
 
