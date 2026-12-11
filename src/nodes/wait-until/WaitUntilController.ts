@@ -63,6 +63,9 @@ export default class WaitUntil extends InputOutputController<
     #savedMessage?: NodeMessage;
     #timeoutId?: NodeJS.Timeout;
     #hasDeprecatedWarned = false;
+    // The latest wait. A reset marks it, so a timeout that is already building
+    // its output can tell that its own wait was reset in the meantime.
+    #wait?: { reset: boolean };
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -252,6 +255,8 @@ export default class WaitUntil extends InputOutputController<
 
         this.#savedMessage = message;
         this.#active = true;
+        const wait = { reset: false };
+        this.#wait = wait;
         let statusText = 'ha-wait-until.status.waiting';
 
         if (timeout > 0) {
@@ -260,6 +265,9 @@ export default class WaitUntil extends InputOutputController<
 
             this.#timeoutId = setTimeoutWithErrorHandling(
                 async () => {
+                    if (!this.#active) return;
+                    this.#active = false;
+
                     let state: DeepReadonly<HassEntity> | undefined;
                     if (this.#isSingleEntitySelected()) {
                         state = this.#homeAssistant.websocket.getState(
@@ -275,8 +283,12 @@ export default class WaitUntil extends InputOutputController<
                         },
                     );
 
-                    this.#active = false;
-                    this.status.setFailed('ha-wait-until.status.timed_out');
+                    if (wait.reset) return;
+
+                    // A newer wait owns the status
+                    if (this.#wait === wait) {
+                        this.status.setFailed('ha-wait-until.status.timed_out');
+                    }
                     send([null, message]);
                     done();
                 },
@@ -321,6 +333,7 @@ export default class WaitUntil extends InputOutputController<
     #onResetInput(): boolean {
         clearTimeout(this.#timeoutId);
         this.#active = false;
+        if (this.#wait) this.#wait.reset = true;
         this.status.setText('reset');
 
         return true;
