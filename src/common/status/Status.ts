@@ -141,6 +141,14 @@ export default class Status<T extends BaseNode = BaseNode> {
         });
     }
 
+    public setWaiting(text: i18nKeyandParams): void {
+        this.set({
+            fill: StatusColor.Yellow,
+            shape: StatusShape.Ring,
+            text: this.translateText(text),
+        });
+    }
+
     public setUnavailable(
         text: i18nKeyandParams = 'home-assistant.status.unavailable',
     ): void {

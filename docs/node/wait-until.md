@@ -49,7 +49,7 @@ This is only available when there is only one entity selected
 
 ### reset
 
-If the received message has this property set to any value the node will be set to inactive and the timeout cleared.
+If the received message has this property set to any value, the node stops waiting and clears the timeout. The waiting message is completed without being sent on either output. This also stops a match or timeout that is still building its output.
 
 ### payload
 

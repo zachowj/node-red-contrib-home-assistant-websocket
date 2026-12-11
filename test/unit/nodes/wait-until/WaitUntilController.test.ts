@@ -1,6 +1,6 @@
 import { EventEmitter } from 'events';
 import { NodeContext } from 'node-red';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { IdSelectorType } from '../../../../src/common/const';
@@ -12,6 +12,7 @@ import {
     DataSource,
     ParsedMessage,
 } from '../../../../src/common/services/InputService';
+import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
 import {
     ComparatorType,
@@ -40,7 +41,16 @@ class TestNode extends EventEmitter {
     }
 }
 
-function createTestContext(comparatorService = mock<ComparatorService>()) {
+function createTestContext(
+    comparatorService = mock<ComparatorService>(),
+    {
+        outputProperties = [],
+        typedInputService,
+    }: {
+        outputProperties?: WaitUntilNodeProperties['outputProperties'];
+        typedInputService?: TypedInputService;
+    } = {},
+) {
     const node = new TestNode({
         id: 'wait-until',
         type: 'ha-wait-until',
@@ -61,7 +71,7 @@ function createTestContext(comparatorService = mock<ComparatorService>()) {
         timeoutUnits: TimeUnit.Seconds,
         checkCurrentState: false,
         blockInputOverrides: false,
-        outputProperties: [],
+        outputProperties,
     });
     const homeAssistant = mockDeep<HomeAssistant>({
         websocket: {
@@ -79,13 +89,14 @@ function createTestContext(comparatorService = mock<ComparatorService>()) {
             node as unknown as WaitUntilNode,
             homeAssistant,
         ),
+        ...(typedInputService ? { typedInputService } : {}),
     });
     const onInput = (
         controller as unknown as {
             onInput: (properties: InputProperties) => Promise<void>;
         }
     ).onInput.bind(controller);
-    const parsedMessage = (): ParsedMessage => ({
+    const parsedMessage = (timeout = '0'): ParsedMessage => ({
         entities: {
             key: 'entities',
             value: node.config.entities,
@@ -118,7 +129,7 @@ function createTestContext(comparatorService = mock<ComparatorService>()) {
         },
         timeout: {
             key: 'timeout',
-            value: '0',
+            value: timeout,
             source: DataSource.Config,
         },
         timeoutUnits: {
@@ -136,7 +147,109 @@ function createTestContext(comparatorService = mock<ComparatorService>()) {
     return { clientEvents, node, onInput, parsedMessage };
 }
 
+const matchingEvent = {
+    event: {
+        entity_id: 'light.kitchen',
+        new_state: {
+            entity_id: 'light.kitchen',
+            state: 'off',
+            attributes: {},
+        },
+    },
+};
+
+/**
+ * Starts a wait with a 1 second timeout. Its output property is built by a
+ * typed input whose first value stays pending until `finishOutput` is called,
+ * so whichever outcome (timeout or match) builds its output first is held
+ * in the middle of building it.
+ */
+async function startWaitWithPendingOutput() {
+    let finishOutput: (value: unknown) => void = () => {};
+    const typedInputService = mock<TypedInputService>();
+    typedInputService.getValue
+        .mockImplementationOnce(
+            () => new Promise((resolve) => (finishOutput = resolve)),
+        )
+        .mockResolvedValue('on');
+    const comparatorService = mock<ComparatorService>();
+    comparatorService.getComparatorResult.mockResolvedValue(true);
+    const context = createTestContext(comparatorService, {
+        outputProperties: [
+            {
+                property: 'result',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'entityState',
+            },
+        ],
+        typedInputService,
+    });
+    const send = vi.fn();
+    const done = vi.fn();
+    const message = { payload: { entity_id: 'light.kitchen' } };
+
+    await context.onInput({
+        message,
+        parsedMessage: context.parsedMessage('1'),
+        send,
+        done,
+    });
+
+    const eventHandler =
+        context.clientEvents.addListener.mock.calls.at(-1)?.[1];
+    if (!eventHandler) {
+        throw new Error('Expected a state change listener');
+    }
+
+    return {
+        ...context,
+        done,
+        eventHandler,
+        finishOutput: async () => {
+            finishOutput('on');
+            await vi.runAllTimersAsync();
+        },
+        message,
+        reset: async () => {
+            const resetDone = vi.fn();
+            context.node.emit('input', { reset: true }, vi.fn(), resetDone);
+            await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+        },
+        send,
+        typedInputService,
+    };
+}
+
+async function startTimeoutBuildingOutput() {
+    const context = await startWaitWithPendingOutput();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(context.typedInputService.getValue).toHaveBeenCalledTimes(1);
+
+    return context;
+}
+
+async function startMatchBuildingOutput() {
+    const context = await startWaitWithPendingOutput();
+    const match = context.eventHandler(matchingEvent);
+    await vi.waitFor(() =>
+        expect(context.typedInputService.getValue).toHaveBeenCalledTimes(1),
+    );
+
+    return {
+        ...context,
+        finishOutput: async () => {
+            await context.finishOutput();
+            await match;
+        },
+    };
+}
+
 describe('WaitUntilController', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('renders configured entity templates independently for each input', async () => {
         const { clientEvents, node, onInput, parsedMessage } =
             createTestContext();
@@ -203,5 +316,93 @@ describe('WaitUntilController', () => {
 
         expect(send).toHaveBeenCalledTimes(1);
         expect(done).toHaveBeenCalledTimes(1);
+    });
+
+    describe('when the timeout is building its output', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('ignores a matching entity change', async () => {
+            const { done, eventHandler, finishOutput, message, send } =
+                await startTimeoutBuildingOutput();
+
+            await eventHandler(matchingEvent);
+            await finishOutput();
+
+            expect(send).toHaveBeenCalledTimes(1);
+            expect(send).toHaveBeenCalledWith([null, message]);
+            expect(done).toHaveBeenCalledTimes(1);
+        });
+
+        it('sends nothing and completes the input when reset', async () => {
+            const { done, finishOutput, reset, send } =
+                await startTimeoutBuildingOutput();
+
+            await reset();
+            await finishOutput();
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledTimes(1);
+        });
+
+        it('still sends when a reset is meant for a newer wait', async () => {
+            const {
+                done,
+                finishOutput,
+                message,
+                onInput,
+                parsedMessage,
+                reset,
+                send,
+            } = await startTimeoutBuildingOutput();
+
+            await onInput({
+                message: { payload: { entity_id: 'light.kitchen' } },
+                parsedMessage: parsedMessage('10'),
+                send: vi.fn(),
+                done: vi.fn(),
+            });
+            await reset();
+            await finishOutput();
+
+            expect(send).toHaveBeenCalledTimes(1);
+            expect(send).toHaveBeenCalledWith([null, message]);
+            expect(done).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('reset', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('completes the waiting input without sending', async () => {
+            const { done, reset, send } = await startWaitWithPendingOutput();
+
+            await reset();
+            await vi.runAllTimersAsync();
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledTimes(1);
+            expect(done).toHaveBeenCalledWith();
+        });
+    });
+
+    describe('when a match is building its output', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('sends nothing and completes the input when reset', async () => {
+            const { done, finishOutput, reset, send } =
+                await startMatchBuildingOutput();
+
+            await reset();
+            await finishOutput();
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledTimes(1);
+        });
     });
 });

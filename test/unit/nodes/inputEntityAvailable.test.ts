@@ -95,6 +95,7 @@ function createController(
         isConnected: true,
         isIntegrationLoaded: true,
     });
+    integration.waitForIntegration.mockResolvedValue(true);
     integration.getEntityHomeAssistantConfigValue.mockImplementation(
         (key) => (haConfig as Record<string, any>)[key],
     );
