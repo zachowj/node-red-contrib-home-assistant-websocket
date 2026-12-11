@@ -1,17 +1,19 @@
 import { EventEmitter } from 'events';
-import { NodeContext } from 'node-red';
+import { NodeAPI, NodeContext } from 'node-red';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import { InputProperties } from '../../../../src/common/controllers/InputOutputController';
+import InputError from '../../../../src/common/errors/InputError';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
 import ComparatorService from '../../../../src/common/services/ComparatorService';
 import {
     DataSource,
     ParsedMessage,
 } from '../../../../src/common/services/InputService';
+import JSONataService from '../../../../src/common/services/JSONataService';
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
 import {
@@ -19,6 +21,7 @@ import {
     TimeUnit,
     TypedInputTypes,
 } from '../../../../src/const';
+import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import {
     WaitUntilNode,
@@ -44,9 +47,11 @@ class TestNode extends EventEmitter {
 function createTestContext(
     comparatorService = mock<ComparatorService>(),
     {
+        jsonataService,
         outputProperties = [],
         typedInputService,
     }: {
+        jsonataService?: JSONataService;
         outputProperties?: WaitUntilNodeProperties['outputProperties'];
         typedInputService?: TypedInputService;
     } = {},
@@ -90,6 +95,7 @@ function createTestContext(
             homeAssistant,
         ),
         ...(typedInputService ? { typedInputService } : {}),
+        ...(jsonataService ? { jsonataService } : {}),
     });
     const onInput = (
         controller as unknown as {
@@ -403,6 +409,126 @@ describe('WaitUntilController', () => {
 
             expect(send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('when a new input replaces a waiting input', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+            // InputError translates its message through RED._
+            setRED(mockDeep<NodeAPI>());
+        });
+
+        it.each([
+            [
+                'throws',
+                (evaluate: JSONataService['evaluate']) =>
+                    vi
+                        .mocked(evaluate)
+                        .mockRejectedValue(
+                            new InputError('invalid expression'),
+                        ),
+            ],
+            [
+                'returns an invalid timeout',
+                (evaluate: JSONataService['evaluate']) =>
+                    vi.mocked(evaluate).mockResolvedValue(-1),
+            ],
+        ])(
+            'keeps the previous timeout when the new JSONata timeout %s',
+            async (_, setupEvaluate) => {
+                const jsonataService = mock<JSONataService>();
+                setupEvaluate(jsonataService.evaluate);
+                const { node, onInput, parsedMessage } = createTestContext(
+                    mock<ComparatorService>(),
+                    { jsonataService },
+                );
+                const firstMessage = {
+                    payload: { entity_id: 'light.kitchen' },
+                };
+                const firstSend = vi.fn();
+                const firstDone = vi.fn();
+                await onInput({
+                    message: firstMessage,
+                    parsedMessage: parsedMessage('1'),
+                    send: firstSend,
+                    done: firstDone,
+                });
+
+                node.config.timeoutType = TypedInputTypes.JSONata;
+                const secondDone = vi.fn();
+                await expect(
+                    onInput({
+                        message: { payload: { entity_id: 'light.kitchen' } },
+                        parsedMessage: parsedMessage('$timeout'),
+                        send: vi.fn(),
+                        done: secondDone,
+                    }),
+                ).rejects.toBeInstanceOf(InputError);
+
+                await vi.advanceTimersByTimeAsync(1000);
+
+                expect(firstSend).toHaveBeenCalledExactlyOnceWith([
+                    null,
+                    firstMessage,
+                ]);
+                expect(firstDone).toHaveBeenCalledOnce();
+                expect(secondDone).not.toHaveBeenCalled();
+            },
+        );
+
+        it('ignores a comparison that was started for the previous input', async () => {
+            const comparisonResolvers: ((result: boolean) => void)[] = [];
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockImplementation(
+                () =>
+                    new Promise((resolve) => comparisonResolvers.push(resolve)),
+            );
+            const { clientEvents, onInput, parsedMessage } =
+                createTestContext(comparatorService);
+            const firstSend = vi.fn();
+            const firstDone = vi.fn();
+            await onInput({
+                message: { payload: { entity_id: 'light.kitchen' } },
+                parsedMessage: parsedMessage(),
+                send: firstSend,
+                done: firstDone,
+            });
+
+            const eventHandler =
+                clientEvents.addListener.mock.calls.at(-1)?.[1];
+            if (!eventHandler) {
+                throw new Error('Expected a state change listener');
+            }
+            const staleEvent = eventHandler(matchingEvent);
+
+            const secondMessage = { payload: { entity_id: 'light.kitchen' } };
+            const secondSend = vi.fn();
+            const secondDone = vi.fn();
+            await onInput({
+                message: secondMessage,
+                parsedMessage: parsedMessage('1'),
+                send: secondSend,
+                done: secondDone,
+            });
+
+            expect(comparisonResolvers).toHaveLength(1);
+            comparisonResolvers[0](true);
+            await staleEvent;
+
+            expect(firstSend).not.toHaveBeenCalled();
+            expect(firstDone).not.toHaveBeenCalled();
+            expect(secondSend).not.toHaveBeenCalled();
+            expect(secondDone).not.toHaveBeenCalled();
+
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(secondSend).toHaveBeenCalledExactlyOnceWith([
+                null,
+                secondMessage,
+            ]);
+            expect(secondDone).toHaveBeenCalledOnce();
+            expect(firstDone).not.toHaveBeenCalled();
         });
     });
 });
