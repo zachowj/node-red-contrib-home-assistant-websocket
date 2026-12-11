@@ -3,7 +3,8 @@ name: Add issues to project board
 # Keeps issues in this repository in sync with the Node-RED/Home Assistant
 # project board (https://github.com/users/zachowj/projects/1):
 # - A new issue gets the "triage" label and lands on the board with Status
-#   "Triage" and the "Project" field set to this repository.
+#   "Triage" and the "Project" field set to this repository. An issue that
+#   already has the "ready-for-agent" label skips triage and lands in Todo.
 # - Adding the "triage" label to any issue moves it to Triage.
 # - Removing the "triage" label moves it from Triage to Todo.
 # Needs a PROJECT_TOKEN secret: a classic token with the project and repo scopes.
@@ -36,6 +37,7 @@ jobs:
           PROJECT_FIELD_ID: PVTSSF_lAHOAkGxDc0oN84bWfNU
           PROJECT_OPTION_ID: b3d5e14e # Websocket nodes
           TRIAGE_LABEL: triage
+          READY_LABEL: ready-for-agent
         with:
           github-token: ${{ secrets.PROJECT_TOKEN }}
           script: |
@@ -95,12 +97,14 @@ jobs:
             }
 
             const current = item.status ? item.status.name : null;
-            const hasTriageLabel = issue.labels.some((l) => l.name === env.TRIAGE_LABEL);
+            const hasLabel = (name) => issue.labels.some((l) => l.name === name);
+            const hasTriageLabel = hasLabel(env.TRIAGE_LABEL);
+            const isReady = hasLabel(env.READY_LABEL);
             let status = null;
 
             if (action === 'opened' || action === 'transferred' || (action === 'reopened' && !current)) {
-              status = 'Triage';
-              if (!hasTriageLabel) {
+              status = isReady && !hasTriageLabel ? 'Todo' : 'Triage';
+              if (!hasTriageLabel && !isReady) {
                 await github.rest.issues.addLabels({
                   ...context.repo,
                   issue_number: issue.number,
