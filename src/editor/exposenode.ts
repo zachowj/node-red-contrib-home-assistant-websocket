@@ -2,18 +2,45 @@ import { EditorRED } from 'node-red';
 
 import { NO_VERSION, NodeType, ValueIntegrationMode } from '../const';
 import { SentenceMode } from '../nodes/sentence/const';
+import { i18n } from './i18n';
 import { HassExposedConfig, HassNodeProperties } from './types';
 import * as haUtils from './utils';
 
 declare const RED: EditorRED;
 
 let node: HassNodeProperties;
+const NodeMinIntegraionVersion = {
+    [NodeType.BinarySensor]: '1.1.0',
+    [NodeType.Button]: '1.0.4',
+    [NodeType.Device]: '4.0.2',
+    [NodeType.Number]: '1.3.0',
+    [NodeType.Select]: '1.4.0',
+    [NodeType.Sentence]: '4.1.0',
+    [NodeType.Sensor]: '1.1.0',
+    [NodeType.Switch]: '1.1.0',
+    [NodeType.Tag]: '0.5.0',
+    [NodeType.Text]: '1.3.0',
+    [NodeType.TimeEntity]: '2.1.0',
+    [NodeType.Webhook]: '1.6.0',
+} as const;
+type IntegrationNodeType = keyof typeof NodeMinIntegraionVersion;
+
 const version: { [serverId: string]: string } = {};
+// Node type whose integration alert is shown in the open edit dialog
+let alertNodeType: IntegrationNodeType | undefined;
 
 export function updateIntegration(topic: string, msg: any) {
     const parts = topic.split('/');
     const serverId = parts[2];
     version[serverId] = msg.version;
+
+    if (
+        alertNodeType &&
+        $('#integrationAlert').length &&
+        getServerId() === serverId
+    ) {
+        renderAlert(alertNodeType);
+    }
 }
 
 function isEntityNode() {
@@ -32,36 +59,46 @@ function isEntityNode() {
     );
 }
 
-function getServerId(editorNode?: {
+function getEntityConfigId(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string | undefined {
     // Prefer live edit-dialog fields when present
-    let selectedServer = $('#node-input-server').val() as string | undefined;
-    const entityConfigFromDialog = $('#node-input-entityConfig').val() as
-        string | undefined;
+    const $field = $('#node-input-entityConfig');
+    const entityConfigFromDialog = $field.val() as string | undefined;
 
     if (entityConfigFromDialog && entityConfigFromDialog !== '_ADD_') {
-        const entity = RED.nodes.node(entityConfigFromDialog) as
-            Record<string, any> | undefined;
-        selectedServer = entity?.server;
-    } else if (editorNode?.entityConfig) {
-        const entity = RED.nodes.node(editorNode.entityConfig) as
+        return entityConfigFromDialog;
+    }
+    if (editorNode?.entityConfig) {
+        return editorNode.entityConfig;
+    }
+    // In an open dialog, an empty or "Add new" field means nothing is
+    // selected; don't fall back to the saved entity config
+    if ($field.length && !editorNode) {
+        return;
+    }
+    if (!editorNode?.server && node && isEntityNode()) {
+        return (
+            (node as HassNodeProperties & { entityConfig?: string })
+                .entityConfig || undefined
+        );
+    }
+}
+
+function getServerId(editorNode?: {
+    entityConfig?: string;
+    server?: string;
+}): string | undefined {
+    let selectedServer = $('#node-input-server').val() as string | undefined;
+    const entityConfigId = getEntityConfigId(editorNode);
+
+    if (entityConfigId) {
+        const entity = RED.nodes.node(entityConfigId) as
             Record<string, any> | undefined;
         selectedServer = entity?.server;
     } else if (editorNode?.server) {
         selectedServer = editorNode.server;
-    } else if (node && isEntityNode()) {
-        const entityConfigId = (
-            node as HassNodeProperties & {
-                entityConfig?: string;
-            }
-        ).entityConfig;
-        if (entityConfigId) {
-            const entity = RED.nodes.node(entityConfigId) as
-                Record<string, any> | undefined;
-            selectedServer = entity?.server;
-        }
     }
 
     if (!selectedServer || selectedServer === '_ADD_') {
@@ -169,12 +206,9 @@ export function setupAvailableCompanionWarning(minVersion: string) {
     update();
 }
 
-function isAddNodeSelected(selector: 'entityConfig' | 'server') {
-    return $(`#node-input-${selector}`).val() === '_ADD_';
-}
-
 export function init(n: HassNodeProperties) {
     node = n;
+    alertNodeType = undefined;
     const type = 'type' in node && (node.type as unknown as NodeType);
     render();
 
@@ -188,24 +222,14 @@ export function init(n: HassNodeProperties) {
             case NodeType.Switch:
             case NodeType.Text:
             case NodeType.TimeEntity:
-                if (!isAddNodeSelected('entityConfig')) {
-                    renderAlert(type);
-                }
-                break;
             case NodeType.Device:
+            case NodeType.Webhook:
                 renderAlert(type);
                 break;
             case NodeType.Sentence:
                 {
                     const mode = $('#node-input-mode').val() as SentenceMode;
                     $('#exposed-as-row').toggle(mode === SentenceMode.Trigger);
-                    if (!isAddNodeSelected('server')) {
-                        renderAlert(type);
-                    }
-                }
-                break;
-            case NodeType.Webhook:
-                if (!isAddNodeSelected('server')) {
                     renderAlert(type);
                 }
                 break;
@@ -240,16 +264,10 @@ function render() {
         case NodeType.Switch:
         case NodeType.Text:
         case NodeType.TimeEntity:
-            if (!isAddNodeSelected('entityConfig')) {
-                renderAlert(type);
-            }
-            break;
         case NodeType.Device:
         case NodeType.Sentence:
         case NodeType.Webhook:
-            if (!isAddNodeSelected('server')) {
-                renderAlert(type);
-            }
+            renderAlert(type);
             break;
         case NodeType.EventsAll:
         case NodeType.EventsCalendar:
@@ -346,39 +364,126 @@ export function getValues() {
     return arr;
 }
 
-const NodeMinIntegraionVersion = {
-    [NodeType.BinarySensor]: '1.1.0',
-    [NodeType.Button]: '1.0.4',
-    [NodeType.Device]: '4.0.2',
-    [NodeType.Number]: '1.3.0',
-    [NodeType.Select]: '1.4.0',
-    [NodeType.Sentence]: '4.1.0',
-    [NodeType.Sensor]: '1.1.0',
-    [NodeType.Switch]: '1.1.0',
-    [NodeType.Tag]: '0.5.0',
-    [NodeType.Text]: '1.3.0',
-    [NodeType.TimeEntity]: '2.1.0',
-    [NodeType.Webhook]: '1.6.0',
-} as const;
+export enum IntegrationAlertState {
+    NoEntityConfig = 'no_entity_config',
+    EntityConfigNoServer = 'entity_config_no_server',
+    NoServer = 'no_server',
+    NotLoaded = 'not_loaded',
+    Outdated = 'outdated',
+    Ok = 'ok',
+}
 
-function renderAlert(type: keyof typeof NodeMinIntegraionVersion) {
-    const minVersion = NodeMinIntegraionVersion[type];
-    const currentVersion = getIntegrationVersion();
-    const satisfiesVersion =
-        !minVersion || haUtils.compareVersion(minVersion, currentVersion);
-    const integrationValid = isIntegrationLoaded() && satisfiesVersion;
-
-    if (!$('#integrationAlert').length) {
-        const alertText = `
-            <div id="integrationAlert" class="ui-state-error ha-alert-box">
-                This node requires the <a href="https://github.com/zachowj/hass-node-red" target="_blank">
-                Node-RED custom integration${satisfiesVersion ? '' : ` version ${minVersion}+`}
-                <i class="fa fa-external-link external-link"></i></a> to be installed in Home Assistant for it to function.
-            </div>`;
-        $('#dialog-form').prepend(alertText);
+export function getIntegrationAlertState({
+    serverId,
+    currentVersion,
+    minVersion,
+    entityConfig,
+}: {
+    serverId?: string;
+    currentVersion: string;
+    minVersion: string;
+    // Set for nodes that get their server from an entity config
+    entityConfig?: { selected: boolean };
+}): IntegrationAlertState {
+    if (entityConfig && !entityConfig.selected) {
+        return IntegrationAlertState.NoEntityConfig;
+    }
+    if (!serverId) {
+        return entityConfig
+            ? IntegrationAlertState.EntityConfigNoServer
+            : IntegrationAlertState.NoServer;
+    }
+    if (currentVersion === NO_VERSION) {
+        return IntegrationAlertState.NotLoaded;
+    }
+    if (!haUtils.compareVersion(minVersion, currentVersion)) {
+        return IntegrationAlertState.Outdated;
     }
 
-    $('#integrationAlert').toggle(!integrationValid);
+    return IntegrationAlertState.Ok;
+}
+
+const DOCS_URL =
+    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
+const INSTALLATION_URL = `${DOCS_URL}/guide/custom_integration/`;
+const DIAGNOSTICS_URL = `${DOCS_URL}/guide/diagnostics.html`;
+const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
+
+function alertLink(url: string, textId: string) {
+    return $('<a />', {
+        href: url,
+        target: '_blank',
+        rel: 'noopener noreferrer',
+    })
+        .text(i18n(`home-assistant.ui.integration_alert.${textId}`))
+        .append(' <i class="fa fa-external-link external-link"></i>');
+}
+
+function buildAlertContent(
+    state: IntegrationAlertState,
+    minVersion: string,
+    currentVersion: string,
+): JQuery[] {
+    const message = $('<span />').text(
+        i18n(
+            `home-assistant.ui.integration_alert.${state}`,
+            state === IntegrationAlertState.Outdated
+                ? { minVersion, currentVersion }
+                : undefined,
+        ),
+    );
+
+    switch (state) {
+        case IntegrationAlertState.NotLoaded:
+            return [
+                message,
+                $('<br />'),
+                alertLink(INSTALLATION_URL, 'installation_link'),
+                $('<span> · </span>'),
+                alertLink(DIAGNOSTICS_URL, 'diagnostics_link'),
+            ];
+        case IntegrationAlertState.Outdated:
+            return [
+                message,
+                $('<br />'),
+                alertLink(RELEASES_URL, 'update_link'),
+            ];
+        default:
+            return [message];
+    }
+}
+
+function renderAlert(type: IntegrationNodeType) {
+    alertNodeType = type;
+    const minVersion = NodeMinIntegraionVersion[type];
+    const currentVersion = getIntegrationVersion();
+    const state = getIntegrationAlertState({
+        serverId: getServerId(),
+        currentVersion,
+        minVersion,
+        entityConfig: isEntityNode()
+            ? { selected: Boolean(getEntityConfigId()) }
+            : undefined,
+    });
+
+    let $alert = $('#integrationAlert');
+    if (!$alert.length) {
+        $alert = $('<div />', {
+            id: 'integrationAlert',
+            class: 'ui-state-error ha-alert-box',
+        });
+        $('#dialog-form').prepend($alert);
+    }
+
+    if (state === IntegrationAlertState.Ok) {
+        $alert.empty().hide();
+        return;
+    }
+
+    $alert
+        .empty()
+        .append(buildAlertContent(state, minVersion, currentVersion))
+        .show();
 }
 
 export function toggleExposeAsForListenMode() {
