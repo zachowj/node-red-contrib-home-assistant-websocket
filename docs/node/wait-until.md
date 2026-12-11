@@ -2,6 +2,8 @@
 
 The Wait Until node waits for a specific condition to be met or for a timeout to occur before passing on the last received message. This node is useful for pausing the flow of automation until certain criteria are met, such as waiting for a door to close before turning off the lights.
 
+The node waits for one message at a time. If a new message arrives while it is waiting, the new message replaces the waiting one, which is completed without being sent on either output.
+
 ## Configuration
 
 ### Entities <Badge text="required"/>
