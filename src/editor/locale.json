@@ -1,6 +1,14 @@
 {
   "home-assistant": {
     "ui": {
+      "integration_alert": {
+        "diagnostics_link": "Include diagnostics when asking for help",
+        "installation_link": "Installation steps",
+        "no_server": "Select a Home Assistant server for this node.",
+        "not_loaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
+        "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration.",
+        "update_link": "Node-RED Companion releases"
+      },
       "migrations": {
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
         "button_cancel": "Cancel",
