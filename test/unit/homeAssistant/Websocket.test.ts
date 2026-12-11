@@ -346,3 +346,101 @@ describe('Websocket integration version handshake', function () {
         },
     );
 });
+
+describe('Websocket waitForIntegration', function () {
+    const TIMEOUT = 1000;
+    let websocket: Websocket;
+
+    function loaded(version = '5.1.0') {
+        websocket.createIntegrationEvent('loaded', version);
+    }
+
+    async function running() {
+        await websocket.onClientConfigUpdate({
+            components: [],
+            state: 'RUNNING',
+        } as unknown as HassConfig);
+    }
+
+    beforeEach(function () {
+        vi.useFakeTimers();
+        websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
+        websocket.connectionState = ClientState.Connected;
+        return () => {
+            vi.useRealTimers();
+        };
+    });
+
+    it('resolves true right away when the integration is loaded', async function () {
+        loaded();
+
+        await expect(websocket.waitForIntegration(TIMEOUT)).resolves.toBe(true);
+    });
+
+    it('resolves false right away when not connected', async function () {
+        websocket.connectionState = ClientState.Disconnected;
+
+        await expect(websocket.waitForIntegration(TIMEOUT)).resolves.toBe(
+            false,
+        );
+    });
+
+    it('waits for the integration to load after Home Assistant is running', async function () {
+        await running();
+        const result = websocket.waitForIntegration(TIMEOUT);
+
+        vi.advanceTimersByTime(TIMEOUT / 2);
+        loaded();
+
+        await expect(result).resolves.toBe(true);
+    });
+
+    it('resolves false when the grace period after running ends', async function () {
+        await running();
+        const result = websocket.waitForIntegration(TIMEOUT);
+
+        vi.advanceTimersByTime(TIMEOUT);
+
+        await expect(result).resolves.toBe(false);
+    });
+
+    it('does not wait once the grace period after running is over', async function () {
+        await running();
+        vi.advanceTimersByTime(TIMEOUT);
+
+        await expect(websocket.waitForIntegration(TIMEOUT)).resolves.toBe(
+            false,
+        );
+    });
+
+    it('restarts the grace period when Home Assistant starts running', async function () {
+        const result = websocket.waitForIntegration(TIMEOUT);
+        vi.advanceTimersByTime(TIMEOUT - 100);
+        await running();
+        vi.advanceTimersByTime(TIMEOUT - 100);
+        loaded();
+
+        await expect(result).resolves.toBe(true);
+    });
+
+    it('resolves false when the connection closes', async function () {
+        await running();
+        const result = websocket.waitForIntegration(TIMEOUT);
+
+        websocket.resetClient();
+
+        await expect(result).resolves.toBe(false);
+    });
+
+    it('waits again after a reconnect', async function () {
+        await running();
+        vi.advanceTimersByTime(TIMEOUT);
+        websocket.resetClient();
+        websocket.onClientOpen();
+        await running();
+        const result = websocket.waitForIntegration(TIMEOUT);
+        loaded();
+
+        await expect(result).resolves.toBe(true);
+    });
+});

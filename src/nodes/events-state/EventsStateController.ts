@@ -5,6 +5,7 @@ import OutputController, {
     OutputControllerConstructor,
 } from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
 import TransformState from '../../common/TransformState';
@@ -25,6 +26,11 @@ interface EventsStateNodeConstructor extends OutputControllerConstructor<EventsS
     transformState: TransformState;
 }
 
+interface EntityTimer {
+    active: boolean;
+    timeoutId?: NodeJS.Timeout;
+}
+
 enum State {
     Unknown = 'unknown',
     Unavailable = 'unavailable',
@@ -38,8 +44,10 @@ const ExposeAsController = ExposeAsMixin(
 );
 export default class EventsStateController extends ExposeAsController {
     #comparatorService: ComparatorService;
-    #topics: Record<string, { timeoutId?: NodeJS.Timeout; active: boolean }> =
-        {};
+    // Events for the same entity are processed one at a time, in arrival
+    // order, so an older event can never undo the timer of a newer one.
+    #entityQueue = new KeyedSerialQueue();
+    #topics: Record<string, EntityTimer> = {};
 
     #transformState: TransformState;
 
@@ -102,7 +110,7 @@ export default class EventsStateController extends ExposeAsController {
     public async onHaEventsStateChanged(
         evt: DeepReadonly<HassStateChangedEvent>,
         runAll = false,
-    ) {
+    ): Promise<void> {
         if (
             this.isEnabled === false ||
             !this.homeAssistant.isHomeAssistantRunning ||
@@ -111,6 +119,15 @@ export default class EventsStateController extends ExposeAsController {
             return;
         }
 
+        return this.#entityQueue.enqueue(evt.entity_id, () =>
+            this.#handleStateChanged(evt, runAll),
+        );
+    }
+
+    async #handleStateChanged(
+        evt: DeepReadonly<HassStateChangedEvent>,
+        runAll: boolean,
+    ) {
         const config = this.node.config;
         const entityId = evt.entity_id;
         const oldEntity = evt.event.old_state;
@@ -173,7 +190,10 @@ export default class EventsStateController extends ExposeAsController {
             }
         }
 
+        clearTimeout(this.#topics[entityId].timeoutId);
+
         if (!validTimer || (config.ifState && !isIfState)) {
+            this.#topics[entityId].timeoutId = undefined;
             await this.output(evt, isIfState);
             return;
         }
@@ -183,14 +203,17 @@ export default class EventsStateController extends ExposeAsController {
 
         this.status.setText(statusText);
 
-        clearTimeout(this.#topics[entityId].timeoutId);
-        this.#topics[entityId] = {
-            active: true,
-            timeoutId: setTimeout(
-                this.output.bind(this, evt, isIfState),
-                timeout,
-            ),
-        };
+        const topic: EntityTimer = { active: true };
+        topic.timeoutId = setTimeout(() => {
+            topic.timeoutId = undefined;
+            this.#entityQueue.enqueue(entityId, async () => {
+                // A newer event, queued before this output, may have replaced
+                // or cancelled this timer
+                if (this.#topics[entityId] !== topic || !topic.active) return;
+                await this.output(evt, isIfState);
+            });
+        }, timeout);
+        this.#topics[entityId] = topic;
     }
 
     async output(
@@ -207,8 +230,6 @@ export default class EventsStateController extends ExposeAsController {
         });
 
         const statusMessage = `${eventMessage.event.new_state?.state}`;
-
-        clearTimeout(this.#topics[eventMessage.entity_id].timeoutId);
 
         if ((config.ifState || config.ifStateType === 'habool') && !condition) {
             this.status.setFailed(statusMessage);

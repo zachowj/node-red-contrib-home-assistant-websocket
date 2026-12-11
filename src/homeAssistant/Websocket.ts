@@ -32,6 +32,7 @@ import {
     INTEGRATION_EVENT,
     INTEGRATION_LOADED,
     INTEGRATION_NOT_LOADED,
+    INTEGRATION_STARTUP_TIMEOUT_MS,
     INTEGRATION_UNLOADED,
     NO_VERSION,
 } from '../const';
@@ -107,6 +108,11 @@ export enum ClientEvent {
     StatesUpdated = 'ha_client:states_updated',
 }
 
+interface IntegrationWaiter {
+    settle: (loaded: boolean) => void;
+    arm: () => void;
+}
+
 export default class Websocket {
     readonly #config: WebsocketConfig;
     readonly #eventBus: EventEmitter;
@@ -115,6 +121,8 @@ export default class Websocket {
     #stopHeartbeat?: StopHeartbeat;
     #subscribedEvents = new Set<string>();
     #unsubCallback: { [id: string]: () => void } = {};
+    #integrationWaiters = new Set<IntegrationWaiter>();
+    #homeAssistantRunningAt?: number;
     #isAreaRegistryLoaded = false;
     #isDeviceRegistryLoaded = false;
     #isEntityRegistryLoaded = false;
@@ -342,6 +350,9 @@ export default class Websocket {
     #onHomeAssistantRunning() {
         if (!this.isHomeAssistantRunning) {
             this.isHomeAssistantRunning = true;
+            this.#homeAssistantRunningAt = Date.now();
+            // The grace period starts now
+            this.#integrationWaiters.forEach((waiter) => waiter.arm());
             this.#emitEvent(ClientEvent.Running);
             if (this.integrationVersion === NO_VERSION) {
                 this.createIntegrationEvent(INTEGRATION_NOT_LOADED);
@@ -366,6 +377,63 @@ export default class Websocket {
         if (oldVersion !== this.integrationVersion) {
             this.#emitEvent(INTEGRATION_EVENT, evt?.data?.type);
         }
+        if (this.integrationVersion !== NO_VERSION) {
+            this.#settleIntegrationWaiters(true);
+        }
+    }
+
+    /**
+     * Resolve true once the companion integration is loaded. While Home
+     * Assistant is starting, the integration can load after states_loaded and
+     * running, so wait for it until a grace period after running ends.
+     * Resolve false when the connection drops or the grace period is over.
+     */
+    waitForIntegration(
+        timeout = INTEGRATION_STARTUP_TIMEOUT_MS,
+    ): Promise<boolean> {
+        if (this.integrationVersion !== NO_VERSION) {
+            return Promise.resolve(true);
+        }
+        if (!this.isConnected) {
+            return Promise.resolve(false);
+        }
+        // Before running, wait up to the timeout from now; the deadline is
+        // reset when running arrives
+        const startedAt = Date.now();
+        const deadline = () =>
+            this.isHomeAssistantRunning &&
+            this.#homeAssistantRunningAt !== undefined
+                ? this.#homeAssistantRunningAt + timeout
+                : startedAt + timeout;
+        if (deadline() <= startedAt) {
+            return Promise.resolve(false);
+        }
+
+        return new Promise((resolve) => {
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const waiter: IntegrationWaiter = {
+                settle: (loaded) => {
+                    clearTimeout(timer);
+                    this.#integrationWaiters.delete(waiter);
+                    resolve(loaded);
+                },
+                arm: () => {
+                    clearTimeout(timer);
+                    timer = setTimeout(
+                        () => waiter.settle(false),
+                        Math.max(0, deadline() - Date.now()),
+                    );
+                },
+            };
+            this.#integrationWaiters.add(waiter);
+            waiter.arm();
+        });
+    }
+
+    #settleIntegrationWaiters(loaded: boolean) {
+        [...this.#integrationWaiters].forEach((waiter) =>
+            waiter.settle(loaded),
+        );
     }
 
     async subscribeEvents(events: { [nodeId: string]: string }): Promise<void> {
@@ -605,6 +673,7 @@ export default class Websocket {
         this.onStatesLoadedAndRunning();
         this.integrationVersion = NO_VERSION;
         this.isHomeAssistantRunning = false;
+        this.#homeAssistantRunningAt = undefined;
         this.connectionState = ClientState.Connected;
         if (this.#config.heartbeatInterval) {
             this.#stopAssignedHeartbeat();
@@ -657,7 +726,9 @@ export default class Websocket {
         this.#isEntityRegistryLoaded = false;
         this.#isFloorRegistryLoaded = false;
         this.#isLabelRegistryLoaded = false;
+        this.#homeAssistantRunningAt = undefined;
         this.connectionState = ClientState.Disconnected;
+        this.#settleIntegrationWaiters(false);
         this.#emitEvent(ClientEvent.Close);
     }
 

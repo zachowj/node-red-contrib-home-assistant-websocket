@@ -6,6 +6,7 @@ import InputOutputController, {
     InputOutputControllerOptions,
 } from '../../common/controllers/InputOutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import State from '../../common/State';
 import TransformState from '../../common/TransformState';
@@ -76,6 +77,9 @@ const ExposeAsController = ExposeAsMixin(
 );
 export default class TriggerStateController extends ExposeAsController {
     #comparatorService: ComparatorService;
+    // Events for the same entity are processed one at a time, in arrival
+    // order, so messages and status updates can't overtake each other.
+    #entityQueue = new KeyedSerialQueue();
     #state?: State;
     #transformState: TransformState;
 
@@ -368,7 +372,7 @@ export default class TriggerStateController extends ExposeAsController {
 
     public async onEntityStateChanged(
         evt: DeepReadonly<HassStateChangedEvent>,
-    ) {
+    ): Promise<void> {
         if (
             this.isEnabled === false ||
             !this.homeAssistant.isHomeAssistantRunning
@@ -394,8 +398,14 @@ export default class TriggerStateController extends ExposeAsController {
             return;
         }
 
-        const eventMessage = evt;
+        return this.#entityQueue.enqueue(evt.entity_id, () =>
+            this.#handleStateChanged(evt),
+        );
+    }
 
+    async #handleStateChanged(
+        eventMessage: DeepReadonly<HassStateChangedEvent>,
+    ): Promise<void> {
         const constraintComparatorResults =
             await this.#getConstraintComparatorResults(
                 this.node.config.constraints,
