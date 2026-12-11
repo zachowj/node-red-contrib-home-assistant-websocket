@@ -45,6 +45,13 @@ interface SavedConfig extends Omit<
     done: NodeDone;
 }
 
+// One input's wait. `ended` is set by whichever outcome (match, timeout or
+// reset) finishes it first, so the others neither send nor call `done`.
+interface Wait {
+    done: NodeDone;
+    ended: boolean;
+}
+
 export const resetSchema = Joi.object({
     reset: Joi.any().required(),
 }).unknown(true);
@@ -63,9 +70,7 @@ export default class WaitUntil extends InputOutputController<
     #savedMessage?: NodeMessage;
     #timeoutId?: NodeJS.Timeout;
     #hasDeprecatedWarned = false;
-    // The latest wait. A reset marks it, so a timeout that is already building
-    // its output can tell that its own wait was reset in the meantime.
-    #wait?: { reset: boolean };
+    #wait?: Wait;
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -143,6 +148,7 @@ export default class WaitUntil extends InputOutputController<
         }
 
         const { send, done } = this.#savedConfig;
+        const wait = this.#wait;
         clearTimeout(this.#timeoutId);
         this.#active = false;
         this.status.setSuccess('ha-wait-until.status.true');
@@ -154,6 +160,9 @@ export default class WaitUntil extends InputOutputController<
                 entity: event.new_state,
             },
         );
+
+        if (!wait || wait.ended) return;
+        wait.ended = true;
 
         send([this.#savedMessage, null]);
         done();
@@ -255,7 +264,7 @@ export default class WaitUntil extends InputOutputController<
 
         this.#savedMessage = message;
         this.#active = true;
-        const wait = { reset: false };
+        const wait: Wait = { done, ended: false };
         this.#wait = wait;
         let statusText = 'ha-wait-until.status.waiting';
 
@@ -283,7 +292,8 @@ export default class WaitUntil extends InputOutputController<
                         },
                     );
 
-                    if (wait.reset) return;
+                    if (wait.ended) return;
+                    wait.ended = true;
 
                     // A newer wait owns the status
                     if (this.#wait === wait) {
@@ -333,7 +343,11 @@ export default class WaitUntil extends InputOutputController<
     #onResetInput(): boolean {
         clearTimeout(this.#timeoutId);
         this.#active = false;
-        if (this.#wait) this.#wait.reset = true;
+        const wait = this.#wait;
+        if (wait && !wait.ended) {
+            wait.ended = true;
+            wait.done();
+        }
         this.status.setText('reset');
 
         return true;

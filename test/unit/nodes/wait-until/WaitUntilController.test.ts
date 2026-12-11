@@ -147,12 +147,24 @@ function createTestContext(
     return { clientEvents, node, onInput, parsedMessage };
 }
 
+const matchingEvent = {
+    event: {
+        entity_id: 'light.kitchen',
+        new_state: {
+            entity_id: 'light.kitchen',
+            state: 'off',
+            attributes: {},
+        },
+    },
+};
+
 /**
- * Starts a wait with a 1 second timeout whose output property is built by a
- * typed input that stays pending until `finishOutput` is called, then fires
- * the timeout so the node is in the middle of building the timeout output.
+ * Starts a wait with a 1 second timeout. Its output property is built by a
+ * typed input whose first value stays pending until `finishOutput` is called,
+ * so whichever outcome (timeout or match) builds its output first is held
+ * in the middle of building it.
  */
-async function startTimeoutBuildingOutput() {
+async function startWaitWithPendingOutput() {
     let finishOutput: (value: unknown) => void = () => {};
     const typedInputService = mock<TypedInputService>();
     typedInputService.getValue
@@ -183,8 +195,6 @@ async function startTimeoutBuildingOutput() {
         send,
         done,
     });
-    await vi.advanceTimersByTimeAsync(1000);
-    expect(typedInputService.getValue).toHaveBeenCalledTimes(1);
 
     const eventHandler =
         context.clientEvents.addListener.mock.calls.at(-1)?.[1];
@@ -201,7 +211,37 @@ async function startTimeoutBuildingOutput() {
             await vi.runAllTimersAsync();
         },
         message,
+        reset: async () => {
+            const resetDone = vi.fn();
+            context.node.emit('input', { reset: true }, vi.fn(), resetDone);
+            await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+        },
         send,
+        typedInputService,
+    };
+}
+
+async function startTimeoutBuildingOutput() {
+    const context = await startWaitWithPendingOutput();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(context.typedInputService.getValue).toHaveBeenCalledTimes(1);
+
+    return context;
+}
+
+async function startMatchBuildingOutput() {
+    const context = await startWaitWithPendingOutput();
+    const match = context.eventHandler(matchingEvent);
+    await vi.waitFor(() =>
+        expect(context.typedInputService.getValue).toHaveBeenCalledTimes(1),
+    );
+
+    return {
+        ...context,
+        finishOutput: async () => {
+            await context.finishOutput();
+            await match;
+        },
     };
 }
 
@@ -287,16 +327,7 @@ describe('WaitUntilController', () => {
             const { done, eventHandler, finishOutput, message, send } =
                 await startTimeoutBuildingOutput();
 
-            await eventHandler({
-                event: {
-                    entity_id: 'light.kitchen',
-                    new_state: {
-                        entity_id: 'light.kitchen',
-                        state: 'off',
-                        attributes: {},
-                    },
-                },
-            });
+            await eventHandler(matchingEvent);
             await finishOutput();
 
             expect(send).toHaveBeenCalledTimes(1);
@@ -304,17 +335,15 @@ describe('WaitUntilController', () => {
             expect(done).toHaveBeenCalledTimes(1);
         });
 
-        it('sends nothing when reset', async () => {
-            const { done, finishOutput, node, send } =
+        it('sends nothing and completes the input when reset', async () => {
+            const { done, finishOutput, reset, send } =
                 await startTimeoutBuildingOutput();
-            const resetDone = vi.fn();
 
-            node.emit('input', { reset: true }, vi.fn(), resetDone);
-            await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+            await reset();
             await finishOutput();
 
             expect(send).not.toHaveBeenCalled();
-            expect(done).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledTimes(1);
         });
 
         it('still sends when a reset is meant for a newer wait', async () => {
@@ -322,12 +351,11 @@ describe('WaitUntilController', () => {
                 done,
                 finishOutput,
                 message,
-                node,
                 onInput,
                 parsedMessage,
+                reset,
                 send,
             } = await startTimeoutBuildingOutput();
-            const resetDone = vi.fn();
 
             await onInput({
                 message: { payload: { entity_id: 'light.kitchen' } },
@@ -335,12 +363,45 @@ describe('WaitUntilController', () => {
                 send: vi.fn(),
                 done: vi.fn(),
             });
-            node.emit('input', { reset: true }, vi.fn(), resetDone);
-            await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+            await reset();
             await finishOutput();
 
             expect(send).toHaveBeenCalledTimes(1);
             expect(send).toHaveBeenCalledWith([null, message]);
+            expect(done).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe('reset', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('completes the waiting input without sending', async () => {
+            const { done, reset, send } = await startWaitWithPendingOutput();
+
+            await reset();
+            await vi.runAllTimersAsync();
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledTimes(1);
+            expect(done).toHaveBeenCalledWith();
+        });
+    });
+
+    describe('when a match is building its output', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('sends nothing and completes the input when reset', async () => {
+            const { done, finishOutput, reset, send } =
+                await startMatchBuildingOutput();
+
+            await reset();
+            await finishOutput();
+
+            expect(send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledTimes(1);
         });
     });
