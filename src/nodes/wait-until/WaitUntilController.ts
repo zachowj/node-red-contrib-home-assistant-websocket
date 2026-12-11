@@ -262,6 +262,15 @@ export default class WaitUntil extends InputOutputController<
             );
         }
 
+        // The new input replaces a wait that is still waiting, so complete that
+        // wait's message. A wait whose match or timeout has already started
+        // (#active is false) finishes with that outcome instead.
+        const replaced = this.#wait;
+        if (this.#active && replaced && !replaced.ended) {
+            replaced.ended = true;
+            replaced.done();
+        }
+
         this.#savedMessage = message;
         this.#active = true;
         const wait: Wait = { done, ended: false };
