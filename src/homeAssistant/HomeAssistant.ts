@@ -4,6 +4,7 @@ import { HassEntityStates } from 'home-assistant-js-websocket';
 
 import { NO_VERSION } from '../const';
 import { DeepReadonly, HassTags } from '../types/home-assistant';
+import FrontendResources from './FrontendResources';
 import httpAPI from './Http';
 import websocketAPI, { ClientState } from './Websocket';
 
@@ -18,7 +19,6 @@ const websocketMethods: string[] = [
     'getDeviceTriggerCapabilities',
     'getServices',
     'getStates',
-    'getTranslations',
     'getUser',
     'send',
     'subscribeMessage',
@@ -38,6 +38,7 @@ export default class HomeAssistant {
     public eventsList: { [nodeId: string]: string } = {};
 
     eventBus: EventEmitter;
+    frontendResources: FrontendResources;
     http: httpAPI;
     websocket: websocketAPI;
 
@@ -63,6 +64,7 @@ export default class HomeAssistant {
         this.eventBus = eventBus;
         this.http = httpAPI;
         this.websocket = websocketAPI;
+        this.frontendResources = new FrontendResources(websocketAPI, eventBus);
 
         this.exposeMethods(this.websocket, websocketMethods);
         this.exposeMethods(this.http, httpMethods);

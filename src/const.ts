@@ -1,5 +1,6 @@
 export const HA_EVENT_SERVICES_UPDATED = 'services_updated';
 export const HA_EVENT_INTEGRATION = 'nodered';
+export const HA_EVENT_COMPONENT_LOADED = 'component_loaded';
 export const HA_EVENTS = 'ha_events';
 export const HA_MIN_VERSION = '2023.12';
 export const INTEGRATION_EVENT = 'integration';

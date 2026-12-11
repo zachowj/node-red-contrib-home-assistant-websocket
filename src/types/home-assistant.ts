@@ -55,7 +55,20 @@ export type HassTranslation = {
     [id: string]: string;
 };
 
-export type HassTranslations = HassTranslation[];
+// frontend/get_translations returns one flat key -> string map
+export type HassTranslations = HassTranslation;
+
+export type HassTranslationsResponse = {
+    resources: HassTranslations;
+};
+
+// frontend/get_icons returns icons per integration; once resolved for the
+// editor, every mdi: name in it is an SVG path
+export type HassIcons = Record<string, unknown>;
+
+export type HassIconsResponse = {
+    resources: HassIcons;
+};
 
 export interface HassDeviceCapability {
     name: string;

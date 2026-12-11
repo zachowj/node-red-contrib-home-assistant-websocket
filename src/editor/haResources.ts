@@ -1,0 +1,80 @@
+import { EditorRED } from 'node-red';
+
+import { HassIcons, HassTranslations } from '../types/home-assistant';
+
+declare const RED: EditorRED;
+
+// Results for this editor session, keyed by request URL. Pending requests are
+// shared so callers asking at the same time send one request.
+const cache = new Map<string, Promise<Record<string, unknown>>>();
+
+function fetchResource<T extends Record<string, unknown>>(
+    type: 'translations' | 'icons',
+    serverId: string,
+    params: Record<string, string>,
+): Promise<T> {
+    const url = `homeassistant/${type}/${serverId}?${$.param(params)}`;
+    let request = cache.get(url);
+    if (!request) {
+        request = new Promise<Record<string, unknown>>((resolve) => {
+            $.getJSON(url)
+                .done((results) => resolve(results ?? {}))
+                // Translations and icons are optional: fail quietly
+                .fail(() => resolve({}));
+        }).then((results) => {
+            // Don't keep empty results, so the next call asks again
+            if (Object.keys(results).length === 0) cache.delete(url);
+            return results;
+        });
+        cache.set(url, request);
+    }
+    return request as Promise<T>;
+}
+
+function integrationParam(integrations?: string[]) {
+    return integrations?.length ? { integration: integrations.join(',') } : {};
+}
+
+export function getTranslations(
+    serverId: string,
+    category: string,
+    integrations?: string[],
+): Promise<HassTranslations> {
+    return fetchResource('translations', serverId, {
+        cat: category,
+        lang: RED.i18n.lang(),
+        ...integrationParam(integrations),
+    });
+}
+
+export function getIcons(
+    serverId: string,
+    category: string,
+    integrations?: string[],
+): Promise<HassIcons> {
+    return fetchResource('icons', serverId, {
+        cat: category,
+        ...integrationParam(integrations),
+    });
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/**
+ * An icon from an SVG path returned by getIcons. It takes the text color.
+ */
+export function renderHaIcon(
+    path: string,
+    { size = 18 }: { size?: number } = {},
+): SVGSVGElement {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', size.toString());
+    svg.setAttribute('height', size.toString());
+    svg.setAttribute('aria-hidden', 'true');
+    svg.classList.add('ha-icon');
+    const pathEl = document.createElementNS(SVG_NS, 'path');
+    pathEl.setAttribute('d', path);
+    svg.appendChild(pathEl);
+    return svg;
+}

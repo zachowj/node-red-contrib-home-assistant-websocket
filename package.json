@@ -44,6 +44,7 @@
     }
   },
   "dependencies": {
+    "@mdi/js": "^7.4.47",
     "axios": "^1.21.1",
     "bonjour-service": "^1.4.4",
     "compare-versions": "^6.1.1",
