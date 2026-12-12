@@ -10,10 +10,10 @@ export interface ListboxItem {
     value: string;
     label: string;
     disabled?: boolean;
-    /** A second line under the label; give the list a `rowHeight` for two. */
-    description?: string;
     /** An inline SVG string or a CSS class string, shown before the label. */
     icon?: string;
+    /** Secondary text, shown after the label, or under it with `twoLine`. */
+    description?: string;
 }
 
 export interface OptionSelectDetail {
@@ -48,12 +48,22 @@ ha-ws-listbox .nrwc-option {
     outline: none;
 }
 ha-ws-listbox .nrwc-icon { margin-right: 6px; }
-ha-ws-listbox .nrwc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
-ha-ws-listbox .nrwc-label,
-ha-ws-listbox .nrwc-description { overflow: hidden; text-overflow: ellipsis; }
 ha-ws-listbox .nrwc-description {
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
     font-size: 11px;
+    font-style: italic;
+    opacity: 0.6;
+}
+ha-ws-listbox .nrwc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+ha-ws-listbox .nrwc-text .nrwc-label,
+ha-ws-listbox .nrwc-text .nrwc-description { overflow: hidden; text-overflow: ellipsis; }
+ha-ws-listbox .nrwc-text .nrwc-description {
+    margin: 0;
+    padding: 0;
+    font-style: normal;
     font-weight: 400;
+    opacity: 1;
     color: var(--nrwc-text-color-secondary, var(--red-ui-secondary-text-color, #888));
 }
 ${ICON_STYLES}
@@ -116,6 +126,8 @@ export class NRListbox extends LitElement {
     virtualFocus = false;
 
     @property({ type: Number, attribute: 'row-height' }) rowHeight = 28;
+    /** Put descriptions under the labels; needs a `rowHeight` for two lines. */
+    @property({ type: Boolean, attribute: 'two-line' }) twoLine = false;
 
     @state() private _activeIndex = -1;
     // the rows the virtualizer currently has in the DOM
@@ -478,6 +490,11 @@ export class NRListbox extends LitElement {
 
     private _renderText({ label, description }: ListboxItem) {
         if (!description) return label;
+        if (!this.twoLine) {
+            return html`${label}<span class="nrwc-description"
+                    >${description}</span
+                >`;
+        }
         return html`<span class="nrwc-text"
             ><span class="nrwc-label">${label}</span
             ><span class="nrwc-description">${description}</span></span

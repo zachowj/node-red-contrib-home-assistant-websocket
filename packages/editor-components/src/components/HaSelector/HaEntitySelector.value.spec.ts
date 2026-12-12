@@ -46,6 +46,8 @@ describe('ha-ws-entity-selector value contract', () => {
         // what jQuery's .val(x) does
         el.value = 'sensor.gone';
         await import('./HaEntitySelector.js');
+        // readable at once, not only after the first render
+        expect(el.value).toBe('sensor.gone');
         await el.updateComplete;
         expect(el.value).toBe('sensor.gone');
         expect(field(el).textContent).toContain('sensor.gone');

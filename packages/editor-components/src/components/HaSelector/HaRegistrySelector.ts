@@ -14,6 +14,7 @@ import { repeat } from 'lit/directives/repeat.js';
 import { filterItems } from '../../utils/filter-items.js';
 import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
@@ -64,7 +65,8 @@ export interface HaSelectorItem {
  * is kept and shown as it is; typed text becomes a value only through the
  * "Use …" row.
  *
- * With `multiple` the value is an array of ids, shown as chips; the list stays
+ * `value` is the selected id. What is set is what reads back, until the user
+ * changes it. With `multiple` it is an array of ids, shown as chips; the list stays
  * open to add or take away more.
  *
  * Field: Enter, Space, ArrowUp/ArrowDown or a click open the picker;
@@ -78,7 +80,10 @@ export interface HaSelectorItem {
  *
  * @fires value-changed - `{value}` on a user's pick or removal only
  */
-export abstract class HaRegistrySelector extends FormRow {
+export abstract class HaRegistrySelector extends ValueElementMixin<
+    typeof FormRow,
+    string | string[]
+>(FormRow) {
     static override shadowRootOptions: ShadowRootInit = {
         ...FormRow.shadowRootOptions,
         delegatesFocus: true,
@@ -91,12 +96,6 @@ export abstract class HaRegistrySelector extends FormRow {
     ];
 
     // ── Public API ─────────────────────────────────────────────────────────────
-
-    /**
-     * The selected id, or an array of ids when `multiple`. What is set is what
-     * reads back, until the user changes it.
-     */
-    @property({ attribute: 'value' }) value: string | string[] = '';
 
     @property({ type: Boolean }) multiple = false;
 
@@ -662,6 +661,7 @@ export abstract class HaRegistrySelector extends FormRow {
             </div>
             <ha-ws-listbox
                 virtual-focus
+                two-line
                 row-height=${ROW_HEIGHT}
                 label=${this._name}
                 value=${this.multiple ? '' : (this._selected[0] ?? '')}

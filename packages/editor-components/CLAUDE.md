@@ -29,7 +29,7 @@ Browser tests need `pnpm exec playwright install` (and on Linux `./scripts/insta
 
 There are three Vitest projects:
 
-- **unit**: `src/utils/**/*.spec.ts`, run in Node, and `src/components/**/*.value.spec.ts`, the value contract tests, which pick jsdom with a `// @vitest-environment jsdom` comment.
+- **unit**: `src/utils/**/*.spec.ts`, run in Node, and `src/components/**/*.value.spec.ts`, which ask for jsdom with a `// @vitest-environment jsdom` comment.
 - **storybook**: every story matched by `stories` in [.storybook/main.ts](.storybook/main.ts) is a test, and `play` functions run as assertions. Storybook 11 applies the preview annotations itself, so there is no setup file.
 - **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright in Chromium, Firefox and WebKit. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot` (or, for the light-DOM `ha-ws-listbox`, the element itself). They do not use a Storybook server, and they must not import `@playwright/test`.
 
@@ -61,7 +61,8 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - `ha-ws-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `ha-ws-output-properties` list.
 - `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-ws-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
-- `ha-ws-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
+- `ha-ws-typed-input` (NRTypedInput): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc. Types with completions render an `ha-ws-combobox`.
+- `ha-ws-combobox` (NRCombobox): an inline text input with suggestions from a `search` function. Any text is a valid value; it commits on a pick, Enter, Tab or blur.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
 - `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. It loads items from `api-url`, a global variable, or a property. `stacked` puts the label above the field.
@@ -72,11 +73,18 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 **Translation.** Components translate only their own chrome, with `t(key, args)` from [src/utils/translate.ts](src/utils/translate.ts), never `RED._`. Strings are plain text and live in [src/locale.json](src/locale.json) under `editor-components.*`, which the root build merges into the package's `…/all` namespace. A key with a Node-RED core equivalent also goes in `CORE_KEY_MAP`. Node editors pass node-specific labels as already-translated props; a component never takes a translation key as a prop. Storybook and the e2e tests install an en-US `RED._` mock; unit tests assert on keys.
 
+**The value contract.** Every value component follows it, so that opening a node editor and pressing Done changes nothing:
+
+- No events during init or when the node editor sets a property. `value-changed` means the user did it.
+- A stored `type` or `value` is never rewritten except by the user, also when `types` changes. An unknown type shows as an "unavailable" entry with a plain text value; a value that isn't among the options is kept.
+- Extend `ValueElementMixin` ([src/utils/value-element.ts](src/utils/value-element.ts)) for `value`, so that one set before the element is defined isn't lost.
+- Test it in a `*.value.spec.ts` beside the component: these run in jsdom, in the unit project.
+
 **Public API conventions.**
 
 - Events are `CustomEvent`s with `bubbles: true, composed: true`:
   - `conditions-changed` `{conditions}` (IDs stripped)
-  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the select and the selectors (an array from a `multiple` selector)
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select and the selectors (an array from a `multiple` selector)
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
   - `values-changed` `{values}` from NROutputProperties

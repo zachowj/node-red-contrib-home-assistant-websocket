@@ -19,6 +19,7 @@ import {
     isSvgIcon,
     renderIcon,
 } from '../../utils/icons.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
 
@@ -45,7 +46,7 @@ export interface NRSelectItem {
  *
  * @fires value-changed - `{value}` when the user picks another option
  */
-export class NRSelect extends LitElement {
+export class NRSelect extends ValueElementMixin(LitElement) {
     static override shadowRootOptions: ShadowRootInit = {
         ...LitElement.shadowRootOptions,
         delegatesFocus: true,
@@ -153,11 +154,12 @@ export class NRSelect extends LitElement {
     ];
 
     @property({ attribute: false }) items: NRSelectItem[] = [];
-    @property() value = '';
     /** Accessible name of the control, already translated. */
     @property() label = '';
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean, reflect: true }) opened = false;
+    @property({ type: Boolean }) invalid = false;
+    @property({ type: Boolean }) required = false;
     @property({ reflect: true, attribute: 'arrow-side' })
     arrowSide: 'left' | 'right' = 'right';
 
@@ -281,6 +283,8 @@ export class NRSelect extends LitElement {
                 aria-expanded=${this.opened ? 'true' : 'false'}
                 aria-controls=${(this.opened && this._listId) || nothing}
                 aria-label=${this.label ? `${this.label}: ${text}` : nothing}
+                aria-invalid=${this.invalid ? 'true' : nothing}
+                aria-required=${this.required ? 'true' : nothing}
                 ?disabled=${this.disabled}
                 @click=${this._onClick}
                 @keydown=${this._onButtonKeydown}

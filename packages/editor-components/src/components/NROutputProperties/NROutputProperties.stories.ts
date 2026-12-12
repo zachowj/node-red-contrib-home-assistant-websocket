@@ -32,12 +32,13 @@ function rowInputs(el: NROutputProperties): [NRTypedInput, NRTypedInput][] {
     });
 }
 
-/** A typed input's text field: a plain input, or the combo box input of autocomplete types (msg). */
-const textOf = (input: NRTypedInput) =>
-    shadow<HTMLInputElement>(
-        input,
-        'input#input, vaadin-combo-box.ac-input input',
-    );
+/** A typed input's text field: a plain input, or a combobox's (msg). */
+const textOf = (input: NRTypedInput) => {
+    const combobox = input.shadowRoot?.querySelector('ha-ws-combobox');
+    return combobox
+        ? shadow<HTMLInputElement>(combobox, 'input')
+        : shadow<HTMLInputElement>(input, 'input#input');
+};
 const typeOf = (input: NRTypedInput) =>
     shadow<SelectLike>(input, 'ha-ws-select.type-select');
 
@@ -106,13 +107,8 @@ export const Default: Story = {
         await step('editing the key and value emits the row', async () => {
             const [key, value] = rowInputs(el)[0];
             await retype(userEvent, textOf(key), 'payload.temp');
-            // msg keys autocomplete: leave the field, as a user would, so its dropdown closes.
+            // a combobox commits its text when the user leaves the field
             await userEvent.tab();
-            const autocomplete = shadow<HTMLElement & { opened: boolean }>(
-                key,
-                'vaadin-combo-box',
-            );
-            await waitFor(() => expect(autocomplete.opened).toBe(false));
             await pick(userEvent, typeOf(value), 'num');
             await retype(userEvent, textOf(value), '42');
 

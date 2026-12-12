@@ -1,0 +1,299 @@
+import '../AnchoredPopover/AnchoredPopover.js';
+import '../NRListbox/NRListbox.js';
+
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
+
+import { defineElement } from '../../utils/define-element.js';
+import { t } from '../../utils/translate.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
+import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
+import type {
+    ListboxItem,
+    NRListbox,
+    OptionSelectDetail,
+} from '../NRListbox/NRListbox.js';
+
+const SEARCH_DEBOUNCE_MS = 100;
+const PAGE = 10;
+
+export type ComboboxSearch = (
+    query: string,
+) => ListboxItem[] | Promise<ListboxItem[]>;
+
+/**
+ * Inline combobox: a text input with suggestions, where any text is a valid
+ * value. `value` is the committed text; it changes when the user picks a
+ * suggestion, presses Enter, or leaves the field, not on every keystroke.
+ *
+ * ArrowDown opens the list or moves, ArrowUp moves, PageUp/PageDown move by
+ * ten. Escape closes the list, then puts the committed text back. Focus stays
+ * in the input throughout.
+ *
+ * Parts: `input`.
+ *
+ * @fires value-changed - `{value}` when the user commits another value
+ */
+export class NRCombobox extends ValueElementMixin(LitElement) {
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
+    static override styles = css`
+        :host {
+            display: flex;
+            min-width: 0;
+        }
+
+        input {
+            box-sizing: border-box;
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+            padding: 6px 8px;
+            border: none;
+            outline: none;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+        }
+
+        input:disabled {
+            cursor: not-allowed;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+    `;
+
+    /** Suggestions for the typed text; unset, there are none. */
+    @property({ attribute: false }) search?: ComboboxSearch;
+    @property() placeholder = '';
+    /** Accessible name of the control, already translated. */
+    @property() label = '';
+    @property({ type: Boolean, reflect: true }) disabled = false;
+    @property({ type: Boolean }) invalid = false;
+    @property({ type: Boolean }) required = false;
+
+    /** What the user has typed and not yet committed. */
+    @state() private _draft: string | null = null;
+    @state() private _open = false;
+    /** The list shows what the current text matches. */
+    @state() private _answered = false;
+    @state() private _items: ListboxItem[] = [];
+    @state() private _activeId = '';
+
+    @query('input') private _input!: HTMLInputElement;
+    @query('ha-ws-anchored-popover') private _popover!: AnchoredPopover;
+    @query('ha-ws-listbox') private _list!: NRListbox;
+
+    private _searchTimer = 0;
+    // only the newest search may fill the list
+    private _searchNumber = 0;
+
+    private get _expanded(): boolean {
+        return this._open && this._items.length > 0;
+    }
+
+    private get _text(): string {
+        return this._draft ?? String(this.value);
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this._close();
+    }
+
+    protected override willUpdate(changed: PropertyValues): void {
+        // a value set from outside replaces whatever was being typed
+        if (changed.has('_value')) this._draft = null;
+        if (changed.has('disabled') && this.disabled) this._close();
+    }
+
+    protected override firstUpdated(): void {
+        this._popover.anchor = this._input;
+    }
+
+    protected override updated(): void {
+        this._syncActive();
+    }
+
+    private async _syncActive(): Promise<void> {
+        await this._list?.updateComplete;
+        const id = this._expanded ? (this._list?.activeDescendantId ?? '') : '';
+        if (id !== this._activeId) this._activeId = id;
+    }
+
+    private _close(): void {
+        window.clearTimeout(this._searchTimer);
+        this._searchNumber++;
+        this._open = false;
+        this._answered = false;
+        this._items = [];
+    }
+
+    private _show(delay = 0): void {
+        if (this.disabled || !this.search) return;
+        this._open = true;
+        this._answered = false;
+        window.clearTimeout(this._searchTimer);
+        const number = ++this._searchNumber;
+        this._searchTimer = window.setTimeout(async () => {
+            let items: ListboxItem[] = [];
+            try {
+                items = (await this.search?.(this._text)) ?? [];
+            } catch {
+                // no suggestions: the text still commits
+            }
+            if (number !== this._searchNumber) return;
+            this._items = items;
+            this._answered = true;
+        }, delay);
+    }
+
+    private _commit(text = this._text): void {
+        this._draft = null;
+        this._close();
+        if (text === String(this.value)) return;
+        this.value = text;
+        this.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: text },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+    }
+
+    private _move(delta: 1 | -1, steps = 1): void {
+        for (let i = 0; i < steps; i++) this._list.moveActive(delta);
+        this._syncActive();
+    }
+
+    private _onInput(): void {
+        this._draft = this._input.value;
+        // Enter commits what was typed until the user highlights an option
+        if (this._list) this._list.activeIndex = -1;
+        this._show(SEARCH_DEBOUNCE_MS);
+    }
+
+    private _onKeydown(e: KeyboardEvent): void {
+        if (e.isComposing) return;
+        if (e.key === 'Enter') {
+            const active = this._expanded
+                ? this._items[this._list.activeIndex]
+                : undefined;
+            // Ctrl+Enter is the editor's Done: commit first and let it through
+            if (e.ctrlKey || e.metaKey) {
+                this._commit();
+                return;
+            }
+            if (this._expanded) e.preventDefault();
+            this._commit(active?.value);
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowDown':
+                e.preventDefault();
+                if (this._expanded) this._move(1);
+                else this._show();
+                break;
+            case 'ArrowUp':
+                if (!this._expanded) return;
+                e.preventDefault();
+                this._move(-1);
+                break;
+            case 'PageDown':
+            case 'PageUp':
+                if (!this._expanded) return;
+                e.preventDefault();
+                this._move(e.key === 'PageDown' ? 1 : -1, PAGE);
+                break;
+            case 'Tab':
+                this._commit();
+                break;
+            case 'Escape':
+                // an open popover takes Escape itself, before it gets here
+                if (this._expanded) this._close();
+                else if (
+                    this._draft !== null &&
+                    this._draft !== String(this.value)
+                ) {
+                    this._draft = null;
+                    this._close();
+                } else {
+                    // nothing left to undo: the tray's Escape
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation();
+                break;
+        }
+    }
+
+    private _onOptionSelect(e: CustomEvent<OptionSelectDetail>): void {
+        e.stopPropagation();
+        this._commit(e.detail.value);
+    }
+
+    private _onPopoverClose(e: Event): void {
+        e.stopPropagation();
+        this._close();
+    }
+
+    override render() {
+        const expanded = this._expanded;
+        return html`<input
+                part="input"
+                type="text"
+                role="combobox"
+                autocomplete="off"
+                aria-autocomplete="list"
+                aria-expanded=${expanded ? 'true' : 'false'}
+                aria-controls=${(expanded && this._list?.listboxId) || nothing}
+                aria-activedescendant=${this._activeId || nothing}
+                aria-label=${this.label || nothing}
+                aria-invalid=${this.invalid ? 'true' : nothing}
+                aria-required=${this.required ? 'true' : nothing}
+                .value=${live(this._text)}
+                placeholder=${this.placeholder}
+                ?disabled=${this.disabled}
+                @input=${this._onInput}
+                @keydown=${this._onKeydown}
+                @click=${() => this._show()}
+                @blur=${() => this._commit()}
+            />
+            <span class="sr-only" role="status"
+                >${this._answered ? t('combobox.results', { count: this._items.length }) : nothing}</span
+            >
+            <ha-ws-anchored-popover
+                .open=${expanded}
+                @popover-close=${this._onPopoverClose}
+            >
+                <ha-ws-listbox
+                    virtual-focus
+                    label=${this.label || nothing}
+                    value=${String(this.value)}
+                    .items=${this._items}
+                    @option-select=${this._onOptionSelect}
+                ></ha-ws-listbox>
+            </ha-ws-anchored-popover>`;
+    }
+}
+
+defineElement('ha-ws-combobox', NRCombobox);
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'ha-ws-combobox': NRCombobox;
+    }
+}

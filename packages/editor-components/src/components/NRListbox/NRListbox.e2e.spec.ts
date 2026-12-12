@@ -518,7 +518,7 @@ describe('ha-ws-listbox options and selection', () => {
     it('shows a description under the label', async () => {
         const el = await mount(
             [{ value: 'a', label: 'Kitchen', description: 'light.kitchen' }],
-            { rowHeight: 40 },
+            { rowHeight: 40, twoLine: true },
         );
         const [option] = options(el);
         const label = option.querySelector('.nrwc-label')!;

@@ -174,6 +174,7 @@ export const MultiSelectWithDescriptions: Story = {
         <ha-ws-listbox
             label="Entities"
             row-height="40"
+            two-line
             .selectedValues=${['light.kitchen', 'lock.front_door']}
             .items=${[
                 ['light.kitchen', 'Kitchen Light'],
