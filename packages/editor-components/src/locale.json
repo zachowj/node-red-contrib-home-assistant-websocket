@@ -15,7 +15,7 @@
       "loading": "Loading…",
       "name": "Picker",
       "remove": "Remove __name__",
-      "results": "__count__ results",
+      "results": "Results: __count__",
       "search": "Search",
       "use": "Use “__value__”"
     }

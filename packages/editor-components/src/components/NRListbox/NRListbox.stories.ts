@@ -168,3 +168,30 @@ export const IconsAndTypeAhead: Story = {
         );
     },
 };
+
+export const MultiSelectWithDescriptions: Story = {
+    render: () => html`
+        <ha-ws-listbox
+            label="Entities"
+            row-height="40"
+            .selectedValues=${['light.kitchen', 'lock.front_door']}
+            .items=${[
+                ['light.kitchen', 'Kitchen Light'],
+                ['light.office', 'Office Light'],
+                ['lock.front_door', 'Front Door'],
+            ].map(([value, label]) => ({ value, label, description: value }))}
+            style="width: 260px;"
+        ></ha-ws-listbox>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = host<NRListbox>(canvasElement, 'ha-ws-listbox');
+        await waitFor(() =>
+            expect(el.querySelectorAll('[aria-selected="true"]')).toHaveLength(
+                2,
+            ),
+        );
+        await expect(el.querySelector('.nrwc-description')).toHaveTextContent(
+            'light.kitchen',
+        );
+    },
+};

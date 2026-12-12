@@ -200,7 +200,7 @@ describe('picker popover', () => {
         await expect.poll(() => names(el)[0]).toBe('Living Room Light');
         const status = () =>
             root(el).querySelector('[role="status"]')!.textContent?.trim();
-        await expect.poll(status).toBe('1 results');
+        await expect.poll(status).toBe('Results: 1');
         await userEvent.click(options(el)[0]);
         await expectClosed(el);
         expect(changes).toEqual(['light.living_room']);
@@ -337,5 +337,55 @@ describe('picker multi-select', () => {
         await userEvent.keyboard('{Enter}');
         expect(el.value).toEqual([]);
         await expect.poll(() => focused(el)).toBe(field(el));
+    });
+});
+
+describe('picker edge cases', () => {
+    it('never takes away a selected id through "Use …"', async () => {
+        const { el, changes } = await mount({ multiple: true, value: [] });
+        await open(el);
+        await userEvent.keyboard('zzz.custom{Enter}');
+        await expect.poll(() => names(el)).toEqual([]);
+        await userEvent.keyboard('{Enter}');
+        expect(el.value).toEqual(['zzz.custom']);
+        expect(changes).toEqual([['zzz.custom']]);
+    });
+
+    it('keeps the arrows working when the items shrink while open', async () => {
+        const { el } = await mount();
+        await open(el);
+        await userEvent.keyboard('{Control>}{End}{/Control}');
+        el.items = items.slice(0, 2);
+        await expect.poll(() => names(el).length).toBe(2);
+        await expect.poll(() => active(el)).toBe('light.kitchen');
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => active(el)).toBe('light.living_room');
+    });
+
+    it('returns focus after a reload started while open', async () => {
+        const { el } = await mount({ items: undefined });
+        const nativeFetch = window.fetch;
+        window.fetch = () => new Promise<Response>(() => {});
+        try {
+            field(el).focus();
+            await userEvent.keyboard('{Enter}');
+            await expect.poll(() => focused(el)).toBe(search(el));
+            el.apiUrl = '/never';
+            await el.updateComplete;
+            await el.updateComplete;
+            await userEvent.keyboard('{Escape}');
+            await expectClosed(el);
+        } finally {
+            window.fetch = nativeFetch;
+        }
+    });
+
+    it('focuses the field, not a chip, on focus()', async () => {
+        const { el } = await mount({
+            multiple: true,
+            value: ['light.kitchen'],
+        });
+        el.focus();
+        expect(focused(el)).toBe(field(el));
     });
 });

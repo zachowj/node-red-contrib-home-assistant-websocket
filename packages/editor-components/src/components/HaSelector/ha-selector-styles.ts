@@ -215,7 +215,10 @@ export const haSelectorStyles = css`
     }
 
     .load-error {
-        color: var(--red-ui-text-color-error, #ad1625);
+        color: var(
+            --nrwc-text-color-error,
+            var(--red-ui-text-color-error, #ad1625)
+        );
     }
 
     .sr-only {

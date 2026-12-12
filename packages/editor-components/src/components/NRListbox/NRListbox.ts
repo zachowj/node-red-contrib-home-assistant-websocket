@@ -54,7 +54,7 @@ ha-ws-listbox .nrwc-description { overflow: hidden; text-overflow: ellipsis; }
 ha-ws-listbox .nrwc-description {
     font-size: 11px;
     font-weight: 400;
-    color: var(--red-ui-secondary-text-color, #888);
+    color: var(--nrwc-text-color-secondary, var(--red-ui-secondary-text-color, #888));
 }
 ${ICON_STYLES}
 ha-ws-listbox .nrwc-option[aria-selected='true'] { font-weight: 600; }

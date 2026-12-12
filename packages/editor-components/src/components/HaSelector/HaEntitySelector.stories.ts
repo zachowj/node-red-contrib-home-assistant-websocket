@@ -203,6 +203,24 @@ export const RowStates: Story = {
     },
 };
 
+export const Stacked: Story = {
+    name: 'Label above (narrow places)',
+    render: () => html`
+        <ha-ws-entity-selector
+            stacked
+            label="Entity"
+            .items=${SAMPLE_ENTITIES}
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = selector(canvasElement);
+        const label = shadow(el, 'label').getBoundingClientRect();
+        await expect(
+            field(el).getBoundingClientRect().top,
+        ).toBeGreaterThanOrEqual(label.bottom);
+    },
+};
+
 export const Multiple: Story = {
     name: 'Multi-select',
     render: () => html`

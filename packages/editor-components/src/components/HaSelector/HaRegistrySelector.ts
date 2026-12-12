@@ -105,6 +105,9 @@ export abstract class HaRegistrySelector extends FormRow {
 
     @property({ type: Boolean, reflect: true }) disabled = false;
 
+    /** Label above the control, for places too narrow for a label column. */
+    @property({ type: Boolean, reflect: true }) stacked = false;
+
     /**
      * Directly inject items — takes priority over globalVar and apiUrl.
      * Setting this clears any previously fetched data.
@@ -146,7 +149,7 @@ export abstract class HaRegistrySelector extends FormRow {
     @state() private _search = '';
     @state() private _copied = false;
     /** The chip that is the tab stop. */
-    @state() private _chip = 0;
+    @state() private _tabStopChip = 0;
 
     @query('#control') private _field!: HTMLButtonElement;
     @query('ha-ws-anchored-popover') private _popover!: AnchoredPopover;
@@ -177,6 +180,12 @@ export abstract class HaRegistrySelector extends FormRow {
         return items;
     }
 
+    /** The field, where `delegatesFocus` would pick the first chip. */
+    override focus(options?: FocusOptions) {
+        if (this._field) this._field.focus(options);
+        else super.focus(options);
+    }
+
     // ── Lifecycle ───────────────────────────────────────────────────────────────
 
     connectedCallback() {
@@ -201,9 +210,9 @@ export abstract class HaRegistrySelector extends FormRow {
 
     protected override willUpdate() {
         if (this.disabled) this._opened = false;
-        this._chip = Math.max(
+        this._tabStopChip = Math.max(
             0,
-            Math.min(this._chip, this._selected.length - 1),
+            Math.min(this._tabStopChip, this._selected.length - 1),
         );
         if (this._opened) this._rows = this._buildRows();
     }
@@ -315,7 +324,11 @@ export abstract class HaRegistrySelector extends FormRow {
         );
         this._matchCount = matches.length;
         const typed = this._search.trim();
-        if (!typed || offered.some((item) => item.value === typed)) {
+        const known =
+            offered.some((item) => item.value === typed) ||
+            // picking it again would take it away: that is the chip's job
+            (this.multiple && this._selected.includes(typed));
+        if (!typed || known) {
             return matches;
         }
         return [
@@ -356,7 +369,7 @@ export abstract class HaRegistrySelector extends FormRow {
     // ── Picker ──────────────────────────────────────────────────────────────────
 
     private async _open(): Promise<void> {
-        if (this._opened || this.disabled || this._loading) return;
+        if (this._opened || this.disabled) return;
         this._search = '';
         this._opened = true;
         await this.updateComplete;
@@ -511,7 +524,7 @@ export abstract class HaRegistrySelector extends FormRow {
     // ── Chips ───────────────────────────────────────────────────────────────────
 
     private async _focusChip(index: number) {
-        this._chip = index;
+        this._tabStopChip = index;
         await this.updateComplete;
         const chips =
             this.renderRoot.querySelectorAll<HTMLButtonElement>('.chip-remove');
@@ -598,11 +611,11 @@ export abstract class HaRegistrySelector extends FormRow {
                         ><button
                             type="button"
                             class="chip-remove"
-                            tabindex=${index === this._chip ? '0' : '-1'}
+                            tabindex=${index === this._tabStopChip ? '0' : '-1'}
                             aria-label=${t('picker.remove', { name })}
                             ?disabled=${this.disabled}
                             @click=${() => this._onChipClick(index)}
-                            @focus=${() => (this._chip = index)}
+                            @focus=${() => (this._tabStopChip = index)}
                             @keydown=${(e: KeyboardEvent) =>
                                 this._onChipKeydown(e, index)}
                         >
@@ -658,7 +671,9 @@ export abstract class HaRegistrySelector extends FormRow {
             ></ha-ws-listbox>
             ${
                 this._rows.length === 0
-                    ? html`<div class="empty">${t('picker.empty')}</div>`
+                    ? html`<div class="empty">
+                          ${t(this._loading ? 'picker.loading' : 'picker.empty')}
+                      </div>`
                     : nothing
             }
             <div class="sr-only" role="status">
@@ -682,7 +697,7 @@ export abstract class HaRegistrySelector extends FormRow {
                     aria-describedby=${this.describedBy}
                     aria-invalid=${this.invalid}
                     aria-required=${this.requiredState}
-                    ?disabled=${this.disabled || this._loading}
+                    ?disabled=${this.disabled}
                     @click=${this._onFieldClick}
                     @keydown=${this._onFieldKeydown}
                 >
