@@ -217,4 +217,16 @@ describe('registration with an entity ID', function () {
         };
         expect(payload.config).toEqual({ name: 'Kitchen Light' });
     });
+
+    it('keeps the entity ID out of the config saved to node context', async function () {
+        const setup = setupWithObjectId('kitchen_main');
+        const context = mock<ReturnType<EntityConfigNode['context']>>();
+        setup.entityConfigNode.context.mockReturnValue(context);
+
+        await register(createSensor(setup));
+
+        expect(context.set).toHaveBeenCalledWith('haConfig', {
+            name: 'Kitchen Light',
+        });
+    });
 });
