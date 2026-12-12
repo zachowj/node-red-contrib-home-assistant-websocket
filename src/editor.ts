@@ -13,6 +13,7 @@ import {
 } from './editor/data';
 import { setupEditors } from './editor/editors';
 import { updateIntegration } from './editor/exposenode';
+import { registerHaDataSource } from './editor/haDataSource';
 import { updateIssues } from './editor/issues';
 import { printToDebugPanel } from './editor/print-to-debug';
 import { initSidebar } from './editor/sidebar';
@@ -78,6 +79,7 @@ Object.entries(subscriptions).forEach(([topic, updateFunction], index) => {
         RED.comms.subscribe(topic, updateFunction);
     }, index * 150);
 });
+registerHaDataSource();
 setupMigrations();
 setupEditors();
 RED.events.on('nodes:add', onNodesAdd);

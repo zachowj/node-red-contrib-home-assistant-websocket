@@ -3,6 +3,10 @@ import './HaEntitySelector.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import {
+    entities,
+    installFakeHaDataSource,
+} from '../../test-helpers/fake-ha-data-source.js';
 import type { HaEntitySelector } from './HaEntitySelector.js';
 
 const items = [
@@ -362,24 +366,6 @@ describe('picker edge cases', () => {
         await expect.poll(() => active(el)).toBe('light.living_room');
     });
 
-    it('returns focus after a reload started while open', async () => {
-        const { el } = await mount({ items: undefined });
-        const nativeFetch = window.fetch;
-        window.fetch = () => new Promise<Response>(() => {});
-        try {
-            field(el).focus();
-            await userEvent.keyboard('{Enter}');
-            await expect.poll(() => focused(el)).toBe(search(el));
-            el.apiUrl = '/never';
-            await el.updateComplete;
-            await el.updateComplete;
-            await userEvent.keyboard('{Escape}');
-            await expectClosed(el);
-        } finally {
-            window.fetch = nativeFetch;
-        }
-    });
-
     it('focuses the field, not a chip, on focus()', async () => {
         const { el } = await mount({
             multiple: true,
@@ -387,5 +373,59 @@ describe('picker edge cases', () => {
         });
         el.focus();
         expect(focused(el)).toBe(field(el));
+    });
+});
+
+describe('picker with a data source', () => {
+    const onServer = () => mount({ items: undefined, serverId: 's' });
+
+    it('fills in an open picker as data arrives, keeping the active row', async () => {
+        const fake = installFakeHaDataSource();
+        const { el, changes } = await onServer();
+        field(el).focus();
+        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => focused(el)).toBe(search(el));
+        expect(options(el)).toEqual([]);
+
+        const kitchen: [string, string] = ['light.kitchen', 'Kitchen Light'];
+        const porch: [string, string] = ['light.porch', 'Porch Light'];
+        fake.set('s', 'entities', entities(kitchen, porch));
+        await expect
+            .poll(() => names(el))
+            .toEqual(['Kitchen Light', 'Porch Light']);
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => active(el)).toBe('light.porch');
+
+        fake.set(
+            's',
+            'entities',
+            entities(kitchen, porch, ['light.hall', 'Hall Light']),
+        );
+        await expect.poll(() => names(el).length).toBe(3);
+        await expect.poll(() => active(el)).toBe('light.porch');
+        expect(focused(el)).toBe(search(el));
+        expect(changes).toEqual([]);
+    });
+
+    it('takes typed text while there is no data', async () => {
+        installFakeHaDataSource();
+        const { el, changes } = await onServer();
+        field(el).focus();
+        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => focused(el)).toBe(search(el));
+        await userEvent.keyboard('light.later{Enter}');
+        await expectClosed(el);
+        expect(changes).toEqual(['light.later']);
+    });
+
+    it('returns focus after a server change while open', async () => {
+        const fake = installFakeHaDataSource();
+        fake.set('s', 'entities', entities(['light.kitchen']));
+        const { el } = await onServer();
+        await open(el);
+        el.serverId = 'other';
+        await expect.poll(() => options(el).length).toBe(0);
+        await userEvent.keyboard('{Escape}');
+        await expectClosed(el);
     });
 });

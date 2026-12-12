@@ -5,6 +5,10 @@ import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import {
+    entities,
+    installFakeHaDataSource,
+} from '../../test-helpers/fake-ha-data-source.js';
+import {
     host,
     shadow,
     shadowAll,
@@ -32,7 +36,7 @@ async function openPicker(userEvent: UserEvent, el: HaEntitySelector) {
     );
 }
 
-// Sample entities matching the HaEntityState shape
+// A static list
 const SAMPLE_ENTITIES: HaSelectorItem[] = [
     {
         label: 'Living Room Light',
@@ -325,127 +329,74 @@ export const EmptyState: Story = {
 };
 
 /**
- * Demonstrates the globalVar data source.
- * The story populates window.__haEntities before rendering the component.
+ * With a `server-id` and no `items`, the selector reads the registered
+ * `HaDataSource` (a fake here) and fills in while open as data arrives. Until
+ * then it says there is no data, and typed text can still be used.
  */
-export const GlobalVar: Story = {
-    name: 'Global variable data source',
-    render: () => {
-        // Simulate a websocket-populated global
-        (window as unknown as Record<string, unknown>).__haEntities = [
-            {
-                entity_id: 'light.demo',
-                state: 'on',
-                attributes: { friendly_name: 'Demo Light' },
-            },
-            {
-                entity_id: 'switch.demo',
-                state: 'off',
-                attributes: { friendly_name: 'Demo Switch' },
-            },
-        ];
-
-        return html`
-            <ha-ws-entity-selector
-                global-var="__haEntities"
-                label="Entity (from global var)"
-                @value-changed=${(e: CustomEvent<{ value: string }>) =>
-                    console.warn('value-changed', e.detail)}
-            ></ha-ws-entity-selector>
-        `;
-    },
-    play: async ({ canvasElement, userEvent }) => {
+export const DataSource: Story = {
+    name: 'Server data, filling in live',
+    loaders: [() => ({ fake: installFakeHaDataSource() })],
+    render: () => html`
+        <ha-ws-entity-selector
+            label="Entity"
+            server-id="demo"
+            value="light.demo"
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement, userEvent, loaded }) => {
+        const fake = loaded.fake as ReturnType<typeof installFakeHaDataSource>;
         const el = selector(canvasElement);
+        await expect(shadow(el, '.status')).toHaveTextContent(
+            'No data from Home Assistant yet',
+        );
         await openPicker(userEvent, el);
-        // Raw HA states become items labelled by friendly_name, sorted by label.
+        await expect(shadow(el, '.empty')).toHaveTextContent(
+            'No data from Home Assistant yet',
+        );
+
+        fake.set(
+            'demo',
+            'entities',
+            entities(
+                ['switch.demo', 'Demo Switch'],
+                ['light.demo', 'Demo Light'],
+            ),
+        );
         await waitFor(() =>
-            expect(
-                shadowAll(el, '.nrwc-label').map((o) => o.textContent),
-            ).toEqual(['Demo Light', 'Demo Switch']),
+            expect(offered(el)).toEqual(['light.demo', 'switch.demo']),
+        );
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'Demo Light',
         );
     },
 };
 
-/**
- * Shows programmatic live update via ha-registry-updated event. Pushed data replaces
- * items loaded from a global variable or API URL; items injected with `.items` take
- * priority and are not replaced.
- */
-export const LiveUpdate: Story = {
-    name: 'Live update via ha-registry-updated event',
-    render: () => {
-        (window as unknown as Record<string, unknown>).__haLiveEntities = [
-            {
-                entity_id: 'light.kitchen',
-                state: 'on',
-                attributes: { friendly_name: 'Kitchen Light' },
-            },
-            {
-                entity_id: 'lock.front_door',
-                state: 'locked',
-                attributes: { friendly_name: 'Front Door' },
-            },
-            {
-                entity_id: 'cover.garage',
-                state: 'closed',
-                attributes: { friendly_name: 'Garage Door' },
-            },
-        ];
-
-        return html`
-            <ha-ws-entity-selector
-                id="live-selector"
-                label="Entity (push updates below)"
-                global-var="__haLiveEntities"
-                @value-changed=${(e: CustomEvent<{ value: string }>) =>
-                    console.warn('value-changed', e.detail)}
-            ></ha-ws-entity-selector>
-            <br />
-            <button
-                @click=${() => {
-                    document.dispatchEvent(
-                        new CustomEvent('ha-registry-updated', {
-                            detail: {
-                                type: 'entity',
-                                data: [
-                                    {
-                                        entity_id: 'light.new_entity',
-                                        state: 'on',
-                                        attributes: {
-                                            friendly_name: 'New Light',
-                                        },
-                                    },
-                                    {
-                                        entity_id: 'switch.new_switch',
-                                        state: 'off',
-                                        attributes: {
-                                            friendly_name: 'New Switch',
-                                        },
-                                    },
-                                ],
-                            },
-                        }),
-                    );
-                }}
-            >
-                Push update (2 new entities)
-            </button>
-        `;
-    },
-    play: async ({ canvasElement, userEvent }) => {
+export const NotFound: Story = {
+    name: 'Id the server does not have',
+    loaders: [
+        () => {
+            installFakeHaDataSource().set(
+                'demo',
+                'entities',
+                entities(['light.demo', 'Demo Light']),
+            );
+            return {};
+        },
+    ],
+    render: () => html`
+        <ha-ws-entity-selector
+            label="Entity"
+            server-id="demo"
+            value="light.gone"
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
-        await openPicker(userEvent, el);
-        await waitFor(() => expect(offered(el)).toHaveLength(3));
-        await userEvent.keyboard('{Escape}');
-        const push = canvasElement.querySelector<HTMLButtonElement>('button');
-        if (!push) throw new Error('no push button');
-        await userEvent.click(push);
-        await openPicker(userEvent, el);
-        await waitFor(() =>
-            expect(offered(el)).toEqual([
-                'light.new_entity',
-                'switch.new_switch',
-            ]),
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'light.gone',
+        );
+        await expect(shadow(el, '.not-found')).toHaveTextContent(
+            'not found on this server',
         );
     },
 };
