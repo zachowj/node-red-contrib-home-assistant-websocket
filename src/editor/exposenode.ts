@@ -129,6 +129,22 @@ export function isIntegrationLoaded(editorNode?: {
 }
 
 /**
+ * Whether the companion on the given server is known to be older than
+ * `minVersion`. An unknown version or a server without the companion is not
+ * older, so callers show no hint.
+ */
+export function isIntegrationOlderThan(
+    minVersion: string,
+    serverId?: string,
+): boolean {
+    const current = serverId ? version[serverId] : undefined;
+    if (!current || current === NO_VERSION) {
+        return false;
+    }
+    return !haUtils.compareVersion(minVersion, current);
+}
+
+/**
  * Whether the current Available typed-input is allowed for the connected
  * companion. Default bool/true is always ok; custom settings need `minVersion`.
  * Used as a node `defaults` validate so the node is marked invalid (orange
