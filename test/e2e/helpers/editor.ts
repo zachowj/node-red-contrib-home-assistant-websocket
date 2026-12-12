@@ -1,0 +1,152 @@
+import { expect, Page, test as base } from '@playwright/test';
+
+import { SERVER_ID } from '../env';
+import { seedData } from '../seed';
+
+declare const RED: any;
+
+export const test = base.extend<{ editor: Page }>({
+    // A loaded Node-RED editor. An uncaught page error fails the test, as does
+    // an `onedit*` handler that throws: Node-RED only logs those.
+    editor: async ({ page }, use) => {
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(String(error.stack)));
+        page.on('console', (message) => {
+            if (/^onedit\w+ /.test(message.text())) {
+                errors.push(message.text());
+            }
+        });
+        await recordComms(page);
+        await page.goto(process.env.E2E_BASE_URL as string);
+        await page.waitForFunction(
+            (id) => !!(window as any).RED?.nodes?.node(id),
+            SERVER_ID,
+        );
+        await expect(page.locator('#red-ui-loading-progress')).toBeHidden();
+        // Guards against both runs serving the same Node-RED
+        expect(await page.evaluate(() => RED.settings.version)).toBe(
+            process.env.E2E_NODE_RED_VERSION,
+        );
+        await use(page);
+        expect(errors).toEqual([]);
+    },
+});
+
+/**
+ * Keeps hold of the editor's comms socket, so the seeded pass can deliver
+ * messages through Node-RED's own routing to the editor's subscribers.
+ */
+async function recordComms(page: Page): Promise<void> {
+    await page.addInitScript(() => {
+        const comms: { socket?: WebSocket; topics: string[] } = { topics: [] };
+        (window as any).e2eComms = comms;
+        window.WebSocket = class extends WebSocket {
+            send(data: string) {
+                const { subscribe } = JSON.parse(data);
+                if (subscribe) {
+                    comms.socket = this;
+                    comms.topics.push(subscribe);
+                }
+                super.send(data);
+            }
+        };
+    });
+}
+
+/** Pushes registry data into the editor's comms stores (the seeded pass). */
+export async function seedCommsStores(page: Page): Promise<void> {
+    const data = seedData();
+    // The editor subscribes one topic at a time, on timers
+    await page.waitForFunction(
+        (types) =>
+            types.every((type) =>
+                (window as any).e2eComms.topics.includes(
+                    `homeassistant/${type}/#`,
+                ),
+            ),
+        Object.keys(data),
+    );
+    await page.evaluate(
+        ({ data, serverId }) => {
+            const messages = Object.entries(data).map(([type, payload]) => ({
+                topic: `homeassistant/${type}/${serverId}`,
+                data: payload,
+            }));
+            (window as any).e2eComms.socket.dispatchEvent(
+                new MessageEvent('message', {
+                    data: JSON.stringify(messages),
+                }),
+            );
+        },
+        { data, serverId: SERVER_ID },
+    );
+}
+
+/** The node as it would be written to the flow file. */
+export function exportNode(
+    page: Page,
+    id: string,
+): Promise<Record<string, unknown>> {
+    return page.evaluate((id) => {
+        const set = RED.nodes.createExportableNodeSet([RED.nodes.node(id)]);
+        return JSON.parse(
+            JSON.stringify(set.find((node: any) => node.id === id)),
+        );
+    }, id);
+}
+
+/** Opens the node's edit tray and waits until it has finished building. */
+export async function openNode(page: Page, id: string): Promise<void> {
+    await page.evaluate(
+        (id) =>
+            new Promise<void>((resolve) => {
+                // The tray calls `show` once `oneditprepare` has run, which
+                // can be late: credentials are fetched first
+                const show = RED.tray.show;
+                RED.tray.show = (options: any) => {
+                    RED.tray.show = show;
+                    const onShow = options.show;
+                    options.show = (...args: unknown[]) => {
+                        onShow?.apply(options, args);
+                        resolve();
+                    };
+                    show(options);
+                };
+                const node = RED.nodes.node(id);
+                RED.workspaces.show(node.z);
+                RED.editor.edit(node);
+            }),
+        id,
+    );
+}
+
+export async function expectTrayClosed(page: Page): Promise<void> {
+    await expect(page.locator('#node-dialog-ok')).toHaveCount(0);
+}
+
+/**
+ * The round-trip check: open a node, press Done, and nothing has changed, in
+ * the node or in the flow.
+ */
+export async function expectRoundTrip(
+    page: Page,
+    id: string,
+    type: string,
+): Promise<void> {
+    // A type that failed to load would round-trip untouched
+    expect(
+        await page.evaluate((id) => {
+            const node = RED.nodes.node(id);
+            return RED.nodes.getType(node.type) && node.type;
+        }, id),
+    ).toBe(type);
+    expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
+    const before = await exportNode(page, id);
+
+    await openNode(page, id);
+    await page.locator('#node-dialog-ok').click();
+    await expectTrayClosed(page);
+
+    expect(await exportNode(page, id)).toStrictEqual(before);
+    expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
+}

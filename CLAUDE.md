@@ -16,6 +16,8 @@ pnpm test               # vitest --run (all tests)
 pnpm vitest run test/unit/nodes/action          # one directory
 pnpm vitest run test/unit/helpers/url.test.ts -t "name"   # one file / one test
 pnpm test:coverage
+pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
+pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 3.1.1 and 5
 pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
@@ -74,6 +76,14 @@ Entity nodes (sensor, switch, button, number, select, text, time-entity...), dev
 ## Tests
 
 Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `homeAssistant/`, `helpers/`, `migrations/`, `editor/`), `integration/` holds multi-component scenarios, and `performance/` holds the benchmarks. Reusable controller harnesses live in `test/helpers/` (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`); use them rather than building node mocks by hand. Mocks use `vitest-mock-extended` and `nock` for HTTP. CI runs the suite against several Node and Node-RED versions.
+
+### Editor e2e (`test/e2e/`)
+
+A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first; `run.mjs` runs it once per Node-RED version (`node-red-3` is an alias of 3.1.1). Husky and `pnpm test` skip it; the CI `browser` job runs it. Browsers: `pnpm exec playwright install chromium`.
+
+- Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
+- `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.
+- `tray-check/` is a test-only node that hosts lib components in a real tray. Add each new component to it.
 
 ### Editor components package
 

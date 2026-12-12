@@ -1,0 +1,66 @@
+import { expect } from '@playwright/test';
+
+import { expectTrayClosed, exportNode, openNode, test } from './helpers/editor';
+
+const NODE_ID = 'tray-check';
+const ELEMENT = '#tray-check-input';
+// Locators pierce open shadow roots
+const SHADOW_INPUT = `${ELEMENT} input#input`;
+
+test.beforeEach(async ({ editor }) => {
+    await openNode(editor, NODE_ID);
+});
+
+test('upgrades elements when the template is inserted', async ({ editor }) => {
+    await expect(editor.locator(ELEMENT)).toHaveAttribute(
+        'data-upgraded-on-prepare',
+        'true',
+    );
+    const others = editor.locator('#tray-check-elements > *');
+    await expect(others).toHaveCount(6);
+    for (const element of await others.all()) {
+        await expect(element).toHaveAttribute(
+            'data-upgraded-on-prepare',
+            'true',
+        );
+    }
+});
+
+test('keeps properties set in oneditprepare', async ({ editor }) => {
+    await expect(editor.locator(SHADOW_INPUT)).toHaveValue('stored value');
+    await expect(editor.locator(ELEMENT)).toHaveJSProperty(
+        'value',
+        'stored value',
+    );
+});
+
+test('Ctrl+Enter in a shadow input presses Done', async ({ editor }) => {
+    await editor.locator(SHADOW_INPUT).fill('typed value');
+    await editor.locator(SHADOW_INPUT).press('Control+Enter');
+
+    await expectTrayClosed(editor);
+    expect((await exportNode(editor, NODE_ID)).value).toBe('typed value');
+});
+
+// Node-RED's tray Cancel shortcut is Ctrl+Escape, on both supported versions
+test('Ctrl+Escape in a shadow input presses Cancel', async ({ editor }) => {
+    await editor.locator(SHADOW_INPUT).fill('typed value');
+    await editor.locator(SHADOW_INPUT).press('Control+Escape');
+
+    await expectTrayClosed(editor);
+    expect((await exportNode(editor, NODE_ID)).value).toBe('stored value');
+});
+
+test('follows a changed --red-ui-* token', async ({ editor }) => {
+    const container = editor.locator(`${ELEMENT} .typed-input-container`);
+    await expect(container).not.toHaveCSS('background-color', 'rgb(1, 2, 3)');
+
+    await editor.evaluate(() =>
+        document.documentElement.style.setProperty(
+            '--red-ui-form-input-background',
+            'rgb(1, 2, 3)',
+        ),
+    );
+
+    await expect(container).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+});
