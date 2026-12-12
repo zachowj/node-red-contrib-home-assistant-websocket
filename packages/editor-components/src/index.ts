@@ -51,8 +51,6 @@ export { NRSelect } from './components/NRSelect/NRSelect.js';
 // <ha-ws-typed-input>
 export type {
     AutoCompleteOption,
-    EditorEditOptions,
-    NRSettings,
     TypedInputOption,
     TypedInputType,
 } from './components/NRTypedInput/NRTypedInput.js';
@@ -65,3 +63,8 @@ export { NROutputProperties } from './components/NROutputProperties/NROutputProp
 // <ha-ws-anchored-popover>
 export type { PopoverMode } from './components/AnchoredPopover/AnchoredPopover.js';
 export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js';
+
+// Translation helper and typed `RED` adapter
+export type { EditorEditOptions, NRSettings, RedAdapter } from './utils/red.js';
+export { getRed } from './utils/red.js';
+export { t } from './utils/translate.js';
