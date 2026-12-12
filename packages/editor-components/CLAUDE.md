@@ -1,0 +1,87 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A library of Lit 3 web components (TypeScript, decorators) meant to run inside Node-RED node editor panels, mainly for Home Assistant–style condition editing. It is the private workspace package `@ha-websocket/editor-components` (ADR 0002): never published, it exports its TypeScript source and the editor's esbuild bundle includes it. Package manager: **pnpm**. Lint and format run from the repo root (`pnpm lint`, `pnpm lint:fix`) with package-scoped overrides in `.eslintrc.cjs`.
+
+## Commands
+
+```bash
+pnpm storybook             # dev Storybook on :6006 (main dev loop; there is no `pnpm start`)
+
+pnpm test                  # unit project only (SKIP_BROWSER_TESTS=1), no Playwright needed; also runs in root `pnpm test`
+pnpm test:storybook        # every story (and its play function) as a test in headless Chromium
+pnpm test:e2e              # *.e2e.spec.ts in headless Chromium
+pnpm test:browser          # all projects
+
+# Single file / single test
+pnpm exec vitest --run --project unit src/utils/condition-utils.spec.ts
+pnpm exec vitest --run --project e2e src/components/NROutputProperties/NROutputProperties.e2e.spec.ts
+pnpm exec vitest --run -t "test name substring"
+```
+
+Browser tests need `pnpm exec playwright install` (and on Linux `./scripts/install-playwright-deps.sh`). The repo's husky hooks run only the unit project.
+
+## Test layout ([vitest.config.ts](vitest.config.ts))
+
+There are three Vitest projects:
+
+- **unit**: only `src/utils/**/*.spec.ts`, run in Node.
+- **storybook**: every story matched by `stories` in [.storybook/main.ts](.storybook/main.ts) is a test, and `play` functions run as assertions. Storybook 11 applies the preview annotations itself, so there is no setup file.
+- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot`. They do not use a Storybook server, and they must not import `@playwright/test`.
+
+Component tests sit in the same folder as the component. `SKIP_BROWSER_TESTS=1` removes both browser projects.
+
+## Writing stories
+
+A story without a `play` function only checks that the story renders without throwing. Give a component you add or change stories that exercise it:
+
+- Write one story for each distinct state, such as empty, disabled, error, or each value type, with realistic args.
+- Give an interactive story a `play` function that drives the component and asserts the visible result. Import `expect`, `fn` and `waitFor` from `storybook/test`, and `Meta`/`StoryObj` from `@storybook/web-components-vite`, never from `@storybook/web-components`, which ESLint rejects.
+- Assert events through an `fn()` arg. In `render`, forward the event detail to it, for example `@value-changed=${(e) => args.onValueChanged?.(e.detail)}`, then `expect(args.onValueChanged).toHaveBeenLastCalledWith(...)`.
+- Keep the explicit `title` grouping: `Node-RED/…`, `Home Assistant/…`, or `Extended Components/…`.
+- Never call a real service. The project has no MSW, so a component that fetches gets stories only for modes that send no request, such as items passed as a property or a global.
+
+Shadow DOM changes how `play` functions query and type, because every component renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
+
+- `canvas.getByRole(...)` and other Testing Library queries do not pierce shadow roots. Use `host(canvasElement, tag)` for the element, then `shadow(el, selector)` / `shadowAll(el, selector)` inside it.
+- `userEvent.clear()` fails inside a shadow root ("could not be focused"), because `document.activeElement` is the host element. Use `retype(userEvent, input, text)`, which types over a full selection.
+- A `vaadin-select` (and `nr-select`, `vaadin-select-arrow`) opens only when you click its `focusElement`, the value button, not the host. Its options are in its light DOM. Use `pick(userEvent, select, value)`.
+- Text inside inline SVG icons counts toward `textContent`. Read the label element, not the whole option.
+- Check that a new `play` function can fail: break the behavior it covers, run the story, and confirm it fails.
+
+## Architecture
+
+**Public surface.** [src/index.ts](src/index.ts) is the bundle entry point. It must re-export every public component class and type. It also imports `@vaadin/details` so the Vaadin theme gets bundled.
+
+**Component composition.** The outer component nests the others:
+
+- `ha-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `nr-output-properties` list.
+- `ha-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
+- `nr-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
+- `nr-select`, `vaadin-select-arrow`, and `ha-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
+
+**Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
+
+**Node-RED integration via `window.RED`.** NRTypedInput reads `window.RED.settings.context`, `RED.utils.getContextKeys`, `RED.editor.editJSON/editExpression/editBuffer`, `RED.view.selectNodes`, `RED.nodes.*` and similar. Every access uses optional chaining, so each one falls back gracefully when `RED` is missing. `NRTypedInput.setSettings()` writes `window.RED.settings`. Storybook mocks these globals in [.storybook/preview.ts](.storybook/preview.ts), including toolbar-switchable context-store presets.
+
+**Public API conventions.**
+
+- Events are `CustomEvent`s with `bubbles: true, composed: true`:
+  - `conditions-changed` `{conditions}` (IDs stripped)
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the selectors
+  - `outputs-changed`
+  - `values-changed` `{values}` from NROutputProperties
+  - internal `nr-conditions-dragstart`/`dragend`
+- Container components expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
+- Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.
+- `disconnectedCallback` must remove listeners and destroy Sortable instances. When Sortable moves DOM nodes that Lit renders, remove the moved node (`evt.item?.remove()`) and let Lit re-render from data.
+
+**Theming.** Components style themselves only through CSS custom properties. The fallback chain is `--vaadin-*` → `--nrwc-*` → `--red-ui-*` (Node-RED's own tokens) → a hardcoded default. All of these mappings live in [src/styles/nrwc-variables.css](src/styles/nrwc-variables.css), which is distributed as `./styles`. Inside a component's styles, use `var(--nrwc-..., fallback)` or `var(--vaadin-..., fallback)` and don't hardcode colors. Storybook loads `.storybook/node-red-theme.css` to imitate the Node-RED editor. Font Awesome 4.7 supplies the icons.
+
+## Notes
+
+- Use `@vaadin/accordion`, not the deprecated `@vaadin/vaadin-accordion`.
+- `TODO` at the repo root tracks planned work.

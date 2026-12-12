@@ -1,0 +1,41 @@
+# Dependencies
+node_modules
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Storybook
+storybook-static/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage/
+.nyc_output/
+
+# Tool caches and test reports
+.eslintcache
+vitest-results.json
+junit.xml

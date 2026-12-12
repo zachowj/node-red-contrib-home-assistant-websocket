@@ -1,0 +1,17 @@
+fix css styles
+add a getValues and setValues for ha-outputs-accordion
+when new output is add the accordion should open to show the new output
+outputs should be able to be dragged and dropped to reorder them
+add state_type and other default conditions to the accordion story
+
+be able to copy condtions across multiple condtions on a page
+ability to copy whole condition groups
+
+
+https://github.com/node-red/node-red/blob/master/packages/node_modules/%40node-red/editor-client/src/js/ui/common/typedInput.js#L492
+
+Add expand for json, jsonata stub the RED globals 
+Use `return RED.utils.validateTypedProperty(v, "json", o);` for validate
+
+for typedInput see if we can get url to work with svg and font awesome
+ bool: { value: "bool", label: "boolean", icon: "red/images/typedInput/bool.svg", options: ["true", "false"] },
