@@ -460,3 +460,56 @@ describe('ha-ws-listbox filtering and showing', () => {
         expect(el.activeIndex).toBe(19);
     });
 });
+
+describe('ha-ws-listbox type-ahead', () => {
+    const fruit: ListboxItem[] = [
+        'Apple',
+        'Apricot',
+        'Banana',
+        'Blueberry',
+        'Big apple',
+    ].map((label) => ({ value: label.toLowerCase(), label }));
+
+    const focusedText = () => document.activeElement?.textContent?.trim();
+    const wait = (ms: number) =>
+        new Promise((resolve) => setTimeout(resolve, ms));
+
+    async function focusFirst(items = fruit) {
+        const el = await mount(items);
+        options(el)[0].focus();
+        return el;
+    }
+
+    it('cycles through matches when one letter repeats', async () => {
+        await focusFirst();
+        await userEvent.keyboard('a');
+        await expect.poll(focusedText).toBe('Apricot');
+        await userEvent.keyboard('a');
+        await expect.poll(focusedText).toBe('Apple');
+    });
+
+    it('narrows while typing within 500 ms, space included', async () => {
+        const el = await focusFirst();
+        await userEvent.keyboard('big a');
+        await expect.poll(focusedText).toBe('Big apple');
+        expect(el.value).toBe('');
+    });
+
+    it('starts over after 500 ms', async () => {
+        await focusFirst();
+        await userEvent.keyboard('b');
+        await expect.poll(focusedText).toBe('Banana');
+        await wait(600);
+        await userEvent.keyboard('a');
+        await expect.poll(focusedText).toBe('Apple');
+    });
+
+    it('skips disabled items and reaches unrendered ones', async () => {
+        const items = makeItems(1500);
+        items[1].disabled = true;
+        items[1400] = { value: 'zebra', label: 'Zebra' };
+        await focusFirst(items);
+        await userEvent.keyboard('z');
+        await expect.poll(focusedText).toBe('Zebra');
+    });
+});

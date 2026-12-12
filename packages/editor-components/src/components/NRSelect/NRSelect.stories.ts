@@ -4,18 +4,27 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import { host, pick, type VaadinSelectLike } from '../../test-helpers/play.js';
+import {
+    host,
+    pick,
+    selectButton,
+    type SelectLike,
+    shadow,
+    shadowAll,
+} from '../../test-helpers/play.js';
+import type { NRSelectItem } from './NRSelect.js';
 
-function select(canvasElement: HTMLElement): VaadinSelectLike {
-    return host<VaadinSelectLike>(canvasElement, 'ha-ws-select');
+function select(canvasElement: HTMLElement): SelectLike {
+    return host<SelectLike>(canvasElement, 'ha-ws-select');
 }
 
-/** What the collapsed select shows: its value button's content. */
-function shown(el: VaadinSelectLike) {
+/** What the closed select shows: its button's content. */
+function shown(el: SelectLike) {
+    const button = selectButton(el);
     return {
-        text: el.focusElement.textContent?.trim() ?? '',
-        svg: el.focusElement.querySelector('svg'),
-        faClass: el.focusElement.querySelector('i')?.className ?? null,
+        text: button.textContent?.trim() ?? '',
+        svg: button.querySelector('.nrwc-icon svg'),
+        faClass: button.querySelector('i')?.className ?? null,
     };
 }
 
@@ -24,26 +33,27 @@ const svgIconMsg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13">
 const svgIconFlow = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><circle cx="3.5" cy="6.5" r="2.5" fill="none" stroke="#999" stroke-width="1.2"/><circle cx="9.5" cy="6.5" r="2.5" fill="none" stroke="#999" stroke-width="1.2"/><line x1="6" y1="6.5" x2="7" y2="6.5" stroke="#999" stroke-width="1.2"/></svg>`;
 const svgIconStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><text x="1" y="11" font-size="11" font-family="serif" font-style="italic" fill="#999">az</text></svg>`;
 const svgIconNum = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><text x="1" y="11" font-size="11" font-family="sans-serif" font-weight="bold" fill="#999">#</text></svg>`;
-const svgIconBool = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="4.5" fill="none" stroke="#999" stroke-width="1.3"/></svg>`;
-const svgIconJson = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 13 13"><text x="0" y="11" font-size="10" font-family="monospace" fill="#999">{}</text></svg>`;
 
 const meta: Meta = {
     title: 'Node-RED/NRSelect',
     tags: ['autodocs'],
     render: (args: unknown) => {
         const a = args as {
-            items: { label: string; value: string; icon?: string }[];
+            items: NRSelectItem[];
             value: string;
-            arrowSide: 'left' | 'right';
-            hideArrow: boolean;
+            arrowSide?: 'left' | 'right';
+            hideArrow?: boolean;
+            disabled?: boolean;
             onValueChanged?: (value: string) => void;
         };
         return html`
             <ha-ws-select
+                label="Option"
                 .items=${a.items}
                 .value=${a.value}
-                arrow-side=${a.arrowSide}
+                arrow-side=${a.arrowSide ?? 'right'}
                 ?hide-arrow=${a.hideArrow}
+                ?disabled=${a.disabled}
                 style="width: 200px;"
                 @value-changed=${(e: CustomEvent<{ value: string }>) => a.onValueChanged?.(e.detail.value)}
             ></ha-ws-select>
@@ -54,32 +64,27 @@ const meta: Meta = {
         value: { control: 'text' },
         arrowSide: { control: { type: 'radio' }, options: ['right', 'left'] },
         hideArrow: { control: 'boolean' },
+        disabled: { control: 'boolean' },
     },
 };
 
 export default meta;
 type Story = StoryObj;
 
+const numbered: NRSelectItem[] = [1, 2, 3].map((n) => ({
+    label: `Option ${n}`,
+    value: String(n),
+}));
+
 export const Default: Story = {
-    args: {
-        items: [
-            { label: 'Option 1', value: '1' },
-            { label: 'Option 2', value: '2' },
-            { label: 'Option 3', value: '3' },
-        ],
-        value: '1',
-        arrowSide: 'left',
-        hideArrow: false,
-        onValueChanged: fn(),
-    },
+    args: { items: numbered, value: '1', onValueChanged: fn() },
     play: async ({ canvasElement, args, userEvent }) => {
         const el = select(canvasElement);
-        // Items without icons show their label.
         await waitFor(() => expect(shown(el).text).toBe('Option 1'));
 
         await pick(userEvent, el, '3');
         await expect(el.value).toBe('3');
-        await waitFor(() => expect(shown(el).text).toBe('Option 3'));
+        await expect(shown(el).text).toBe('Option 3');
         await expect(args.onValueChanged).toHaveBeenLastCalledWith('3');
     },
 };
@@ -91,58 +96,39 @@ export const WithSvgIcons: Story = {
             { label: 'flow', value: 'flow', icon: svgIconFlow },
             { label: 'string', value: 'str', icon: svgIconStr },
             { label: 'number', value: 'num', icon: svgIconNum },
-            { label: 'boolean', value: 'bool', icon: svgIconBool },
-            { label: 'JSON', value: 'json', icon: svgIconJson },
         ],
         value: 'msg',
         arrowSide: 'left',
-        hideArrow: false,
         onValueChanged: fn(),
     },
     play: async ({ canvasElement, args, userEvent, step }) => {
         const el = select(canvasElement);
 
-        await step('items with an SVG icon show only the icon', async () => {
+        await step('an item with an icon shows only the icon', async () => {
             await waitFor(() => expect(shown(el).svg).not.toBeNull());
-            await expect(shown(el).text).toBe('');
+            // the label stays, for screen readers only
+            await expect(shown(el).text).toBe('msg');
         });
 
-        await step(
-            'the dropdown lists every item with its icon and label',
-            async () => {
-                await userEvent.click(el.focusElement);
-                await waitFor(() => expect(el.opened).toBe(true));
-                const options = [...el.querySelectorAll('vaadin-item')];
-                // Each option is [icon wrapper span, label span]; the SVG icons contain text too.
-                const labels = options.map(
-                    (o) =>
-                        o.querySelector(':scope > span:last-child')
-                            ?.textContent,
-                );
-                await expect(labels).toEqual([
-                    'msg',
-                    'flow',
-                    'string',
-                    'number',
-                    'boolean',
-                    'JSON',
-                ]);
-                await expect(options.every((o) => o.querySelector('svg'))).toBe(
-                    true,
-                );
-                await userEvent.keyboard('{Escape}');
-                await waitFor(() => expect(el.opened).toBe(false));
-            },
-        );
+        await step('the list shows every icon and label', async () => {
+            await userEvent.click(selectButton(el));
+            const options = await waitFor(() => {
+                const rows = shadowAll(el, '[role="option"]');
+                expect(rows).toHaveLength(4);
+                return rows;
+            });
+            await expect(
+                options.every((o) => o.querySelector('.nrwc-icon svg')),
+            ).toBe(true);
+            await expect(options[1]).toHaveTextContent('flow');
+            await userEvent.keyboard('{Escape}');
+            await waitFor(() => expect(el.opened).toBe(false));
+        });
 
         await step('picking an item shows its icon', async () => {
-            const before = shown(el).svg?.outerHTML;
             await pick(userEvent, el, 'num');
             await expect(args.onValueChanged).toHaveBeenLastCalledWith('num');
-            await waitFor(() =>
-                expect(shown(el).svg?.outerHTML).not.toBe(before),
-            );
-            await expect(shown(el).svg?.textContent).toBe('#');
+            await waitFor(() => expect(shown(el).svg?.textContent).toBe('#'));
         });
     },
 };
@@ -152,13 +138,9 @@ export const WithFontAwesomeIcons: Story = {
         items: [
             { label: 'envelope', value: 'envelope', icon: 'fa fa-envelope-o' },
             { label: 'tag', value: 'tag', icon: 'fa fa-tag' },
-            { label: 'comment', value: 'comment', icon: 'fa fa-comment' },
-            { label: 'cog', value: 'cog', icon: 'fa fa-cog' },
             { label: 'star', value: 'star', icon: 'fa fa-star' },
         ],
         value: 'envelope',
-        arrowSide: 'left',
-        hideArrow: false,
     },
     play: async ({ canvasElement, userEvent }) => {
         const el = select(canvasElement);
@@ -166,22 +148,44 @@ export const WithFontAwesomeIcons: Story = {
 
         await pick(userEvent, el, 'star');
         await waitFor(() => expect(shown(el).faClass).toBe('fa fa-star'));
-        await expect(shown(el).text).toBe('');
+        // the stylesheet reaches into the shadow root, so the glyph renders
+        await waitFor(() =>
+            expect(
+                getComputedStyle(shadow(el, 'button i'), '::before').content,
+            ).not.toBe('none'),
+        );
     },
 };
 
-export const MixedSvgAndFontAwesome: Story = {
-    args: {
-        items: [
-            { label: 'msg', value: 'msg', icon: svgIconMsg },
-            { label: 'flow', value: 'flow', icon: svgIconFlow },
-            { label: 'string', value: 'str', icon: svgIconStr },
-            { label: 'envelope', value: 'envelope', icon: 'fa fa-envelope-o' },
-            { label: 'tag', value: 'tag', icon: 'fa fa-tag' },
-            { label: 'comment', value: 'comment', icon: 'fa fa-comment' },
-        ],
-        value: 'msg',
-        arrowSide: 'left',
-        hideArrow: false,
+export const HiddenArrow: Story = {
+    args: { items: numbered, value: '1', hideArrow: true },
+    play: async ({ canvasElement }) => {
+        const el = select(canvasElement);
+        await waitFor(() => expect(shadow(el, '.arrow')).not.toBeVisible());
+    },
+};
+
+export const UnknownValue: Story = {
+    args: { items: numbered, value: 'gone' },
+    play: async ({ canvasElement }) => {
+        const el = select(canvasElement);
+        await waitFor(() => expect(shown(el).text).toBe('gone'));
+        await expect(el.value).toBe('gone');
+    },
+};
+
+export const Disabled: Story = {
+    args: { items: numbered, value: '2', disabled: true },
+    play: async ({ canvasElement }) => {
+        await expect(selectButton(select(canvasElement))).toBeDisabled();
+    },
+};
+
+export const Empty: Story = {
+    args: { items: [], value: '' },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = select(canvasElement);
+        await userEvent.click(selectButton(el));
+        await expect(el.opened).toBe(false);
     },
 };

@@ -64,41 +64,37 @@ export async function retype(
     });
 }
 
-/** A vaadin-select (or a subclass such as ha-ws-select or ha-ws-select-arrow). */
-export type VaadinSelectLike = HTMLElement & {
+/** An ha-ws-select. */
+export type SelectLike = HTMLElement & {
     value: string;
     opened: boolean;
-    focusElement: HTMLElement;
 };
 
-/**
- * Open a vaadin-select by clicking its value button (clicking the host does nothing), then
- * click the option with this value. Options live in the select's light DOM: `vaadin-item`s
- * from a custom renderer, or `vaadin-select-item`s from `.items`.
- */
+/** The button that shows an ha-ws-select's value and opens its list. */
+export const selectButton = (select: SelectLike) =>
+    shadow<HTMLButtonElement>(select, 'button');
+
+/** Open an ha-ws-select and click the option with this value. */
 export async function pick(
     userEvent: UserEvent,
-    select: VaadinSelectLike,
+    select: SelectLike,
     value: string,
 ) {
-    // An open or closing overlay elsewhere (combo box dropdown, another select) blocks pointer
-    // events on the rest of the page; wait until the value button accepts a click.
+    // An open or closing Vaadin overlay elsewhere (a combo box dropdown) blocks pointer
+    // events on the rest of the page; wait until the button accepts a click.
     await waitFor(() =>
-        expect(getComputedStyle(select.focusElement).pointerEvents).not.toBe(
+        expect(getComputedStyle(selectButton(select)).pointerEvents).not.toBe(
             'none',
         ),
     );
-    await userEvent.click(select.focusElement);
-    await waitFor(() => expect(select.opened).toBe(true));
-    const option = [
-        ...select.querySelectorAll<HTMLElement & { value?: string }>(
-            'vaadin-item, vaadin-select-item',
+    await userEvent.click(selectButton(select));
+    // the virtualized list renders its rows over the following frames
+    const option = await waitFor(() =>
+        shadow<HTMLElement>(
+            select,
+            `[role="option"][data-value="${CSS.escape(value)}"]`,
         ),
-    ].find((o) => (o.getAttribute('value') ?? o.value) === value);
-    if (!option)
-        throw new Error(
-            `${select.localName} has no option with value "${value}"`,
-        );
+    );
     await userEvent.click(option);
     await waitFor(() => expect(select.opened).toBe(false));
 }

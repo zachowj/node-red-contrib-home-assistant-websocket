@@ -1,4 +1,3 @@
-import '../VaadinSelectArrow.js';
 import '../NRSelect/NRSelect.js';
 import '@vaadin/combo-box';
 import '@vaadin/multi-select-combo-box';
@@ -12,6 +11,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
 
@@ -156,10 +156,6 @@ export class NRTypedInput extends LitElement {
     private _valueFromCombo = false;
 
     /** Returns true if the icon string is inline SVG. */
-    private static _isSvgIcon(icon?: string): boolean {
-        return !!icon && icon.trimStart().startsWith('<svg');
-    }
-
     static styles = css`
         :host {
             display: block;
@@ -403,145 +399,48 @@ export class NRTypedInput extends LitElement {
             display: none;
         }
 
-        /* Vaadin select-arrow base styling */
-        ha-ws-select-arrow,
-        ha-ws-select {
-            --vaadin-field-default-width: auto;
-            --vaadin-input-field-border-radius: 0;
-            --_input-container-radius: 0;
-            --vaadin-input-field-value-font-size: inherit;
-            --_toggle-button-size: 20px;
-        }
-
-        /* Hide empty label and error slots */
-        ha-ws-select-arrow [slot='label'],
-        ha-ws-select-arrow [slot='error-message'],
-        ha-ws-select-arrow [slot='sr-label'],
-        ha-ws-select [slot='label'],
-        ha-ws-select [slot='error-message'],
-        ha-ws-select [slot='sr-label'] {
-            display: none !important;
-        }
-
-        /* Shadow part styling */
-        ha-ws-select-arrow::part(input-field),
-        ha-ws-select::part(input-field) {
-            background: transparent;
+        /* The selects sit flush inside the typed input's border */
+        ha-ws-select::part(button) {
             border: none;
             border-radius: 0;
-            box-shadow: none;
-            min-height: 34px;
-            width: auto;
-            padding: 0;
-        }
-
-        /* Kill Vaadin's ::before pseudo-element */
-        ha-ws-select-arrow::part(input-field)::before,
-        ha-ws-select::part(input-field)::before {
-            display: none !important;
-            content: none !important;
-        }
-
-        /* Type selector: size to content */
-        ha-ws-select.type-select::part(input-field) {
-            min-width: auto;
-            padding-inline-start: 0;
-            gap: 0;
-        }
-
-        ha-ws-select.type-select::part(value-button) {
-            padding: 0 2px 0 6px;
-            padding-inline-start: 6px;
-            white-space: nowrap;
-            margin: 0;
-            margin-inline-start: 0;
-        }
-
-        ha-ws-select.type-select::part(toggle-button) {
-            padding: 0 4px 0 0;
-            margin: 0;
-            margin-inline-start: 0;
-            width: auto;
-            min-width: auto;
-        }
-
-        ha-ws-select-arrow::part(value-button),
-        ha-ws-select::part(value-button) {
             padding: 0 8px;
-            min-height: 34px;
-            font-family: inherit;
-            font-size: inherit;
-            color: inherit;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            white-space: nowrap;
             min-width: 40px;
-            background: transparent;
-            border: none;
+            white-space: nowrap;
         }
 
-        ha-ws-select-arrow::part(toggle-button),
-        ha-ws-select::part(toggle-button) {
-            display: flex;
-            align-items: center;
-            justify-content: center;
+        ha-ws-select.type-select::part(button) {
+            gap: 4px;
+            min-width: auto;
+            padding: 0 4px 0 6px;
+            background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
         /* Option select variant - separator on the left */
-        ha-ws-select-arrow.option-select,
         ha-ws-select.option-select {
             border-left: 1px solid var(--nrwc-border-color, #ccc);
             flex: 0 0 auto;
         }
 
-        ha-ws-select-arrow.option-select.full-width,
         ha-ws-select.option-select.full-width {
             flex: 1 1 auto;
         }
 
-        ha-ws-select-arrow.option-select::part(input-field),
-        ha-ws-select.option-select::part(input-field) {
-            background: var(--nrwc-background-subtle, #f7f7f7);
-            padding-left: 8px;
-            padding-inline-start: 8px;
-            display: flex;
-            width: auto;
-        }
-
-        ha-ws-select-arrow.option-select::part(value-button),
-        ha-ws-select.option-select::part(value-button) {
-            flex: 1;
-        }
-
-        ha-ws-select-arrow.option-select::part(toggle-button),
-        ha-ws-select.option-select::part(toggle-button) {
-            margin-inline-start: auto;
-        }
-
-        ha-ws-select.option-select::part(value-button) {
-            padding: 0 6px;
+        ha-ws-select.option-select::part(button) {
             min-width: auto;
-        }
-
-        /* Type select styling */
-        ha-ws-select.type-select {
+            padding: 0 6px;
             background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
-        ha-ws-select.type-select::part(input-field) {
+        ha-ws-select.option-select.full-width::part(button) {
+            padding-left: 8px;
+        }
+
+        ha-ws-select::part(button):hover {
+            background: var(--nrwc-background-hover, #e6e6e6);
+        }
+
+        ha-ws-select[disabled]::part(button):hover {
             background: var(--nrwc-background-subtle, #f7f7f7);
-        }
-
-        /* Hover states */
-        ha-ws-select-arrow::part(value-button):hover,
-        ha-ws-select::part(value-button):hover {
-            background: var(--nrwc-background-hover, #e6e6e6);
-        }
-
-        ha-ws-select-arrow::part(input-field):hover,
-        ha-ws-select::part(input-field):hover {
-            background: var(--nrwc-background-hover, #e6e6e6);
         }
 
         .error-tooltip {
@@ -987,8 +886,6 @@ export class NRTypedInput extends LitElement {
         },
     };
 
-    private _faStylesInjected = false;
-
     connectedCallback() {
         super.connectedCallback();
         this._initializeTypes();
@@ -1003,7 +900,7 @@ export class NRTypedInput extends LitElement {
 
     protected firstUpdated(_changedProperties: PropertyValues) {
         super.firstUpdated(_changedProperties);
-        this._injectFAStyles();
+        if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
         // Run validation on initial render so pre-set invalid values show errors
         this._validate();
     }
@@ -1038,34 +935,6 @@ export class NRTypedInput extends LitElement {
                 this._currentType.valueLabel(container, this.value);
             }
         }
-    }
-
-    /**
-     * Injects Font Awesome stylesheets from the document head into this
-     * component's shadow root so FA icons (e.g. the expand button) render.
-     */
-    private _injectFAStyles() {
-        const shadowRoot = this.shadowRoot;
-        if (this._faStylesInjected || !shadowRoot) return;
-        this._faStylesInjected = true;
-        const headNodes = document.querySelectorAll(
-            'head link[rel="stylesheet"], head style',
-        );
-        headNodes.forEach((node) => {
-            if (node.tagName === 'LINK') {
-                const href = (node as HTMLLinkElement).href;
-                if (href) {
-                    const style = document.createElement('style');
-                    style.setAttribute('data-fa-styles', '');
-                    style.textContent = `@import url("${href}");`;
-                    shadowRoot.appendChild(style);
-                }
-            } else {
-                const clone = node.cloneNode(true) as HTMLElement;
-                clone.setAttribute('data-fa-styles', '');
-                shadowRoot.appendChild(clone);
-            }
-        });
     }
 
     /**
@@ -1383,6 +1252,8 @@ export class NRTypedInput extends LitElement {
     }
 
     private _handleTypeSelectChange(e: CustomEvent) {
+        // only the typed input's own {type, value} event leaves it
+        e.stopPropagation();
         const select = e.target as HTMLElement & { value?: string };
         if (select.value) {
             this.type = select.value;
@@ -1391,6 +1262,7 @@ export class NRTypedInput extends LitElement {
     }
 
     private _handleOptionSelectChange(e: CustomEvent) {
+        e.stopPropagation();
         const select = e.target as HTMLElement & { value?: string };
         if (select.value) {
             if (this._currentType?.hasValue === false) {
@@ -1688,18 +1560,14 @@ export class NRTypedInput extends LitElement {
                                       title=${this._currentType?.label || ''}
                                   >
                                       ${
-                                          NRTypedInput._isSvgIcon(
-                                              this._currentType?.icon,
-                                          )
+                                          isSvgIcon(this._currentType?.icon)
                                               ? html`<span class="type-icon"
                                                     >${unsafeHTML(this._currentType?.icon ?? '')}</span
                                                 >`
                                               : ''
                                       }
                                       ${
-                                          !NRTypedInput._isSvgIcon(
-                                              this._currentType?.icon,
-                                          ) ||
+                                          !isSvgIcon(this._currentType?.icon) ||
                                           this._currentType?.showLabel !== false
                                               ? html`<span class="type-label"
                                                     >${this._currentType?.label}</span
@@ -1955,7 +1823,7 @@ export class NRTypedInput extends LitElement {
                                     </div>
                                 `
                               : html`
-                                    <ha-ws-select-arrow
+                                    <ha-ws-select
                                         class="option-select${
                                             this._currentType?.hasValue ===
                                             false
@@ -1990,7 +1858,7 @@ export class NRTypedInput extends LitElement {
                                         @value-changed=${this._handleOptionSelectChange}
                                         hide-arrow
                                     >
-                                    </ha-ws-select-arrow>
+                                    </ha-ws-select>
                                 `
                         : ''
                 }

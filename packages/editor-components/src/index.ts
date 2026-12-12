@@ -40,10 +40,6 @@ export { NRCheckbox } from './components/FormRow/NRCheckbox.js';
 export { NRCompoundField } from './components/FormRow/NRCompoundField.js';
 export { NRTextField } from './components/FormRow/NRTextField.js';
 
-// <ha-ws-select-arrow>
-export type { SelectArrowItem } from './components/VaadinSelectArrow.js';
-export { VaadinSelectArrow } from './components/VaadinSelectArrow.js';
-
 // <ha-ws-select>
 export type { NRSelectItem } from './components/NRSelect/NRSelect.js';
 export { NRSelect } from './components/NRSelect/NRSelect.js';

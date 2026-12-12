@@ -9,9 +9,9 @@ import {
     host,
     pick,
     retype,
+    type SelectLike,
     shadow,
     shadowAll,
-    type VaadinSelectLike,
 } from '../../test-helpers/play.js';
 import type { NRTypedInput } from '../NRTypedInput/NRTypedInput.js';
 import type {
@@ -39,7 +39,7 @@ const textOf = (input: NRTypedInput) =>
         'input#input, vaadin-combo-box.ac-input input',
     );
 const typeOf = (input: NRTypedInput) =>
-    shadow<VaadinSelectLike>(input, 'ha-ws-select.type-select');
+    shadow<SelectLike>(input, 'ha-ws-select.type-select');
 
 /** The values passed to the most recent values-changed event. */
 function lastEmitted(spy: unknown): OutputPropertyValue[] {
