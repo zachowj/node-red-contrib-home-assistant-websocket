@@ -2,10 +2,11 @@ import '@vaadin/details';
 import '../NROutputProperties/NROutputProperties.js';
 
 import { css, html, LitElement } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 
 import type { ConditionNode } from '../../utils/condition-utils.js';
 import { ensureIds, removeIds } from '../../utils/condition-utils.js';
+import { defineElement } from '../../utils/define-element.js';
 import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
 import type { OutputPropertyValue } from '../NROutputProperties/NROutputProperties.js';
 
@@ -29,7 +30,6 @@ export interface OutputValue {
     outputProperties?: OutputPropertyValue[];
 }
 
-@customElement('ha-conditions-node-editor')
 export class HaConditionsNodeEditor extends LitElement {
     static styles = css`
         :host {
@@ -238,11 +238,11 @@ export class HaConditionsNodeEditor extends LitElement {
         }
     }
 
-    /** Push stored outputProperties into the nr-output-properties element for a given output index */
+    /** Push stored outputProperties into the ha-ws-output-properties element for a given output index */
     private _syncOutputProperties(index: number) {
         const details = this.shadowRoot?.querySelectorAll('vaadin-details');
         if (!details?.[index]) return;
-        const el = details[index].querySelector('nr-output-properties') as
+        const el = details[index].querySelector('ha-ws-output-properties') as
             (Element & { setValues: (props: unknown[]) => void }) | null;
         const props = this._outputs[index]?.outputProperties;
         if (el && props?.length) {
@@ -336,12 +336,12 @@ export class HaConditionsNodeEditor extends LitElement {
                             </button>
                         </div>
                         <div class="conditions-title">Conditions</div>
-                        <ha-conditions-editor
+                        <ha-ws-conditions-editor
                             .conditionTypes=${FIXED_CONDITION_TYPES}
                             .conditions=${output.conditions}
                             @conditions-changed=${(e: CustomEvent) => this._onConditionsChanged(i, e)}
                         >
-                        </ha-conditions-editor>
+                        </ha-ws-conditions-editor>
                         <div class="output-mode-section">
                             <div class="output-mode-label">
                                 Output Properties
@@ -360,10 +360,10 @@ export class HaConditionsNodeEditor extends LitElement {
                                           <div
                                               class="output-properties-wrapper"
                                           >
-                                              <nr-output-properties
+                                              <ha-ws-output-properties
                                                   .showHeader=${false}
                                                   @values-changed=${(e: CustomEvent) => this._onOutputPropertiesChanged(i, e)}
-                                              ></nr-output-properties>
+                                              ></ha-ws-output-properties>
                                           </div>
                                       `
                                     : ''
@@ -383,6 +383,8 @@ export class HaConditionsNodeEditor extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'ha-conditions-node-editor': HaConditionsNodeEditor;
+        'ha-ws-conditions-node-editor': HaConditionsNodeEditor;
     }
 }
+
+defineElement('ha-ws-conditions-node-editor', HaConditionsNodeEditor);

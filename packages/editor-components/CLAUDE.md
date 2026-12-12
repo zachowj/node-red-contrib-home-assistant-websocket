@@ -48,7 +48,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - `canvas.getByRole(...)` and other Testing Library queries do not pierce shadow roots. Use `host(canvasElement, tag)` for the element, then `shadow(el, selector)` / `shadowAll(el, selector)` inside it.
 - `userEvent.clear()` fails inside a shadow root ("could not be focused"), because `document.activeElement` is the host element. Use `retype(userEvent, input, text)`, which types over a full selection.
-- A `vaadin-select` (and `nr-select`, `vaadin-select-arrow`) opens only when you click its `focusElement`, the value button, not the host. Its options are in its light DOM. Use `pick(userEvent, select, value)`.
+- A `vaadin-select` (and `ha-ws-select`, `ha-ws-select-arrow`) opens only when you click its `focusElement`, the value button, not the host. Its options are in its light DOM. Use `pick(userEvent, select, value)`.
 - Text inside inline SVG icons counts toward `textContent`. Read the label element, not the whole option.
 - Check that a new `play` function can fail: break the behavior it covers, run the story, and confirm it fails.
 
@@ -58,10 +58,10 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 **Component composition.** The outer component nests the others:
 
-- `ha-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `nr-output-properties` list.
-- `ha-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
-- `nr-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
-- `nr-select`, `vaadin-select-arrow`, and `ha-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
+- `ha-ws-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `ha-ws-output-properties` list.
+- `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-ws-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
+- `ha-ws-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
+- `ha-ws-select`, `ha-ws-select-arrow`, and `ha-ws-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
 

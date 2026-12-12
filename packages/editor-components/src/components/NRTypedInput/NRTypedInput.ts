@@ -7,9 +7,11 @@ import type { ComboBox } from '@vaadin/combo-box';
 import type { MultiSelectComboBox } from '@vaadin/multi-select-combo-box';
 import type { PropertyValues } from 'lit';
 import { css, html, LitElement } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { property, query, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
+
+import { defineElement } from '../../utils/define-element.js';
 
 export interface TypedInputType {
     value: string;
@@ -192,7 +194,6 @@ function validatePropertyExpression(expr: string): boolean | string {
     return true;
 }
 
-@customElement('nr-typed-input')
 export class NRTypedInput extends LitElement {
     /**
      * Set global settings for all NRTypedInput instances.
@@ -317,8 +318,8 @@ export class NRTypedInput extends LitElement {
             cursor: default;
         }
 
-        /* Constrain nr-select when used as type selector */
-        nr-select.type-select {
+        /* Constrain ha-ws-select when used as type selector */
+        ha-ws-select.type-select {
             flex: 0 0 auto;
         }
 
@@ -492,8 +493,8 @@ export class NRTypedInput extends LitElement {
         }
 
         /* Vaadin select-arrow base styling */
-        vaadin-select-arrow,
-        nr-select {
+        ha-ws-select-arrow,
+        ha-ws-select {
             --vaadin-field-default-width: auto;
             --vaadin-input-field-border-radius: 0;
             --_input-container-radius: 0;
@@ -502,18 +503,18 @@ export class NRTypedInput extends LitElement {
         }
 
         /* Hide empty label and error slots */
-        vaadin-select-arrow [slot='label'],
-        vaadin-select-arrow [slot='error-message'],
-        vaadin-select-arrow [slot='sr-label'],
-        nr-select [slot='label'],
-        nr-select [slot='error-message'],
-        nr-select [slot='sr-label'] {
+        ha-ws-select-arrow [slot='label'],
+        ha-ws-select-arrow [slot='error-message'],
+        ha-ws-select-arrow [slot='sr-label'],
+        ha-ws-select [slot='label'],
+        ha-ws-select [slot='error-message'],
+        ha-ws-select [slot='sr-label'] {
             display: none !important;
         }
 
         /* Shadow part styling */
-        vaadin-select-arrow::part(input-field),
-        nr-select::part(input-field) {
+        ha-ws-select-arrow::part(input-field),
+        ha-ws-select::part(input-field) {
             background: transparent;
             border: none;
             border-radius: 0;
@@ -524,20 +525,20 @@ export class NRTypedInput extends LitElement {
         }
 
         /* Kill Vaadin's ::before pseudo-element */
-        vaadin-select-arrow::part(input-field)::before,
-        nr-select::part(input-field)::before {
+        ha-ws-select-arrow::part(input-field)::before,
+        ha-ws-select::part(input-field)::before {
             display: none !important;
             content: none !important;
         }
 
         /* Type selector: size to content */
-        nr-select.type-select::part(input-field) {
+        ha-ws-select.type-select::part(input-field) {
             min-width: auto;
             padding-inline-start: 0;
             gap: 0;
         }
 
-        nr-select.type-select::part(value-button) {
+        ha-ws-select.type-select::part(value-button) {
             padding: 0 2px 0 6px;
             padding-inline-start: 6px;
             white-space: nowrap;
@@ -545,7 +546,7 @@ export class NRTypedInput extends LitElement {
             margin-inline-start: 0;
         }
 
-        nr-select.type-select::part(toggle-button) {
+        ha-ws-select.type-select::part(toggle-button) {
             padding: 0 4px 0 0;
             margin: 0;
             margin-inline-start: 0;
@@ -553,8 +554,8 @@ export class NRTypedInput extends LitElement {
             min-width: auto;
         }
 
-        vaadin-select-arrow::part(value-button),
-        nr-select::part(value-button) {
+        ha-ws-select-arrow::part(value-button),
+        ha-ws-select::part(value-button) {
             padding: 0 8px;
             min-height: 34px;
             font-family: inherit;
@@ -569,27 +570,27 @@ export class NRTypedInput extends LitElement {
             border: none;
         }
 
-        vaadin-select-arrow::part(toggle-button),
-        nr-select::part(toggle-button) {
+        ha-ws-select-arrow::part(toggle-button),
+        ha-ws-select::part(toggle-button) {
             display: flex;
             align-items: center;
             justify-content: center;
         }
 
         /* Option select variant - separator on the left */
-        vaadin-select-arrow.option-select,
-        nr-select.option-select {
+        ha-ws-select-arrow.option-select,
+        ha-ws-select.option-select {
             border-left: 1px solid var(--nrwc-border-color, #ccc);
             flex: 0 0 auto;
         }
 
-        vaadin-select-arrow.option-select.full-width,
-        nr-select.option-select.full-width {
+        ha-ws-select-arrow.option-select.full-width,
+        ha-ws-select.option-select.full-width {
             flex: 1 1 auto;
         }
 
-        vaadin-select-arrow.option-select::part(input-field),
-        nr-select.option-select::part(input-field) {
+        ha-ws-select-arrow.option-select::part(input-field),
+        ha-ws-select.option-select::part(input-field) {
             background: var(--nrwc-background-subtle, #f7f7f7);
             padding-left: 8px;
             padding-inline-start: 8px;
@@ -597,38 +598,38 @@ export class NRTypedInput extends LitElement {
             width: auto;
         }
 
-        vaadin-select-arrow.option-select::part(value-button),
-        nr-select.option-select::part(value-button) {
+        ha-ws-select-arrow.option-select::part(value-button),
+        ha-ws-select.option-select::part(value-button) {
             flex: 1;
         }
 
-        vaadin-select-arrow.option-select::part(toggle-button),
-        nr-select.option-select::part(toggle-button) {
+        ha-ws-select-arrow.option-select::part(toggle-button),
+        ha-ws-select.option-select::part(toggle-button) {
             margin-inline-start: auto;
         }
 
-        nr-select.option-select::part(value-button) {
+        ha-ws-select.option-select::part(value-button) {
             padding: 0 6px;
             min-width: auto;
         }
 
         /* Type select styling */
-        nr-select.type-select {
+        ha-ws-select.type-select {
             background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
-        nr-select.type-select::part(input-field) {
+        ha-ws-select.type-select::part(input-field) {
             background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
         /* Hover states */
-        vaadin-select-arrow::part(value-button):hover,
-        nr-select::part(value-button):hover {
+        ha-ws-select-arrow::part(value-button):hover,
+        ha-ws-select::part(value-button):hover {
             background: var(--nrwc-background-hover, #e6e6e6);
         }
 
-        vaadin-select-arrow::part(input-field):hover,
-        nr-select::part(input-field):hover {
+        ha-ws-select-arrow::part(input-field):hover,
+        ha-ws-select::part(input-field):hover {
             background: var(--nrwc-background-hover, #e6e6e6);
         }
 
@@ -1753,7 +1754,7 @@ export class NRTypedInput extends LitElement {
                     showTypeSelect
                         ? html`
                               <div class="type-select-wrapper">
-                                  <nr-select
+                                  <ha-ws-select
                                       class="type-select"
                                       .items=${this._typeList.map((t) => ({
                                           label: t.label,
@@ -1765,7 +1766,7 @@ export class NRTypedInput extends LitElement {
                                       @value-changed=${this._handleTypeSelectChange}
                                       arrow-side="left"
                                   >
-                                  </nr-select>
+                                  </ha-ws-select>
                               </div>
                           `
                         : html`
@@ -1999,7 +2000,7 @@ export class NRTypedInput extends LitElement {
                             : isContextType
                               ? html`
                                     <div class="type-select-wrapper">
-                                        <nr-select
+                                        <ha-ws-select
                                             class="option-select"
                                             .items=${(() => {
                                                 const opts =
@@ -2030,7 +2031,7 @@ export class NRTypedInput extends LitElement {
                                             @value-changed=${this._handleOptionSelectChange}
                                             hide-arrow
                                         >
-                                        </nr-select>
+                                        </ha-ws-select>
                                         ${
                                             showContextLabel
                                                 ? html`<span
@@ -2042,7 +2043,7 @@ export class NRTypedInput extends LitElement {
                                     </div>
                                 `
                               : html`
-                                    <vaadin-select-arrow
+                                    <ha-ws-select-arrow
                                         class="option-select${
                                             this._currentType?.hasValue ===
                                             false
@@ -2077,7 +2078,7 @@ export class NRTypedInput extends LitElement {
                                         @value-changed=${this._handleOptionSelectChange}
                                         hide-arrow
                                     >
-                                    </vaadin-select-arrow>
+                                    </ha-ws-select-arrow>
                                 `
                         : ''
                 }
@@ -2135,6 +2136,8 @@ export class NRTypedInput extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'nr-typed-input': NRTypedInput;
+        'ha-ws-typed-input': NRTypedInput;
     }
 }
+
+defineElement('ha-ws-typed-input', NRTypedInput);

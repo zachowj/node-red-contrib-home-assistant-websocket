@@ -16,7 +16,7 @@ type ComboBox = HTMLElement & {
 };
 
 function selector(canvasElement: HTMLElement): HaEntitySelector {
-    return host<HaEntitySelector>(canvasElement, 'ha-entity-selector');
+    return host<HaEntitySelector>(canvasElement, 'ha-ws-entity-selector');
 }
 
 const combo = (el: HaEntitySelector) =>
@@ -85,9 +85,9 @@ const SAMPLE_ENTITIES: HaSelectorItem[] = [
 const meta: Meta = {
     title: 'Home Assistant/HaEntitySelector',
     tags: ['autodocs'],
-    component: 'ha-entity-selector',
+    component: 'ha-ws-entity-selector',
     render: (args: Record<string, unknown>) => html`
-        <ha-entity-selector
+        <ha-ws-entity-selector
             .items=${args.items as HaSelectorItem[]}
             .value=${(args.value as string) ?? ''}
             .label=${(args.label as string) ?? ''}
@@ -98,7 +98,7 @@ const meta: Meta = {
                 (
                     args.onValueChanged as ((value: string) => void) | undefined
                 )?.(e.detail.value)}
-        ></ha-entity-selector>
+        ></ha-ws-entity-selector>
     `,
     args: {
         onValueChanged: fn(),
@@ -191,13 +191,13 @@ export const WithPreselectedValue: Story = {
 export const DomainFiltered: Story = {
     name: 'Domain filtered (light)',
     render: () => html`
-        <ha-entity-selector
+        <ha-ws-entity-selector
             label="Light entity"
             domain="light"
             .items=${SAMPLE_ENTITIES}
             @value-changed=${(e: CustomEvent<{ value: string }>) =>
                 console.warn('value-changed', e.detail)}
-        ></ha-entity-selector>
+        ></ha-ws-entity-selector>
     `,
     play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
@@ -287,12 +287,12 @@ export const GlobalVar: Story = {
         ];
 
         return html`
-            <ha-entity-selector
+            <ha-ws-entity-selector
                 global-var="__haEntities"
                 label="Entity (from global var)"
                 @value-changed=${(e: CustomEvent<{ value: string }>) =>
                     console.warn('value-changed', e.detail)}
-            ></ha-entity-selector>
+            ></ha-ws-entity-selector>
         `;
     },
     play: async ({ canvasElement }) => {
@@ -342,13 +342,13 @@ export const LiveUpdate: Story = {
         ];
 
         return html`
-            <ha-entity-selector
+            <ha-ws-entity-selector
                 id="live-selector"
                 label="Entity (push updates below)"
                 global-var="__haLiveEntities"
                 @value-changed=${(e: CustomEvent<{ value: string }>) =>
                     console.warn('value-changed', e.detail)}
-            ></ha-entity-selector>
+            ></ha-ws-entity-selector>
             <br />
             <button
                 @click=${() => {
@@ -399,7 +399,7 @@ export const LiveUpdate: Story = {
 };
 
 /**
- * Shows the ha-entity-selector embedded inside a ha-conditions-editor entity combobox field
+ * Shows the ha-ws-entity-selector embedded inside a ha-ws-conditions-editor entity combobox field
  * to illustrate real-world use.
  */
 export const InsideConditionsEditor: Story = {
@@ -408,14 +408,14 @@ export const InsideConditionsEditor: Story = {
         <div
             style="max-width: 400px; padding: 16px; background: #f7f7f7; border-radius: 4px;"
         >
-            <ha-entity-selector
+            <ha-ws-entity-selector
                 label="Target entity"
                 .items=${SAMPLE_ENTITIES}
                 @value-changed=${(e: CustomEvent<{ value: string }>) => {
                     const el = e.currentTarget as HaEntitySelector;
                     console.warn('selected:', el.value);
                 }}
-            ></ha-entity-selector>
+            ></ha-ws-entity-selector>
         </div>
     `,
 };

@@ -11,7 +11,7 @@ import {
     render as litRender,
     type TemplateResult,
 } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -35,19 +35,18 @@ import {
     removeIds,
     updateConditionAtPath,
 } from '../../utils/condition-utils.js';
+import { defineElement } from '../../utils/define-element.js';
 import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
 
 // Positioned overlay: base Overlay + PositionMixin so positionTarget works
-if (!customElements.get('ha-positioned-overlay')) {
-    customElements.define(
-        'ha-positioned-overlay',
-        class extends PositionMixin(Overlay) {},
-    );
-}
+defineElement(
+    'ha-ws-positioned-overlay',
+    class extends PositionMixin(Overlay) {},
+);
 
 declare global {
     interface HTMLElementTagNameMap {
-        'ha-positioned-overlay': InstanceType<
+        'ha-ws-positioned-overlay': InstanceType<
             ReturnType<typeof PositionMixin<typeof Overlay>>
         >;
     }
@@ -56,7 +55,7 @@ declare global {
 // Constants
 const DEBOUNCE_DELAY = 300;
 
-/** Minimal interface for the <ha-positioned-overlay> element properties we use */
+/** Minimal interface for the <ha-ws-positioned-overlay> element properties we use */
 type VaadinOverlay = HTMLElement & {
     opened: boolean;
     positionTarget: HTMLElement | null;
@@ -234,7 +233,6 @@ export const BUILTIN_CONDITION_TYPES: Record<string, ConditionType> = {
     },
 };
 
-@customElement('ha-conditions-editor')
 export class HaConditionsEditor extends LitElement {
     // Shared clipboard across all instances for cross-component copy/paste
     private static _sharedClipboard: {
@@ -515,7 +513,7 @@ export class HaConditionsEditor extends LitElement {
             min-width: 0;
         }
 
-        .value-row nr-typed-input {
+        .value-row ha-ws-typed-input {
             flex: 1 1 0%;
             min-width: 0;
         }
@@ -794,7 +792,7 @@ export class HaConditionsEditor extends LitElement {
 
             containers.forEach((root) => {
                 if (!root) return;
-                root.querySelectorAll('nr-typed-input').forEach((el) => {
+                root.querySelectorAll('ha-ws-typed-input').forEach((el) => {
                     try {
                         const typedInput = el as { closeFloating?: () => void };
                         if (typeof typedInput.closeFloating === 'function') {
@@ -2138,19 +2136,19 @@ export class HaConditionsEditor extends LitElement {
             <div class="conditions-editor">
                 ${this._renderCondition(this._internalConditions, [], true)}
             </div>
-            <ha-positioned-overlay
+            <ha-ws-positioned-overlay
                 id="picker-overlay"
                 no-vertical-overlap
                 .modeless=${true}
                 @opened-changed=${this._onPickerOpenedChanged}
-            ></ha-positioned-overlay>
-            <ha-positioned-overlay
+            ></ha-ws-positioned-overlay>
+            <ha-ws-positioned-overlay
                 id="menu-overlay"
                 no-vertical-overlap
                 horizontal-align="end"
                 .modeless=${true}
                 @opened-changed=${this._onMenuOpenedChanged}
-            ></ha-positioned-overlay>
+            ></ha-ws-positioned-overlay>
         `;
     }
 
@@ -2549,7 +2547,7 @@ export class HaConditionsEditor extends LitElement {
             // field.key === 'entity'
             return html`
                 <div class="condition-field">
-                    <ha-entity-selector
+                    <ha-ws-entity-selector
                         .label=${field.label}
                         .value=${freshCondition.entity || (field as ComboboxFieldDef).default || ''}
                         .items=${(field as ComboboxFieldDef).items ?? []}
@@ -2566,7 +2564,7 @@ export class HaConditionsEditor extends LitElement {
                             if (val === current) return;
                             this._updateCondition(path, { entity: val });
                         }}
-                    ></ha-entity-selector>
+                    ></ha-ws-entity-selector>
                 </div>
             `;
         }
@@ -2576,7 +2574,7 @@ export class HaConditionsEditor extends LitElement {
                 return html`
                     <div class="condition-field">
                         <label>${field.label}</label>
-                        <nr-typed-input
+                        <ha-ws-typed-input
                             .types=${field.types}
                             .type=${'str'}
                             .value=${freshCondition.entity || field.default || ''}
@@ -2589,7 +2587,7 @@ export class HaConditionsEditor extends LitElement {
                                     entity: detail.value,
                                 });
                             }}
-                        ></nr-typed-input>
+                        ></ha-ws-typed-input>
                     </div>
                 `;
             }
@@ -2598,7 +2596,7 @@ export class HaConditionsEditor extends LitElement {
                 return html`
                     <div class="condition-field">
                         <label>${field.label}</label>
-                        <nr-typed-input
+                        <ha-ws-typed-input
                             .types=${field.types}
                             .type=${freshCondition.propertyType || field.defaultType || field.types[0]}
                             .value=${freshCondition.property || field.default || ''}
@@ -2612,7 +2610,7 @@ export class HaConditionsEditor extends LitElement {
                                     propertyType: detail.type,
                                 });
                             }}
-                        ></nr-typed-input>
+                        ></ha-ws-typed-input>
                     </div>
                 `;
             }
@@ -2625,7 +2623,7 @@ export class HaConditionsEditor extends LitElement {
             return html`
                 <div class="condition-field">
                     <label>${field.label}</label>
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${field.types}
                         .type=${val.valueType}
                         .value=${val.value}
@@ -2662,7 +2660,7 @@ export class HaConditionsEditor extends LitElement {
                                 });
                             }
                         }}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
             `;
         }
@@ -2777,7 +2775,7 @@ export class HaConditionsEditor extends LitElement {
                 ${(freshCondition.values || []).map(
                     (val, index) => html`
                         <div class="value-row">
-                            <nr-typed-input
+                            <ha-ws-typed-input
                                 .types=${VALUE_TYPES.map((t) => t.value)}
                                 .type=${val.valueType}
                                 .value=${val.value}
@@ -2800,7 +2798,7 @@ export class HaConditionsEditor extends LitElement {
                                         detail.type,
                                     );
                                 }}
-                            ></nr-typed-input>
+                            ></ha-ws-typed-input>
                             ${
                                 supportsMultipleValues &&
                                 (freshCondition.values?.length || 0) > 1
@@ -2914,6 +2912,8 @@ export class HaConditionsEditor extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'ha-conditions-editor': HaConditionsEditor;
+        'ha-ws-conditions-editor': HaConditionsEditor;
     }
 }
+
+defineElement('ha-ws-conditions-editor', HaConditionsEditor);

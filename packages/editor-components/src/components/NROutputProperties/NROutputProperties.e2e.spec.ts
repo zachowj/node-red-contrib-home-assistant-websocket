@@ -30,7 +30,7 @@ const SAMPLE: OutputPropertyValue[] = [
 
 async function mount(): Promise<NROutputProperties> {
     const el = document.createElement(
-        'nr-output-properties',
+        'ha-ws-output-properties',
     ) as NROutputProperties;
     document.body.append(el);
     await el.updateComplete;
@@ -57,7 +57,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-describe('nr-output-properties', () => {
+describe('ha-ws-output-properties', () => {
     it('renders the title, add button, and empty state', async () => {
         const el = await mount();
 
@@ -74,7 +74,7 @@ describe('nr-output-properties', () => {
 
         expect($$(el, '.property-row')).toHaveLength(1);
         expect($(el, '.equals')!.textContent).toBe('=');
-        expect($$(el, 'nr-typed-input')).toHaveLength(2);
+        expect($$(el, 'ha-ws-typed-input')).toHaveLength(2);
         expect($(el, 'button.remove')).not.toBeNull();
         expect($(el, '.empty-state')).toBeNull();
     });
@@ -84,7 +84,7 @@ describe('nr-output-properties', () => {
         for (let i = 0; i < 3; i++) await click(el, $(el, 'button.add')!);
 
         expect($$(el, '.property-row')).toHaveLength(3);
-        expect($$(el, 'nr-typed-input')).toHaveLength(6);
+        expect($$(el, 'ha-ws-typed-input')).toHaveLength(6);
     });
 
     it('removes a row, and shows the empty state when none are left', async () => {

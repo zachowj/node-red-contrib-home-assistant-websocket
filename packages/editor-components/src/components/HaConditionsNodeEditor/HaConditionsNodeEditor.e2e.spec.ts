@@ -9,7 +9,7 @@ import type {
 
 async function mount(): Promise<HaConditionsNodeEditor> {
     const el = document.createElement(
-        'ha-conditions-node-editor',
+        'ha-ws-conditions-node-editor',
     ) as HaConditionsNodeEditor;
     document.body.append(el);
     await el.updateComplete;
@@ -46,7 +46,7 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
-describe('ha-conditions-node-editor', () => {
+describe('ha-ws-conditions-node-editor', () => {
     it('renders one filled output panel and an add button by default', async () => {
         const el = await mount();
 

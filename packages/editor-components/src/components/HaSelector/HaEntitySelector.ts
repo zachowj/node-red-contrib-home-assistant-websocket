@@ -1,6 +1,7 @@
 import { html } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { property } from 'lit/decorators.js';
 
+import { defineElement } from '../../utils/define-element.js';
 import {
     HaRegistrySelector,
     type HaSelectorItem,
@@ -47,13 +48,13 @@ export interface HaEntityState {
  * @example
  * ```html
  * <!-- HTTP -->
- * <ha-entity-selector api-url="/api/states" label="Entity"></ha-entity-selector>
+ * <ha-ws-entity-selector api-url="/api/states" label="Entity"></ha-ws-entity-selector>
  *
  * <!-- Global var (websocket-populated) -->
- * <ha-entity-selector global-var="__haEntities" label="Entity"></ha-entity-selector>
+ * <ha-ws-entity-selector global-var="__haEntities" label="Entity"></ha-ws-entity-selector>
  *
  * <!-- Direct injection -->
- * <ha-entity-selector id="sel"></ha-entity-selector>
+ * <ha-ws-entity-selector id="sel"></ha-ws-entity-selector>
  * <script>
  *   document.getElementById('sel').items = [
  *     { value: 'light.living_room', label: 'Living Room (light.living_room)' }
@@ -61,9 +62,8 @@ export interface HaEntityState {
  * </script>
  * ```
  *
- * @tag ha-entity-selector
+ * @tag ha-ws-entity-selector
  */
-@customElement('ha-entity-selector')
 export class HaEntitySelector extends HaRegistrySelector {
     /** Registry type identifier — used to filter `ha-registry-updated` events. */
     override registryType: string = 'entity';
@@ -116,6 +116,8 @@ export class HaEntitySelector extends HaRegistrySelector {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'ha-entity-selector': HaEntitySelector;
+        'ha-ws-entity-selector': HaEntitySelector;
     }
 }
+
+defineElement('ha-ws-entity-selector', HaEntitySelector);

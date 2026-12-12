@@ -13,9 +13,9 @@ import {
 } from '../../test-helpers/play.js';
 import type { NRTypedInput } from './NRTypedInput.js';
 
-/** The nth <nr-typed-input> in the story. */
+/** The nth <ha-ws-typed-input> in the story. */
 function typedInput(canvasElement: HTMLElement, index = 0): NRTypedInput {
-    return host<NRTypedInput>(canvasElement, 'nr-typed-input', index);
+    return host<NRTypedInput>(canvasElement, 'ha-ws-typed-input', index);
 }
 
 /** The plain text <input> inside a typed input's shadow root. */
@@ -27,9 +27,9 @@ function errorTooltip(el: NRTypedInput): HTMLElement | null {
     return el.shadowRoot?.querySelector<HTMLElement>('.error-tooltip') ?? null;
 }
 
-/** The type picker (an nr-select). */
+/** The type picker (an ha-ws-select). */
 function typeSelect(el: NRTypedInput): VaadinSelectLike {
-    return shadow<VaadinSelectLike>(el, 'nr-select.type-select');
+    return shadow<VaadinSelectLike>(el, 'ha-ws-select.type-select');
 }
 
 // Inline SVG icons matching Node-RED style
@@ -49,7 +49,7 @@ const meta: Meta = {
     title: 'Node-RED/NRTypedInput',
     tags: ['autodocs'],
     render: (args: Record<string, unknown>) => html`
-        <nr-typed-input
+        <ha-ws-typed-input
             .types=${args.types}
             .type=${args.type}
             .value=${args.value}
@@ -61,7 +61,7 @@ const meta: Meta = {
                         ((detail: unknown) => void) | undefined
                 )?.(e.detail);
             }}
-        ></nr-typed-input>
+        ></ha-ws-typed-input>
     `,
     argTypes: {
         types: { control: 'object' },
@@ -139,109 +139,109 @@ export const AllBuiltinTypes: Story = {
                 style="display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center;"
             >
                 <label style="font-weight: 500;">msg:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['msg']}
                     type="msg"
                     value="payload"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">flow:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['flow']}
                     type="flow"
                     value="count"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">global:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['global']}
                     type="global"
                     value="settings"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">str:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['str']}
                     type="str"
                     value="hello"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">num:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['num']}
                     type="num"
                     value="42"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">bool:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['bool']}
                     type="bool"
                     value="true"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">json:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['json']}
                     type="json"
                     value='{"key":"value"}'
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">re:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['re']}
                     type="re"
                     value="^test.*$"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">date:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['date']}
                     type="date"
                     value=""
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">jsonata:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['jsonata']}
                     type="jsonata"
                     value="payload.price * 1.1"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">bin:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['bin']}
                     type="bin"
                     value="[72,101,108,108,111]"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">env:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['env']}
                     type="env"
                     value="NODE_ENV"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">cred:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['cred']}
                     type="cred"
                     value="__PWRD__"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">node:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['node']}
                     type="node"
                     value="node-inject-1"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
 
                 <label style="font-weight: 500;">conf-types:</label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['conf-types']}
                     type="conf-types"
                     value=""
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
         </div>
     `,
@@ -260,7 +260,7 @@ export const ExpandEditors: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >JSON (expand):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['json', 'str', 'num']}
                     type="json"
                     value='{"name":"test","count":42}'
@@ -268,7 +268,7 @@ export const ExpandEditors: Story = {
                         // eslint-disable-next-line no-console
                         console.log('JSON changed:', e.detail);
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -276,7 +276,7 @@ export const ExpandEditors: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >JSONata (expand):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['jsonata', 'str']}
                     type="jsonata"
                     value="payload.price * payload.quantity"
@@ -284,7 +284,7 @@ export const ExpandEditors: Story = {
                         // eslint-disable-next-line no-console
                         console.log('JSONata changed:', e.detail);
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -292,7 +292,7 @@ export const ExpandEditors: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Buffer (expand):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['bin', 'str', 'num']}
                     type="bin"
                     value="[72,101,108,108,111]"
@@ -301,7 +301,7 @@ export const ExpandEditors: Story = {
                         // eslint-disable-next-line no-console
                         console.log('Buffer changed:', e.detail);
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
         </div>
     `,
@@ -325,7 +325,7 @@ export const AutoComplete: Story = {
                         style="display: inline-block; width: 100px; font-weight: 500;"
                         >msg.</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${['msg', 'str', 'num']}
                         type="msg"
                         value="payload"
@@ -340,7 +340,7 @@ export const AutoComplete: Story = {
                                     2,
                                 );
                         }}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                     <pre
                         id="ac-output-msg"
                         style="margin: 4px 0 0 100px; font-size: 12px; color: #666;"
@@ -352,7 +352,7 @@ export const AutoComplete: Story = {
                         style="display: inline-block; width: 100px; font-weight: 500;"
                         >flow.</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${['flow', 'global', 'msg']}
                         type="flow"
                         value=""
@@ -367,7 +367,7 @@ export const AutoComplete: Story = {
                                     2,
                                 );
                         }}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                     <pre
                         id="ac-output-flow"
                         style="margin: 4px 0 0 100px; font-size: 12px; color: #666;"
@@ -379,7 +379,7 @@ export const AutoComplete: Story = {
                         style="display: inline-block; width: 100px; font-weight: 500;"
                         >env</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${['env', 'str']}
                         type="env"
                         value=""
@@ -394,7 +394,7 @@ export const AutoComplete: Story = {
                                     2,
                                 );
                         }}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                     <pre
                         id="ac-output-env"
                         style="margin: 4px 0 0 100px; font-size: 12px; color: #666;"
@@ -434,13 +434,13 @@ export const ContextStores: Story = {
                         style="display: block; margin-bottom: 4px; font-weight: bold;"
                         >Flow context (with stores):</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${['flow', 'global', 'str', 'num']}
                         type="flow"
                         value="myVariable"
                         style="width: 400px;"
                         @value-changed=${makeHandler('ctx-output-1')}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                     <pre
                         id="ctx-output-1"
                         style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 13px;"
@@ -453,13 +453,13 @@ export const ContextStores: Story = {
                         style="display: block; margin-bottom: 4px; font-weight: bold;"
                         >Global context (with store in value):</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${['flow', 'global', 'str']}
                         type="global"
                         value="#:(memory)::settings"
                         style="width: 400px;"
                         @value-changed=${makeHandler('ctx-output-2')}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                     <pre
                         id="ctx-output-2"
                         style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-family: monospace; font-size: 13px;"
@@ -484,7 +484,7 @@ export const Credentials: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Credential (stored — click pencil to edit):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['cred']}
                     type="cred"
                     value="__PWRD__"
@@ -498,7 +498,7 @@ export const Credentials: Story = {
                                 2,
                             );
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
                 <pre
                     id="cred-output-1"
                     style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;"
@@ -511,7 +511,7 @@ export const Credentials: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Credential (empty — enter new password):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['cred']}
                     type="cred"
                     value=""
@@ -525,7 +525,7 @@ export const Credentials: Story = {
                                 2,
                             );
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
                 <pre
                     id="cred-output-2"
                     style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;"
@@ -549,7 +549,7 @@ export const NodePicker: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Node (known ID — shows color swatch + label):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['node']}
                     type="node"
                     value="node-function-1"
@@ -563,7 +563,7 @@ export const NodePicker: Story = {
                                 2,
                             );
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
                 <pre
                     id="node-output-1"
                     style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;"
@@ -576,7 +576,7 @@ export const NodePicker: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Node (empty — text input with expand):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['node', 'str']}
                     type="node"
                     value=""
@@ -585,7 +585,7 @@ export const NodePicker: Story = {
                         // eslint-disable-next-line no-console
                         console.log('Node changed:', e.detail);
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
         </div>
     `,
@@ -602,7 +602,7 @@ export const ConfigNodeTypes: Story = {
                 Dropdown shows available config node types from the registry
                 (mocked).
             </p>
-            <nr-typed-input
+            <ha-ws-typed-input
                 .types=${['conf-types']}
                 type="conf-types"
                 value=""
@@ -611,7 +611,7 @@ export const ConfigNodeTypes: Story = {
                     // eslint-disable-next-line no-console
                     console.log('Config type changed:', e.detail);
                 }}
-            ></nr-typed-input>
+            ></ha-ws-typed-input>
         </div>
     `,
 };
@@ -629,12 +629,12 @@ export const OptionTypes: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Date (timestamp format):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['date']}
                     type="date"
                     value=""
                     style="width: 350px;"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -642,12 +642,12 @@ export const OptionTypes: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Boolean:</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['bool']}
                     type="bool"
                     value="true"
                     style="width: 350px;"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -655,7 +655,7 @@ export const OptionTypes: Story = {
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                     >Custom options (status):</label
                 >
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${[
                         {
                             value: 'status',
@@ -672,7 +672,7 @@ export const OptionTypes: Story = {
                     type="status"
                     value="text"
                     style="width: 350px;"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
         </div>
     `,
@@ -692,7 +692,7 @@ export const MultiSelect: Story = {
                 >
                     Multi-select (pick multiple items):
                 </label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${[
                         {
                             value: 'methods',
@@ -721,7 +721,7 @@ export const MultiSelect: Story = {
                                 2,
                             );
                     }}
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
                 <pre
                     id="multi-output"
                     style="margin: 4px 0 0; padding: 8px; background: white; border: 1px solid #ccc; border-radius: 4px; font-size: 12px;"
@@ -782,11 +782,11 @@ export const Validation: Story = {
                 >
                     Number (try entering text):
                 </label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['num']}
                     type="num"
                     value="abc"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -795,12 +795,12 @@ export const Validation: Story = {
                 >
                     JSON (try invalid JSON):
                 </label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['json']}
                     type="json"
                     value="{invalid json"
                     style="width: 300px;"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
 
             <div>
@@ -809,12 +809,12 @@ export const Validation: Story = {
                 >
                     JSONata (unbalanced brackets — shows error on load):
                 </label>
-                <nr-typed-input
+                <ha-ws-typed-input
                     .types=${['jsonata']}
                     type="jsonata"
                     value="$sum(payload.values"
                     style="width: 300px;"
-                ></nr-typed-input>
+                ></ha-ws-typed-input>
             </div>
         </div>
     `,
@@ -860,7 +860,7 @@ export const NodeREDTheme: Story = {
                         style="display: inline-block; width: 120px; font-weight: 500;"
                         >Topic:</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${[
                             { value: 'msg', label: 'msg.', icon: svgIconMsg },
                             { value: 'str', label: 'string', icon: svgIconStr },
@@ -868,7 +868,7 @@ export const NodeREDTheme: Story = {
                         type="str"
                         value="sensor/temperature"
                         style="width: 300px;"
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
 
                 <div style="margin-bottom: 12px;">
@@ -876,7 +876,7 @@ export const NodeREDTheme: Story = {
                         style="display: inline-block; width: 120px; font-weight: 500;"
                         >Payload:</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${[
                             { value: 'msg', label: 'msg.', icon: svgIconMsg },
                             { value: 'str', label: 'string', icon: svgIconStr },
@@ -905,7 +905,7 @@ export const NodeREDTheme: Story = {
                         type="msg"
                         value="payload"
                         style="width: 300px;"
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
 
                 <div style="margin-bottom: 12px;">
@@ -913,7 +913,7 @@ export const NodeREDTheme: Story = {
                         style="display: inline-block; width: 120px; font-weight: 500;"
                         >Delay:</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${[
                             { value: 'num', label: 'number', icon: svgIconNum },
                             { value: 'msg', label: 'msg.', icon: svgIconMsg },
@@ -933,7 +933,7 @@ export const NodeREDTheme: Story = {
                         type="num"
                         value="1000"
                         style="width: 300px;"
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
 
                 <div style="margin-bottom: 12px;">
@@ -941,7 +941,7 @@ export const NodeREDTheme: Story = {
                         style="display: inline-block; width: 120px; font-weight: 500;"
                         >Expression:</label
                     >
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${[
                             {
                                 value: 'jsonata',
@@ -954,7 +954,7 @@ export const NodeREDTheme: Story = {
                         type="jsonata"
                         value="$sum(payload.values)"
                         style="width: 300px;"
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
             </div>
         </div>
@@ -1001,7 +1001,7 @@ export const Interactive: Story = {
                 </p>
 
                 <div style="margin: 20px 0;">
-                    <nr-typed-input
+                    <ha-ws-typed-input
                         .types=${[
                             'msg',
                             'flow',
@@ -1021,7 +1021,7 @@ export const Interactive: Story = {
                         value="payload"
                         style="width: 400px;"
                         @value-changed=${handleChange}
-                    ></nr-typed-input>
+                    ></ha-ws-typed-input>
                 </div>
 
                 <div

@@ -8,7 +8,8 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./styles": "./src/styles/nrwc-variables.css"
+    "./styles": "./src/styles/nrwc-variables.css",
+    "./define-element": "./src/utils/define-element.ts"
   },
   "scripts": {
     "test": "SKIP_BROWSER_TESTS=1 vitest --run",
