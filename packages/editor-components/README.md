@@ -11,6 +11,7 @@ Lit web components for building Node-RED node editor UIs, with a focus on Home A
 - `ha-ws-select`: Node-RED–styled select.
 - `ha-ws-select-arrow`: Vaadin select with Node-RED styling.
 - `ha-ws-output-properties`: editable list of key/value rows, each side a typed input. Fires `values-changed` `{ values }`.
+- `ha-ws-anchored-popover`: top-layer popover that stays attached to its `anchor` element. Set `open` to show it. Fires `popover-close` when it dismisses itself.
 
 All events bubble and are `composed`. The container components also expose `getValues()` / `setValues()` and a `value` getter/setter (the setter accepts an array or a JSON string), so they work with jQuery `.val()`.
 

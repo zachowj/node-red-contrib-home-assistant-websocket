@@ -11,6 +11,34 @@ const GAP = 2;
 const EDGE = 8;
 let nextId = 0;
 
+// Every inline style either positioning path sets
+const POSITION_PROPERTIES = [
+    'position',
+    'position-anchor',
+    'position-area',
+    'position-try-fallbacks',
+    'margin-block',
+    'left',
+    'top',
+    'bottom',
+    'width',
+    'max-height',
+];
+
+// Follows slots and shadow hosts, the way the anchor is actually rendered
+function shadowRootsAround(el: Element): ShadowRoot[] {
+    const roots: ShadowRoot[] = [];
+    let node: Node | null = el;
+    while (node) {
+        if (node instanceof ShadowRoot) roots.push(node);
+        node =
+            node instanceof ShadowRoot
+                ? node.host
+                : ((node as Element).assignedSlot ?? node.parentNode);
+    }
+    return roots;
+}
+
 /**
  * Popover primitive that lives in the top layer (so the edit tray's overflow
  * cannot clip it), stays attached to its anchor, and closes when the anchor
@@ -26,6 +54,9 @@ export class AnchoredPopover extends LitElement {
     /** Test-only: force the JS positioning fallback. */
     static forceFallback = false;
 
+    // Open popovers, newest last
+    private static openStack: AnchoredPopover[] = [];
+
     // `margin` and `inset` undo the UA [popover] styles, which center it
     static styles = css`
         :host {
@@ -34,19 +65,11 @@ export class AnchoredPopover extends LitElement {
             inset: auto;
             overflow: auto;
             padding: 0;
-            border: 1px solid
-                var(
-                    --nrwc-border-color-subtle,
-                    var(--red-ui-secondary-border-color, #ddd)
-                );
+            border: 1px solid var(--nrwc-border-color-subtle, #ddd);
             border-radius: 4px;
-            background: var(
-                --nrwc-background,
-                var(--red-ui-secondary-background, #fff)
-            );
+            background: var(--nrwc-background, #fff);
             color: inherit;
-            box-shadow: 0 4px 12px
-                var(--nrwc-shadow, var(--red-ui-shadow, rgb(0 0 0 / 0.2)));
+            box-shadow: 0 4px 12px var(--nrwc-shadow, rgb(0 0 0 / 0.2));
         }
     `;
 
@@ -82,19 +105,22 @@ export class AnchoredPopover extends LitElement {
         }
     }
 
-    private get useAnchor(): boolean {
+    // Anchor names are tree-scoped, so CSS can't reach into another tree
+    private canUseAnchor(anchor: HTMLElement): boolean {
         return (
             !AnchoredPopover.forceFallback &&
-            typeof CSS !== 'undefined' &&
+            anchor.getRootNode() === this.getRootNode() &&
             CSS.supports('anchor-name: --a')
         );
     }
 
     private show(): void {
         const anchor = this.anchor!;
-        this.mode = this.useAnchor ? 'anchor' : 'js';
+        this.mode = this.canUseAnchor(anchor) ? 'anchor' : 'js';
         const s = this.style;
-        s.maxHeight = `${MAX_HEIGHT}px`;
+        const ownName = anchor.style.getPropertyValue('anchor-name');
+        // A reopen may switch paths, so drop what the other one left behind
+        POSITION_PROPERTIES.forEach((name) => s.removeProperty(name));
         if (this.mode === 'anchor') {
             anchor.style.setProperty('anchor-name', this.anchorName);
             s.setProperty('position-anchor', this.anchorName);
@@ -104,35 +130,43 @@ export class AnchoredPopover extends LitElement {
             s.setProperty('margin-block', `${GAP}px`);
         }
         this.showPopover();
-        if (this.mode === 'js') this.place();
+        AnchoredPopover.openStack.push(this);
 
         const reposition = () => {
             if (this.mode === 'js') this.place();
+            else this.limitHeight();
         };
-        // Capture phase catches scrolls of any ancestor (tray, editable list).
-        window.addEventListener('scroll', reposition, true);
+        reposition();
+
+        // `scroll` isn't composed: each shadow root around the anchor needs
+        // its own listener. Capture catches the scrollers inside each.
+        const roots = [window, ...shadowRootsAround(anchor)];
+        roots.forEach((r) => r.addEventListener('scroll', reposition, true));
         window.addEventListener('resize', reposition);
         // Watches the popover too: content that grows may no longer fit below.
         // Deferred a frame because place() resizes what is being observed.
         let frame = 0;
-        const ro = new ResizeObserver(() => {
+        const resizeObserver = new ResizeObserver(() => {
             cancelAnimationFrame(frame);
             frame = requestAnimationFrame(reposition);
         });
-        ro.observe(anchor);
-        ro.observe(this);
+        resizeObserver.observe(anchor);
+        resizeObserver.observe(this);
         // Viewport-rooted, but clipping by scroll ancestors counts, so this
         // fires when the field scrolls out of the tray or a list.
-        const io = new IntersectionObserver((entries) => {
+        const viewObserver = new IntersectionObserver((entries) => {
             if (!entries[entries.length - 1].isIntersecting) this.dismiss();
         });
-        io.observe(anchor);
+        viewObserver.observe(anchor);
 
         const onKey = (e: KeyboardEvent) => {
             // An Escape during IME composition cancels the composition only
             if (e.key !== 'Escape' || e.isComposing) return;
+            // Every open popover hears it; only the newest takes it
+            const stack = AnchoredPopover.openStack;
+            if (stack[stack.length - 1] !== this) return;
             e.preventDefault();
-            e.stopPropagation();
+            e.stopImmediatePropagation();
             this.dismiss();
         };
         const onPointer = (e: Event) => {
@@ -144,14 +178,21 @@ export class AnchoredPopover extends LitElement {
         document.addEventListener('pointerdown', onPointer, true);
 
         this.cleanup = [
-            () => window.removeEventListener('scroll', reposition, true),
+            () =>
+                roots.forEach((r) =>
+                    r.removeEventListener('scroll', reposition, true),
+                ),
             () => window.removeEventListener('resize', reposition),
-            () => ro.disconnect(),
+            () => resizeObserver.disconnect(),
             () => cancelAnimationFrame(frame),
-            () => io.disconnect(),
+            () => viewObserver.disconnect(),
             () => window.removeEventListener('keydown', onKey, true),
             () => document.removeEventListener('pointerdown', onPointer, true),
-            () => anchor.style.removeProperty('anchor-name'),
+            () => anchor.style.setProperty('anchor-name', ownName),
+            () => {
+                const stack = AnchoredPopover.openStack;
+                stack.splice(stack.indexOf(this), 1);
+            },
         ];
     }
 
@@ -170,11 +211,25 @@ export class AnchoredPopover extends LitElement {
         );
     }
 
+    // Room for the popover above and below the anchor
+    private space(): { rect: DOMRect; above: number; below: number } {
+        const rect = this.anchor!.getBoundingClientRect();
+        return {
+            rect,
+            above: rect.top - EDGE,
+            below: window.innerHeight - rect.bottom - EDGE,
+        };
+    }
+
+    // CSS flips a popover that doesn't fit, so it must fit at least one side
+    private limitHeight(): void {
+        const { above, below } = this.space();
+        this.style.maxHeight = `${Math.min(MAX_HEIGHT, Math.max(above, below))}px`;
+    }
+
     private place(): void {
-        const r = this.anchor!.getBoundingClientRect();
+        const { rect, above, below } = this.space();
         const s = this.style;
-        const below = window.innerHeight - r.bottom - EDGE;
-        const above = r.top - EDGE;
         // scrollHeight is the content's height even while max-height clamps it
         const natural = Math.min(
             MAX_HEIGHT,
@@ -182,15 +237,15 @@ export class AnchoredPopover extends LitElement {
         );
         const goAbove = natural > below && above > below;
         s.position = 'fixed';
-        s.left = `${r.left}px`;
-        s.width = `${r.width}px`;
+        s.left = `${rect.left}px`;
+        s.width = `${rect.width}px`;
         if (goAbove) {
             s.top = 'auto';
-            s.bottom = `${window.innerHeight - r.top + GAP}px`;
+            s.bottom = `${window.innerHeight - rect.top + GAP}px`;
             s.maxHeight = `${Math.min(MAX_HEIGHT, above)}px`;
         } else {
             s.bottom = 'auto';
-            s.top = `${r.bottom + GAP}px`;
+            s.top = `${rect.bottom + GAP}px`;
             s.maxHeight = `${Math.min(MAX_HEIGHT, below)}px`;
         }
     }

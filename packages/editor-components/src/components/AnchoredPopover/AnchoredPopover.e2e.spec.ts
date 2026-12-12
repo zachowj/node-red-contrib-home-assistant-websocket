@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { page } from 'vitest/browser';
 
 import { AnchoredPopover } from './AnchoredPopover.js';
 
@@ -49,6 +50,34 @@ async function open(fx: Fixture): Promise<void> {
     await frames();
 }
 
+// Same width, left edge and just under the anchor
+function expectJustBelow(fx: Fixture): void {
+    const a = fx.anchor.getBoundingClientRect();
+    const p = fx.pop.getBoundingClientRect();
+    expect(Math.abs(p.left - a.left)).toBeLessThan(2);
+    expect(Math.abs(p.width - a.width)).toBeLessThan(2);
+    expect(p.top - a.bottom).toBeGreaterThanOrEqual(0);
+    expect(p.top - a.bottom).toBeLessThan(8);
+}
+
+function pressKey(key: string, init: KeyboardEventInit = {}): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', {
+        key,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+    });
+    document.body.dispatchEvent(event);
+    return event;
+}
+
+// A host whose shadow root holds the fixture's scroller and popover
+function intoShadowRoot(fx: Fixture): void {
+    const host = document.createElement('div');
+    document.body.append(host);
+    host.attachShadow({ mode: 'open' }).append(fx.scroller, fx.pop);
+}
+
 afterEach(() => {
     document.body.innerHTML = '';
     AnchoredPopover.forceFallback = false;
@@ -86,12 +115,7 @@ describe.each([
         setup();
         const fx = await mount();
         await open(fx);
-        const a = fx.anchor.getBoundingClientRect();
-        const p = fx.pop.getBoundingClientRect();
-        expect(Math.abs(p.left - a.left)).toBeLessThan(2);
-        expect(Math.abs(p.width - a.width)).toBeLessThan(2);
-        expect(p.top).toBeGreaterThanOrEqual(a.bottom);
-        expect(p.top - a.bottom).toBeLessThan(8);
+        expectJustBelow(fx);
     });
 
     it('flips above when there is no room below', async () => {
@@ -200,27 +224,27 @@ describe.each([
         setup();
         const fx = await mount();
         await open(fx);
-        const e = new KeyboardEvent('keydown', {
-            key: 'Escape',
-            bubbles: true,
-            cancelable: true,
-        });
-        document.body.dispatchEvent(e);
-        expect(e.defaultPrevented).toBe(true);
+        expect(pressKey('Escape').defaultPrevented).toBe(true);
     });
 
     it('leaves the Escape that ends an IME composition alone', async () => {
         setup();
         const fx = await mount();
         await open(fx);
-        document.body.dispatchEvent(
-            new KeyboardEvent('keydown', {
-                key: 'Escape',
-                bubbles: true,
-                isComposing: true,
-            }),
-        );
+        pressKey('Escape', { isComposing: true });
         expect(fx.pop.open).toBe(true);
+    });
+
+    it('closes only the last opened popover on each Escape', async () => {
+        setup();
+        const first = await mount();
+        const second = await mount();
+        await open(first);
+        await open(second);
+        pressKey('Escape');
+        expect([first.pop.open, second.pop.open]).toEqual([true, false]);
+        pressKey('Escape');
+        expect(first.pop.open).toBe(false);
     });
 
     it('is shown again after being moved in the DOM', async () => {
@@ -251,18 +275,67 @@ describe.each([
     it('works with anchor and popover inside one shadow root', async () => {
         setup();
         const fx = await mount();
-        const host = document.createElement('div');
-        document.body.append(host);
-        const root = host.attachShadow({ mode: 'open' });
-        root.append(fx.scroller, fx.pop);
-        await fx.pop.updateComplete;
+        intoShadowRoot(fx);
         await open(fx);
-        const a = fx.anchor.getBoundingClientRect();
-        const p = fx.pop.getBoundingClientRect();
-        expect(Math.abs(p.left - a.left)).toBeLessThan(2);
-        expect(Math.abs(p.width - a.width)).toBeLessThan(2);
-        expect(p.top - a.bottom).toBeGreaterThanOrEqual(0);
-        expect(p.top - a.bottom).toBeLessThan(8);
+        expectJustBelow(fx);
+    });
+
+    it('follows and closes with a scroller inside a shadow root', async () => {
+        setup();
+        const fx = await mount(100);
+        intoShadowRoot(fx);
+        await open(fx);
+        fx.scroller.scrollTop = 30;
+        await frames();
+        expectJustBelow(fx);
+        fx.scroller.scrollTop = 300;
+        await frames(5);
+        expect(fx.pop.open).toBe(false);
+    });
+
+    it('stays attached to an anchor in another tree', async () => {
+        setup();
+        const fx = await mount();
+        const host = document.createElement('div');
+        host.style.cssText =
+            'position:fixed;left:30px;top:40px;width:150px;height:24px';
+        document.body.append(host);
+        host.attachShadow({ mode: 'open' }).append(fx.pop);
+        fx.anchor = host as HTMLInputElement;
+        fx.pop.anchor = host;
+        await open(fx);
+        expectJustBelow(fx);
+    });
+
+    it('never covers the anchor when neither side has enough room', async () => {
+        setup();
+        const { innerWidth, innerHeight } = window;
+        await page.viewport(innerWidth, 400);
+        try {
+            const fx = await mount();
+            fx.scroller.style.top = '180px';
+            fx.pop.querySelector<HTMLElement>('.content')!.style.height =
+                '1000px';
+            await open(fx);
+            const a = fx.anchor.getBoundingClientRect();
+            const p = fx.pop.getBoundingClientRect();
+            expect(p.top).toBeGreaterThanOrEqual(0);
+            expect(p.bottom).toBeLessThanOrEqual(window.innerHeight);
+            expect(p.bottom <= a.top + 1 || p.top >= a.bottom - 1).toBe(true);
+        } finally {
+            await page.viewport(innerWidth, innerHeight);
+        }
+    });
+
+    it('leaves the anchor its own anchor-name', async () => {
+        setup();
+        const fx = await mount();
+        fx.anchor.style.setProperty('anchor-name', '--mine');
+        const own = fx.anchor.style.getPropertyValue('anchor-name');
+        await open(fx);
+        fx.pop.open = false;
+        await fx.pop.updateComplete;
+        expect(fx.anchor.style.getPropertyValue('anchor-name')).toBe(own);
     });
 
     it('does not consume other keys', async () => {

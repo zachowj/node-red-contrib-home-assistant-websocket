@@ -75,6 +75,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the selectors
   - `outputs-changed`
   - `values-changed` `{values}` from NROutputProperties
+  - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`
 - Container components expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.

@@ -19,5 +19,14 @@ module.exports = {
             files: ['**/*.spec.ts', '**/*.stories.ts', 'src/test-helpers/**'],
             rules: { 'no-console': 'off' },
         },
+        {
+            files: ['**/*.e2e.spec.ts'],
+            rules: {
+                '@vitest/expect-expect': [
+                    'error',
+                    { assertFunctionNames: ['expect', 'expectJustBelow'] },
+                ],
+            },
+        },
     ],
 };
