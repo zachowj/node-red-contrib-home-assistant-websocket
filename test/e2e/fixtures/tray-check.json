@@ -1,0 +1,14 @@
+[
+  { "id": "flow-tray-check", "type": "tab", "label": "tray check" },
+  {
+    "id": "tray-check",
+    "type": "tray-check",
+    "z": "flow-tray-check",
+    "name": "",
+    "value": "stored value",
+    "valueType": "str",
+    "x": 200,
+    "y": 100,
+    "wires": [[]]
+  }
+]
