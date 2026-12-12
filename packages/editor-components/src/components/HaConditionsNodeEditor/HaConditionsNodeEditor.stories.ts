@@ -128,7 +128,9 @@ export const Default: Story = {
                         'ha-ws-output-properties',
                     ),
                 );
-                await userEvent.click(shadow(props, 'button.add'));
+                await userEvent.click(
+                    shadow(shadow(props, 'ha-ws-editable-list'), 'button.add'),
+                );
 
                 await waitFor(() =>
                     expect(el.getValues()[0].outputProperties).toHaveLength(1),
@@ -166,7 +168,9 @@ export const Default: Story = {
                     ),
                 );
                 await expect(el.getValues()[0].outputProperties).toEqual([]);
-                await expect(shadowAll(props, '.property-row')).toHaveLength(0);
+                await expect(
+                    shadowAll(shadow(props, 'ha-ws-editable-list'), '.row'),
+                ).toHaveLength(0);
                 await userEvent.selectOptions(mode, 'default');
                 await waitFor(() =>
                     expect(

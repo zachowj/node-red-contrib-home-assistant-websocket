@@ -12,7 +12,7 @@ import {
 } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
 import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
-import type { OutputPropertyValue } from '../NROutputProperties/NROutputProperties.js';
+import type { OutputProperty } from '../NROutputProperties/NROutputProperties.js';
 
 const FIXED_CONDITION_TYPES = [
     BUILTIN_CONDITION_TYPES.entity,
@@ -24,14 +24,14 @@ export interface OutputItem {
     title: string;
     conditions: ConditionNode;
     outputMode: 'default' | 'custom';
-    outputProperties?: OutputPropertyValue[];
+    outputProperties?: OutputProperty[];
 }
 
 export interface OutputValue {
     title: string;
     conditions: ConditionNode;
     outputMode: 'default' | 'custom';
-    outputProperties?: OutputPropertyValue[];
+    outputProperties?: OutputProperty[];
 }
 
 export class HaConditionsNodeEditor extends LitElement {
@@ -243,28 +243,15 @@ export class HaConditionsNodeEditor extends LitElement {
         }
         this._outputs = outputs;
         this._emitChange();
-        if (mode === 'custom') {
-            this.updateComplete.then(() => this._syncOutputProperties(index));
-        }
-    }
-
-    /** Push stored outputProperties into the ha-ws-output-properties element for a given output index */
-    private _syncOutputProperties(index: number) {
-        const panel = this.shadowRoot?.querySelectorAll('.output')[index];
-        if (!panel) return;
-        const el = panel.querySelector('ha-ws-output-properties') as
-            (Element & { setValues: (props: unknown[]) => void }) | null;
-        const props = this._outputs[index]?.outputProperties;
-        if (el && props?.length) {
-            el.setValues(props);
-        }
     }
 
     private _onOutputPropertiesChanged(index: number, e: CustomEvent) {
+        // the list's `change` stops here; this component reports its own
+        e.stopPropagation();
         const outputs = [...this._outputs];
         outputs[index] = {
             ...outputs[index],
-            outputProperties: e.detail.values,
+            outputProperties: e.detail.value,
         };
         this._outputs = outputs;
         this._emitChange();
@@ -325,12 +312,6 @@ export class HaConditionsNodeEditor extends LitElement {
         this._outputs = outputs;
         this.requestUpdate();
         this._emitChange();
-        // Hydrate any custom output properties after render
-        this.updateComplete.then(() => {
-            outputs.forEach((o, i) => {
-                if (o.outputMode === 'custom') this._syncOutputProperties(i);
-            });
-        });
     }
 
     render() {
@@ -390,7 +371,8 @@ export class HaConditionsNodeEditor extends LitElement {
                                                   >
                                                       <ha-ws-output-properties
                                                           .showHeader=${false}
-                                                          @values-changed=${(e: CustomEvent) => this._onOutputPropertiesChanged(i, e)}
+                                                          .value=${output.outputProperties ?? []}
+                                                          @change=${(e: CustomEvent) => this._onOutputPropertiesChanged(i, e)}
                                                       ></ha-ws-output-properties>
                                                   </div>
                                               `

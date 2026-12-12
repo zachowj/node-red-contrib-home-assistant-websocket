@@ -1,107 +1,47 @@
-# OutputProperties Component
+# ha-ws-output-properties
 
-A Lit web component that provides a dynamic key-value property editor using two TypedInput components side by side.
-
-## Features
-
-- **Dynamic rows**: Add or remove property rows dynamically
-- **TypedInput integration**: Each row contains two TypedInput components for flexible type selection
-- **Programmatic API**: Get and set values externally via `getValues()` and `setValues()` methods
-- **Event emission**: Emits `values-changed` events when values are modified
-- **Empty state**: Shows helpful message when no properties are defined
+The list of a node's output properties, built on `ha-ws-editable-list`. Each row is a property (what to set) and a value (what to set it to), both typed inputs. Rows are reordered by dragging the handle or with Alt+Up/Down on it.
 
 ## Usage
 
-### Basic HTML
-
-```html
-<output-properties></output-properties>
-```
-
-### With Custom Types
-
-```html
-<output-properties
-  .types=${['str', 'num', 'msg', 'flow', 'global']}
-></output-properties>
-```
-
-### Programmatic API
+`value` is the array exactly as the node stores it, so the node editor sets it in `oneditprepare` and reads it back in `oneditsave`. It is an array of objects, so don't give the element a `node-input-<key>` id.
 
 ```javascript
-const component = document.querySelector("output-properties");
+const el = document.querySelector("ha-ws-output-properties");
+el.valueTypes = [
+  { value: "triggerId", label: "entity id", hasValue: false },
+  "str",
+  "num",
+];
+el.value = node.outputProperties;
 
-// Set values
-component.setValues([
-  {
-    keyType: "msg",
-    keyValue: "temperature",
-    valueType: "msg",
-    valueValue: "payload.temp",
-  },
-  {
-    keyType: "msg",
-    keyValue: "humidity",
-    valueType: "msg",
-    valueValue: "payload.humidity",
-  },
-]);
-
-// Get values
-const values = component.getValues();
-console.log(values);
-// [
-//   { keyType: 'msg', keyValue: 'temperature', valueType: 'msg', valueValue: 'payload.temp' },
-//   { keyType: 'msg', keyValue: 'humidity', valueType: 'msg', valueValue: 'payload.humidity' }
-// ]
+// in oneditsave
+node.outputProperties = el.value;
 ```
 
-### Listen to Changes
-
-```javascript
-const component = document.querySelector("output-properties");
-
-component.addEventListener("values-changed", (e) => {
-  console.log("Values changed:", e.detail.values);
-});
-```
+A node's custom types are full [`TypedInputType`](../NRTypedInput/NRTypedInput.ts) objects: the object's `value` is what a row stores as `valueType`, and `label` is what the user sees. A stored `valueType` that isn't offered is kept and shown as "unavailable".
 
 ## Properties
 
-| Property | Type       | Default                                 | Description                    |
-| -------- | ---------- | --------------------------------------- | ------------------------------ |
-| `types`  | `string[]` | `['str', 'num', 'bool', 'json', 'msg']` | Available types for TypedInput |
-
-## Methods
-
-| Method        | Parameters                      | Returns                 | Description                  |
-| ------------- | ------------------------------- | ----------------------- | ---------------------------- |
-| `getValues()` | -                               | `OutputPropertyValue[]` | Gets current property values |
-| `setValues()` | `values: OutputPropertyValue[]` | `void`                  | Sets property values         |
+| Property           | Attribute            | Default                                 | Description                |
+| ------------------ | -------------------- | --------------------------------------- | -------------------------- |
+| `value`            |                      | `[]`                                    | `OutputProperty[]`         |
+| `propertyTypes`    |                      | `['msg', 'flow', 'global']`             | Types of the property side |
+| `valueTypes`       |                      | `['str', 'num', 'bool', 'json', 'msg']` | Types of the value side    |
+| `defaultValueType` | `default-value-type` | `'str'`                                 | `valueType` of a new row   |
+| `showHeader`       |                      | `true`                                  | Show the title             |
 
 ## Events
 
-| Event            | Detail                              | Description                    |
-| ---------------- | ----------------------------------- | ------------------------------ |
-| `values-changed` | `{ values: OutputPropertyValue[] }` | Fired when values are modified |
+`change` `{ value }`, with the new array, on user input only.
 
 ## Types
 
-### OutputPropertyValue
-
 ```typescript
-interface OutputPropertyValue {
-  keyType: string; // Type of the key input
-  keyValue: string; // Value of the key input
-  valueType: string; // Type of the value input
-  valueValue: string; // Value of the value input
+interface OutputProperty {
+  property: string;
+  propertyType: string;
+  value: string;
+  valueType: string;
 }
 ```
-
-## Styling
-
-The component is styled through the `--nrwc-*` custom properties defined in [nrwc-variables.css](../../styles/nrwc-variables.css), which resolve to Node-RED's `--red-ui-*` tokens. Override them on `:root` to theme it.
-
-## Examples
-
-See the Storybook stories at `src/components/OutputProperties/OutputProperties.stories.ts` for interactive examples.

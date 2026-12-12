@@ -18,6 +18,8 @@ export const CORE_KEY_MAP = {
     'menu.copy': 'editor:clipboard.export.copy',
     'menu.delete': 'editor:common.label.delete',
     'menu.duplicate': 'editor:jsonEditor.duplicate',
+    // The column label of a select node's options
+    'outputProperties.value': 'editor:editor.select.value',
     'picker.copy': 'editor:clipboard.export.copy',
     'picker.empty': 'editor:search.empty',
     // Node-RED 5 only; 3.1.1 falls back to our en-US

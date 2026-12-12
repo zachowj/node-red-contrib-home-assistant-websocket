@@ -19,6 +19,11 @@
       "empty": "No items",
       "moved": "Moved to position __position__ of __count__"
     },
+    "outputProperties": {
+      "property": "Property",
+      "title": "Output properties",
+      "value": "Value"
+    },
     "picker": {
       "copy": "Copy entity ID",
       "empty": "No items available.",
