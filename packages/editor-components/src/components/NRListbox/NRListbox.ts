@@ -333,6 +333,11 @@ export class NRListbox extends LitElement {
         this._range = { first, last };
     }
 
+    // The user is scrolling or pressing: stop moving the list under them
+    private _stopReveal(): void {
+        cancelAnimationFrame(this._revealFrame);
+    }
+
     // Tab reached the list itself because the active row wasn't rendered
     private _onListFocus(): void {
         if (this.virtualFocus || this._parkingFocus) return;
@@ -417,6 +422,8 @@ export class NRListbox extends LitElement {
                 tabindex=${this._listTabindex()}
                 @keydown=${this._onKeydown}
                 @mousedown=${this._onMousedown}
+                @wheel=${this._stopReveal}
+                @pointerdown=${this._stopReveal}
                 @focus=${this._onListFocus}
                 @rangeChanged=${this._onRangeChanged}
             >
