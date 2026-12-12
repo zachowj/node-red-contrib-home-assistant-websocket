@@ -72,6 +72,12 @@ export default class PollStateController extends ExposeAsController {
             this.node.config.entityId,
         );
         if (!state) {
+            // While Home Assistant is restarting or reconnecting, entities may
+            // not be loaded yet, so skip this tick instead of reporting a
+            // missing entity.
+            if (!this.homeAssistant.isHomeAssistantRunning) {
+                return;
+            }
             throw new ConfigError([
                 'poll-state.error.entity_id_not_found',
                 { entity_id: this.node.config.entityId },
