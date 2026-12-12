@@ -20,6 +20,8 @@ async function mount(
     el.items = items;
     Object.assign(el, props);
     document.body.append(el);
+    // the first render can take more frames than settle() waits on a busy machine
+    await expect.poll(() => options(el).length).toBeGreaterThan(0);
     await settle(el);
     return el;
 }
@@ -222,6 +224,12 @@ describe('ha-ws-listbox pointer', () => {
     });
 });
 
+// what a wheel does: the input event, then the scroll
+function userScroll(el: NRListbox, top: number): void {
+    scroller(el).dispatchEvent(new WheelEvent('wheel', { bubbles: true }));
+    scroller(el).scrollTop = top;
+}
+
 const tabStops = (el: NRListbox) =>
     options(el).filter((o) => o.getAttribute('tabindex') === '0');
 
@@ -257,7 +265,7 @@ describe('ha-ws-listbox reachability', () => {
         const input = document.createElement('input');
         document.body.append(input);
         const el = await mount(makeItems(1500));
-        scroller(el).scrollTop = 20000;
+        userScroll(el, 20000);
         await expect.poll(() => tabStops(el).length).toBe(0);
         input.focus();
         await userEvent.tab();
@@ -267,7 +275,7 @@ describe('ha-ws-listbox reachability', () => {
     it('keeps focus when the focused row is scrolled away', async () => {
         const el = await mount(makeItems(1500));
         options(el)[0].focus();
-        scroller(el).scrollTop = 20000;
+        userScroll(el, 20000);
         await expect.poll(() => tabStops(el).length).toBe(0);
         expect(document.activeElement).toBe(scroller(el));
         await userEvent.keyboard('{ArrowDown}');
@@ -419,6 +427,15 @@ describe('ha-ws-listbox filtering and showing', () => {
         popover.style.display = 'block';
         await expect.poll(() => tabStopTexts(el)).toEqual(['Item 900']);
         await expect.poll(() => isInView(el, tabStops(el)[0])).toBe(true);
+    });
+
+    it('gives way when the user scrolls while it is still catching up', async () => {
+        const el = await mount(makeItems(1500));
+        el.value = 'sensor.item_1200';
+        await el.updateComplete;
+        userScroll(el, 0);
+        await settle(el);
+        expect(scroller(el).scrollTop).toBe(0);
     });
 
     it('never reuses an option id for another item', async () => {
