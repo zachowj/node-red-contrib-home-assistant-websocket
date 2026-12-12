@@ -13,6 +13,7 @@
       "minutes": "minutes",
       "name": "Name",
       "offset": "Offset",
+      "offsetUnits": "Offset units",
       "seconds": "seconds",
       "server": "Server",
       "start": "Start"

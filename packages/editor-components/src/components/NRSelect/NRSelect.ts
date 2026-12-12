@@ -126,6 +126,11 @@ export class NRSelect extends ValueElementMixin(LitElement) {
                 text-overflow: ellipsis;
             }
 
+            /* a label alone can end in an ellipsis; a flex box can't */
+            .value.text {
+                display: block;
+            }
+
             .arrow {
                 flex: none;
                 width: 8px;
@@ -261,7 +266,7 @@ export class NRSelect extends ValueElementMixin(LitElement) {
     private _renderValue() {
         const item = this._selected;
         if (!item?.icon) {
-            return html`<span class="value"
+            return html`<span class="value text"
                 >${item?.label ?? this.value}</span
             >`;
         }

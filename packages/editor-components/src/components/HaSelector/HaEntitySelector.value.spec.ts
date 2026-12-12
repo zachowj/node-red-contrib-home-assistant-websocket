@@ -105,6 +105,37 @@ describe('ha-ws-entity-selector value contract', () => {
     });
 });
 
+describe('ha-ws-entity-selector bound to a Node-RED field', () => {
+    it('fires change on a user pick or clear, so Node-RED revalidates', async () => {
+        const { el } = await mount({ value: 'light.kitchen' });
+        let changed = 0;
+        el.addEventListener('change', () => changed++);
+        el.value = 'lock.front_door';
+        await el.updateComplete;
+        expect(changed).toBe(0);
+
+        field(el).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Delete', bubbles: true }),
+        );
+
+        expect(el.value).toBe('');
+        expect(changed).toBe(1);
+    });
+
+    it("exposes Node-RED's input-error class as aria-invalid", async () => {
+        const { el } = await mount();
+        expect(field(el).getAttribute('aria-invalid')).toBeNull();
+        el.classList.add('input-error');
+        await Promise.resolve();
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        el.classList.remove('input-error');
+        await Promise.resolve();
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBeNull();
+    });
+});
+
 describe('ha-ws-entity-selector with a data source', () => {
     let fake: ReturnType<typeof installFakeHaDataSource>;
 

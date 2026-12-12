@@ -508,6 +508,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         }
 
         ha-ws-select.option-select.full-width::part(button) {
+            min-width: 0;
             padding-left: 8px;
         }
 

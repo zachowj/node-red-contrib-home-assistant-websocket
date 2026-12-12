@@ -1,0 +1,133 @@
+import { expect, type Page } from '@playwright/test';
+
+import {
+    expectTrayClosed,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
+
+const picker = (page: Page) =>
+    page.getByRole('combobox', { name: 'Calendar', exact: true });
+
+async function done(page: Page) {
+    await page.locator('#node-dialog-ok').click();
+    await expectTrayClosed(page);
+}
+
+test('the calendar picker offers calendars and stores the pick', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'events-calendar-empty-values');
+    // Node-RED's validation marks the required, empty field
+    await expect(picker(editor)).toHaveAttribute('aria-invalid', 'true');
+
+    await picker(editor).click();
+    const options = editor.locator('#node-input-entityId [role="option"]');
+    await expect(options).toHaveCount(1);
+    await options.filter({ hasText: 'Family' }).click();
+
+    await expect(picker(editor)).not.toHaveAttribute('aria-invalid', 'true');
+    await done(editor);
+    expect(
+        (await exportNode(editor, 'events-calendar-empty-values')).entityId,
+    ).toBe('calendar.family');
+});
+
+test('the calendar picker follows the server row', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'events-calendar-default');
+    await expect(picker(editor)).toContainText('Family');
+
+    // the listener on the server row is attached late, to skip the first fill
+    await editor.waitForTimeout(600);
+    await editor.locator('#node-input-server').selectOption('e2e-server-other');
+
+    // the other server has sent no data, and the stored id stays
+    await expect(picker(editor)).toContainText('calendar.family');
+    await expect(editor.locator('#node-input-entityId .status')).toContainText(
+        'No data from Home Assistant yet',
+    );
+});
+
+test('saves what the user types into the converted rows', async ({
+    editor,
+}) => {
+    const id = 'events-calendar-default';
+    await openNode(editor, id);
+    await editor
+        .getByRole('textbox', { name: 'Offset', exact: true })
+        .fill('20');
+    await editor
+        .getByRole('textbox', { name: 'Filter', exact: true })
+        .fill('Bin');
+    await editor
+        .getByRole('combobox', { name: 'Offset units' })
+        .selectOption('hours');
+    const outputs = editor.locator('ha-ws-output-properties');
+    await outputs.getByRole('button', { name: 'Add' }).click();
+    await outputs.getByRole('combobox', { name: 'Property' }).last().fill('x');
+
+    await done(editor);
+
+    expect(await exportNode(editor, id)).toMatchObject({
+        offset: '20',
+        offsetType: 'num',
+        offsetUnits: 'hours',
+        filter: 'Bin',
+        filterType: 'str',
+        outputProperties: [
+            { property: 'payload', valueType: 'calendarItem' },
+            {
+                property: 'x',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'str',
+            },
+        ],
+    });
+});
+
+test('shows a short property name in full', async ({ editor }) => {
+    await openNode(editor, 'events-calendar-default');
+    const input = editor
+        .locator('ha-ws-output-properties')
+        .getByRole('combobox', { name: 'Property' });
+    await expect(input).toHaveValue('payload');
+    expect(
+        await input.evaluate(
+            (element) => element.scrollWidth <= element.clientWidth,
+        ),
+    ).toBe(true);
+});
+
+test('keeps a long option label inside its field', async ({ editor }) => {
+    await openNode(editor, 'events-calendar-text-values');
+    // "milliseconds since epoch", the longest label of a date output
+    const field = editor
+        .locator('ha-ws-output-properties ha-ws-typed-input')
+        .filter({ hasText: 'milliseconds' });
+    const host = (await field.boundingBox())!;
+    const button = (await field
+        .locator('ha-ws-select.option-select button')
+        .boundingBox())!;
+
+    expect(button.x + button.width).toBeLessThanOrEqual(host.x + host.width);
+});
+
+test('lines the converted rows up with the plain rows', async ({ editor }) => {
+    await openNode(editor, 'events-calendar-default');
+    const box = async (selector: string) =>
+        (await editor.locator(selector).boundingBox())!;
+    const name = await box('#node-input-name');
+    const calendar = await box('#node-input-entityId .input-row');
+    const offset = await box('#events-calendar-offset .group');
+    const filter = await box('#events-calendar-filter .group');
+
+    for (const control of [calendar, offset, filter]) {
+        expect(Math.abs(control.x - name.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(control.width - name.width)).toBeLessThanOrEqual(1);
+    }
+});

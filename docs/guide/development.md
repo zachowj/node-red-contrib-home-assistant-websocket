@@ -98,6 +98,10 @@ To run the tests, use:
 pnpm test
 ```
 
+### Editor components
+
+To move a node editor onto the Lit components, follow [Converting a node editor to lib components](./editor-components.md).
+
 ### Benchmarks
 
 To run the state-map benchmarks, use:

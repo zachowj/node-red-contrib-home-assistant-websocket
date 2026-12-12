@@ -10,11 +10,15 @@
     "*": {
       "ha-data-source": [
         "./src/data/ha-data-source.ts"
+      ],
+      "components/*": [
+        "./src/components/*"
       ]
     }
   },
   "exports": {
     ".": "./src/index.ts",
+    "./components/*": "./src/components/*.ts",
     "./styles": "./src/styles/nrwc-variables.css",
     "./define-element": "./src/utils/define-element.ts",
     "./ha-data-source": "./src/data/ha-data-source.ts"

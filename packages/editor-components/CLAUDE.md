@@ -55,7 +55,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 ## Architecture
 
-**Public surface.** [src/index.ts](src/index.ts) is the bundle entry point. It must re-export every public component class and type.
+**Public surface.** [src/index.ts](src/index.ts) is the bundle entry point. It must re-export every public component class and type. Node editors import one component's module at a time (`@ha-websocket/editor-components/components/<folder>/<file>`), so only what they use is bundled; see [docs/guide/editor-components.md](../../docs/guide/editor-components.md).
 
 **Component composition.** The outer component nests the others:
 

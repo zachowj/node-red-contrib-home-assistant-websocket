@@ -16,12 +16,10 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <label for="node-input-entityId">
-        <span data-i18n="ha-events-calendar.label.entityId"></span>
-    </label>
-    <input type="text" id="node-input-entityId" />
-</div>
+<ha-ws-entity-selector
+    id="node-input-entityId"
+    domain="calendar"
+></ha-ws-entity-selector>
 
 <div class="form-row">
     <label
@@ -37,14 +35,17 @@
     </select>
 </div>
 
-<div class="form-row">
-    <label
-        for="node-input-offset"
-        data-i18n="ha-events-calendar.label.offset"
-    ></label>
-    <input type="text" id="node-input-offset" style="width: 43%" />
-    <input type="hidden" id="node-input-offsetType" />
-    <select id="node-input-offsetUnits" style="width: 27%">
+<ha-ws-compound-field id="events-calendar-offset">
+    <ha-ws-typed-input
+        id="node-input-offset"
+        type-field="offsetType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+    <select
+        id="node-input-offsetUnits"
+        style="width: 30%"
+        data-i18n="[aria-label]ha-events-calendar.label.offsetUnits"
+    >
         <option
             value="seconds"
             data-i18n="ha-events-calendar.label.seconds"
@@ -58,18 +59,23 @@
             data-i18n="ha-events-calendar.label.hours"
         ></option>
     </select>
-</div>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-offsetType" />
+
+<ha-ws-compound-field id="events-calendar-filter">
+    <ha-ws-typed-input
+        id="node-input-filter"
+        type-field="filterType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-filterType" />
 
 <div class="form-row">
-    <label
-        for="node-input-filter"
-        data-i18n="ha-events-calendar.label.filter"
-    ></label>
-    <input type="text" id="node-input-filter" />
-    <input type="hidden" id="node-input-filterType" />
+    <ha-ws-output-properties
+        id="events-calendar-outputs"
+    ></ha-ws-output-properties>
 </div>
-
-<div class="form-row"><ol id="custom-outputs"></ol></div>
 
 <div class="form-row" id="exposed-as-row">
     <label
