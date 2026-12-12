@@ -71,6 +71,8 @@ describe('editor HA data source', () => {
     it('says once per entity delta that entities changed', () => {
         const cb = vi.fn();
         source().subscribe('delta', 'entities', cb);
+        updateEntities('homeassistant/entities/delta', {});
+        cb.mockClear();
 
         updateEntity('homeassistant/entity/delta', [
             entity('light.a'),
@@ -80,6 +82,18 @@ describe('editor HA data source', () => {
         expect(cb).toHaveBeenCalledTimes(1);
         expect(Object.keys(source().get('delta', 'entities')!)).toEqual([
             'light.a',
+            'light.b',
+        ]);
+    });
+
+    it('has no entities until the snapshot, whatever deltas came first', () => {
+        updateEntity('homeassistant/entity/early', [entity('light.a')]);
+        expect(source().get('early', 'entities')).toBeUndefined();
+
+        updateEntities('homeassistant/entities/early', {
+            'light.b': entity('light.b'),
+        });
+        expect(Object.keys(source().get('early', 'entities')!)).toEqual([
             'light.b',
         ]);
     });

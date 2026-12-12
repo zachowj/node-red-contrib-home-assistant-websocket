@@ -43,6 +43,9 @@ const stores: { [K in StoreKind]: { [serverId: string]: Stores[K] } } = {
     services,
 };
 
+// Deltas alone leave a partial entity store, which must not pass for the data
+const entitySnapshots = new Set<string>();
+
 // Fires `<kind>/<serverId>` when a comms message changes that store. Entity
 // deltas arrive throttled by the server, so at most one event per second.
 export const changes = new EventTarget();
@@ -54,11 +57,15 @@ function changed(serverId: string, kind: StoreKind) {
     changes.dispatchEvent(new Event(changeEvent(serverId, kind)));
 }
 
-/** A server's store as it is: `undefined` until a message for it arrives. */
+/**
+ * A server's store as it is: `undefined` until its snapshot arrives, so deltas
+ * don't count for entities.
+ */
 export function getStore<K extends StoreKind>(
     serverId: string,
     kind: K,
 ): Stores[K] | undefined {
+    if (kind === 'entities' && !entitySnapshots.has(serverId)) return undefined;
     return stores[kind][serverId];
 }
 
@@ -98,6 +105,7 @@ export function updateEntities(
 ): void {
     const serverId = parseServerId(topic);
     entities[serverId] = data;
+    entitySnapshots.add(serverId);
     changed(serverId, 'entities');
 }
 

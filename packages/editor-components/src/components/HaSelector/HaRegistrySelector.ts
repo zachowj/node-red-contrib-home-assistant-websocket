@@ -226,6 +226,11 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return this._visibleItems(this._allItems);
     }
 
+    /** Whether the items should come from the server but it has sent none. */
+    private get _awaitingData(): boolean {
+        return !this.items && !this._sourceItems;
+    }
+
     /** Whether the server's data lacks a selected id. */
     private _isMissing(id: string): boolean {
         if (this.items || !this._sourceItems) return false;
@@ -234,9 +239,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** Why there is nothing to pick. */
     private get _emptyText(): string {
-        return !this.items && !this._sourceItems
-            ? t('picker.noData')
-            : t('picker.empty');
+        return this._awaitingData ? t('picker.noData') : t('picker.empty');
     }
 
     /** The matching items, then a "Use …" row for text that is no item's id. */

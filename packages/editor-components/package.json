@@ -17,7 +17,7 @@
     ".": "./src/index.ts",
     "./styles": "./src/styles/nrwc-variables.css",
     "./define-element": "./src/utils/define-element.ts",
-        "./ha-data-source": "./src/data/ha-data-source.ts"
+    "./ha-data-source": "./src/data/ha-data-source.ts"
   },
   "scripts": {
     "test": "SKIP_BROWSER_TESTS=1 vitest --run",
