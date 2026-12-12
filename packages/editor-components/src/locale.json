@@ -20,8 +20,9 @@
     "picker": {
       "copy": "Copy entity ID",
       "empty": "No items available.",
-      "loading": "Loading…",
       "name": "Picker",
+      "noData": "No data from Home Assistant yet: deploy the server config or check the connection",
+      "notFound": "not found on this server",
       "remove": "Remove __name__",
       "results": "Results: __count__",
       "search": "Search",

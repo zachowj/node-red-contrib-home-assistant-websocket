@@ -120,8 +120,20 @@ export const haSelectorStyles = css`
         color: ${mutedColor};
     }
 
-    .id {
+    .id,
+    .not-found {
         font-size: 11px;
+    }
+
+    .not-found {
+        color: var(
+            --nrwc-text-color-error,
+            var(--red-ui-text-color-error, #ad1625)
+        );
+    }
+
+    .chip .not-found {
+        flex: none;
     }
 
     .placeholder {
@@ -207,18 +219,10 @@ export const haSelectorStyles = css`
         font-style: italic;
     }
 
-    .status,
-    .load-error {
+    .status {
         margin-top: 3px;
         font-size: 12px;
         line-height: 16px;
-    }
-
-    .load-error {
-        color: var(
-            --nrwc-text-color-error,
-            var(--red-ui-text-color-error, #ad1625)
-        );
     }
 
     .sr-only {

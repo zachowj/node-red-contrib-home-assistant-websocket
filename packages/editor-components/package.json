@@ -6,10 +6,18 @@
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
+  "typesVersions": {
+    "*": {
+      "ha-data-source": [
+        "./src/data/ha-data-source.ts"
+      ]
+    }
+  },
   "exports": {
     ".": "./src/index.ts",
     "./styles": "./src/styles/nrwc-variables.css",
-    "./define-element": "./src/utils/define-element.ts"
+    "./define-element": "./src/utils/define-element.ts",
+    "./ha-data-source": "./src/data/ha-data-source.ts"
   },
   "scripts": {
     "test": "SKIP_BROWSER_TESTS=1 vitest --run",

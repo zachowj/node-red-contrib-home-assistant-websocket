@@ -43,7 +43,7 @@ A story without a `play` function only checks that the story renders without thr
 - Give an interactive story a `play` function that drives the component and asserts the visible result. Import `expect`, `fn` and `waitFor` from `storybook/test`, and `Meta`/`StoryObj` from `@storybook/web-components-vite`, never from `@storybook/web-components`, which ESLint rejects.
 - Assert events through an `fn()` arg. In `render`, forward the event detail to it, for example `@value-changed=${(e) => args.onValueChanged?.(e.detail)}`, then `expect(args.onValueChanged).toHaveBeenLastCalledWith(...)`.
 - Keep the explicit `title` grouping: `Node-RED/…`, `Home Assistant/…`, or `Extended Components/…`.
-- Never call a real service. The project has no MSW, so a component that fetches gets stories only for modes that send no request, such as items passed as a property or a global.
+- Never call a real service. Give a selector static `items` or the fake data source.
 
 Shadow DOM changes how `play` functions query and type, because every component except `ha-ws-listbox` renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
 
@@ -66,7 +66,8 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-menu` (NRMenu): a menu of actions on the anchored popover (`ha-ws-anchored-popover`, which it extends). It takes its name from the trigger and owns the trigger's `aria-expanded`/`aria-controls`.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
-- `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. It loads items from `api-url`, a global variable, or a property. `stacked` puts the label above the field.
+- `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. Given a `server-id`, it reads the registered `HaDataSource` ([src/data/ha-data-source.ts](src/data/ha-data-source.ts)) and follows its changes; `items` gives a static list instead. `stacked` puts the label above the field.
+- **Home Assistant data** reaches selectors only through that one source. The editor registers its implementation over the comms stores at startup ([src/editor/haDataSource.ts](../../src/editor/haDataSource.ts)); tests and stories use [src/test-helpers/fake-ha-data-source.ts](src/test-helpers/fake-ha-data-source.ts). Components never fetch from Home Assistant.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
 

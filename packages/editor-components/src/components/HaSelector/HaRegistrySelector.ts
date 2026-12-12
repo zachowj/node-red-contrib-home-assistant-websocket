@@ -11,6 +11,11 @@ import {
 import { property, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
+import {
+    getHaDataSource,
+    type HaDataKind,
+    type HaDataSource,
+} from '../../data/ha-data-source.js';
 import { filterItems } from '../../utils/filter-items.js';
 import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
@@ -42,23 +47,6 @@ export interface HaSelectorItem {
 }
 
 /**
- * Data source configuration for HaRegistrySelector.
- *
- * Priority order (highest → lowest):
- *   1. `items` property — direct array injection.
- *   2. `globalVar` — name of a `window.*` property (dot-notation supported,
- *      e.g. `"homeAssistant.entities"`). Populated externally by a websocket
- *      or Node-RED node.
- *   3. `apiUrl` — HTTP endpoint fetched with `credentials: 'include'`.
- *
- * Re-fetch/re-read at any time by calling `.refresh()` on the element.
- *
- * The element also listens for the document event `ha-registry-updated` with
- * `detail.type` matching the element's `registryType` property so that
- * websocket consumers can push updates without polling.
- */
-
-/**
  * Abstract base class for Home Assistant registry selectors: a lib form row
  * holding a picker. The field shows the chosen item's name and id and opens a
  * popover with a search input and the list. A value that isn't among the items
@@ -75,8 +63,12 @@ export interface HaSelectorItem {
  * close and return focus to the field, Backspace in an empty search removes the
  * last chip. Chips: ArrowLeft/ArrowRight move, Delete/Backspace removes.
  *
- * Subclasses implement `_transformItems` and set `registryType`, which filters
- * the `ha-registry-updated` document events.
+ * Items come from the registered `HaDataSource` for `server-id`, and change
+ * with it. A selected id the server's data doesn't have is marked "not found";
+ * before any data has arrived the list is empty with a hint. A static list can
+ * be given as `items` instead.
+ *
+ * Subclasses set `_kinds` and implement `_itemsFrom`.
  *
  * @fires value-changed - `{value}` on a user's pick or removal only
  */
@@ -107,43 +99,16 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** Label above the control, for places too narrow for a label column. */
     @property({ type: Boolean, reflect: true }) stacked = false;
 
-    /**
-     * Directly inject items — takes priority over globalVar and apiUrl.
-     * Setting this clears any previously fetched data.
-     */
-    @property({ type: Array })
-    set items(v: HaSelectorItem[] | undefined) {
-        const old = this._manualItems;
-        this._manualItems = v ?? null;
-        if (old !== this._manualItems) this.requestUpdate('items', old);
-        if (this._manualItems) this._resolvedItems = this._manualItems;
-    }
+    /** The server config whose data the selector offers. */
+    @property({ attribute: 'server-id' }) serverId = '';
 
-    get items(): HaSelectorItem[] | undefined {
-        return this._manualItems ?? undefined;
-    }
-
-    /**
-     * `window` property name to read from, e.g. `"__haEntities"`.
-     * Dot-notation is supported: `"homeAssistant.states"`.
-     */
-    @property({ type: String, attribute: 'global-var' }) globalVar: string = '';
-
-    /** HTTP endpoint to fall back to when no items/globalVar is available. */
-    @property({ type: String, attribute: 'api-url' }) apiUrl: string = '';
-
-    /**
-     * Registry type identifier, e.g. `"entity"`, `"area"`, `"floor"`.
-     * Used to filter `ha-registry-updated` document events.
-     * Subclasses should set this as a class-level default.
-     */
-    @property({ type: String }) registryType: string = '';
+    /** A static list, offered instead of the server's data. */
+    @property({ type: Array }) items?: HaSelectorItem[];
 
     // ── Internal state ──────────────────────────────────────────────────────────
 
-    @state() protected _resolvedItems: HaSelectorItem[] = [];
-    @state() protected _loading: boolean = false;
-    @state() protected _loadError: string | null = null;
+    /** From the data source; `undefined` until the server's data arrives. */
+    @state() private _sourceItems?: HaSelectorItem[];
     @state() private _opened = false;
     @state() private _search = '';
     @state() private _copied = false;
@@ -155,8 +120,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     @query('.search input') private _searchInput?: HTMLInputElement;
     @query('ha-ws-listbox') private _list?: NRListbox;
 
-    private _manualItems: HaSelectorItem[] | null = null;
-    private _boundRegistryUpdated!: (e: Event) => void;
+    private _unsubscribers: (() => void)[] = [];
     private _copiedTimeout = 0;
     // what the list shows, built once per update
     private _rows: ListboxItem[] = [];
@@ -164,11 +128,14 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     // ── Abstract contract ───────────────────────────────────────────────────────
 
-    /**
-     * Transform raw data from globalVar or apiUrl into HaSelectorItem[].
-     * Implementations should be defensive — raw data comes from external sources.
-     */
-    protected abstract _transformItems(rawData: unknown[]): HaSelectorItem[];
+    /** The kinds of data the items are built from. */
+    protected abstract readonly _kinds: readonly HaDataKind[];
+
+    /** The server's items, or `undefined` while its data hasn't arrived. */
+    protected abstract _itemsFrom(
+        source: HaDataSource,
+        serverId: string,
+    ): HaSelectorItem[] | undefined;
 
     /**
      * Narrow the offered items (from any source) before search filtering. Runs
@@ -189,25 +156,18 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     connectedCallback() {
         super.connectedCallback();
-        this._boundRegistryUpdated = this._onRegistryUpdated.bind(this);
-        document.addEventListener(
-            'ha-registry-updated',
-            this._boundRegistryUpdated,
-        );
-        if (!this._manualItems) this._loadItems();
+        this._subscribe();
     }
 
     disconnectedCallback() {
         super.disconnectedCallback();
-        document.removeEventListener(
-            'ha-registry-updated',
-            this._boundRegistryUpdated,
-        );
+        this._unsubscribe();
         window.clearTimeout(this._copiedTimeout);
         this._opened = false;
     }
 
-    protected override willUpdate() {
+    protected override willUpdate(changed: PropertyValues) {
+        if (changed.has('serverId') && this.isConnected) this._subscribe();
         if (this.disabled) this._opened = false;
         this._tabStopChip = Math.max(
             0,
@@ -222,14 +182,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
     }
 
-    protected override updated(changed: PropertyValues) {
-        // If globalVar or apiUrl changed, reload
-        if (
-            (changed.has('globalVar') || changed.has('apiUrl')) &&
-            !this._manualItems
-        ) {
-            this._loadItems();
-        }
+    protected override updated() {
         const list = this._list;
         if (!list) return;
         // new items can take the active row away
@@ -237,78 +190,56 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         this._linkSearchToList();
     }
 
-    // ── Public methods ──────────────────────────────────────────────────────────
-
-    /**
-     * Reload items from globalVar or apiUrl.
-     * No-op when items were injected directly via the `items` property.
-     */
-    refresh(): void {
-        if (this._manualItems) return;
-        this._loadItems();
-    }
-
     // ── Data ────────────────────────────────────────────────────────────────────
 
-    private _onRegistryUpdated(e: Event) {
-        const evt = e as CustomEvent<{ type?: string; data?: unknown[] }>;
-        if (evt.detail?.type && evt.detail.type !== this.registryType) return;
-        if (Array.isArray(evt.detail?.data)) {
-            this._resolvedItems = this._transformItems(evt.detail.data);
-        } else {
-            this._loadItems();
+    private _subscribe() {
+        this._unsubscribe();
+        const source = getHaDataSource();
+        if (source && this.serverId) {
+            this._unsubscribers = this._kinds.map((kind) =>
+                source.subscribe(this.serverId, kind, this._load),
+            );
         }
+        this._load();
     }
 
-    private async _loadItems(): Promise<void> {
-        this._loadError = null;
-
-        // 1. Global variable
-        if (this.globalVar) {
-            const data = this._readGlobalVar(this.globalVar);
-            if (Array.isArray(data) && data.length > 0) {
-                this._resolvedItems = this._transformItems(data);
-                return;
-            }
-        }
-
-        // 2. HTTP endpoint
-        if (this.apiUrl) {
-            this._loading = true;
-            try {
-                const res = await fetch(this.apiUrl, {
-                    credentials: 'include',
-                });
-                if (!res.ok)
-                    throw new Error(`HTTP ${res.status}: ${res.statusText}`);
-                const json: unknown = await res.json();
-                this._resolvedItems = this._transformItems(
-                    Array.isArray(json) ? json : [],
-                );
-            } catch (err) {
-                this._loadError = (err as Error).message;
-                this._resolvedItems = [];
-            } finally {
-                this._loading = false;
-            }
-        }
+    private _unsubscribe() {
+        this._unsubscribers.forEach((unsubscribe) => unsubscribe());
+        this._unsubscribers = [];
     }
 
-    /**
-     * Read a dot-notation path from `window`, e.g. `"homeAssistant.entities"`.
-     */
-    private _readGlobalVar(path: string): unknown {
-        const parts = path.split('.');
-        let cursor: unknown = window;
-        for (const part of parts) {
-            if (cursor == null || typeof cursor !== 'object') return undefined;
-            cursor = (cursor as Record<string, unknown>)[part];
-        }
-        return cursor;
+    private _load = () => {
+        const source = getHaDataSource();
+        const items =
+            source && this.serverId
+                ? this._itemsFrom(source, this.serverId)
+                : undefined;
+        // most pushes change states, not what is offered here
+        if (!sameItems(items, this._sourceItems)) this._sourceItems = items;
+    };
+
+    private get _allItems(): HaSelectorItem[] {
+        return this.items ?? this._sourceItems ?? [];
     }
 
     private get _offered(): HaSelectorItem[] {
-        return this._visibleItems(this._manualItems ?? this._resolvedItems);
+        return this._visibleItems(this._allItems);
+    }
+
+    /** Whether the items should come from the server but it has sent none. */
+    private get _awaitingData(): boolean {
+        return !this.items && !this._sourceItems;
+    }
+
+    /** Whether the server's data lacks a selected id. */
+    private _isMissing(id: string): boolean {
+        if (this.items || !this._sourceItems) return false;
+        return !this._sourceItems.some((item) => item.value === id);
+    }
+
+    /** Why there is nothing to pick. */
+    private get _emptyText(): string {
+        return this._awaitingData ? t('picker.noData') : t('picker.empty');
     }
 
     /** The matching items, then a "Use …" row for text that is no item's id. */
@@ -347,8 +278,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** A selected id's name. Looks past `_visibleItems`: it may hide it. */
     private _nameOf(id: string): string {
-        const items = this._manualItems ?? this._resolvedItems;
-        return items.find((item) => item.value === id)?.label ?? id;
+        return this._allItems.find((item) => item.value === id)?.label ?? id;
     }
 
     private _commit(value: string | string[]) {
@@ -583,19 +513,21 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (id === undefined) {
             const empty = this.multiple ? t('common.add') : '';
             return html`<span class="placeholder"
-                >${
-                    this._loading
-                        ? t('picker.loading')
-                        : this.placeholder || empty
-                }</span
+                >${this.placeholder || empty}</span
             >`;
         }
         const name = this._nameOf(id);
         return html`<span class="selection"
             ><span class="name">${name}</span>${
                 name === id ? nothing : html`<span class="id">${id}</span>`
-            }</span
+            }${this._renderMissing(id)}</span
         >`;
+    }
+
+    private _renderMissing(id: string) {
+        return this._isMissing(id)
+            ? html`<span class="not-found">${t('picker.notFound')}</span>`
+            : nothing;
     }
 
     private _renderChips() {
@@ -607,7 +539,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                     const name = this._nameOf(id);
                     return html`<span class="chip" title=${id}
                         ><span class="chip-label">${name}</span
-                        ><button
+                        >${this._renderMissing(id)}<button
                             type="button"
                             class="chip-remove"
                             tabindex=${index === this._tabStopChip ? '0' : '-1'}
@@ -671,9 +603,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             ></ha-ws-listbox>
             ${
                 this._rows.length === 0
-                    ? html`<div class="empty">
-                          ${t(this._loading ? 'picker.loading' : 'picker.empty')}
-                      </div>`
+                    ? html`<div class="empty">${this._emptyText}</div>`
                     : nothing
             }
             <div class="sr-only" role="status">
@@ -722,14 +652,22 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 ${this._opened ? this._renderPickerBody() : nothing}
             </ha-ws-anchored-popover>
             ${
-                this._loadError
-                    ? html`<div class="load-error">${this._loadError}</div>`
-                    : nothing
-            }
-            ${
-                !this._loadError && !this._loading && this._offered.length === 0
-                    ? html`<div class="status">${t('picker.empty')}</div>`
+                this._offered.length === 0
+                    ? html`<div class="status">${this._emptyText}</div>`
                     : nothing
             }`;
     }
+}
+
+function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
+    if (!a || !b) return a === b;
+    return (
+        a.length === b.length &&
+        a.every(
+            (item, i) =>
+                item.value === b[i].value &&
+                item.label === b[i].label &&
+                item.description === b[i].description,
+        )
+    );
 }

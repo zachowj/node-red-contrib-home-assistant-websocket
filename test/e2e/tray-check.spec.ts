@@ -1,6 +1,13 @@
 import { expect } from '@playwright/test';
 
-import { expectTrayClosed, exportNode, openNode, test } from './helpers/editor';
+import { SERVER_ID } from './env';
+import {
+    expectTrayClosed,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
 
 const NODE_ID = 'tray-check';
 const ELEMENT = '#tray-check-input';
@@ -108,4 +115,26 @@ test('follows a changed --red-ui-* token', async ({ editor }) => {
     );
 
     await expect(container).toHaveCSS('background-color', 'rgb(1, 2, 3)');
+});
+
+test('fills a picker from the comms stores, given a server id', async ({
+    editor,
+}) => {
+    const picker = editor.locator('#tray-check-elements ha-ws-entity-selector');
+    await picker.evaluate((element, serverId) => {
+        Object.assign(element, {
+            serverId,
+            value: 'sensor.kitchen_temperature',
+        });
+    }, SERVER_ID);
+    await expect(picker.locator('.status')).toContainText(
+        'No data from Home Assistant yet',
+    );
+
+    await seedCommsStores(editor);
+
+    await expect(picker.locator('#control .name')).toHaveText(
+        'Kitchen temperature',
+    );
+    await expect(picker.locator('.status')).toHaveCount(0);
 });

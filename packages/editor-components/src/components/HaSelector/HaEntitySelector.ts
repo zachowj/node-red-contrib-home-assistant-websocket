@@ -1,5 +1,6 @@
 import { property } from 'lit/decorators.js';
 
+import type { HaDataKind, HaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import {
     HaRegistrySelector,
@@ -7,37 +8,9 @@ import {
 } from './HaRegistrySelector.js';
 
 /**
- * Raw shape returned by the Home Assistant `/api/states` REST endpoint,
- * or stored in a global variable populated by a websocket subscription.
- */
-export interface HaEntityState {
-    entity_id: string;
-    state: string;
-    attributes?: {
-        friendly_name?: string;
-        icon?: string;
-        [key: string]: unknown;
-    };
-    last_changed?: string;
-    last_updated?: string;
-}
-
-/**
- * Entity state selector using the Home Assistant registry.
- *
- * ## Data sources (evaluated in priority order)
- *
- * 1. `.items` — inject a pre-built `HaSelectorItem[]` directly.
- * 2. `.globalVar` — name of a `window.*` property populated by a websocket,
- *    e.g. `"__haEntities"`. Dot-notation is supported.
- * 3. `.apiUrl` — HTTP endpoint, defaults to `/api/states` (HA REST API).
- *    Requires a valid HA long-lived access token in the browser session.
- *
- * ## Live updates
- *
- * Dispatch a `ha-registry-updated` custom event on `document` with
- * `detail: { type: 'entity', data: HaEntityState[] }` to push new data
- * without polling.
+ * Entity selector. Offers the entities of the server given as `server-id`,
+ * named by their friendly name or their id as the server config says, or a
+ * static list given as `items`.
  *
  * ## Events
  *
@@ -46,26 +19,13 @@ export interface HaEntityState {
  *
  * @example
  * ```html
- * <!-- HTTP -->
- * <ha-ws-entity-selector api-url="/api/states" label="Entity"></ha-ws-entity-selector>
- *
- * <!-- Global var (websocket-populated) -->
- * <ha-ws-entity-selector global-var="__haEntities" label="Entity"></ha-ws-entity-selector>
- *
- * <!-- Direct injection -->
- * <ha-ws-entity-selector id="sel"></ha-ws-entity-selector>
- * <script>
- *   document.getElementById('sel').items = [
- *     { value: 'light.living_room', label: 'Living Room (light.living_room)' }
- *   ];
- * </script>
+ * <ha-ws-entity-selector server-id="abc123" label="Entity"></ha-ws-entity-selector>
  * ```
  *
  * @tag ha-ws-entity-selector
  */
 export class HaEntitySelector extends HaRegistrySelector {
-    /** Registry type identifier — used to filter `ha-registry-updated` events. */
-    override registryType: string = 'entity';
+    protected override readonly _kinds: readonly HaDataKind[] = ['entities'];
 
     /**
      * Optional domain filter, e.g. `"light"`, `"switch"`, `"sensor"`.
@@ -75,20 +35,22 @@ export class HaEntitySelector extends HaRegistrySelector {
      */
     @property({ type: String }) domain: string = '';
 
-    protected override _transformItems(rawData: unknown[]): HaSelectorItem[] {
-        const states = rawData as HaEntityState[];
+    protected override _itemsFrom(
+        source: HaDataSource,
+        serverId: string,
+    ): HaSelectorItem[] | undefined {
+        const entities = source.get(serverId, 'entities');
+        if (!entities) return undefined;
+        const byId = source.displayMode(serverId, 'entity') === 'id';
 
-        return [...states]
-            .sort((a, b) => {
-                const la = this._entityLabel(a).toLowerCase();
-                const lb = this._entityLabel(b).toLowerCase();
-                return la < lb ? -1 : la > lb ? 1 : 0;
+        return Object.values(entities)
+            .map(({ entity_id: id, attributes }) => {
+                const name = attributes?.friendly_name;
+                return byId
+                    ? { value: id, label: id, description: name }
+                    : { value: id, label: name || id, description: id };
             })
-            .map((s) => ({
-                label: this._entityLabel(s),
-                value: s.entity_id,
-                description: s.entity_id,
-            }));
+            .sort((a, b) => a.label.localeCompare(b.label));
     }
 
     protected override _visibleItems(
@@ -99,10 +61,6 @@ export class HaEntitySelector extends HaRegistrySelector {
         return items.filter((item) =>
             domains.some((d) => item.value.startsWith(`${d}.`)),
         );
-    }
-
-    private _entityLabel(s: HaEntityState): string {
-        return s.attributes?.friendly_name ?? s.entity_id;
     }
 }
 
