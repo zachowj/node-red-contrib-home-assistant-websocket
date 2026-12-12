@@ -1,4 +1,4 @@
-// Entry point for the dist/nrwc.js bundle: re-exports every public component and type.
+// Package entry point (consumed as source by name): re-exports every public component and type.
 
 // Condition tree model
 // Bundle the vaadin-details theme the node editor renders its outputs in.
