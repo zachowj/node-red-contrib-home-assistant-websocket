@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
 
 interface Args {
@@ -82,6 +83,23 @@ export const NothingToSuggest: Story = {
 
         await expect(shadow(el, '.status').textContent).toContain(
             'No items available',
+        );
+    },
+};
+
+export const AwaitingServerData: Story = {
+    render: () => {
+        installFakeHaDataSource();
+        return html`<ha-ws-property-combobox
+            label="Property"
+            server-id="server"
+        ></ha-ws-property-combobox>`;
+    },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-property-combobox');
+
+        await expect(shadow(el, '.status').textContent).toContain(
+            'No data from Home Assistant yet',
         );
     },
 };

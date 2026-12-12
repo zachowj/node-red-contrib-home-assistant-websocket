@@ -194,3 +194,32 @@ export const NumberFieldWithUnreadableValue: Story = {
         await expect(input.value).toBe('{{ count }}');
     },
 };
+
+export const NumberFieldEmpty: Story = {
+    args: { label: 'Max results' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            placeholder="1"
+            .label=${args.label}
+        ></ha-ws-number-field>`,
+};
+
+export const NumberFieldWithError: Story = {
+    ...NumberFieldEmpty,
+    args: { label: 'Max results', error: 'Enter a number.', required: true },
+    render: (args) =>
+        html`<ha-ws-number-field
+            .label=${args.label}
+            .error=${args.error}
+            .required=${args.required}
+        ></ha-ws-number-field>`,
+};
+
+export const NumberFieldDisabled: Story = {
+    render: () =>
+        html`<ha-ws-number-field
+            label="Max results"
+            value="2"
+            disabled
+        ></ha-ws-number-field>`,
+};

@@ -80,6 +80,16 @@ describe('ha-ws-property-combobox', () => {
         expect(events).toEqual(['state']);
     });
 
+    it('fires change on the host, which Node-RED validates on', async () => {
+        const { el, input } = await mount({ items: PATHS });
+        const seen: unknown[] = [];
+        el.addEventListener('change', () => seen.push(el.value));
+
+        await type(input, 'state{Enter}');
+
+        expect(seen).toEqual(['state']);
+    });
+
     it('suggests the paths of the server, or of one of its entities', async () => {
         const fake = installFakeHaDataSource();
         fake.setProperties('s1', PATHS);
@@ -95,8 +105,17 @@ describe('ha-ws-property-combobox', () => {
 
     it('fills in when the data arrives, and says why it is empty', async () => {
         const fake = installFakeHaDataSource();
-        const { el, options, hint, open } = await mount({ serverId: 's1' });
+        const { el, combobox, input, options, hint, open } = await mount({
+            serverId: 's1',
+        });
+        const described = () => {
+            const id = input.getAttribute('aria-describedby');
+            return id
+                ? combobox.shadowRoot!.getElementById(id)!.textContent!.trim()
+                : '';
+        };
         expect(hint()).toContain('No data from Home Assistant yet');
+        expect(described()).toBe(hint());
         await open();
 
         fake.setProperties('s1', PATHS);
@@ -104,6 +123,7 @@ describe('ha-ws-property-combobox', () => {
 
         await expect.poll(options).toEqual(PATHS);
         await expect.poll(hint).toBe('');
+        await expect.poll(described).toBe('');
 
         el.remove();
         expect(fake.listenerCount('s1', 'entities')).toBe(0);

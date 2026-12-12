@@ -24,6 +24,7 @@ import type { ComboboxSearch } from '../NRCombobox/NRCombobox.js';
  * Tag: `<ha-ws-property-combobox>`
  *
  * @fires value-changed - `{value}` when the user commits another path
+ * @fires change - after it, for Node-RED's validation
  */
 export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
     static override shadowRootOptions: ShadowRootInit = {
@@ -59,11 +60,7 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
             }
 
             .status {
-                margin-top: 3px;
-                color: var(--red-ui-secondary-text-color, #888);
-                font-size: 12px;
                 font-style: italic;
-                line-height: 16px;
             }
         `,
     ];
@@ -106,12 +103,16 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
     private _subscribe(): void {
         this._unsubscribe?.();
         this._unsubscribe = this.serverId
-            ? getHaDataSource()?.subscribe(this.serverId, 'entities', () => {
-                  this._search = this._newSearch();
-                  this.requestUpdate();
-              })
+            ? getHaDataSource()?.subscribe(this.serverId, 'entities', () =>
+                  this._refill(),
+              )
             : undefined;
         // data may have arrived while nobody was listening
+        this._refill();
+    }
+
+    /** The server's data changed: the list and the hint are out of date. */
+    private _refill(): void {
         this._search = this._newSearch();
         this.requestUpdate();
     }
@@ -142,11 +143,15 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
         e.stopPropagation();
         this.value = e.detail.value;
         this.emitValueChanged(this.value);
+        this.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     protected renderControl() {
         const empty = this._emptyText;
-        const description = [this.error, this.helper].filter(Boolean).join(' ');
+        // ids can't reach into the combobox, so it is told the texts
+        const description = [this.error, this.helper, empty]
+            .filter(Boolean)
+            .join(' ');
         return html`<ha-ws-combobox
                 id="control"
                 .label=${this.label}
@@ -160,7 +165,7 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
                 ?disabled=${this.disabled}
                 @value-changed=${this._onValueChanged}
             ></ha-ws-combobox>
-            ${empty ? html`<div class="status">${empty}</div>` : nothing}`;
+            ${empty ? html`<div class="helper status">${empty}</div>` : nothing}`;
     }
 }
 

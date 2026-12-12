@@ -26,6 +26,7 @@ function fitsNumberInput(text: string): boolean {
  * Tag: `<ha-ws-number-field>`
  *
  * @fires value-changed - `{value}` on user input only
+ * @fires change - when the input's does, for Node-RED's validation
  */
 export class NRNumberField extends ValueElementMixin<
     typeof FormRow,
@@ -79,6 +80,8 @@ export class NRNumberField extends ValueElementMixin<
 
     private _onChange() {
         this._asText = !fitsNumberInput(this._text);
+        // the input's own event stays in the shadow root
+        this.dispatchEvent(new Event('change', { bubbles: true }));
     }
 
     protected renderControl() {

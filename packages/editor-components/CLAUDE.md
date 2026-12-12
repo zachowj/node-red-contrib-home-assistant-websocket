@@ -90,7 +90,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - Events are `CustomEvent`s with `bubbles: true, composed: true`:
   - `conditions-changed` `{conditions}` (IDs stripped)
-  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select and the selectors (an array from a `multiple` selector)
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select, the number field, the property combobox and the selectors (an array from a `multiple` selector)
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
   - `menu-select` `{value}` from the menu, before its `popover-close`

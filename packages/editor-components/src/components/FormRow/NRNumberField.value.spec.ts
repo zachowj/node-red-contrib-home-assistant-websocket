@@ -90,6 +90,17 @@ describe('ha-ws-number-field value contract', () => {
         expect(events).toEqual(['12']);
     });
 
+    it('fires change on the host, which Node-RED validates on', async () => {
+        const { el, input, type } = await mount('1');
+        const seen: unknown[] = [];
+        el.addEventListener('change', () => seen.push(el.value));
+        type('2');
+
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+
+        expect(seen).toEqual(['2']);
+    });
+
     it('stays a text input while a stored value is being fixed', async () => {
         const { el, input, type } = await mount('abc');
         type('4');
