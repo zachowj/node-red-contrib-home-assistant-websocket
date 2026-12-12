@@ -6,9 +6,19 @@ import sensor from './sensor';
 import switchData from './switch';
 import text from './text';
 
+export type HaConfigOptionType =
+    | 'date'
+    | 'datetime'
+    | 'editableList'
+    | 'number'
+    | 'object_id'
+    | 'select'
+    | 'string'
+    | 'unit_of_measurement';
+
 export interface HaConfigOption {
     id: string;
-    type: string;
+    type: HaConfigOptionType;
     values?: string[];
 }
 

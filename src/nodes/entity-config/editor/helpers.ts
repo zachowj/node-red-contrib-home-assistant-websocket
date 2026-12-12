@@ -1,6 +1,7 @@
 import { EditorRED } from 'node-red';
 
 import { EntityType } from '../../../const';
+import type { HaConfigOptionType } from './data';
 
 declare const RED: EditorRED;
 
@@ -118,6 +119,9 @@ const createSelect = (
     return $select;
 };
 
+export const getSelectedEntityType = () =>
+    $('#node-config-input-entityType').val() as string;
+
 const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
 
 // Blank is valid: Home Assistant then derives the entity ID from the friendly name
@@ -138,8 +142,9 @@ const createObjectIdField = (
     id: string,
     value: string,
     data: { id: any; type?: any },
+    $name: JQuery,
 ) => {
-    const entityType = $('#node-config-input-entityType').val() as string;
+    const entityType = getSelectedEntityType();
     const $prefix = $('<span />', {
         class: 'ha-object-id-prefix',
         text: `${entityType}.`,
@@ -159,8 +164,6 @@ const createObjectIdField = (
     $input.on('input', validate);
     validate();
 
-    // The name row comes before this one, so it is already in the dialog
-    const $name = $('#ha-config-name');
     const updatePlaceholder = () => {
         $input.attr('placeholder', slugify(($name.val() as string) ?? ''));
     };
@@ -208,9 +211,15 @@ export const createUnitOfMeasurement = (
     return $select;
 };
 
+export interface CreateRowContext {
+    // The friendly name input, which the entity ID row takes its placeholder from
+    $name?: JQuery;
+}
+
 export const createRow = (
     value: any,
-    data: { id: string; type: any; values?: any },
+    data: { id: string; type: HaConfigOptionType; values?: any },
+    { $name = $() }: CreateRowContext = {},
 ) => {
     const id = `ha-config-${data.id}`;
     const $row = $('<div />', {
@@ -248,7 +257,7 @@ export const createRow = (
             $row.append(createInput(id, value, data));
             break;
         case 'object_id':
-            $row.append(...createObjectIdField(id, value, data));
+            $row.append(...createObjectIdField(id, value, data, $name));
             break;
     }
 

@@ -17,10 +17,11 @@ function setupDialog(entityType: string, friendlyName = '') {
 }
 
 function addObjectIdRow(value = '') {
-    const $row = helpers.createRow(value, {
-        id: 'object_id',
-        type: 'object_id',
-    });
+    const $row = helpers.createRow(
+        value,
+        { id: 'object_id', type: 'object_id' },
+        { $name: jQuery('#ha-config-name') },
+    );
     jQuery('#ha-config-rows').append($row);
     return $row;
 }

@@ -7,7 +7,12 @@ import {
     HaConfigOption,
     haConfigOptions,
 } from './data';
-import { createRow, isValidObjectId, setEntityType } from './helpers';
+import {
+    createRow,
+    getSelectedEntityType,
+    isValidObjectId,
+    setEntityType,
+} from './helpers';
 
 declare const RED: EditorRED;
 
@@ -25,6 +30,9 @@ interface EntityConfigEditorNodeProperties extends EditorNodeProperties {
     resend: boolean;
     debugEnabled: boolean;
 }
+
+const findProperty = (haConfig: HaConfig[], property: string) =>
+    haConfig.find((c) => c.property === property)?.value;
 
 const rows = {
     binary_sensor: ['resend'],
@@ -53,9 +61,8 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         haConfig: {
             value: [],
             validate: function (v) {
-                const objectId = (v as unknown as HaConfig[]).find(
-                    (c) => c.property === 'object_id',
-                )?.value;
+                const haConfig = v as unknown as HaConfig[];
+                const objectId = findProperty(haConfig, 'object_id');
                 if (
                     typeof objectId === 'string' &&
                     !isValidObjectId(objectId)
@@ -63,16 +70,9 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                     return false;
                 }
                 // Options are required for select entity types
-                if ($('#node-config-input-entityType').val() === 'select') {
-                    const properties = v as unknown as HaConfig[];
-                    const options = properties.find(
-                        (c) => c.property === 'options',
-                    );
-                    if (
-                        !options ||
-                        !Array.isArray(options.value) ||
-                        !options.value.length
-                    ) {
+                if (getSelectedEntityType() === 'select') {
+                    const options = findProperty(haConfig, 'options');
+                    if (!Array.isArray(options) || !options.length) {
                         return false;
                     }
                 }
@@ -122,7 +122,9 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                 const val =
                     self.haConfig.find((c) => c.property === o.id)?.value ?? '';
 
-                $container.append(createRow(val, o));
+                $container.append(
+                    createRow(val, o, { $name: $('#ha-config-name') }),
+                );
             });
 
             // Sensor/number node changes unit of measurement based on the selected device class
