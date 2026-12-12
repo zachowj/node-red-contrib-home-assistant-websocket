@@ -65,7 +65,7 @@ export interface TypedInputFieldDef {
     defaultType?: string;
 }
 
-/** A Vaadin combo-box field in a schema-driven condition type. */
+/** A combobox field in a schema-driven condition type. */
 export interface ComboboxFieldDef {
     type: 'combobox';
     key: 'entity';

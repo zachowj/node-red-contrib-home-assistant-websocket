@@ -18,8 +18,6 @@ import path from 'path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
-import { assertNoVaadin } from './scripts/assertNoVaadin.mjs';
-
 // Constants
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
@@ -414,7 +412,6 @@ const buildEditorFiles = async () => {
             bundle: true,
             minify: !isDevMode,
             format: 'iife',
-            metafile: true,
             tsconfig: tsconfigPath,
             define: {
                 'process.env.NODE_ENV': JSON.stringify(
@@ -429,8 +426,6 @@ const buildEditorFiles = async () => {
         buildSidebarToolbarCached(),
         buildHandlebarsCached(),
     ]);
-
-    assertNoVaadin(js.metafile);
 
     const combinedHtml = [
         ...RESOURCE_FILES,

@@ -439,30 +439,6 @@ importers:
       '@lit-labs/virtualizer':
         specifier: ^2.1.1
         version: 2.1.1
-      '@vaadin/accordion':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/combo-box':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/details':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/item':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/list-box':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/multi-select-combo-box':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/overlay':
-        specifier: ^25.3.8
-        version: 25.3.9
-      '@vaadin/select':
-        specifier: ^25.3.8
-        version: 25.3.9
       lit:
         specifier: ^3.3.3
         version: 3.3.3
@@ -1255,9 +1231,6 @@ packages:
 
   '@open-draft/until@2.1.0':
     resolution: {integrity: sha512-U69T3ItWHvLwGg5eJ0n3I62nWuE6ilHlmz7zM0npLBRvPRd7e6NYmg54vvRtP5mZG7kZqZCFVdsTWo7BPtBujg==}
-
-  '@open-wc/dedupe-mixin@1.4.0':
-    resolution: {integrity: sha512-Sj7gKl1TLcDbF7B6KUhtvr+1UCxdhMbNY5KxdU5IfMFWqL8oy1ZeAcCANjoB1TL0AJTcPmcCFsCbHf8X2jGDUA==}
 
   '@oxc-parser/binding-android-arm-eabi@0.155.0':
     resolution: {integrity: sha512-A6xv7hDtnTm+xlZ7utn6rRQpRMJHRhVr3gjRGqlx0RUX84mNk0pAsy6YN/wWhuOTkaZhRrrzaLxf0NfbH77j2w==}
@@ -2212,58 +2185,6 @@ packages:
   '@ungap/structured-clone@1.3.0':
     resolution: {integrity: sha512-WmoN8qaIAo7WTYWbAZuG8PYEhn5fkz7dZrqTBZ7dtt//lL2Gwms1IcnQ5yHqjDfX8Ft5j4YzDM23f87zBfDe9g==}
     deprecated: Potential CWE-502 - Update to 1.3.1 or higher
-
-  '@vaadin/a11y-base@25.3.9':
-    resolution: {integrity: sha512-ptdWgkDTwYUnNeDV1Baq93BqCFyGWSTRnsOUg9JwiNNgtEgWxUhfPcwKaCXqlTXwRDRNOSsQ4PjvdwY3PLo7zA==}
-
-  '@vaadin/accordion@25.3.9':
-    resolution: {integrity: sha512-W0OM3FYLMETAykPPBDh+Rdab0zvRcDjvf2+NmcnBz9AAfijdCgBB2FyM/DGNBJaPAU0ndXoCYu+0xKGITKoiGg==}
-
-  '@vaadin/button@25.3.9':
-    resolution: {integrity: sha512-iSpp3RzUH2w+NRVVI4RV//WsgbG8ZZY/SwZ0Bm668276tyKe9v/Kd1hMELX6aHPcz/dkEtdkX8ylgwh7J1WlOg==}
-
-  '@vaadin/combo-box@25.3.9':
-    resolution: {integrity: sha512-Cb7brvI04Q18W7ngYf51YDb+ortR2Q7Ch+dTYbQkDcKtOHvyFtNJseyK0t0MdxttUS8W/PuW9/xbbx2ynAlpjQ==}
-
-  '@vaadin/component-base@25.3.9':
-    resolution: {integrity: sha512-uz+MR+IWnr6pyALWvSHJzl97dKiyMG9jAvozjLEkefUHH1gxP0/uNXFf9u9iXZe8wZKivWxjW8LYagZYdpmnag==}
-
-  '@vaadin/details@25.3.9':
-    resolution: {integrity: sha512-0Syt4vqZJ0FPle58be50l/TxtKhTX+tIB/dorSzBWNVVIBts5IWMqOHxCw1gzsLx2v1gIPTYn1zMD0QYpsSgmQ==}
-
-  '@vaadin/field-base@25.3.9':
-    resolution: {integrity: sha512-Mt7ki6xB+HZ1ja8RX1WBtP9vWmayjyFnWd/Guyu1P5u31GUfzVwsJjw2dbFoh9gVH7VvmWB31duOj6x2JoQTFw==}
-
-  '@vaadin/input-container@25.3.9':
-    resolution: {integrity: sha512-F9DM8s72TkBUZRU08X1XALizsL+U2PCwTUegKLOcIgdqRMIZmUSL8nqH2rhWKQWBejpUTZLxu61kG6siLlBo5Q==}
-
-  '@vaadin/item@25.3.9':
-    resolution: {integrity: sha512-YXJ1IC/SXYTdGqUGR9aueS/GY+tLaZRD7941LtO7ZyWkZHcpaqKluVdT6Xd7KbLCwdPbcwBaresJvNF3KUc3lQ==}
-
-  '@vaadin/list-box@25.3.9':
-    resolution: {integrity: sha512-V8GtqL8nwsB1xD2Xym2++IklzM+iMlcC+/fF8FDIp0uqzudB/lHqhGJvBO7Dbtm+4J/pbnREqljxlTPOewxgYA==}
-
-  '@vaadin/lit-renderer@25.3.9':
-    resolution: {integrity: sha512-JSR5S54UCGh9vw1EiWGhQhiXybTbbct0cxgGA1Lkh+LCo72RE0d06B/6gFhprZ0Ewy+doF/LO1fm54uyLMRJqg==}
-
-  '@vaadin/multi-select-combo-box@25.3.9':
-    resolution: {integrity: sha512-k47JUZwVQJoxZCJgdE+lZjrrH4wQXfHnFVpK0rQj8aJBBLnwYG8k54S0ao8ZSa4MTzV2f4ST3kK6Nm92xAJ9ZA==}
-
-  '@vaadin/overlay@25.3.9':
-    resolution: {integrity: sha512-VU+0x8WgGG2R0b1GHK6QBPxqNAA2fquJL8V+y3NKThreJ3ozqKwXgViqzkKvr4glwV27W78il8Ew9ipDr7V3yQ==}
-
-  '@vaadin/select@25.3.9':
-    resolution: {integrity: sha512-JaBTdztTzEEgIxJW82il59mJbj4EQ1M4Mz+ZJo9LGt/RPW0T37iQI/4VuhNpRgxo/C8jY+jeexpSzuVMBxUi5A==}
-
-  '@vaadin/vaadin-development-mode-detector@2.0.7':
-    resolution: {integrity: sha512-9FhVhr0ynSR3X2ao+vaIEttcNU5XfzCbxtmYOV8uIRnUCtNgbvMOIcyGBvntsX9I5kvIP2dV3cFAOG9SILJzEA==}
-
-  '@vaadin/vaadin-themable-mixin@25.3.9':
-    resolution: {integrity: sha512-V7Ap+YX1fA8IpRRCw8knLp9TY5GFkdoJHR4TDzlIIZSrWl6+4R+e4cWjkZLJ4nED87GepgENgPlYLrSbBOvAnQ==}
-
-  '@vaadin/vaadin-usage-statistics@2.1.3':
-    resolution: {integrity: sha512-8r4TNknD7OJQADe3VygeofFR7UNAXZ2/jjBFP5dgI8+2uMfnuGYgbuHivasKr9WSQ64sPej6m8rDoM1uSllXjQ==}
-    engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
   '@vitejs/plugin-vue@6.0.11':
     resolution: {integrity: sha512-m48lskIUJGlB6qUiYhDMI8nd2ngeidz2U4nKTjqI13cFMu5rH8JeEILPkDtK9Fk/TjBA2pkj8AlbenqDaKu+ww==}
@@ -7797,8 +7718,6 @@ snapshots:
 
   '@open-draft/until@2.1.0': {}
 
-  '@open-wc/dedupe-mixin@1.4.0': {}
-
   '@oxc-parser/binding-android-arm-eabi@0.155.0':
     optional: true
 
@@ -8647,141 +8566,6 @@ snapshots:
   '@ungap/structured-clone@1.2.0': {}
 
   '@ungap/structured-clone@1.3.0': {}
-
-  '@vaadin/a11y-base@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/accordion@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/details': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/button@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/combo-box@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/field-base': 25.3.9
-      '@vaadin/input-container': 25.3.9
-      '@vaadin/item': 25.3.9
-      '@vaadin/lit-renderer': 25.3.9
-      '@vaadin/overlay': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/component-base@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/vaadin-development-mode-detector': 2.0.7
-      '@vaadin/vaadin-usage-statistics': 2.1.3
-      lit: 3.3.3
-
-  '@vaadin/details@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/button': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/field-base@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/input-container@25.3.9':
-    dependencies:
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/item@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/list-box@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/item': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/lit-renderer@25.3.9':
-    dependencies:
-      lit: 3.3.3
-
-  '@vaadin/multi-select-combo-box@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/combo-box': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/field-base': 25.3.9
-      '@vaadin/input-container': 25.3.9
-      '@vaadin/item': 25.3.9
-      '@vaadin/lit-renderer': 25.3.9
-      '@vaadin/overlay': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/overlay@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/select@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.3.9
-      '@vaadin/button': 25.3.9
-      '@vaadin/component-base': 25.3.9
-      '@vaadin/field-base': 25.3.9
-      '@vaadin/input-container': 25.3.9
-      '@vaadin/item': 25.3.9
-      '@vaadin/list-box': 25.3.9
-      '@vaadin/lit-renderer': 25.3.9
-      '@vaadin/overlay': 25.3.9
-      '@vaadin/vaadin-themable-mixin': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/vaadin-development-mode-detector@2.0.7': {}
-
-  '@vaadin/vaadin-themable-mixin@25.3.9':
-    dependencies:
-      '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.3.9
-      lit: 3.3.3
-
-  '@vaadin/vaadin-usage-statistics@2.1.3':
-    dependencies:
-      '@vaadin/vaadin-development-mode-detector': 2.0.7
 
   '@vitejs/plugin-vue@6.0.11(vite@8.3.8(@types/node@22.20.7)(esbuild@0.28.2)(sass@1.105.1)(yaml@2.9.1))(vue@3.5.47(typescript@5.9.3))':
     dependencies:
