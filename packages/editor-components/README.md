@@ -69,11 +69,11 @@ Lint and format run from the repo root (`pnpm lint`). The repo's Husky hooks run
 
 Tests run with Vitest in three projects, chosen by filename:
 
-| Project     | Files                             | Runs in               |
-| ----------- | --------------------------------- | --------------------- |
-| `unit`      | `src/utils/**/*.spec.ts`          | Node                  |
-| `storybook` | `*.stories.ts` (play functions)   | Chromium (Playwright) |
-| `e2e`       | `src/components/**/*.e2e.spec.ts` | Chromium (Playwright) |
+| Project     | Files                             | Runs in                   |
+| ----------- | --------------------------------- | ------------------------- |
+| `unit`      | `src/utils/**/*.spec.ts`          | Node                      |
+| `storybook` | `*.stories.ts` (play functions)   | Chromium (Playwright)     |
+| `e2e`       | `src/components/**/*.e2e.spec.ts` | Chromium, Firefox, WebKit |
 
 ```bash
 pnpm test:unit        # unit tests only, no browser needed
@@ -86,7 +86,7 @@ pnpm test             # watch mode
 The browser projects need Playwright browsers. On Linux they also need system libraries:
 
 ```bash
-pnpm exec playwright install
+pnpm exec playwright install   # all of Chromium, Firefox and WebKit
 ./scripts/install-playwright-deps.sh   # Linux system dependencies
 # or both at once:
 pnpm exec playwright install --with-deps

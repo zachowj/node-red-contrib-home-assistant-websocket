@@ -13,7 +13,8 @@ pnpm storybook             # dev Storybook on :6006 (main dev loop; there is no 
 
 pnpm test                  # unit project only (SKIP_BROWSER_TESTS=1), no Playwright needed; also runs in root `pnpm test`
 pnpm test:storybook        # every story (and its play function) as a test in headless Chromium
-pnpm test:e2e              # *.e2e.spec.ts in headless Chromium
+pnpm test:e2e              # *.e2e.spec.ts in headless Chromium, Firefox and WebKit
+BROWSERS=chromium pnpm test:e2e  # just the browsers named
 pnpm test:browser          # all projects
 
 # Single file / single test
@@ -30,7 +31,7 @@ There are three Vitest projects:
 
 - **unit**: only `src/utils/**/*.spec.ts`, run in Node.
 - **storybook**: every story matched by `stories` in [.storybook/main.ts](.storybook/main.ts) is a test, and `play` functions run as assertions. Storybook 11 applies the preview annotations itself, so there is no setup file.
-- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot`. They do not use a Storybook server, and they must not import `@playwright/test`.
+- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright in Chromium, Firefox and WebKit. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot`. They do not use a Storybook server, and they must not import `@playwright/test`.
 
 Component tests sit in the same folder as the component. `SKIP_BROWSER_TESTS=1` removes both browser projects.
 

@@ -10,11 +10,18 @@ const dirname = import.meta.dirname;
 // Set SKIP_BROWSER_TESTS=1 to run only unit tests without Playwright.
 const enableBrowserTests = process.env.SKIP_BROWSER_TESTS !== '1';
 
-const browser = () => ({
+type BrowserName = 'chromium' | 'firefox' | 'webkit';
+
+// Set BROWSERS=chromium,firefox,webkit to pick the e2e browsers (default: all three).
+const e2eBrowsers = (process.env.BROWSERS ?? 'chromium,firefox,webkit')
+    .split(',')
+    .map((b) => b.trim()) as BrowserName[];
+
+const browser = (browsers: BrowserName[] = ['chromium']) => ({
     enabled: true,
     headless: true,
     provider: playwright({}),
-    instances: [{ browser: 'chromium' as const }],
+    instances: browsers.map((name) => ({ browser: name })),
 });
 
 export default defineConfig({
@@ -33,7 +40,7 @@ export default defineConfig({
                           test: {
                               name: 'e2e',
                               include: ['src/components/**/*.e2e.spec.ts'],
-                              browser: browser(),
+                              browser: browser(e2eBrowsers),
                           },
                       },
                       // Every story in .storybook/main.ts `stories` is a test; play functions run as
