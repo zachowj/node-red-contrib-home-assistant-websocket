@@ -68,6 +68,12 @@ export default class PollStateController extends ExposeAsController {
             return;
         }
 
+        // While Home Assistant is restarting or reconnecting, entities may not
+        // be loaded yet, so skip this tick instead of reporting a missing entity.
+        if (!this.homeAssistant.isHomeAssistantRunning) {
+            return;
+        }
+
         const state = this.homeAssistant.websocket.getState(
             this.node.config.entityId,
         );
