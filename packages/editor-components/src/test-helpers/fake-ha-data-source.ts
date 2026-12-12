@@ -3,6 +3,7 @@ import {
     type HaDataMap,
     type HaDataSource,
     type HaDisplayMode,
+    type HaDisplaySelector,
     type HaEntity,
     setHaDataSource,
 } from '../data/ha-data-source.js';
@@ -56,7 +57,7 @@ export function installFakeHaDataSource() {
         },
         setDisplayMode(
             serverId: string,
-            selector: 'entity' | 'device',
+            selector: HaDisplaySelector,
             mode: HaDisplayMode,
         ) {
             modes.set(`${serverId}/${selector}`, mode);

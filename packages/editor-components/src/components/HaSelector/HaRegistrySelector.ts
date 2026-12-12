@@ -63,8 +63,8 @@ export interface HaSelectorItem {
  * close and return focus to the field, Backspace in an empty search removes the
  * last chip. Chips: ArrowLeft/ArrowRight move, Delete/Backspace removes.
  *
- * Items come from the registered `HaDataSource` for `server-id`, and change
- * with it. A selected id the server's data doesn't have is marked "not found";
+ * Items come from the registered `HaDataSource` for `server-id`, sorted by
+ * label, and change with it. A selected id the server's data doesn't have is marked "not found";
  * before any data has arrived the list is empty with a hint. A static list can
  * be given as `items` instead.
  *
@@ -212,7 +212,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         const source = getHaDataSource();
         const items =
             source && this.serverId
-                ? this._itemsFrom(source, this.serverId)
+                ? this._itemsFrom(source, this.serverId)?.sort((a, b) =>
+                      a.label.localeCompare(b.label),
+                  )
                 : undefined;
         // most pushes change states, not what is offered here
         if (!sameItems(items, this._sourceItems)) this._sourceItems = items;

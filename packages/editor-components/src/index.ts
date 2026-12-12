@@ -16,10 +16,12 @@ export type {
     HaDataSource,
     HaDevice,
     HaDisplayMode,
+    HaDisplaySelector,
     HaEntity,
     HaEntityRegistryEntry,
     HaFloor,
     HaLabel,
+    HaService,
 } from './data/ha-data-source.js';
 export { getHaDataSource, setHaDataSource } from './data/ha-data-source.js';
 
@@ -27,6 +29,13 @@ export { getHaDataSource, setHaDataSource } from './data/ha-data-source.js';
 export { HaEntitySelector } from './components/HaSelector/HaEntitySelector.js';
 export type { HaSelectorItem } from './components/HaSelector/HaRegistrySelector.js';
 export { HaRegistrySelector } from './components/HaSelector/HaRegistrySelector.js';
+
+// <ha-ws-device-selector>, -area-, -floor-, -label- and -action-selector
+export { HaActionSelector } from './components/HaSelector/HaActionSelector.js';
+export { HaAreaSelector } from './components/HaSelector/HaAreaSelector.js';
+export { HaDeviceSelector } from './components/HaSelector/HaDeviceSelector.js';
+export { HaFloorSelector } from './components/HaSelector/HaFloorSelector.js';
+export { HaLabelSelector } from './components/HaSelector/HaLabelSelector.js';
 
 // <ha-ws-conditions-editor>
 export type {

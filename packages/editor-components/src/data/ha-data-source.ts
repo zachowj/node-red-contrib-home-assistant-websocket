@@ -47,6 +47,10 @@ export interface HaEntityRegistryEntry {
     platform?: string;
 }
 
+export interface HaService {
+    description?: string;
+}
+
 export interface HaDataMap {
     areas: HaArea[];
     devices: HaDevice[];
@@ -55,13 +59,16 @@ export interface HaDataMap {
     entities: Record<string, HaEntity>;
     entityRegistry: HaEntityRegistryEntry[];
     /** Service definitions by domain, then by service. */
-    services: Record<string, Record<string, unknown>>;
+    services: Record<string, Record<string, HaService>>;
 }
 
 export type HaDataKind = keyof HaDataMap;
 
 /** A server config's id-or-name setting for one kind of selector. */
 export type HaDisplayMode = 'id' | 'friendlyName';
+
+/** The kinds of selector a server config has that setting for. */
+export type HaDisplaySelector = 'entity' | 'device' | 'area';
 
 export interface HaDataSource {
     /** `undefined` until data of this kind has arrived from the server. */
@@ -72,7 +79,7 @@ export interface HaDataSource {
     /** Calls `cb` when that data changes. Returns the unsubscribe function. */
     subscribe(serverId: string, kind: HaDataKind, cb: () => void): () => void;
     /** Whether the server's selectors show ids or names. */
-    displayMode(serverId: string, selector: 'entity' | 'device'): HaDisplayMode;
+    displayMode(serverId: string, selector: HaDisplaySelector): HaDisplayMode;
 }
 
 // On `globalThis`: after a palette upgrade the elements still defined belong to
