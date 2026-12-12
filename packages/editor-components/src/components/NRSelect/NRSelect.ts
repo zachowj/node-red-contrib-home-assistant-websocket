@@ -10,6 +10,7 @@ import {
     unsafeCSS,
 } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import {
@@ -295,7 +296,11 @@ export class NRSelect extends LitElement {
             </button>
             <ha-ws-anchored-popover
                 .open=${this.opened}
-                style="min-width: min(calc(${longest}ch + 48px), 90vw)"
+                style=${styleMap({
+                    // not the whole attribute: the popover positions itself
+                    // through this same inline style
+                    minWidth: `min(calc(${longest}ch + 48px), 90vw)`,
+                })}
                 @popover-close=${this._onPopoverClose}
             >
                 ${

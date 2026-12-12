@@ -11,6 +11,7 @@ import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
 
 export interface TypedInputType {
     value: string;
@@ -244,10 +245,6 @@ export class NRTypedInput extends LitElement {
     private _valueFromCombo = false;
 
     /** Returns true if the icon string is inline SVG. */
-    private static _isSvgIcon(icon?: string): boolean {
-        return !!icon && icon.trimStart().startsWith('<svg');
-    }
-
     static styles = css`
         :host {
             display: block;
@@ -975,8 +972,6 @@ export class NRTypedInput extends LitElement {
         },
     };
 
-    private _faStylesInjected = false;
-
     connectedCallback() {
         super.connectedCallback();
         this._initializeTypes();
@@ -991,7 +986,7 @@ export class NRTypedInput extends LitElement {
 
     protected firstUpdated(_changedProperties: PropertyValues) {
         super.firstUpdated(_changedProperties);
-        this._injectFAStyles();
+        if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
         // Run validation on initial render so pre-set invalid values show errors
         this._validate();
     }
@@ -1026,34 +1021,6 @@ export class NRTypedInput extends LitElement {
                 this._currentType.valueLabel(container, this.value);
             }
         }
-    }
-
-    /**
-     * Injects Font Awesome stylesheets from the document head into this
-     * component's shadow root so FA icons (e.g. the expand button) render.
-     */
-    private _injectFAStyles() {
-        const shadowRoot = this.shadowRoot;
-        if (this._faStylesInjected || !shadowRoot) return;
-        this._faStylesInjected = true;
-        const headNodes = document.querySelectorAll(
-            'head link[rel="stylesheet"], head style',
-        );
-        headNodes.forEach((node) => {
-            if (node.tagName === 'LINK') {
-                const href = (node as HTMLLinkElement).href;
-                if (href) {
-                    const style = document.createElement('style');
-                    style.setAttribute('data-fa-styles', '');
-                    style.textContent = `@import url("${href}");`;
-                    shadowRoot.appendChild(style);
-                }
-            } else {
-                const clone = node.cloneNode(true) as HTMLElement;
-                clone.setAttribute('data-fa-styles', '');
-                shadowRoot.appendChild(clone);
-            }
-        });
     }
 
     /**
@@ -1371,6 +1338,8 @@ export class NRTypedInput extends LitElement {
     }
 
     private _handleTypeSelectChange(e: CustomEvent) {
+        // only the typed input's own {type, value} event leaves it
+        e.stopPropagation();
         const select = e.target as HTMLElement & { value?: string };
         if (select.value) {
             this.type = select.value;
@@ -1379,6 +1348,7 @@ export class NRTypedInput extends LitElement {
     }
 
     private _handleOptionSelectChange(e: CustomEvent) {
+        e.stopPropagation();
         const select = e.target as HTMLElement & { value?: string };
         if (select.value) {
             if (this._currentType?.hasValue === false) {
@@ -1678,18 +1648,14 @@ export class NRTypedInput extends LitElement {
                                       title=${this._currentType?.label || ''}
                                   >
                                       ${
-                                          NRTypedInput._isSvgIcon(
-                                              this._currentType?.icon,
-                                          )
+                                          isSvgIcon(this._currentType?.icon)
                                               ? html`<span class="type-icon"
                                                     >${unsafeHTML(this._currentType?.icon ?? '')}</span
                                                 >`
                                               : ''
                                       }
                                       ${
-                                          !NRTypedInput._isSvgIcon(
-                                              this._currentType?.icon,
-                                          ) ||
+                                          !isSvgIcon(this._currentType?.icon) ||
                                           this._currentType?.showLabel !== false
                                               ? html`<span class="type-label"
                                                     >${this._currentType?.label}</span

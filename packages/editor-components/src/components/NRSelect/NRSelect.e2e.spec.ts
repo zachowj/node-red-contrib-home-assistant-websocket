@@ -238,3 +238,24 @@ describe('ha-ws-select keys inside the list', () => {
         expect(el.value).toBe('apple');
     });
 });
+
+describe('ha-ws-select popup', () => {
+    it('stays at its button when the items change while open', async () => {
+        const { el } = await mount();
+        await openWith(el, '{Enter}');
+        await expectFocused(el, 'Banana');
+        const popup = el.shadowRoot!.querySelector<HTMLElement>(
+            'ha-ws-anchored-popover',
+        )!;
+        const gap = () =>
+            popup.getBoundingClientRect().top -
+            button(el).getBoundingClientRect().bottom;
+        const left = () => popup.getBoundingClientRect().left;
+        const before = { gap: gap(), left: left() };
+        el.items = [...fruit, { value: 'long', label: 'A much longer label' }];
+        await el.updateComplete;
+        await expect.poll(() => options(el).length).toBe(6);
+        expect(gap()).toBeCloseTo(before.gap, 0);
+        expect(left()).toBeCloseTo(before.left, 0);
+    });
+});

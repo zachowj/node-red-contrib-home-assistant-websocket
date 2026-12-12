@@ -142,3 +142,29 @@ export const VirtualFocusWithInput: Story = {
         expect(document.activeElement).toBe(input);
     },
 };
+
+export const IconsAndTypeAhead: Story = {
+    render: () => html`
+        <ha-ws-listbox
+            label="Types"
+            .items=${['boolean', 'number', 'string'].map((name) => ({
+                value: name,
+                label: name,
+                icon: '<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="4"/></svg>',
+            }))}
+            style="width: 260px;"
+        ></ha-ws-listbox>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = host<NRListbox>(canvasElement, 'ha-ws-listbox');
+        const rows = () => [...el.querySelectorAll('[role="option"]')];
+        await waitFor(() => expect(rows()).toHaveLength(3));
+        await expect(rows()[0].querySelector('svg')).not.toBeNull();
+
+        el.focus();
+        await userEvent.keyboard('s');
+        await waitFor(() =>
+            expect(document.activeElement).toHaveTextContent('string'),
+        );
+    },
+};

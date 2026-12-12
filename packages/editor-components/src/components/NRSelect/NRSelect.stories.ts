@@ -180,3 +180,12 @@ export const Disabled: Story = {
         await expect(selectButton(select(canvasElement))).toBeDisabled();
     },
 };
+
+export const Empty: Story = {
+    args: { items: [], value: '' },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = select(canvasElement);
+        await userEvent.click(selectButton(el));
+        await expect(el.opened).toBe(false);
+    },
+};

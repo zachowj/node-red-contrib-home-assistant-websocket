@@ -5,8 +5,8 @@
 import { html } from 'lit';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
-export function isSvgIcon(icon: string): boolean {
-    return icon.trimStart().startsWith('<svg');
+export function isSvgIcon(icon: string | undefined): boolean {
+    return !!icon?.trimStart().startsWith('<svg');
 }
 
 /** The icon as a 13px box, hidden from screen readers: the text names it. */
