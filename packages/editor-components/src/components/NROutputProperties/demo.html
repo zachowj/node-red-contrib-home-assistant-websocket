@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>NROutputProperties Demo</title>
+        <style>
+            body {
+                font-family:
+                    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+                    'Helvetica Neue', Arial, sans-serif;
+                padding: 2rem;
+                max-width: 800px;
+                margin: 0 auto;
+            }
+            h1 {
+                color: #333;
+            }
+            .controls {
+                margin-bottom: 2rem;
+                display: flex;
+                gap: 0.5rem;
+                flex-wrap: wrap;
+            }
+            button {
+                padding: 0.5rem 1rem;
+                background-color: #1976d2;
+                color: white;
+                border: none;
+                border-radius: 4px;
+                cursor: pointer;
+                font-size: 0.875rem;
+            }
+            button:hover {
+                background-color: #1565c0;
+            }
+            button.secondary {
+                background-color: #666;
+            }
+            button.secondary:hover {
+                background-color: #555;
+            }
+            .output {
+                margin-top: 2rem;
+                padding: 1rem;
+                background-color: #f5f5f5;
+                border-radius: 4px;
+                font-family: 'Courier New', monospace;
+                font-size: 0.875rem;
+                white-space: pre-wrap;
+                max-height: 300px;
+                overflow-y: auto;
+            }
+            nr-output-properties {
+                display: block;
+                margin-bottom: 1rem;
+            }
+        </style>
+    </head>
+    <body>
+        <h1>NROutputProperties Component Demo</h1>
+
+        <div class="controls">
+            <button id="setValues">Set Example Values</button>
+            <button id="getValues">Get Values (Console)</button>
+            <button id="clearValues" class="secondary">Clear All</button>
+            <button id="addRow">Add Empty Row</button>
+        </div>
+
+        <nr-output-properties id="demo"></nr-output-properties>
+
+        <div class="output" id="output">Events will appear here...</div>
+
+        <script type="module">
+            import './src/components/NROutputProperties/NROutputProperties.js';
+
+            const component = document.getElementById('demo');
+            const output = document.getElementById('output');
+
+            function log(message) {
+                const timestamp = new Date().toLocaleTimeString();
+                output.textContent =
+                    `[${timestamp}] ${message}\n` + output.textContent;
+            }
+
+            // Set example values
+            document
+                .getElementById('setValues')
+                .addEventListener('click', () => {
+                    component.setValues([
+                        {
+                            keyType: 'msg',
+                            keyValue: 'temperature',
+                            valueType: 'msg',
+                            valueValue: 'payload.temp',
+                        },
+                        {
+                            keyType: 'msg',
+                            keyValue: 'humidity',
+                            valueType: 'msg',
+                            valueValue: 'payload.humidity',
+                        },
+                        {
+                            keyType: 'msg',
+                            keyValue: 'timestamp',
+                            valueType: 'num',
+                            valueValue: Date.now().toString(),
+                        },
+                    ]);
+                    log('Set example values');
+                });
+
+            // Get values
+            document
+                .getElementById('getValues')
+                .addEventListener('click', () => {
+                    const values = component.getValues();
+                    console.log('Current values:', values);
+                    log(`Got ${values.length} values (see console)`);
+                });
+
+            // Clear all
+            document
+                .getElementById('clearValues')
+                .addEventListener('click', () => {
+                    component.setValues([]);
+                    log('Cleared all values');
+                });
+
+            // Add row (we'll trigger a click on the add button)
+            document.getElementById('addRow').addEventListener('click', () => {
+                const addButton =
+                    component.shadowRoot.querySelector('button.add');
+                if (addButton) {
+                    addButton.click();
+                    log('Added new row');
+                }
+            });
+
+            // Listen for changes
+            component.addEventListener('values-changed', (e) => {
+                log(`Values changed: ${e.detail.values.length} properties`);
+            });
+
+            log('Component initialized');
+        </script>
+    </body>
+</html>

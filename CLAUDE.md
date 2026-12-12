@@ -75,6 +75,10 @@ Entity nodes (sensor, switch, button, number, select, text, time-entity...), dev
 
 Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `homeAssistant/`, `helpers/`, `migrations/`, `editor/`), `integration/` holds multi-component scenarios, and `performance/` holds the benchmarks. Reusable controller harnesses live in `test/helpers/` (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`); use them rather than building node mocks by hand. Mocks use `vitest-mock-extended` and `nock` for HTTP. CI runs the suite against several Node and Node-RED versions.
 
+### Editor components package
+
+`packages/editor-components/` (`@ha-websocket/editor-components`, private, ADR 0002) holds the Lit components. Root `pnpm test` runs only its Node unit tests (`*.spec.ts`); its Storybook and `*.e2e.spec.ts` browser projects run via `pnpm --filter @ha-websocket/editor-components test:browser`. `pnpm lint` covers it with package-scoped overrides in its `.eslintrc.cjs`. `build.mjs` fails if any `@vaadin` module reaches the editor bundle. See the package's own `CLAUDE.md`.
+
 ## Agent skills
 
 ### Issue tracker
