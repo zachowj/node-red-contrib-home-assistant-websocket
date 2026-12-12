@@ -1,6 +1,11 @@
-# Editor gets Home Assistant data only through allowlisted Node-RED routes
+# Editor gets Home Assistant data only through server-controlled, read-only channels
 
-The Node-RED editor gets Home Assistant data (translations, icons, and anything added later) **only** through allowlisted, read-only Node-RED admin routes. Each route either returns data the server already holds or sends one specific read-only Home Assistant WebSocket command over the connection the server config node already has open. There is no generic proxy, no pass-through route and no connection from the browser to Home Assistant.
+The Node-RED editor gets Home Assistant data **only** through two read-only channels, and in both the Node-RED server decides what goes out:
+
+1. **Pull: allowlisted admin routes.** Used for data the editor fetches on demand and the server doesn't keep current, such as translations and icons. Each route either returns data the server already holds or sends one specific read-only Home Assistant WebSocket command over the connection the server config node already has open.
+2. **Push: server-published comms topics.** Used for data the server already holds and keeps current, such as registries, entity states, services and integration status. The server publishes it over Node-RED's editor comms connection (`RED.comms.publish`) on `homeassistant/<type>/<serverId>` topics.
+
+There is no generic proxy, no pass-through route, no editor-to-Home Assistant command over comms and no connection from the browser to Home Assistant.
 
 ## Why
 
@@ -8,13 +13,19 @@ The Node-RED editor gets Home Assistant data (translations, icons, and anything 
 - **Add-on installs:** the Node-RED add-on authenticates with the supervisor token, which only works from inside the add-on. The browser has no token it could use.
 - **Network setup:** the browser often has no clean path to Home Assistant. Ingress, reverse proxies, CORS and https→http mixed content would each break a direct connection. The Node-RED server already has a working connection.
 - **Permissions:** Node-RED's `server.read` permission has to keep meaning "read specific Home Assistant data". A generic proxy would turn it into full Home Assistant access.
+- **Two channels, not one:** data that changes all the time (entity states, registries) would need constant polling through routes. Push keeps every open editor current from the one server-side copy. Data fetched rarely and on demand (translations, icons) would bloat comms if it were pushed to every editor.
 
 ## Considered options
 
 - **Generic proxy route** (the editor names any WebSocket command and Node-RED forwards it): rejected. Any user with `server.read` could call any command, including ones that change Home Assistant.
 - **Direct browser connection to Home Assistant**: rejected for token exposure, the add-on supervisor token and the network problems above.
+- **Routes only** (no push): rejected. The editor would have to poll for live entity states and registry changes.
 
-## Adding a Home Assistant resource
+## Choosing a channel
+
+Use a **route** when the editor needs the data occasionally, the server doesn't otherwise hold it, or it is large and only some editors need it. Use a **comms topic** when the server already keeps the data current from Home Assistant events and editors need to see changes live.
+
+## Adding a route
 
 Follow the shape of the translations and icons routes:
 
@@ -22,4 +33,15 @@ Follow the shape of the translations and icons routes:
 2. **One cached method** on the server-side frontend resource cache (`src/homeAssistant/FrontendResources.ts`, one per Home Assistant client), cleared the same way as the rest of the cache: on connection open/close and on Home Assistant's `component_loaded` event.
 3. **One function** on the editor resource helper (`src/editor/haResources.ts`), so every node gets the same session caching, shared pending requests and quiet failure.
 
-Write or command routes from the editor to Home Assistant are outside this pattern and need their own decision.
+## Adding a comms topic
+
+Follow the shape of `src/nodes/config-server/Comms.ts`:
+
+1. **Published by the server config node's `Comms`**, in response to a Home Assistant event or a connection event it already listens to, on `homeassistant/<type>/<serverId>`. The editor never sends anything Home Assistant-bound over comms.
+2. **Slimmed to the fields the editor uses.** Never forward whole Home Assistant objects: each field sent is a field every editor user can read.
+3. **Retained** when it is a full snapshot (so a newly opened editor gets it), **not retained and throttled** when it is a stream of changes (as with `entity`).
+4. **Sized for the ingress proxy.** Home Assistant ingress caps a message at 4 MB, and the editor staggers its subscriptions in `src/editor.ts` so retained topics don't arrive together. Keep new snapshots small, and add new subscriptions to that staggered list.
+
+**Permissions differ between the channels.** Comms has no per-topic permission. Any authenticated editor session (or the anonymous default user, if one is configured) receives every topic, whatever its `server.read` permission. Data that should be gated by permission belongs behind a route.
+
+Write or command channels from the editor to Home Assistant are outside this pattern and need their own decision.
