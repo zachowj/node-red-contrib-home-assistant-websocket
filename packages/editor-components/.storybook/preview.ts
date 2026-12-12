@@ -1,4 +1,3 @@
-import '@vaadin/accordion';
 import 'font-awesome/css/font-awesome.css';
 import './node-red-theme.css';
 import '../src/styles/nrwc-variables.css';

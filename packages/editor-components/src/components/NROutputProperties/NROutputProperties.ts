@@ -53,7 +53,7 @@ export class NROutputProperties extends LitElement {
 
         .container {
             border: 1px solid var(--nrwc-border-color-subtle, #dddddd);
-            border-radius: var(--vaadin-radius-m, 4px);
+            border-radius: 4px;
             background: var(--nrwc-input-background, #fff);
         }
 
@@ -213,7 +213,7 @@ export class NROutputProperties extends LitElement {
             margin: 0;
             background: var(--nrwc-button-background, #efefef);
             border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: var(--vaadin-radius-s, 3px);
+            border-radius: 3px;
             color: inherit;
             font-family: inherit;
             font-size: 12px;
@@ -252,7 +252,7 @@ export class NROutputProperties extends LitElement {
         }
 
         .empty-state {
-            padding: var(--vaadin-padding-l, 16px);
+            padding: 16px;
             text-align: center;
             color: var(--nrwc-text-color-secondary, #888);
             font-style: italic;

@@ -80,13 +80,6 @@ export async function pick(
     select: SelectLike,
     value: string,
 ) {
-    // An open or closing Vaadin overlay elsewhere (a combo box dropdown) blocks pointer
-    // events on the rest of the page; wait until the button accepts a click.
-    await waitFor(() =>
-        expect(getComputedStyle(selectButton(select)).pointerEvents).not.toBe(
-            'none',
-        ),
-    );
     await userEvent.click(selectButton(select));
     // the virtualized list renders its rows over the following frames
     const option = await waitFor(() =>

@@ -50,18 +50,18 @@ export class HaConditionsNodeEditor extends LitElement {
         .footer {
             display: flex;
             align-items: center;
-            gap: var(--vaadin-gap-m, 12px);
-            padding: var(--vaadin-padding-m, 12px);
+            gap: 12px;
+            padding: 12px;
             background-color: var(--nrwc-background-subtle, #f7f7f7);
-            border-radius: var(--vaadin-radius-m, 4px);
-            margin-top: var(--vaadin-gap-m, 12px);
+            border-radius: 4px;
+            margin-top: 12px;
         }
         button.add {
-            padding: var(--vaadin-padding-xs, 6px) var(--vaadin-padding-m, 12px);
+            padding: 6px 12px;
             background-color: var(--nrwc-action-background, #ad1625);
             color: var(--nrwc-action-color, #eee);
             border: none;
-            border-radius: var(--vaadin-radius-m, 4px);
+            border-radius: 4px;
             font-family: inherit;
             font-size: var(--nrwc-font-size, 14px);
             font-weight: 500;
@@ -76,13 +76,13 @@ export class HaConditionsNodeEditor extends LitElement {
         }
         .output {
             position: relative;
-            margin-bottom: var(--vaadin-gap-s, 8px);
+            margin-bottom: 8px;
             background-color: var(--nrwc-background-subtle, #f7f7f7);
-            border-radius: var(--vaadin-radius-m, 4px);
+            border-radius: 4px;
         }
         summary {
             /* room for the Remove button, which is not part of the summary */
-            padding: 12px 100px 12px var(--vaadin-padding-m, 12px);
+            padding: 12px 100px 12px 12px;
             cursor: pointer;
         }
         summary:focus-visible {
@@ -90,18 +90,17 @@ export class HaConditionsNodeEditor extends LitElement {
             outline-offset: -2px;
         }
         .panel-content {
-            padding: 0 var(--vaadin-padding-m, 12px)
-                var(--vaadin-padding-m, 12px);
+            padding: 0 12px 12px;
         }
         button.remove {
             position: absolute;
             top: 6px;
-            right: var(--vaadin-padding-s, 8px);
-            padding: var(--vaadin-padding-xs, 6px) var(--vaadin-padding-s, 8px);
+            right: 8px;
+            padding: 6px 8px;
             background-color: var(--nrwc-border-color-error, #df2935);
             color: #fff;
             border: none;
-            border-radius: var(--vaadin-radius-s, 3px);
+            border-radius: 3px;
             font-family: inherit;
             font-size: var(--nrwc-font-size, 14px);
             line-height: 1.2;
@@ -120,21 +119,21 @@ export class HaConditionsNodeEditor extends LitElement {
             font-weight: 600;
             font-size: var(--nrwc-font-size, 14px);
             color: var(--nrwc-text-color-secondary, #888);
-            margin-bottom: var(--vaadin-gap-s, 8px);
+            margin-bottom: 8px;
         }
         .output-mode-section {
-            margin-top: var(--vaadin-gap-m, 12px);
+            margin-top: 12px;
         }
         .output-mode-label {
             font-weight: 600;
             font-size: var(--nrwc-font-size, 14px);
             color: var(--nrwc-text-color-secondary, #888);
-            margin-bottom: var(--vaadin-gap-xs, 6px);
+            margin-bottom: 6px;
         }
         select.output-mode {
-            padding: var(--vaadin-padding-xs, 6px) var(--vaadin-padding-s, 8px);
+            padding: 6px 8px;
             border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: var(--vaadin-radius-s, 3px);
+            border-radius: 3px;
             font-family: inherit;
             font-size: var(--nrwc-font-size, 14px);
             background-color: var(--nrwc-input-background, #fff);
@@ -142,7 +141,7 @@ export class HaConditionsNodeEditor extends LitElement {
             cursor: pointer;
         }
         .output-properties-wrapper {
-            margin-top: var(--vaadin-gap-s, 8px);
+            margin-top: 8px;
         }
     `;
 
