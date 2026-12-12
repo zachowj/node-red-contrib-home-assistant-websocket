@@ -190,6 +190,18 @@ describe('entity config editor', () => {
             expect(isHintShown()).toBe(false);
         });
 
+        it('treats a whitespace-only entity ID as entered, like validation does', () => {
+            setCompanionVersion('5.1.0');
+            openEditor([]);
+
+            jQuery('#ha-config-object_id').val('  ').trigger('input');
+
+            expect(jQuery('#ha-config-object_id').hasClass('input-error')).toBe(
+                true,
+            );
+            expect(isHintShown()).toBe(true);
+        });
+
         it('follows the entity ID as it is typed', () => {
             setCompanionVersion('5.1.0');
             openEditor([]);

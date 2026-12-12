@@ -131,7 +131,7 @@ export const getSelectedEntityType = () =>
 const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
 
 // Blank is valid: Home Assistant then derives the entity ID from the friendly
-// name
+// name. Only an empty string is blank; whitespace is invalid.
 export const isValidObjectId = (value: string) =>
     value === '' || OBJECT_ID_PATTERN.test(value);
 
@@ -163,7 +163,7 @@ const createObjectIdCompanionHint = ($input: JQuery) => {
     const $server = $('#node-config-input-server');
     const updateHint = () => {
         $hint.toggle(
-            (($input.val() as string) ?? '').trim() !== '' &&
+            ($input.val() as string) !== '' &&
                 isIntegrationOlderThan(
                     ENTITY_ID_MIN_INTEGRATION_VERSION,
                     $server.val() as string | undefined,
