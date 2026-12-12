@@ -2,7 +2,6 @@ packages:
   - packages/*
 
 allowBuilds:
-  '@vaadin/vaadin-usage-statistics': false
   '@parcel/watcher': true
   esbuild: true
   bcrypt: true

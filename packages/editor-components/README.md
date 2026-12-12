@@ -49,7 +49,7 @@ When used as a package, the entry points are:
 Components are styled only through CSS custom properties. `nrwc-variables.css` maps them in this order:
 
 ```
---vaadin-*  →  --nrwc-*  →  --red-ui-*  →  hardcoded fallback
+--nrwc-*  →  --red-ui-*  →  hardcoded fallback
 ```
 
 Inside Node-RED, the components pick up the editor's `--red-ui-*` theme automatically. To restyle them without touching Node-RED, override the `--nrwc-*` variables on `:root`.
@@ -97,10 +97,6 @@ Set `SKIP_BROWSER_TESTS=1` to disable the browser projects entirely.
 ### CI
 
 `.github/workflows/ci.yml` runs on pushes and pull requests to `main`. It tests on Ubuntu, macOS, and Windows, caches the pnpm store and Playwright browsers, and runs Vitest through `scripts/retry-vitest.sh` (up to 3 attempts). Test results and coverage are uploaded as artifacts.
-
-## Notes
-
-- `@vaadin/vaadin-accordion` is deprecated; this project uses `@vaadin/accordion`.
 
 ## License
 

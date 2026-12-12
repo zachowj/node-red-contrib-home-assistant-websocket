@@ -99,9 +99,8 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.
 - `disconnectedCallback` must remove listeners and destroy Sortable instances. When Sortable moves DOM nodes that Lit renders, remove the moved node (`evt.item?.remove()`) and let Lit re-render from data.
 
-**Theming.** Components style themselves only through CSS custom properties. The fallback chain is `--vaadin-*` → `--nrwc-*` → `--red-ui-*` (Node-RED's own tokens) → a hardcoded default. All of these mappings live in [src/styles/nrwc-variables.css](src/styles/nrwc-variables.css), which is distributed as `./styles`. Inside a component's styles, use `var(--nrwc-..., fallback)` or `var(--vaadin-..., fallback)` and don't hardcode colors. Storybook loads `.storybook/node-red-theme.css` to imitate the Node-RED editor. Font Awesome 4.7 supplies the icons.
+**Theming.** Components style themselves only through CSS custom properties. The fallback chain is `--nrwc-*` → `--red-ui-*` (Node-RED's own tokens) → a hardcoded default. All of these mappings live in [src/styles/nrwc-variables.css](src/styles/nrwc-variables.css), which is distributed as `./styles`. Inside a component's styles, use `var(--nrwc-..., fallback)` and don't hardcode colors. Storybook loads `.storybook/node-red-theme.css` to imitate the Node-RED editor. Font Awesome 4.7 supplies the icons.
 
 ## Notes
 
-- Use `@vaadin/accordion`, not the deprecated `@vaadin/vaadin-accordion`.
 - `TODO` at the repo root tracks planned work.

@@ -29,14 +29,6 @@
   },
   "dependencies": {
     "@lit-labs/virtualizer": "^2.1.1",
-    "@vaadin/accordion": "^25.3.8",
-    "@vaadin/combo-box": "^25.3.8",
-    "@vaadin/details": "^25.3.8",
-    "@vaadin/item": "^25.3.8",
-    "@vaadin/list-box": "^25.3.8",
-    "@vaadin/multi-select-combo-box": "^25.3.8",
-    "@vaadin/overlay": "^25.3.8",
-    "@vaadin/select": "^25.3.8",
     "lit": "^3.3.3",
     "sortablejs": "^1.15.7"
   },
