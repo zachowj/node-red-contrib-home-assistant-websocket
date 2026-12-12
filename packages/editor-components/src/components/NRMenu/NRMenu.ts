@@ -162,11 +162,11 @@ export class NRMenu extends AnchoredPopover {
     }
 
     private _itemButtons(): HTMLButtonElement[] {
-        return [
-            ...(this.shadowRoot?.querySelectorAll<HTMLButtonElement>(
+        return Array.from(
+            this.renderRoot.querySelectorAll<HTMLButtonElement>(
                 '[role="menuitem"]',
-            ) ?? []),
-        ];
+            ),
+        );
     }
 
     private _close(): void {
