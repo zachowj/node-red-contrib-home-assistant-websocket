@@ -54,3 +54,10 @@ export { NRTypedInput } from './components/NRTypedInput/NRTypedInput.js';
 // <ha-ws-output-properties>
 export type { OutputPropertyValue } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';
+
+// <ha-ws-listbox>
+export type {
+    ListboxItem,
+    OptionSelectDetail,
+} from './components/NRListbox/NRListbox.js';
+export { NRListbox } from './components/NRListbox/NRListbox.js';
