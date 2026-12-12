@@ -163,6 +163,22 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         setRedSettings(settings);
     }
 
+    /**
+     * The value a type starts with: its `default`, or the first option when the
+     * options are the value. Empty for a type the user types into.
+     */
+    static initialValue(type: string | TypedInputType): string {
+        const definition =
+            typeof type === 'string' ? NRTypedInput.DEFAULT_TYPES[type] : type;
+        if (!definition) return '';
+        const { default: fallback, hasValue, options } = definition;
+        if (Array.isArray(fallback)) return fallback.join(',');
+        if (fallback !== undefined) return fallback;
+        if (!options || hasValue === true) return '';
+        const first = (typeof options === 'function' ? options() : options)[0];
+        return (typeof first === 'string' ? first : first?.value) ?? '';
+    }
+
     @property({ type: Array }) types: (string | TypedInputType)[] = [
         'str',
         'num',
@@ -1096,19 +1112,17 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         this._oldValues[hasOwnValues ? previous.value : '_'] = this.value;
 
         const options = this._optionsOf(next);
-        const fallback = Array.isArray(next.default)
-            ? next.default.join(',')
-            : next.default;
+        const initial = NRTypedInput.initialValue(next);
         let newValue: string;
-        if (next.options && next.hasValue !== true) {
-            newValue =
-                this._oldValues[next.value] ??
-                fallback ??
-                options[0]?.value ??
-                '';
-        } else if (next.hasValue === false) {
-            newValue = this._oldValues[next.value] ?? fallback ?? '';
+        if (
+            (next.options && next.hasValue !== true) ||
+            next.hasValue === false
+        ) {
+            newValue = this._oldValues[next.value] ?? initial;
         } else {
+            const fallback = Array.isArray(next.default)
+                ? next.default.join(',')
+                : next.default;
             newValue = this._oldValues._ || fallback || '';
         }
         if (next.options && next.hasValue !== false) {

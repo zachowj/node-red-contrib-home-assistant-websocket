@@ -1,5 +1,4 @@
 import '../NREditableList/NREditableList.js';
-import '../NRTypedInput/NRTypedInput.js';
 
 import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
@@ -7,7 +6,10 @@ import { property } from 'lit/decorators.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
-import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
+import {
+    NRTypedInput,
+    type TypedInputType,
+} from '../NRTypedInput/NRTypedInput.js';
 
 /** One output property, as a node stores it. */
 export interface OutputProperty {
@@ -66,11 +68,16 @@ export class NROutputProperties extends ValueElementMixin<
 
     private _createRow = (): OutputProperty => {
         const [first = 'msg'] = this.propertyTypes;
+        const valueType = this.defaultValueType;
+        const definition = this.valueTypes.find(
+            (type) => typeof type !== 'string' && type.value === valueType,
+        );
         return {
             property: '',
             propertyType: typeof first === 'string' ? first : first.value,
-            value: '',
-            valueType: this.defaultValueType,
+            // what the row's picker shows, for a type with options
+            value: NRTypedInput.initialValue(definition ?? valueType),
+            valueType,
         };
     };
 
@@ -110,7 +117,8 @@ export class NROutputProperties extends ValueElementMixin<
 
     override render() {
         // The list's `change` leaves this element as its own; `value` is
-        // updated first, on the way out.
+        // updated first, on the way out. `renderItem` is a new function on each
+        // render so that the rows follow a change of types.
         return html`<ha-ws-editable-list
             sortable
             label=${this.showHeader ? t('outputProperties.title') : ''}

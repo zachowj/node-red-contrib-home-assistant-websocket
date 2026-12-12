@@ -275,6 +275,24 @@ describe('ha-ws-output-properties value contract', () => {
         expect(events).toEqual([el.value]);
     });
 
+    it.each([
+        ['bool', 'bool', 'true'],
+        ['date', 'date', ''],
+        [CUSTOM_TYPES.entityState, 'entityState', 'string'],
+    ])(
+        'gives a new %s row the value its picker shows',
+        async (type, valueType, value) => {
+            const { el } = await mount({
+                valueTypes: [type],
+                defaultValueType: valueType,
+            });
+
+            await click(el, '.add');
+
+            expect(el.value[0].value).toBe(value);
+        },
+    );
+
     it('takes the default value type from its attribute', async () => {
         await load();
         document.body.innerHTML =

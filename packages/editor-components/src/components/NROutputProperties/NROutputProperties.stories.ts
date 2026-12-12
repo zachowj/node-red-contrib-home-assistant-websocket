@@ -189,6 +189,11 @@ export const UnknownType: Story = {
 
 export const WithoutHeader: Story = {
     args: { value: SAMPLE },
+    play: async ({ canvasElement }) => {
+        const el = properties(canvasElement);
+        await waitFor(() => expect(rowInputs(el)).toHaveLength(2));
+        await expect(list(el).shadowRoot!.querySelector('.title')).toBeNull();
+    },
     render: (args) => html`
         <ha-ws-output-properties
             .showHeader=${false}
