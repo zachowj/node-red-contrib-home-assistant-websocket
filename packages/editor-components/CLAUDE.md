@@ -31,7 +31,7 @@ There are three Vitest projects:
 
 - **unit**: only `src/utils/**/*.spec.ts`, run in Node.
 - **storybook**: every story matched by `stories` in [.storybook/main.ts](.storybook/main.ts) is a test, and `play` functions run as assertions. Storybook 11 applies the preview annotations itself, so there is no setup file.
-- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright in Chromium, Firefox and WebKit. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot`. They do not use a Storybook server, and they must not import `@playwright/test`.
+- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright in Chromium, Firefox and WebKit. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot` (or, for the light-DOM `ha-ws-listbox`, the element itself). They do not use a Storybook server, and they must not import `@playwright/test`.
 
 Component tests sit in the same folder as the component. `SKIP_BROWSER_TESTS=1` removes both browser projects.
 
@@ -45,7 +45,7 @@ A story without a `play` function only checks that the story renders without thr
 - Keep the explicit `title` grouping: `Node-RED/…`, `Home Assistant/…`, or `Extended Components/…`.
 - Never call a real service. The project has no MSW, so a component that fetches gets stories only for modes that send no request, such as items passed as a property or a global.
 
-Shadow DOM changes how `play` functions query and type, because every component renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
+Shadow DOM changes how `play` functions query and type, because every component except `ha-ws-listbox` renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
 
 - `canvas.getByRole(...)` and other Testing Library queries do not pierce shadow roots. Use `host(canvasElement, tag)` for the element, then `shadow(el, selector)` / `shadowAll(el, selector)` inside it.
 - `userEvent.clear()` fails inside a shadow root ("could not be focused"), because `document.activeElement` is the host element. Use `retype(userEvent, input, text)`, which types over a full selection.
@@ -62,6 +62,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `ha-ws-output-properties` list.
 - `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-ws-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
 - `ha-ws-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
+- `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select`, `ha-ws-select-arrow`, and `ha-ws-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
@@ -74,6 +75,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `conditions-changed` `{conditions}` (IDs stripped)
   - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the selectors
   - `outputs-changed`
+  - `option-select` `{value, index}` from the listbox
   - `values-changed` `{values}` from NROutputProperties
   - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`

@@ -65,3 +65,10 @@ export { NROutputProperties } from './components/NROutputProperties/NROutputProp
 // <ha-ws-anchored-popover>
 export type { PopoverMode } from './components/AnchoredPopover/AnchoredPopover.js';
 export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js';
+
+// <ha-ws-listbox>
+export type {
+    ListboxItem,
+    OptionSelectDetail,
+} from './components/NRListbox/NRListbox.js';
+export { NRListbox } from './components/NRListbox/NRListbox.js';
