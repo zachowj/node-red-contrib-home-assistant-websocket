@@ -6,7 +6,7 @@ import './HaLabelSelector.js';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { expect, waitFor } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import {
@@ -67,6 +67,7 @@ const meta: Meta = {
     title: 'Home Assistant/Registry selectors',
     tags: ['autodocs'],
     loaders: [() => ({ fake: installHome() })],
+    args: { onValueChanged: fn() },
 };
 
 export default meta;
@@ -74,13 +75,15 @@ type Story = StoryObj;
 
 export const Devices: Story = {
     name: 'Devices, described by their area',
-    render: () => html`
+    render: (args) => html`
         <ha-ws-device-selector
             label="Device"
             server-id="demo"
+            @value-changed=${(e: CustomEvent<{ value: unknown }>) =>
+                args.onValueChanged(e.detail.value)}
         ></ha-ws-device-selector>
     `,
-    play: async ({ canvasElement, userEvent }) => {
+    play: async ({ canvasElement, userEvent, args }) => {
         const el = host<HaRegistrySelector>(
             canvasElement,
             'ha-ws-device-selector',
@@ -94,20 +97,28 @@ export const Devices: Story = {
         );
         await userEvent.keyboard('kitchen{Enter}');
         await waitFor(() => expect(el.value).toBe('4f1c2a'));
+        await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith(
+            '4f1c2a',
+        );
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'Ceiling light',
+        );
     },
 };
 
 export const Areas: Story = {
     name: 'Areas, several at once',
-    render: () => html`
+    render: (args) => html`
         <ha-ws-area-selector
             label="Areas"
             server-id="demo"
             multiple
             .value=${['kitchen', 'garage']}
+            @value-changed=${(e: CustomEvent<{ value: unknown }>) =>
+                args.onValueChanged(e.detail.value)}
         ></ha-ws-area-selector>
     `,
-    play: async ({ canvasElement, userEvent }) => {
+    play: async ({ canvasElement, userEvent, args }) => {
         const el = host<HaRegistrySelector>(
             canvasElement,
             'ha-ws-area-selector',
@@ -120,6 +131,14 @@ export const Areas: Story = {
         await waitFor(() =>
             expect(el.value).toEqual(['kitchen', 'garage', 'bedroom']),
         );
+        await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith([
+            'kitchen',
+            'garage',
+            'bedroom',
+        ]);
+        await expect(
+            shadowAll(el, '.chip-label').map((chip) => chip.textContent),
+        ).toEqual(['Kitchen', 'garage', 'Bedroom']);
     },
 };
 
@@ -140,13 +159,15 @@ export const Floors: Story = {
 };
 
 export const Labels: Story = {
-    render: () => html`
+    render: (args) => html`
         <ha-ws-label-selector
             label="Label"
             server-id="demo"
+            @value-changed=${(e: CustomEvent<{ value: unknown }>) =>
+                args.onValueChanged(e.detail.value)}
         ></ha-ws-label-selector>
     `,
-    play: async ({ canvasElement, userEvent }) => {
+    play: async ({ canvasElement, userEvent, args }) => {
         const el = host<HaRegistrySelector>(
             canvasElement,
             'ha-ws-label-selector',
@@ -154,18 +175,26 @@ export const Labels: Story = {
         await open(userEvent, el);
         await userEvent.keyboard('night{Enter}');
         await waitFor(() => expect(el.value).toBe('night'));
+        await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith(
+            'night',
+        );
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'Night mode',
+        );
     },
 };
 
 export const Actions: Story = {
     name: 'Actions, searched by description',
-    render: () => html`
+    render: (args) => html`
         <ha-ws-action-selector
             label="Action"
             server-id="demo"
+            @value-changed=${(e: CustomEvent<{ value: unknown }>) =>
+                args.onValueChanged(e.detail.value)}
         ></ha-ws-action-selector>
     `,
-    play: async ({ canvasElement, userEvent }) => {
+    play: async ({ canvasElement, userEvent, args }) => {
         const el = host<HaRegistrySelector>(
             canvasElement,
             'ha-ws-action-selector',
@@ -173,6 +202,12 @@ export const Actions: Story = {
         await open(userEvent, el);
         await userEvent.keyboard('opens{Enter}');
         await waitFor(() => expect(el.value).toBe('cover.open_cover'));
+        await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith(
+            'cover.open_cover',
+        );
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'cover.open_cover',
+        );
     },
 };
 

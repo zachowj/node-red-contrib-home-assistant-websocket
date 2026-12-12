@@ -30,18 +30,22 @@ export class HaDeviceSelector extends HaRegistrySelector {
     ): HaSelectorItem[] | undefined {
         const devices = source.get(serverId, 'devices');
         if (!devices) return undefined;
+        const areaList = source.get(serverId, 'areas');
         const areas = new Map(
-            source
-                .get(serverId, 'areas')
-                ?.map(({ area_id: areaId, name }) => [areaId, name]),
+            areaList?.map(({ area_id: areaId, name }) => [areaId, name]),
         );
+        // until the areas arrive, a device's area is unknown, not missing
+        const areaName = (areaId?: string | null) =>
+            areaId && !areaList
+                ? undefined
+                : (areas.get(areaId ?? '') ?? t('picker.noArea'));
         const byId = source.displayMode(serverId, 'device') === 'id';
 
         return devices.map(
             ({ id, name, name_by_user: userName, area_id: areaId }) => ({
                 value: id,
                 label: byId ? id : userName || name || id,
-                description: areaId ? areas.get(areaId) : t('picker.noArea'),
+                description: areaName(areaId),
             }),
         );
     }

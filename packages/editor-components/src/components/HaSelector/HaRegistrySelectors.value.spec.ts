@@ -90,6 +90,12 @@ describe('ha-ws-device-selector', () => {
         ]);
     });
 
+    it('says "no area" for an area the server does not have', async () => {
+        fake.set('one', 'devices', [{ id: 'd1', area_id: 'gone' }]);
+        const { el } = await mount(TAG);
+        expect(await offered(el)).toEqual([['d1', 'd1', 'picker.noArea']]);
+    });
+
     it('fills in the area name when the areas arrive later', async () => {
         fake.set('late', 'devices', [{ id: 'd1', area_id: 'kitchen' }]);
         const { el } = await mount(TAG, { serverId: 'late' });

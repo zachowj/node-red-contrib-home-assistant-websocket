@@ -27,9 +27,8 @@ export class HaActionSelector extends HaRegistrySelector {
         if (!services) return undefined;
 
         return Object.entries(services).flatMap(([domain, actions]) =>
-            Object.entries(actions).map(([action, definition]) => {
+            Object.entries(actions).map(([action, { description }]) => {
                 const id = `${domain}.${action}`;
-                const { description } = definition as { description?: string };
                 return { value: id, label: id, description };
             }),
         );

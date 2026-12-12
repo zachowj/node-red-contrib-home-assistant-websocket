@@ -21,6 +21,7 @@ export type {
     HaEntityRegistryEntry,
     HaFloor,
     HaLabel,
+    HaService,
 } from './data/ha-data-source.js';
 export { getHaDataSource, setHaDataSource } from './data/ha-data-source.js';
 

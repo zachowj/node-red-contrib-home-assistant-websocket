@@ -47,6 +47,10 @@ export interface HaEntityRegistryEntry {
     platform?: string;
 }
 
+export interface HaService {
+    description?: string;
+}
+
 export interface HaDataMap {
     areas: HaArea[];
     devices: HaDevice[];
@@ -55,7 +59,7 @@ export interface HaDataMap {
     entities: Record<string, HaEntity>;
     entityRegistry: HaEntityRegistryEntry[];
     /** Service definitions by domain, then by service. */
-    services: Record<string, Record<string, unknown>>;
+    services: Record<string, Record<string, HaService>>;
 }
 
 export type HaDataKind = keyof HaDataMap;
