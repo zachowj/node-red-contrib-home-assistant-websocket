@@ -105,6 +105,18 @@ export const Checkbox: Story = {
     },
 };
 
+export const CheckboxWithError: Story = {
+    ...Checkbox,
+    args: { label: 'Output initially', error: 'Pick one.', required: true },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-checkbox');
+
+        await expect(shadow(el, 'input').getAttribute('aria-invalid')).toBe(
+            'true',
+        );
+    },
+};
+
 export const CompoundField: Story = {
     args: { label: 'For', helper: 'How long the state must hold.' },
     render: (args) =>

@@ -280,6 +280,39 @@ describe('ha-ws-compound-field', () => {
         expect(input.hasAttribute('aria-required')).toBe(false);
     });
 
+    it('leaves a state it did not set on a control', async () => {
+        const el = await mount<NRCompoundField>(
+            'ha-ws-compound-field',
+            { label: 'For' },
+            '<input aria-label="Duration" aria-required="true" aria-invalid="true" />',
+        );
+        const input = el.querySelector('input')!;
+
+        el.helper = 'Wait this long.';
+        await el.updateComplete;
+        el.error = 'Not a number.';
+        await el.updateComplete;
+        el.error = '';
+        await el.updateComplete;
+
+        expect(input.getAttribute('aria-required')).toBe('true');
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+    });
+
+    it('gives native controls the lib look without page CSS', async () => {
+        const el = await mount<NRCompoundField>(
+            'ha-ws-compound-field',
+            { label: 'For' },
+            CONTROLS,
+        );
+
+        for (const control of el.querySelectorAll<HTMLElement>(
+            'input, select',
+        )) {
+            expect(control.getBoundingClientRect().height).toBe(34);
+        }
+    });
+
     it('marks a control added later', async () => {
         const el = await mount<NRCompoundField>('ha-ws-compound-field', {
             label: 'For',

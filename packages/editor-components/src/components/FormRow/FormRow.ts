@@ -72,6 +72,17 @@ export abstract class FormRow extends LitElement {
         >`;
     }
 
+    /** Fires `value-changed` `{value}`; only for user input. */
+    protected emitValueChanged(value: unknown) {
+        this.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+    }
+
     /** The error and helper texts that `describedBy` points at. */
     protected renderMessages() {
         return html`${

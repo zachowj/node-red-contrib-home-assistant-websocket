@@ -16,13 +16,7 @@ export class NRTextField extends FormRow {
 
     private _onInput(event: Event) {
         this.value = (event.target as HTMLInputElement).value;
-        this.dispatchEvent(
-            new CustomEvent('value-changed', {
-                detail: { value: this.value },
-                bubbles: true,
-                composed: true,
-            }),
-        );
+        this.emitValueChanged(this.value);
     }
 
     protected renderControl() {

@@ -1,5 +1,10 @@
 import { css } from 'lit';
 
+export const errorBorderColor = css`var(
+    --red-ui-form-input-border-error-color,
+    rgb(214, 97, 95)
+)`;
+
 /**
  * Node-RED's form look for lib rows, so they line up with the plain `.form-row`
  * rows of the same tray: a 100px label column, a 70% control, 34px inputs and
@@ -62,10 +67,7 @@ export const formRowStyles = css`
     }
 
     input:not([type='checkbox'])[aria-invalid='true'] {
-        border-color: var(
-            --red-ui-form-input-border-error-color,
-            rgb(214, 97, 95)
-        );
+        border-color: ${errorBorderColor};
     }
 
     .required,

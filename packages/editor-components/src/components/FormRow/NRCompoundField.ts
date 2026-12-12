@@ -1,7 +1,7 @@
 import { css, html, PropertyValues } from 'lit';
 
 import { defineElement } from '../../utils/define-element.js';
-import { formRowStyles } from './form-row-styles.js';
+import { errorBorderColor, formRowStyles } from './form-row-styles.js';
 import { FormRow } from './FormRow.js';
 
 /**
@@ -29,14 +29,31 @@ export class NRCompoundField extends FormRow {
                 margin: 0 !important;
             }
 
-            ::slotted([aria-invalid='true']) {
+            /* Node-RED's page CSS wins over these; they cover its absence */
+            ::slotted(input:not([type='checkbox'])),
+            ::slotted(select) {
+                box-sizing: border-box;
+                height: 34px;
+                border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+                border-radius: 4px;
+            }
+
+            ::slotted(input:focus),
+            ::slotted(select:focus) {
                 border-color: var(
-                    --red-ui-form-input-border-error-color,
-                    rgb(214, 97, 95)
-                ) !important;
+                    --red-ui-form-input-focus-color,
+                    rgba(85, 150, 230, 0.8)
+                );
+            }
+
+            ::slotted([aria-invalid='true']) {
+                border-color: ${errorBorderColor} !important;
             }
         `,
     ];
+
+    /** Attributes this row added, so it removes only its own. */
+    private readonly _marked = new WeakMap<Element, Set<string>>();
 
     private get _controls(): Element[] {
         const slot =
@@ -54,9 +71,15 @@ export class NRCompoundField extends FormRow {
             'aria-required': this.required,
         };
         for (const control of this._controls) {
+            const added = this._marked.get(control) ?? new Set<string>();
+            this._marked.set(control, added);
             for (const [name, on] of Object.entries(states)) {
-                if (on) control.setAttribute(name, 'true');
-                else control.removeAttribute(name);
+                if (on && !control.hasAttribute(name)) {
+                    control.setAttribute(name, 'true');
+                    added.add(name);
+                } else if (!on && added.delete(name)) {
+                    control.removeAttribute(name);
+                }
             }
         }
     }

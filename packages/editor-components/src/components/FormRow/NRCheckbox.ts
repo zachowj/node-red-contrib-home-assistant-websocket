@@ -41,13 +41,7 @@ export class NRCheckbox extends FormRow {
 
     private _onChange(event: Event) {
         this.checked = (event.target as HTMLInputElement).checked;
-        this.dispatchEvent(
-            new CustomEvent('value-changed', {
-                detail: { value: this.checked },
-                bubbles: true,
-                composed: true,
-            }),
-        );
+        this.emitValueChanged(this.checked);
     }
 
     protected renderControl() {
