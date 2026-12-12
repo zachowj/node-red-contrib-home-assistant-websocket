@@ -26,6 +26,16 @@ If the entity has already been registered with Home Assistant when no device was
 - Type: `string`
 - Values: `binary_sensor|button|sensor|switch`
 
+### Entity ID
+
+- Type: `string`
+
+The object ID of the entity, the part after the `.`. The entity type is added as the prefix, so `living_room_fan` on a switch becomes `switch.living_room_fan`. Use only lowercase letters, numbers and underscores. If left blank, Home Assistant creates the entity ID from the friendly name.
+
+::: warning Caveat
+The entity ID is only used when the entity is first created in Home Assistant. Changing it later does nothing; rename existing entities in Home Assistant. If the entity ID is already taken, Home Assistant adds a suffix such as `_2`. Requires the Node-RED custom integration 5.2.0 or newer. Older versions ignore it.
+:::
+
 ### Resend state, attributes, and available
 
 - Type: `boolean`
