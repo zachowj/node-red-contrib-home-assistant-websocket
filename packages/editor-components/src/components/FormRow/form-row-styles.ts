@@ -1,0 +1,88 @@
+import { css } from 'lit';
+
+export const errorBorderColor = css`var(
+    --red-ui-form-input-border-error-color,
+    rgb(214, 97, 95)
+)`;
+
+/**
+ * Node-RED's form look for lib rows, so they line up with the plain `.form-row`
+ * rows of the same tray: a 100px label column, a 70% control, 34px inputs and
+ * 12px between rows. Unlike Node-RED's rows, long labels wrap.
+ */
+export const formRowStyles = css`
+    :host {
+        display: block;
+        margin-bottom: 12px;
+        color: var(--red-ui-form-text-color, #555);
+        font-family: var(
+            --red-ui-primary-font,
+            'Helvetica Neue',
+            Arial,
+            Helvetica,
+            sans-serif
+        );
+        font-size: var(--red-ui-primary-font-size, 14px);
+        line-height: 20px;
+    }
+
+    .row {
+        display: flex;
+        align-items: flex-start;
+        /* The space Node-RED's inline rows have between label and input */
+        gap: 4px;
+    }
+
+    label {
+        flex: none;
+        width: 100px;
+        padding: 7px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .control {
+        flex: 0 1 70%;
+        min-width: 0;
+    }
+
+    input:not([type='checkbox']) {
+        box-sizing: border-box;
+        width: 100%;
+        height: 34px;
+        margin: 0;
+        padding: 6px;
+        border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+        border-radius: 4px;
+        background: var(--red-ui-form-input-background, #fff);
+        color: inherit;
+        font: inherit;
+    }
+
+    input:not([type='checkbox']):focus {
+        outline: 0;
+        border-color: var(
+            --red-ui-form-input-focus-color,
+            rgba(85, 150, 230, 0.8)
+        );
+    }
+
+    input:not([type='checkbox'])[aria-invalid='true'] {
+        border-color: ${errorBorderColor};
+    }
+
+    .required,
+    .error {
+        color: var(--red-ui-text-color-error, #ad1625);
+    }
+
+    .error,
+    .helper {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .helper {
+        color: var(--red-ui-secondary-text-color, #888);
+    }
+`;

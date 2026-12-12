@@ -33,6 +33,13 @@ export {
 export type { OutputValue } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 export { HaConditionsNodeEditor } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 
+// Form rows: <ha-ws-text-field>, <ha-ws-checkbox>, <ha-ws-compound-field> and
+// the row shell they share
+export { FormRow } from './components/FormRow/FormRow.js';
+export { NRCheckbox } from './components/FormRow/NRCheckbox.js';
+export { NRCompoundField } from './components/FormRow/NRCompoundField.js';
+export { NRTextField } from './components/FormRow/NRTextField.js';
+
 // <ha-ws-select-arrow>
 export type { SelectArrowItem } from './components/VaadinSelectArrow.js';
 export { VaadinSelectArrow } from './components/VaadinSelectArrow.js';
