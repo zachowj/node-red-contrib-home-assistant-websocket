@@ -17,6 +17,8 @@ export interface OptionSelectDetail {
 }
 
 let instanceCounter = 0;
+// How long to wait, in frames, for the virtualizer to render and settle
+const MAX_FRAMES = 20;
 
 const STYLES = `
 ha-ws-listbox { display: block; }
@@ -24,7 +26,7 @@ ha-ws-listbox .nrwc-listbox {
     box-sizing: border-box;
     overflow: auto;
     outline: none;
-    background: var(--nrwc-listbox-background, var(--red-ui-secondary-background, #fff));
+    background: var(--nrwc-background, #fff);
 }
 ha-ws-listbox .nrwc-option {
     box-sizing: border-box;
@@ -42,11 +44,11 @@ ha-ws-listbox .nrwc-option[aria-selected='true'] { font-weight: 600; }
 ha-ws-listbox .nrwc-option[aria-disabled='true'] { opacity: 0.5; cursor: default; }
 ha-ws-listbox .nrwc-option[data-active],
 ha-ws-listbox .nrwc-option:hover:not([aria-disabled='true']) {
-    background: var(--nrwc-listbox-active-background, var(--red-ui-list-item-background-hover, #f0f0f0));
+    background: var(--nrwc-background-hover, #e6e6e6);
 }
 ha-ws-listbox .nrwc-option:focus-visible,
 ha-ws-listbox[virtual-focus] .nrwc-option[data-active] {
-    box-shadow: inset 0 0 0 1px var(--nrwc-listbox-focus-color, var(--red-ui-focus-color, #3b82f6));
+    box-shadow: inset 0 0 0 1px var(--nrwc-focus-ring-color, #ad1625);
 }
 `;
 
@@ -56,8 +58,10 @@ ha-ws-listbox[virtual-focus] .nrwc-option[data-active] {
  * `aria-activedescendant` (IDREFs do not cross shadow roots).
  *
  * - `virtualFocus`: the owner (a text input) keeps DOM focus and drives the
- *   list through `moveActive()`/`selectActive()`, publishing
- *   `activeDescendantId` as its `aria-activedescendant`.
+ *   list through `moveActive()`/`selectActive()`, publishing `listboxId` as
+ *   its `aria-controls` and `activeDescendantId` as its
+ *   `aria-activedescendant`. `value` marks the selection but activates
+ *   nothing: set `activeIndex` for that.
  * - otherwise roving tabindex: the active option is the only tab stop and
  *   arrow keys move focus.
  *
@@ -76,11 +80,12 @@ export class NRListbox extends LitElement {
     // The active option follows its value into the new items. Done here, not
     // in willUpdate, so the owner can filter and then activate synchronously.
     set items(items: ListboxItem[]) {
-        const active = this._items[this._activeIndex]?.value;
+        const before = this._activeIndex;
+        const active = this._items[before]?.value;
         this._items = items;
-        this._activeIndex = items.findIndex(
-            (i) => i.value === active && !i.disabled,
-        );
+        this._activeIndex = this._enabledIndexOf(active);
+        this._activeMoved =
+            this._activeIndex >= 0 && this._activeIndex !== before;
     }
 
     @property() value = '';
@@ -94,9 +99,21 @@ export class NRListbox extends LitElement {
     // the rows the virtualizer currently has in the DOM
     @state() private _range = { first: 0, last: -1 };
     private _items: ListboxItem[] = [];
+    private _activeMoved = false;
+    private _refocus = false;
     private _revealFrame = 0;
+    private _focusFrame = 0;
     private _parkingFocus = false;
+    private _shown = false;
     private readonly _id = `ha-ws-listbox-${++instanceCounter}`;
+    // ids follow values, so filtering never hands an id to another item
+    private readonly _optionNumbers = new Map<string, number>();
+    // a list in a closed popover can't scroll: catch up when it appears
+    private readonly _resizeObserver = new ResizeObserver(() => {
+        const shown = this.offsetHeight > 0;
+        if (shown && !this._shown) this._reveal();
+        this._shown = shown;
+    });
 
     protected createRenderRoot(): HTMLElement {
         return this;
@@ -109,6 +126,10 @@ export class NRListbox extends LitElement {
     set activeIndex(index: number) {
         this._activeIndex = index;
         this._reveal();
+    }
+
+    get listboxId(): string {
+        return `${this._id}-list`;
     }
 
     get activeDescendantId(): string | null {
@@ -125,9 +146,16 @@ export class NRListbox extends LitElement {
         this.activeIndex = this._step(this.items.length, -1);
     }
 
-    /** Move the active option by one enabled item, clamped to the ends. */
+    /**
+     * Move the active option by one enabled item, clamped to the ends. With
+     * none active, down goes to the first and up to the last.
+     */
     moveActive(delta: 1 | -1): void {
-        const next = this._step(this._activeIndex, delta);
+        const from =
+            this._activeIndex < 0 && delta < 0
+                ? this.items.length
+                : this._activeIndex;
+        const next = this._step(from, delta);
         if (next >= 0) this.activeIndex = next;
     }
 
@@ -146,8 +174,18 @@ export class NRListbox extends LitElement {
         return from >= 0 && from < this.items.length ? from : -1;
     }
 
+    private _enabledIndexOf(value: string | undefined): number {
+        return this.items.findIndex((i) => i.value === value && !i.disabled);
+    }
+
     private _optionId(index: number): string {
-        return `${this._id}-opt-${index}`;
+        const value = this.items[index]?.value ?? '';
+        let n = this._optionNumbers.get(value);
+        if (n === undefined) {
+            n = this._optionNumbers.size;
+            this._optionNumbers.set(value, n);
+        }
+        return `${this._id}-opt-${n}`;
     }
 
     private get _scroller(): HTMLElement | null {
@@ -160,13 +198,13 @@ export class NRListbox extends LitElement {
      * the scroll position) afterwards. So check again each frame until the
      * position holds.
      */
-    private _reveal(framesLeft = 20, held = 0): void {
+    private _reveal(framesLeft = MAX_FRAMES, stableFrames = 0): void {
         cancelAnimationFrame(this._revealFrame);
         if (this._activeIndex < 0) return;
         const inPlace = this._scrollToActive();
-        if (held >= 2 || framesLeft === 0) return;
+        if (stableFrames >= 2 || framesLeft === 0) return;
         this._revealFrame = requestAnimationFrame(() =>
-            this._reveal(framesLeft - 1, inPlace ? held + 1 : 0),
+            this._reveal(framesLeft - 1, inPlace ? stableFrames + 1 : 0),
         );
     }
 
@@ -197,9 +235,17 @@ export class NRListbox extends LitElement {
         return this.querySelector<HTMLElement>(`#${this._optionId(index)}`);
     }
 
+    connectedCallback(): void {
+        super.connectedCallback();
+        this._resizeObserver.observe(this);
+    }
+
     disconnectedCallback(): void {
         super.disconnectedCallback();
+        this._resizeObserver.disconnect();
+        this._shown = false;
         cancelAnimationFrame(this._revealFrame);
+        cancelAnimationFrame(this._focusFrame);
     }
 
     private _select(index: number): void {
@@ -217,16 +263,26 @@ export class NRListbox extends LitElement {
         );
     }
 
-    private _focusActive(): void {
-        // wait for the virtualizer to render the target row
-        const tryFocus = (attempts: number) => {
-            const row = this._row(this._activeIndex);
+    private _focusActive(framesLeft = MAX_FRAMES): void {
+        cancelAnimationFrame(this._focusFrame);
+        const row = this._row(this._activeIndex);
+        if (row) {
             // a plain focus() would scroll the list's ancestors too
-            if (row) row.focus({ preventScroll: true });
-            else if (attempts > 0)
-                requestAnimationFrame(() => tryFocus(attempts - 1));
-        };
-        tryFocus(20);
+            row.focus({ preventScroll: true });
+            return;
+        }
+        if (framesLeft === 0) return;
+        // wait for the virtualizer to render the row, unless the user leaves
+        this._focusFrame = requestAnimationFrame(() => {
+            if (this._hasFocus) this._focusActive(framesLeft - 1);
+        });
+    }
+
+    // Keep focus in the list while rows it may be on are replaced
+    private _parkFocus(): void {
+        this._parkingFocus = true;
+        this._scroller?.focus({ preventScroll: true });
+        this._parkingFocus = false;
     }
 
     private _onKeydown(e: KeyboardEvent): void {
@@ -269,12 +325,10 @@ export class NRListbox extends LitElement {
      */
     private _onRangeChanged(e: Event & { first: number; last: number }): void {
         const { first, last } = e;
-        const index = this._activeIndex;
-        const leaving = index < first || index > last;
-        if (leaving && this._row(index)?.matches(':focus')) {
-            this._parkingFocus = true;
-            this._scroller?.focus({ preventScroll: true });
-            this._parkingFocus = false;
+        const focused = this.querySelector('[role="option"]:focus');
+        if (focused) {
+            const index = Number(focused.getAttribute('aria-posinset')) - 1;
+            if (index < first || index > last) this._parkFocus();
         }
         this._range = { first, last };
     }
@@ -291,17 +345,28 @@ export class NRListbox extends LitElement {
         return this.contains(root.activeElement);
     }
 
-    // Roving only: keep the tab stop on the selection while focus is elsewhere
     protected willUpdate(changed: Map<PropertyKey, unknown>): void {
+        // a focused option may be about to be filtered out
+        if (changed.has('items') && !this.virtualFocus && this._hasFocus) {
+            this._parkFocus();
+            this._refocus = true;
+        }
+        // Roving only: keep the tab stop on the selection while focus is
+        // elsewhere
         if (this.virtualFocus) return;
         if (!changed.has('items') && !changed.has('value')) return;
         const moved = changed.has('value') && !this._hasFocus;
         if (this._activeIndex >= 0 && !moved) return;
-        const selected = this.items.findIndex(
-            (i) => i.value === this.value && !i.disabled,
-        );
+        const selected = this._enabledIndexOf(this.value);
         this._activeIndex = selected >= 0 ? selected : this._step(-1, 1);
         this._reveal();
+    }
+
+    protected updated(): void {
+        if (this._activeMoved) this._reveal();
+        if (this._refocus) this._focusActive();
+        this._activeMoved = false;
+        this._refocus = false;
     }
 
     private _renderOption(item: ListboxItem, index: number) {
@@ -339,6 +404,7 @@ export class NRListbox extends LitElement {
                 ${STYLES}
             </style>
             <div
+                id=${this.listboxId}
                 class="nrwc-listbox"
                 style=${styleMap({
                     // the virtualizer needs a definite height, and would

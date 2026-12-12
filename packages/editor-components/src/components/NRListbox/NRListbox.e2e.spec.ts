@@ -143,10 +143,7 @@ describe('ha-ws-listbox virtual focus', () => {
 
     it('selects the active option and emits option-select', async () => {
         const el = await mount(makeItems(50), { virtualFocus: true });
-        const got: unknown[] = [];
-        el.addEventListener('option-select', (e) =>
-            got.push((e as CustomEvent).detail),
-        );
+        const got = recordSelections(el);
         el.moveActive(1);
         el.moveActive(1);
         el.selectActive();
@@ -196,10 +193,7 @@ describe('ha-ws-listbox roving tabindex', () => {
         expect(document.activeElement?.textContent?.trim()).toBe('Item 2');
         await key('End');
         expect(document.activeElement?.textContent?.trim()).toBe('Item 1499');
-        const got: unknown[] = [];
-        el.addEventListener('option-select', (e) =>
-            got.push((e as CustomEvent).detail),
-        );
+        const got = recordSelections(el);
         await key('Enter');
         expect(got).toEqual([{ value: 'sensor.item_1499', index: 1499 }]);
     });
@@ -222,10 +216,7 @@ describe('ha-ws-listbox pointer', () => {
 
     it('selects an option on click', async () => {
         const el = await mount(makeItems(20), { virtualFocus: true });
-        const got: unknown[] = [];
-        el.addEventListener('option-select', (e) =>
-            got.push((e as CustomEvent).detail),
-        );
+        const got = recordSelections(el);
         options(el)[4].click();
         expect(got).toEqual([{ value: 'sensor.item_4', index: 4 }]);
     });
@@ -233,6 +224,17 @@ describe('ha-ws-listbox pointer', () => {
 
 const tabStops = (el: NRListbox) =>
     options(el).filter((o) => o.getAttribute('tabindex') === '0');
+
+const tabStopTexts = (el: NRListbox) =>
+    tabStops(el).map((o) => o.textContent?.trim());
+
+function recordSelections(el: NRListbox): unknown[] {
+    const got: unknown[] = [];
+    el.addEventListener('option-select', (e) =>
+        got.push((e as CustomEvent).detail),
+    );
+    return got;
+}
 
 const focusedText = () => document.activeElement?.textContent?.trim();
 
@@ -247,9 +249,7 @@ describe('ha-ws-listbox reachability', () => {
         const el = await mount(makeItems(1500), {
             value: 'sensor.item_1200',
         });
-        await expect
-            .poll(() => tabStops(el).map((o) => o.textContent?.trim()))
-            .toEqual(['Item 1200']);
+        await expect.poll(() => tabStopTexts(el)).toEqual(['Item 1200']);
         await expect.poll(() => isInView(el, tabStops(el)[0])).toBe(true);
     });
 
@@ -309,17 +309,13 @@ describe('ha-ws-listbox changing items', () => {
         const el = await mount(items, { value: 'sensor.item_20' });
         el.items = items.slice(0, 5);
         await settle(el);
-        await expect
-            .poll(() => tabStops(el).map((o) => o.textContent?.trim()))
-            .toEqual(['Item 0']);
+        await expect.poll(() => tabStopTexts(el)).toEqual(['Item 0']);
     });
 
     it('moves the tab stop to a value set by the owner', async () => {
         const el = await mount(makeItems(1500));
         el.value = 'sensor.item_900';
-        await expect
-            .poll(() => tabStops(el).map((o) => o.textContent?.trim()))
-            .toEqual(['Item 900']);
+        await expect.poll(() => tabStopTexts(el)).toEqual(['Item 900']);
     });
 });
 
@@ -383,5 +379,66 @@ describe('ha-ws-listbox size', () => {
         const el = await mount(makeItems(3), { rowHeight: 40 });
         await expect.poll(() => scroller(el).offsetHeight).toBe(3 * 40);
         expect(options(el).map((o) => o.offsetHeight)).toEqual([40, 40, 40]);
+    });
+});
+
+describe('ha-ws-listbox filtering and showing', () => {
+    it('keeps focus in the list when the focused option is filtered out', async () => {
+        const items = makeItems(1500);
+        const el = await mount(items);
+        options(el)[2].focus();
+        el.items = items.slice(100, 110);
+        await expect.poll(focusedText).toBe('Item 100');
+        expect(el.contains(document.activeElement)).toBe(true);
+    });
+
+    it('scrolls a kept active option back into view', async () => {
+        const items = makeItems(1500);
+        const el = await mount(items.slice(1000), { virtualFocus: true });
+        el.moveActive(1);
+        // let that move's own scrolling finish
+        await settle(el);
+        el.items = items;
+        await expect
+            .poll(() => {
+                const row = document.getElementById(el.activeDescendantId!);
+                return !!row && isInView(el, row);
+            })
+            .toBe(true);
+    });
+
+    it('shows a selection that was made while hidden', async () => {
+        const popover = document.createElement('div');
+        popover.style.display = 'none';
+        document.body.append(popover);
+        const el = await mount(makeItems(1500));
+        popover.append(el);
+        el.value = 'sensor.item_900';
+        // outlast the reveal's own retries
+        for (let i = 0; i < 5; i++) await settle(el);
+        popover.style.display = 'block';
+        await expect.poll(() => tabStopTexts(el)).toEqual(['Item 900']);
+        await expect.poll(() => isInView(el, tabStops(el)[0])).toBe(true);
+    });
+
+    it('never reuses an option id for another item', async () => {
+        const items = makeItems(20);
+        const el = await mount(items, { virtualFocus: true });
+        el.activateFirst();
+        const first = el.activeDescendantId;
+        el.items = items.slice(5);
+        el.activateFirst();
+        expect(el.activeDescendantId).not.toBe(first);
+    });
+
+    it('gives an owner the id to point aria-controls at', async () => {
+        const el = await mount(makeItems(5), { virtualFocus: true });
+        expect(document.getElementById(el.listboxId)).toBe(scroller(el));
+    });
+
+    it('goes to the last option on ArrowUp with none active', async () => {
+        const el = await mount(makeItems(20), { virtualFocus: true });
+        el.moveActive(-1);
+        expect(el.activeIndex).toBe(19);
     });
 });

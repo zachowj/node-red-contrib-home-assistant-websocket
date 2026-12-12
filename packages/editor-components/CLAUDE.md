@@ -30,7 +30,7 @@ There are three Vitest projects:
 
 - **unit**: only `src/utils/**/*.spec.ts`, run in Node.
 - **storybook**: every story matched by `stories` in [.storybook/main.ts](.storybook/main.ts) is a test, and `play` functions run as assertions. Storybook 11 applies the preview annotations itself, so there is no setup file.
-- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot`. They do not use a Storybook server, and they must not import `@playwright/test`.
+- **e2e**: `src/components/**/*.e2e.spec.ts`, run in Vitest browser mode with Playwright. These tests mount the element directly (`document.createElement`, then `await el.updateComplete`) and query its `shadowRoot` (or, for the light-DOM `ha-ws-listbox`, the element itself). They do not use a Storybook server, and they must not import `@playwright/test`.
 
 Component tests sit in the same folder as the component. `SKIP_BROWSER_TESTS=1` removes both browser projects.
 
@@ -44,7 +44,7 @@ A story without a `play` function only checks that the story renders without thr
 - Keep the explicit `title` grouping: `Node-RED/…`, `Home Assistant/…`, or `Extended Components/…`.
 - Never call a real service. The project has no MSW, so a component that fetches gets stories only for modes that send no request, such as items passed as a property or a global.
 
-Shadow DOM changes how `play` functions query and type, because every component renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
+Shadow DOM changes how `play` functions query and type, because every component except `ha-ws-listbox` renders into a shadow root. Use the helpers in [src/test-helpers/play.ts](src/test-helpers/play.ts), which handle these cases (the file is excluded from the library build):
 
 - `canvas.getByRole(...)` and other Testing Library queries do not pierce shadow roots. Use `host(canvasElement, tag)` for the element, then `shadow(el, selector)` / `shadowAll(el, selector)` inside it.
 - `userEvent.clear()` fails inside a shadow root ("could not be focused"), because `document.activeElement` is the host element. Use `retype(userEvent, input, text)`, which types over a full selection.
@@ -74,6 +74,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `conditions-changed` `{conditions}` (IDs stripped)
   - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the selectors
   - `outputs-changed`
+  - `option-select` `{value, index}` from the listbox
   - `values-changed` `{values}` from NROutputProperties
   - internal `nr-conditions-dragstart`/`dragend`
 - Container components expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.

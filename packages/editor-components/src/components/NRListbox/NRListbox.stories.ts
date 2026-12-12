@@ -36,6 +36,44 @@ export const Short: Story = {
     args: { items: items(8), virtualFocus: false },
 };
 
+export const Empty: Story = {
+    args: { items: [] },
+};
+
+export const Selected: Story = {
+    render: () => html`
+        <ha-ws-listbox
+            label="Entities"
+            value="sensor.item_900"
+            .items=${items(2000)}
+            style="width: 260px;"
+        ></ha-ws-listbox>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = host<NRListbox>(canvasElement, 'ha-ws-listbox');
+        await waitFor(() =>
+            expect(
+                el.querySelector('[tabindex="0"]')?.textContent?.trim(),
+            ).toBe('Sensor 900'),
+        );
+    },
+};
+
+export const DisabledOption: Story = {
+    args: {
+        items: items(4).map((item, i) => ({ ...item, disabled: i === 1 })),
+        onOptionSelect: fn(),
+    },
+    play: async ({ canvasElement, args }) => {
+        const el = host<NRListbox>(canvasElement, 'ha-ws-listbox');
+        await waitFor(() =>
+            expect(el.querySelector('[aria-disabled="true"]')).not.toBeNull(),
+        );
+        await userEvent.click(el.querySelector('[aria-disabled="true"]')!);
+        expect(args.onOptionSelect).not.toHaveBeenCalled();
+    },
+};
+
 export const ThousandsRovingFocus: Story = {
     args: { items: items(2000), virtualFocus: false, onOptionSelect: fn() },
     play: async ({ canvasElement, args }) => {
@@ -64,8 +102,13 @@ export const VirtualFocusWithInput: Story = {
         <input
             type="text"
             role="combobox"
+            aria-expanded="true"
             aria-label="Search entities"
-            aria-controls="demo-list"
+            @focus=${(e: FocusEvent) => {
+                const input = e.currentTarget as HTMLElement;
+                const list = input.nextElementSibling as NRListbox;
+                input.setAttribute('aria-controls', list.listboxId);
+            }}
             @keydown=${(e: KeyboardEvent) => {
                 const list = (e.currentTarget as HTMLElement)
                     .nextElementSibling as NRListbox;
@@ -80,7 +123,6 @@ export const VirtualFocusWithInput: Story = {
             }}
         />
         <ha-ws-listbox
-            id="demo-list"
             label="Entities"
             virtual-focus
             .items=${args.items as ListboxItem[]}
