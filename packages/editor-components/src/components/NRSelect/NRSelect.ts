@@ -1,3 +1,4 @@
+import { defineElement } from '../../utils/define-element.js';
 import type { SelectArrowItem } from '../VaadinSelectArrow.js';
 import { VaadinSelectArrow } from '../VaadinSelectArrow.js';
 
@@ -13,7 +14,7 @@ export interface NRSelectItem extends SelectArrowItem {
  * - A CSS class string e.g. "fa fa-envelope-o" (rendered in both dropdown
  *   and collapsed view; FA stylesheets are injected into shadow DOM)
  *
- * Tag: `<nr-select>`
+ * Tag: `<ha-ws-select>`
  */
 export class NRSelect extends VaadinSelectArrow {
     private _iconRendererVersion = 0;
@@ -270,4 +271,4 @@ export class NRSelect extends VaadinSelectArrow {
     }
 }
 
-customElements.define('nr-select', NRSelect);
+defineElement('ha-ws-select', NRSelect);

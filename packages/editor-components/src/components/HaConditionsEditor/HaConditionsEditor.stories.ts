@@ -85,7 +85,7 @@ const defaultConditionTypes = [entityType, BUILTIN_CONDITION_TYPES.context];
 // ─── play function helpers ──────────────────────────────────────────────────
 
 function editor(canvasElement: HTMLElement): HaConditionsEditor {
-    return host<HaConditionsEditor>(canvasElement, 'ha-conditions-editor');
+    return host<HaConditionsEditor>(canvasElement, 'ha-ws-conditions-editor');
 }
 
 /** A button rendered into one of the editor's overlays (#picker-overlay or #menu-overlay). */
@@ -116,7 +116,7 @@ const meta: Meta = {
     title: 'Home Assistant/HaConditionsEditor',
     tags: ['autodocs'],
     render: (args: Record<string, unknown>) => html`
-        <ha-conditions-editor
+        <ha-ws-conditions-editor
             .conditionTypes=${args.conditionTypes}
             .conditions=${args.conditions}
             @conditions-changed=${(e: CustomEvent) => {
@@ -125,7 +125,7 @@ const meta: Meta = {
                         ((conditions: unknown) => void) | undefined
                 )?.(e.detail.conditions);
             }}
-        ></ha-conditions-editor>
+        ></ha-ws-conditions-editor>
     `,
     argTypes: {
         conditionTypes: { control: 'object' },
@@ -394,7 +394,7 @@ export const NotOperator: Story = {
 
 export const PasteScroll: Story = {
     render: () => html`
-        <ha-conditions-editor
+        <ha-ws-conditions-editor
             .conditionTypes=${defaultConditionTypes}
             .conditions=${{
                 condition: 'and',
@@ -407,11 +407,12 @@ export const PasteScroll: Story = {
                     values: [{ value: `${i}`, valueType: 'str' }],
                 })),
             }}
-        ></ha-conditions-editor>
+        ></ha-ws-conditions-editor>
     `,
 };
 
 export const FullDemo: Story = {
     parameters: { layout: 'fullscreen' },
-    render: () => html`<conditions-editor-demo></conditions-editor-demo>`,
+    render: () =>
+        html`<ha-ws-conditions-editor-demo></ha-ws-conditions-editor-demo>`,
 };

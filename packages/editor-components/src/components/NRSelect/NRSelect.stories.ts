@@ -7,7 +7,7 @@ import { expect, fn, waitFor } from 'storybook/test';
 import { host, pick, type VaadinSelectLike } from '../../test-helpers/play.js';
 
 function select(canvasElement: HTMLElement): VaadinSelectLike {
-    return host<VaadinSelectLike>(canvasElement, 'nr-select');
+    return host<VaadinSelectLike>(canvasElement, 'ha-ws-select');
 }
 
 /** What the collapsed select shows: its value button's content. */
@@ -39,14 +39,14 @@ const meta: Meta = {
             onValueChanged?: (value: string) => void;
         };
         return html`
-            <nr-select
+            <ha-ws-select
                 .items=${a.items}
                 .value=${a.value}
                 arrow-side=${a.arrowSide}
                 ?hide-arrow=${a.hideArrow}
                 style="width: 200px;"
                 @value-changed=${(e: CustomEvent<{ value: string }>) => a.onValueChanged?.(e.detail.value)}
-            ></nr-select>
+            ></ha-ws-select>
         `;
     },
     argTypes: {

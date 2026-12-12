@@ -5,6 +5,8 @@ import { Select } from '@vaadin/select';
 import type { CSSResultGroup } from 'lit';
 import { css, LitElement } from 'lit';
 
+import { defineElement } from '../utils/define-element.js';
+
 export interface SelectArrowItem {
     label: string;
     value: string;
@@ -18,7 +20,7 @@ export interface SelectArrowItem {
  * This is a lightweight extension of the stock `<vaadin-select>` that only
  * adds arrow-side and hide-arrow behaviour. For icon support see `NRSelect`.
  *
- * Tag: `<vaadin-select-arrow>`
+ * Tag: `<ha-ws-select-arrow>`
  */
 export class VaadinSelectArrow extends Select {
     static get properties() {
@@ -178,4 +180,4 @@ export class VaadinSelectArrow extends Select {
     }
 }
 
-customElements.define('vaadin-select-arrow', VaadinSelectArrow);
+defineElement('ha-ws-select-arrow', VaadinSelectArrow);

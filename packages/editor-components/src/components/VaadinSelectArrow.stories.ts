@@ -12,7 +12,7 @@ import {
 } from '../test-helpers/play.js';
 
 function select(canvasElement: HTMLElement): VaadinSelectLike {
-    return host<VaadinSelectLike>(canvasElement, 'vaadin-select-arrow');
+    return host<VaadinSelectLike>(canvasElement, 'ha-ws-select-arrow');
 }
 
 /** The dropdown arrow inside the select's shadow root. */
@@ -32,14 +32,14 @@ const meta: Meta = {
             onValueChanged?: (value: string) => void;
         };
         return html`
-            <vaadin-select-arrow
+            <ha-ws-select-arrow
                 .items=${a.items}
                 .value=${a.value}
                 arrow-side=${a.arrowSide}
                 ?hide-arrow=${a.hideArrow}
                 style="width: 200px;"
                 @value-changed=${(e: CustomEvent<{ value: string }>) => a.onValueChanged?.(e.detail.value)}
-            ></vaadin-select-arrow>
+            ></ha-ws-select-arrow>
         `;
     },
     argTypes: {
@@ -135,13 +135,13 @@ export const WithToggle: Story = {
         };
         return html`
             <div style="display:flex; gap:8px; align-items:center;">
-                <vaadin-select-arrow
+                <ha-ws-select-arrow
                     id="arrow"
                     .items=${a.items}
                     .value=${a.value}
                     arrow-side=${a.arrowSide}
                     style="width: 200px;"
-                ></vaadin-select-arrow>
+                ></ha-ws-select-arrow>
                 <button
                     @click=${() => {
                         const el = document.getElementById(

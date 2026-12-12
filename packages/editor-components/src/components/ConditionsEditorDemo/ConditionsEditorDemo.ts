@@ -1,10 +1,10 @@
 import { html, LitElement } from 'lit';
-import { customElement, state } from 'lit/decorators.js';
+import { state } from 'lit/decorators.js';
 
 import type { ConditionNode } from '../../utils/condition-utils.js';
+import { defineElement } from '../../utils/define-element.js';
 import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
 
-@customElement('conditions-editor-demo')
 export class ConditionsEditorDemo extends LitElement {
     @state() private _conditions?: ConditionNode;
     @state() private _jsonOutput = '';
@@ -115,11 +115,11 @@ export class ConditionsEditorDemo extends LitElement {
                 <div class="split-view">
                     <div class="panel">
                         <h2>Visual Editor</h2>
-                        <ha-conditions-editor
+                        <ha-ws-conditions-editor
                             .conditionTypes=${this._conditionTypes}
                             .conditions=${this._conditions}
                             @conditions-changed=${this._handleConditionsChanged}
-                        ></ha-conditions-editor>
+                        ></ha-ws-conditions-editor>
                     </div>
 
                     <div class="panel">
@@ -134,6 +134,8 @@ export class ConditionsEditorDemo extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'conditions-editor-demo': ConditionsEditorDemo;
+        'ha-ws-conditions-editor-demo': ConditionsEditorDemo;
     }
 }
+
+defineElement('ha-ws-conditions-editor-demo', ConditionsEditorDemo);

@@ -20,7 +20,7 @@ import type {
 function nodeEditor(canvasElement: HTMLElement): HaConditionsNodeEditor {
     return host<HaConditionsNodeEditor>(
         canvasElement,
-        'ha-conditions-node-editor',
+        'ha-ws-conditions-node-editor',
     );
 }
 
@@ -46,7 +46,7 @@ function lastEmitted(spy: unknown): OutputValue[] {
 const meta: Meta = {
     title: 'Home Assistant/HaConditionsNodeEditor',
     tags: ['autodocs'],
-    component: 'ha-conditions-node-editor',
+    component: 'ha-ws-conditions-node-editor',
 };
 
 export default meta;
@@ -55,12 +55,12 @@ type Story = StoryObj;
 export const Default: Story = {
     args: { onOutputsChanged: fn() },
     render: (args) => html`
-        <ha-conditions-node-editor
+        <ha-ws-conditions-node-editor
             @outputs-changed=${(e: CustomEvent<{ outputs: OutputValue[] }>) =>
                 (args.onOutputsChanged as (outputs: OutputValue[]) => void)(
                     e.detail.outputs,
                 )}
-        ></ha-conditions-node-editor>
+        ></ha-ws-conditions-node-editor>
     `,
     play: async ({ canvasElement, args, userEvent, step }) => {
         const el = nodeEditor(canvasElement);
@@ -85,7 +85,7 @@ export const Default: Story = {
             async () => {
                 const conditions = inPanel<HaConditionsEditor>(
                     panels(el)[0],
-                    'ha-conditions-editor',
+                    'ha-ws-conditions-editor',
                 );
                 await userEvent.click(
                     buttonNamed(
@@ -123,7 +123,7 @@ export const Default: Story = {
                 const props = await waitFor(() =>
                     inPanel<NROutputProperties>(
                         panels(el)[0],
-                        'nr-output-properties',
+                        'ha-ws-output-properties',
                     ),
                 );
                 await userEvent.click(shadow(props, 'button.add'));
@@ -148,7 +148,7 @@ export const Default: Story = {
                 await userEvent.selectOptions(mode, 'default');
                 await waitFor(() =>
                     expect(
-                        panels(el)[0].querySelector('nr-output-properties'),
+                        panels(el)[0].querySelector('ha-ws-output-properties'),
                     ).toBeNull(),
                 );
                 await expect(el.getValues()[0]).not.toHaveProperty(
@@ -160,7 +160,7 @@ export const Default: Story = {
                 const props = await waitFor(() =>
                     inPanel<NROutputProperties>(
                         panels(el)[0],
-                        'nr-output-properties',
+                        'ha-ws-output-properties',
                     ),
                 );
                 await expect(el.getValues()[0].outputProperties).toEqual([]);
@@ -168,7 +168,7 @@ export const Default: Story = {
                 await userEvent.selectOptions(mode, 'default');
                 await waitFor(() =>
                     expect(
-                        panels(el)[0].querySelector('nr-output-properties'),
+                        panels(el)[0].querySelector('ha-ws-output-properties'),
                     ).toBeNull(),
                 );
             },
@@ -209,7 +209,9 @@ export const Default: Story = {
 export const WithConditions: Story = {
     name: 'Pre-loaded conditions',
     render: () => html`
-        <ha-conditions-node-editor id="cne-with"></ha-conditions-node-editor>
+        <ha-ws-conditions-node-editor
+            id="cne-with"
+        ></ha-ws-conditions-node-editor>
         <script>
             (() => {
                 const el = document.getElementById('cne-with');
@@ -252,7 +254,7 @@ export const WithConditions: Story = {
         );
         const conditions = inPanel<HaConditionsEditor>(
             panels(el)[0],
-            'ha-conditions-editor',
+            'ha-ws-conditions-editor',
         );
         await waitFor(() =>
             expect(shadowAll(conditions, '.condition-row')).toHaveLength(2),

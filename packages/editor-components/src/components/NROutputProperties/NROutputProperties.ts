@@ -1,9 +1,11 @@
 import '../NRTypedInput/NRTypedInput.js';
 
 import { css, html, LitElement } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import Sortable from 'sortablejs';
+
+import { defineElement } from '../../utils/define-element.js';
 
 export interface OutputPropertyRow {
     id: string;
@@ -20,7 +22,6 @@ export interface OutputPropertyValue {
     valueValue: string;
 }
 
-@customElement('nr-output-properties')
 export class NROutputProperties extends LitElement {
     @property({ type: Array }) keyTypes: string[] = ['msg', 'flow', 'global'];
     @property({ type: Array }) valueTypes: string[] = [
@@ -125,7 +126,7 @@ export class NROutputProperties extends LitElement {
             flex: 2 1 0%;
         }
 
-        .input-wrapper nr-typed-input {
+        .input-wrapper ha-ws-typed-input {
             width: 100%;
         }
 
@@ -438,23 +439,23 @@ export class NROutputProperties extends LitElement {
                                               ⋮⋮
                                           </span>
                                           <div class="input-wrapper input-key">
-                                              <nr-typed-input
+                                              <ha-ws-typed-input
                                                   .types=${this.keyTypes}
                                                   .type=${row.keyType}
                                                   .value=${row.keyValue}
                                                   @value-changed=${(e: CustomEvent) => this._handleKeyChange(row.id, e)}
-                                              ></nr-typed-input>
+                                              ></ha-ws-typed-input>
                                           </div>
                                           <span class="equals">=</span>
                                           <div
                                               class="input-wrapper input-value"
                                           >
-                                              <nr-typed-input
+                                              <ha-ws-typed-input
                                                   .types=${this.valueTypes}
                                                   .type=${row.valueType}
                                                   .value=${row.valueValue}
                                                   @value-changed=${(e: CustomEvent) => this._handleValueChange(row.id, e)}
-                                              ></nr-typed-input>
+                                              ></ha-ws-typed-input>
                                           </div>
                                           <button
                                               class="remove"
@@ -480,6 +481,8 @@ export class NROutputProperties extends LitElement {
 
 declare global {
     interface HTMLElementTagNameMap {
-        'nr-output-properties': NROutputProperties;
+        'ha-ws-output-properties': NROutputProperties;
     }
 }
+
+defineElement('ha-ws-output-properties', NROutputProperties);

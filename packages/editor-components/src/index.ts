@@ -10,13 +10,13 @@ export type {
     LogicalCondition,
 } from './utils/condition-utils.js';
 
-// <ha-entity-selector> and its registry base class
+// <ha-ws-entity-selector> and its registry base class
 export type { HaEntityState } from './components/HaSelector/HaEntitySelector.js';
 export { HaEntitySelector } from './components/HaSelector/HaEntitySelector.js';
 export type { HaSelectorItem } from './components/HaSelector/HaRegistrySelector.js';
 export { HaRegistrySelector } from './components/HaSelector/HaRegistrySelector.js';
 
-// <ha-conditions-editor>
+// <ha-ws-conditions-editor>
 export type {
     ComboboxFieldDef,
     ConditionFieldDef,
@@ -29,19 +29,19 @@ export {
     HaConditionsEditor,
 } from './components/HaConditionsEditor/HaConditionsEditor.js';
 
-// <ha-conditions-node-editor>
+// <ha-ws-conditions-node-editor>
 export type { OutputValue } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 export { HaConditionsNodeEditor } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 
-// <vaadin-select-arrow>
+// <ha-ws-select-arrow>
 export type { SelectArrowItem } from './components/VaadinSelectArrow.js';
 export { VaadinSelectArrow } from './components/VaadinSelectArrow.js';
 
-// <nr-select>
+// <ha-ws-select>
 export type { NRSelectItem } from './components/NRSelect/NRSelect.js';
 export { NRSelect } from './components/NRSelect/NRSelect.js';
 
-// <nr-typed-input>
+// <ha-ws-typed-input>
 export type {
     AutoCompleteOption,
     EditorEditOptions,
@@ -51,6 +51,6 @@ export type {
 } from './components/NRTypedInput/NRTypedInput.js';
 export { NRTypedInput } from './components/NRTypedInput/NRTypedInput.js';
 
-// <nr-output-properties>
+// <ha-ws-output-properties>
 export type { OutputPropertyValue } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';

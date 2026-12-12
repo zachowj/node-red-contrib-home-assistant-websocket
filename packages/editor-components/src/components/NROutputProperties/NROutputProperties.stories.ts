@@ -20,14 +20,14 @@ import type {
 } from './NROutputProperties.js';
 
 function properties(canvasElement: HTMLElement): NROutputProperties {
-    return host<NROutputProperties>(canvasElement, 'nr-output-properties');
+    return host<NROutputProperties>(canvasElement, 'ha-ws-output-properties');
 }
 
 /** The [key, value] typed inputs of each row. */
 function rowInputs(el: NROutputProperties): [NRTypedInput, NRTypedInput][] {
     return shadowAll(el, '.property-row').map((row) => {
         const [key, value] =
-            row.querySelectorAll<NRTypedInput>('nr-typed-input');
+            row.querySelectorAll<NRTypedInput>('ha-ws-typed-input');
         return [key, value];
     });
 }
@@ -39,7 +39,7 @@ const textOf = (input: NRTypedInput) =>
         'input#input, vaadin-combo-box.ac-input input',
     );
 const typeOf = (input: NRTypedInput) =>
-    shadow<VaadinSelectLike>(input, 'nr-select.type-select');
+    shadow<VaadinSelectLike>(input, 'ha-ws-select.type-select');
 
 /** The values passed to the most recent values-changed event. */
 function lastEmitted(spy: unknown): OutputPropertyValue[] {
@@ -51,7 +51,7 @@ function lastEmitted(spy: unknown): OutputPropertyValue[] {
 const meta: Meta = {
     title: 'Node-RED/NROutputProperties',
     tags: ['autodocs'],
-    component: 'nr-output-properties',
+    component: 'ha-ws-output-properties',
     argTypes: {
         keyTypes: { control: 'object' },
         valueTypes: { control: 'object' },
@@ -72,11 +72,11 @@ export const Default: Story = {
         onValuesChanged: fn(),
     },
     render: (args) => html`
-        <nr-output-properties
+        <ha-ws-output-properties
             .keyTypes=${args.keyTypes}
             .valueTypes=${args.valueTypes}
             @values-changed=${(e: CustomEvent) => args.onValuesChanged?.(e.detail.values)}
-        ></nr-output-properties>
+        ></ha-ws-output-properties>
     `,
     play: async ({ canvasElement, args, userEvent, step }) => {
         const el = properties(canvasElement);
@@ -217,7 +217,7 @@ export const Programmatic: Story = {
                     <button
                         @click=${() => {
                             const component = document.querySelector(
-                                'nr-output-properties',
+                                'ha-ws-output-properties',
                             );
                             if (component) {
                                 component.setValues(initialValues);
@@ -229,7 +229,7 @@ export const Programmatic: Story = {
                     <button
                         @click=${() => {
                             const component = document.querySelector(
-                                'nr-output-properties',
+                                'ha-ws-output-properties',
                             );
                             if (component) {
                                 const values = component.getValues();
@@ -244,7 +244,7 @@ export const Programmatic: Story = {
                     <button
                         @click=${() => {
                             const component = document.querySelector(
-                                'nr-output-properties',
+                                'ha-ws-output-properties',
                             );
                             if (component) {
                                 component.setValues([]);
@@ -254,14 +254,14 @@ export const Programmatic: Story = {
                         Clear All
                     </button>
                 </div>
-                <nr-output-properties
+                <ha-ws-output-properties
                     .keyTypes=${['msg', 'flow', 'global']}
                     .valueTypes=${['str', 'num', 'bool', 'json', 'msg', 'flow', 'global']}
                     @values-changed=${(e: CustomEvent) => {
                         // eslint-disable-next-line no-console
                         console.log('Values changed:', e.detail.values);
                     }}
-                ></nr-output-properties>
+                ></ha-ws-output-properties>
             </div>
         `;
     },

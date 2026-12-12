@@ -64,7 +64,7 @@ export async function retype(
     });
 }
 
-/** A vaadin-select (or a subclass such as nr-select or vaadin-select-arrow). */
+/** A vaadin-select (or a subclass such as ha-ws-select or ha-ws-select-arrow). */
 export type VaadinSelectLike = HTMLElement & {
     value: string;
     opened: boolean;

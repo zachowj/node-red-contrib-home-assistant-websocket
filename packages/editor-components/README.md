@@ -4,13 +4,13 @@ Lit web components for building Node-RED node editor UIs, with a focus on Home A
 
 ## Components
 
-- `ha-conditions-node-editor`: list of outputs, each with a title, a condition tree, and optional custom output properties. Fires `outputs-changed` `{ outputs }`.
-- `ha-conditions-editor`: recursive and/or/not condition tree editor with drag and drop, driven by `conditionTypes` and `conditions`. Fires `conditions-changed` `{ conditions }`.
-- `ha-entity-selector`: Home Assistant entity combo box; items come from a property, a global variable, or an API URL. Fires `value-changed` `{ value }`.
-- `nr-typed-input`: Lit port of Node-RED's `typedInput` (str, num, bool, json, jsonata, msg, flow, global, env, node, …). Fires `value-changed` `{ type, value }`.
-- `nr-select`: Node-RED–styled select.
-- `vaadin-select-arrow`: Vaadin select with Node-RED styling.
-- `nr-output-properties`: editable list of key/value rows, each side a typed input. Fires `values-changed` `{ values }`.
+- `ha-ws-conditions-node-editor`: list of outputs, each with a title, a condition tree, and optional custom output properties. Fires `outputs-changed` `{ outputs }`.
+- `ha-ws-conditions-editor`: recursive and/or/not condition tree editor with drag and drop, driven by `conditionTypes` and `conditions`. Fires `conditions-changed` `{ conditions }`.
+- `ha-ws-entity-selector`: Home Assistant entity combo box; items come from a property, a global variable, or an API URL. Fires `value-changed` `{ value }`.
+- `ha-ws-typed-input`: Lit port of Node-RED's `typedInput` (str, num, bool, json, jsonata, msg, flow, global, env, node, …). Fires `value-changed` `{ type, value }`.
+- `ha-ws-select`: Node-RED–styled select.
+- `ha-ws-select-arrow`: Vaadin select with Node-RED styling.
+- `ha-ws-output-properties`: editable list of key/value rows, each side a typed input. Fires `values-changed` `{ values }`.
 
 All events bubble and are `composed`. The container components also expose `getValues()` / `setValues()` and a `value` getter/setter (the setter accepts an array or a JSON string), so they work with jQuery `.val()`.
 
@@ -24,7 +24,7 @@ Build the library (see below), then load the bundle and the theme variables in y
 <link rel="stylesheet" href="nrwc-variables.css" />
 <script type="module" src="nrwc.js"></script>
 
-<ha-conditions-node-editor id="outputs"></ha-conditions-node-editor>
+<ha-ws-conditions-node-editor id="outputs"></ha-ws-conditions-node-editor>
 
 <script type="module">
   const editor = document.getElementById("outputs");
@@ -42,7 +42,7 @@ When used as a package, the entry points are:
 
 ### Node-RED integration
 
-`nr-typed-input` uses the Node-RED editor's `window.RED` APIs when they exist: `RED.settings.context` for context stores, `RED.utils.getContextKeys` for autocomplete, the `RED.editor.editJSON` / `editExpression` / `editBuffer` editors, and `RED.view.selectNodes` for node pickers. Outside Node-RED these features fall back gracefully. You can supply settings yourself with `NRTypedInput.setSettings(...)`.
+`ha-ws-typed-input` uses the Node-RED editor's `window.RED` APIs when they exist: `RED.settings.context` for context stores, `RED.utils.getContextKeys` for autocomplete, the `RED.editor.editJSON` / `editExpression` / `editBuffer` editors, and `RED.view.selectNodes` for node pickers. Outside Node-RED these features fall back gracefully. You can supply settings yourself with `NRTypedInput.setSettings(...)`.
 
 ### Theming
 

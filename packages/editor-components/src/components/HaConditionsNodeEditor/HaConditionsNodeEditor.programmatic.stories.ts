@@ -10,7 +10,7 @@ import type { HaConditionsNodeEditor } from './HaConditionsNodeEditor.js';
 const meta: Meta = {
     title: 'Home Assistant/HaConditionsNodeEditor',
     tags: ['autodocs'],
-    component: 'ha-conditions-node-editor',
+    component: 'ha-ws-conditions-node-editor',
 };
 
 export default meta;
@@ -18,7 +18,9 @@ type Story = StoryObj;
 
 export const Programmatic: Story = {
     render: () => html`
-        <ha-conditions-node-editor id="haoutputs"></ha-conditions-node-editor>
+        <ha-ws-conditions-node-editor
+            id="haoutputs"
+        ></ha-ws-conditions-node-editor>
         <div style="display:flex; gap:8px; margin-top:8px">
             <button id="add">Add Output</button>
             <button id="get">Get Values</button>
@@ -80,7 +82,7 @@ export const Programmatic: Story = {
     play: async ({ canvasElement, userEvent, step }) => {
         const el = host<HaConditionsNodeEditor>(
             canvasElement,
-            'ha-conditions-node-editor',
+            'ha-ws-conditions-node-editor',
         );
         const button = (id: string) =>
             host<HTMLButtonElement>(canvasElement, `#${id}`);

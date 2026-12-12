@@ -4,7 +4,7 @@ The Lit web components used by the node editors (typed input, output properties,
 
 ## Why
 
-- **The components change together with the nodes.** Moving condition editing onto `ha-conditions-node-editor` changes both the components and the node configs and migrations. One package in the same repo means one PR per change, with no version bumps between repos.
+- **The components change together with the nodes.** Moving condition editing onto `ha-ws-conditions-node-editor` changes both the components and the node configs and migrations. One package in the same repo means one PR per change, with no version bumps between repos.
 - **No external consumers.** The components exist for this repo, so a published library would add release work with nothing to gain.
 - **Separate toolchain.** The components need Lit decorators (`experimentalDecorators`, `useDefineForClassFields: false`), Storybook and Playwright browser tests. A separate package keeps those settings out of the root `tsconfig.editor.json` and the server build.
 
