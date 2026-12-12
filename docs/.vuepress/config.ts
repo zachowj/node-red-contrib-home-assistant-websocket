@@ -156,6 +156,7 @@ export default defineUserConfig({
                     items: sidebarLinks([
                         '/guide/development',
                         '/guide/documentation',
+                        '/guide/editor-components',
                     ]),
                 },
             ],

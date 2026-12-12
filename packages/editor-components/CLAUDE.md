@@ -93,6 +93,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `conditions-changed` `{conditions}` (IDs stripped)
   - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select, the number field, the property combobox and the selectors (an array from a `multiple` selector)
   - `outputs-changed`
+  - a plain `change` `Event` (bubbles, not composed), on user input only, from NRTypedInput, the number field, the property combobox and the selectors: what Node-RED revalidates a bound field on
   - `option-select` `{value, index}` from the listbox
   - `menu-select` `{value}` from the menu, before its `popover-close`
   - `change` `{value}` from NREditableList (the `change` and `value-changed` events of its rows are stopped there)

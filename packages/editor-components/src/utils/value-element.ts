@@ -7,6 +7,10 @@ type Constructor<T> = new (...args: any[]) => T;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type AbstractConstructor<T> = abstract new (...args: any[]) => T;
 
+/** Whether Node-RED's validation has marked a host with this `class`. */
+export const hasInputError = (className: string | null): boolean =>
+    !!className?.split(' ').includes('input-error');
+
 export declare class ValueElement<V = string> {
     value: V;
     protected upgradeProperties(...names: string[]): void;

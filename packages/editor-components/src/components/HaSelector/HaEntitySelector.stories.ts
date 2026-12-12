@@ -422,3 +422,24 @@ export const InsideConditionsEditor: Story = {
         </div>
     `,
 };
+
+/** Node-RED's validation marks the field it binds to with `input-error`. */
+export const MarkedInvalidByNodeRed: Story = {
+    render: () =>
+        html`<ha-ws-entity-selector
+            class="input-error"
+            label="Calendar"
+            .items=${SAMPLE_ENTITIES}
+        ></ha-ws-entity-selector>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = selector(canvasElement);
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+
+        let changes = 0;
+        el.addEventListener('change', () => changes++);
+        await openPicker(userEvent, el);
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(changes).toBe(1));
+    },
+};

@@ -13,7 +13,7 @@ import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
 import { t } from '../../utils/translate.js';
-import { ValueElementMixin } from '../../utils/value-element.js';
+import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 
 export type { EditorEditOptions, NRSettings };
@@ -1434,7 +1434,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         const invalid =
             !!error ||
             this._hostInvalid === 'true' ||
-            !!this._hostClass?.split(' ').includes('input-error');
+            hasInputError(this._hostClass);
         const required = this._hostRequired === 'true';
 
         const isCred = type?.value === 'cred';

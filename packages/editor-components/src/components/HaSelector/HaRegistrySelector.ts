@@ -19,7 +19,7 @@ import {
 import { filterItems } from '../../utils/filter-items.js';
 import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
-import { ValueElementMixin } from '../../utils/value-element.js';
+import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
@@ -296,9 +296,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     }
 
     protected override get invalid() {
-        return this._hostClass?.split(' ').includes('input-error')
-            ? 'true'
-            : super.invalid;
+        return hasInputError(this._hostClass) ? 'true' : super.invalid;
     }
 
     private _removeAt(index: number) {

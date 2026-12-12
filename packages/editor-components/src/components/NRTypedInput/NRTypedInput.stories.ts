@@ -1060,3 +1060,26 @@ export const Interactive: Story = {
         `;
     },
 };
+
+/** A long option label ends in an ellipsis instead of leaving a narrow field. */
+export const LongOptionInNarrowField: Story = {
+    render: () =>
+        html`<ha-ws-typed-input
+            style="width: 200px"
+            .types=${['date']}
+            type="date"
+            value=""
+        ></ha-ws-typed-input>`,
+    play: async ({ canvasElement }) => {
+        const el = typedInput(canvasElement);
+        await el.updateComplete;
+        const option = el.shadowRoot!.querySelector(
+            'ha-ws-select.option-select',
+        )!;
+        await waitFor(() =>
+            expect(option.getBoundingClientRect().right).toBeLessThanOrEqual(
+                el.getBoundingClientRect().right,
+            ),
+        );
+    },
+};
