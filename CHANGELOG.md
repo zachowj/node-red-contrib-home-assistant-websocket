@@ -2,6 +2,26 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.87.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.86.0...v0.87.0) (2026-12-12)
+
+
+### Features
+
+* **entity-config:** add optional Entity ID field ([#2200](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2200)) ([8c49d93](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8c49d93a957211d8f187abd8f6164af4fb1642de))
+
+
+### Bug Fixes
+
+* **editor:** mention creating an entity config in the warning text ([#2201](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2201)) ([b7b3555](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/b7b35556ec34bd99e084eaa444ac78d4e3c22a38))
+* handle async errors in timers, optional inputs and get mode ([#2199](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2199)) ([efaff68](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/efaff6848f064b246598e9f2c88d7b986b2914ed))
+* **poll-state:** skip polling while Home Assistant is not running ([#2197](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2197)) ([b65f1bd](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/b65f1bd49cd73c0cfc56485887add26f25a70112))
+* **webhook:** pass webhook id as triggerId to output properties ([#2195](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2195)) ([9ad3a96](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/9ad3a967d34b2e677324d302716521def31f9324))
+
+
+### Documentation
+
+* **adr:** remove duplicate allowlisted-routes ADR ([#2198](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2198)) ([8725a00](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8725a00cdfdfc4f3056e78d6715f0b893484d059))
+
 ## [0.86.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.85.2...v0.86.0) (2026-12-11)
 
 
