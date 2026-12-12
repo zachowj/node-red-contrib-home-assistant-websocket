@@ -11,6 +11,7 @@ Lit web components for building Node-RED node editor UIs, with a focus on Home A
 - `ha-ws-select`: Node-RED–styled select.
 - `ha-ws-select-arrow`: Vaadin select with Node-RED styling.
 - `ha-ws-output-properties`: editable list of key/value rows, each side a typed input. Fires `values-changed` `{ values }`.
+- `ha-ws-anchored-popover`: top-layer popover that stays attached to its `anchor` element. Set `open` to show it. Fires `popover-close` when it dismisses itself.
 
 All events bubble and are `composed`. The container components also expose `getValues()` / `setValues()` and a `value` getter/setter (the setter accepts an array or a JSON string), so they work with jQuery `.val()`.
 
@@ -69,11 +70,11 @@ Lint and format run from the repo root (`pnpm lint`). The repo's Husky hooks run
 
 Tests run with Vitest in three projects, chosen by filename:
 
-| Project     | Files                             | Runs in               |
-| ----------- | --------------------------------- | --------------------- |
-| `unit`      | `src/utils/**/*.spec.ts`          | Node                  |
-| `storybook` | `*.stories.ts` (play functions)   | Chromium (Playwright) |
-| `e2e`       | `src/components/**/*.e2e.spec.ts` | Chromium (Playwright) |
+| Project     | Files                             | Runs in                   |
+| ----------- | --------------------------------- | ------------------------- |
+| `unit`      | `src/utils/**/*.spec.ts`          | Node                      |
+| `storybook` | `*.stories.ts` (play functions)   | Chromium (Playwright)     |
+| `e2e`       | `src/components/**/*.e2e.spec.ts` | Chromium, Firefox, WebKit |
 
 ```bash
 pnpm test:unit        # unit tests only, no browser needed
@@ -86,7 +87,7 @@ pnpm test             # watch mode
 The browser projects need Playwright browsers. On Linux they also need system libraries:
 
 ```bash
-pnpm exec playwright install
+pnpm exec playwright install   # all of Chromium, Firefox and WebKit
 ./scripts/install-playwright-deps.sh   # Linux system dependencies
 # or both at once:
 pnpm exec playwright install --with-deps

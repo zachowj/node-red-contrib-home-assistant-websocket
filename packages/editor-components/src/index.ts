@@ -61,3 +61,7 @@ export { NRTypedInput } from './components/NRTypedInput/NRTypedInput.js';
 // <ha-ws-output-properties>
 export type { OutputPropertyValue } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';
+
+// <ha-ws-anchored-popover>
+export type { PopoverMode } from './components/AnchoredPopover/AnchoredPopover.js';
+export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js';

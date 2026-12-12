@@ -39,3 +39,4 @@ coverage/
 .eslintcache
 vitest-results.json
 junit.xml
+.vitest/
