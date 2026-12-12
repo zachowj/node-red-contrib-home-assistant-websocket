@@ -452,6 +452,82 @@ describe('WaitUntilController', () => {
         });
     });
 
+    describe('when building the output fails', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+            const red = mockDeep<NodeAPI>();
+            red._.mockImplementation((key: string) => key);
+            setRED(red);
+        });
+
+        async function startWaitWithFailingOutput() {
+            const error = new Error('output failed');
+            const typedInputService = mock<TypedInputService>();
+            typedInputService.getValue.mockRejectedValue(error);
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockResolvedValue(true);
+            const context = createTestContext(comparatorService, {
+                outputProperties: [
+                    {
+                        property: 'result',
+                        propertyType: 'msg',
+                        value: '',
+                        valueType: 'entityState',
+                    },
+                ],
+                typedInputService,
+            });
+            const send = vi.fn();
+            const done = vi.fn();
+
+            await context.onInput({
+                message: { payload: { entity_id: 'light.kitchen' } },
+                parsedMessage: context.parsedMessage('1'),
+                send,
+                done,
+            });
+
+            return {
+                ...context,
+                done,
+                error,
+                eventHandler: getStateChangeHandler(context.clientEvents),
+                send,
+            };
+        }
+
+        it.each([
+            {
+                outcome: 'timeout',
+                trigger: async () => {
+                    await vi.advanceTimersByTimeAsync(1000);
+                },
+            },
+            {
+                outcome: 'match',
+                trigger: async (
+                    eventHandler: (evt: typeof matchingEvent) => unknown,
+                ) => {
+                    await eventHandler(matchingEvent);
+                },
+            },
+        ])(
+            'completes the input once with the error for a $outcome',
+            async ({ trigger }) => {
+                const { done, error, eventHandler, node, send } =
+                    await startWaitWithFailingOutput();
+
+                await trigger(eventHandler);
+                const resetDone = vi.fn();
+                node.emit('input', { reset: true }, vi.fn(), resetDone);
+                await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+
+                expect(send).not.toHaveBeenCalled();
+                expect(done).toHaveBeenCalledExactlyOnceWith(error);
+            },
+        );
+    });
+
     describe('when a match is building its output', () => {
         beforeEach(() => {
             vi.useFakeTimers();

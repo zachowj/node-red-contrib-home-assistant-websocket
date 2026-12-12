@@ -1,9 +1,22 @@
 import { NodeAPI } from 'node-red';
-import { beforeAll, describe, expect, it } from 'vitest';
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import HomeAssistantError from '../../../../src/common/errors/HomeAssistantError';
-import { getErrorData } from '../../../../src/common/errors/inputErrorHandler';
+import {
+    getErrorData,
+    setIntervalWithErrorHandling,
+    setTimeoutWithErrorHandling,
+} from '../../../../src/common/errors/inputErrorHandler';
+import Status from '../../../../src/common/status/Status';
 import { setRED } from '../../../../src/globals';
 
 describe('getErrorData', function () {
@@ -32,4 +45,52 @@ describe('getErrorData', function () {
             expect(statusMessage).toBe(status);
         },
     );
+});
+
+describe.each([
+    { name: 'setTimeoutWithErrorHandling', start: setTimeoutWithErrorHandling },
+    {
+        name: 'setIntervalWithErrorHandling',
+        start: setIntervalWithErrorHandling,
+    },
+])('$name', function ({ start }) {
+    beforeAll(function () {
+        const nodeApi = mock<NodeAPI>();
+        nodeApi._.mockImplementation((key: string) => key);
+        setRED(nodeApi);
+    });
+
+    beforeEach(function () {
+        vi.useFakeTimers();
+    });
+
+    afterEach(function () {
+        vi.useRealTimers();
+    });
+
+    it.each([
+        {
+            kind: 'throws',
+            callback: (error: Error) => () => {
+                throw error;
+            },
+        },
+        {
+            kind: 'rejects',
+            callback: (error: Error) => async () => {
+                throw error;
+            },
+        },
+    ])('handles a callback that $kind', async function ({ callback }) {
+        const error = new Error('failed');
+        const done = vi.fn();
+        const status = mock<Status>();
+
+        const id = start(callback(error), 100, { done, status });
+        await vi.advanceTimersByTimeAsync(100);
+        clearInterval(id);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(error);
+        expect(status.setFailed).toHaveBeenCalledOnce();
+    });
 });

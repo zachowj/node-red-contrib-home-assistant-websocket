@@ -133,7 +133,7 @@ export default class SelectController extends InputOutputController<
         send,
     }: InputProperties) {
         if (this.node.config.mode === ValueIntegrationMode.Get) {
-            this.#onInputModeGet({ done, message, parsedMessage, send });
+            await this.#onInputModeGet({ done, message, parsedMessage, send });
         } else if (this.node.config.mode === ValueIntegrationMode.Set) {
             await this.#onInputModeSet({ done, message, parsedMessage, send });
         } else {

@@ -37,8 +37,13 @@ class TestNode extends EventEmitter {
     }
 }
 
-function createNumberController(haConfig: Record<string, unknown> = {}) {
+function createNumberController(
+    haConfig: Record<string, unknown> = {},
+    mode = ValueIntegrationMode.Set,
+) {
     const node = new TestNode();
+    node.config.mode = mode;
+    const status = mock<Status>();
     const integration = mock<InputEntityIntegration>({
         isConnected: true,
         isIntegrationLoaded: true,
@@ -51,7 +56,7 @@ function createNumberController(haConfig: Record<string, unknown> = {}) {
     // eslint-disable-next-line no-new
     new NumberController({
         node: node as unknown as NumberNode,
-        status: mock<Status>(),
+        status,
         inputService: new InputService<NumberNodeProperties>({
             inputs,
             nodeConfig: node.config,
@@ -71,6 +76,7 @@ function createNumberController(haConfig: Record<string, unknown> = {}) {
 
     return {
         integration,
+        status,
         async input(payload: unknown) {
             const done = vi.fn<NodeDone>();
             await inputHandler({ payload }, vi.fn<NodeSend>(), done);
@@ -129,4 +135,19 @@ describe('NumberController', function () {
             );
         },
     );
+
+    it('completes a get input with the error when getting the value fails', async function () {
+        const { input, status } = createNumberController(
+            {},
+            ValueIntegrationMode.Get,
+        );
+        const error = new Error('status failed');
+        status.setSuccess.mockImplementation(() => {
+            throw error;
+        });
+
+        const { done } = await input(1);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(error);
+    });
 });
