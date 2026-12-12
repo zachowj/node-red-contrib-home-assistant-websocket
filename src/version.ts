@@ -1,1 +1,1 @@
-export default '0.86.0'; // x-release-please-version
+export default '0.87.0'; // x-release-please-version
