@@ -1,0 +1,237 @@
+import './NREditableList.js';
+
+import { html } from 'lit';
+import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import type { NREditableList } from './NREditableList.js';
+
+interface Fixture {
+    list: NREditableList<string>;
+    changes: string[][];
+}
+
+async function mount(items = ['a', 'b', 'c']): Promise<Fixture> {
+    const list = document.createElement(
+        'ha-ws-editable-list',
+    ) as NREditableList<string>;
+    list.sortable = true;
+    list.renderItem = (item, _index, update) =>
+        html`<input
+            aria-label="Item"
+            .value=${item}
+            @change=${(e: Event) =>
+                update((e.target as HTMLInputElement).value)}
+        />`;
+    const fx: Fixture = { list, changes: [] };
+    list.addEventListener('change', (e) =>
+        fx.changes.push((e as CustomEvent).detail.value),
+    );
+    document.body.append(list);
+    list.value = items;
+    await list.updateComplete;
+    return fx;
+}
+
+const all = <T extends HTMLElement = HTMLElement>(
+    fx: Fixture,
+    selector: string,
+) => [...fx.list.shadowRoot!.querySelectorAll<T>(selector)];
+
+const shown = (fx: Fixture) =>
+    all<HTMLInputElement>(fx, 'input').map((i) => i.value);
+
+const focused = (fx: Fixture) => fx.list.shadowRoot!.activeElement;
+
+const announced = (fx: Fixture) =>
+    all(fx, '[role="status"]')[0].textContent!.trim();
+
+async function press(fx: Fixture, keys: string) {
+    await userEvent.keyboard(keys);
+    await fx.list.updateComplete;
+}
+
+afterEach(() => {
+    document.body.innerHTML = '';
+});
+
+describe('ha-ws-editable-list keyboard', () => {
+    it('moves a row with Alt+Down and Alt+Up, keeping focus and announcing', async () => {
+        const fx = await mount();
+        const first = all<HTMLInputElement>(fx, 'input')[0];
+        all(fx, '.handle')[0].focus();
+
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+
+        expect(shown(fx)).toEqual(['b', 'a', 'c']);
+        expect(focused(fx)).toBe(all(fx, '.handle')[1]);
+        expect(announced(fx)).toBe('Moved to position 2 of 3');
+        // the row moved; it wasn't rebuilt
+        expect(all(fx, 'input')[1]).toBe(first);
+
+        await press(fx, '{Alt>}{ArrowUp}{/Alt}');
+
+        expect(shown(fx)).toEqual(['a', 'b', 'c']);
+        expect(focused(fx)).toBe(all(fx, '.handle')[0]);
+        expect(announced(fx)).toBe('Moved to position 1 of 3');
+        expect(fx.changes).toEqual([
+            ['b', 'a', 'c'],
+            ['a', 'b', 'c'],
+        ]);
+    });
+
+    it('announces a move again when it reads the same as the last', async () => {
+        const fx = await mount(['a', 'b']);
+        const region = all(fx, '[role="status"]')[0];
+        all(fx, '.handle')[0].focus();
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+        const first = region.textContent;
+
+        // the other row, to the same position
+        all(fx, '.handle')[0].focus();
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+
+        expect(announced(fx)).toBe('Moved to position 2 of 2');
+        expect(region.textContent).not.toBe(first);
+    });
+
+    it('does nothing past either end or without Alt', async () => {
+        const fx = await mount(['a', 'b']);
+        all(fx, '.handle')[0].focus();
+
+        await press(fx, '{Alt>}{ArrowUp}{/Alt}');
+        await press(fx, '{ArrowDown}');
+        all(fx, '.handle')[1].focus();
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+
+        expect(shown(fx)).toEqual(['a', 'b']);
+        expect(fx.changes).toEqual([]);
+    });
+
+    it('keeps focus in the list after removing a row', async () => {
+        const fx = await mount(['a', 'b']);
+        all(fx, '.remove')[0].focus();
+
+        await press(fx, '{Enter}');
+
+        expect(shown(fx)).toEqual(['b']);
+        expect(focused(fx)).toBe(all(fx, '.remove')[0]);
+
+        await press(fx, '{Enter}');
+
+        expect(shown(fx)).toEqual([]);
+        expect(focused(fx)).toBe(all(fx, '.add')[0]);
+    });
+
+    it('has no handles unless sortable', async () => {
+        const fx = await mount();
+        fx.list.sortable = false;
+        await fx.list.updateComplete;
+
+        expect(all(fx, '.handle')).toEqual([]);
+    });
+});
+
+// Sortable starts a drag a tick after `dragstart`, and Playwright can drop
+// sooner than that (seen in WebKit under load). A person can't.
+describe('ha-ws-editable-list drag', { retry: 2 }, () => {
+    const drag = async (fx: Fixture, from: number, to: number) => {
+        await userEvent.dragAndDrop(
+            all(fx, '.handle')[from],
+            all(fx, '.row')[to],
+        );
+        await fx.list.updateComplete;
+    };
+
+    it('moves a row by its handle and fires one change', async () => {
+        const fx = await mount();
+        const [a, b] = all(fx, '.row');
+
+        await drag(fx, 0, 2);
+
+        await expect.poll(() => shown(fx)).toEqual(['b', 'c', 'a']);
+        expect(fx.list.value).toEqual(['b', 'c', 'a']);
+        expect(fx.changes).toEqual([['b', 'c', 'a']]);
+        expect(all(fx, '.row')).toHaveLength(3);
+        // only the moved row is rebuilt
+        expect(all(fx, '.row')[0]).toBe(b);
+        expect(all(fx, '.row')[2]).not.toBe(a);
+    });
+
+    it('stays in step with its data over several drags and a removal', async () => {
+        const fx = await mount();
+
+        await drag(fx, 2, 0);
+        await expect.poll(() => shown(fx)).toEqual(['c', 'a', 'b']);
+        await drag(fx, 0, 1);
+        await expect.poll(() => shown(fx)).toEqual(['a', 'c', 'b']);
+        await userEvent.click(all(fx, '.remove')[1]);
+        await fx.list.updateComplete;
+
+        expect(shown(fx)).toEqual(['a', 'b']);
+        expect(all(fx, '.row')).toHaveLength(2);
+        expect(fx.list.value).toEqual(['a', 'b']);
+    });
+});
+
+describe('ha-ws-editable-list events and slot', () => {
+    it('lets only its own change out', async () => {
+        const fx = await mount(['a']);
+        const outside: unknown[] = [];
+        document.body.addEventListener('change', (e) =>
+            outside.push((e as CustomEvent).detail?.value),
+        );
+
+        await userEvent.fill(all(fx, 'input')[0], 'z');
+        await userEvent.tab();
+
+        expect(outside).toEqual([['z']]);
+    });
+
+    it('keeps a row control’s value-changed inside', async () => {
+        const fx = await mount(['a']);
+        let outside = 0;
+        document.body.addEventListener('value-changed', () => outside++);
+
+        all(fx, 'input')[0].dispatchEvent(
+            new CustomEvent('value-changed', {
+                bubbles: true,
+                composed: true,
+            }),
+        );
+
+        expect(outside).toBe(0);
+    });
+
+    it('is not confused by row content that uses its class names', async () => {
+        const fx = await mount(['a', 'b']);
+        fx.list.renderItem = (item) =>
+            html`<button type="button" class="remove">${item}</button>`;
+        await fx.list.updateComplete;
+        const own = () => all(fx, 'ol > .row > .remove');
+        own()[0].focus();
+
+        await press(fx, '{Enter}');
+
+        expect(focused(fx)).toBe(own()[0]);
+    });
+
+    it('shows header buttons beside the label and names the list by it', async () => {
+        const fx = await mount();
+        const button = document.createElement('button');
+        button.slot = 'header';
+        button.textContent = 'Refresh';
+        fx.list.append(button);
+        fx.list.label = 'Tags';
+        await fx.list.updateComplete;
+
+        const list = all(fx, 'ol')[0];
+        const title = fx.list.shadowRoot!.getElementById(
+            list.getAttribute('aria-labelledby')!,
+        )!;
+        expect(title.textContent).toBe('Tags');
+        const b = button.getBoundingClientRect();
+        expect(b.width).toBeGreaterThan(0);
+        expect(b.bottom).toBeLessThanOrEqual(list.getBoundingClientRect().top);
+    });
+});
