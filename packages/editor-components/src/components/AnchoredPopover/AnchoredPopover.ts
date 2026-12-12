@@ -1,4 +1,10 @@
-import { css, html, LitElement, type PropertyValues } from 'lit';
+import {
+    css,
+    type CSSResultGroup,
+    html,
+    LitElement,
+    type PropertyValues,
+} from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
@@ -58,7 +64,7 @@ export class AnchoredPopover extends LitElement {
     private static openStack: AnchoredPopover[] = [];
 
     // `margin` and `inset` undo the UA [popover] styles, which center it
-    static styles = css`
+    static styles: CSSResultGroup = css`
         :host {
             box-sizing: border-box;
             margin: 0;
@@ -75,6 +81,8 @@ export class AnchoredPopover extends LitElement {
 
     @property({ attribute: false }) anchor: HTMLElement | null = null;
     @property({ type: Boolean, reflect: true }) open = false;
+    /** Which edge of the anchor the popover lines up with. */
+    @property() align: 'start' | 'end' = 'start';
 
     /** Positioning path currently in use. */
     mode: PopoverMode = 'js';
@@ -124,7 +132,12 @@ export class AnchoredPopover extends LitElement {
         if (this.mode === 'anchor') {
             anchor.style.setProperty('anchor-name', this.anchorName);
             s.setProperty('position-anchor', this.anchorName);
-            s.setProperty('position-area', 'block-end span-inline-end');
+            s.setProperty(
+                'position-area',
+                this.align === 'end'
+                    ? 'block-end span-inline-start'
+                    : 'block-end span-inline-end',
+            );
             s.setProperty('width', 'anchor-size(width)');
             // flip-inline: a popover wider than its anchor can hit the edge
             s.setProperty(
@@ -210,6 +223,10 @@ export class AnchoredPopover extends LitElement {
         if (!this.open) return;
         this.open = false;
         this.teardown();
+        this.notifyClosed();
+    }
+
+    protected notifyClosed(): void {
         this.dispatchEvent(
             new CustomEvent('popover-close', { bubbles: true, composed: true }),
         );
@@ -243,9 +260,11 @@ export class AnchoredPopover extends LitElement {
         s.position = 'fixed';
         s.width = `${rect.width}px`;
         // a `min-width` on the popover can make it wider than its anchor
+        const left =
+            this.align === 'end' ? rect.right - this.offsetWidth : rect.left;
         s.left = `${Math.max(
             0,
-            Math.min(rect.left, window.innerWidth - EDGE - this.offsetWidth),
+            Math.min(left, window.innerWidth - EDGE - this.offsetWidth),
         )}px`;
         if (goAbove) {
             s.top = 'auto';

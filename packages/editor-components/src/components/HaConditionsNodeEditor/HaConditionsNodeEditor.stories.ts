@@ -25,7 +25,7 @@ function nodeEditor(canvasElement: HTMLElement): HaConditionsNodeEditor {
 }
 
 const panels = (el: HaConditionsNodeEditor) =>
-    shadowAll<HTMLElement>(el, 'vaadin-details');
+    shadowAll<HTMLElement>(el, '.output');
 const titles = (el: HaConditionsNodeEditor) =>
     panels(el).map((p) => p.querySelector('.panel-title')?.textContent?.trim());
 
@@ -69,7 +69,9 @@ export const Default: Story = {
             'starts with one open output and no conditions',
             async () => {
                 await expect(titles(el)).toEqual(['Output 1']);
-                await expect(panels(el)[0]).toHaveAttribute('opened');
+                await expect(inPanel(panels(el)[0], 'details')).toHaveAttribute(
+                    'open',
+                );
                 await expect(el.getValues()).toEqual([
                     {
                         title: 'Output 1',
@@ -93,9 +95,9 @@ export const Default: Story = {
                         '+ Add Condition',
                     ),
                 );
-                const picker = shadow(conditions, '#picker-overlay');
+                const menu = shadow(conditions, 'ha-ws-menu');
                 const context = await waitFor(() =>
-                    buttonNamed(picker.querySelectorAll('button'), 'Context'),
+                    buttonNamed(shadowAll(menu, 'button'), 'Context'),
                 );
                 await userEvent.click(context);
 
@@ -187,7 +189,9 @@ export const Default: Story = {
             );
             // A new output opens so it can be edited right away.
             await waitFor(() =>
-                expect(panels(el)[2]).toHaveAttribute('opened'),
+                expect(inPanel(panels(el)[2], 'details')).toHaveAttribute(
+                    'open',
+                ),
             );
 
             await userEvent.click(

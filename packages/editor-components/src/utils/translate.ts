@@ -14,6 +14,10 @@ export const CORE_KEY_MAP = {
     'common.cancel': 'editor:common.label.cancel',
     'common.done': 'editor:common.label.done',
     'common.remove': 'editor:common.label.delete',
+    // No core string reads just "Cut", "Paste" or "More options"
+    'menu.copy': 'editor:clipboard.export.copy',
+    'menu.delete': 'editor:common.label.delete',
+    'menu.duplicate': 'editor:jsonEditor.duplicate',
     'picker.copy': 'editor:clipboard.export.copy',
     'picker.empty': 'editor:search.empty',
     // Node-RED 5 only; 3.1.1 falls back to our en-US

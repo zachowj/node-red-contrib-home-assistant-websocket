@@ -1,14 +1,12 @@
 import '../NRTypedInput/NRTypedInput.js';
 import '../HaSelector/HaEntitySelector.js';
+import '../NRMenu/NRMenu.js';
 
-import { Overlay } from '@vaadin/overlay';
-import { PositionMixin } from '@vaadin/overlay/src/vaadin-overlay-position-mixin.js';
 import {
     css,
     html,
     LitElement,
     type PropertyValues,
-    render as litRender,
     type TemplateResult,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -36,35 +34,12 @@ import {
     updateConditionAtPath,
 } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
+import { t } from '../../utils/translate.js';
 import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
-
-// Positioned overlay: base Overlay + PositionMixin so positionTarget works
-defineElement(
-    'ha-ws-positioned-overlay',
-    class extends PositionMixin(Overlay) {},
-);
-
-declare global {
-    interface HTMLElementTagNameMap {
-        'ha-ws-positioned-overlay': InstanceType<
-            ReturnType<typeof PositionMixin<typeof Overlay>>
-        >;
-    }
-}
+import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
 
 // Constants
 const DEBOUNCE_DELAY = 300;
-
-/** Minimal interface for the <ha-ws-positioned-overlay> element properties we use */
-type VaadinOverlay = HTMLElement & {
-    opened: boolean;
-    positionTarget: HTMLElement | null;
-    noVerticalOverlap: boolean;
-    modeless: boolean;
-    horizontalAlign: string;
-    renderer: ((root: HTMLElement) => void) | undefined;
-    requestContentUpdate(): void;
-};
 
 /** A select-dropdown field in a schema-driven condition type. */
 export interface SelectFieldDef {
@@ -233,6 +208,16 @@ export const BUILTIN_CONDITION_TYPES: Record<string, ConditionType> = {
     },
 };
 
+type MenuAction = 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
+
+/** The one menu open in the editor: a ⋮ button's, or an Add Condition's. */
+interface OpenMenu {
+    kind: 'actions' | 'add';
+    path: ConditionPath;
+    anchor: HTMLElement;
+    focus: 'first' | 'last';
+}
+
 export class HaConditionsEditor extends LitElement {
     // Shared clipboard across all instances for cross-component copy/paste
     private static _sharedClipboard: {
@@ -295,10 +280,7 @@ export class HaConditionsEditor extends LitElement {
     }
 
     @state() private _internalConditions: LogicalCondition;
-    @state() private _openMenuPath: number[] | null = null;
-    @state() private _addConditionPath: number[] | null = null;
-    @state() private _clipboardVersion: number = 0; // Tracks clipboard changes for UI updates
-    private _isInternalUpdate: boolean = false;
+    @state() private _menu: OpenMenu | null = null;
     private _emitChangeTimeout: number | null = null;
     private _sortableInstances: Map<string, Sortable> = new Map();
 
@@ -538,6 +520,10 @@ export class HaConditionsEditor extends LitElement {
             box-sizing: border-box;
         }
 
+        ha-ws-menu.add-menu::part(item) {
+            min-width: 200px;
+        }
+
         /* ===== Buttons ===== */
         .btn {
             padding: 6px 12px;
@@ -650,56 +636,6 @@ export class HaConditionsEditor extends LitElement {
             border-radius: 3px;
         }
 
-        .context-menu {
-            background: var(--nrwc-background, #fff);
-            border: 1px solid var(--nrwc-border-color-strong, #bbbbbb);
-            border-radius: 4px;
-            box-shadow: 0 2px 8px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
-            min-width: 150px;
-        }
-
-        .context-menu button,
-        .condition-type-picker button {
-            display: block;
-            width: 100%;
-            padding: 8px 12px;
-            border: none;
-            background: none;
-            text-align: left;
-            cursor: pointer;
-            font-size: 13px;
-            font-family: inherit;
-        }
-
-        .context-menu button:hover,
-        .condition-type-picker button:hover {
-            background: var(--nrwc-background-hover, #e6e6e6);
-        }
-
-        .context-menu button.danger {
-            color: var(--nrwc-text-color-error, #ad1625);
-        }
-
-        .context-menu button:first-child {
-            border-top-left-radius: 4px;
-            border-top-right-radius: 4px;
-        }
-
-        .context-menu button:last-child {
-            border-bottom-left-radius: 4px;
-            border-bottom-right-radius: 4px;
-        }
-
-        .condition-type-picker {
-            background: var(--nrwc-background, #fff);
-            border: 1px solid var(--nrwc-border-color-strong, #bbbbbb);
-            border-radius: 4px;
-            box-shadow: 0 2px 8px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
-            min-width: 200px;
-            max-height: 300px;
-            overflow-y: auto;
-        }
-
         /* Visual drop target for groups when dragging */
         .logical-group-body.sortable-drag-over {
             outline: 2px dashed rgba(0, 0, 0, 0.08);
@@ -756,7 +692,6 @@ export class HaConditionsEditor extends LitElement {
             condition: 'and',
             conditions: [],
         };
-        this._handleDocumentClick = this._handleDocumentClick.bind(this);
     }
 
     connectedCallback() {
@@ -766,12 +701,10 @@ export class HaConditionsEditor extends LitElement {
                 this.conditions,
             ) as LogicalCondition;
         }
-        document.addEventListener('click', this._handleDocumentClick);
     }
 
     disconnectedCallback() {
         super.disconnectedCallback();
-        document.removeEventListener('click', this._handleDocumentClick);
         this._sortableInstances.forEach((instance) => instance.destroy());
         this._sortableInstances.clear();
         this._closeTypedInputFloatingUI();
@@ -827,42 +760,11 @@ export class HaConditionsEditor extends LitElement {
     }
 
     // ===== Lifecycle and Event Handlers =====
-    /**
-     * Handles clicks outside of menus to close them
-     */
-    private _handleDocumentClick(e: MouseEvent) {
-        const path = e.composedPath();
-        // Close menu when clicking outside
-        if (this._openMenuPath) {
-            const insideMenu = path.some(
-                (el) =>
-                    el instanceof HTMLElement &&
-                    (el.classList.contains('context-menu') ||
-                        el.classList.contains('menu-button')),
-            );
-            if (!insideMenu) {
-                this._closeMenu();
-            }
-        }
-        // Close condition picker when clicking outside
-        if (this._addConditionPath) {
-            const insidePicker = path.some(
-                (el) =>
-                    el instanceof HTMLElement &&
-                    (el.classList.contains('condition-type-picker') ||
-                        el.hasAttribute('data-picker-anchor')),
-            );
-            if (!insidePicker) {
-                this._closeConditionPicker();
-            }
-        }
-    }
-
     willUpdate(changedProperties: PropertyValues) {
         if (
             changedProperties.has('conditions') &&
             this.conditions &&
-            !this._isInternalUpdate
+            !this._isCurrentTree(this.conditions)
         ) {
             this._internalConditions = ensureIds(
                 this.conditions,
@@ -870,78 +772,19 @@ export class HaConditionsEditor extends LitElement {
         }
     }
 
-    updated(changedProperties: PropertyValues) {
-        // Reset flag after checking
-        if (this._isInternalUpdate) {
-            // Wait for next tick to reset, allowing the update to complete
-            Promise.resolve().then(() => {
-                this._isInternalUpdate = false;
-            });
-        }
+    // A host that binds `conditions` hands back what was just emitted. Taking it
+    // would give every row a new id, rebuilding them and dropping focus.
+    private _isCurrentTree(conditions: ConditionNode): boolean {
+        return (
+            JSON.stringify(removeIds(conditions)) ===
+            JSON.stringify(this.getConditions())
+        );
+    }
 
+    updated(changedProperties: PropertyValues) {
         // Initialize Sortable for all logical groups after rendering
         if (changedProperties.has('_internalConditions')) {
             this._initializeAllSortables(this._internalConditions, []);
-        }
-
-        // Sync picker overlay with _addConditionPath state
-        if (
-            changedProperties.has('_addConditionPath') ||
-            changedProperties.has('conditionTypes')
-        ) {
-            const pickerOverlay = this.shadowRoot?.querySelector<VaadinOverlay>(
-                '#picker-overlay',
-            ) as VaadinOverlay | null | undefined;
-            if (pickerOverlay) {
-                if (this._addConditionPath) {
-                    const pathStr = this._addConditionPath.join('-');
-                    const anchorBtn =
-                        this.shadowRoot?.querySelector<HTMLElement>(
-                            `[data-picker-path="${pathStr}"]`,
-                        );
-                    if (anchorBtn) {
-                        const path = this._addConditionPath;
-                        pickerOverlay.positionTarget = anchorBtn;
-                        pickerOverlay.renderer = (root: HTMLElement) => {
-                            litRender(this._renderPickerContent(path), root);
-                        };
-                        if (!pickerOverlay.opened) pickerOverlay.opened = true;
-                        else pickerOverlay.requestContentUpdate();
-                    }
-                } else {
-                    pickerOverlay.opened = false;
-                }
-            }
-        }
-
-        // Sync menu overlay with _openMenuPath state
-        if (
-            changedProperties.has('_openMenuPath') ||
-            changedProperties.has('_clipboardVersion')
-        ) {
-            const menuOverlay = this.shadowRoot?.querySelector<VaadinOverlay>(
-                '#menu-overlay',
-            ) as VaadinOverlay | null | undefined;
-            if (menuOverlay) {
-                if (this._openMenuPath) {
-                    const pathStr = this._openMenuPath.join('-');
-                    const anchorBtn =
-                        this.shadowRoot?.querySelector<HTMLElement>(
-                            `.menu-button[data-menu-path="${pathStr}"]`,
-                        );
-                    if (anchorBtn) {
-                        const path = this._openMenuPath;
-                        menuOverlay.positionTarget = anchorBtn;
-                        menuOverlay.renderer = (root: HTMLElement) => {
-                            litRender(this._renderMenuContent(path), root);
-                        };
-                        if (!menuOverlay.opened) menuOverlay.opened = true;
-                        else menuOverlay.requestContentUpdate();
-                    }
-                } else {
-                    menuOverlay.opened = false;
-                }
-            }
         }
     }
 
@@ -964,7 +807,6 @@ export class HaConditionsEditor extends LitElement {
      * Emits a conditions-changed event to notify parent of updates
      */
     private _emitChange() {
-        this._isInternalUpdate = true;
         const cleanConditions = this.getConditions();
 
         this.dispatchEvent(
@@ -1030,20 +872,6 @@ export class HaConditionsEditor extends LitElement {
 
     // ===== Condition Picker Methods =====
 
-    private _addCondition(path: ConditionPath, _event?: Event) {
-        // Toggle: clicking the same button again should hide the picker
-        if (
-            this._addConditionPath &&
-            this._pathsEqual(this._addConditionPath, path)
-        ) {
-            this._closeConditionPicker();
-            return;
-        }
-        this._addConditionPath = path;
-        this._openMenuPath = null; // Close any open context menu
-        this.requestUpdate();
-    }
-
     /**
      * Adds a new condition of the specified type
      * @param path The path where to add the condition
@@ -1091,16 +919,6 @@ export class HaConditionsEditor extends LitElement {
         if (targetGroup) {
             this._addConditionAtPath(path, newCondition);
         }
-        // Close the picker and cleanup any portal or auto-update
-        this._closeConditionPicker();
-    }
-
-    /**
-     * Closes the condition type picker
-     */
-    private _closeConditionPicker() {
-        this._addConditionPath = null;
-        this.requestUpdate();
     }
 
     private _scrollToConditionById(id: string | null) {
@@ -1492,7 +1310,6 @@ export class HaConditionsEditor extends LitElement {
                     onStart: (_evt) => {
                         // Close editor-level floating menus when a drag starts to prevent errors
                         this._closeMenu();
-                        this._closeConditionPicker();
 
                         // Close all typed input floating UIs
                         this._closeTypedInputFloatingUI();
@@ -1922,20 +1739,106 @@ export class HaConditionsEditor extends LitElement {
 
     // ===== Context Menu Methods =====
 
-    private _toggleMenu(path: number[], _event?: Event) {
-        if (this._openMenuPath && this._pathsEqual(this._openMenuPath, path)) {
-            this._openMenuPath = null;
-        } else {
-            this._openMenuPath = path;
-            // Close any open add condition picker
-            this._closeConditionPicker();
-        }
-        this.requestUpdate();
+    private _openMenu(
+        kind: OpenMenu['kind'],
+        path: ConditionPath,
+        anchor: HTMLElement,
+        focus: OpenMenu['focus'] = 'first',
+    ) {
+        this._menu = { kind, path, anchor, focus };
+    }
+
+    private _toggleMenu(kind: OpenMenu['kind'], path: ConditionPath, e: Event) {
+        const anchor = e.currentTarget as HTMLElement;
+        if (this._menu?.anchor === anchor) this._closeMenu();
+        else this._openMenu(kind, path, anchor);
+    }
+
+    // Enter and Space reach the button as a click
+    private _onTriggerKeydown(
+        kind: OpenMenu['kind'],
+        path: ConditionPath,
+        e: KeyboardEvent,
+    ) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault();
+        this._openMenu(
+            kind,
+            path,
+            e.currentTarget as HTMLElement,
+            e.key === 'ArrowUp' ? 'last' : 'first',
+        );
     }
 
     private _closeMenu() {
-        this._openMenuPath = null;
-        this.requestUpdate();
+        this._menu = null;
+    }
+
+    private _menuItems(menu: OpenMenu): MenuItem[] {
+        if (menu.kind === 'add') {
+            return this.conditionTypes.map(({ value, label }) => ({
+                value,
+                label,
+            }));
+        }
+        const isRoot = menu.path.length === 0;
+        const item = (
+            value: MenuAction,
+            extra?: Partial<MenuItem>,
+        ): MenuItem => ({
+            value,
+            label: t(`menu.${value}`),
+            ...extra,
+        });
+        return [
+            ...(isRoot ? [] : [item('duplicate')]),
+            item('copy'),
+            ...(isRoot ? [] : [item('cut')]),
+            ...(HaConditionsEditor._sharedClipboard ? [item('paste')] : []),
+            ...(isRoot ? [] : [item('delete', { danger: true })]),
+        ];
+    }
+
+    private _onMenuSelect(e: CustomEvent<MenuSelectDetail>) {
+        e.stopPropagation();
+        if (!this._menu) return;
+        const { kind, path } = this._menu;
+        const { value } = e.detail;
+        this._closeMenu();
+        if (kind === 'add') {
+            this._addConditionOfType(path, value);
+            return;
+        }
+        switch (value as MenuAction) {
+            case 'duplicate':
+                this._duplicateCondition(path);
+                break;
+            case 'copy':
+                this._copyCondition(path);
+                break;
+            case 'paste':
+                this._pasteCondition(path);
+                break;
+            case 'cut':
+                this._cutCondition(path);
+                this._focusMenuButton(path.slice(0, -1));
+                break;
+            case 'delete':
+                this._deleteCondition(path);
+                this._focusMenuButton(path.slice(0, -1));
+                break;
+        }
+    }
+
+    // For when the trigger of the menu went with the condition
+    private async _focusMenuButton(path: ConditionPath) {
+        await this.updateComplete;
+        this.shadowRoot
+            ?.querySelector<HTMLElement>(
+                `.menu-button[data-menu-path="${this._pathToString(path)}"]`,
+            )
+            ?.focus({ preventScroll: true });
     }
 
     // ===== Condition ID to Path Mapping =====
@@ -1993,7 +1896,6 @@ export class HaConditionsEditor extends LitElement {
 
         // Insert after the current condition
         this._insertConditionAfterPath(path, duplicated);
-        this._closeMenu();
     }
 
     /**
@@ -2007,9 +1909,7 @@ export class HaConditionsEditor extends LitElement {
             condition: JSON.parse(JSON.stringify(condition)),
             action: 'cut',
         };
-        this._clipboardVersion++;
         this._deleteCondition(path);
-        this._closeMenu();
     }
 
     /**
@@ -2034,8 +1934,6 @@ export class HaConditionsEditor extends LitElement {
             condition: JSON.parse(JSON.stringify(conditionToCopy)),
             action: 'copy',
         };
-        this._clipboardVersion++;
-        this._closeMenu();
     }
 
     private _duplicateConditionById(conditionId: string) {
@@ -2053,12 +1951,6 @@ export class HaConditionsEditor extends LitElement {
     private _copyConditionById(conditionId: string) {
         this._withPathForConditionId(conditionId, (path) =>
             this._copyCondition(path),
-        );
-    }
-
-    private _deleteConditionById(conditionId: string) {
-        this._withPathForConditionId(conditionId, (path) =>
-            this._deleteCondition(path),
         );
     }
 
@@ -2088,7 +1980,6 @@ export class HaConditionsEditor extends LitElement {
             // Paste after condition
             this._insertConditionAfterPath(path, newCondition);
         }
-        this._closeMenu();
         // After paste, scroll to the new pasted condition if possible
         const newId = newCondition.id;
         if (newId) {
@@ -2136,214 +2027,22 @@ export class HaConditionsEditor extends LitElement {
             <div class="conditions-editor">
                 ${this._renderCondition(this._internalConditions, [], true)}
             </div>
-            <ha-ws-positioned-overlay
-                id="picker-overlay"
-                no-vertical-overlap
-                .modeless=${true}
-                @opened-changed=${this._onPickerOpenedChanged}
-            ></ha-ws-positioned-overlay>
-            <ha-ws-positioned-overlay
-                id="menu-overlay"
-                no-vertical-overlap
-                horizontal-align="end"
-                .modeless=${true}
-                @opened-changed=${this._onMenuOpenedChanged}
-            ></ha-ws-positioned-overlay>
+            ${this._renderMenu()}
         `;
     }
 
-    private _onPickerOpenedChanged(e: CustomEvent) {
-        if (!e.detail.value && this._addConditionPath) {
-            this._addConditionPath = null;
-        }
-    }
-
-    private _onMenuOpenedChanged(e: CustomEvent) {
-        if (!e.detail.value && this._openMenuPath) {
-            this._openMenuPath = null;
-        }
-    }
-
-    private _renderPickerContent(path: ConditionPath): TemplateResult {
-        return html`
-            <style>
-                .condition-type-picker {
-                    background: var(--nrwc-background, #fff);
-                    border: 1px solid var(--nrwc-border-color-strong, #bbbbbb);
-                    border-radius: 4px;
-                    box-shadow: 0 2px 8px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
-                    min-width: 200px;
-                    max-height: 300px;
-                    overflow-y: auto;
-                    font-family: var(
-                        --nrwc-font-family,
-                        'Helvetica Neue',
-                        Arial,
-                        Helvetica,
-                        sans-serif
-                    );
-                    font-size: var(--nrwc-font-size, 14px);
-                }
-                .condition-type-picker button {
-                    display: block;
-                    width: 100%;
-                    padding: 8px 12px;
-                    border: none;
-                    background: none;
-                    text-align: left;
-                    cursor: pointer;
-                    font-size: 13px;
-                    font-family: inherit;
-                    box-sizing: border-box;
-                }
-                .condition-type-picker button:hover {
-                    background: var(--nrwc-background-hover, #e6e6e6);
-                }
-                .condition-type-picker button:first-child {
-                    border-top-left-radius: 4px;
-                    border-top-right-radius: 4px;
-                }
-                .condition-type-picker button:last-child {
-                    border-bottom-left-radius: 4px;
-                    border-bottom-right-radius: 4px;
-                }
-            </style>
-            <div class="condition-type-picker">
-                ${this.conditionTypes.map(
-                    (type) => html`
-                        <button
-                            @click=${() => this._addConditionOfType(path, type.value)}
-                        >
-                            ${type.label}
-                        </button>
-                    `,
-                )}
-            </div>
-        `;
-    }
-
-    private _renderMenuContent(path: ConditionPath): TemplateResult {
-        const isRoot = path.length === 0;
-        const condition = getConditionAtPath(this._internalConditions, path);
-        const conditionId = condition?.id ?? '';
-        return html`
-            <style>
-                .context-menu {
-                    background: var(--nrwc-background, #fff);
-                    border: 1px solid var(--nrwc-border-color-strong, #bbbbbb);
-                    border-radius: 4px;
-                    box-shadow: 0 2px 8px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
-                    min-width: 150px;
-                    font-family: var(
-                        --nrwc-font-family,
-                        'Helvetica Neue',
-                        Arial,
-                        Helvetica,
-                        sans-serif
-                    );
-                    font-size: var(--nrwc-font-size, 14px);
-                    overflow: hidden;
-                }
-                .context-menu button {
-                    display: block;
-                    width: 100%;
-                    padding: 8px 12px;
-                    border: none;
-                    background: none;
-                    text-align: left;
-                    cursor: pointer;
-                    font-size: 13px;
-                    font-family: inherit;
-                    box-sizing: border-box;
-                }
-                .context-menu button:hover {
-                    background: var(--nrwc-background-hover, #e6e6e6);
-                }
-                .context-menu button.danger {
-                    color: var(--nrwc-text-color-error, #ad1625);
-                }
-                .context-menu button:first-child {
-                    border-top-left-radius: 4px;
-                    border-top-right-radius: 4px;
-                }
-                .context-menu button:last-child {
-                    border-bottom-left-radius: 4px;
-                    border-bottom-right-radius: 4px;
-                }
-            </style>
-            <div class="context-menu">
-                ${
-                    !isRoot
-                        ? html`
-                              <button
-                                  type="button"
-                                  @click=${() => {
-                                      this._duplicateCondition(path);
-                                      this._closeMenu();
-                                  }}
-                              >
-                                  Duplicate
-                              </button>
-                          `
-                        : ''
-                }
-                <button
-                    type="button"
-                    @click=${() => {
-                        this._copyCondition(path);
-                        this._closeMenu();
-                    }}
-                >
-                    Copy
-                </button>
-                ${
-                    !isRoot
-                        ? html`
-                              <button
-                                  type="button"
-                                  @click=${() => {
-                                      this._cutCondition(path);
-                                      this._closeMenu();
-                                  }}
-                              >
-                                  Cut
-                              </button>
-                          `
-                        : ''
-                }
-                ${
-                    HaConditionsEditor._sharedClipboard &&
-                    this._clipboardVersion >= 0
-                        ? html`
-                              <button
-                                  type="button"
-                                  @click=${() => {
-                                      this._pasteCondition(path);
-                                      this._closeMenu();
-                                  }}
-                              >
-                                  Paste
-                              </button>
-                          `
-                        : ''
-                }
-                ${
-                    !isRoot
-                        ? html`
-                              <button
-                                  class="danger"
-                                  @click=${() => {
-                                      this._deleteConditionById(conditionId);
-                                      this._closeMenu();
-                                  }}
-                              >
-                                  Delete
-                              </button>
-                          `
-                        : ''
-                }
-            </div>
-        `;
+    private _renderMenu(): TemplateResult {
+        const menu = this._menu;
+        return html`<ha-ws-menu
+            class=${menu?.kind === 'add' ? 'add-menu' : ''}
+            align=${menu?.kind === 'actions' ? 'end' : 'start'}
+            .anchor=${menu?.anchor ?? null}
+            .initialFocus=${menu?.focus ?? 'first'}
+            .items=${menu ? this._menuItems(menu) : []}
+            .open=${!!menu}
+            @menu-select=${this._onMenuSelect}
+            @popover-close=${this._closeMenu}
+        ></ha-ws-menu>`;
     }
 
     private _renderCondition(
@@ -2413,28 +2112,7 @@ export class HaConditionsEditor extends LitElement {
           ${html`
               <div style="display:flex; align-items:center; gap:8px;">
                   ${!isRoot ? html` <span class="drag-handle" title="Drag to move"> ⋮⋮ </span> ` : ''}
-                  <div style="position: relative;">
-                      <button
-                          class="menu-button"
-                          data-menu-anchor
-                          data-menu-path="${path.join('-')}"
-                          type="button"
-                          aria-expanded="${
-                              this._openMenuPath &&
-                              this._pathsEqual(this._openMenuPath, path)
-                                  ? 'true'
-                                  : 'false'
-                          }"
-                          aria-controls="menu-${path.join('-')}"
-                          @click=${(e: Event) => {
-                              e.stopPropagation();
-                              this._toggleMenu(path, e);
-                          }}
-                          title="More options"
-                      >
-                          ⋮
-                      </button>
-                  </div>
+                  ${this._renderMenuButton(path)}
               </div>
           `}
           
@@ -2462,13 +2140,13 @@ export class HaConditionsEditor extends LitElement {
           ${html`
               <div style="position: relative; display: inline-block;">
                   <button
+                      type="button"
                       class="btn btn-small"
                       data-picker-anchor
-                      data-picker-path="${path.join('-')}"
-                      @click=${(e: Event) => {
-                          e.stopPropagation();
-                          this._addCondition(path, e);
-                      }}
+                      aria-haspopup="menu"
+                      aria-expanded="false"
+                      @click=${(e: Event) => this._toggleMenu('add', path, e)}
+                      @keydown=${(e: KeyboardEvent) => this._onTriggerKeydown('add', path, e)}
                   >
                       + Add Condition
                   </button>
@@ -2484,6 +2162,23 @@ export class HaConditionsEditor extends LitElement {
         </div>
       </div>
     `;
+    }
+
+    private _renderMenuButton(path: ConditionPath): TemplateResult {
+        const name = t('menu.more');
+        return html`<button
+            type="button"
+            class="menu-button"
+            data-menu-path=${this._pathToString(path)}
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-label=${name}
+            title=${name}
+            @click=${(e: Event) => this._toggleMenu('actions', path, e)}
+            @keydown=${(e: KeyboardEvent) => this._onTriggerKeydown('actions', path, e)}
+        >
+            ⋮
+        </button>`;
     }
 
     /**
@@ -2872,20 +2567,7 @@ export class HaConditionsEditor extends LitElement {
                         <span class="drag-handle" title="Drag to move">
                             ⋮⋮
                         </span>
-                        <div style="position: relative;">
-                            <button
-                                class="menu-button"
-                                data-menu-anchor
-                                data-menu-path="${path.join('-')}"
-                                @click=${(e: Event) => {
-                                    e.stopPropagation();
-                                    this._toggleMenu(path, e);
-                                }}
-                                title="More options"
-                            >
-                                ⋮
-                            </button>
-                        </div>
+                        ${this._renderMenuButton(path)}
                     </div>
                 </div>
 

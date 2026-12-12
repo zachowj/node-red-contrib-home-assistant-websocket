@@ -1,6 +1,7 @@
 import './HaConditionsNodeEditor.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type {
     HaConditionsNodeEditor,
@@ -17,8 +18,11 @@ async function mount(): Promise<HaConditionsNodeEditor> {
 }
 
 function panels(el: HaConditionsNodeEditor): HTMLElement[] {
-    return [...el.shadowRoot!.querySelectorAll<HTMLElement>('vaadin-details')];
+    return [...el.shadowRoot!.querySelectorAll<HTMLElement>('.output')];
 }
+
+const detailsOf = (el: HaConditionsNodeEditor, index: number) =>
+    panels(el)[index].querySelector('details')!;
 
 function titles(el: HaConditionsNodeEditor): string[] {
     return panels(el).map((p) =>
@@ -51,7 +55,7 @@ describe('ha-ws-conditions-node-editor', () => {
         const el = await mount();
 
         expect(panels(el)).toHaveLength(1);
-        expect(panels(el)[0].getAttribute('theme')).toBe('filled');
+        expect(detailsOf(el, 0).open).toBe(true);
         expect(titles(el)).toEqual(['Output 1']);
 
         const add = el.shadowRoot!.querySelector('button.add')!;
@@ -79,6 +83,81 @@ describe('ha-ws-conditions-node-editor', () => {
         await clickRemove(el, 0);
         expect(titles(el)).toEqual(['Output 1']);
     });
+
+    it('collapses a panel from its summary, not from its Remove button', async () => {
+        const el = await mount();
+        await clickAdd(el);
+        const summary = detailsOf(el, 0).querySelector('summary')!;
+        expect(summary.querySelector('button')).toBeNull();
+
+        await userEvent.click(summary);
+        expect(detailsOf(el, 0).open).toBe(false);
+        summary.focus();
+        await userEvent.keyboard('{Enter}');
+        expect(detailsOf(el, 0).open).toBe(true);
+
+        const remove = panels(el)[1].querySelector('button.remove')!;
+        const describedBy = remove.getAttribute('aria-describedby')!;
+        expect(
+            el.shadowRoot!.getElementById(describedBy)!.textContent!.trim(),
+        ).toBe('Output 2');
+    });
+
+    it('keeps each panel collapsed or open when another is removed', async () => {
+        const el = await mount();
+        await clickAdd(el);
+        await clickAdd(el);
+        detailsOf(el, 1).open = false;
+
+        await clickRemove(el, 0);
+
+        expect([detailsOf(el, 0).open, detailsOf(el, 1).open]).toEqual([
+            false,
+            true,
+        ]);
+    });
+
+    // the node editor hands the emitted conditions back to the editor
+    it.each([
+        ['Duplicate', '{Enter}', 1],
+        ['Delete', '{End}{Enter}', 0],
+    ])(
+        'keeps focus on a ⋮ button after %s in a nested editor',
+        async (_action, keys, index) => {
+            const el = await mount();
+            const leaf = {
+                condition: 'context',
+                property: 'a',
+                propertyType: 'msg',
+                logic: 'is',
+                values: [{ value: 'x', valueType: 'str' }],
+            };
+            el.setValues([
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'and', conditions: [leaf] },
+                },
+            ]);
+            await el.updateComplete;
+            const editor = panels(el)[0].querySelector(
+                'ha-ws-conditions-editor',
+            )!;
+            await editor.updateComplete;
+            const buttons = () => [
+                ...editor.shadowRoot!.querySelectorAll<HTMLElement>(
+                    '.menu-button',
+                ),
+            ];
+
+            buttons()[1].focus();
+            await userEvent.keyboard('{Enter}');
+            await userEvent.keyboard(keys);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            expect(editor.shadowRoot!.activeElement).toBe(buttons()[index]);
+        },
+    );
 
     it('getValues returns the default output without internal ids', async () => {
         const el = await mount();
