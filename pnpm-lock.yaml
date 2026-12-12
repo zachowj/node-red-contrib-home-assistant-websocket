@@ -509,6 +509,12 @@ importers:
       font-awesome:
         specifier: 4.7.0
         version: 4.7.0
+      jquery:
+        specifier: ^3.8.0
+        version: 3.8.0
+      jsdom:
+        specifier: ^29.1.1
+        version: 29.1.1(@noble/hashes@1.8.0)
       playwright:
         specifier: ^1.65.2
         version: 1.66.0

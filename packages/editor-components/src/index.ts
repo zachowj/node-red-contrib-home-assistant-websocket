@@ -44,6 +44,12 @@ export { NRTextField } from './components/FormRow/NRTextField.js';
 export type { NRSelectItem } from './components/NRSelect/NRSelect.js';
 export { NRSelect } from './components/NRSelect/NRSelect.js';
 
+// <ha-ws-combobox>
+export type { ComboboxSearch } from './components/NRCombobox/NRCombobox.js';
+export { NRCombobox } from './components/NRCombobox/NRCombobox.js';
+export type { ValueElement } from './utils/value-element.js';
+export { ValueElementMixin } from './utils/value-element.js';
+
 // <ha-ws-typed-input>
 export type {
     AutoCompleteOption,
@@ -60,14 +66,14 @@ export { NROutputProperties } from './components/NROutputProperties/NROutputProp
 export type { PopoverMode } from './components/AnchoredPopover/AnchoredPopover.js';
 export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js';
 
-// Translation helper and typed `RED` adapter
-export type { EditorEditOptions, NRSettings, RedAdapter } from './utils/red.js';
-export { getRed } from './utils/red.js';
-export { t } from './utils/translate.js';
-
 // <ha-ws-listbox>
 export type {
     ListboxItem,
     OptionSelectDetail,
 } from './components/NRListbox/NRListbox.js';
 export { NRListbox } from './components/NRListbox/NRListbox.js';
+
+// Translation helper and typed `RED` adapter
+export type { EditorEditOptions, NRSettings, RedAdapter } from './utils/red.js';
+export { getRed } from './utils/red.js';
+export { t } from './utils/translate.js';

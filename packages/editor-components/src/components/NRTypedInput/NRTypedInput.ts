@@ -1,19 +1,20 @@
+import '../NRCombobox/NRCombobox.js';
 import '../NRSelect/NRSelect.js';
-import '@vaadin/combo-box';
-import '@vaadin/multi-select-combo-box';
 
-import type { ComboBox } from '@vaadin/combo-box';
-import type { MultiSelectComboBox } from '@vaadin/multi-select-combo-box';
 import type { PropertyValues } from 'lit';
-import { css, html, LitElement } from 'lit';
-import { property, query, state } from 'lit/decorators.js';
+import { css, html, LitElement, nothing } from 'lit';
+import { property, state } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
+import { live } from 'lit/directives/live.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
+import { t } from '../../utils/translate.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
+import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 
 export type { EditorEditOptions, NRSettings };
 
@@ -98,15 +99,57 @@ function parseContextKey(
  */
 function validatePropertyExpression(expr: string): boolean | string {
     if (expr.length === 0) return true;
-    if (/^\.|\.$/.test(expr)) return 'Invalid property expression';
-    if (/\.\./.test(expr)) return 'Invalid property expression';
+    if (/^\.|\.$/.test(expr)) return t('typedInput.error.property');
+    if (/\.\./.test(expr)) return t('typedInput.error.property');
     const openBrackets = (expr.match(/\[/g) || []).length;
     const closeBrackets = (expr.match(/\]/g) || []).length;
-    if (openBrackets !== closeBrackets) return 'Invalid property expression';
+    if (openBrackets !== closeBrackets) return t('typedInput.error.property');
     return true;
 }
 
-export class NRTypedInput extends LitElement {
+/** Like `CSS.escape`, which jsdom lacks. */
+function escapeId(id: string): string {
+    return id.replace(/[^\w-]/g, '\\$&');
+}
+
+/** A built-in type with its label keys translated. */
+function translated(type: TypedInputType): TypedInputType {
+    // msg., flow. and global. are names, not words
+    const label = (key: string) =>
+        key.startsWith('typedInput.') ? t(key) : key;
+    return {
+        ...type,
+        label: label(type.label),
+        ...(Array.isArray(type.options) && {
+            options: type.options.map((o) => ({
+                ...o,
+                ...(o.label && { label: label(o.label) }),
+            })),
+        }),
+    };
+}
+
+/**
+ * A value with a type, like Node-RED's `typedInput`.
+ *
+ * `type` and `value` are stored config: the component rewrites them only when
+ * the user picks or types something, and fires events only then. A type that
+ * isn't in `types` is kept and shown as an "unavailable" entry with its value
+ * as plain text, and a value that isn't among a type's options is kept too.
+ *
+ * With `type-field`, the host binds to Node-RED's own fill and read: give it
+ * `id="node-input-<key>"`, and it keeps a hidden `node-input-<type-field>`
+ * input in step with `type`.
+ *
+ * @fires value-changed - `{type, value}` on user input only
+ * @fires change - on user input, for Node-RED's validation
+ */
+export class NRTypedInput extends ValueElementMixin(LitElement) {
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     /**
      * Set global settings for all NRTypedInput instances.
      * Writes to window.RED.settings, matching Node-RED's RED.settings pattern.
@@ -127,33 +170,45 @@ export class NRTypedInput extends LitElement {
         'json',
     ];
 
-    @property({ type: String }) value = '';
-    @property({ type: String }) type = 'str';
-    @property({ type: String }) placeholder = '';
+    @property({ attribute: 'type' }) _type = 'str';
+    @property() placeholder = '';
+    /** Accessible name of the control, already translated. */
+    @property() label = '';
     @property({ type: Boolean }) disabled = false;
+    /** The stored key of the type, e.g. `valueType`. */
+    @property({ attribute: 'type-field' }) typeField = '';
 
-    @state() private _currentType: TypedInputType | null = null;
-    private _typeMap: Record<string, TypedInputType> = {};
-    @state() private _optionValue: string = '';
-    @state() private _errorMessage: string = '';
-    @state() private _parsedKey: string = '';
-    @state() private _acResults: AutoCompleteOption[] = [];
+    // Set on the host by a lib row, or by Node-RED's validation
+    @property({ attribute: 'aria-invalid' }) _hostInvalid: string | null = null;
+    @property({ attribute: 'aria-required' }) _hostRequired: string | null =
+        null;
+
+    @property({ attribute: 'class' }) _hostClass: string | null = null;
+
+    // The second dropdown of a type that has both options and a value
+    @state() private _optionValue = '';
     @state() private _credEditing = false;
     @state() private _passwordVisible = false;
 
-    @query('vaadin-combo-box') private _comboBox?: ComboBox;
-
+    // What the user last had under each kind of type, restored on a re-pick
     private _oldValues: Record<string, string> = {};
-    private _typeList: TypedInputType[] = [];
-    private _acSearchFn:
-        | ((
-              value: string,
-          ) => AutoCompleteOption[] | Promise<AutoCompleteOption[]>)
-        | null = null;
+    private _cache?: {
+        types: (string | TypedInputType)[];
+        list: TypedInputType[];
+    };
 
-    private _acDebounceTimer: number | null = null;
-    private _comboInitialized = false;
-    private _valueFromCombo = false;
+    constructor() {
+        super();
+        this.upgradeProperties('type');
+    }
+
+    get type(): string {
+        return this._type;
+    }
+
+    set type(type: string) {
+        this._type = type;
+    }
 
     /** Returns true if the icon string is inline SVG. */
     static styles = css`
@@ -177,13 +232,8 @@ export class NRTypedInput extends LitElement {
             background: var(--nrwc-input-background, #fff);
             position: relative;
             min-height: 34px;
-            overflow: hidden;
             width: 100%;
             box-sizing: border-box;
-        }
-
-        .typed-input-container.error {
-            border-color: var(--nrwc-border-color-error, rgb(214, 97, 95));
         }
 
         .typed-input-container.disabled {
@@ -369,34 +419,44 @@ export class NRTypedInput extends LitElement {
             opacity: 0.5;
         }
 
-        /* Multi-select (vaadin-multi-select-combo-box) */
-        vaadin-multi-select-combo-box.multi-select {
+        .multi-select {
+            display: flex;
             flex: 1;
-            min-width: 0;
-            border-left: 1px solid var(--nrwc-border-color, #ccc);
-            --vaadin-field-default-width: auto;
-            --vaadin-input-field-border-radius: 0;
-            --_input-container-radius: 0;
-            --vaadin-input-field-value-font-size: inherit;
-        }
-
-        vaadin-multi-select-combo-box.multi-select::part(input-field) {
-            background: transparent;
-            border: none;
-            border-radius: 0;
-            box-shadow: none;
-            min-height: 34px;
-            padding: 2px 4px;
+            flex-wrap: wrap;
             align-items: center;
+            gap: 4px 10px;
+            min-width: 0;
+            margin: 0;
+            padding: 4px 8px;
+            border: none;
+            border-left: 1px solid var(--nrwc-border-color, #ccc);
         }
 
-        vaadin-multi-select-combo-box.multi-select::part(input-field)::before {
-            display: none !important;
-            content: none !important;
+        .multi-select label {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin: 0;
         }
 
-        vaadin-multi-select-combo-box.multi-select::part(toggle-button) {
-            display: none;
+        ha-ws-combobox {
+            flex: 1;
+            border-left: 1px solid var(--nrwc-border-color, #ccc);
+        }
+
+        .typed-input-container:focus-within {
+            border-color: var(
+                --nrwc-focus-ring-color,
+                var(--red-ui-form-input-focus-color, #5596e6)
+            );
+        }
+
+        :host(.input-error) .typed-input-container,
+        .typed-input-container.error {
+            border-color: var(
+                --nrwc-border-color-error,
+                var(--red-ui-form-input-border-error-color, rgb(214, 97, 95))
+            );
         }
 
         /* The selects sit flush inside the typed input's border */
@@ -455,45 +515,6 @@ export class NRTypedInput extends LitElement {
             white-space: nowrap;
             margin-bottom: 4px;
             z-index: 1001;
-        }
-
-        /* ===== Autocomplete (vaadin-combo-box) ===== */
-        vaadin-combo-box.ac-input {
-            flex: 1;
-            min-width: 0;
-            border-left: 1px solid var(--nrwc-border-color, #ccc);
-            --vaadin-field-default-width: auto;
-            --vaadin-input-field-border-radius: 0;
-            --_input-container-radius: 0;
-            --vaadin-input-field-value-font-size: inherit;
-        }
-
-        vaadin-combo-box.ac-input::part(input-field) {
-            background: transparent;
-            border: none;
-            border-radius: 0;
-            box-shadow: none;
-            min-height: 34px;
-            padding: 0;
-        }
-
-        vaadin-combo-box.ac-input::part(input-field)::before {
-            display: none !important;
-            content: none !important;
-        }
-
-        vaadin-combo-box.ac-input::part(toggle-button) {
-            display: none;
-        }
-
-        vaadin-combo-box.ac-input::part(clear-button) {
-            display: none;
-        }
-
-        vaadin-combo-box.ac-input input {
-            padding: 6px 8px;
-            font-family: inherit;
-            font-size: inherit;
         }
     `;
 
@@ -622,16 +643,17 @@ export class NRTypedInput extends LitElement {
             },
             validate: (v: string) => validatePropertyExpression(v),
         },
-        str: { value: 'str', label: 'string', icon: 'fa fa-font' },
+        str: { value: 'str', label: 'typedInput.type.str', icon: 'fa fa-font' },
         num: {
             value: 'num',
-            label: 'number',
+            label: 'typedInput.type.num',
             icon: 'fa fa-hashtag',
-            validate: (v: string) => !isNaN(Number(v)) || 'Invalid number',
+            validate: (v: string) =>
+                !isNaN(Number(v)) || t('typedInput.error.number'),
         },
         bool: {
             value: 'bool',
-            label: 'boolean',
+            label: 'typedInput.type.bool',
             icon: 'fa fa-circle-o',
             options: [
                 { value: 'true', label: 'true' },
@@ -641,14 +663,14 @@ export class NRTypedInput extends LitElement {
         },
         json: {
             value: 'json',
-            label: 'JSON',
+            label: 'typedInput.type.json',
             icon: 'fa fa-code',
             validate: (v: string) => {
                 try {
                     JSON.parse(v);
                     return true;
                 } catch (_e) {
-                    return 'Invalid JSON';
+                    return t('typedInput.error.json');
                 }
             },
             expand: function (this: { value(v?: string): string | void }) {
@@ -685,23 +707,23 @@ export class NRTypedInput extends LitElement {
         },
         re: {
             value: 're',
-            label: 'regular expression',
+            label: 'typedInput.type.re',
             icon: 'fa fa-asterisk',
         },
         date: {
             value: 'date',
-            label: 'timestamp',
+            label: 'typedInput.type.date',
             icon: 'fa fa-clock-o',
             hasValue: false,
             options: [
-                { value: 'ms', label: 'milliseconds since epoch' },
+                { value: '', label: 'typedInput.date.ms' },
                 { value: 'iso', label: 'ISO 8601' },
-                { value: 'object', label: 'JavaScript Date Object' },
+                { value: 'object', label: 'typedInput.date.object' },
             ],
         },
         jsonata: {
             value: 'jsonata',
-            label: 'expression',
+            label: 'typedInput.type.jsonata',
             icon: 'fa fa-code',
             validate: (v: string) => {
                 // Basic JSONata validation: check balanced brackets/parens/quotes
@@ -724,13 +746,13 @@ export class NRTypedInput extends LitElement {
                         }
                         if (ch === '(' || ch === '[' || ch === '{') depth++;
                         if (ch === ')' || ch === ']' || ch === '}') depth--;
-                        if (depth < 0) return 'Invalid expression';
+                        if (depth < 0) return t('typedInput.error.expression');
                     }
-                    if (inStr) return 'Unterminated string';
-                    if (depth !== 0) return 'Unbalanced brackets';
+                    if (inStr) return t('typedInput.error.string');
+                    if (depth !== 0) return t('typedInput.error.brackets');
                     return true;
                 } catch (_e) {
-                    return 'Invalid expression';
+                    return t('typedInput.error.expression');
                 }
             },
             expand: function (this: { value(v?: string): string | void }) {
@@ -757,7 +779,7 @@ export class NRTypedInput extends LitElement {
         },
         bin: {
             value: 'bin',
-            label: 'buffer',
+            label: 'typedInput.type.bin',
             icon: 'fa fa-file-o',
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
@@ -781,7 +803,7 @@ export class NRTypedInput extends LitElement {
         },
         env: {
             value: 'env',
-            label: 'env variable',
+            label: 'typedInput.type.env',
             icon: 'fa fa-database',
             autoComplete: (val: string): AutoCompleteOption[] => {
                 const envVars = getRed()?.utils?.getEnvVars?.() ?? [];
@@ -811,13 +833,13 @@ export class NRTypedInput extends LitElement {
         },
         cred: {
             value: 'cred',
-            label: 'credential',
+            label: 'typedInput.type.cred',
             icon: 'fa fa-lock',
             inputType: 'password',
         },
         node: {
             value: 'node',
-            label: 'node',
+            label: 'typedInput.type.node',
             icon: 'fa fa-crosshairs',
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
@@ -839,7 +861,7 @@ export class NRTypedInput extends LitElement {
         },
         'conf-types': {
             value: 'conf-types',
-            label: 'config',
+            label: 'typedInput.type.conf-types',
             icon: 'fa fa-cog',
             hasValue: false,
             options: (): TypedInputOption[] => {
@@ -886,63 +908,219 @@ export class NRTypedInput extends LitElement {
         },
     };
 
-    connectedCallback() {
+    override connectedCallback() {
         super.connectedCallback();
-        this._initializeTypes();
+        // before Node-RED fills the fields, which it does synchronously
+        this._bindTypeInput();
     }
 
-    disconnectedCallback() {
-        super.disconnectedCallback();
-        if (this._acDebounceTimer) {
-            clearTimeout(this._acDebounceTimer);
+    protected override willUpdate(changed: PropertyValues) {
+        if (changed.has('typeField') && this.isConnected) {
+            this._bindTypeInput();
+        }
+        if (changed.has('_type')) {
+            this._credEditing = false;
+            this._passwordVisible = false;
         }
     }
 
-    protected firstUpdated(_changedProperties: PropertyValues) {
-        super.firstUpdated(_changedProperties);
+    protected override firstUpdated(changed: PropertyValues) {
+        super.firstUpdated(changed);
         if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
-        // Run validation on initial render so pre-set invalid values show errors
-        this._validate();
     }
 
-    protected updated(changedProperties: PropertyValues) {
-        super.updated(changedProperties);
-        // Sync the combo-box value imperatively on first render, type change,
-        // or external value change.  We must NOT sync when the value change came
-        // from the combo-box itself (user typing) because the .value setter
-        // re-resolves against items, causing a clearing loop.
-        if (this._comboBox) {
-            const needsInit =
-                !this._comboInitialized || changedProperties.has('type');
-            const externalValueChange =
-                changedProperties.has('value') && !this._valueFromCombo;
-            if (needsInit || externalValueChange) {
-                const displayVal = this._currentType?.parse
-                    ? this._parsedKey
-                    : this.value;
-                this._comboBox.value = displayVal;
-                this._comboInitialized = true;
-            }
-            this._valueFromCombo = false;
-        } else {
-            this._comboInitialized = false;
-            this._valueFromCombo = false;
-        }
-        // Populate valueLabel container if the type defines one
-        if (this._currentType?.valueLabel) {
+    protected override updated(changed: PropertyValues) {
+        super.updated(changed);
+        const type = this._currentType;
+        if (type?.valueLabel) {
             const container = this.shadowRoot?.getElementById('value-label');
-            if (container) {
-                this._currentType.valueLabel(container, this.value);
-            }
+            if (container) type.valueLabel(container, this.value);
         }
     }
 
     /**
-     * Handles the expand button click. Calls the type's expand function with
-     * a `this` context that provides a `value()` getter/setter for the text
-     * input, matching Node-RED's TypedInput API:
-     *   this.value()      — returns the current value
-     *   this.value(newVal) — sets the value and emits change event
+     * The hidden `node-input-<typeField>` input that Node-RED fills and reads.
+     * Its `value` is this element's `type`, so neither can go stale.
+     */
+    private _bindTypeInput() {
+        const key = this.typeField || this.getAttribute('type-field');
+        if (!key) return;
+        const root = this.getRootNode() as Document | ShadowRoot;
+        const id = `node-input-${key}`;
+        let input = root.querySelector<HTMLInputElement>(`#${escapeId(id)}`);
+        if (!input) {
+            input = document.createElement('input');
+            input.type = 'hidden';
+            input.id = id;
+            this.after(input);
+        } else if (
+            // not one already bound, by this element or one it replaces
+            !Object.getOwnPropertyDescriptor(input, 'value') &&
+            input.value
+        ) {
+            this.type = input.value;
+        }
+        Object.defineProperty(input, 'value', {
+            configurable: true,
+            get: () => this.type,
+            set: (type: unknown) => {
+                this.type = String(type ?? '');
+            },
+        });
+    }
+
+    /** The types on offer, with their context stores and labels filled in. */
+    private get _typeList(): TypedInputType[] {
+        if (this._cache?.types === this.types) return this._cache.list;
+        const list = this.types.map((type) => {
+            if (typeof type !== 'string') return type;
+            const builtin = NRTypedInput.DEFAULT_TYPES[type];
+            if (!builtin) return { value: type, label: type };
+            return this._withContext(translated(builtin));
+        });
+        this._cache = { types: this.types, list };
+        return list;
+    }
+
+    /** Context stores and key completions for flow and global. */
+    private _withContext(type: TypedInputType): TypedInputType {
+        const scope = type.value;
+        if (scope !== 'flow' && scope !== 'global') return type;
+        const updated = { ...type };
+        const ctx = getContextSettings();
+        // Store dropdown: only when >= 2 stores
+        if (ctx && ctx.stores.length >= 2) {
+            updated.options = [...ctx.stores]
+                .sort((a, b) => {
+                    if (a === ctx.default) return -1;
+                    if (b === ctx.default) return 1;
+                    return a.localeCompare(b);
+                })
+                .map((store) => ({
+                    value: store,
+                    label: store,
+                    icon: 'fa fa-database',
+                }));
+        }
+        if (getRed()?.utils?.getContextKeys) {
+            updated.autoComplete = this._createContextAutoComplete(scope);
+        }
+        return updated;
+    }
+
+    /** Undefined while `type` isn't among `types`. */
+    private get _currentType(): TypedInputType | undefined {
+        return this._typeList.find((type) => type.value === this.type);
+    }
+
+    private _optionsOf(type?: TypedInputType): TypedInputOption[] {
+        const options =
+            typeof type?.options === 'function'
+                ? type.options()
+                : (type?.options ?? []);
+        return options.map((option) =>
+            typeof option === 'string'
+                ? { value: option, label: option }
+                : option,
+        );
+    }
+
+    /** The value without its context store, and that store. */
+    private get _parsed(): { value: string; option: string } {
+        const type = this._currentType;
+        const value = String(this.value);
+        if (!type?.parse) return { value, option: this._optionValue };
+        const fallback =
+            getContextSettings()?.default ??
+            this._optionsOf(type)[0]?.value ??
+            '';
+        const parsed = type.parse(value, fallback);
+        return { value: parsed.value, option: parsed.option || fallback };
+    }
+
+    private get _errorMessage(): string {
+        const validate = this._currentType?.validate;
+        if (!validate) return '';
+        const value = String(this.value);
+        if (typeof validate !== 'function') {
+            return validate.test(value) ? '' : t('typedInput.error.format');
+        }
+        const valid = validate(value, {});
+        if (typeof valid === 'string') return valid;
+        return valid ? '' : t('typedInput.error.value');
+    }
+
+    private _emitChange() {
+        this.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { type: this.type, value: this.value },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    /** A change made by the user. */
+    private _userValue(value: string) {
+        this.value = value;
+        this._emitChange();
+    }
+
+    /** `text` as stored with its context store, for the types that have one. */
+    private _withStore(text: string, store: string): string {
+        const type = this._currentType;
+        return type?.parse && type.export ? type.export(text, store) : text;
+    }
+
+    /** A value typed without its store. */
+    private _userText(text: string) {
+        this._userValue(this._withStore(text, this._parsed.option));
+    }
+
+    /**
+     * The user picked another type: carry the value over as Node-RED does, or
+     * restore what this kind of type had before.
+     */
+    private _pickType(value: string) {
+        if (value === this.type) return;
+        const previous = this._currentType;
+        const next = this._typeList.find((type) => type.value === value);
+        if (!next) return;
+
+        // an unavailable type's value was plain text
+        const hasOwnValues =
+            previous &&
+            (previous.hasValue === false ||
+                (previous.options && previous.hasValue !== true));
+        this._oldValues[hasOwnValues ? previous.value : '_'] = this.value;
+
+        const options = this._optionsOf(next);
+        const fallback = Array.isArray(next.default)
+            ? next.default.join(',')
+            : next.default;
+        let newValue: string;
+        if (next.options && next.hasValue !== true) {
+            newValue =
+                this._oldValues[next.value] ??
+                fallback ??
+                options[0]?.value ??
+                '';
+        } else if (next.hasValue === false) {
+            newValue = this._oldValues[next.value] ?? fallback ?? '';
+        } else {
+            newValue = this._oldValues._ || fallback || '';
+        }
+        if (next.options && next.hasValue !== false) {
+            this._optionValue = options[0]?.value ?? '';
+        }
+        this.type = next.value;
+        this._userValue(newValue);
+    }
+
+    /**
+     * Calls the type's expand function with a `this` that reads and writes the
+     * value, as Node-RED's typedInput does.
      */
     private _handleExpand() {
         const expand = this._currentType?.expand;
@@ -950,14 +1128,8 @@ export class NRTypedInput extends LitElement {
 
         const context = {
             value: (...args: [string?]): string | void => {
-                if (args.length > 0) {
-                    this.value = args[0] as string;
-                    this._validate();
-                    this.requestUpdate();
-                    this._emitChange();
-                    return;
-                }
-                return this.value;
+                if (args.length === 0) return this.value;
+                this._userValue(args[0] as string);
             },
         };
 
@@ -971,99 +1143,17 @@ export class NRTypedInput extends LitElement {
     private _startCredEdit() {
         this._credEditing = true;
         this._passwordVisible = false;
-        this.value = '';
-        this._emitChange();
+        this._userValue('');
     }
 
     private _cancelCredEdit() {
         this._credEditing = false;
         this._passwordVisible = false;
-        this.value = '__PWRD__';
-        this._emitChange();
+        this._userValue('__PWRD__');
     }
 
     private _togglePasswordVisibility() {
         this._passwordVisible = !this._passwordVisible;
-    }
-
-    private _initializeTypes() {
-        this._typeList = this.types.map((t) => {
-            if (typeof t === 'string') {
-                return NRTypedInput.DEFAULT_TYPES[t] || { value: t, label: t };
-            }
-            return t;
-        });
-
-        this._typeMap = {};
-        this._typeList.forEach((t) => {
-            this._typeMap[t.value] = t;
-        });
-
-        // Inject context store options and autoComplete into flow/global types
-        const ctx = getContextSettings();
-        for (const key of ['flow', 'global']) {
-            if (this._typeMap[key]) {
-                const updates: Partial<TypedInputType> = {};
-                // Store dropdown: only when >= 2 stores
-                if (ctx && ctx.stores.length >= 2) {
-                    const defaultStore = ctx.default;
-                    updates.options = [...ctx.stores]
-                        .sort((a, b) => {
-                            if (a === defaultStore) return -1;
-                            if (b === defaultStore) return 1;
-                            return a.localeCompare(b);
-                        })
-                        .map((store) => ({
-                            value: store,
-                            label: store,
-                            icon: 'fa fa-database',
-                        }));
-                }
-                // Context autoComplete if RED.utils.getContextKeys is available
-                if (getRed()?.utils?.getContextKeys) {
-                    updates.autoComplete = this._createContextAutoComplete(key);
-                }
-                if (Object.keys(updates).length > 0) {
-                    const updated = { ...this._typeMap[key], ...updates };
-                    this._typeMap[key] = updated;
-                    const idx = this._typeList.findIndex(
-                        (t) => t.value === key,
-                    );
-                    if (idx >= 0) this._typeList[idx] = updated;
-                }
-            }
-        }
-
-        if (!this._currentType || !this._typeMap[this.type]) {
-            const initialType = this._typeMap[this.type] || this._typeList[0];
-            if (initialType) {
-                this.type = initialType.value;
-                this._currentType = initialType;
-            }
-        } else {
-            this._currentType = this._typeMap[this.type];
-        }
-
-        // For option-only types (hasValue === false), ensure value matches a valid option
-        if (
-            this._currentType?.hasValue === false &&
-            this._currentType.options
-        ) {
-            const opts =
-                typeof this._currentType.options === 'function'
-                    ? this._currentType.options()
-                    : this._currentType.options;
-            if (opts.length > 0) {
-                const values = opts.map((o) =>
-                    typeof o === 'string' ? o : o.value,
-                );
-                if (!values.includes(this.value)) {
-                    this.value = values[0];
-                }
-            }
-        }
-
-        this._resolveAutoComplete();
     }
 
     /**
@@ -1075,8 +1165,7 @@ export class NRTypedInput extends LitElement {
         scope: string,
     ): (value: string) => Promise<AutoCompleteOption[]> {
         return async (val: string): Promise<AutoCompleteOption[]> => {
-            const store =
-                this._optionValue || getContextSettings()?.default || 'default';
+            const store = this._parsed.option || 'default';
             const getKeys = getRed()?.utils?.getContextKeys;
             if (!getKeys) return [];
             try {
@@ -1095,404 +1184,251 @@ export class NRTypedInput extends LitElement {
         };
     }
 
-    /**
-     * Resolves the autocomplete search function for the current type.
-     */
-    private _resolveAutoComplete() {
-        this._acSearchFn = null;
-        this._acResults = [];
-        this._comboInitialized = false;
-        if (this._currentType?.autoComplete) {
-            const ac = this._currentType.autoComplete;
-            if (ac.length === 0) {
-                this._acSearchFn = (
-                    ac as () => (
-                        value: string,
-                    ) => AutoCompleteOption[] | Promise<AutoCompleteOption[]>
-                )();
-            } else {
-                this._acSearchFn = ac as (
-                    value: string,
-                ) => AutoCompleteOption[] | Promise<AutoCompleteOption[]>;
-            }
-            // Pre-populate results so the dropdown has items on first open
-            this._triggerAutoComplete(this.value || '');
+    /** The type's completions as list items. */
+    private readonly _search = async (query: string) => {
+        let search = this._currentType?.autoComplete;
+        if (!search) return [];
+        // a factory takes no argument
+        if (search.length === 0) {
+            search = (
+                search as () => (value: string) => AutoCompleteOption[]
+            )();
         }
-    }
-
-    willUpdate(changedProperties: PropertyValues) {
-        if (changedProperties.has('types')) {
-            this._initializeTypes();
-        }
-        if (changedProperties.has('type')) {
-            // If value is also changing in this same update cycle, pass it so
-            // _handleTypeChange can preserve it instead of restoring an old/default value.
-            this._handleTypeChange(
-                changedProperties.has('value') ? this.value : undefined,
-            );
-        }
-        // Parse value for context types (flow/global) to extract store and key
-        if (
-            (changedProperties.has('value') || changedProperties.has('type')) &&
-            this._currentType?.parse
-        ) {
-            const parsed = this._currentType.parse(
-                this.value,
-                this._optionValue,
-            );
-            this._parsedKey = parsed.value;
-            if (parsed.option !== undefined) {
-                this._optionValue = parsed.option;
-            }
-            // Default to first available store if parsed option is empty
-            if (!this._optionValue && this._currentType.options) {
-                const opts =
-                    typeof this._currentType.options === 'function'
-                        ? this._currentType.options()
-                        : this._currentType.options;
-                if (opts.length > 0) {
-                    const first = opts[0];
-                    this._optionValue =
-                        typeof first === 'string' ? first : first.value;
-                }
-            }
-        }
-    }
-
-    private _handleTypeChange(externalValue?: string) {
-        const newType = this._typeMap[this.type];
-        if (!newType || newType === this._currentType) return;
-
-        const previousType = this._currentType;
-        const previousValue = this.value;
-
-        // Store old value
-        if (previousType) {
-            if (previousType.options && previousType.hasValue !== true) {
-                this._oldValues[previousType.value] = previousValue;
-            } else if (previousType.hasValue === false) {
-                this._oldValues[previousType.value] = previousValue;
-            } else {
-                this._oldValues._ = previousValue;
-            }
-        }
-
-        this._currentType = newType;
-
-        // Reset cred editing state when switching types
-        this._credEditing = false;
-        this._passwordVisible = false;
-
-        // If the parent set both type and value in the same update cycle,
-        // keep the externally-provided value instead of restoring/defaulting.
-        if (externalValue !== undefined) {
-            this.value = externalValue;
-        } else if (newType.options && newType.hasValue !== true) {
-            if (this._oldValues[newType.value]) {
-                this.value = this._oldValues[newType.value];
-            } else if (newType.default) {
-                this.value = Array.isArray(newType.default)
-                    ? newType.default.join(',')
-                    : newType.default;
-            } else if (newType.options) {
-                const opts =
-                    typeof newType.options === 'function'
-                        ? newType.options()
-                        : newType.options;
-                const firstOpt = opts[0];
-                this.value =
-                    typeof firstOpt === 'string'
-                        ? firstOpt
-                        : firstOpt?.value || '';
-            }
-        } else if (newType.hasValue === false) {
-            if (this._oldValues[newType.value]) {
-                this.value = this._oldValues[newType.value];
-            } else {
-                this.value = Array.isArray(newType.default)
-                    ? newType.default.join(',')
-                    : newType.default || '';
-            }
-        } else {
-            const defaultVal = Array.isArray(newType.default)
-                ? newType.default.join(',')
-                : newType.default;
-            this.value = this._oldValues._ || defaultVal || '';
-        }
-
-        // Set initial option value
-        if (newType.options && newType.hasValue !== false) {
-            const opts =
-                typeof newType.options === 'function'
-                    ? newType.options()
-                    : newType.options;
-            const firstOpt = opts[0];
-            this._optionValue =
-                typeof firstOpt === 'string' ? firstOpt : firstOpt?.value || '';
-        }
-
-        this._validate();
-        this._emitChange();
-
-        this._resolveAutoComplete();
-    }
+        const results = await (
+            search as (value: string) => Promise<AutoCompleteOption[]>
+        )(query);
+        return results.map((r) => ({
+            value: r.value,
+            label: typeof r.label === 'string' ? r.label : r.value,
+            description: r.source?.join(', '),
+        }));
+    };
 
     private _handleInputChange(e: Event) {
-        const target = e.target as HTMLInputElement;
-        if (this._currentType?.parse) {
-            this._parsedKey = target.value;
-            this.value = this._currentType.export
-                ? this._currentType.export(target.value, this._optionValue)
-                : target.value;
-        } else {
-            this.value = target.value;
-        }
-        this._validate();
-        this._emitChange();
+        this._userText((e.target as HTMLInputElement).value);
     }
 
-    private _handleTypeSelectChange(e: CustomEvent) {
+    private _handleComboboxChange(e: CustomEvent<{ value: string }>) {
         // only the typed input's own {type, value} event leaves it
         e.stopPropagation();
-        const select = e.target as HTMLElement & { value?: string };
-        if (select.value) {
-            this.type = select.value;
-            this.requestUpdate();
-        }
+        this._userText(e.detail.value);
     }
 
-    private _handleOptionSelectChange(e: CustomEvent) {
+    private _handleTypeSelectChange(e: CustomEvent<{ value: string }>) {
         e.stopPropagation();
-        const select = e.target as HTMLElement & { value?: string };
-        if (select.value) {
-            if (this._currentType?.hasValue === false) {
-                this.value = select.value;
-            } else {
-                this._optionValue = select.value;
-                // Re-export for types with parse/export (e.g., context store change)
-                if (this._currentType?.parse && this._currentType?.export) {
-                    this.value = this._currentType.export(
-                        this._parsedKey,
-                        this._optionValue,
-                    );
-                }
-            }
-            this._emitChange();
-        }
+        this._pickType(e.detail.value);
     }
 
-    private _validate(): boolean {
-        if (!this._currentType?.validate) {
-            this._errorMessage = '';
-            return true;
+    private _handleOptionSelectChange(e: CustomEvent<{ value: string }>) {
+        e.stopPropagation();
+        const picked = e.detail.value;
+        const type = this._currentType;
+        if (type?.hasValue === false) {
+            this._userValue(picked);
+            return;
         }
-
-        const validate = this._currentType.validate;
-        let valid: boolean | string;
-
-        if (typeof validate === 'function') {
-            valid = validate(this.value, {});
-        } else {
-            // RegExp
-            valid = validate.test(this.value);
-            if (!valid) {
-                valid = 'Invalid format';
-            }
-        }
-
-        if (typeof valid === 'string') {
-            this._errorMessage = valid;
-            return false;
-        }
-
-        this._errorMessage = valid ? '' : 'Invalid value';
-        return valid;
+        const { value } = this._parsed;
+        this._optionValue = picked;
+        // the context store is part of the stored value
+        if (type?.parse) this._userValue(this._withStore(value, picked));
+        else this._emitChange();
     }
 
-    private _emitChange() {
-        this.dispatchEvent(
-            new CustomEvent('value-changed', {
-                detail: { type: this.type, value: this.value },
-                bubbles: true,
-                composed: true,
-            }),
-        );
+    /** Toggles one of a `multiple` type's options; others stay as stored. */
+    private _toggleOption(option: string, on: boolean) {
+        const selected = String(this.value).split(',').filter(Boolean);
+        const next = on
+            ? [...selected, option]
+            : selected.filter((v) => v !== option);
+        this._userValue(next.join(','));
     }
 
     getValue(): string {
-        // For types with parse, this.value is already in exported form
-        if (this._currentType?.parse) {
-            return this.value;
-        }
-        if (this._currentType?.export) {
-            return this._currentType.export(this.value, this._optionValue);
+        const type = this._currentType;
+        // For types with parse, the value is already in exported form
+        if (type?.export && !type.parse) {
+            return type.export(this.value, this._optionValue);
         }
         return this.value;
     }
 
+    /** Set by the node editor: kept as given, with no event. */
     setValue(value: string, type?: string) {
-        if (type && this._typeMap[type]) {
-            this.type = type;
-        }
+        if (type !== undefined) this.type = type;
         this.value = value;
-        this._validate();
     }
 
     validate(): boolean {
-        return this._validate();
+        return !this._errorMessage;
     }
 
-    // ===== Autocomplete (vaadin-combo-box) =====
+    override focus(options?: FocusOptions) {
+        const target = [
+            'ha-ws-combobox',
+            'input',
+            '.option-select',
+            'button',
+            '.type-select',
+        ]
+            .map((s) => this.shadowRoot?.querySelector<HTMLElement>(s))
+            .find(Boolean);
+        target?.focus(options);
+    }
 
-    /**
-     * Handles the combo-box opened-changed event.
-     * Triggers autocomplete when the dropdown opens so items are available
-     * even if the user hasn't typed anything (e.g. click to open).
-     */
-    private _handleComboOpenedChanged(e: CustomEvent) {
-        if (e.detail.value && this._acSearchFn) {
-            const displayVal = this._currentType?.parse
-                ? this._parsedKey
-                : this.value;
-            this._triggerAutoComplete(displayVal || '');
+    private _renderTypeSelect() {
+        const items: NRSelectItem[] = this._typeList.map((type) => ({
+            label: type.label,
+            value: type.value,
+            icon: type.icon,
+        }));
+        const type = this._currentType;
+        if (!type) {
+            items.unshift({
+                value: this.type,
+                label: t('typedInput.unavailable', { type: this.type }),
+            });
         }
-    }
-
-    /** Returns true when the combo-box's internal input has focus. */
-    private _comboBoxHasFocus(): boolean {
-        if (!this._comboBox) return false;
-        // Check if the combo-box itself or any element inside its shadow
-        // root has focus. Vaadin combo-box hosts the <input> in its shadow DOM.
-        const root = this._comboBox.shadowRoot || this._comboBox;
-        return (
-            this._comboBox.matches(':focus-within') ||
-            root.querySelector(':focus') !== null
-        );
-    }
-
-    private _triggerAutoComplete(searchValue: string) {
-        if (!this._acSearchFn) return;
-        if (this._acDebounceTimer) {
-            clearTimeout(this._acDebounceTimer);
+        if (items.length > 1) {
+            return html`<ha-ws-select
+                class="type-select"
+                label=${this.label}
+                .items=${items}
+                .value=${this.type}
+                ?disabled=${this.disabled}
+                @value-changed=${this._handleTypeSelectChange}
+                arrow-side="left"
+            >
+            </ha-ws-select>`;
         }
-        this._acDebounceTimer = window.setTimeout(async () => {
-            if (!this._acSearchFn) return;
-            try {
-                const results = await this._acSearchFn(searchValue);
-                this._acResults = results;
-            } catch (_e) {
-                this._acResults = [];
+        // focusable from a label click when the type has no control at all
+        return html`<div
+            class="type-select"
+            title=${type?.label ?? ''}
+            tabindex="-1"
+        >
+            ${
+                isSvgIcon(type?.icon)
+                    ? html`<span class="type-icon"
+                          >${unsafeHTML(type?.icon ?? '')}</span
+                      >`
+                    : ''
             }
-        }, 100);
+            ${
+                !isSvgIcon(type?.icon) || type?.showLabel !== false
+                    ? html`<span class="type-label">${type?.label}</span>`
+                    : ''
+            }
+        </div>`;
     }
 
-    /**
-     * Handles the combo-box filter-changed event.
-     * Updates autocomplete results and the component's value as the user types.
-     */
-    private _handleComboFilter(e: CustomEvent) {
-        const filter = (e.detail as { value: string }).value;
-
-        // Ignore programmatic filter clears. The combo-box fires
-        // filter-changed('') from _clearFilter whenever .value is set
-        // externally (e.g. during init or parent re-render). Only treat
-        // an empty filter as user input when the combo-box has focus.
-        if (filter === '' && !this._comboBoxHasFocus()) {
-            return;
+    private _renderText(invalid: boolean, required: boolean) {
+        const type = this._currentType;
+        const text = this._parsed.value;
+        if (type?.autoComplete) {
+            return html`<ha-ws-combobox
+                .value=${text}
+                .search=${this._search}
+                label=${this.label}
+                placeholder=${this.placeholder}
+                .invalid=${invalid}
+                .required=${required}
+                ?disabled=${this.disabled}
+                @value-changed=${this._handleComboboxChange}
+            ></ha-ws-combobox>`;
         }
+        const password =
+            type?.inputType === 'password' && this._passwordVisible;
+        return html`<div class="input-wrapper">
+            <input
+                id="input"
+                type=${password ? 'text' : (type?.inputType ?? 'text')}
+                .value=${live(text)}
+                .placeholder=${this.placeholder}
+                aria-label=${this.label || nothing}
+                aria-invalid=${invalid ? 'true' : nothing}
+                aria-required=${required ? 'true' : nothing}
+                ?disabled=${this.disabled}
+                @input=${this._handleInputChange}
+            />
+        </div>`;
+    }
 
-        this._triggerAutoComplete(filter);
-        // Mark this value change as originating from the combo-box so
-        // updated() won't re-set _comboBox.value (which causes a clearing loop).
-        this._valueFromCombo = true;
-        // Update the component value to track typing, same as @input on a plain input
-        if (this._currentType?.parse) {
-            this._parsedKey = filter;
-            this.value = this._currentType.export
-                ? this._currentType.export(filter, this._optionValue)
-                : filter;
-        } else {
-            this.value = filter;
+    private _renderOptions(
+        options: TypedInputOption[],
+        invalid: boolean,
+        required: boolean,
+    ) {
+        const type = this._currentType!;
+        if (type.multiple) {
+            const selected = String(this.value).split(',');
+            return html`<fieldset
+                class="multi-select"
+                aria-label=${this.label || type.label}
+                ?disabled=${this.disabled}
+            >
+                ${options.map(
+                    (o) =>
+                        html`<label
+                            ><input
+                                type="checkbox"
+                                aria-invalid=${invalid ? 'true' : nothing}
+                                .checked=${selected.includes(o.value)}
+                                @change=${(e: Event) =>
+                                    this._toggleOption(
+                                        o.value,
+                                        (e.target as HTMLInputElement).checked,
+                                    )}
+                            />${o.label ?? o.value}</label
+                        >`,
+                )}
+            </fieldset>`;
         }
-        this._validate();
-        this._emitChange();
+        const isContextType = type.value === 'flow' || type.value === 'global';
+        const store = this._parsed.option;
+        const valueIsOption = type.hasValue === false;
+        const select = html`<ha-ws-select
+            class="option-select${valueIsOption ? ' full-width' : ''}"
+            label=${this.label}
+            .invalid=${invalid && valueIsOption}
+            .required=${required && valueIsOption}
+            .items=${options.map((o) => ({
+                label: o.label || o.value,
+                value: o.value,
+                icon: isContextType ? o.icon : undefined,
+            }))}
+            .value=${valueIsOption ? this.value : store}
+            ?disabled=${this.disabled}
+            @value-changed=${this._handleOptionSelectChange}
+            hide-arrow
+        >
+        </ha-ws-select>`;
+        if (!isContextType) return select;
+        return html`<div class="type-select-wrapper">
+            ${select}
+            ${
+                (getContextSettings()?.stores.length ?? 0) >= 2 && store
+                    ? html`<span class="context-label">${store}</span>`
+                    : ''
+            }
+        </div>`;
     }
 
-    /**
-     * Handles the combo-box selected-item-changed event.
-     * Fires when the user picks an item from the dropdown.
-     */
-    private _handleComboSelectedItemChanged(e: CustomEvent) {
-        const item = e.detail.value as { value: string; label: string } | null;
-        if (!item) return;
-        const newValue = item.value;
-        const displayVal = this._currentType?.parse
-            ? this._parsedKey
-            : this.value;
-        if (newValue === displayVal) return;
-        this._valueFromCombo = true;
-        if (this._currentType?.parse) {
-            this._parsedKey = newValue;
-            this.value = this._currentType.export
-                ? this._currentType.export(newValue, this._optionValue)
-                : newValue;
-        } else {
-            this.value = newValue;
-        }
-        this._validate();
-        this._emitChange();
-    }
+    override render() {
+        const type = this._currentType;
+        const error = this._errorMessage;
+        const invalid =
+            !!error ||
+            this._hostInvalid === 'true' ||
+            !!this._hostClass?.split(' ').includes('input-error');
+        const required = this._hostRequired === 'true';
 
-    /**
-     * Handles custom (non-listed) values typed into the combo-box.
-     * Fires when the user presses Enter with text that doesn't match any item.
-     */
-    private _handleComboCustomValue(e: CustomEvent) {
-        const customVal = e.detail as string;
-        const combo = e.target as ComboBox;
-        // Clear the selected item so combo-box keeps the custom text
-        combo.selectedItem = null;
-        combo.value = customVal;
-        this._valueFromCombo = true;
-        // Update component state to match
-        if (this._currentType?.parse) {
-            this._parsedKey = customVal;
-            this.value = this._currentType.export
-                ? this._currentType.export(customVal, this._optionValue)
-                : customVal;
-        } else {
-            this.value = customVal;
-        }
-        this._validate();
-        this._emitChange();
-    }
-
-    private _handleMultiSelectChanged(e: CustomEvent) {
-        const combo = e.target as MultiSelectComboBox;
-        const items = combo.selectedItems as Array<{
-            value: string;
-            label: string;
-        }>;
-        this.value = items.map((i) => i.value).join(',');
-        this._emitChange();
-    }
-
-    render() {
-        const containerClasses = {
-            'typed-input-container': true,
-            error: !!this._errorMessage,
-            disabled: this.disabled,
-        };
-
-        const isCred = this._currentType?.value === 'cred';
+        const isCred = type?.value === 'cred';
         const credMasked =
             isCred && this.value === '__PWRD__' && !this._credEditing;
-        const isNodeType = this._currentType?.value === 'node';
         const nodeInfo =
-            isNodeType && this.value
+            type?.value === 'node' && this.value
                 ? getRed()?.nodes?.node?.(this.value)
                 : null;
-        const showNodeLabel = isNodeType && !!nodeInfo;
         const nodeColor = nodeInfo
             ? (getRed()?.utils?.getNodeColor?.(nodeInfo.type, nodeInfo._def) ??
               '#ddd')
@@ -1502,82 +1438,27 @@ export class NRTypedInput extends LitElement {
               nodeInfo.name ??
               nodeInfo.id)
             : '';
+        // an unavailable type's value is plain text
         const showInput =
-            this._currentType?.hasValue !== false &&
-            !this._currentType?.valueLabel &&
+            type?.hasValue !== false &&
+            !type?.valueLabel &&
             !credMasked &&
-            !showNodeLabel;
-        const showValueLabel =
-            this._currentType?.valueLabel &&
-            this._currentType?.hasValue !== false;
-        const showOptionSelect = (() => {
-            if (!this._currentType?.options) return false;
-            const opts =
-                typeof this._currentType.options === 'function'
-                    ? this._currentType.options()
-                    : this._currentType.options;
-            return opts.length > 0;
-        })();
-        const showTypeSelect = this._typeList.length > 1;
-
-        // Compute context label for flow/global types with multiple stores
-        const isContextType =
-            this._currentType?.value === 'flow' ||
-            this._currentType?.value === 'global';
-        const contextStores = getContextSettings();
-        const showContextLabel =
-            isContextType &&
-            contextStores &&
-            contextStores.stores.length >= 2 &&
-            this._optionValue;
+            !nodeInfo;
+        const showValueLabel = type?.valueLabel && type.hasValue !== false;
+        const options = this._optionsOf(type);
 
         return html`
-            <div class=${classMap(containerClasses)}>
-                ${this._errorMessage ? html`<div class="error-tooltip">${this._errorMessage}</div>` : ''}
-                ${
-                    showTypeSelect
-                        ? html`
-                              <div class="type-select-wrapper">
-                                  <ha-ws-select
-                                      class="type-select"
-                                      .items=${this._typeList.map((t) => ({
-                                          label: t.label,
-                                          value: t.value,
-                                          icon: t.icon,
-                                      }))}
-                                      .value=${this.type}
-                                      ?disabled=${this.disabled}
-                                      @value-changed=${this._handleTypeSelectChange}
-                                      arrow-side="left"
-                                  >
-                                  </ha-ws-select>
-                              </div>
-                          `
-                        : html`
-                              <div class="type-select-wrapper">
-                                  <div
-                                      class="type-select"
-                                      title=${this._currentType?.label || ''}
-                                  >
-                                      ${
-                                          isSvgIcon(this._currentType?.icon)
-                                              ? html`<span class="type-icon"
-                                                    >${unsafeHTML(this._currentType?.icon ?? '')}</span
-                                                >`
-                                              : ''
-                                      }
-                                      ${
-                                          !isSvgIcon(this._currentType?.icon) ||
-                                          this._currentType?.showLabel !== false
-                                              ? html`<span class="type-label"
-                                                    >${this._currentType?.label}</span
-                                                >`
-                                              : ''
-                                      }
-                                  </div>
-                              </div>
-                          `
-                }
+            <div
+                class=${classMap({
+                    'typed-input-container': true,
+                    error: invalid,
+                    disabled: this.disabled,
+                })}
+            >
+                ${error ? html`<div class="error-tooltip">${error}</div>` : ''}
+                <div class="type-select-wrapper">
+                    ${this._renderTypeSelect()}
+                </div>
                 ${
                     credMasked
                         ? html`
@@ -1590,10 +1471,12 @@ export class NRTypedInput extends LitElement {
                               </div>
                               <div class="cred-buttons">
                                   <button
+                                      type="button"
                                       class="cred-btn"
                                       ?disabled=${this.disabled}
                                       @click=${this._startCredEdit}
-                                      title="Edit credential"
+                                      title=${t('typedInput.editCredential')}
+                                      aria-label=${t('typedInput.editCredential')}
                                   >
                                       <i class="fa fa-pencil"></i>
                                   </button>
@@ -1602,7 +1485,7 @@ export class NRTypedInput extends LitElement {
                         : ''
                 }
                 ${
-                    showNodeLabel
+                    nodeInfo
                         ? html`
                               <div class="node-value-label">
                                   <div
@@ -1614,295 +1497,24 @@ export class NRTypedInput extends LitElement {
                           `
                         : ''
                 }
+                ${showInput ? this._renderText(invalid, required) : ''}
                 ${
-                    showInput
-                        ? this._acSearchFn
-                            ? html`
-                                  <vaadin-combo-box
-                                      class="ac-input"
-                                      allow-custom-value
-                                      .filteredItems=${this._acResults.map(
-                                          (r) => ({
-                                              value: r.value,
-                                              label:
-                                                  typeof r.label === 'string'
-                                                      ? r.label
-                                                      : r.value,
-                                              source: r.source,
-                                          }),
-                                      )}
-                                      item-label-path="label"
-                                      item-value-path="value"
-                                      .renderer=${(
-                                          root: HTMLElement,
-                                          _combo: ComboBox,
-                                          model: {
-                                              item: {
-                                                  value: string;
-                                                  label: string;
-                                                  source?: string[];
-                                              };
-                                          },
-                                      ) => {
-                                          const item = model.item;
-                                          root.innerHTML = '';
-                                          const wrapper =
-                                              document.createElement('div');
-                                          wrapper.style.display = 'flex';
-                                          wrapper.style.justifyContent =
-                                              'space-between';
-                                          wrapper.style.alignItems = 'center';
-                                          wrapper.style.width = '100%';
-                                          wrapper.style.gap = '8px';
-                                          const name =
-                                              document.createElement('span');
-                                          name.textContent = item.label;
-                                          wrapper.appendChild(name);
-                                          if (
-                                              item.source &&
-                                              item.source.length > 0
-                                          ) {
-                                              const src =
-                                                  document.createElement(
-                                                      'span',
-                                                  );
-                                              src.textContent =
-                                                  item.source.join(', ');
-                                              src.style.fontSize = '11px';
-                                              src.style.color = '#999';
-                                              src.style.fontStyle = 'italic';
-                                              src.style.whiteSpace = 'nowrap';
-                                              wrapper.appendChild(src);
-                                          }
-                                          root.appendChild(wrapper);
-                                      }}
-                                      .placeholder=${this.placeholder}
-                                      ?disabled=${this.disabled}
-                                      @opened-changed=${this._handleComboOpenedChanged}
-                                      @filter-changed=${this._handleComboFilter}
-                                      @selected-item-changed=${this._handleComboSelectedItemChanged}
-                                      @custom-value-set=${this._handleComboCustomValue}
-                                  ></vaadin-combo-box>
-                              `
-                            : html`
-                                  <div class="input-wrapper">
-                                      <input
-                                          id="input"
-                                          type=${
-                                              this._passwordVisible &&
-                                              this._currentType?.inputType ===
-                                                  'password'
-                                                  ? 'text'
-                                                  : this._currentType
-                                                        ?.inputType || 'text'
-                                          }
-                                          .value=${this._currentType?.parse ? this._parsedKey : this.value}
-                                          .placeholder=${this.placeholder}
-                                          ?disabled=${this.disabled}
-                                          @input=${this._handleInputChange}
-                                      />
-                                  </div>
-                              `
-                        : ''
-                }
-                ${
-                    showOptionSelect
-                        ? this._currentType?.multiple
-                            ? html`
-                                  <vaadin-multi-select-combo-box
-                                      class="multi-select"
-                                      .items=${(() => {
-                                          const opts =
-                                              typeof this._currentType
-                                                  ?.options === 'function'
-                                                  ? this._currentType.options()
-                                                  : this._currentType
-                                                        ?.options || [];
-                                          return opts.map((opt) => {
-                                              const option =
-                                                  typeof opt === 'string'
-                                                      ? {
-                                                            value: opt,
-                                                            label: opt,
-                                                        }
-                                                      : opt;
-                                              return {
-                                                  value: option.value,
-                                                  label:
-                                                      option.label ||
-                                                      option.value,
-                                              };
-                                          });
-                                      })()}
-                                      item-label-path="label"
-                                      item-value-path="value"
-                                      item-id-path="value"
-                                      .selectedItems=${(() => {
-                                          const selected = this.value
-                                              ? this.value
-                                                    .split(',')
-                                                    .filter(Boolean)
-                                              : [];
-                                          const opts =
-                                              typeof this._currentType
-                                                  ?.options === 'function'
-                                                  ? this._currentType.options()
-                                                  : this._currentType
-                                                        ?.options || [];
-                                          return selected.map((v) => {
-                                              const opt = opts.find(
-                                                  (o) =>
-                                                      (typeof o === 'string'
-                                                          ? o
-                                                          : o.value) === v,
-                                              );
-                                              if (!opt)
-                                                  return { value: v, label: v };
-                                              const option =
-                                                  typeof opt === 'string'
-                                                      ? {
-                                                            value: opt,
-                                                            label: opt,
-                                                        }
-                                                      : opt;
-                                              return {
-                                                  value: option.value,
-                                                  label:
-                                                      option.label ||
-                                                      option.value,
-                                              };
-                                          });
-                                      })()}
-                                      ?disabled=${this.disabled}
-                                      @selected-items-changed=${this._handleMultiSelectChanged}
-                                  ></vaadin-multi-select-combo-box>
-                              `
-                            : isContextType
-                              ? html`
-                                    <div class="type-select-wrapper">
-                                        <ha-ws-select
-                                            class="option-select"
-                                            .items=${(() => {
-                                                const opts =
-                                                    typeof this._currentType
-                                                        ?.options === 'function'
-                                                        ? this._currentType.options()
-                                                        : this._currentType
-                                                              ?.options || [];
-                                                return opts.map((opt) => {
-                                                    const option =
-                                                        typeof opt === 'string'
-                                                            ? {
-                                                                  value: opt,
-                                                                  label: opt,
-                                                              }
-                                                            : opt;
-                                                    return {
-                                                        label:
-                                                            option.label ||
-                                                            option.value,
-                                                        value: option.value,
-                                                        icon: option.icon,
-                                                    };
-                                                });
-                                            })()}
-                                            .value=${this._optionValue}
-                                            ?disabled=${this.disabled}
-                                            @value-changed=${this._handleOptionSelectChange}
-                                            hide-arrow
-                                        >
-                                        </ha-ws-select>
-                                        ${
-                                            showContextLabel
-                                                ? html`<span
-                                                      class="context-label"
-                                                      >${this._optionValue}</span
-                                                  >`
-                                                : ''
-                                        }
-                                    </div>
-                                `
-                              : html`
-                                    <ha-ws-select
-                                        class="option-select${
-                                            this._currentType?.hasValue ===
-                                            false
-                                                ? ' full-width'
-                                                : ''
-                                        }"
-                                        .items=${(() => {
-                                            const opts =
-                                                typeof this._currentType
-                                                    ?.options === 'function'
-                                                    ? this._currentType.options()
-                                                    : this._currentType
-                                                          ?.options || [];
-                                            return opts.map((opt) => {
-                                                const option =
-                                                    typeof opt === 'string'
-                                                        ? {
-                                                              value: opt,
-                                                              label: opt,
-                                                          }
-                                                        : opt;
-                                                return {
-                                                    label:
-                                                        option.label ||
-                                                        option.value,
-                                                    value: option.value,
-                                                };
-                                            });
-                                        })()}
-                                        .value=${this._currentType?.hasValue === false ? this.value : this._optionValue}
-                                        ?disabled=${this.disabled}
-                                        @value-changed=${this._handleOptionSelectChange}
-                                        hide-arrow
-                                    >
-                                    </ha-ws-select>
-                                `
+                    options.length > 0
+                        ? this._renderOptions(options, invalid, required)
                         : ''
                 }
                 ${showValueLabel ? html`<div class="value-label-container" id="value-label"></div>` : ''}
+                ${isCred && !credMasked ? this._renderCredButtons() : ''}
                 ${
-                    isCred && !credMasked
-                        ? html`
-                              <div class="cred-buttons">
-                                  <button
-                                      class="cred-btn"
-                                      ?disabled=${this.disabled}
-                                      @click=${this._togglePasswordVisibility}
-                                      title=${this._passwordVisible ? 'Hide' : 'Show'}
-                                  >
-                                      <i
-                                          class="fa ${this._passwordVisible ? 'fa-eye-slash' : 'fa-eye'}"
-                                      ></i>
-                                  </button>
-                                  ${
-                                      this._credEditing
-                                          ? html`
-                                                <button
-                                                    class="cred-btn"
-                                                    ?disabled=${this.disabled}
-                                                    @click=${this._cancelCredEdit}
-                                                    title="Cancel"
-                                                >
-                                                    <i class="fa fa-times"></i>
-                                                </button>
-                                            `
-                                          : ''
-                                  }
-                              </div>
-                          `
-                        : ''
-                }
-                ${
-                    this._currentType?.expand
+                    type?.expand
                         ? html`
                               <button
+                                  type="button"
                                   class="expand-button"
                                   ?disabled=${this.disabled}
                                   @click=${this._handleExpand}
-                                  title="Expand editor"
+                                  title=${t('typedInput.expand')}
+                                  aria-label=${t('typedInput.expand')}
                               >
                                   <i class="fa fa-ellipsis-h"></i>
                               </button>
@@ -1911,6 +1523,42 @@ export class NRTypedInput extends LitElement {
                 }
             </div>
         `;
+    }
+
+    private _renderCredButtons() {
+        const toggle = t(
+            this._passwordVisible
+                ? 'typedInput.hidePassword'
+                : 'typedInput.showPassword',
+        );
+        return html`<div class="cred-buttons">
+            <button
+                type="button"
+                class="cred-btn"
+                ?disabled=${this.disabled}
+                @click=${this._togglePasswordVisibility}
+                title=${toggle}
+                aria-label=${toggle}
+            >
+                <i
+                    class="fa ${this._passwordVisible ? 'fa-eye-slash' : 'fa-eye'}"
+                ></i>
+            </button>
+            ${
+                this._credEditing
+                    ? html`<button
+                          type="button"
+                          class="cred-btn"
+                          ?disabled=${this.disabled}
+                          @click=${this._cancelCredEdit}
+                          title=${t('common.cancel')}
+                          aria-label=${t('common.cancel')}
+                      >
+                          <i class="fa fa-times"></i>
+                      </button>`
+                    : ''
+            }
+        </div>`;
     }
 }
 

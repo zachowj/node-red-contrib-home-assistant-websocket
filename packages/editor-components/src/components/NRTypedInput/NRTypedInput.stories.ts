@@ -8,6 +8,7 @@ import {
     host,
     pick,
     retype,
+    selectButton,
     type SelectLike,
     shadow,
 } from '../../test-helpers/play.js';
@@ -122,6 +123,24 @@ export const Default: Story = {
                 await expect(el.getValue()).toBe('42');
             },
         );
+    },
+};
+
+// ─── Unavailable type ───────────────────────────────────────────────────────
+
+/** A stored type that isn't offered is kept, with its value as plain text. */
+export const UnavailableType: Story = {
+    args: { types: ['str', 'num'], type: 'habool', value: 'on' },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = typedInput(canvasElement);
+        await expect(textInput(el).value).toBe('on');
+        await expect(selectButton(typeSelect(el)).textContent).toContain(
+            'habool (unavailable)',
+        );
+
+        await pick(userEvent, typeSelect(el), 'str');
+        await waitFor(() => expect(el.type).toBe('str'));
+        await expect(textInput(el).value).toBe('on');
     },
 };
 

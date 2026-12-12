@@ -12,6 +12,8 @@ export interface ListboxItem {
     disabled?: boolean;
     /** An inline SVG string or a CSS class string, shown before the label. */
     icon?: string;
+    /** Secondary text, shown after the label. */
+    description?: string;
 }
 
 export interface OptionSelectDetail {
@@ -46,6 +48,13 @@ ha-ws-listbox .nrwc-option {
     outline: none;
 }
 ha-ws-listbox .nrwc-icon { margin-right: 6px; }
+ha-ws-listbox .nrwc-description {
+    margin-inline-start: auto;
+    padding-inline-start: 8px;
+    font-size: 11px;
+    font-style: italic;
+    opacity: 0.6;
+}
 ${ICON_STYLES}
 ha-ws-listbox .nrwc-option[aria-selected='true'] { font-weight: 600; }
 ha-ws-listbox .nrwc-option[aria-disabled='true'] { opacity: 0.5; cursor: default; }
@@ -448,7 +457,13 @@ export class NRListbox extends LitElement {
             ?data-active=${active}
             @click=${() => this._select(index)}
         >
-            ${item.icon ? renderIcon(item.icon) : nothing}${item.label}
+            ${item.icon ? renderIcon(item.icon) : nothing}${item.label}${
+                item.description
+                    ? html`<span class="nrwc-description"
+                          >${item.description}</span
+                      >`
+                    : nothing
+            }
         </div>`;
     }
 

@@ -14,6 +14,21 @@ export const CORE_KEY_MAP = {
     'common.cancel': 'editor:common.label.cancel',
     'common.done': 'editor:common.label.done',
     'common.remove': 'editor:common.label.delete',
+    // Node-RED 5 only; 3.1.1 falls back to our en-US
+    'typedInput.editCredential': 'editor:typedInput.editPassword',
+    'typedInput.date.ms': 'editor:typedInput.date.format.timestamp',
+    'typedInput.date.object': 'editor:typedInput.date.format.object',
+    'typedInput.type.str': 'editor:typedInput.type.str',
+    'typedInput.type.num': 'editor:typedInput.type.num',
+    'typedInput.type.bool': 'editor:typedInput.type.bool',
+    'typedInput.type.json': 'editor:typedInput.type.json',
+    'typedInput.type.re': 'editor:typedInput.type.re',
+    'typedInput.type.date': 'editor:typedInput.type.date',
+    'typedInput.type.jsonata': 'editor:typedInput.type.jsonata',
+    'typedInput.type.bin': 'editor:typedInput.type.bin',
+    'typedInput.type.env': 'editor:typedInput.type.env',
+    'typedInput.type.cred': 'editor:typedInput.type.cred',
+    'typedInput.type.conf-types': 'editor:typedInput.type.conf-types',
 } as const satisfies Record<string, string>;
 
 type Args = Record<string, string | number>;
