@@ -15,7 +15,9 @@
       "paste": "Paste"
     },
     "list": {
-      "empty": "No items"
+      "dragHandle": "Drag to reorder, or press Alt+Up or Alt+Down",
+      "empty": "No items",
+      "moved": "Moved to position __position__ of __count__"
     },
     "picker": {
       "copy": "Copy entity ID",
