@@ -14,6 +14,8 @@ export const CORE_KEY_MAP = {
     'common.cancel': 'editor:common.label.cancel',
     'common.done': 'editor:common.label.done',
     'common.remove': 'editor:common.label.delete',
+    'picker.copy': 'editor:clipboard.export.copy',
+    'picker.empty': 'editor:search.empty',
 } as const satisfies Record<string, string>;
 
 type Args = Record<string, string | number>;

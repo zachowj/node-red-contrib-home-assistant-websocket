@@ -1,4 +1,3 @@
-import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
@@ -42,8 +41,8 @@ export interface HaEntityState {
  *
  * ## Events
  *
- * - `value-changed` → `{ value: string }` — fires when the user selects or
- *   clears a value.
+ * - `value-changed` → `{ value: string | string[] }` — fires when the user
+ *   selects, removes or clears a value. An array when `multiple`.
  *
  * @example
  * ```html
@@ -76,8 +75,6 @@ export class HaEntitySelector extends HaRegistrySelector {
      */
     @property({ type: String }) domain: string = '';
 
-    static override styles = HaRegistrySelector.styles;
-
     protected override _transformItems(rawData: unknown[]): HaSelectorItem[] {
         const states = rawData as HaEntityState[];
 
@@ -106,11 +103,6 @@ export class HaEntitySelector extends HaRegistrySelector {
 
     private _entityLabel(s: HaEntityState): string {
         return s.attributes?.friendly_name ?? s.entity_id;
-    }
-
-    override render() {
-        // Delegate to base — entity selector has no extra UI, just inherits.
-        return html`${super.render()}`;
     }
 }
 
