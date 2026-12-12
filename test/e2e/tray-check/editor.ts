@@ -49,6 +49,17 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
                 String(isUpgraded(element)),
             );
         }
+        for (const [id, label] of [
+            ['tray-check-text', 'Topic'],
+            ['tray-check-checkbox', 'Output initially'],
+            ['tray-check-compound', 'For'],
+        ]) {
+            (
+                document.getElementById(id) as HTMLElement & {
+                    label: string;
+                }
+            ).label = label;
+        }
         input.type = this.valueType;
         input.value = this.value;
     },

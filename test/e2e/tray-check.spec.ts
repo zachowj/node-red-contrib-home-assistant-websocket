@@ -26,6 +26,51 @@ test('upgrades elements when the template is inserted', async ({ editor }) => {
     }
 });
 
+test('lines lib rows up with the plain Node-RED rows', async ({ editor }) => {
+    const box = async (selector: string) =>
+        (await editor.locator(selector).boundingBox())!;
+    const name = await box('#node-input-name');
+    const nameLabel = await box('label[for="node-input-name"]');
+    const text = await box('#tray-check-text input');
+    const textLabel = await box('#tray-check-text label');
+    const group = await box('#tray-check-compound .group');
+    const after = await box('#tray-check-after');
+
+    expect(textLabel.x).toBeCloseTo(nameLabel.x, 0);
+    for (const control of [text, group]) {
+        expect(Math.abs(control.x - name.x)).toBeLessThanOrEqual(1);
+        expect(Math.abs(control.width - name.width)).toBeLessThanOrEqual(1);
+    }
+    expect(text.height).toBe(name.height);
+    const units = await box('#tray-check-compound select');
+    expect(units.height).toBe(name.height);
+    expect(units.y).toBe(group.y);
+    // The row after the lib rows starts where its own control is
+    expect(Math.abs(after.x - name.x)).toBeLessThanOrEqual(1);
+});
+
+test('spaces lib rows like the plain Node-RED rows', async ({ editor }) => {
+    const top = async (selector: string) =>
+        (await editor.locator(selector).boundingBox())!.y;
+    // A plain row is its 34px control plus Node-RED's 12px margin
+    const pitch = await editor.locator('#node-input-name').evaluate((input) => {
+        const row = input.parentElement!;
+        return (
+            row.offsetHeight + parseFloat(getComputedStyle(row).marginBottom)
+        );
+    });
+
+    expect(pitch).toBe(46);
+    expect(
+        (await top('#tray-check-checkbox')) -
+            (await top('#tray-check-text input')),
+    ).toBeCloseTo(pitch, 0);
+    expect(
+        (await top('#tray-check-after')) -
+            (await top('#tray-check-compound .group')),
+    ).toBeCloseTo(pitch, 0);
+});
+
 test('keeps properties set in oneditprepare', async ({ editor }) => {
     await expect(editor.locator(SHADOW_INPUT)).toHaveValue('stored value');
     await expect(editor.locator(ELEMENT)).toHaveJSProperty(
