@@ -6,36 +6,10 @@ import os from 'os';
 import path from 'path';
 
 import { NODE_RED_PACKAGE, SERVER_ID } from './env';
+import { readFixtures } from './fixtures';
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
-const FIXTURES_DIR = path.join(__dirname, 'fixtures');
 const TRAY_CHECK_DIR = path.join(__dirname, 'tray-check');
-
-/**
- * Merges every `fixtures/*.json` into one flow file. Fixtures may repeat a node
- * (the server config node) as long as the copies are identical.
- */
-async function readFixtureFlows(): Promise<unknown[]> {
-    const nodes = new Map<string, string>();
-    const files = (await fs.readdir(FIXTURES_DIR)).filter((file) =>
-        file.endsWith('.json'),
-    );
-    for (const file of files.sort()) {
-        const flow = JSON.parse(
-            await fs.readFile(path.join(FIXTURES_DIR, file), 'utf-8'),
-        );
-        for (const node of flow) {
-            const json = JSON.stringify(node);
-            if (nodes.has(node.id) && nodes.get(node.id) !== json) {
-                throw new Error(
-                    `${file}: node id "${node.id}" is already used by a different node`,
-                );
-            }
-            nodes.set(node.id, json);
-        }
-    }
-    return Array.from(nodes.values(), (json) => JSON.parse(json));
-}
 
 /**
  * Writes the test-only tray-check node package: its editor script is bundled
@@ -83,7 +57,7 @@ export default async function globalSetup() {
     );
     await fs.writeFile(
         path.join(userDir, 'flows.json'),
-        JSON.stringify(await readFixtureFlows()),
+        JSON.stringify(readFixtures()),
     );
     // There is no fake Home Assistant: the server points at a closed port
     await fs.writeFile(

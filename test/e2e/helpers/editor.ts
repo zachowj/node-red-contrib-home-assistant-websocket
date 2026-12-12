@@ -6,10 +6,16 @@ import { seedData } from '../seed';
 declare const RED: any;
 
 export const test = base.extend<{ editor: Page }>({
-    // A loaded Node-RED editor. Any uncaught page error fails the test.
+    // A loaded Node-RED editor. An uncaught page error fails the test, as does
+    // an `onedit*` handler that throws: Node-RED only logs those.
     editor: async ({ page }, use) => {
-        const errors: Error[] = [];
-        page.on('pageerror', (error) => errors.push(error));
+        const errors: string[] = [];
+        page.on('pageerror', (error) => errors.push(String(error.stack)));
+        page.on('console', (message) => {
+            if (/^onedit\w+ /.test(message.text())) {
+                errors.push(message.text());
+            }
+        });
         await recordComms(page);
         await page.goto(process.env.E2E_BASE_URL as string);
         await page.waitForFunction(
@@ -22,7 +28,7 @@ export const test = base.extend<{ editor: Page }>({
             process.env.E2E_NODE_RED_VERSION,
         );
         await use(page);
-        expect(errors.map((error) => error.stack)).toEqual([]);
+        expect(errors).toEqual([]);
     },
 });
 
@@ -89,23 +95,29 @@ export function exportNode(
     }, id);
 }
 
-/** Opens the node's edit tray and waits until `oneditprepare` has run. */
+/** Opens the node's edit tray and waits until it has finished building. */
 export async function openNode(page: Page, id: string): Promise<void> {
     await page.evaluate(
         (id) =>
             new Promise<void>((resolve) => {
-                const node = RED.nodes.node(id);
-                const opened = () => {
-                    RED.events.off('editor:open', opened);
-                    resolve();
+                // The tray calls `show` once `oneditprepare` has run, which
+                // can be late: credentials are fetched first
+                const show = RED.tray.show;
+                RED.tray.show = (options: any) => {
+                    RED.tray.show = show;
+                    const onShow = options.show;
+                    options.show = (...args: unknown[]) => {
+                        onShow?.apply(options, args);
+                        resolve();
+                    };
+                    show(options);
                 };
-                RED.events.on('editor:open', opened);
+                const node = RED.nodes.node(id);
                 RED.workspaces.show(node.z);
                 RED.editor.edit(node);
             }),
         id,
     );
-    await expect(page.locator('#node-dialog-ok')).toBeVisible();
 }
 
 export async function expectTrayClosed(page: Page): Promise<void> {
@@ -116,7 +128,18 @@ export async function expectTrayClosed(page: Page): Promise<void> {
  * The round-trip check: open a node, press Done, and nothing has changed, in
  * the node or in the flow.
  */
-export async function expectRoundTrip(page: Page, id: string): Promise<void> {
+export async function expectRoundTrip(
+    page: Page,
+    id: string,
+    type: string,
+): Promise<void> {
+    // A type that failed to load would round-trip untouched
+    expect(
+        await page.evaluate((id) => {
+            const node = RED.nodes.node(id);
+            return RED.nodes.getType(node.type) && node.type;
+        }, id),
+    ).toBe(type);
     expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
     const before = await exportNode(page, id);
 

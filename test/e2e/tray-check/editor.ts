@@ -14,6 +14,14 @@ interface TrayCheckProperties {
 
 type ValueElement = HTMLElement & { value: string; type: string };
 
+const valueInput = () =>
+    document.getElementById('tray-check-input') as ValueElement;
+
+const isUpgraded = (element: Element) => {
+    const ctor = customElements.get(element.localName);
+    return !!ctor && element instanceof ctor && !!element.shadowRoot;
+};
+
 RED.nodes.registerType<TrayCheckProperties>('tray-check', {
     category: 'e2e',
     color: '#ddd',
@@ -28,21 +36,24 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
         return this.name || 'tray check';
     },
     oneditprepare: function () {
-        const input = document.getElementById(
-            'tray-check-input',
-        ) as ValueElement;
-        // Recorded for the spec: was the element already upgraded here?
-        const ctor = customElements.get('ha-ws-typed-input');
-        input.dataset.upgradedOnPrepare = String(
-            !!ctor && input instanceof ctor && !!input.shadowRoot,
-        );
+        const input = valueInput();
+        // Recorded for the spec: were the elements already upgraded here?
+        for (const element of [
+            input,
+            ...Array.from(
+                document.querySelectorAll('#tray-check-elements > *'),
+            ),
+        ]) {
+            element.setAttribute(
+                'data-upgraded-on-prepare',
+                String(isUpgraded(element)),
+            );
+        }
         input.type = this.valueType;
         input.value = this.value;
     },
     oneditsave: function () {
-        const input = document.getElementById(
-            'tray-check-input',
-        ) as ValueElement;
+        const input = valueInput();
         this.value = input.value;
         this.valueType = input.type;
     },

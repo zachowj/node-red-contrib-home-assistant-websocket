@@ -16,6 +16,14 @@ test('upgrades elements when the template is inserted', async ({ editor }) => {
         'data-upgraded-on-prepare',
         'true',
     );
+    const others = editor.locator('#tray-check-elements > *');
+    await expect(others).toHaveCount(6);
+    for (const element of await others.all()) {
+        await expect(element).toHaveAttribute(
+            'data-upgraded-on-prepare',
+            'true',
+        );
+    }
 });
 
 test('keeps properties set in oneditprepare', async ({ editor }) => {
