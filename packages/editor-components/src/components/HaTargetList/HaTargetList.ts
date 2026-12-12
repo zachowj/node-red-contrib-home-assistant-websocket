@@ -1,0 +1,275 @@
+import '../HaSelector/HaAreaSelector.js';
+import '../HaSelector/HaDeviceSelector.js';
+import '../HaSelector/HaEntitySelector.js';
+import '../HaSelector/HaFloorSelector.js';
+import '../HaSelector/HaLabelSelector.js';
+import '../NREditableList/NREditableList.js';
+
+import { css, LitElement, nothing, PropertyValues } from 'lit';
+import { property, state } from 'lit/decorators.js';
+import { html, literal } from 'lit/static-html.js';
+
+import { getHaDataSource } from '../../data/ha-data-source.js';
+import { defineElement } from '../../utils/define-element.js';
+import { t } from '../../utils/translate.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
+
+const PICKERS = {
+    entity: literal`ha-ws-entity-selector`,
+    device: literal`ha-ws-device-selector`,
+    area: literal`ha-ws-area-selector`,
+    floor: literal`ha-ws-floor-selector`,
+    label: literal`ha-ws-label-selector`,
+};
+
+/** The kinds of entry that are text matched against entity ids. */
+type MatchType = 'substring' | 'regex';
+export type TargetType = keyof typeof PICKERS | MatchType;
+
+const TARGET_TYPES: readonly string[] = [
+    ...Object.keys(PICKERS),
+    'substring',
+    'regex',
+];
+
+/** A node's targets as it stores them: ids or text, by kind. */
+export type Targets = Partial<Record<TargetType, string[]>>;
+
+interface Row {
+    type: TargetType;
+    id: string;
+}
+
+/**
+ * What a node saves of a target list's `value`: each of the `types` it offers,
+ * without blanks or repeats. For the node editor's `oneditsave`.
+ */
+export function cleanTargets(value: Targets, types: TargetType[]): Targets {
+    return Object.fromEntries(
+        types.map((type) => [
+            type,
+            [...new Set((value[type] ?? []).filter((id) => id !== ''))],
+        ]),
+    );
+}
+
+/** The ids a substring or regex entry matches; a broken regex matches none. */
+function matching(ids: string[], type: MatchType, text: string): string[] {
+    if (type === 'substring') return ids.filter((id) => id.includes(text));
+    try {
+        const regex = new RegExp(text);
+        return ids.filter((id) => regex.test(id));
+    } catch {
+        return [];
+    }
+}
+
+/**
+ * A node's targets: entities, devices, areas, floors and labels picked from the
+ * server given as `server-id`, and substrings or regexes matched against entity
+ * ids, with a preview of what they match.
+ *
+ * `value` is the stored object of arrays by kind, read and written by the node
+ * editor. It reads back as set until the user edits; after that it has an array
+ * for each of `types`, with blank and repeated entries still in it: see
+ * `cleanTargets`. Rows show in the order of `value`'s keys, and new rows at the
+ * end.
+ *
+ * Fires `change` `{value}` with the new object, on user input only.
+ *
+ * Tag: `<ha-ws-target-list>`
+ */
+export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
+    LitElement,
+) {
+    declare value: Targets;
+
+    @property() label = '';
+    /** The kinds of entry offered, in the order of their add buttons. */
+    @property({ attribute: false }) types: TargetType[] = [
+        'entity',
+        'device',
+        'area',
+        'floor',
+        'label',
+        'substring',
+        'regex',
+    ];
+
+    /** The server config whose data the rows offer and match. */
+    @property({ attribute: 'server-id' }) serverId = '';
+
+    /** Sorted, for the previews; `undefined` until the server's data arrives. */
+    @state() private _entityIds?: string[];
+
+    private _rows: Row[] = [];
+    /** The `value` that `_rows` belongs to. */
+    private _rowsFor?: Targets;
+    private _unsubscribe?: () => void;
+
+    constructor() {
+        super();
+        // a value set before the element was defined is already in place
+        if (!this.value) this.value = {};
+    }
+
+    static styles = css`
+        :host {
+            display: block;
+        }
+    `;
+
+    override connectedCallback() {
+        super.connectedCallback();
+        this._subscribe();
+    }
+
+    override disconnectedCallback() {
+        super.disconnectedCallback();
+        this._unsubscribe?.();
+        this._unsubscribe = undefined;
+    }
+
+    protected override willUpdate(changed: PropertyValues) {
+        if (changed.has('serverId') && this.isConnected) this._subscribe();
+        this._syncRows();
+    }
+
+    private _subscribe() {
+        this._unsubscribe?.();
+        this._unsubscribe = this.serverId
+            ? getHaDataSource()?.subscribe(
+                  this.serverId,
+                  'entities',
+                  this._load,
+              )
+            : undefined;
+        this._load();
+    }
+
+    private _load = () => {
+        const entities = this.serverId
+            ? getHaDataSource()?.get(this.serverId, 'entities')
+            : undefined;
+        const ids = entities && Object.keys(entities).sort();
+        // most pushes change states, not which entities there are
+        if (ids?.join() !== this._entityIds?.join()) this._entityIds = ids;
+    };
+
+    private _syncRows() {
+        if (this.value === this._rowsFor) return;
+        this._rowsFor = this.value;
+        this._rows = Object.entries(this.value ?? {}).flatMap(([type, ids]) =>
+            TARGET_TYPES.includes(type) && Array.isArray(ids)
+                ? ids.map((id) => ({ type: type as TargetType, id }))
+                : [],
+        );
+    }
+
+    private _onChange(event: CustomEvent<{ value: Row[] }>) {
+        // ours carries the grouped value, not the rows
+        event.stopPropagation();
+        this._rows = event.detail.value;
+        const value: Targets = { ...this.value };
+        for (const type of TARGET_TYPES as TargetType[]) {
+            if (this.types.includes(type) || type in value) value[type] = [];
+        }
+        for (const { type, id } of this._rows) (value[type] ??= []).push(id);
+        this._rowsFor = value;
+        this.value = value;
+        this.dispatchEvent(
+            new CustomEvent('change', {
+                detail: { value },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+    }
+
+    // The list's rows are in its shadow root, so row styles are inline
+    private _renderRow(row: Row, update: (row: Row) => void) {
+        const { type, id } = row;
+        const kind = t(`targets.kind.${type}`);
+        if (type !== 'substring' && type !== 'regex') {
+            const tag = PICKERS[type];
+            // eslint-plugin-lit doesn't know static tags
+            /* eslint-disable lit/binding-positions, lit/no-invalid-html */
+            return html`<${tag}
+                stacked
+                style="margin: 0"
+                server-id=${this.serverId}
+                label=${kind}
+                .value=${id}
+                @value-changed=${({ detail }: CustomEvent) =>
+                    update({ type, id: detail.value })}
+            ></${tag}>`;
+            /* eslint-enable lit/binding-positions, lit/no-invalid-html */
+        }
+        return html`<div>
+            <label style="display: flex; flex-direction: column"
+                ><span
+                    style="color: var(--red-ui-secondary-text-color, #888); font-size: 11px; font-weight: 500"
+                    >${kind}</span
+                ><input
+                    type="text"
+                    spellcheck="false"
+                    .value=${id}
+                    @input=${(e: Event) =>
+                        update({
+                            type,
+                            id: (e.target as HTMLInputElement).value,
+                        })}
+            /></label>
+            ${id === '' ? nothing : this._renderPreview(type, id)}
+        </div>`;
+    }
+
+    private _renderPreview(type: MatchType, text: string) {
+        const style = 'margin-top: 3px; font-size: 12px';
+        if (!this._entityIds) {
+            return html`<div style=${style}>${t('picker.noData')}</div>`;
+        }
+        const matches = matching(this._entityIds, type, text);
+        return html`<details style=${style}>
+            <summary style="cursor: pointer">
+                ${t('targets.matches', { count: matches.length })}
+            </summary>
+            ${
+                matches.length === 0
+                    ? html`<div>${t('targets.noMatches')}</div>`
+                    : html`<ul
+                          style="max-height: 150px; margin: 3px 0; overflow: auto"
+                      >
+                          ${matches.map((id) => html`<li>${id}</li>`)}
+                      </ul>`
+            }
+        </details>`;
+    }
+
+    override render() {
+        // `renderItem` is a new function on each render so that the rows follow
+        // the server and its data.
+        return html`<ha-ws-editable-list
+            label=${this.label}
+            .value=${this._rows}
+            .addButtons=${this.types.map((type) => ({
+                label: t(`targets.add.${type}`),
+                createItem: (): Row => ({ type, id: '' }),
+            }))}
+            .renderItem=${(
+                row: Row,
+                _index: number,
+                update: (row: Row) => void,
+            ) => this._renderRow(row, update)}
+            @change=${this._onChange}
+        ></ha-ws-editable-list>`;
+    }
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'ha-ws-target-list': HaTargetList;
+    }
+}
+
+defineElement('ha-ws-target-list', HaTargetList);

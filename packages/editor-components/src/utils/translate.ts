@@ -20,6 +20,7 @@ export const CORE_KEY_MAP = {
     'menu.duplicate': 'editor:jsonEditor.duplicate',
     'picker.copy': 'editor:clipboard.export.copy',
     'picker.empty': 'editor:search.empty',
+    'targets.noMatches': 'editor:search.empty',
     // Node-RED 5 only; 3.1.1 falls back to our en-US
     'typedInput.editCredential': 'editor:typedInput.editPassword',
     'typedInput.date.ms': 'editor:typedInput.date.format.timestamp',
