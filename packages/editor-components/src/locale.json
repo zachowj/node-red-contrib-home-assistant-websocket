@@ -73,6 +73,28 @@
         "format": "Invalid format",
         "value": "Invalid value"
       }
+    },
+    "targets": {
+      "add": {
+        "entity": "Add entity",
+        "device": "Add device",
+        "area": "Add area",
+        "floor": "Add floor",
+        "label": "Add label",
+        "substring": "Add substring",
+        "regex": "Add regex"
+      },
+      "kind": {
+        "entity": "Entity",
+        "device": "Device",
+        "area": "Area",
+        "floor": "Floor",
+        "label": "Label",
+        "substring": "Substring",
+        "regex": "Regex"
+      },
+      "matches": "Matching entities: __count__",
+      "noMatches": "No matches found"
     }
   }
 }

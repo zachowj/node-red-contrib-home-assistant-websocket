@@ -14,13 +14,21 @@ export type RenderItem<T> = (
     update: (item: T) => void,
 ) => unknown;
 
+/** One of several add buttons, each making its own kind of item. */
+export interface AddButton<T> {
+    /** Already translated. */
+    label: string;
+    createItem: () => T;
+}
+
 /**
  * The generic add/remove/reorder list that other lists build on. `value` is the
  * array of items, read and written by the node editor; the list never trims,
  * dedupes or otherwise touches them.
  *
  * `renderItem` renders a row's controls into the list's shadow root and
- * `createItem` makes the item for a new row. Rows are told apart by internal
+ * `createItem` makes the item for a new row; for more than one kind of item, give
+ * `addButtons` instead. Rows are told apart by internal
  * keys, so a row keeps its DOM while others change. With `sortable`, rows move
  * by dragging the handle or with Alt+Up/Down on it.
  *
@@ -48,6 +56,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
     @property({ type: Boolean }) sortable = false;
     @property({ attribute: false }) renderItem: RenderItem<T> = () => nothing;
     @property({ attribute: false }) createItem: () => T = () => '' as T;
+    @property({ attribute: false }) addButtons?: AddButton<T>[];
 
     @state() private _announcement = '';
 
@@ -289,10 +298,10 @@ export class NREditableList<T = string> extends ValueElementMixin<
         }
     }
 
-    private _add() {
+    private _add(createItem: () => T) {
         this._syncKeys();
         this._commit(
-            [...this._items, this.createItem()],
+            [...this._items, createItem()],
             [...this._keys, this._nextKey++],
         );
     }
@@ -419,9 +428,23 @@ export class NREditableList<T = string> extends ValueElementMixin<
                         ? html`<div class="empty">${t('list.empty')}</div>`
                         : nothing
                 }
-                <button type="button" class="add" @click=${this._add}>
-                    + ${t('common.add')}
-                </button>
+                ${(
+                    this.addButtons ?? [
+                        {
+                            label: t('common.add'),
+                            createItem: this.createItem,
+                        },
+                    ]
+                ).map(
+                    ({ label, createItem }) =>
+                        html`<button
+                            type="button"
+                            class="add"
+                            @click=${() => this._add(createItem)}
+                        >
+                            + ${label}
+                        </button>`,
+                )}
             </div>
             <div class="announcement" role="status">
                 ${this._announcement}

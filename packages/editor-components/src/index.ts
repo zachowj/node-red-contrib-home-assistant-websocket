@@ -37,6 +37,16 @@ export { HaDeviceSelector } from './components/HaSelector/HaDeviceSelector.js';
 export { HaFloorSelector } from './components/HaSelector/HaFloorSelector.js';
 export { HaLabelSelector } from './components/HaSelector/HaLabelSelector.js';
 
+// <ha-ws-target-list>
+export type {
+    Targets,
+    TargetType,
+} from './components/HaTargetList/HaTargetList.js';
+export {
+    cleanTargets,
+    HaTargetList,
+} from './components/HaTargetList/HaTargetList.js';
+
 // <ha-ws-conditions-editor>
 export type {
     ComboboxFieldDef,
@@ -80,7 +90,10 @@ export type {
 export { NRTypedInput } from './components/NRTypedInput/NRTypedInput.js';
 
 // <ha-ws-editable-list>
-export type { RenderItem } from './components/NREditableList/NREditableList.js';
+export type {
+    AddButton,
+    RenderItem,
+} from './components/NREditableList/NREditableList.js';
 export { NREditableList } from './components/NREditableList/NREditableList.js';
 
 // <ha-ws-output-properties>
