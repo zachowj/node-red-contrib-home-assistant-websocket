@@ -8,8 +8,7 @@ Lit web components for building Node-RED node editor UIs, with a focus on Home A
 - `ha-ws-conditions-editor`: recursive and/or/not condition tree editor with drag and drop, driven by `conditionTypes` and `conditions`. Fires `conditions-changed` `{ conditions }`.
 - `ha-ws-entity-selector`: Home Assistant entity combo box; items come from a property, a global variable, or an API URL. Fires `value-changed` `{ value }`.
 - `ha-ws-typed-input`: Lit port of Node-RED's `typedInput` (str, num, bool, json, jsonata, msg, flow, global, env, node, …). Fires `value-changed` `{ type, value }`.
-- `ha-ws-select`: Node-RED–styled select.
-- `ha-ws-select-arrow`: Vaadin select with Node-RED styling.
+- `ha-ws-select`: select-only combobox for fixed options, with an icon per item.
 - `ha-ws-output-properties`: editable list of key/value rows, each side a typed input. Fires `values-changed` `{ values }`.
 - `ha-ws-anchored-popover`: top-layer popover that stays attached to its `anchor` element. Set `open` to show it. Fires `popover-close` when it dismisses itself.
 

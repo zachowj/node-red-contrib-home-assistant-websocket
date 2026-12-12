@@ -4,11 +4,14 @@ import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { ICON_STYLES, renderIcon } from '../../utils/icons.js';
 
 export interface ListboxItem {
     value: string;
     label: string;
     disabled?: boolean;
+    /** An inline SVG string or a CSS class string, shown before the label. */
+    icon?: string;
 }
 
 export interface OptionSelectDetail {
@@ -19,6 +22,8 @@ export interface OptionSelectDetail {
 let instanceCounter = 0;
 // How long to wait, in frames, for the virtualizer to render and settle
 const MAX_FRAMES = 20;
+// Typing within this time extends the type-ahead search
+const TYPE_AHEAD_MS = 500;
 
 const STYLES = `
 ha-ws-listbox { display: block; }
@@ -40,6 +45,8 @@ ha-ws-listbox .nrwc-option {
     cursor: pointer;
     outline: none;
 }
+ha-ws-listbox .nrwc-icon { margin-right: 6px; }
+${ICON_STYLES}
 ha-ws-listbox .nrwc-option[aria-selected='true'] { font-weight: 600; }
 ha-ws-listbox .nrwc-option[aria-disabled='true'] { opacity: 0.5; cursor: default; }
 ha-ws-listbox .nrwc-option[data-active],
@@ -62,8 +69,8 @@ ha-ws-listbox[virtual-focus] .nrwc-option[data-active] {
  *   its `aria-controls` and `activeDescendantId` as its
  *   `aria-activedescendant`. `value` marks the selection but activates
  *   nothing: set `activeIndex` for that.
- * - otherwise roving tabindex: the active option is the only tab stop and
- *   arrow keys move focus.
+ * - otherwise roving tabindex: the active option is the only tab stop, and
+ *   arrow keys, Home/End and type-ahead move focus.
  *
  * Rows have a fixed height (`rowHeight`, default 28px) so the list can scroll
  * to an unrendered index by arithmetic.
@@ -105,6 +112,8 @@ export class NRListbox extends LitElement {
     private _focusFrame = 0;
     private _parkingFocus = false;
     private _shown = false;
+    private _typed = '';
+    private _typedTimer = 0;
     private readonly _id = `ha-ws-listbox-${++instanceCounter}`;
     // ids follow values, so filtering never hands an id to another item
     private readonly _optionNumbers = new Map<string, number>();
@@ -161,6 +170,45 @@ export class NRListbox extends LitElement {
 
     selectActive(): void {
         this._select(this._activeIndex);
+    }
+
+    /**
+     * Roving focus only: move DOM focus to the active option, rendering it
+     * first if needed. In virtual focus the owner keeps focus.
+     */
+    override focus(): void {
+        if (this.virtualFocus) return;
+        this._parkFocus();
+        this._focusActive();
+    }
+
+    /**
+     * Type-ahead: activate the next item whose label starts with what was
+     * typed. One letter, repeated, cycles through its matches.
+     */
+    private _typeAhead(char: string): void {
+        window.clearTimeout(this._typedTimer);
+        this._typed += char.toLocaleLowerCase();
+        this._typedTimer = window.setTimeout(
+            () => (this._typed = ''),
+            TYPE_AHEAD_MS,
+        );
+        const letters = [...this._typed];
+        const repeated = letters.every((c) => c === letters[0]);
+        const search = repeated ? letters[0] : this._typed;
+        // a new search starts after the active item, a longer one stays on it
+        const from = Math.max(this._activeIndex, 0) + (repeated ? 1 : 0);
+        const count = this.items.length;
+        for (let n = 0; n < count; n++) {
+            const i = (from + n) % count;
+            const { label, disabled } = this.items[i];
+            if (disabled || !label.toLocaleLowerCase().startsWith(search)) {
+                continue;
+            }
+            this.activeIndex = i;
+            this._focusActive();
+            return;
+        }
     }
 
     private _step(from: number, delta: 1 | -1): number {
@@ -246,6 +294,8 @@ export class NRListbox extends LitElement {
         this._shown = false;
         cancelAnimationFrame(this._revealFrame);
         cancelAnimationFrame(this._focusFrame);
+        window.clearTimeout(this._typedTimer);
+        this._typed = '';
     }
 
     private _select(index: number): void {
@@ -288,6 +338,14 @@ export class NRListbox extends LitElement {
     private _onKeydown(e: KeyboardEvent): void {
         // Ctrl+Enter and the like belong to the Node-RED editor
         if (this.virtualFocus || e.ctrlKey || e.metaKey || e.altKey) return;
+        // a space belongs to a search already under way, else it selects
+        if (e.key.length === 1 && (e.key !== ' ' || this._typed)) {
+            // Node-RED's single-key shortcuts must not see the search
+            e.preventDefault();
+            e.stopPropagation();
+            this._typeAhead(e.key);
+            return;
+        }
         switch (e.key) {
             case 'ArrowDown':
                 this.moveActive(1);
@@ -380,6 +438,7 @@ export class NRListbox extends LitElement {
             id=${this._optionId(index)}
             class="nrwc-option"
             role="option"
+            data-value=${item.value}
             aria-selected=${item.value === this.value ? 'true' : 'false'}
             aria-posinset=${index + 1}
             aria-setsize=${this.items.length}
@@ -389,7 +448,7 @@ export class NRListbox extends LitElement {
             ?data-active=${active}
             @click=${() => this._select(index)}
         >
-            ${item.label}
+            ${item.icon ? renderIcon(item.icon) : nothing}${item.label}
         </div>`;
     }
 

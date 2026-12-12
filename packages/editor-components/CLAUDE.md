@@ -49,7 +49,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - `canvas.getByRole(...)` and other Testing Library queries do not pierce shadow roots. Use `host(canvasElement, tag)` for the element, then `shadow(el, selector)` / `shadowAll(el, selector)` inside it.
 - `userEvent.clear()` fails inside a shadow root ("could not be focused"), because `document.activeElement` is the host element. Use `retype(userEvent, input, text)`, which types over a full selection.
-- A `vaadin-select` (and `ha-ws-select`, `ha-ws-select-arrow`) opens only when you click its `focusElement`, the value button, not the host. Its options are in its light DOM. Use `pick(userEvent, select, value)`.
+- An `ha-ws-select` opens from the button in its shadow root, and its options exist only while it is open. Use `pick(userEvent, select, value)` and `selectButton(select)`.
 - Text inside inline SVG icons counts toward `textContent`. Read the label element, not the whole option.
 - Check that a new `play` function can fail: break the behavior it covers, run the story, and confirm it fails.
 
@@ -63,7 +63,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-ws-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
 - `ha-ws-typed-input` (NRTypedInput, about 1.9k lines): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
-- `ha-ws-select`, `ha-ws-select-arrow`, and `ha-ws-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
+- `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and `ha-ws-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
 
@@ -73,7 +73,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - Events are `CustomEvent`s with `bubbles: true, composed: true`:
   - `conditions-changed` `{conditions}` (IDs stripped)
-  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the selectors
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the select and the selectors
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
   - `values-changed` `{values}` from NROutputProperties

@@ -8,8 +8,8 @@ import {
     host,
     pick,
     retype,
+    type SelectLike,
     shadow,
-    type VaadinSelectLike,
 } from '../../test-helpers/play.js';
 import type { NRTypedInput } from './NRTypedInput.js';
 
@@ -28,8 +28,8 @@ function errorTooltip(el: NRTypedInput): HTMLElement | null {
 }
 
 /** The type picker (an ha-ws-select). */
-function typeSelect(el: NRTypedInput): VaadinSelectLike {
-    return shadow<VaadinSelectLike>(el, 'ha-ws-select.type-select');
+function typeSelect(el: NRTypedInput): SelectLike {
+    return shadow<SelectLike>(el, 'ha-ws-select.type-select');
 }
 
 // Inline SVG icons matching Node-RED style

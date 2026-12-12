@@ -126,7 +126,11 @@ export class AnchoredPopover extends LitElement {
             s.setProperty('position-anchor', this.anchorName);
             s.setProperty('position-area', 'block-end span-inline-end');
             s.setProperty('width', 'anchor-size(width)');
-            s.setProperty('position-try-fallbacks', 'flip-block');
+            // flip-inline: a popover wider than its anchor can hit the edge
+            s.setProperty(
+                'position-try-fallbacks',
+                'flip-block, flip-inline, flip-block flip-inline',
+            );
             s.setProperty('margin-block', `${GAP}px`);
         }
         this.showPopover();
@@ -237,8 +241,12 @@ export class AnchoredPopover extends LitElement {
         );
         const goAbove = natural > below && above > below;
         s.position = 'fixed';
-        s.left = `${rect.left}px`;
         s.width = `${rect.width}px`;
+        // a `min-width` on the popover can make it wider than its anchor
+        s.left = `${Math.max(
+            0,
+            Math.min(rect.left, window.innerWidth - EDGE - this.offsetWidth),
+        )}px`;
         if (goAbove) {
             s.top = 'auto';
             s.bottom = `${window.innerHeight - rect.top + GAP}px`;

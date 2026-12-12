@@ -1,274 +1,322 @@
-import { defineElement } from '../../utils/define-element.js';
-import type { SelectArrowItem } from '../VaadinSelectArrow.js';
-import { VaadinSelectArrow } from '../VaadinSelectArrow.js';
+import '../AnchoredPopover/AnchoredPopover.js';
+import '../NRListbox/NRListbox.js';
 
-export interface NRSelectItem extends SelectArrowItem {
+import {
+    css,
+    html,
+    LitElement,
+    nothing,
+    type PropertyValues,
+    unsafeCSS,
+} from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+
+import { defineElement } from '../../utils/define-element.js';
+import {
+    ICON_STYLES,
+    injectIconStylesheets,
+    isSvgIcon,
+    renderIcon,
+} from '../../utils/icons.js';
+import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
+import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
+
+export interface NRSelectItem {
+    value: string;
+    label: string;
+    /** An inline SVG string or a CSS class string, e.g. `fa fa-envelope-o`. */
     icon?: string;
 }
 
 /**
- * Node-RED Select — extends VaadinSelectArrow with icon support.
+ * Select-only combobox for a fixed set of options: a button that opens a
+ * listbox in a popover.
  *
- * Items can include an optional `icon` field containing either:
- * - An inline SVG string (rendered as an icon in dropdown and collapsed view)
- * - A CSS class string e.g. "fa fa-envelope-o" (rendered in both dropdown
- *   and collapsed view; FA stylesheets are injected into shadow DOM)
+ * An item with an `icon` shows only the icon on the button (its label stays
+ * the accessible name) and both in the list. A `value` that is not among the
+ * items is kept and shown as it is.
  *
- * Tag: `<ha-ws-select>`
+ * Enter, Space, ArrowUp/ArrowDown or a click open it. Inside, arrows, Home,
+ * End and type-ahead move; Enter or Space selects. Escape and Tab close it.
+ * Focus returns to the button.
+ *
+ * Parts: `button`, `arrow`.
+ *
+ * @fires value-changed - `{value}` when the user picks another option
  */
-export class NRSelect extends VaadinSelectArrow {
-    private _iconRendererVersion = 0;
-    private _iconItemMap: Map<string, NRSelectItem> = new Map();
-    private _shadowStylesInjected = false;
+export class NRSelect extends LitElement {
+    static override shadowRootOptions: ShadowRootInit = {
+        ...LitElement.shadowRootOptions,
+        delegatesFocus: true,
+    };
 
-    /**
-     * Find the first ancestor prototype above NRSelect that owns an `items`
-     * property descriptor and invoke its setter with the element instance as
-     * `this`. Required because `proto.items = value` sets the property on the
-     * prototype object itself (calling the setter with `this = proto`), which
-     * breaks Lit's internal state that only exists on element instances.
-     */
-    private _setBaseItems(value: NRSelectItem[] | undefined) {
-        for (
-            let p = Object.getPrototypeOf(NRSelect.prototype);
-            p;
-            p = Object.getPrototypeOf(p)
-        ) {
-            const desc = Object.getOwnPropertyDescriptor(p, 'items');
-            if (desc?.set) {
-                desc.set.call(this, value);
-                return;
+    static override styles = [
+        unsafeCSS(ICON_STYLES),
+        css`
+            :host {
+                display: inline-flex;
+                min-width: 0;
+                color: var(
+                    --nrwc-text-color,
+                    var(--red-ui-form-text-color, #555)
+                );
+                font-family: var(--nrwc-font-family, inherit);
+                font-size: var(--nrwc-font-size, 14px);
             }
-        }
-    }
 
-    private _getBaseItems(): NRSelectItem[] | undefined {
-        for (
-            let p = Object.getPrototypeOf(NRSelect.prototype);
-            p;
-            p = Object.getPrototypeOf(p)
-        ) {
-            const desc = Object.getOwnPropertyDescriptor(p, 'items');
-            if (desc?.get) {
-                return desc.get.call(this) as NRSelectItem[] | undefined;
+            :host([hidden]) {
+                display: none;
             }
-        }
-        return undefined;
-    }
 
-    /**
-     * Override items to support optional `icon` field. When any item has an
-     * icon, a custom renderer displays icons in the dropdown and the
-     * collapsed value display.
-     */
-    // @ts-expect-error - extending items type to include icon
-    override set items(items: NRSelectItem[] | undefined) {
-        if (!items) {
-            this._setBaseItems(undefined);
-            return;
-        }
-        // Build lookup map for value display
-        this._iconItemMap.clear();
-        items.forEach((item) => this._iconItemMap.set(item.value, item));
+            button {
+                box-sizing: border-box;
+                display: inline-flex;
+                flex: 1;
+                align-items: center;
+                gap: 6px;
+                min-width: 0;
+                min-height: 34px;
+                margin: 0;
+                padding: 0 8px;
+                border: 1px solid
+                    var(
+                        --nrwc-border-color,
+                        var(--red-ui-form-input-border-color, #ccc)
+                    );
+                border-radius: 4px;
+                background: var(
+                    --nrwc-input-background,
+                    var(--red-ui-form-input-background, #fff)
+                );
+                color: inherit;
+                font: inherit;
+                text-align: start;
+                cursor: pointer;
+            }
 
-        const hasIcons = items.some((item) => item.icon);
-        if (hasIcons) {
-            this._iconRendererVersion++;
-            this._applyIconRenderer(items);
-
-            // Inject FA/CSS icon stylesheets into our shadow root so the
-            // value button (which lives inside shadow DOM) can render them.
-            const hasCssIcons = items.some(
-                (item) => item.icon && !NRSelect._isSvgIcon(item.icon),
-            );
-            if (hasCssIcons && !this._shadowStylesInjected && this.shadowRoot) {
-                this._shadowStylesInjected = true;
-                NRSelect._injectIconStylesheets(
-                    this.shadowRoot as unknown as HTMLElement,
+            button:hover:not(:disabled) {
+                background: var(
+                    --nrwc-background-hover,
+                    var(--red-ui-secondary-background-hover, #e6e6e6)
                 );
             }
-        } else {
-            // No icons — use the default .items behavior
-            this._setBaseItems(
-                items.map((item) => ({
-                    label: item.label,
-                    value: item.value,
-                })),
-            );
-        }
-    }
 
-    override get items(): NRSelectItem[] | undefined {
-        return this._getBaseItems();
-    }
-
-    /**
-     * Returns true if the icon string is an inline SVG.
-     */
-    static _isSvgIcon(icon: string): boolean {
-        return icon.trimStart().startsWith('<svg');
-    }
-
-    /**
-     * Creates an icon wrapper element for an inline SVG or a CSS class icon
-     * (e.g. Font Awesome). CSS class icons render in the dropdown overlay
-     * which is portaled to document.body (outside shadow DOM).
-     */
-    private static _createIconElement(icon: string): HTMLElement {
-        const wrapper = document.createElement('span');
-        wrapper.style.marginRight = '6px';
-        wrapper.style.width = '13px';
-        wrapper.style.minWidth = '13px';
-        wrapper.style.textAlign = 'center';
-        wrapper.style.display = 'inline-flex';
-        wrapper.style.alignItems = 'center';
-        wrapper.style.justifyContent = 'center';
-
-        if (NRSelect._isSvgIcon(icon)) {
-            wrapper.innerHTML = icon;
-            const svg = wrapper.querySelector('svg');
-            if (svg) {
-                svg.setAttribute('width', '13');
-                svg.setAttribute('height', '13');
-                svg.style.display = 'block';
+            button:focus-visible {
+                outline: 1px solid
+                    var(
+                        --nrwc-focus-ring-color,
+                        var(--red-ui-form-input-focus-color, #5596e6)
+                    );
+                outline-offset: -1px;
             }
-        } else {
-            // CSS class icon (e.g. "fa fa-envelope-o")
-            const i = document.createElement('i');
-            i.className = icon;
-            i.style.fontSize = '13px';
-            wrapper.appendChild(i);
-        }
-        return wrapper;
+
+            button:disabled {
+                opacity: 0.6;
+                cursor: default;
+            }
+
+            .value {
+                display: inline-flex;
+                flex: 1;
+                align-items: center;
+                overflow: hidden;
+                white-space: nowrap;
+                text-overflow: ellipsis;
+            }
+
+            .arrow {
+                flex: none;
+                width: 8px;
+                height: 8px;
+                fill: currentcolor;
+                opacity: 0.7;
+            }
+
+            :host([arrow-side='left']) .arrow {
+                order: -1;
+            }
+
+            :host([hide-arrow]) .arrow {
+                display: none;
+            }
+
+            .sr-only {
+                position: absolute;
+                width: 1px;
+                height: 1px;
+                overflow: hidden;
+                clip-path: inset(50%);
+                white-space: nowrap;
+            }
+        `,
+    ];
+
+    @property({ attribute: false }) items: NRSelectItem[] = [];
+    @property() value = '';
+    /** Accessible name of the control, already translated. */
+    @property() label = '';
+    @property({ type: Boolean, reflect: true }) disabled = false;
+    @property({ type: Boolean, reflect: true }) opened = false;
+    @property({ reflect: true, attribute: 'arrow-side' })
+    arrowSide: 'left' | 'right' = 'right';
+
+    @property({ type: Boolean, reflect: true, attribute: 'hide-arrow' })
+    hideArrow = false;
+
+    @state() private _listId = '';
+    @query('button') private _button!: HTMLButtonElement;
+    @query('ha-ws-anchored-popover') private _popover!: AnchoredPopover;
+
+    private get _selected(): NRSelectItem | undefined {
+        return this.items.find((item) => item.value === this.value);
     }
 
-    private _applyIconRenderer(iconItems: NRSelectItem[]) {
-        const version = this._iconRendererVersion;
-        const hasCssIcons = iconItems.some(
-            (t) => t.icon && !NRSelect._isSvgIcon(t.icon),
+    protected override willUpdate(changed: PropertyValues<this>): void {
+        if (changed.has('disabled') && this.disabled) this.opened = false;
+    }
+
+    protected override firstUpdated(): void {
+        // the popover is anchored to the button, which exists only now
+        this._popover.anchor = this._button;
+    }
+
+    protected override updated(changed: PropertyValues<this>): void {
+        const hasCssIcons = this.items.some(
+            (item) => item.icon && !isSvgIcon(item.icon),
         );
-        this.renderer = (root: HTMLElement) => {
-            if (root.getAttribute('data-icon-version') === String(version))
-                return;
-            root.setAttribute('data-icon-version', String(version));
-            root.innerHTML = '';
-
-            // CSS class icons (e.g. Font Awesome) need their stylesheet injected
-            // into the renderer root because it lives inside shadow DOM where
-            // document-level stylesheets can't reach.
-            if (hasCssIcons) {
-                NRSelect._injectIconStylesheets(root);
-            }
-
-            const listBox = document.createElement('vaadin-list-box');
-            iconItems.forEach((t) => {
-                const item = document.createElement('vaadin-item');
-                item.setAttribute('value', t.value);
-                // Setting label attribute prevents Vaadin's __attachSelectedItem from
-                // doing cloneNode(true) which would copy FA <i> elements into the
-                // shadow DOM value button where they can't render.
-                item.setAttribute('label', t.label);
-                if (t.icon) {
-                    item.appendChild(NRSelect._createIconElement(t.icon));
-                }
-                const label = document.createElement('span');
-                label.textContent = t.label;
-                item.appendChild(label);
-                listBox.appendChild(item);
-            });
-            root.appendChild(listBox);
-        };
+        if (hasCssIcons && this.shadowRoot) {
+            injectIconStylesheets(this.shadowRoot);
+        }
+        if (changed.has('opened') && this.opened) this._focusList();
     }
 
-    /**
-     * Override Vaadin's internal __updateValueButton to control what the
-     * collapsed select displays. Items with icons (SVG or CSS class) show
-     * ONLY the icon; items without icons show ONLY the label text.
-     */
-    __updateValueButton() {
-        // Always let Vaadin do its default update first
-        // the base class doesn't expose this method in its type, so access via prototype chain
-        const proto = Object.getPrototypeOf(Object.getPrototypeOf(this)) as {
-            __updateValueButton?: () => void;
-        };
-        proto.__updateValueButton?.call(this);
-
-        if (this._iconItemMap.size === 0) return;
-        const selectedItem = this._iconItemMap.get(this.value);
-        if (!selectedItem) return;
-
-        // focusElement is the <vaadin-select-value-button>
-        const valueButton = this.focusElement as HTMLElement | null;
-        if (!valueButton) return;
-
-        // Thoroughly clear Vaadin's cloned content (including slotted children)
-        while (valueButton.firstChild) {
-            valueButton.removeChild(valueButton.firstChild);
-        }
-
-        const displayItem = document.createElement('vaadin-select-item');
-        displayItem.setAttribute('aria-hidden', 'true');
-        displayItem.style.display = 'flex';
-        displayItem.style.alignItems = 'center';
-
-        if (selectedItem.icon && NRSelect._isSvgIcon(selectedItem.icon)) {
-            // SVG icon: show only the icon (self-contained, always renders in shadow DOM)
-            const iconEl = NRSelect._createIconElement(selectedItem.icon);
-            iconEl.style.marginRight = '0'; // no margin when standalone
-            displayItem.appendChild(iconEl);
-        } else if (
-            selectedItem.icon &&
-            !NRSelect._isSvgIcon(selectedItem.icon)
-        ) {
-            // CSS class icon (e.g. FA): show only the icon
-            // (FA stylesheet is injected into our shadow root so it renders here)
-            const iconEl = NRSelect._createIconElement(selectedItem.icon);
-            iconEl.style.marginRight = '0';
-            displayItem.appendChild(iconEl);
-        } else {
-            // No icon: show only the text
-            const label = document.createElement('span');
-            label.textContent = selectedItem.label;
-            displayItem.appendChild(label);
-        }
-
-        valueButton.appendChild(displayItem);
+    private async _focusList(): Promise<void> {
+        await this._popover.updateComplete;
+        const list = this.renderRoot.querySelector<NRListbox>('ha-ws-listbox');
+        if (!list) return;
+        await list.updateComplete;
+        if (!this.opened) return;
+        this._listId = list.listboxId;
+        list.focus();
     }
 
-    /**
-     * Injects icon stylesheets (e.g. Font Awesome) into the renderer root so
-     * CSS class icons render inside the shadow DOM overlay. Uses <style> with
-     * @import rather than <link> because Vaadin's _menuElement getter skips
-     * <style> children but would match <link> elements, breaking item selection.
-     */
-    private static _injectIconStylesheets(root: HTMLElement) {
-        if (root.querySelector('style[data-icon-styles]')) return; // already injected
+    private _open(): void {
+        if (!this.disabled && this.items.length > 0) this.opened = true;
+    }
 
-        // Clone <style> tags directly; convert <link rel="stylesheet"> to
-        // <style>@import url(...)</style> so Vaadin's _menuElement getter
-        // (which skips localName === 'style') won't pick them up.
-        // IMPORTANT: Only <style> elements are safe here — any other element
-        // type will be matched by Vaadin's _menuElement getter instead of the
-        // <vaadin-list-box>, breaking item selection and overlay close.
-        const headNodes = document.querySelectorAll(
-            'head link[rel="stylesheet"], head style',
+    private _close(): void {
+        this.opened = false;
+        this._button.focus({ preventScroll: true });
+    }
+
+    private _onClick(): void {
+        if (this.opened) this._close();
+        else this._open();
+    }
+
+    private _onButtonKeydown(e: KeyboardEvent): void {
+        // Ctrl+Enter belongs to the Node-RED editor, not to this button
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            this._open();
+        }
+    }
+
+    // Escape is the popover's
+    private _onListKeydown(e: KeyboardEvent): void {
+        if (e.key !== 'Tab') return;
+        e.preventDefault();
+        this._close();
+    }
+
+    private _onOptionSelect(e: CustomEvent<OptionSelectDetail>): void {
+        e.stopPropagation();
+        const { value } = e.detail;
+        this._close();
+        if (value === this.value) return;
+        this.value = value;
+        this.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value },
+                bubbles: true,
+                composed: true,
+            }),
         );
-        headNodes.forEach((node) => {
-            if (node.tagName === 'LINK') {
-                const href = (node as HTMLLinkElement).href;
-                if (href) {
-                    const style = document.createElement('style');
-                    style.setAttribute('data-icon-styles', '');
-                    style.textContent = `@import url("${href}");`;
-                    root.appendChild(style);
+    }
+
+    private _onPopoverClose(e: Event): void {
+        e.stopPropagation();
+        // an outside press moves focus on to its target after this
+        this._close();
+    }
+
+    private _renderValue() {
+        const item = this._selected;
+        if (!item?.icon) {
+            return html`<span class="value"
+                >${item?.label ?? this.value}</span
+            >`;
+        }
+        return html`<span class="value"
+            >${renderIcon(item.icon)}<span class="sr-only"
+                >${item.label}</span
+            ></span
+        >`;
+    }
+
+    override render() {
+        const text = this._selected?.label ?? this.value;
+        // room for the longest label: the virtualized rows can't size the popup
+        const longest = Math.max(0, ...this.items.map((i) => i.label.length));
+        return html`<button
+                type="button"
+                part="button"
+                aria-haspopup="listbox"
+                aria-expanded=${this.opened ? 'true' : 'false'}
+                aria-controls=${(this.opened && this._listId) || nothing}
+                aria-label=${this.label ? `${this.label}: ${text}` : nothing}
+                ?disabled=${this.disabled}
+                @click=${this._onClick}
+                @keydown=${this._onButtonKeydown}
+            >
+                ${this._renderValue()}<svg
+                    class="arrow"
+                    part="arrow"
+                    viewBox="0 0 8 8"
+                    aria-hidden="true"
+                >
+                    <path d="M0 2h8L4 7z" />
+                </svg>
+            </button>
+            <ha-ws-anchored-popover
+                .open=${this.opened}
+                style="min-width: min(calc(${longest}ch + 48px), 90vw)"
+                @popover-close=${this._onPopoverClose}
+            >
+                ${
+                    this.opened
+                        ? html`<ha-ws-listbox
+                              label=${this.label || text}
+                              value=${this.value}
+                              .items=${this.items}
+                              @keydown=${this._onListKeydown}
+                              @option-select=${this._onOptionSelect}
+                          ></ha-ws-listbox>`
+                        : nothing
                 }
-            } else {
-                const clone = node.cloneNode(true) as HTMLElement;
-                clone.setAttribute('data-icon-styles', '');
-                root.appendChild(clone);
-            }
-        });
+            </ha-ws-anchored-popover>`;
     }
 }
 
 defineElement('ha-ws-select', NRSelect);
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'ha-ws-select': NRSelect;
+    }
+}
