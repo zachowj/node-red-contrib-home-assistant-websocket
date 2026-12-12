@@ -112,22 +112,32 @@ const addButton = (el: HaTargetList, label: string) =>
         (button) => button.textContent!.includes(label),
     )!;
 
-// Stored configs from `examples/`
+// From `examples/`: guides/action_node/door_sensor_tts.json
 const EVENTS_STATE = {
     entity: [],
     substring: [],
     regex: ['sensor\\..+_door$'],
 };
+// cookbook/motion-triggered-light/example_02.json's wait-until, as migrated
 const WAIT_UNTIL = {
-    entity: ['person.jason'],
-    substring: ['binary_sensor.button_bedroom'],
+    entity: ['sensor.motion'],
+    substring: [],
     regex: [],
 };
+// guides/action_node/mustache_templates_01.json
 const ACTION = {
     floor: [],
     area: ['75a88dfa58844f8aad752dde5bc51fc7'],
+    device: [],
+    entity: ['light.front_porch', 'light.garage', 'light.kitchen'],
+    label: [],
+};
+// no example targets a device, so this one is made up
+const DEVICE_ACTION = {
+    floor: [],
+    area: [],
     device: ['4f1c2a'],
-    entity: ['light.front_porch', '{{payload.entity_id}}'],
+    entity: ['{{payload.entity_id}}'],
     label: [],
 };
 const ACTION_TYPES: TargetType[] = [
@@ -144,6 +154,29 @@ describe('ha-ws-target-list', () => {
         ['events-state', ENTITY_TYPES, EVENTS_STATE],
         ['wait-until', ENTITY_TYPES, WAIT_UNTIL],
         ['action', ACTION_TYPES, ACTION],
+        ['action with a device', ACTION_TYPES, DEVICE_ACTION],
+    ])(
+        'saves the %s config unchanged after an edit is undone',
+        async (_name, types, stored) => {
+            const { el } = await mount(types, structuredClone(stored));
+            addButton(el, `targets.add.${types[0]}`).click();
+            await settle(el);
+            rows(el)
+                .at(-1)!
+                .querySelector<HTMLButtonElement>('.remove')!
+                .click();
+            await settle(el);
+
+            const { cleanTargets } = await load();
+            expect(cleanTargets(el.value, types)).toEqual(stored);
+        },
+    );
+
+    it.each([
+        ['events-state', ENTITY_TYPES, EVENTS_STATE],
+        ['wait-until', ENTITY_TYPES, WAIT_UNTIL],
+        ['action', ACTION_TYPES, ACTION],
+        ['action with a device', ACTION_TYPES, DEVICE_ACTION],
         [
             'action, an old config without floors and labels',
             ACTION_TYPES,
@@ -166,9 +199,13 @@ describe('ha-ws-target-list', () => {
     });
 
     it('shows a row for each target, by kind, in stored order', async () => {
-        const { el } = await mount(ACTION_TYPES, ACTION);
+        const { el } = await mount(ACTION_TYPES, {
+            area: ['kitchen'],
+            device: ['4f1c2a'],
+            entity: ['light.front_porch', '{{payload.entity_id}}'],
+        });
         expect(shown(el)).toEqual([
-            ['targets.kind.area', '75a88dfa58844f8aad752dde5bc51fc7'],
+            ['targets.kind.area', 'kitchen'],
             ['targets.kind.device', '4f1c2a'],
             ['targets.kind.entity', 'light.front_porch'],
             ['targets.kind.entity', '{{payload.entity_id}}'],
@@ -237,7 +274,11 @@ describe('ha-ws-target-list', () => {
     });
 
     it('takes typed text and removed rows', async () => {
-        const { el } = await mount(ENTITY_TYPES, WAIT_UNTIL);
+        const { el } = await mount(ENTITY_TYPES, {
+            entity: ['person.jason'],
+            substring: ['binary_sensor.button_bedroom'],
+            regex: [],
+        });
 
         type(el, 1, 'button');
         await settle(el);
@@ -276,6 +317,15 @@ describe('ha-ws-target-list', () => {
 });
 
 describe('the match preview', () => {
+    async function open(el: HaTargetList, ...indexes: number[]) {
+        for (const index of indexes) {
+            rows(el)[index].querySelector('details')!.open = true;
+        }
+        // `toggle` fires in a later task
+        await new Promise((resolve) => setTimeout(resolve));
+        await settle(el);
+    }
+
     const preview = (el: HaTargetList, index: number) => {
         const details = rows(el)[index].querySelector('details');
         return (
@@ -306,6 +356,9 @@ describe('the match preview', () => {
             substring: ['_door'],
             regex: ['^sensor\\..+_door$'],
         });
+        expect(preview(el, 0)!.matches).toEqual([]);
+
+        await open(el, 0, 1);
         expect(preview(el, 0)).toEqual({
             summary: 'targets.matches',
             matches: ['binary_sensor.back_door', 'sensor.front_door'],
@@ -324,6 +377,14 @@ describe('the match preview', () => {
         }
     });
 
+    it('stays open while its entry is typed', async () => {
+        const { el } = await mount(ENTITY_TYPES, { substring: ['hall'] });
+        await open(el, 0);
+        type(el, 0, 'back');
+        await settle(el);
+        expect(preview(el, 0)!.matches).toEqual(['binary_sensor.back_door']);
+    });
+
     it('has none for an empty entry', async () => {
         const { el } = await mount(ENTITY_TYPES, { substring: [''] });
         expect(preview(el, 0)).toBeNull();
@@ -331,6 +392,7 @@ describe('the match preview', () => {
 
     it('follows the data and the server', async () => {
         const { el } = await mount(ENTITY_TYPES, { substring: ['hall'] });
+        await open(el, 0);
         fake.set('one', 'entities', entities(['switch.hall']));
         await settle(el);
         expect(preview(el, 0)!.matches).toEqual(['switch.hall']);

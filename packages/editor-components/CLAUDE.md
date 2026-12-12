@@ -94,6 +94,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `menu-select` `{value}` from the menu, before its `popover-close`
   - `change` `{value}` from NREditableList (the `change` and `value-changed` events of its rows are stopped there)
   - `values-changed` `{values}` from NROutputProperties
+  - `change` `{value}` from HaTargetList (the grouped object)
   - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`
 - Container components expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.

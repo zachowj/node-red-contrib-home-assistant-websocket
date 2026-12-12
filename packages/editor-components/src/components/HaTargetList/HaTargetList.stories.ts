@@ -103,6 +103,39 @@ export const ActionTargets: Story = {
             label: ['night'],
         },
     },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        await expect(shadowAll(rows, 'li.row')).toHaveLength(6);
+
+        await userEvent.click(shadowAll(rows, '.remove')[0]);
+        await expect(args.onChange).toHaveBeenLastCalledWith(
+            expect.objectContaining({ floor: [], area: ['kitchen'] }),
+        );
+    },
+};
+
+export const NoMatches: Story = {
+    args: { value: { substring: ['cellar'], regex: ['('] } },
+    play: async ({ canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        for (const summary of shadowAll<HTMLElement>(rows, 'summary')) {
+            await userEvent.click(summary);
+        }
+        await expect(
+            shadowAll(rows, 'details div').map((div) => div.textContent),
+        ).toEqual(['No matches found', 'No matches found']);
+    },
+};
+
+export const NoData: Story = {
+    beforeEach: () => {
+        installFakeHaDataSource();
+    },
+    play: async ({ canvasElement }) => {
+        await expect(list(canvasElement).shadowRoot!.textContent).toContain(
+            'No data from Home Assistant yet',
+        );
+    },
 };
 
 export const Empty: Story = {

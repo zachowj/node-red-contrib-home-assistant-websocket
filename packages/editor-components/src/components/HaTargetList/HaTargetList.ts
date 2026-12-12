@@ -26,18 +26,22 @@ const PICKERS = {
 type MatchType = 'substring' | 'regex';
 export type TargetType = keyof typeof PICKERS | MatchType;
 
-const TARGET_TYPES: readonly string[] = [
-    ...Object.keys(PICKERS),
+const TARGET_TYPES: readonly TargetType[] = [
+    ...(Object.keys(PICKERS) as (keyof typeof PICKERS)[]),
     'substring',
     'regex',
 ];
 
+const isTargetType = (type: string): type is TargetType =>
+    (TARGET_TYPES as readonly string[]).includes(type);
+
 /** A node's targets as it stores them: ids or text, by kind. */
 export type Targets = Partial<Record<TargetType, string[]>>;
 
+/** One row of the list: the id picked, or the text to match. */
 interface Row {
     type: TargetType;
-    id: string;
+    text: string;
 }
 
 /**
@@ -86,15 +90,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
 
     @property() label = '';
     /** The kinds of entry offered, in the order of their add buttons. */
-    @property({ attribute: false }) types: TargetType[] = [
-        'entity',
-        'device',
-        'area',
-        'floor',
-        'label',
-        'substring',
-        'regex',
-    ];
+    @property({ attribute: false }) types: TargetType[] = [...TARGET_TYPES];
 
     /** The server config whose data the rows offer and match. */
     @property({ attribute: 'server-id' }) serverId = '';
@@ -106,6 +102,8 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     /** The `value` that `_rows` belongs to. */
     private _rowsFor?: Targets;
     private _unsubscribe?: () => void;
+    /** The rows whose matches are shown. */
+    private _openPreviews = new WeakSet<Row>();
 
     constructor() {
         super();
@@ -160,8 +158,8 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         if (this.value === this._rowsFor) return;
         this._rowsFor = this.value;
         this._rows = Object.entries(this.value ?? {}).flatMap(([type, ids]) =>
-            TARGET_TYPES.includes(type) && Array.isArray(ids)
-                ? ids.map((id) => ({ type: type as TargetType, id }))
+            isTargetType(type) && Array.isArray(ids)
+                ? ids.map((text) => ({ type, text }))
                 : [],
         );
     }
@@ -171,10 +169,11 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         event.stopPropagation();
         this._rows = event.detail.value;
         const value: Targets = { ...this.value };
-        for (const type of TARGET_TYPES as TargetType[]) {
+        for (const type of TARGET_TYPES) {
             if (this.types.includes(type) || type in value) value[type] = [];
         }
-        for (const { type, id } of this._rows) (value[type] ??= []).push(id);
+        for (const { type, text } of this._rows)
+            (value[type] ??= []).push(text);
         this._rowsFor = value;
         this.value = value;
         this.dispatchEvent(
@@ -188,7 +187,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
 
     // The list's rows are in its shadow root, so row styles are inline
     private _renderRow(row: Row, update: (row: Row) => void) {
-        const { type, id } = row;
+        const { type, text } = row;
         const kind = t(`targets.kind.${type}`);
         if (type !== 'substring' && type !== 'regex') {
             const tag = PICKERS[type];
@@ -199,49 +198,67 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                 style="margin: 0"
                 server-id=${this.serverId}
                 label=${kind}
-                .value=${id}
+                .value=${text}
                 @value-changed=${({ detail }: CustomEvent) =>
-                    update({ type, id: detail.value })}
+                    update({ type, text: detail.value })}
             ></${tag}>`;
             /* eslint-enable lit/binding-positions, lit/no-invalid-html */
         }
         return html`<div>
             <label style="display: flex; flex-direction: column"
                 ><span
-                    style="color: var(--red-ui-secondary-text-color, #888); font-size: 11px; font-weight: 500"
+                    style="color: var(--nrwc-text-color-placeholder, var(--red-ui-secondary-text-color, #888)); font-size: 11px; font-weight: 500"
                     >${kind}</span
                 ><input
                     type="text"
                     spellcheck="false"
-                    .value=${id}
-                    @input=${(e: Event) =>
-                        update({
+                    .value=${text}
+                    @input=${(e: Event) => {
+                        const next = {
                             type,
-                            id: (e.target as HTMLInputElement).value,
-                        })}
+                            text: (e.target as HTMLInputElement).value,
+                        };
+                        if (this._openPreviews.has(row)) {
+                            this._openPreviews.add(next);
+                        }
+                        update(next);
+                    }}
             /></label>
-            ${id === '' ? nothing : this._renderPreview(type, id)}
+            ${text === '' ? nothing : this._renderPreview(row, type)}
         </div>`;
     }
 
-    private _renderPreview(type: MatchType, text: string) {
+    /** The matches are listed only while open: there can be thousands. */
+    private _renderPreview(row: Row, type: MatchType) {
         const style = 'margin-top: 3px; font-size: 12px';
         if (!this._entityIds) {
             return html`<div style=${style}>${t('picker.noData')}</div>`;
         }
-        const matches = matching(this._entityIds, type, text);
-        return html`<details style=${style}>
+        const matches = matching(this._entityIds, type, row.text);
+        return html`<details
+            style=${style}
+            @toggle=${(e: Event) => {
+                const { open } = e.target as HTMLDetailsElement;
+                if (open === this._openPreviews.has(row)) return;
+                if (open) this._openPreviews.add(row);
+                else this._openPreviews.delete(row);
+                // a new `renderItem` renders the row again
+                this.requestUpdate();
+            }}
+        >
             <summary style="cursor: pointer">
                 ${t('targets.matches', { count: matches.length })}
             </summary>
             ${
                 matches.length === 0
                     ? html`<div>${t('targets.noMatches')}</div>`
-                    : html`<ul
-                          style="max-height: 150px; margin: 3px 0; overflow: auto"
-                      >
-                          ${matches.map((id) => html`<li>${id}</li>`)}
-                      </ul>`
+                    : this._openPreviews.has(row)
+                      ? html`<ul
+                            style="max-height: 150px; margin: 3px 0; overflow: auto"
+                        >
+                            ${matches.map((id) => html`<li>${id}</li>`)}
+                        </ul>`
+                      : nothing
             }
         </details>`;
     }
@@ -254,7 +271,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
             .value=${this._rows}
             .addButtons=${this.types.map((type) => ({
                 label: t(`targets.add.${type}`),
-                createItem: (): Row => ({ type, id: '' }),
+                createItem: (): Row => ({ type, text: '' }),
             }))}
             .renderItem=${(
                 row: Row,
