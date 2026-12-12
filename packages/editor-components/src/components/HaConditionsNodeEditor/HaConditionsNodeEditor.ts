@@ -346,14 +346,18 @@ export class HaConditionsNodeEditor extends LitElement {
                         <button
                             type="button"
                             class="remove"
-                            aria-label="Remove ${output.title}"
+                            aria-describedby="title-${output.id}"
                             @click=${() => this._removeOutput(i)}
                         >
                             Remove
                         </button>
                         <details open>
                             <summary>
-                                <span class="panel-title">${output.title}</span>
+                                <span
+                                    class="panel-title"
+                                    id="title-${output.id}"
+                                    >${output.title}</span
+                                >
                             </summary>
                             <div class="panel-content">
                                 <div class="conditions-title">Conditions</div>

@@ -28,6 +28,8 @@ let nextId = 0;
  * Arrows, Home, End and first-letter keys move; Enter, Space or a click
  * select; Escape and Tab close. Focus returns to the trigger.
  *
+ * Parts: `item`.
+ *
  * @fires menu-select - `{value}` of the chosen item, before `popover-close`
  * @fires popover-close - the menu closed itself; `open` is already false
  */
@@ -95,7 +97,7 @@ export class NRMenu extends AnchoredPopover {
     @property({ attribute: false }) initialFocus: 'first' | 'last' = 'first';
 
     // The trigger currently marked as expanded
-    private _expanded: HTMLElement | null = null;
+    private _markedTrigger: HTMLElement | null = null;
     private _hadFocus = false;
 
     constructor() {
@@ -132,7 +134,7 @@ export class NRMenu extends AnchoredPopover {
                 this.anchor.getAttribute('aria-label') ??
                 this.anchor.textContent?.trim();
             this.setAttribute('aria-label', name ?? '');
-            const items = this._items();
+            const items = this._itemButtons();
             items[this.initialFocus === 'last' ? items.length - 1 : 0]?.focus({
                 preventScroll: true,
             });
@@ -143,11 +145,11 @@ export class NRMenu extends AnchoredPopover {
     }
 
     private _mark(trigger: HTMLElement | null): void {
-        if (this._expanded && this._expanded !== trigger) {
-            this._expanded.setAttribute('aria-expanded', 'false');
-            this._expanded.removeAttribute('aria-controls');
+        if (this._markedTrigger && this._markedTrigger !== trigger) {
+            this._markedTrigger.setAttribute('aria-expanded', 'false');
+            this._markedTrigger.removeAttribute('aria-controls');
         }
-        this._expanded = trigger;
+        this._markedTrigger = trigger;
         trigger?.setAttribute('aria-haspopup', 'menu');
         trigger?.setAttribute('aria-expanded', 'true');
         trigger?.setAttribute('aria-controls', this.id);
@@ -159,7 +161,7 @@ export class NRMenu extends AnchoredPopover {
         }
     }
 
-    private _items(): HTMLButtonElement[] {
+    private _itemButtons(): HTMLButtonElement[] {
         return [
             ...(this.shadowRoot?.querySelectorAll<HTMLButtonElement>(
                 '[role="menuitem"]',
@@ -172,12 +174,6 @@ export class NRMenu extends AnchoredPopover {
         this._focusTrigger();
     }
 
-    private _notifyClosed(): void {
-        this.dispatchEvent(
-            new CustomEvent('popover-close', { bubbles: true, composed: true }),
-        );
-    }
-
     private _select(value: string): void {
         // focus first: the action may move it, or remove the trigger
         this._close();
@@ -188,7 +184,7 @@ export class NRMenu extends AnchoredPopover {
                 composed: true,
             }),
         );
-        this._notifyClosed();
+        this.notifyClosed();
     }
 
     // Escape is the popover's
@@ -201,10 +197,10 @@ export class NRMenu extends AnchoredPopover {
         if (e.key === 'Tab') {
             e.preventDefault();
             this._close();
-            this._notifyClosed();
+            this.notifyClosed();
             return;
         }
-        const items = this._items();
+        const items = this._itemButtons();
         const current = items.indexOf(
             this.shadowRoot?.activeElement as HTMLButtonElement,
         );
@@ -239,6 +235,7 @@ export class NRMenu extends AnchoredPopover {
                 html`<button
                     type="button"
                     role="menuitem"
+                    part="item"
                     tabindex="-1"
                     class=${item.danger ? 'danger' : ''}
                     @click=${() => this._select(item.value)}

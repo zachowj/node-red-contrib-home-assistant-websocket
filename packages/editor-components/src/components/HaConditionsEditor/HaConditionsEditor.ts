@@ -208,6 +208,8 @@ export const BUILTIN_CONDITION_TYPES: Record<string, ConditionType> = {
     },
 };
 
+type MenuAction = 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
+
 /** The one menu open in the editor: a ⋮ button's, or an Add Condition's. */
 interface OpenMenu {
     kind: 'actions' | 'add';
@@ -279,7 +281,6 @@ export class HaConditionsEditor extends LitElement {
 
     @state() private _internalConditions: LogicalCondition;
     @state() private _menu: OpenMenu | null = null;
-    private _isInternalUpdate: boolean = false;
     private _emitChangeTimeout: number | null = null;
     private _sortableInstances: Map<string, Sortable> = new Map();
 
@@ -519,7 +520,7 @@ export class HaConditionsEditor extends LitElement {
             box-sizing: border-box;
         }
 
-        ha-ws-menu.add-menu {
+        ha-ws-menu.add-menu::part(item) {
             min-width: 200px;
         }
 
@@ -763,7 +764,7 @@ export class HaConditionsEditor extends LitElement {
         if (
             changedProperties.has('conditions') &&
             this.conditions &&
-            !this._isInternalUpdate
+            !this._isCurrentTree(this.conditions)
         ) {
             this._internalConditions = ensureIds(
                 this.conditions,
@@ -771,15 +772,16 @@ export class HaConditionsEditor extends LitElement {
         }
     }
 
-    updated(changedProperties: PropertyValues) {
-        // Reset flag after checking
-        if (this._isInternalUpdate) {
-            // Wait for next tick to reset, allowing the update to complete
-            Promise.resolve().then(() => {
-                this._isInternalUpdate = false;
-            });
-        }
+    // A host that binds `conditions` hands back what was just emitted. Taking it
+    // would give every row a new id, rebuilding them and dropping focus.
+    private _isCurrentTree(conditions: ConditionNode): boolean {
+        return (
+            JSON.stringify(removeIds(conditions)) ===
+            JSON.stringify(this.getConditions())
+        );
+    }
 
+    updated(changedProperties: PropertyValues) {
         // Initialize Sortable for all logical groups after rendering
         if (changedProperties.has('_internalConditions')) {
             this._initializeAllSortables(this._internalConditions, []);
@@ -805,7 +807,6 @@ export class HaConditionsEditor extends LitElement {
      * Emits a conditions-changed event to notify parent of updates
      */
     private _emitChange() {
-        this._isInternalUpdate = true;
         const cleanConditions = this.getConditions();
 
         this.dispatchEvent(
@@ -1782,7 +1783,10 @@ export class HaConditionsEditor extends LitElement {
             }));
         }
         const isRoot = menu.path.length === 0;
-        const item = (value: string, extra?: Partial<MenuItem>): MenuItem => ({
+        const item = (
+            value: MenuAction,
+            extra?: Partial<MenuItem>,
+        ): MenuItem => ({
             value,
             label: t(`menu.${value}`),
             ...extra,
@@ -1806,13 +1810,24 @@ export class HaConditionsEditor extends LitElement {
             this._addConditionOfType(path, value);
             return;
         }
-        if (value === 'duplicate') this._duplicateCondition(path);
-        else if (value === 'copy') this._copyCondition(path);
-        else if (value === 'paste') this._pasteCondition(path);
-        else {
-            if (value === 'cut') this._cutCondition(path);
-            else this._deleteCondition(path);
-            this._focusMenuButton(path.slice(0, -1));
+        switch (value as MenuAction) {
+            case 'duplicate':
+                this._duplicateCondition(path);
+                break;
+            case 'copy':
+                this._copyCondition(path);
+                break;
+            case 'paste':
+                this._pasteCondition(path);
+                break;
+            case 'cut':
+                this._cutCondition(path);
+                this._focusMenuButton(path.slice(0, -1));
+                break;
+            case 'delete':
+                this._deleteCondition(path);
+                this._focusMenuButton(path.slice(0, -1));
+                break;
         }
     }
 
@@ -1936,12 +1951,6 @@ export class HaConditionsEditor extends LitElement {
     private _copyConditionById(conditionId: string) {
         this._withPathForConditionId(conditionId, (path) =>
             this._copyCondition(path),
-        );
-    }
-
-    private _deleteConditionById(conditionId: string) {
-        this._withPathForConditionId(conditionId, (path) =>
-            this._deleteCondition(path),
         );
     }
 

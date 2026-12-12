@@ -223,6 +223,10 @@ export class AnchoredPopover extends LitElement {
         if (!this.open) return;
         this.open = false;
         this.teardown();
+        this.notifyClosed();
+    }
+
+    protected notifyClosed(): void {
         this.dispatchEvent(
             new CustomEvent('popover-close', { bubbles: true, composed: true }),
         );

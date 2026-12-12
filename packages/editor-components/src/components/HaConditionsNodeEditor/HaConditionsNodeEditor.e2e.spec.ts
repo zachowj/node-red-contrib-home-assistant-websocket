@@ -96,11 +96,11 @@ describe('ha-ws-conditions-node-editor', () => {
         await userEvent.keyboard('{Enter}');
         expect(detailsOf(el, 0).open).toBe(true);
 
+        const remove = panels(el)[1].querySelector('button.remove')!;
+        const describedBy = remove.getAttribute('aria-describedby')!;
         expect(
-            panels(el)[1]
-                .querySelector('button.remove')!
-                .getAttribute('aria-label'),
-        ).toBe('Remove Output 2');
+            el.shadowRoot!.getElementById(describedBy)!.textContent!.trim(),
+        ).toBe('Output 2');
     });
 
     it('keeps each panel collapsed or open when another is removed', async () => {
@@ -116,6 +116,48 @@ describe('ha-ws-conditions-node-editor', () => {
             true,
         ]);
     });
+
+    // the node editor hands the emitted conditions back to the editor
+    it.each([
+        ['Duplicate', '{Enter}', 1],
+        ['Delete', '{End}{Enter}', 0],
+    ])(
+        'keeps focus on a ⋮ button after %s in a nested editor',
+        async (_action, keys, index) => {
+            const el = await mount();
+            const leaf = {
+                condition: 'context',
+                property: 'a',
+                propertyType: 'msg',
+                logic: 'is',
+                values: [{ value: 'x', valueType: 'str' }],
+            };
+            el.setValues([
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'and', conditions: [leaf] },
+                },
+            ]);
+            await el.updateComplete;
+            const editor = panels(el)[0].querySelector(
+                'ha-ws-conditions-editor',
+            )!;
+            await editor.updateComplete;
+            const buttons = () => [
+                ...editor.shadowRoot!.querySelectorAll<HTMLElement>(
+                    '.menu-button',
+                ),
+            ];
+
+            buttons()[1].focus();
+            await userEvent.keyboard('{Enter}');
+            await userEvent.keyboard(keys);
+            await new Promise((resolve) => setTimeout(resolve, 50));
+
+            expect(editor.shadowRoot!.activeElement).toBe(buttons()[index]);
+        },
+    );
 
     it('getValues returns the default output without internal ids', async () => {
         const el = await mount();
