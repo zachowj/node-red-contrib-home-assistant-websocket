@@ -506,7 +506,10 @@ const copyLocales = async () => {
 };
 
 const buildLocales = async () => {
-    const localeFiles = await fastGlob([`${SRC_DIR}/**/locale.json`]);
+    const localeFiles = await fastGlob([
+        `${SRC_DIR}/**/locale.json`,
+        `${EDITOR_COMPONENTS_SRC_DIR}/**/locale.json`,
+    ]);
     const mergedLocales = await localeFiles.reduce(async (accPromise, file) => {
         const acc = await accPromise;
         const content = JSON.parse(await fs.readFile(file, 'utf-8'));
@@ -644,7 +647,9 @@ const startDevServer = () => {
                     if (filePath.endsWith('.css')) {
                         invalidateCache(['scss']);
                     }
-                    if (/\.(ts|css)$/.test(filePath)) {
+                    if (filePath.endsWith('locale.json')) {
+                        await buildLocales();
+                    } else if (/\.(ts|css)$/.test(filePath)) {
                         await buildEditorFiles();
                     } else {
                         browserReloadRequired = false;

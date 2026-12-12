@@ -40,6 +40,9 @@ export default defineConfig({
                           test: {
                               name: 'e2e',
                               include: ['src/components/**/*.e2e.spec.ts'],
+                              setupFiles: [
+                                  'src/test-helpers/install-red-i18n.ts',
+                              ],
                               browser: browser(e2eBrowsers),
                           },
                       },
