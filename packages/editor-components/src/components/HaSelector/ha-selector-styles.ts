@@ -1,0 +1,232 @@
+import { css } from 'lit';
+
+import { errorBorderColor } from '../FormRow/form-row-styles.js';
+
+const borderColor = css`var(
+    --nrwc-border-color,
+    var(--red-ui-form-input-border-color, #ccc)
+)`;
+const inputBackground = css`var(
+    --nrwc-input-background,
+    var(--red-ui-form-input-background, #fff)
+)`;
+const focusColor = css`var(
+    --nrwc-focus-ring-color,
+    var(--red-ui-form-input-focus-color, #5596e6)
+)`;
+const hoverBackground = css`var(
+    --nrwc-background-hover,
+    var(--red-ui-secondary-background-hover, #e6e6e6)
+)`;
+const mutedColor = css`var(
+    --nrwc-text-color-placeholder,
+    var(--red-ui-secondary-text-color, #888)
+)`;
+
+export const haSelectorStyles = css`
+    :host([hidden]) {
+        display: none;
+    }
+
+    :host([disabled]) {
+        opacity: 0.6;
+    }
+
+    /* For narrow places such as a condition: the label above the control */
+    :host([stacked]) {
+        margin-bottom: 0;
+    }
+
+    :host([stacked]) .row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    :host([stacked]) label {
+        width: auto;
+        padding: 0;
+        color: ${mutedColor};
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    :host([stacked]) .control {
+        flex: none;
+    }
+
+    .input-row {
+        display: flex;
+        align-items: stretch;
+        gap: 4px;
+    }
+
+    button {
+        box-sizing: border-box;
+        margin: 0;
+        border: 1px solid ${borderColor};
+        border-radius: 4px;
+        background: ${inputBackground};
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    button:hover:not(:disabled) {
+        background: ${hoverBackground};
+    }
+
+    button:focus-visible {
+        outline: 1px solid ${focusColor};
+        outline-offset: -1px;
+    }
+
+    button:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .field {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        min-height: 34px;
+        padding: 0 8px;
+        text-align: start;
+    }
+
+    .field[aria-invalid='true'],
+    :host(.input-error) .field {
+        border-color: ${errorBorderColor};
+    }
+
+    .selection {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.15;
+    }
+
+    .selection > span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .id,
+    .placeholder {
+        color: ${mutedColor};
+    }
+
+    .id {
+        font-size: 11px;
+    }
+
+    .placeholder {
+        flex: 1;
+    }
+
+    .arrow {
+        flex: none;
+        width: 8px;
+        height: 8px;
+        fill: currentcolor;
+        opacity: 0.7;
+    }
+
+    .copy {
+        flex: none;
+        width: 32px;
+        padding: 0;
+        color: ${mutedColor};
+    }
+
+    .copy.copied {
+        border-color: var(--nrwc-color-success, #3a3);
+        color: var(--nrwc-color-success, #3a3);
+    }
+
+    .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-bottom: 4px;
+    }
+
+    .chips:empty {
+        display: none;
+    }
+
+    .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        max-width: 100%;
+        padding: 0 2px 0 8px;
+        border: 1px solid ${borderColor};
+        border-radius: 12px;
+        background: var(
+            --nrwc-background-subtle,
+            var(--red-ui-secondary-background, #f3f3f3)
+        );
+        font-size: 12px;
+        line-height: 20px;
+    }
+
+    .chip-label {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .chip-remove {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        line-height: 1;
+    }
+
+    .search {
+        padding: 4px;
+        border-bottom: 1px solid var(--nrwc-border-color-subtle, #ddd);
+    }
+
+    .empty {
+        padding: 6px 8px;
+    }
+
+    .empty,
+    .status {
+        color: ${mutedColor};
+        font-style: italic;
+    }
+
+    .status,
+    .load-error {
+        margin-top: 3px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .load-error {
+        color: var(
+            --nrwc-text-color-error,
+            var(--red-ui-text-color-error, #ad1625)
+        );
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+`;

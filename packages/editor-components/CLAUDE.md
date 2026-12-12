@@ -64,7 +64,8 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-typed-input` (NRTypedInput): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc. Types with completions render an `ha-ws-combobox`.
 - `ha-ws-combobox` (NRCombobox): an inline text input with suggestions from a `search` function. Any text is a valid value; it commits on a pick, Enter, Tab or blur.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
-- `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and `ha-ws-entity-selector` / `HaRegistrySelector` (a Vaadin combo-box base class that loads items from `api-url`, a global variable, or a property) are the leaf inputs.
+- `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
+- `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. It loads items from `api-url`, a global variable, or a property. `stacked` puts the label above the field.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).
 
@@ -83,7 +84,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - Events are `CustomEvent`s with `bubbles: true, composed: true`:
   - `conditions-changed` `{conditions}` (IDs stripped)
-  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select and the selectors
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select and the selectors (an array from a `multiple` selector)
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
   - `values-changed` `{values}` from NROutputProperties

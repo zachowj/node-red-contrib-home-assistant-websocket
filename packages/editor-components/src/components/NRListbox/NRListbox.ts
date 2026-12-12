@@ -12,7 +12,7 @@ export interface ListboxItem {
     disabled?: boolean;
     /** An inline SVG string or a CSS class string, shown before the label. */
     icon?: string;
-    /** Secondary text, shown after the label. */
+    /** Secondary text, shown after the label, or under it with `twoLine`. */
     description?: string;
 }
 
@@ -54,6 +54,17 @@ ha-ws-listbox .nrwc-description {
     font-size: 11px;
     font-style: italic;
     opacity: 0.6;
+}
+ha-ws-listbox .nrwc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+ha-ws-listbox .nrwc-text .nrwc-label,
+ha-ws-listbox .nrwc-text .nrwc-description { overflow: hidden; text-overflow: ellipsis; }
+ha-ws-listbox .nrwc-text .nrwc-description {
+    margin: 0;
+    padding: 0;
+    font-style: normal;
+    font-weight: 400;
+    opacity: 1;
+    color: var(--nrwc-text-color-secondary, var(--red-ui-secondary-text-color, #888));
 }
 ${ICON_STYLES}
 ha-ws-listbox .nrwc-option[aria-selected='true'] { font-weight: 600; }
@@ -105,11 +116,18 @@ export class NRListbox extends LitElement {
     }
 
     @property() value = '';
+    /**
+     * Set to make the list multi-selectable: these values are the selected
+     * ones and `value` marks nothing.
+     */
+    @property({ attribute: false }) selectedValues?: string[];
     @property() label = '';
     @property({ type: Boolean, reflect: true, attribute: 'virtual-focus' })
     virtualFocus = false;
 
     @property({ type: Number, attribute: 'row-height' }) rowHeight = 28;
+    /** Put descriptions under the labels; needs a `rowHeight` for two lines. */
+    @property({ type: Boolean, attribute: 'two-line' }) twoLine = false;
 
     @state() private _activeIndex = -1;
     // the rows the virtualizer currently has in the DOM
@@ -165,16 +183,19 @@ export class NRListbox extends LitElement {
     }
 
     /**
-     * Move the active option by one enabled item, clamped to the ends. With
-     * none active, down goes to the first and up to the last.
+     * Move the active option by `delta` enabled items, clamped to the ends.
+     * With none active, down starts at the first and up at the last.
      */
-    moveActive(delta: 1 | -1): void {
-        const from =
+    moveActive(delta: number): void {
+        const direction = delta < 0 ? -1 : 1;
+        let next =
             this._activeIndex < 0 && delta < 0
                 ? this.items.length
                 : this._activeIndex;
-        const next = this._step(from, delta);
-        if (next >= 0) this.activeIndex = next;
+        for (let i = 0; i < Math.abs(delta); i++) {
+            next = this._step(next, direction);
+        }
+        if (next >= 0 && next < this.items.length) this.activeIndex = next;
     }
 
     selectActive(): void {
@@ -448,7 +469,7 @@ export class NRListbox extends LitElement {
             class="nrwc-option"
             role="option"
             data-value=${item.value}
-            aria-selected=${item.value === this.value ? 'true' : 'false'}
+            aria-selected=${this._isSelected(item) ? 'true' : 'false'}
             aria-posinset=${index + 1}
             aria-setsize=${this.items.length}
             aria-disabled=${item.disabled ? 'true' : nothing}
@@ -457,14 +478,27 @@ export class NRListbox extends LitElement {
             ?data-active=${active}
             @click=${() => this._select(index)}
         >
-            ${item.icon ? renderIcon(item.icon) : nothing}${item.label}${
-                item.description
-                    ? html`<span class="nrwc-description"
-                          >${item.description}</span
-                      >`
-                    : nothing
-            }
+            ${item.icon ? renderIcon(item.icon) : nothing}${this._renderText(item)}
         </div>`;
+    }
+
+    private _isSelected(item: ListboxItem): boolean {
+        return this.selectedValues
+            ? this.selectedValues.includes(item.value)
+            : item.value === this.value;
+    }
+
+    private _renderText({ label, description }: ListboxItem) {
+        if (!description) return label;
+        if (!this.twoLine) {
+            return html`${label}<span class="nrwc-description"
+                    >${description}</span
+                >`;
+        }
+        return html`<span class="nrwc-text"
+            ><span class="nrwc-label">${label}</span
+            ><span class="nrwc-description">${description}</span></span
+        >`;
     }
 
     /**
@@ -493,6 +527,7 @@ export class NRListbox extends LitElement {
                 })}
                 role="listbox"
                 aria-label=${this.label || nothing}
+                aria-multiselectable=${this.selectedValues ? 'true' : nothing}
                 tabindex=${this._listTabindex()}
                 @keydown=${this._onKeydown}
                 @mousedown=${this._onMousedown}
@@ -503,9 +538,12 @@ export class NRListbox extends LitElement {
             >
                 ${virtualize({
                     items: this.items,
+                    // when the list shrinks, the virtualizer first renders
+                    // its old range: rows past the end have no item
                     renderItem: (item: ListboxItem, index: number) =>
-                        this._renderOption(item, index),
-                    keyFunction: (item: ListboxItem) => item.value,
+                        item ? this._renderOption(item, index) : html``,
+                    keyFunction: (item: ListboxItem, index: number) =>
+                        item ? item.value : index,
                     scroller: true,
                 })}
             </div>`;

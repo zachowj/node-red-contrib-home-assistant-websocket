@@ -2548,6 +2548,7 @@ export class HaConditionsEditor extends LitElement {
             return html`
                 <div class="condition-field">
                     <ha-ws-entity-selector
+                        stacked
                         .label=${field.label}
                         .value=${freshCondition.entity || (field as ComboboxFieldDef).default || ''}
                         .items=${(field as ComboboxFieldDef).items ?? []}

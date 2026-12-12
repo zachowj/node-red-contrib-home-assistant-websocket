@@ -32,6 +32,7 @@ export default defineConfig({
                     name: 'unit',
                     include: [
                         'src/utils/**/*.spec.ts',
+                        // value contract tests; each one picks jsdom itself
                         'src/components/**/*.value.spec.ts',
                     ],
                 },

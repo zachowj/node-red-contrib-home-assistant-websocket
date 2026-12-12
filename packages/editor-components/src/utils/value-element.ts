@@ -4,9 +4,11 @@ import { property } from 'lit/decorators.js';
 // TypeScript requires `any[]` for a mixin's base constructor
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Constructor<T> = new (...args: any[]) => T;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type AbstractConstructor<T> = abstract new (...args: any[]) => T;
 
-export declare class ValueElement {
-    value: string;
+export declare class ValueElement<V = string> {
+    value: V;
     protected upgradeProperties(...names: string[]): void;
 }
 
@@ -20,9 +22,13 @@ export declare class ValueElement {
  * across at once. A subclass with another such accessor (`type`) calls
  * `upgradeProperties()` with its name in its constructor.
  */
-export function ValueElementMixin<T extends Constructor<LitElement>>(Base: T) {
-    class ValueElementClass extends Base {
-        @property({ attribute: 'value' }) _value = '';
+export function ValueElementMixin<
+    T extends AbstractConstructor<LitElement>,
+    V = string,
+>(Base: T) {
+    // an abstract base stays abstract: the cast is only for `extends`
+    class ValueElementClass extends (Base as unknown as Constructor<LitElement>) {
+        @property({ attribute: 'value' }) _value = '' as V;
 
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         constructor(...args: any[]) {
@@ -30,11 +36,11 @@ export function ValueElementMixin<T extends Constructor<LitElement>>(Base: T) {
             this.upgradeProperties('value');
         }
 
-        get value(): string {
+        get value(): V {
             return this._value;
         }
 
-        set value(value: string) {
+        set value(value: V) {
             this._value = value;
         }
 
@@ -48,5 +54,6 @@ export function ValueElementMixin<T extends Constructor<LitElement>>(Base: T) {
             }
         }
     }
-    return ValueElementClass as unknown as T & Constructor<ValueElement>;
+    return ValueElementClass as unknown as T &
+        AbstractConstructor<ValueElement<V>>;
 }

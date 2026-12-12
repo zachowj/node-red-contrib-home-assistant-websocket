@@ -4,38 +4,32 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import { host, shadow, type UserEvent } from '../../test-helpers/play.js';
+import {
+    host,
+    shadow,
+    shadowAll,
+    type UserEvent,
+} from '../../test-helpers/play.js';
 import type { HaEntitySelector } from './HaEntitySelector.js';
 import type { HaSelectorItem } from './HaRegistrySelector.js';
-
-type ComboBox = HTMLElement & {
-    value: string;
-    opened: boolean;
-    filteredItems: HaSelectorItem[];
-    disabled: boolean;
-};
 
 function selector(canvasElement: HTMLElement): HaEntitySelector {
     return host<HaEntitySelector>(canvasElement, 'ha-ws-entity-selector');
 }
 
-const combo = (el: HaEntitySelector) =>
-    shadow<ComboBox>(el, 'vaadin-combo-box');
-const comboInput = (el: HaEntitySelector) =>
-    combo(el).querySelector('input') as HTMLInputElement;
-/** The entity ids offered in the dropdown right now. */
+const field = (el: HaEntitySelector) =>
+    shadow<HTMLButtonElement>(el, '#control');
+const searchInput = (el: HaEntitySelector) =>
+    shadow<HTMLInputElement>(el, '.search input');
+/** The entity ids offered in the open picker. */
 const offered = (el: HaEntitySelector) =>
-    combo(el).filteredItems.map((i) => i.value);
+    shadowAll(el, '[role="option"]').map((o) => o.getAttribute('data-value'));
 
-/** Type a search into the combo box and wait until the dropdown is open. */
-async function search(
-    userEvent: UserEvent,
-    el: HaEntitySelector,
-    text: string,
-) {
-    await userEvent.click(comboInput(el));
-    await userEvent.keyboard(text);
-    await waitFor(() => expect(combo(el).opened).toBe(true));
+async function openPicker(userEvent: UserEvent, el: HaEntitySelector) {
+    await userEvent.click(field(el));
+    await waitFor(() =>
+        expect(el.shadowRoot?.activeElement).toBe(searchInput(el)),
+    );
 }
 
 // Sample entities matching the HaEntityState shape
@@ -131,41 +125,42 @@ export const Default: Story = {
         const el = selector(canvasElement);
 
         await step('offers every injected item, sorted as given', async () => {
-            await expect(offered(el)).toEqual(
-                SAMPLE_ENTITIES.map((i) => i.value),
+            await openPicker(userEvent, el);
+            await waitFor(() =>
+                expect(offered(el)).toEqual(
+                    SAMPLE_ENTITIES.map((i) => i.value),
+                ),
             );
-            await expect(shadow(el, '.wrapper > label')).toHaveTextContent(
-                'Entity',
-            );
+            await expect(shadow(el, 'label')).toHaveTextContent('Entity');
         });
 
         await step('typing filters by label or entity id', async () => {
-            await search(userEvent, el, 'kit');
-            await waitFor(() => expect(offered(el)).toEqual(['light.kitchen']));
+            await userEvent.keyboard('kit');
+            await waitFor(() =>
+                expect(offered(el)).toEqual(['light.kitchen', 'kit']),
+            );
         });
 
-        await step(
-            'Enter selects the match and fires value-changed',
-            async () => {
-                await userEvent.keyboard('{ArrowDown}{Enter}');
-                await waitFor(() => expect(el.value).toBe('light.kitchen'));
-                await expect(args.onValueChanged).toHaveBeenLastCalledWith(
-                    'light.kitchen',
-                );
-                await expect(
-                    shadow<HTMLButtonElement>(el, 'button.copy-btn'),
-                ).toBeEnabled();
-            },
-        );
+        await step('Enter picks the match and fires once', async () => {
+            await userEvent.keyboard('{Enter}');
+            await waitFor(() => expect(el.value).toBe('light.kitchen'));
+            await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith(
+                'light.kitchen',
+            );
+            await expect(
+                shadow<HTMLButtonElement>(el, 'button.copy'),
+            ).toBeEnabled();
+        });
 
         await step(
             'a multi-word search needs every word to match',
             async () => {
-                await userEvent.click(comboInput(el));
-                await userEvent.keyboard('{Control>}a{/Control}living temp');
+                await openPicker(userEvent, el);
+                await userEvent.keyboard('living temp');
                 await waitFor(() =>
                     expect(offered(el)).toEqual([
                         'sensor.living_room_temperature',
+                        'living temp',
                     ]),
                 );
                 await userEvent.keyboard('{Escape}');
@@ -181,10 +176,78 @@ export const WithPreselectedValue: Story = {
     },
     play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
-        await waitFor(() =>
-            expect(comboInput(el)).toHaveValue('Living Room Light'),
+        await expect(shadow(el, '#control .name')).toHaveTextContent(
+            'Living Room Light',
         );
-        await expect(combo(el).value).toBe('light.living_room');
+        await expect(shadow(el, '#control .id')).toHaveTextContent(
+            'light.living_room',
+        );
+    },
+};
+
+export const RowStates: Story = {
+    name: 'Helper, error and required',
+    render: () => html`
+        <ha-ws-entity-selector
+            label="Entity"
+            helper="The entity to watch"
+            error="Pick an entity"
+            required
+            .items=${SAMPLE_ENTITIES}
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = selector(canvasElement);
+        await expect(field(el)).toHaveAttribute('aria-invalid', 'true');
+        await expect(shadow(el, '#error')).toHaveTextContent('Pick an entity');
+    },
+};
+
+export const Stacked: Story = {
+    name: 'Label above (narrow places)',
+    render: () => html`
+        <ha-ws-entity-selector
+            stacked
+            label="Entity"
+            .items=${SAMPLE_ENTITIES}
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = selector(canvasElement);
+        const label = shadow(el, 'label').getBoundingClientRect();
+        await expect(
+            field(el).getBoundingClientRect().top,
+        ).toBeGreaterThanOrEqual(label.bottom);
+    },
+};
+
+export const Multiple: Story = {
+    name: 'Multi-select',
+    render: () => html`
+        <ha-ws-entity-selector
+            label="Entities"
+            multiple
+            .items=${SAMPLE_ENTITIES}
+            .value=${['light.kitchen', 'sensor.gone']}
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = selector(canvasElement);
+        const chips = () =>
+            shadowAll(el, '.chip-label').map((c) => c.textContent);
+        await expect(chips()).toEqual(['Kitchen Light', 'sensor.gone']);
+        await openPicker(userEvent, el);
+        const option = await waitFor(() =>
+            shadow<HTMLElement>(el, '[data-value="cover.garage"]'),
+        );
+        await userEvent.click(option);
+        await waitFor(() =>
+            expect(chips()).toEqual([
+                'Kitchen Light',
+                'sensor.gone',
+                'Garage Door',
+            ]),
+        );
     },
 };
 
@@ -199,8 +262,9 @@ export const DomainFiltered: Story = {
                 console.warn('value-changed', e.detail)}
         ></ha-ws-entity-selector>
     `,
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, userEvent }) => {
         const el = selector(canvasElement);
+        await openPicker(userEvent, el);
         await waitFor(() =>
             expect(offered(el)).toEqual(['light.living_room', 'light.kitchen']),
         );
@@ -222,10 +286,8 @@ export const Disabled: Story = {
     play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
         await expect(el).toHaveAttribute('disabled');
-        await expect(combo(el).disabled).toBe(true);
-        await waitFor(() =>
-            expect(comboInput(el)).toHaveValue('Living Room Temperature'),
-        );
+        await expect(field(el)).toBeDisabled();
+        await expect(field(el)).toHaveTextContent('Living Room Temperature');
     },
 };
 
@@ -236,12 +298,9 @@ export const NoLabel: Story = {
     },
     play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
-        // (vaadin-combo-box adds its own slotted <label>; only ours is a child of .wrapper)
-        await expect(
-            el.shadowRoot?.querySelector('.wrapper > label'),
-        ).toBeNull();
-        await expect(comboInput(el)).toHaveAttribute(
-            'placeholder',
+        await expect(field(el)).toHaveTextContent('Pick an entity…');
+        await expect(field(el)).toHaveAttribute(
+            'aria-label',
             'Pick an entity…',
         );
     },
@@ -260,7 +319,7 @@ export const EmptyState: Story = {
         );
         // Nothing selected, so there is nothing to copy.
         await expect(
-            shadow<HTMLButtonElement>(el, 'button.copy-btn'),
+            shadow<HTMLButtonElement>(el, 'button.copy'),
         ).toBeDisabled();
     },
 };
@@ -295,22 +354,14 @@ export const GlobalVar: Story = {
             ></ha-ws-entity-selector>
         `;
     },
-    play: async ({ canvasElement }) => {
+    play: async ({ canvasElement, userEvent }) => {
         const el = selector(canvasElement);
+        await openPicker(userEvent, el);
         // Raw HA states become items labelled by friendly_name, sorted by label.
         await waitFor(() =>
-            expect(combo(el).filteredItems).toEqual([
-                {
-                    label: 'Demo Light',
-                    value: 'light.demo',
-                    description: 'light.demo',
-                },
-                {
-                    label: 'Demo Switch',
-                    value: 'switch.demo',
-                    description: 'switch.demo',
-                },
-            ]),
+            expect(
+                shadowAll(el, '.nrwc-label').map((o) => o.textContent),
+            ).toEqual(['Demo Light', 'Demo Switch']),
         );
     },
 };
@@ -383,12 +434,13 @@ export const LiveUpdate: Story = {
     },
     play: async ({ canvasElement, userEvent }) => {
         const el = selector(canvasElement);
-        await expect(offered(el)).toHaveLength(3);
-        const push = canvasElement.querySelector<HTMLButtonElement>(
-            'button:not(.copy-btn)',
-        );
+        await openPicker(userEvent, el);
+        await waitFor(() => expect(offered(el)).toHaveLength(3));
+        await userEvent.keyboard('{Escape}');
+        const push = canvasElement.querySelector<HTMLButtonElement>('button');
         if (!push) throw new Error('no push button');
         await userEvent.click(push);
+        await openPicker(userEvent, el);
         await waitFor(() =>
             expect(offered(el)).toEqual([
                 'light.new_entity',

@@ -513,3 +513,76 @@ describe('ha-ws-listbox type-ahead', () => {
         await expect.poll(focusedText).toBe('Zebra');
     });
 });
+
+describe('ha-ws-listbox options and selection', () => {
+    it('shows a description under the label', async () => {
+        const el = await mount(
+            [{ value: 'a', label: 'Kitchen', description: 'light.kitchen' }],
+            { rowHeight: 40, twoLine: true },
+        );
+        const [option] = options(el);
+        const label = option.querySelector('.nrwc-label')!;
+        const description = option.querySelector('.nrwc-description')!;
+        expect(label.textContent).toBe('Kitchen');
+        expect(description.textContent).toBe('light.kitchen');
+        expect(description.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+            label.getBoundingClientRect().bottom - 1,
+        );
+    });
+
+    it('marks several values selected when multi-selectable', async () => {
+        const el = await mount(makeItems(5), {
+            selectedValues: ['sensor.item_1', 'sensor.item_3'],
+        });
+        expect(scroller(el).getAttribute('aria-multiselectable')).toBe('true');
+        const selected = () =>
+            options(el)
+                .filter((o) => o.getAttribute('aria-selected') === 'true')
+                .map((o) => o.textContent?.trim());
+        expect(selected()).toEqual(['Item 1', 'Item 3']);
+        el.selectedValues = ['sensor.item_0'];
+        await settle(el);
+        expect(selected()).toEqual(['Item 0']);
+    });
+
+    it('is not multi-selectable by default', async () => {
+        const el = await mount(makeItems(3));
+        expect(scroller(el).hasAttribute('aria-multiselectable')).toBe(false);
+    });
+
+    it('moves by several enabled items at once, clamped', async () => {
+        const el = await mount(makeItems(30), { virtualFocus: true });
+        el.activeIndex = 25;
+        el.moveActive(10);
+        expect(el.activeIndex).toBe(29);
+        el.activeIndex = 0;
+        el.moveActive(10);
+        expect(el.activeIndex).toBe(10);
+        el.moveActive(-10);
+        el.moveActive(-10);
+        expect(el.activeIndex).toBe(0);
+    });
+});
+
+describe('ha-ws-listbox with changing items', () => {
+    it('survives the list shrinking at any moment', async () => {
+        const errors: unknown[] = [];
+        // without an `error` it is the ResizeObserver loop notice, not a throw
+        const onError = (e: ErrorEvent) => e.error && errors.push(e.error);
+        const onRejection = (e: PromiseRejectionEvent) => errors.push(e.reason);
+        window.addEventListener('error', onError);
+        window.addEventListener('unhandledrejection', onRejection);
+        const el = await mount(makeItems(50));
+        for (let i = 0; i < 20; i++) {
+            el.items = makeItems(i % 2 ? 1 : 50);
+            el.activateLast();
+            for (let f = 0; f < i % 5; f++) {
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+            }
+        }
+        await settle(el);
+        window.removeEventListener('error', onError);
+        window.removeEventListener('unhandledrejection', onRejection);
+        expect(errors).toEqual([]);
+    });
+});

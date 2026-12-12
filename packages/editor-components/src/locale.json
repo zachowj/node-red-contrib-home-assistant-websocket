@@ -9,6 +9,16 @@
     "list": {
       "empty": "No items"
     },
+    "picker": {
+      "copy": "Copy entity ID",
+      "empty": "No items available.",
+      "loading": "Loading…",
+      "name": "Picker",
+      "remove": "Remove __name__",
+      "results": "Results: __count__",
+      "search": "Search",
+      "use": "Use “__value__”"
+    },
     "combobox": {
       "results": "Results: __count__"
     },
