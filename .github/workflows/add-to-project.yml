@@ -21,11 +21,9 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    # Skip the issue written by project-board-report.yml, and label events
-    # for any label other than "triage".
+    # Skip label events for any label other than "triage".
     if: >-
       github.repository_owner == 'zachowj' &&
-      github.event.issue.title != 'Project board weekly report' &&
       (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) ||
       github.event.label.name == 'triage')
     steps:
