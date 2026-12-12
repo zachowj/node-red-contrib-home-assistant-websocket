@@ -78,6 +78,12 @@ export interface HaDataSource {
     ): HaDataMap[K] | undefined;
     /** Calls `cb` when that data changes. Returns the unsubscribe function. */
     subscribe(serverId: string, kind: HaDataKind, cb: () => void): () => void;
+    /**
+     * The property paths (`state`, `attributes.brightness`) of one entity, or
+     * of all of them when `entityId` isn't a known one. `undefined` until the
+     * server's entities have arrived; they change with `entities`.
+     */
+    properties(serverId: string, entityId?: string): string[] | undefined;
     /** Whether the server's selectors show ids or names. */
     displayMode(serverId: string, selector: HaDisplaySelector): HaDisplayMode;
 }

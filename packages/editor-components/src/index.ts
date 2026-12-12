@@ -64,11 +64,12 @@ export {
 export type { OutputValue } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 export { HaConditionsNodeEditor } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 
-// Form rows: <ha-ws-text-field>, <ha-ws-checkbox>, <ha-ws-compound-field> and
+// Form rows: <ha-ws-text-field>, <ha-ws-number-field>, <ha-ws-checkbox>, <ha-ws-compound-field> and
 // the row shell they share
 export { FormRow } from './components/FormRow/FormRow.js';
 export { NRCheckbox } from './components/FormRow/NRCheckbox.js';
 export { NRCompoundField } from './components/FormRow/NRCompoundField.js';
+export { NRNumberField } from './components/FormRow/NRNumberField.js';
 export { NRTextField } from './components/FormRow/NRTextField.js';
 
 // <ha-ws-select>
@@ -88,6 +89,9 @@ export type {
     TypedInputType,
 } from './components/NRTypedInput/NRTypedInput.js';
 export { NRTypedInput } from './components/NRTypedInput/NRTypedInput.js';
+
+// <ha-ws-property-combobox>
+export { HaPropertyCombobox } from './components/HaPropertyCombobox/HaPropertyCombobox.js';
 
 // <ha-ws-editable-list>
 export type {

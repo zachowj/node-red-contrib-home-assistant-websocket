@@ -74,11 +74,16 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         }
     `;
 
-    /** Suggestions for the typed text; unset, there are none. */
+    /**
+     * Suggestions for the typed text; unset, there are none. Assigning another
+     * function fills an open list again.
+     */
     @property({ attribute: false }) search?: ComboboxSearch;
     @property() placeholder = '';
     /** Accessible name of the control, already translated. */
     @property() label = '';
+    /** Accessible description of the control, already translated. */
+    @property() description = '';
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean }) invalid = false;
     @property({ type: Boolean }) required = false;
@@ -116,6 +121,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         // a value set from outside replaces whatever was being typed
         if (changed.has('_value')) this._draft = null;
         if (changed.has('disabled') && this.disabled) this._close();
+        if (changed.has('search') && this._open) this._query();
     }
 
     protected override firstUpdated(): void {
@@ -144,6 +150,10 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         if (this.disabled || !this.search) return;
         this._open = true;
         this._answered = false;
+        this._query(delay);
+    }
+
+    private _query(delay = 0): void {
         window.clearTimeout(this._searchTimer);
         const number = ++this._searchNumber;
         this._searchTimer = window.setTimeout(async () => {
@@ -262,6 +272,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                 aria-controls=${(expanded && this._list?.listboxId) || nothing}
                 aria-activedescendant=${this._activeId || nothing}
                 aria-label=${this.label || nothing}
+                aria-describedby=${this.description ? 'description' : nothing}
                 aria-invalid=${this.invalid ? 'true' : nothing}
                 aria-required=${this.required ? 'true' : nothing}
                 .value=${live(this._text)}
@@ -272,6 +283,13 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                 @click=${() => this._show()}
                 @blur=${() => this._commit()}
             />
+            ${
+                this.description
+                    ? html`<span class="sr-only" id="description"
+                          >${this.description}</span
+                      >`
+                    : nothing
+            }
             <span class="sr-only" role="status"
                 >${this._answered ? t('combobox.results', { count: this._items.length }) : nothing}</span
             >

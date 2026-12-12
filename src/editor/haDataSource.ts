@@ -5,7 +5,7 @@ import {
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { type ConfigServerEditorNodeProperties } from '../nodes/config-server/editor';
-import { changeEvent, changes, getStore } from './data';
+import { changeEvent, changes, getProperties, getStore } from './data';
 
 declare const RED: EditorRED;
 
@@ -19,6 +19,12 @@ const source: HaDataSource = {
         const listener = () => cb();
         changes.addEventListener(type, listener);
         return () => changes.removeEventListener(type, listener);
+    },
+
+    properties(serverId, entityId = '') {
+        return getStore(serverId, 'entities')
+            ? getProperties(serverId, entityId)
+            : undefined;
     },
 
     displayMode(serverId, selector) {
