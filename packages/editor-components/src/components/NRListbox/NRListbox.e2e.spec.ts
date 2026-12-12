@@ -274,7 +274,8 @@ describe('ha-ws-listbox reachability', () => {
 
     it('keeps focus when the focused row is scrolled away', async () => {
         const el = await mount(makeItems(1500));
-        options(el)[0].focus();
+        // WebKit performs a plain focus()'s scroll late, undoing userScroll
+        options(el)[0].focus({ preventScroll: true });
         userScroll(el, 20000);
         await expect.poll(() => tabStops(el).length).toBe(0);
         expect(document.activeElement).toBe(scroller(el));
