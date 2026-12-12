@@ -18,7 +18,6 @@ import path from 'path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
-
 // Constants
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';

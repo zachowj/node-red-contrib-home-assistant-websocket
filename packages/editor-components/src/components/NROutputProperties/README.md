@@ -100,13 +100,7 @@ interface OutputPropertyValue {
 
 ## Styling
 
-The component uses CSS custom properties for theming:
-
-- `--lumo-font-family`: Font family
-- `--lumo-space-m`, `--lumo-space-s`, etc.: Spacing values
-- `--lumo-primary-color`: Primary button color
-- `--lumo-error-color`: Remove button color
-- Various other Lumo design tokens for consistency
+The component is styled through the `--nrwc-*` custom properties defined in [nrwc-variables.css](../../styles/nrwc-variables.css), which resolve to Node-RED's `--red-ui-*` tokens. Override them on `:root` to theme it.
 
 ## Examples
 
