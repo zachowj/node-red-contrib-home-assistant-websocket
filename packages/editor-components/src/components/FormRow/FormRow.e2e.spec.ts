@@ -4,7 +4,7 @@ import './NRCompoundField.js';
 
 import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cdp, page, userEvent } from 'vitest/browser';
+import { cdp, page, server, userEvent } from 'vitest/browser';
 
 import { defineElement } from '../../utils/define-element.js';
 import { FormRow } from './FormRow.js';
@@ -65,6 +65,9 @@ interface AxNode {
     required: boolean;
 }
 
+// Only Chromium exposes its accessibility tree (over CDP)
+const chromiumOnly = { skip: server.browser !== 'chromium' };
+
 /** Chromium's own accessibility tree for the test frame. */
 async function axTree(): Promise<AxNode[]> {
     const session = cdp() as unknown as {
@@ -114,17 +117,21 @@ afterEach(() => {
 });
 
 describe('ha-ws-text-field', () => {
-    it('takes its accessible name from the visible label', async () => {
-        await mount<NRTextField>('ha-ws-text-field', { label: 'Topic' });
+    it(
+        'takes its accessible name from the visible label',
+        chromiumOnly,
+        async () => {
+            await mount<NRTextField>('ha-ws-text-field', { label: 'Topic' });
 
-        expect(await axNode('textbox', 'Topic')).toMatchObject({
-            description: '',
-            invalid: false,
-            required: false,
-        });
-    });
+            expect(await axNode('textbox', 'Topic')).toMatchObject({
+                description: '',
+                invalid: false,
+                required: false,
+            });
+        },
+    );
 
-    it('is described by the error, then the helper', async () => {
+    it('is described by the error, then the helper', chromiumOnly, async () => {
         await mount<NRTextField>('ha-ws-text-field', {
             label: 'Topic',
             helper: 'Sent as msg.topic.',
@@ -197,21 +204,25 @@ describe('ha-ws-text-field', () => {
 });
 
 describe('ha-ws-checkbox', () => {
-    it('is a named checkbox with its description and state', async () => {
-        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
-            label: 'Output initially',
-            helper: 'Also on deploy.',
-            error: 'Pick one.',
-            required: true,
-        });
+    it(
+        'is a named checkbox with its description and state',
+        chromiumOnly,
+        async () => {
+            const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+                label: 'Output initially',
+                helper: 'Also on deploy.',
+                error: 'Pick one.',
+                required: true,
+            });
 
-        expect(await axNode('checkbox', 'Output initially')).toMatchObject({
-            description: 'Pick one. Also on deploy.',
-            invalid: true,
-        });
-        // Chromium leaves `aria-required` on a native checkbox out of its tree
-        expect($(el, 'input').getAttribute('aria-required')).toBe('true');
-    });
+            expect(await axNode('checkbox', 'Output initially')).toMatchObject({
+                description: 'Pick one. Also on deploy.',
+                invalid: true,
+            });
+            // Chromium leaves `aria-required` on a native checkbox out of its tree
+            expect($(el, 'input').getAttribute('aria-required')).toBe('true');
+        },
+    );
 
     it('focuses and toggles when the label is clicked', async () => {
         const changes: boolean[] = [];
@@ -236,33 +247,37 @@ describe('ha-ws-compound-field', () => {
         <select aria-label="Units"><option>seconds</option></select>
     `;
 
-    it('is a group named by the row label, with named controls', async () => {
-        await mount<NRCompoundField>(
-            'ha-ws-compound-field',
-            {
-                label: 'For',
-                helper: 'Wait this long.',
-                error: 'Not a number.',
-                required: true,
-            },
-            CONTROLS,
-        );
+    it(
+        'is a group named by the row label, with named controls',
+        chromiumOnly,
+        async () => {
+            await mount<NRCompoundField>(
+                'ha-ws-compound-field',
+                {
+                    label: 'For',
+                    helper: 'Wait this long.',
+                    error: 'Not a number.',
+                    required: true,
+                },
+                CONTROLS,
+            );
 
-        expect(await axNode('group', 'For')).toMatchObject({
-            description: 'Not a number. Wait this long.',
-        });
-        expect(await axNode('textbox', 'Duration')).toMatchObject({
-            invalid: true,
-            required: true,
-        });
-        expect(await axNode('combobox', 'Units')).toMatchObject({
-            invalid: true,
-        });
-        // Chromium leaves `aria-required` on a native select out of its tree
-        expect(
-            document.querySelector('select')!.getAttribute('aria-required'),
-        ).toBe('true');
-    });
+            expect(await axNode('group', 'For')).toMatchObject({
+                description: 'Not a number. Wait this long.',
+            });
+            expect(await axNode('textbox', 'Duration')).toMatchObject({
+                invalid: true,
+                required: true,
+            });
+            expect(await axNode('combobox', 'Units')).toMatchObject({
+                invalid: true,
+            });
+            // Chromium leaves `aria-required` on a native select out of its tree
+            expect(
+                document.querySelector('select')!.getAttribute('aria-required'),
+            ).toBe('true');
+        },
+    );
 
     it('clears the invalid and required states again', async () => {
         const el = await mount<NRCompoundField>(
@@ -355,7 +370,7 @@ describe('ha-ws-compound-field', () => {
 });
 
 describe('row shell', () => {
-    it('names a picker button from the label', async () => {
+    it('names a picker button from the label', chromiumOnly, async () => {
         await mount<TestPicker>('ha-ws-test-picker', {
             label: 'Entity',
             helper: 'Which entity.',
