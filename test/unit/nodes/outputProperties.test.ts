@@ -62,7 +62,9 @@ describeOutputProperties({
 
 describeOutputProperties({
     title: 'Webhook',
+    config: { webhookId: 'webhook_1' },
     specific: [
+        { name: 'triggerId', valueType: T.TriggerId, expected: 'webhook_1' },
         { name: 'data', valueType: T.Data, expected: { body: 1 } },
         { name: 'headers', valueType: T.Headers, expected: { h: 'v' } },
         { name: 'params', valueType: T.Params, expected: { p: 'v' } },

@@ -11,7 +11,10 @@ interface WebhookResponse {
 }
 
 const ExposeAsController = ExposeAsMixin(
-    OutputController<WebhookNode, Provides<'data' | 'headers' | 'params'>>,
+    OutputController<
+        WebhookNode,
+        Provides<'data' | 'headers' | 'params' | 'triggerId'>
+    >,
 );
 export default class WebhookController extends ExposeAsController {
     public async onReceivedMessage(data: WebhookResponse) {
@@ -25,6 +28,7 @@ export default class WebhookController extends ExposeAsController {
                 data: data.payload,
                 headers: data.headers,
                 params: data.params,
+                triggerId: this.node.config.webhookId,
             },
         );
         this.status.setSuccess('home-assistant.status.received');
