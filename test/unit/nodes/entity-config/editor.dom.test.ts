@@ -94,4 +94,42 @@ describe('entity config editor', () => {
 
         expect(validate([{ property: 'object_id', value }])).toBe(valid);
     });
+
+    describe('label', () => {
+        const label = (node: Record<string, unknown>) =>
+            (editor.label as (this: unknown) => string).call({
+                id: 'abc123',
+                entityType: 'switch',
+                haConfig: [],
+                ...node,
+            });
+
+        it('uses the node name when it is set', () => {
+            expect(
+                label({
+                    name: 'My config',
+                    haConfig: [{ property: 'name', value: 'Lamp' }],
+                }),
+            ).toBe('My config');
+        });
+
+        it('falls back to the friendly name when the node name is blank', () => {
+            expect(
+                label({
+                    name: '',
+                    haConfig: [{ property: 'name', value: 'Lamp' }],
+                }),
+            ).toBe('Lamp');
+        });
+
+        it('falls back to the entity type and id without a friendly name', () => {
+            expect(
+                label({
+                    name: '',
+                    haConfig: [{ property: 'name', value: '' }],
+                }),
+            ).toBe('switch abc123');
+            expect(label({ haConfig: undefined })).toBe('switch abc123');
+        });
+    });
 });

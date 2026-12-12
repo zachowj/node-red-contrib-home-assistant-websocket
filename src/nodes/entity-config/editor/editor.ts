@@ -83,7 +83,11 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         debugEnabled: { value: false },
     },
     label: function () {
-        return this.name || `${this.entityType} ${this.id}`;
+        return (
+            this.name ||
+            (findProperty(this.haConfig ?? [], 'name') as string) ||
+            `${this.entityType} ${this.id}`
+        );
     },
     oneditprepare: function () {
         ha.setup(this);
