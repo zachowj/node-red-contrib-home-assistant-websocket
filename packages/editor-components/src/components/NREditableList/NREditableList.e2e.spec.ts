@@ -80,6 +80,21 @@ describe('ha-ws-editable-list keyboard', () => {
         ]);
     });
 
+    it('announces a move again when it reads the same as the last', async () => {
+        const fx = await mount(['a', 'b']);
+        const region = all(fx, '[role="status"]')[0];
+        all(fx, '.handle')[0].focus();
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+        const first = region.textContent;
+
+        // the other row, to the same position
+        all(fx, '.handle')[0].focus();
+        await press(fx, '{Alt>}{ArrowDown}{/Alt}');
+
+        expect(announced(fx)).toBe('Moved to position 2 of 2');
+        expect(region.textContent).not.toBe(first);
+    });
+
     it('does nothing past either end or without Alt', async () => {
         const fx = await mount(['a', 'b']);
         all(fx, '.handle')[0].focus();
@@ -171,6 +186,34 @@ describe('ha-ws-editable-list events and slot', () => {
         await userEvent.tab();
 
         expect(outside).toEqual([['z']]);
+    });
+
+    it('keeps a row control’s value-changed inside', async () => {
+        const fx = await mount(['a']);
+        let outside = 0;
+        document.body.addEventListener('value-changed', () => outside++);
+
+        all(fx, 'input')[0].dispatchEvent(
+            new CustomEvent('value-changed', {
+                bubbles: true,
+                composed: true,
+            }),
+        );
+
+        expect(outside).toBe(0);
+    });
+
+    it('is not confused by row content that uses its class names', async () => {
+        const fx = await mount(['a', 'b']);
+        fx.list.renderItem = (item) =>
+            html`<button type="button" class="remove">${item}</button>`;
+        await fx.list.updateComplete;
+        const own = () => all(fx, 'ol > .row > .remove');
+        own()[0].focus();
+
+        await press(fx, '{Enter}');
+
+        expect(focused(fx)).toBe(own()[0]);
     });
 
     it('shows header buttons beside the label and names the list by it', async () => {

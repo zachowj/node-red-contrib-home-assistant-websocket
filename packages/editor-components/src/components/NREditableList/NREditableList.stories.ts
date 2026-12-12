@@ -101,4 +101,12 @@ export const HeaderButton: Story = {
         >
             <button type="button" slot="header">Refresh</button>
         </ha-ws-editable-list>`,
+    play: async ({ canvasElement }) => {
+        const el = list(canvasElement);
+
+        await expect(shadow(el, '.title').textContent).toBe('Tags');
+        await expect(
+            el.querySelector('button')!.getBoundingClientRect().width,
+        ).toBeGreaterThan(0);
+    },
 };

@@ -64,7 +64,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-typed-input` (NRTypedInput): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc. Types with completions render an `ha-ws-combobox`.
 - `ha-ws-combobox` (NRCombobox): an inline text input with suggestions from a `search` function. Any text is a valid value; it commits on a pick, Enter, Tab or blur.
 - `ha-ws-menu` (NRMenu): a menu of actions on the anchored popover (`ha-ws-anchored-popover`, which it extends). It takes its name from the trigger and owns the trigger's `aria-expanded`/`aria-controls`.
-- `ha-ws-editable-list` (NREditableList): the add/remove/reorder list every other list is built on. Rows come from `renderItem(item, index, update)` and render into its shadow root; `createItem` makes a new row's item. Sorting uses Sortable.js on a drag handle, or Alt+Up/Down on it. `value` is the array; row keys are internal.
+- `ha-ws-editable-list` (NREditableList): the generic add/remove/reorder list; build new lists on it. Rows come from `renderItem(item, index, update)` and render into its shadow root; `createItem` makes a new row's item. Sorting uses Sortable.js on a drag handle, or Alt+Up/Down on it. `value` is the array; row keys are internal.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
 - `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. Given a `server-id`, it reads the registered `HaDataSource` ([src/data/ha-data-source.ts](src/data/ha-data-source.ts)) and follows its changes; `items` gives a static list instead. `stacked` puts the label above the field.
@@ -91,7 +91,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
   - `menu-select` `{value}` from the menu, before its `popover-close`
-  - `change` `{value}` from NREditableList (native and nested `change` events in its rows are stopped there)
+  - `change` `{value}` from NREditableList (the `change` and `value-changed` events of its rows are stopped there)
   - `values-changed` `{values}` from NROutputProperties
   - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`

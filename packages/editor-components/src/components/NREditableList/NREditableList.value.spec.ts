@@ -70,6 +70,23 @@ describe('ha-ws-editable-list value contract', () => {
         expect(events).toEqual([]);
     });
 
+    it.each([undefined, '', null])(
+        'shows no rows for %j, and reads it back',
+        async (value) => {
+            const { el, events } = create();
+            el.renderItem = renderInput;
+            document.body.append(el);
+            el.value = ['a'];
+            await el.updateComplete;
+            el.value = value as unknown as string[];
+            await el.updateComplete;
+
+            expect(inputs(el)).toEqual([]);
+            expect(el.value).toBe(value);
+            expect(events).toEqual([]);
+        },
+    );
+
     it('rebuilds the rows when the node editor sets a new value', async () => {
         const { el, events } = create();
         el.renderItem = renderInput;
