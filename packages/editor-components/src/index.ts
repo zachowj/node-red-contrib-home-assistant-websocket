@@ -44,6 +44,12 @@ export { NRTextField } from './components/FormRow/NRTextField.js';
 export type { NRSelectItem } from './components/NRSelect/NRSelect.js';
 export { NRSelect } from './components/NRSelect/NRSelect.js';
 
+// <ha-ws-combobox>
+export type { ComboboxSearch } from './components/NRCombobox/NRCombobox.js';
+export { NRCombobox } from './components/NRCombobox/NRCombobox.js';
+export type { ValueElement } from './utils/value-element.js';
+export { ValueElementMixin } from './utils/value-element.js';
+
 // <ha-ws-typed-input>
 export type {
     AutoCompleteOption,

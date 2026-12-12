@@ -8,6 +8,44 @@
     },
     "list": {
       "empty": "No items"
+    },
+    "combobox": {
+      "results": "Results: __count__"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (unavailable)",
+      "expand": "Expand editor",
+      "editCredential": "Edit credential",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "type": {
+        "str": "string",
+        "num": "number",
+        "bool": "boolean",
+        "json": "JSON",
+        "re": "regular expression",
+        "date": "timestamp",
+        "jsonata": "expression",
+        "bin": "buffer",
+        "env": "env variable",
+        "cred": "credential",
+        "node": "node",
+        "conf-types": "config node"
+      },
+      "date": {
+        "ms": "milliseconds since epoch",
+        "object": "JavaScript Date Object"
+      },
+      "error": {
+        "number": "Invalid number",
+        "json": "Invalid JSON",
+        "expression": "Invalid expression",
+        "string": "Unterminated string",
+        "brackets": "Unbalanced brackets",
+        "property": "Invalid property expression",
+        "format": "Invalid format",
+        "value": "Invalid value"
+      }
     }
   }
 }

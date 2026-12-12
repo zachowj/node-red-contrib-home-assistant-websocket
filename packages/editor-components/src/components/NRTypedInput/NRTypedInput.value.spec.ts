@@ -1,0 +1,213 @@
+// @vitest-environment jsdom
+/* eslint-disable @vitest/expect-expect -- `unchanged()` asserts */
+import jQuery from 'jquery';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+
+import { installRedTranslate } from '../../test-helpers/red-i18n.js';
+import type { NRTypedInput, TypedInputType } from './NRTypedInput.js';
+
+// Not imported statically: the first test needs the element before it's defined
+const load = () => import('./NRTypedInput.js');
+
+const events: unknown[] = [];
+const record = (e: Event) => events.push((e as CustomEvent).detail ?? e.type);
+
+function create(props: Partial<NRTypedInput> = {}): NRTypedInput {
+    const el = document.createElement('ha-ws-typed-input') as NRTypedInput;
+    Object.assign(el, props);
+    el.addEventListener('value-changed', record);
+    el.addEventListener('change', record);
+    return el;
+}
+
+async function mount(props: Partial<NRTypedInput>): Promise<NRTypedInput> {
+    const el = create(props);
+    document.body.append(el);
+    await el.updateComplete;
+    return el;
+}
+
+const shadow = <T extends Element = HTMLElement>(
+    el: Element,
+    selector: string,
+) => el.shadowRoot!.querySelector<T>(selector);
+
+const typeItems = (el: NRTypedInput) =>
+    shadow<HTMLElement & { items: { value: string; label: string }[] }>(
+        el,
+        'ha-ws-select.type-select',
+    )!.items;
+
+const HABOOL: TypedInputType = {
+    value: 'habool',
+    label: 'Home Assistant boolean',
+    hasValue: false,
+};
+
+beforeAll(() => installRedTranslate());
+
+afterEach(() => {
+    document.body.innerHTML = '';
+    events.length = 0;
+});
+
+describe('set before the element is defined', () => {
+    it('reads back a .val() and a type right after upgrade', async () => {
+        const el = create();
+        document.body.append(el);
+        jQuery(el).val('not-an-option');
+        el.type = 'bool';
+        expect(customElements.get('ha-ws-typed-input')).toBeUndefined();
+
+        await load();
+
+        expect(jQuery(el).val()).toBe('not-an-option');
+        expect(el.type).toBe('bool');
+        await el.updateComplete;
+        expect(el.value).toBe('not-an-option');
+        expect(el.type).toBe('bool');
+        expect(events).toEqual([]);
+    });
+});
+
+describe('the value contract', () => {
+    beforeAll(load);
+
+    async function unchanged(el: NRTypedInput, type: string, value: string) {
+        await el.updateComplete;
+        expect(el.type).toBe(type);
+        expect(el.value).toBe(value);
+        expect(el.getValue()).toBe(value);
+        expect(events).toEqual([]);
+    }
+
+    it('keeps an unknown type and shows it as unavailable', async () => {
+        const el = await mount({
+            types: ['str', 'num'],
+            type: 'gone',
+            value: 'abc',
+        });
+        await unchanged(el, 'gone', 'abc');
+        expect(typeItems(el)[0]).toMatchObject({
+            value: 'gone',
+            label: 'gone (unavailable)',
+        });
+        expect(shadow<HTMLInputElement>(el, 'input#input')!.value).toBe('abc');
+    });
+
+    it('offers the type picker for an unknown type when only one type is allowed', async () => {
+        const el = await mount({ types: ['num'], type: 'str', value: 'abc' });
+        await unchanged(el, 'str', 'abc');
+        expect(typeItems(el).map((i) => i.value)).toEqual(['str', 'num']);
+    });
+
+    it('keeps a disallowed type with its value', async () => {
+        const el = await mount({
+            types: ['str', 'num'],
+            type: 'bool',
+            value: 'true',
+        });
+        await unchanged(el, 'bool', 'true');
+        expect(typeItems(el)[0].value).toBe('bool');
+    });
+
+    it('keeps a value that is not among the options', async () => {
+        const el = await mount({ types: ['bool'], type: 'bool', value: '' });
+        await unchanged(el, 'bool', '');
+    });
+
+    it("keeps date '' (milliseconds since epoch)", async () => {
+        const el = await mount({ types: ['date'], type: 'date', value: '' });
+        await unchanged(el, 'date', '');
+        const select = shadow<
+            HTMLElement & {
+                value: string;
+                items: { value: string; label: string }[];
+            }
+        >(el, 'ha-ws-select.option-select')!;
+        expect(select.value).toBe('');
+        expect(select.items[0]).toMatchObject({
+            value: '',
+            label: 'milliseconds since epoch',
+        });
+    });
+
+    it('keeps the value of a custom type', async () => {
+        const el = await mount({
+            types: [HABOOL, 'str'],
+            type: 'habool',
+            value: 'leftover',
+        });
+        await unchanged(el, 'habool', 'leftover');
+    });
+
+    it('keeps an empty value', async () => {
+        const el = await mount({ types: ['num'], type: 'num', value: '' });
+        await unchanged(el, 'num', '');
+    });
+
+    it('rewrites nothing when types change', async () => {
+        const el = await mount({
+            types: ['str', 'bool'],
+            type: 'bool',
+            value: 'false',
+        });
+        el.types = ['num', 'str'];
+        await unchanged(el, 'bool', 'false');
+        el.types = ['bool'];
+        await unchanged(el, 'bool', 'false');
+    });
+
+    it('takes a type and value set by the node editor as they are', async () => {
+        const el = await mount({ types: ['str', 'bool'], value: 'abc' });
+        el.type = 'bool';
+        await unchanged(el, 'bool', 'abc');
+        el.setValue('x', 'gone');
+        await unchanged(el, 'gone', 'x');
+    });
+});
+
+describe('scalar binding', () => {
+    beforeAll(load);
+
+    const typeInput = () =>
+        document.querySelector<HTMLInputElement>('#node-input-valueType')!;
+
+    async function fill() {
+        document.body.innerHTML = `<ha-ws-typed-input
+            id="node-input-value" type-field="valueType"></ha-ws-typed-input>`;
+        const el = document.querySelector<NRTypedInput>('ha-ws-typed-input')!;
+        el.addEventListener('value-changed', record);
+        // Node-RED fills the fields synchronously, before the first render
+        jQuery('#node-input-value').val('12');
+        jQuery('#node-input-valueType').val('num');
+        await el.updateComplete;
+        return el;
+    }
+
+    it('works with .val() on the host and on the hidden type input', async () => {
+        const el = await fill();
+        expect(typeInput().type).toBe('hidden');
+        expect(jQuery('#node-input-value').val()).toBe('12');
+        expect(jQuery('#node-input-valueType').val()).toBe('num');
+        expect(el.type).toBe('num');
+        expect(events).toEqual([]);
+    });
+
+    it('keeps the hidden input in step with the type', async () => {
+        const el = await fill();
+        el.type = 'str';
+        expect(jQuery('#node-input-valueType').val()).toBe('str');
+    });
+
+    it('adopts a hidden input that is already in the markup', async () => {
+        document.body.innerHTML = `
+            <input type="hidden" id="node-input-valueType" value="num" />
+            <ha-ws-typed-input type-field="valueType"></ha-ws-typed-input>`;
+        const el = document.querySelector<NRTypedInput>('ha-ws-typed-input')!;
+        await el.updateComplete;
+        expect(el.type).toBe('num');
+        expect(document.querySelectorAll('input')).toHaveLength(1);
+        expect(jQuery('#node-input-valueType').val()).toBe('num');
+    });
+});

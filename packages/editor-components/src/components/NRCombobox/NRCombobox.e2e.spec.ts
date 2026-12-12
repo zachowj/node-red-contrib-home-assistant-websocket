@@ -1,0 +1,154 @@
+import './NRCombobox.js';
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import type { NRCombobox } from './NRCombobox.js';
+
+const WORDS = [
+    'alpha',
+    'beta',
+    ...Array.from({ length: 20 }, (_, i) => `item${i}`),
+];
+
+async function mount(value = '') {
+    const el = document.createElement('ha-ws-combobox') as NRCombobox;
+    el.label = 'Property';
+    el.value = value;
+    el.search = (q) =>
+        WORDS.filter((w) => w.includes(q)).map((w) => ({
+            value: w,
+            label: w,
+        }));
+    const after = document.createElement('button');
+    document.body.append(el, after);
+    await el.updateComplete;
+    const events: string[] = [];
+    el.addEventListener('value-changed', (e) =>
+        events.push((e as CustomEvent).detail.value),
+    );
+    const input = el.shadowRoot!.querySelector('input')!;
+    const attr = (name: string) => () => input.getAttribute(name);
+    const activeText = () => {
+        const id = input.getAttribute('aria-activedescendant');
+        return id
+            ? el.shadowRoot!.querySelector(`#${id}`)?.textContent?.trim()
+            : null;
+    };
+    const status = () =>
+        el.shadowRoot!.querySelector('[role="status"]')!.textContent!.trim();
+    return { el, events, input, attr, activeText, status, after };
+}
+
+/** Focus the input and type over its text. */
+async function type(input: HTMLInputElement, text: string) {
+    input.focus();
+    input.select();
+    await userEvent.keyboard(text);
+}
+
+afterEach(() => {
+    document.body.innerHTML = '';
+});
+
+describe('ha-ws-combobox', () => {
+    it('has the combobox roles and announces the result count', async () => {
+        const { input, attr, status } = await mount();
+        expect(input.getAttribute('role')).toBe('combobox');
+        expect(input.getAttribute('aria-autocomplete')).toBe('list');
+        expect(input.getAttribute('aria-label')).toBe('Property');
+        expect(attr('aria-expanded')()).toBe('false');
+        await type(input, 'item1');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        expect(attr('aria-controls')()).toBeTruthy();
+        await expect.poll(status).toBe('Results: 11');
+    });
+
+    it('moves with arrows and pages, and commits with Enter', async () => {
+        const { el, events, input, attr, activeText } = await mount();
+        input.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        expect(activeText()).toBeNull();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(activeText).toBe('alpha');
+        await userEvent.keyboard('{PageDown}');
+        await expect.poll(activeText).toBe('item8');
+        await userEvent.keyboard('{PageUp}');
+        await expect.poll(activeText).toBe('alpha');
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+        expect(el.value).toBe('beta');
+        expect(events).toEqual(['beta']);
+        expect(attr('aria-expanded')()).toBe('false');
+        expect(el.shadowRoot!.activeElement).toBe(input);
+    });
+
+    it('commits custom text with Enter, not on each key', async () => {
+        const { el, events, input } = await mount('old');
+        await type(input, 'it');
+        expect(events).toEqual([]);
+        await userEvent.keyboard('{Enter}');
+        expect(el.value).toBe('it');
+        expect(events).toEqual(['it']);
+    });
+
+    it('closes on the first Escape and reverts on the second', async () => {
+        const { events, input, attr } = await mount('old');
+        const escaped: string[] = [];
+        const listen = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') escaped.push(e.key);
+        };
+        document.addEventListener('keydown', listen);
+        await type(input, 'al');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        await userEvent.keyboard('{Escape}');
+        expect(attr('aria-expanded')()).toBe('false');
+        expect(input.value).toBe('al');
+        await userEvent.keyboard('{Escape}');
+        await expect.poll(() => input.value).toBe('old');
+        expect(escaped).toEqual([]);
+        await userEvent.keyboard('{Escape}');
+        expect(escaped).toEqual(['Escape']);
+        expect(events).toEqual([]);
+        document.removeEventListener('keydown', listen);
+    });
+
+    it('commits the typed text on Tab', async () => {
+        const { events, input } = await mount();
+        await type(input, 'alp');
+        await userEvent.keyboard('{Tab}');
+        expect(events).toEqual(['alp']);
+    });
+
+    it('commits the typed text on blur', async () => {
+        const { events, input, after } = await mount();
+        await type(input, 'custom');
+        await userEvent.click(after);
+        expect(events).toEqual(['custom']);
+    });
+
+    it('commits a clicked option', async () => {
+        const { el, events, input, attr } = await mount();
+        await type(input, 'bet');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        const option = () =>
+            el.shadowRoot!.querySelector<HTMLElement>('[data-value="beta"]');
+        await expect.poll(option).not.toBeNull();
+        await userEvent.click(option()!);
+        expect(events).toEqual(['beta']);
+        expect(input.value).toBe('beta');
+    });
+
+    it('commits before Ctrl+Enter reaches the editor', async () => {
+        const { el, input } = await mount();
+        let seen = '';
+        const listen = (e: KeyboardEvent) => {
+            if (e.key === 'Enter') seen = el.value;
+        };
+        document.addEventListener('keydown', listen);
+        await type(input, 'abc');
+        await userEvent.keyboard('{Control>}{Enter}{/Control}');
+        expect(seen).toBe('abc');
+        document.removeEventListener('keydown', listen);
+    });
+});

@@ -19,6 +19,7 @@ import {
     isSvgIcon,
     renderIcon,
 } from '../../utils/icons.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
 
@@ -45,7 +46,7 @@ export interface NRSelectItem {
  *
  * @fires value-changed - `{value}` when the user picks another option
  */
-export class NRSelect extends LitElement {
+export class NRSelect extends ValueElementMixin(LitElement) {
     static override shadowRootOptions: ShadowRootInit = {
         ...LitElement.shadowRootOptions,
         delegatesFocus: true,
@@ -153,7 +154,6 @@ export class NRSelect extends LitElement {
     ];
 
     @property({ attribute: false }) items: NRSelectItem[] = [];
-    @property() value = '';
     /** Accessible name of the control, already translated. */
     @property() label = '';
     @property({ type: Boolean, reflect: true }) disabled = false;

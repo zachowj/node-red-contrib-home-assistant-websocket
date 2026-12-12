@@ -30,7 +30,10 @@ export default defineConfig({
             {
                 test: {
                     name: 'unit',
-                    include: ['src/utils/**/*.spec.ts'],
+                    include: [
+                        'src/utils/**/*.spec.ts',
+                        'src/components/**/*.value.spec.ts',
+                    ],
                 },
             },
             ...(enableBrowserTests
