@@ -52,6 +52,34 @@ afterEach(() => {
 });
 
 describe('ha-ws-combobox', () => {
+    it('offers what a new search finds while the list is open', async () => {
+        const { el, input, attr, activeText, status } = await mount();
+        input.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+        await expect.poll(activeText).toBe('beta');
+
+        el.search = () =>
+            ['aardvark', 'beta'].map((w) => ({ value: w, label: w }));
+
+        await expect.poll(status).toBe('Results: 2');
+        await expect.poll(activeText).toBe('beta');
+    });
+
+    it('describes the input with the description it is given', async () => {
+        const { el, input } = await mount();
+        expect(input.hasAttribute('aria-describedby')).toBe(false);
+
+        el.description = 'A path such as state.';
+        await el.updateComplete;
+
+        const id = input.getAttribute('aria-describedby')!;
+        expect(el.shadowRoot!.getElementById(id)!.textContent!.trim()).toBe(
+            'A path such as state.',
+        );
+    });
+
     it('has the combobox roles and announces the result count', async () => {
         const { input, attr, status } = await mount();
         expect(input.getAttribute('role')).toBe('combobox');

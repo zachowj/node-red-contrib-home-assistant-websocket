@@ -24,6 +24,7 @@ export function entities(
 export function installFakeHaDataSource() {
     const data = new Map<string, unknown>();
     const modes = new Map<string, HaDisplayMode>();
+    const paths = new Map<string, string[]>();
     const listeners = new Map<string, Set<() => void>>();
     const listenersFor = (serverId: string, kind: HaDataKind) => {
         const key = `${serverId}/${kind}`;
@@ -40,6 +41,8 @@ export function installFakeHaDataSource() {
             set.add(cb);
             return () => set.delete(cb);
         },
+        properties: (serverId, entityId = '') =>
+            paths.get(`${serverId}/${entityId}`) ?? paths.get(`${serverId}/`),
         displayMode: (serverId, selector) =>
             modes.get(`${serverId}/${selector}`) ?? 'friendlyName',
     };
@@ -54,6 +57,13 @@ export function installFakeHaDataSource() {
         ) {
             data.set(`${serverId}/${kind}`, value);
             listenersFor(serverId, kind).forEach((cb) => cb());
+        },
+        /**
+         * The property paths of one entity, or without `entityId` those of
+         * all. Tells nobody: `set` the entities for that.
+         */
+        setProperties(serverId: string, list: string[], entityId = '') {
+            paths.set(`${serverId}/${entityId}`, list);
         },
         setDisplayMode(
             serverId: string,

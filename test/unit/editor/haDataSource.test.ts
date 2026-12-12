@@ -108,6 +108,35 @@ describe('editor HA data source', () => {
         expect(cb).not.toHaveBeenCalled();
     });
 
+    it('lists the property paths of one entity, or of all of them', () => {
+        updateEntities('homeassistant/entities/paths', {
+            'light.a': {
+                ...entity('light.a'),
+                attributes: { brightness: 1 },
+            },
+            'light.b': entity('light.b'),
+        });
+        const all = ['entity_id', 'state', 'attributes.brightness'];
+
+        expect(source().properties('paths', 'light.b')).toEqual([
+            'attributes',
+            'entity_id',
+            'state',
+        ]);
+        // an id the server doesn't have, such as a half-typed one
+        for (const id of [undefined, '', 'light']) {
+            expect(source().properties('paths', id)).toEqual(
+                expect.arrayContaining(all),
+            );
+        }
+    });
+
+    it('has no property paths until the entities snapshot', () => {
+        updateEntity('homeassistant/entity/nopaths', [entity('light.a')]);
+
+        expect(source().properties('nopaths')).toBeUndefined();
+    });
+
     it('supplies the id-or-name setting of the server config', () => {
         expect(source().displayMode('ids', 'entity')).toBe('id');
         expect(source().displayMode('ids', 'device')).toBe('friendlyName');

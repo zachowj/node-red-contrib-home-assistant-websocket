@@ -1,12 +1,13 @@
 import './NRTextField.js';
 import './NRCheckbox.js';
 import './NRCompoundField.js';
+import './NRNumberField.js';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn } from 'storybook/test';
 
-import { host, shadow } from '../../test-helpers/play.js';
+import { host, retype, shadow } from '../../test-helpers/play.js';
 import type { NRCheckbox } from './NRCheckbox.js';
 
 interface Args {
@@ -151,5 +152,45 @@ export const CompoundFieldWithError: Story = {
         await expect(
             el.querySelector('input')!.getAttribute('aria-invalid'),
         ).toBe('true');
+    },
+};
+
+export const NumberField: Story = {
+    args: { label: 'Max results', helper: 'At least 1.' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            min="1"
+            value="2"
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+            @value-changed=${(e: CustomEvent) =>
+                args.onValueChanged?.(e.detail.value)}
+        ></ha-ws-number-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-number-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await userEvent.click(shadow(el, 'label'));
+        await expect(el.shadowRoot!.activeElement).toBe(input);
+        await retype(userEvent, input, '15');
+        await expect(args.onValueChanged).toHaveBeenLastCalledWith('15');
+    },
+};
+
+export const NumberFieldWithUnreadableValue: Story = {
+    args: { label: 'Max results' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            value="{{ count }}"
+            .label=${args.label}
+        ></ha-ws-number-field>`,
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-number-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await expect(input.type).toBe('text');
+        await expect(input.value).toBe('{{ count }}');
     },
 };
