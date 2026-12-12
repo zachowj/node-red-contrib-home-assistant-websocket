@@ -2,6 +2,7 @@
 import jQuery from 'jquery';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type * as ExposeNode from '../../../../src/editor/exposenode';
 import type EntityConfigEditorType from '../../../../src/nodes/entity-config/editor/editor';
 
 vi.mock('../../../../src/editor/ha', () => ({
@@ -13,6 +14,7 @@ type Editor = typeof EntityConfigEditorType;
 type HaConfig = { property: string; value: unknown }[];
 
 let editor: Editor;
+let exposeNode: typeof ExposeNode;
 
 function setupDialog() {
     document.body.innerHTML = `
@@ -20,6 +22,7 @@ function setupDialog() {
             <option value="switch">switch</option>
             <option value="sensor">sensor</option>
         </select>
+        <select id="node-config-input-server"><option value="server1"></option></select>
         <select id="node-config-input-deviceConfig"><option value="x"></option></select>
         <div id="ha-config-rows"></div>`;
 }
@@ -51,6 +54,7 @@ describe('entity config editor', () => {
         editor = (
             await import('../../../../src/nodes/entity-config/editor/editor')
         ).default;
+        exposeNode = await import('../../../../src/editor/exposenode');
     });
 
     it('changes the entity ID prefix when the entity type changes', () => {
@@ -93,5 +97,115 @@ describe('entity config editor', () => {
         ) => boolean;
 
         expect(validate([{ property: 'object_id', value }])).toBe(valid);
+    });
+
+    describe('companion version hint', () => {
+        function setCompanionVersion(version: string) {
+            exposeNode.updateIntegration('homeassistant/integration/server1', {
+                version,
+            });
+        }
+
+        function isHintShown() {
+            const $hint = jQuery('#objectIdCompanionAlert');
+            return $hint.length === 1 && $hint.css('display') !== 'none';
+        }
+
+        it('shows a hint when an entity ID is set and the companion is too old', () => {
+            setCompanionVersion('5.1.0');
+
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            expect(isHintShown()).toBe(true);
+        });
+
+        it('hides the hint when the entity ID is blank', () => {
+            setCompanionVersion('5.1.0');
+
+            openEditor([]);
+
+            expect(isHintShown()).toBe(false);
+        });
+
+        it.each(['5.2.0', '5.10.0', '6.0.0'])(
+            'hides the hint when the companion is %s',
+            (version) => {
+                setCompanionVersion(version);
+
+                openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+                expect(isHintShown()).toBe(false);
+            },
+        );
+
+        it('hides the hint when the companion version is unknown', () => {
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            expect(isHintShown()).toBe(false);
+        });
+
+        it('hides the hint when the companion is not loaded', () => {
+            setCompanionVersion('0.0.0');
+
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            expect(isHintShown()).toBe(false);
+        });
+
+        it('follows the entity ID as it is typed', () => {
+            setCompanionVersion('5.1.0');
+            openEditor([]);
+
+            jQuery('#ha-config-object_id').val('lamp').trigger('input');
+            expect(isHintShown()).toBe(true);
+
+            jQuery('#ha-config-object_id').val('').trigger('input');
+            expect(isHintShown()).toBe(false);
+        });
+
+        it('rechecks when another server is selected', () => {
+            setCompanionVersion('5.1.0');
+            exposeNode.updateIntegration('homeassistant/integration/server2', {
+                version: '5.2.0',
+            });
+            jQuery('#node-config-input-server').append(
+                '<option value="server2"></option>',
+            );
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            jQuery('#node-config-input-server')
+                .val('server2')
+                .trigger('change');
+
+            expect(isHintShown()).toBe(false);
+        });
+
+        it('keeps one hint after the entity type changes', () => {
+            setCompanionVersion('5.1.0');
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            jQuery('#node-config-input-entityType')
+                .val('sensor')
+                .trigger('change');
+
+            expect(jQuery('#objectIdCompanionAlert')).toHaveLength(1);
+            expect(isHintShown()).toBe(true);
+        });
+
+        it('does not block saving', () => {
+            setCompanionVersion('5.1.0');
+            const node = openEditor([{ property: 'object_id', value: 'lamp' }]);
+            const validate = editor.defaults.haConfig.validate as (
+                v: unknown,
+            ) => boolean;
+
+            expect(validate([{ property: 'object_id', value: 'lamp' }])).toBe(
+                true,
+            );
+            expect(save(node)).toContainEqual({
+                property: 'object_id',
+                value: 'lamp',
+            });
+        });
     });
 });

@@ -1,6 +1,7 @@
 import { EditorRED } from 'node-red';
 
 import { EntityType } from '../../../const';
+import { isIntegrationOlderThan } from '../../../editor/exposenode';
 import type { HaConfigOptionType } from './data';
 
 declare const RED: EditorRED;
@@ -122,6 +123,9 @@ const createSelect = (
 export const getSelectedEntityType = () =>
     $('#node-config-input-entityType').val() as string;
 
+// First companion release that reads object_id from the discovery config
+export const OBJECT_ID_MIN_COMPANION_VERSION = '5.2.0';
+
 const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
 
 // Blank is valid: Home Assistant then derives the entity ID from the friendly name
@@ -179,7 +183,42 @@ const createObjectIdField = (
         text: RED._(`${localePath}.object_id_help`),
     });
 
-    return [$field, $help];
+    // Older companions ignore object_id; warn but never block saving
+    const $hint = $('<div />', {
+        id: 'objectIdCompanionAlert',
+        class: 'ui-state-error ha-alert-box',
+        style: 'margin-top: 6px;',
+    }).append(
+        $('<span />', {
+            text: RED._(`${localePath}.object_id_companion_alert`, {
+                version: OBJECT_ID_MIN_COMPANION_VERSION,
+            }),
+        }),
+        ' ',
+        $('<a />', {
+            href: 'https://github.com/zachowj/hass-node-red',
+            target: '_blank',
+            rel: 'noopener noreferrer',
+            text: 'hass-node-red',
+        }),
+    );
+    const $server = $('#node-config-input-server');
+    const updateHint = () => {
+        const objectId = (($input.val() as string) ?? '').trim();
+        $hint.toggle(
+            objectId !== '' &&
+                isIntegrationOlderThan(
+                    OBJECT_ID_MIN_COMPANION_VERSION,
+                    $server.val() as string | undefined,
+                ),
+        );
+    };
+    $input.on('input', updateHint);
+    // Rows are rebuilt on entity type change, so replace the old handler
+    $server.off('change.objectIdHint').on('change.objectIdHint', updateHint);
+    updateHint();
+
+    return [$field, $help, $hint];
 };
 
 export const createUnitOfMeasurement = (
