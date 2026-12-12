@@ -9,7 +9,8 @@ const MISSING = '\u0000__editor_components_missing__\u0000';
  * that language.
  */
 export const CORE_KEY_MAP = {
-    'common.add': 'editor:menu.label.add',
+    // Not `menu.label.add`, which reads "add new flow" in Japanese.
+    'common.add': 'editor:editor.configAdd',
     'common.cancel': 'editor:common.label.cancel',
     'common.done': 'editor:common.label.done',
     'common.remove': 'editor:common.label.delete',

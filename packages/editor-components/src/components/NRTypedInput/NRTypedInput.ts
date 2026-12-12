@@ -72,7 +72,7 @@ export interface AutoCompleteOption {
     i?: number;
 }
 
-/** Read context settings from window.RED.settings (matching Node-RED runtime). */
+/** Read context settings from RED.settings (matching Node-RED runtime). */
 function getContextSettings(): NRSettings['context'] | undefined {
     return getRed()?.settings?.context;
 }
@@ -761,10 +761,11 @@ export class NRTypedInput extends LitElement {
                 } catch (_e) {
                     /* not valid JSON yet */
                 }
-                if (getRed()?.editor?.editJSON) {
-                    getRed()?.editor?.editJSON?.({
+                const editor = getRed()?.editor;
+                if (editor?.editJSON) {
+                    editor.editJSON({
                         value: pretty,
-                        stateId: getRed()?.editor?.generateViewStateId?.(
+                        stateId: editor.generateViewStateId?.(
                             'typedInput',
                             this,
                             'json',
@@ -838,10 +839,11 @@ export class NRTypedInput extends LitElement {
                 const current = valueFn() as string;
                 // JSONata stores \n as \t in the compact form
                 const expanded = current.replace(/\t/g, '\n');
-                if (getRed()?.editor?.editExpression) {
-                    getRed()?.editor?.editExpression?.({
+                const editor = getRed()?.editor;
+                if (editor?.editExpression) {
+                    editor.editExpression({
                         value: expanded,
-                        stateId: getRed()?.editor?.generateViewStateId?.(
+                        stateId: editor.generateViewStateId?.(
                             'typedInput',
                             this,
                             'jsonata',
@@ -861,10 +863,11 @@ export class NRTypedInput extends LitElement {
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;
-                if (getRed()?.editor?.editBuffer) {
-                    getRed()?.editor?.editBuffer?.({
+                const editor = getRed()?.editor;
+                if (editor?.editBuffer) {
+                    editor.editBuffer({
                         value: current,
-                        stateId: getRed()?.editor?.generateViewStateId?.(
+                        stateId: editor.generateViewStateId?.(
                             'typedInput',
                             this,
                             'bin',

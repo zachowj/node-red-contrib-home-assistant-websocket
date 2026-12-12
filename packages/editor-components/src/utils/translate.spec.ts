@@ -54,7 +54,7 @@ describe('t', () => {
         stubRed('de', {
             de: {
                 [`${NS}:editor-components.common.add`]: 'Hinzufügen',
-                'editor:menu.label.add': 'Kern hinzufügen',
+                'editor:editor.configAdd': 'Kern hinzufügen',
             },
             'en-US': { [`${NS}:editor-components.common.add`]: 'Add' },
         });
@@ -63,10 +63,10 @@ describe('t', () => {
 
     it('falls back to the mapped Node-RED core key in the editor language before our English', () => {
         stubRed('de', {
-            de: { 'editor:menu.label.add': 'Hinzufügen (Kern)' },
+            de: { 'editor:editor.configAdd': 'Hinzufügen (Kern)' },
             'en-US': {
                 [`${NS}:editor-components.common.add`]: 'Add',
-                'editor:menu.label.add': 'Add',
+                'editor:editor.configAdd': 'Add',
             },
         });
         expect(t('common.add')).toBe('Hinzufügen (Kern)');
@@ -77,11 +77,11 @@ describe('t', () => {
         stubRed('zh-CN', {
             'zh-CN': {
                 [`${NS}:editor-components.common.add`]: 'Add',
-                'editor:menu.label.add': '添加',
+                'editor:editor.configAdd': '添加',
             },
             'en-US': {
                 [`${NS}:editor-components.common.add`]: 'Add',
-                'editor:menu.label.add': 'Add',
+                'editor:editor.configAdd': 'Add',
             },
         });
         expect(t('common.add')).toBe('添加');
@@ -102,7 +102,7 @@ describe('t', () => {
             de: {},
             'en-US': {
                 [`${NS}:editor-components.common.add`]: 'Add',
-                'editor:menu.label.add': 'Add',
+                'editor:editor.configAdd': 'Add',
             },
         });
         expect(t('common.add')).toBe('Add');
