@@ -218,6 +218,25 @@ describe('entity config editor', () => {
             expect(isHintShown()).toBe(false);
         });
 
+        it('shows the hint when the companion version arrives after the dialog opens', () => {
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+            expect(isHintShown()).toBe(false);
+
+            setCompanionVersion('5.1.0');
+
+            expect(isHintShown()).toBe(true);
+        });
+
+        it('ignores a companion version from another server', () => {
+            openEditor([{ property: 'object_id', value: 'lamp' }]);
+
+            exposeNode.updateIntegration('homeassistant/integration/server2', {
+                version: '5.1.0',
+            });
+
+            expect(isHintShown()).toBe(false);
+        });
+
         it('keeps one hint after the entity type changes', () => {
             setCompanionVersion('5.1.0');
             openEditor([{ property: 'object_id', value: 'lamp' }]);

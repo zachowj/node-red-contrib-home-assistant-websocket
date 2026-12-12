@@ -5,6 +5,7 @@ import {
     companionReleasesLink,
     ENTITY_ID_MIN_INTEGRATION_VERSION,
     isIntegrationOlderThan,
+    onIntegrationVersion,
 } from '../../../editor/exposenode';
 import type { HaConfigOption } from './data';
 
@@ -170,8 +171,13 @@ const createObjectIdCompanionHint = ($input: JQuery) => {
         );
     };
     $input.on('input', updateHint);
-    // Rows are rebuilt on entity type change, so replace the old handler
+    // Rows are rebuilt on entity type change, so replace the old handlers
     $server.off('change.objectIdHint').on('change.objectIdHint', updateHint);
+    onIntegrationVersion('objectIdHint', (serverId) => {
+        if (serverId === $server.val()) {
+            updateHint();
+        }
+    });
     updateHint();
 
     return $hint;

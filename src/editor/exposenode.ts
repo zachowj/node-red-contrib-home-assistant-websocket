@@ -28,6 +28,9 @@ type IntegrationNodeType = keyof typeof NodeMinIntegraionVersion;
 // entity config) from the discovery config
 export const ENTITY_ID_MIN_INTEGRATION_VERSION = '5.2.0';
 
+// Triggered on document with the server id when a companion version arrives
+const INTEGRATION_VERSION_EVENT = 'haIntegrationVersion';
+
 const version: { [serverId: string]: string } = {};
 // Node type whose integration alert is shown in the open edit dialog
 let alertNodeType: IntegrationNodeType | undefined;
@@ -36,6 +39,7 @@ export function updateIntegration(topic: string, msg: any) {
     const parts = topic.split('/');
     const serverId = parts[2];
     version[serverId] = msg.version;
+    $(document).trigger(INTEGRATION_VERSION_EVENT, [serverId]);
 
     if (
         alertNodeType &&
@@ -109,6 +113,20 @@ function getServerId(editorNode?: {
     }
 
     return selectedServer;
+}
+
+/**
+ * Run `handler` with the server id whenever a companion version arrives.
+ * Registering again under the same `name` replaces the earlier handler.
+ */
+export function onIntegrationVersion(
+    name: string,
+    handler: (serverId: string) => void,
+) {
+    const event = `${INTEGRATION_VERSION_EVENT}.${name}`;
+    $(document)
+        .off(event)
+        .on(event, (_e, serverId: string) => handler(serverId));
 }
 
 function getServerIntegrationVersion(serverId?: string): string {
