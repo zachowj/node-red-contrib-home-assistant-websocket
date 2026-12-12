@@ -97,6 +97,7 @@ export default class InputOutputController<
                         }
                     } catch (error) {
                         inputErrorHandler(error, { done, status: this.status });
+                        return;
                     }
                 }
             }
