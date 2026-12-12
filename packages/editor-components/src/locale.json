@@ -6,6 +6,14 @@
       "done": "Done",
       "remove": "Remove"
     },
+    "menu": {
+      "copy": "Copy",
+      "cut": "Cut",
+      "delete": "Delete",
+      "duplicate": "Duplicate",
+      "more": "More options",
+      "paste": "Paste"
+    },
     "list": {
       "empty": "No items"
     },

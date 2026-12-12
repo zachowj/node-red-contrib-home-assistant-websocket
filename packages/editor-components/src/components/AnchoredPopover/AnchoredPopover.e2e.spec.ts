@@ -118,6 +118,19 @@ describe.each([
         expectJustBelow(fx);
     });
 
+    it('lines up with the end of the anchor when asked to', async () => {
+        setup();
+        const fx = await mount();
+        fx.scroller.style.left = '100px';
+        fx.pop.align = 'end';
+        fx.pop.style.minWidth = '260px';
+        await open(fx);
+        const a = fx.anchor.getBoundingClientRect();
+        const p = fx.pop.getBoundingClientRect();
+        expect(Math.abs(p.right - a.right)).toBeLessThan(2);
+        expect(p.width).toBeGreaterThanOrEqual(260);
+    });
+
     it('flips above when there is no room below', async () => {
         setup();
         const fx = await mount();

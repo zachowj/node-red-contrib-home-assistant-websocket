@@ -4,7 +4,12 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import { buttonNamed, host, shadowAll } from '../../test-helpers/play.js';
+import {
+    buttonNamed,
+    host,
+    shadow,
+    shadowAll,
+} from '../../test-helpers/play.js';
 import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
 import type { HaConditionsEditor } from './HaConditionsEditor.js';
 import { BUILTIN_CONDITION_TYPES } from './HaConditionsEditor.js';
@@ -88,15 +93,10 @@ function editor(canvasElement: HTMLElement): HaConditionsEditor {
     return host<HaConditionsEditor>(canvasElement, 'ha-ws-conditions-editor');
 }
 
-/** A button rendered into one of the editor's overlays (#picker-overlay or #menu-overlay). */
-function overlayButton(
-    el: HaConditionsEditor,
-    overlayId: string,
-    text: string,
-) {
-    const overlay = el.shadowRoot?.querySelector(`#${overlayId}`);
-    if (!overlay) throw new Error(`no #${overlayId}`);
-    return buttonNamed(overlay.querySelectorAll('button'), text);
+/** An item of the editor's open menu. */
+function menuItem(el: HaConditionsEditor, text: string): HTMLButtonElement {
+    const menu = shadow(el, 'ha-ws-menu');
+    return buttonNamed(shadowAll(menu, '[role="menuitem"]'), text);
 }
 
 const rows = (el: HaConditionsEditor) =>
@@ -157,7 +157,7 @@ export const Empty: Story = {
                     buttonNamed(shadowAll(el, 'button'), '+ Add Condition'),
                 );
                 const entity = await waitFor(() =>
-                    overlayButton(el, 'picker-overlay', 'Entity State'),
+                    menuItem(el, 'Entity State'),
                 );
                 await userEvent.click(entity);
 
@@ -239,9 +239,7 @@ export const SingleCondition: Story = {
                 await expect(rows(el)).toHaveLength(1);
                 await userEvent.click(menuButton(rows(el)[0]));
                 await userEvent.click(
-                    await waitFor(() =>
-                        overlayButton(el, 'menu-overlay', 'Duplicate'),
-                    ),
+                    await waitFor(() => menuItem(el, 'Duplicate')),
                 );
 
                 await waitFor(() => expect(rows(el)).toHaveLength(2));
@@ -254,11 +252,7 @@ export const SingleCondition: Story = {
 
         await step('Delete removes the condition', async () => {
             await userEvent.click(menuButton(rows(el)[1]));
-            await userEvent.click(
-                await waitFor(() =>
-                    overlayButton(el, 'menu-overlay', 'Delete'),
-                ),
-            );
+            await userEvent.click(await waitFor(() => menuItem(el, 'Delete')));
 
             await waitFor(() => expect(rows(el)).toHaveLength(1));
             await expect(

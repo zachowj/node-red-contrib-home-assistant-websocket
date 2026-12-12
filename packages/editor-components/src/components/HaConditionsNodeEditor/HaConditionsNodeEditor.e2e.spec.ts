@@ -1,6 +1,7 @@
 import './HaConditionsNodeEditor.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import type {
     HaConditionsNodeEditor,
@@ -17,8 +18,11 @@ async function mount(): Promise<HaConditionsNodeEditor> {
 }
 
 function panels(el: HaConditionsNodeEditor): HTMLElement[] {
-    return [...el.shadowRoot!.querySelectorAll<HTMLElement>('vaadin-details')];
+    return [...el.shadowRoot!.querySelectorAll<HTMLElement>('.output')];
 }
+
+const detailsOf = (el: HaConditionsNodeEditor, index: number) =>
+    panels(el)[index].querySelector('details')!;
 
 function titles(el: HaConditionsNodeEditor): string[] {
     return panels(el).map((p) =>
@@ -51,7 +55,7 @@ describe('ha-ws-conditions-node-editor', () => {
         const el = await mount();
 
         expect(panels(el)).toHaveLength(1);
-        expect(panels(el)[0].getAttribute('theme')).toBe('filled');
+        expect(detailsOf(el, 0).open).toBe(true);
         expect(titles(el)).toEqual(['Output 1']);
 
         const add = el.shadowRoot!.querySelector('button.add')!;
@@ -78,6 +82,39 @@ describe('ha-ws-conditions-node-editor', () => {
 
         await clickRemove(el, 0);
         expect(titles(el)).toEqual(['Output 1']);
+    });
+
+    it('collapses a panel from its summary, not from its Remove button', async () => {
+        const el = await mount();
+        await clickAdd(el);
+        const summary = detailsOf(el, 0).querySelector('summary')!;
+        expect(summary.querySelector('button')).toBeNull();
+
+        await userEvent.click(summary);
+        expect(detailsOf(el, 0).open).toBe(false);
+        summary.focus();
+        await userEvent.keyboard('{Enter}');
+        expect(detailsOf(el, 0).open).toBe(true);
+
+        expect(
+            panels(el)[1]
+                .querySelector('button.remove')!
+                .getAttribute('aria-label'),
+        ).toBe('Remove Output 2');
+    });
+
+    it('keeps each panel collapsed or open when another is removed', async () => {
+        const el = await mount();
+        await clickAdd(el);
+        await clickAdd(el);
+        detailsOf(el, 1).open = false;
+
+        await clickRemove(el, 0);
+
+        expect([detailsOf(el, 0).open, detailsOf(el, 1).open]).toEqual([
+            false,
+            true,
+        ]);
     });
 
     it('getValues returns the default output without internal ids', async () => {

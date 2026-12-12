@@ -55,14 +55,15 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 ## Architecture
 
-**Public surface.** [src/index.ts](src/index.ts) is the bundle entry point. It must re-export every public component class and type. It also imports `@vaadin/details` so the Vaadin theme gets bundled.
+**Public surface.** [src/index.ts](src/index.ts) is the bundle entry point. It must re-export every public component class and type.
 
 **Component composition.** The outer component nests the others:
 
-- `ha-ws-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs in `vaadin-details`. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `ha-ws-output-properties` list.
-- `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and menus built on Vaadin overlays (`ha-ws-positioned-overlay`, which extends `@vaadin/overlay` with `PositionMixin`). Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
+- `ha-ws-conditions-node-editor` (HaConditionsNodeEditor): a list of outputs, each a native `<details>` panel. Each output has a title, a condition tree, and an output mode. In custom mode it adds an `ha-ws-output-properties` list.
+- `ha-ws-conditions-editor` (HaConditionsEditor, about 2.5k lines): a recursive tree editor for and/or/not condition groups. It supports Sortable.js drag and drop between groups and one `ha-ws-menu` shared by its ⋮ buttons and Add Condition buttons. Condition types are schema-driven: a `ConditionType` with `fields: ConditionFieldDef[]` (`select` / `typed-input` / `combobox`), with built-in types in `BUILTIN_CONDITION_TYPES`. The `properties`/`logicOperators` fields are deprecated.
 - `ha-ws-typed-input` (NRTypedInput): a reimplementation of Node-RED's jQuery `typedInput`. Its value types are str/num/bool/json/jsonata/msg/flow/global/env/node/etc. Types with completions render an `ha-ws-combobox`.
 - `ha-ws-combobox` (NRCombobox): an inline text input with suggestions from a `search` function. Any text is a valid value; it commits on a pick, Enter, Tab or blur.
+- `ha-ws-menu` (NRMenu): a menu of actions on the anchored popover (`ha-ws-anchored-popover`, which it extends). It takes its name from the trigger and owns the trigger's `aria-expanded`/`aria-controls`.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
 - `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. It loads items from `api-url`, a global variable, or a property. `stacked` puts the label above the field.
@@ -87,6 +88,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select and the selectors (an array from a `multiple` selector)
   - `outputs-changed`
   - `option-select` `{value, index}` from the listbox
+  - `menu-select` `{value}` from the menu, before its `popover-close`
   - `values-changed` `{values}` from NROutputProperties
   - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`

@@ -1,8 +1,6 @@
 // Package entry point (consumed as source by name): re-exports every public component and type.
 
 // Condition tree model
-// Bundle the vaadin-details theme the node editor renders its outputs in.
-import '@vaadin/details';
 export type {
     BaseCondition,
     ConditionNode,
@@ -65,6 +63,10 @@ export { NROutputProperties } from './components/NROutputProperties/NROutputProp
 // <ha-ws-anchored-popover>
 export type { PopoverMode } from './components/AnchoredPopover/AnchoredPopover.js';
 export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js';
+
+// <ha-ws-menu>
+export type { MenuItem, MenuSelectDetail } from './components/NRMenu/NRMenu.js';
+export { NRMenu } from './components/NRMenu/NRMenu.js';
 
 // <ha-ws-listbox>
 export type {

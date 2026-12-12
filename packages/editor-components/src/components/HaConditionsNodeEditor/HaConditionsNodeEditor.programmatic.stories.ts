@@ -86,7 +86,7 @@ export const Programmatic: Story = {
         );
         const button = (id: string) =>
             host<HTMLButtonElement>(canvasElement, `#${id}`);
-        const panelCount = () => shadowAll(el, 'vaadin-details').length;
+        const panelCount = () => shadowAll(el, '.output').length;
 
         await step('Set Values replaces the outputs', async () => {
             await userEvent.click(button('set'));

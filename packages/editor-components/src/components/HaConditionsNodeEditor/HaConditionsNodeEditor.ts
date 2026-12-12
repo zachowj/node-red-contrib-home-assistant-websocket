@@ -1,11 +1,15 @@
-import '@vaadin/details';
 import '../NROutputProperties/NROutputProperties.js';
 
 import { css, html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
 
 import type { ConditionNode } from '../../utils/condition-utils.js';
-import { ensureIds, removeIds } from '../../utils/condition-utils.js';
+import {
+    ensureIds,
+    generateId,
+    removeIds,
+} from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
 import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
 import type { OutputPropertyValue } from '../NROutputProperties/NROutputProperties.js';
@@ -70,13 +74,29 @@ export class HaConditionsNodeEditor extends LitElement {
         button.add:active {
             background-color: var(--nrwc-action-background-hover, #6e0a1e);
         }
-        .panel-actions {
-            display: flex;
-            gap: var(--vaadin-gap-s, 8px);
-            align-items: center;
-            width: 100%;
+        .output {
+            position: relative;
+            margin-bottom: var(--vaadin-gap-s, 8px);
+            background-color: var(--nrwc-background-subtle, #f7f7f7);
+            border-radius: var(--vaadin-radius-m, 4px);
         }
-        .panel-actions button {
+        summary {
+            /* room for the Remove button, which is not part of the summary */
+            padding: 12px 100px 12px var(--vaadin-padding-m, 12px);
+            cursor: pointer;
+        }
+        summary:focus-visible {
+            outline: 2px solid var(--nrwc-focus-ring-color, #5596e6);
+            outline-offset: -2px;
+        }
+        .panel-content {
+            padding: 0 var(--vaadin-padding-m, 12px)
+                var(--vaadin-padding-m, 12px);
+        }
+        button.remove {
+            position: absolute;
+            top: 6px;
+            right: var(--vaadin-padding-s, 8px);
             padding: var(--vaadin-padding-xs, 6px) var(--vaadin-padding-s, 8px);
             background-color: var(--nrwc-border-color-error, #df2935);
             color: #fff;
@@ -84,10 +104,11 @@ export class HaConditionsNodeEditor extends LitElement {
             border-radius: var(--vaadin-radius-s, 3px);
             font-family: inherit;
             font-size: var(--nrwc-font-size, 14px);
+            line-height: 1.2;
             cursor: pointer;
             transition: background-color 0.1s;
         }
-        .panel-actions button:hover {
+        button.remove:hover {
             background-color: var(--nrwc-text-color-error, #ad1625);
         }
         .panel-title {
@@ -165,7 +186,7 @@ export class HaConditionsNodeEditor extends LitElement {
 
     private _createOutput(): OutputItem {
         return {
-            id: crypto?.randomUUID?.() ?? `o-${Date.now()}`,
+            id: generateId(),
             title: `Output ${this._outputs.length + 1}`,
             outputMode: 'default' as const,
             conditions: { condition: 'and', conditions: [] },
@@ -180,7 +201,6 @@ export class HaConditionsNodeEditor extends LitElement {
     }
 
     public addOutput(output?: OutputItem) {
-        const newIndex = this._outputs.length;
         if (output) {
             this._outputs = [...this._outputs, output];
         } else {
@@ -188,15 +208,6 @@ export class HaConditionsNodeEditor extends LitElement {
         }
         this._renumberOutputs();
         this._emitChange();
-
-        // Open the newly created output after render
-        this.updateComplete.then(() => {
-            const details = this.shadowRoot?.querySelectorAll('vaadin-details');
-            if (details && details[newIndex]) {
-                (details[newIndex] as Element & { opened: boolean }).opened =
-                    true;
-            }
-        });
     }
 
     public removeOutput(index: number) {
@@ -240,9 +251,9 @@ export class HaConditionsNodeEditor extends LitElement {
 
     /** Push stored outputProperties into the ha-ws-output-properties element for a given output index */
     private _syncOutputProperties(index: number) {
-        const details = this.shadowRoot?.querySelectorAll('vaadin-details');
-        if (!details?.[index]) return;
-        const el = details[index].querySelector('ha-ws-output-properties') as
+        const panel = this.shadowRoot?.querySelectorAll('.output')[index];
+        if (!panel) return;
+        const el = panel.querySelector('ha-ws-output-properties') as
             (Element & { setValues: (props: unknown[]) => void }) | null;
         const props = this._outputs[index]?.outputProperties;
         if (el && props?.length) {
@@ -304,7 +315,7 @@ export class HaConditionsNodeEditor extends LitElement {
     setValues(values: OutputValue[]): void {
         if (!Array.isArray(values)) return;
         const outputs = values.map((v, i) => ({
-            id: crypto?.randomUUID?.() ?? `o-${Date.now()}-${i}`,
+            id: generateId(),
             title: `Output ${i + 1}`,
             conditions: ensureIds(
                 v.conditions ?? { condition: 'and', conditions: [] },
@@ -325,51 +336,67 @@ export class HaConditionsNodeEditor extends LitElement {
 
     render() {
         return html`
-            ${this._outputs.map(
+            ${repeat(
+                this._outputs,
+                (output) => output.id,
                 (output, i) => html`
-                    <vaadin-details theme="filled" opened>
-                        <div slot="summary" class="panel-actions">
-                            <div class="panel-title">${output.title}</div>
-                            <div style="flex:1"></div>
-                            <button @click=${() => this._removeOutput(i)}>
-                                Remove
-                            </button>
-                        </div>
-                        <div class="conditions-title">Conditions</div>
-                        <ha-ws-conditions-editor
-                            .conditionTypes=${FIXED_CONDITION_TYPES}
-                            .conditions=${output.conditions}
-                            @conditions-changed=${(e: CustomEvent) => this._onConditionsChanged(i, e)}
+                    <div class="output">
+                        <!-- beside the details: controls inside a summary
+                             are lost to screen readers -->
+                        <button
+                            type="button"
+                            class="remove"
+                            aria-label="Remove ${output.title}"
+                            @click=${() => this._removeOutput(i)}
                         >
-                        </ha-ws-conditions-editor>
-                        <div class="output-mode-section">
-                            <div class="output-mode-label">
-                                Output Properties
-                                <select
-                                    class="output-mode"
-                                    .value=${output.outputMode}
-                                    @change=${(e: Event) => this._onOutputModeChanged(i, e)}
+                            Remove
+                        </button>
+                        <details open>
+                            <summary>
+                                <span class="panel-title">${output.title}</span>
+                            </summary>
+                            <div class="panel-content">
+                                <div class="conditions-title">Conditions</div>
+                                <ha-ws-conditions-editor
+                                    .conditionTypes=${FIXED_CONDITION_TYPES}
+                                    .conditions=${output.conditions}
+                                    @conditions-changed=${(e: CustomEvent) => this._onConditionsChanged(i, e)}
                                 >
-                                    <option value="default">Use default</option>
-                                    <option value="custom">Custom</option>
-                                </select>
+                                </ha-ws-conditions-editor>
+                                <div class="output-mode-section">
+                                    <div class="output-mode-label">
+                                        Output Properties
+                                        <select
+                                            class="output-mode"
+                                            .value=${output.outputMode}
+                                            @change=${(e: Event) => this._onOutputModeChanged(i, e)}
+                                        >
+                                            <option value="default">
+                                                Use default
+                                            </option>
+                                            <option value="custom">
+                                                Custom
+                                            </option>
+                                        </select>
+                                    </div>
+                                    ${
+                                        output.outputMode === 'custom'
+                                            ? html`
+                                                  <div
+                                                      class="output-properties-wrapper"
+                                                  >
+                                                      <ha-ws-output-properties
+                                                          .showHeader=${false}
+                                                          @values-changed=${(e: CustomEvent) => this._onOutputPropertiesChanged(i, e)}
+                                                      ></ha-ws-output-properties>
+                                                  </div>
+                                              `
+                                            : ''
+                                    }
+                                </div>
                             </div>
-                            ${
-                                output.outputMode === 'custom'
-                                    ? html`
-                                          <div
-                                              class="output-properties-wrapper"
-                                          >
-                                              <ha-ws-output-properties
-                                                  .showHeader=${false}
-                                                  @values-changed=${(e: CustomEvent) => this._onOutputPropertiesChanged(i, e)}
-                                              ></ha-ws-output-properties>
-                                          </div>
-                                      `
-                                    : ''
-                            }
-                        </div>
-                    </vaadin-details>
+                        </details>
+                    </div>
                 `,
             )}
             <div class="footer">
