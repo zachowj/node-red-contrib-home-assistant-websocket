@@ -8,7 +8,10 @@ import InputOutputController, {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
-import { setTimeoutWithErrorHandling } from '../../common/errors/inputErrorHandler';
+import {
+    inputErrorHandler,
+    setTimeoutWithErrorHandling,
+} from '../../common/errors/inputErrorHandler';
 import ClientEvents from '../../common/events/ClientEvents';
 import ComparatorService from '../../common/services/ComparatorService';
 import { DataSource } from '../../common/services/InputService';
@@ -95,17 +98,30 @@ export default class WaitUntil extends InputOutputController<
     }
 
     // Builds the outcome's output, then sends it unless a reset ended the
-    // wait in the meantime
+    // wait in the meantime. If building the output fails, the wait ends
+    // with that error.
     async #finish(
         wait: Wait,
         outcome: 'match' | 'timeout',
         entity?: DeepReadonly<HassEntity>,
     ) {
-        await this.setCustomOutputs(
-            this.node.config.outputProperties,
-            wait.message,
-            { entity },
-        );
+        try {
+            await this.setCustomOutputs(
+                this.node.config.outputProperties,
+                wait.message,
+                { entity },
+            );
+        } catch (e) {
+            // A reset already completed this input
+            if (wait.state === 'ended') return;
+            wait.state = 'ended';
+            inputErrorHandler(e, {
+                done: wait.config.done,
+                // A newer wait owns the status
+                status: this.#wait === wait ? this.status : undefined,
+            });
+            return;
+        }
 
         if (wait.state === 'ended') return;
         wait.state = 'ended';

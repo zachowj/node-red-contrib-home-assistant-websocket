@@ -45,34 +45,33 @@ export function inputErrorHandler(e: unknown, deps?: Dependencies) {
     deps?.done?.(error);
 }
 
+type TimerCallback = () => void | Promise<void>;
+
+// Runs a timer callback and sends any error, thrown or rejected, to the
+// input error handler
+function runWithErrorHandling(callback: TimerCallback, deps?: Dependencies) {
+    try {
+        const result = callback();
+        if (result instanceof Promise) {
+            result.catch((e) => inputErrorHandler(e, deps));
+        }
+    } catch (e) {
+        inputErrorHandler(e, deps);
+    }
+}
+
 export function setTimeoutWithErrorHandling(
-    callback: (...args: any[]) => void,
+    callback: TimerCallback,
     timeout: number,
     deps?: Dependencies,
 ): NodeJS.Timeout {
-    const timeoutId = setTimeout(() => {
-        try {
-            callback();
-        } catch (e) {
-            inputErrorHandler(e, deps);
-        }
-    }, timeout);
-
-    return timeoutId;
+    return setTimeout(() => runWithErrorHandling(callback, deps), timeout);
 }
 
 export function setIntervalWithErrorHandling(
-    callback: (...args: any[]) => void,
+    callback: TimerCallback,
     interval: number,
     deps?: Dependencies,
 ): NodeJS.Timeout {
-    const intervalId = setInterval(() => {
-        try {
-            callback();
-        } catch (e) {
-            inputErrorHandler(e, deps);
-        }
-    }, interval);
-
-    return intervalId;
+    return setInterval(() => runWithErrorHandling(callback, deps), interval);
 }
