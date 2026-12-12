@@ -5,6 +5,8 @@ import '../src/styles/nrwc-variables.css';
 
 import type { Preview } from '@storybook/web-components-vite';
 
+import { installRedTranslate } from '../src/test-helpers/red-i18n.js';
+
 // ---------------------------------------------------------------------------
 // Mock RED.settings.context — store presets switchable from the Storybook toolbar
 // ---------------------------------------------------------------------------
@@ -187,6 +189,8 @@ function applyContextPreset(presetKey: string) {
     >) ??= {});
     red.settings = ctx ? { context: ctx } : {};
 }
+
+installRedTranslate();
 
 // Set up RED.utils once (persists across preset changes)
 (function initREDUtils() {

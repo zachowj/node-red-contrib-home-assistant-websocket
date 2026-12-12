@@ -1,0 +1,13 @@
+{
+  "editor-components": {
+    "common": {
+      "add": "Add",
+      "cancel": "Cancel",
+      "done": "Done",
+      "remove": "Remove"
+    },
+    "list": {
+      "empty": "No items"
+    }
+  }
+}

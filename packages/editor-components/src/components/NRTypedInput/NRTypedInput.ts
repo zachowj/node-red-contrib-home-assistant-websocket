@@ -12,6 +12,10 @@ import { classMap } from 'lit/directives/class-map.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
+import { getRed, setRedSettings } from '../../utils/red.js';
+
+export type { EditorEditOptions, NRSettings };
 
 export interface TypedInputType {
     value: string;
@@ -68,101 +72,9 @@ export interface AutoCompleteOption {
     i?: number;
 }
 
-/**
- * Global settings for NRTypedInput, matching Node-RED's RED.settings pattern.
- * Set via NRTypedInput.setSettings() or directly on window.RED.settings.
- */
-export interface NRSettings {
-    context?: {
-        stores: string[];
-        default: string;
-    };
-}
-
-/** Options for RED.editor.editJSON / editExpression / editBuffer. */
-export interface EditorEditOptions {
-    value: string;
-    stateId?: string;
-    focus?: boolean;
-    complete: (value: string) => void;
-}
-
-declare global {
-    interface Window {
-        RED?: {
-            settings?: NRSettings;
-            utils?: {
-                getContextKeys?: (
-                    scope: string,
-                    store: string,
-                    searchKey: string,
-                ) => Promise<string[]>;
-                getEnvVars?: () => string[];
-                getNodeLabel?: (
-                    node: { name?: string; type: string; id: string },
-                    defaultLabel?: string,
-                ) => string;
-                getNodeColor?: (type: string, def?: unknown) => string;
-            };
-            editor?: {
-                editJSON?: (options: EditorEditOptions) => void;
-                editExpression?: (options: EditorEditOptions) => void;
-                editBuffer?: (options: EditorEditOptions) => void;
-                generateViewStateId?: (
-                    prefix: string,
-                    instance: unknown,
-                    type: string,
-                ) => string;
-                getEditStack?: () => Array<{
-                    id: string;
-                    type: string;
-                    z?: string;
-                }>;
-            };
-            nodes?: {
-                node?: (id: string) => {
-                    id: string;
-                    type: string;
-                    name?: string;
-                    _def?: { color?: string };
-                } | null;
-                registry?: {
-                    getNodeDefinitions?: (opts: {
-                        configOnly: boolean;
-                        filter?: (def: {
-                            type: string;
-                            set: {
-                                module: string;
-                                id: string;
-                                enabled?: boolean;
-                            };
-                        }) => boolean;
-                    }) => Array<{
-                        type: string;
-                        set: { module: string; id: string; enabled?: boolean };
-                    }>;
-                };
-            };
-            tray?: {
-                hide?: () => void;
-                show?: () => void;
-            };
-            view?: {
-                selectNodes?: (opts: {
-                    single?: boolean;
-                    filter?: (node: { id: string; type: string }) => boolean;
-                    selected?: string[];
-                    onselect: (selection: { id: string }) => void;
-                    oncancel: () => void;
-                }) => void;
-            };
-        };
-    }
-}
-
 /** Read context settings from window.RED.settings (matching Node-RED runtime). */
 function getContextSettings(): NRSettings['context'] | undefined {
-    return window.RED?.settings?.context;
+    return getRed()?.settings?.context;
 }
 
 /**
@@ -205,8 +117,7 @@ export class NRTypedInput extends LitElement {
      * });
      */
     static setSettings(settings: NRSettings) {
-        if (!window.RED) window.RED = {};
-        window.RED.settings = settings;
+        setRedSettings(settings);
     }
 
     @property({ type: Array }) types: (string | TypedInputType)[] = [
@@ -850,10 +761,10 @@ export class NRTypedInput extends LitElement {
                 } catch (_e) {
                     /* not valid JSON yet */
                 }
-                if (window.RED?.editor?.editJSON) {
-                    window.RED.editor.editJSON({
+                if (getRed()?.editor?.editJSON) {
+                    getRed()?.editor?.editJSON?.({
                         value: pretty,
-                        stateId: window.RED.editor.generateViewStateId?.(
+                        stateId: getRed()?.editor?.generateViewStateId?.(
                             'typedInput',
                             this,
                             'json',
@@ -927,10 +838,10 @@ export class NRTypedInput extends LitElement {
                 const current = valueFn() as string;
                 // JSONata stores \n as \t in the compact form
                 const expanded = current.replace(/\t/g, '\n');
-                if (window.RED?.editor?.editExpression) {
-                    window.RED.editor.editExpression({
+                if (getRed()?.editor?.editExpression) {
+                    getRed()?.editor?.editExpression?.({
                         value: expanded,
-                        stateId: window.RED.editor.generateViewStateId?.(
+                        stateId: getRed()?.editor?.generateViewStateId?.(
                             'typedInput',
                             this,
                             'jsonata',
@@ -950,10 +861,10 @@ export class NRTypedInput extends LitElement {
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;
-                if (window.RED?.editor?.editBuffer) {
-                    window.RED.editor.editBuffer({
+                if (getRed()?.editor?.editBuffer) {
+                    getRed()?.editor?.editBuffer?.({
                         value: current,
-                        stateId: window.RED.editor.generateViewStateId?.(
+                        stateId: getRed()?.editor?.generateViewStateId?.(
                             'typedInput',
                             this,
                             'bin',
@@ -971,7 +882,7 @@ export class NRTypedInput extends LitElement {
             label: 'env variable',
             icon: 'fa fa-database',
             autoComplete: (val: string): AutoCompleteOption[] => {
-                const envVars = window.RED?.utils?.getEnvVars?.() ?? [];
+                const envVars = getRed()?.utils?.getEnvVars?.() ?? [];
                 // Handle ${...} wrapper: strip prefix for search, wrap results back
                 let searchVal = val;
                 let prefix = '';
@@ -1008,17 +919,17 @@ export class NRTypedInput extends LitElement {
             icon: 'fa fa-crosshairs',
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
-                if (window.RED?.view?.selectNodes) {
-                    window.RED.tray?.hide?.();
-                    window.RED.view.selectNodes({
+                if (getRed()?.view?.selectNodes) {
+                    getRed()?.tray?.hide?.();
+                    getRed()?.view?.selectNodes?.({
                         single: true,
                         selected: [valueFn() as string],
                         onselect(selection: { id: string }) {
                             valueFn(selection.id);
-                            window.RED?.tray?.show?.();
+                            getRed()?.tray?.show?.();
                         },
                         oncancel() {
-                            window.RED?.tray?.show?.();
+                            getRed()?.tray?.show?.();
                         },
                     });
                 }
@@ -1030,7 +941,7 @@ export class NRTypedInput extends LitElement {
             icon: 'fa fa-cog',
             hasValue: false,
             options: (): TypedInputOption[] => {
-                const getDefs = window.RED?.nodes?.registry?.getNodeDefinitions;
+                const getDefs = getRed()?.nodes?.registry?.getNodeDefinitions;
                 if (!getDefs) return [];
                 return getDefs({
                     configOnly: true,
@@ -1054,7 +965,7 @@ export class NRTypedInput extends LitElement {
                 nameEl.textContent = value;
                 wrapper.appendChild(nameEl);
                 // Look up module name from registry
-                const getDefs = window.RED?.nodes?.registry?.getNodeDefinitions;
+                const getDefs = getRed()?.nodes?.registry?.getNodeDefinitions;
                 if (getDefs) {
                     const defs = getDefs({
                         configOnly: true,
@@ -1237,7 +1148,7 @@ export class NRTypedInput extends LitElement {
                         }));
                 }
                 // Context autoComplete if RED.utils.getContextKeys is available
-                if (window.RED?.utils?.getContextKeys) {
+                if (getRed()?.utils?.getContextKeys) {
                     updates.autoComplete = this._createContextAutoComplete(key);
                 }
                 if (Object.keys(updates).length > 0) {
@@ -1294,7 +1205,7 @@ export class NRTypedInput extends LitElement {
         return async (val: string): Promise<AutoCompleteOption[]> => {
             const store =
                 this._optionValue || getContextSettings()?.default || 'default';
-            const getKeys = window.RED?.utils?.getContextKeys;
+            const getKeys = getRed()?.utils?.getContextKeys;
             if (!getKeys) return [];
             try {
                 const keys = await getKeys(scope, store, val);
@@ -1704,17 +1615,15 @@ export class NRTypedInput extends LitElement {
         const isNodeType = this._currentType?.value === 'node';
         const nodeInfo =
             isNodeType && this.value
-                ? window.RED?.nodes?.node?.(this.value)
+                ? getRed()?.nodes?.node?.(this.value)
                 : null;
         const showNodeLabel = isNodeType && !!nodeInfo;
         const nodeColor = nodeInfo
-            ? (window.RED?.utils?.getNodeColor?.(
-                  nodeInfo.type,
-                  nodeInfo._def,
-              ) ?? '#ddd')
+            ? (getRed()?.utils?.getNodeColor?.(nodeInfo.type, nodeInfo._def) ??
+              '#ddd')
             : '#ddd';
         const nodeName = nodeInfo
-            ? (window.RED?.utils?.getNodeLabel?.(nodeInfo, nodeInfo.id) ??
+            ? (getRed()?.utils?.getNodeLabel?.(nodeInfo, nodeInfo.id) ??
               nodeInfo.name ??
               nodeInfo.id)
             : '';
