@@ -24,6 +24,12 @@ const NodeMinIntegraionVersion = {
     [NodeType.Webhook]: '1.6.0',
 } as const;
 type IntegrationNodeType = keyof typeof NodeMinIntegraionVersion;
+// First companion release that reads object_id (the Entity ID field of an
+// entity config) from the discovery config
+export const ENTITY_ID_MIN_INTEGRATION_VERSION = '5.2.0';
+
+// Triggered on document with the server id when a companion version arrives
+const INTEGRATION_VERSION_EVENT = 'haIntegrationVersion';
 
 const version: { [serverId: string]: string } = {};
 // Node type whose integration alert is shown in the open edit dialog
@@ -33,6 +39,7 @@ export function updateIntegration(topic: string, msg: any) {
     const parts = topic.split('/');
     const serverId = parts[2];
     version[serverId] = msg.version;
+    $(document).trigger(INTEGRATION_VERSION_EVENT, [serverId]);
 
     if (
         alertNodeType &&
@@ -108,17 +115,29 @@ function getServerId(editorNode?: {
     return selectedServer;
 }
 
+/**
+ * Run `handler` with the server id whenever a companion version arrives.
+ * Registering again under the same `name` replaces the earlier handler.
+ */
+export function onIntegrationVersion(
+    name: string,
+    handler: (serverId: string) => void,
+) {
+    const event = `${INTEGRATION_VERSION_EVENT}.${name}`;
+    $(document)
+        .off(event)
+        .on(event, (_e, serverId: string) => handler(serverId));
+}
+
+function getServerIntegrationVersion(serverId?: string): string {
+    return (serverId && version[serverId]) || NO_VERSION;
+}
+
 function getIntegrationVersion(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string {
-    const serverId = getServerId(editorNode);
-
-    if (serverId && version[serverId]) {
-        return version[serverId];
-    }
-
-    return NO_VERSION;
+    return getServerIntegrationVersion(getServerId(editorNode));
 }
 
 export function isIntegrationLoaded(editorNode?: {
@@ -126,6 +145,22 @@ export function isIntegrationLoaded(editorNode?: {
     server?: string;
 }) {
     return getIntegrationVersion(editorNode) !== NO_VERSION;
+}
+
+/**
+ * Whether the companion on the given server is known to be older than
+ * `minVersion`. An unknown version or a server without the companion is not
+ * older, so callers show no hint.
+ */
+export function isIntegrationOlderThan(
+    minVersion: string,
+    serverId?: string,
+): boolean {
+    const current = getServerIntegrationVersion(serverId);
+    if (current === NO_VERSION) {
+        return false;
+    }
+    return !haUtils.compareVersion(minVersion, current);
 }
 
 /**
@@ -408,6 +443,10 @@ const DOCS_URL =
 const INSTALLATION_URL = `${DOCS_URL}/guide/custom_integration/`;
 const DIAGNOSTICS_URL = `${DOCS_URL}/guide/diagnostics.html`;
 const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
+
+export function companionReleasesLink() {
+    return alertLink(RELEASES_URL, 'update_link');
+}
 
 function alertLink(url: string, textId: string) {
     return $('<a />', {

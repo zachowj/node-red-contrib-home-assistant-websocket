@@ -6,14 +6,28 @@ import sensor from './sensor';
 import switchData from './switch';
 import text from './text';
 
+export type HaConfigOptionType =
+    | 'date'
+    | 'datetime'
+    | 'editableList'
+    | 'number'
+    | 'object_id'
+    | 'select'
+    | 'string'
+    | 'unit_of_measurement';
+
+// Units of measurement keyed by device class; null allows any unit
+export type UnitOfMeasurementValues = Record<string, string[] | null>;
+
 export interface HaConfigOption {
     id: string;
-    type: string;
-    values?: string[];
+    type: HaConfigOptionType;
+    values?: string[] | UnitOfMeasurementValues;
 }
 
 export const defaultHaConfigOptions: HaConfigOption[] = [
     { id: 'name', type: 'string' },
+    { id: 'object_id', type: 'object_id' },
     { id: 'icon', type: 'string' },
     { id: 'entity_picture', type: 'string' },
 ];

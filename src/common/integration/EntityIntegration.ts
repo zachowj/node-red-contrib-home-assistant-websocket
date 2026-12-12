@@ -364,18 +364,21 @@ export default class EntityIntegration extends Integration {
      * Then it removes any properties from the new HA configuration that have undefined values.
      * Finally, it merges the existing and new HA configurations and saves the result back to the context.
      *
+     * `object_id` is not saved: it is only used when the entity is first created.
+     *
      * @param haConfig - The new HA configuration to save. Properties with undefined values will not be saved.
      */
     public saveHaConfigToContext(haConfig: Record<string, any>) {
         const existingHaConfig = this.getHaConfigFromContext() ?? {};
-        // remove undefined values from haConfig
-        Object.keys(haConfig).forEach(
-            (key) => haConfig[key] === undefined && delete haConfig[key],
+        const savedHaConfig = Object.fromEntries(
+            Object.entries(haConfig).filter(
+                ([key, value]) => value !== undefined && key !== 'object_id',
+            ),
         );
 
         const mergedHaConfig = {
             ...existingHaConfig,
-            ...haConfig,
+            ...savedHaConfig,
         };
         this.entityConfigNode.context().set('haConfig', mergedHaConfig);
     }

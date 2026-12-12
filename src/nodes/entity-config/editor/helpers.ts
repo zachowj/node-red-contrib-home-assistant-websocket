@@ -1,6 +1,13 @@
 import { EditorRED } from 'node-red';
 
 import { EntityType } from '../../../const';
+import {
+    companionReleasesLink,
+    ENTITY_ID_MIN_INTEGRATION_VERSION,
+    isIntegrationOlderThan,
+    onIntegrationVersion,
+} from '../../../editor/exposenode';
+import type { HaConfigOption } from './data';
 
 declare const RED: EditorRED;
 
@@ -118,6 +125,107 @@ const createSelect = (
     return $select;
 };
 
+export const getSelectedEntityType = () =>
+    $('#node-config-input-entityType').val() as string;
+
+const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
+
+// Blank is valid: Home Assistant then derives the entity ID from the friendly
+// name. Only an empty string is blank; whitespace is invalid.
+export const isValidObjectId = (value: string) =>
+    value === '' || OBJECT_ID_PATTERN.test(value);
+
+// Close to Home Assistant's slugify, for the placeholder only
+const slugify = (text: string) =>
+    text
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/['"]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '');
+
+// Older companions ignore object_id; warn but never block saving
+const createObjectIdCompanionHint = ($input: JQuery) => {
+    const $hint = $('<div />', {
+        id: 'objectIdCompanionAlert',
+        class: 'ui-state-error ha-alert-box',
+        style: 'margin-top: 6px;',
+    }).append(
+        $('<span />', {
+            text: RED._(`${localePath}.object_id_companion_alert`, {
+                version: ENTITY_ID_MIN_INTEGRATION_VERSION,
+            }),
+        }),
+        $('<br />'),
+        companionReleasesLink(),
+    );
+    const $server = $('#node-config-input-server');
+    const updateHint = () => {
+        $hint.toggle(
+            ($input.val() as string) !== '' &&
+                isIntegrationOlderThan(
+                    ENTITY_ID_MIN_INTEGRATION_VERSION,
+                    $server.val() as string | undefined,
+                ),
+        );
+    };
+    $input.on('input', updateHint);
+    // Rows are rebuilt on entity type change, so replace the old handlers
+    $server.off('change.objectIdHint').on('change.objectIdHint', updateHint);
+    onIntegrationVersion('objectIdHint', (serverId) => {
+        if (serverId === $server.val()) {
+            updateHint();
+        }
+    });
+    updateHint();
+
+    return $hint;
+};
+
+const createObjectIdField = (
+    id: string,
+    value: string,
+    data: { id: string },
+    $name: JQuery,
+) => {
+    const $prefix = $('<span />', {
+        class: 'ha-object-id-prefix',
+        text: `${getSelectedEntityType()}.`,
+        style: 'margin-right: 2px; white-space: nowrap;',
+    });
+    const $input = createInput(id, value, data).css({
+        flex: '1',
+        width: 'auto',
+        minWidth: 0,
+    });
+    const validate = () => {
+        $input.toggleClass(
+            'input-error',
+            !isValidObjectId($input.val() as string),
+        );
+    };
+    $input.on('input', validate);
+    validate();
+
+    const updatePlaceholder = () => {
+        $input.attr('placeholder', slugify(($name.val() as string) ?? ''));
+    };
+    $name.on('input', updatePlaceholder);
+    updatePlaceholder();
+
+    const $field = $('<div />', {
+        style: 'display: inline-flex; align-items: center; width: 70%;',
+    }).append($prefix, $input);
+    const $help = $('<div />', {
+        class: 'form-tips',
+        style: 'margin-top: 6px;',
+        text: RED._(`${localePath}.object_id_help`),
+    });
+
+    return [$field, $help, createObjectIdCompanionHint($input)];
+};
+
 export const createUnitOfMeasurement = (
     id: string,
     selectedValue: string,
@@ -147,9 +255,14 @@ export const createUnitOfMeasurement = (
     return $select;
 };
 
+/**
+ * @param $name - The friendly name input, which the entity ID row takes its
+ * placeholder from
+ */
 export const createRow = (
     value: any,
-    data: { id: string; type: any; values?: any },
+    data: HaConfigOption,
+    $name: JQuery = $(),
 ) => {
     const id = `ha-config-${data.id}`;
     const $row = $('<div />', {
@@ -171,7 +284,7 @@ export const createRow = (
             break;
         case 'editableList':
             $label.css({ verticalAlign: 'top' });
-            $row.append(createEditableList(id, value, data.values));
+            $row.append(createEditableList(id, value, data.values as string[]));
             break;
         case 'number':
             $row.append(createNumber(id, value, data));
@@ -185,6 +298,9 @@ export const createRow = (
         }
         case 'string':
             $row.append(createInput(id, value, data));
+            break;
+        case 'object_id':
+            $row.append(...createObjectIdField(id, value, data, $name));
             break;
     }
 

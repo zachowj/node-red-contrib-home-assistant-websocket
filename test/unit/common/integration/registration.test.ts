@@ -179,3 +179,54 @@ describe('registration with a stored state', function () {
         );
     });
 });
+
+describe('registration with an entity ID', function () {
+    beforeAll(function () {
+        const nodeApi = mock<NodeAPI>();
+        nodeApi._.mockImplementation((key: string) => key);
+        setRED(nodeApi);
+    });
+
+    function setupWithObjectId(objectId: string) {
+        const setup = createSetup(undefined);
+        setup.entityConfigNode.config.haConfig = [
+            { property: 'name', value: 'Kitchen Light' },
+            { property: 'object_id', value: objectId },
+        ];
+        setup.websocket.send.mockResolvedValue(undefined as never);
+        return setup;
+    }
+
+    it('sends the entity ID in the discovery config when it is set', async function () {
+        const setup = setupWithObjectId('kitchen_main');
+
+        await register(createSensor(setup));
+
+        expect(setup.websocket.send.mock.calls[0][0]).toMatchObject({
+            config: { name: 'Kitchen Light', object_id: 'kitchen_main' },
+        });
+    });
+
+    it('leaves the entity ID out of the discovery config when it is blank', async function () {
+        const setup = setupWithObjectId('');
+
+        await register(createSensor(setup));
+
+        const payload = setup.websocket.send.mock.calls[0][0] as {
+            config: Record<string, unknown>;
+        };
+        expect(payload.config).toEqual({ name: 'Kitchen Light' });
+    });
+
+    it('keeps the entity ID out of the config saved to node context', async function () {
+        const setup = setupWithObjectId('kitchen_main');
+        const context = mock<ReturnType<EntityConfigNode['context']>>();
+        setup.entityConfigNode.context.mockReturnValue(context);
+
+        await register(createSensor(setup));
+
+        expect(context.set).toHaveBeenCalledWith('haConfig', {
+            name: 'Kitchen Light',
+        });
+    });
+});
