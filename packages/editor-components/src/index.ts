@@ -68,3 +68,10 @@ export { AnchoredPopover } from './components/AnchoredPopover/AnchoredPopover.js
 export type { EditorEditOptions, NRSettings, RedAdapter } from './utils/red.js';
 export { getRed } from './utils/red.js';
 export { t } from './utils/translate.js';
+
+// <ha-ws-listbox>
+export type {
+    ListboxItem,
+    OptionSelectDetail,
+} from './components/NRListbox/NRListbox.js';
+export { NRListbox } from './components/NRListbox/NRListbox.js';
