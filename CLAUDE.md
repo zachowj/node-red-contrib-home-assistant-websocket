@@ -59,7 +59,7 @@ Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migr
 
 `createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/guide/development.md`).
 
-The editor never talks to Home Assistant directly: it gets Home Assistant data only through allowlisted, read-only admin routes, never a generic proxy. Follow `docs/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
+The editor never talks to Home Assistant directly: it gets Home Assistant data only through two server-controlled, read-only channels: allowlisted admin routes (pull) and `homeassistant/<type>/<serverId>` comms topics published by `src/nodes/config-server/Comms.ts` (push). It never uses a generic proxy. Follow `docs/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
 
 ### Custom integration (`src/common/integration/`)
 
