@@ -20,9 +20,10 @@
       "moved": "Moved to position __position__ of __count__"
     },
     "picker": {
-      "copy": "Copy entity ID",
+      "copy": "Copy ID",
       "empty": "No items available.",
       "name": "Picker",
+      "noArea": "No area",
       "noData": "No data from Home Assistant yet: deploy the server config or check the connection",
       "notFound": "not found on this server",
       "remove": "Remove __name__",

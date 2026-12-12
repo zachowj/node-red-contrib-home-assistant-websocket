@@ -212,7 +212,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         const source = getHaDataSource();
         const items =
             source && this.serverId
-                ? this._itemsFrom(source, this.serverId)
+                ? this._itemsFrom(source, this.serverId)?.sort((a, b) =>
+                      a.label.localeCompare(b.label),
+                  )
                 : undefined;
         // most pushes change states, not what is offered here
         if (!sameItems(items, this._sourceItems)) this._sourceItems = items;

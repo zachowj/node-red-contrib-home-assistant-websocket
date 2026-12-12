@@ -43,14 +43,12 @@ export class HaEntitySelector extends HaRegistrySelector {
         if (!entities) return undefined;
         const byId = source.displayMode(serverId, 'entity') === 'id';
 
-        return Object.values(entities)
-            .map(({ entity_id: id, attributes }) => {
-                const name = attributes?.friendly_name;
-                return byId
-                    ? { value: id, label: id, description: name }
-                    : { value: id, label: name || id, description: id };
-            })
-            .sort((a, b) => a.label.localeCompare(b.label));
+        return Object.values(entities).map(({ entity_id: id, attributes }) => {
+            const name = attributes?.friendly_name;
+            return byId
+                ? { value: id, label: id, description: name }
+                : { value: id, label: name || id, description: id };
+        });
     }
 
     protected override _visibleItems(
