@@ -5,7 +5,7 @@
         "diagnostics_link": "Include diagnostics when asking for help",
         "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
         "installation_link": "Installation steps",
-        "no_entity_config": "Select an entity config for this node.",
+        "no_entity_config": "Select an entity config for this node or create one.",
         "no_server": "Select a Home Assistant server for this node.",
         "not_loaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
         "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration.",
