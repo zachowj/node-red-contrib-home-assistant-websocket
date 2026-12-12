@@ -1,124 +1,86 @@
 import './NROutputProperties.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
+import { installRedTranslate } from '../../test-helpers/red-i18n.js';
 import type {
     NROutputProperties,
-    OutputPropertyValue,
+    OutputProperty,
 } from './NROutputProperties.js';
 
-const SAMPLE: OutputPropertyValue[] = [
+installRedTranslate();
+
+const SAMPLE: OutputProperty[] = [
     {
-        keyType: 'msg',
-        keyValue: 'temperature',
-        valueType: 'msg',
-        valueValue: 'payload.temp',
+        property: 'first',
+        propertyType: 'msg',
+        value: 'one',
+        valueType: 'str',
     },
     {
-        keyType: 'msg',
-        keyValue: 'humidity',
-        valueType: 'msg',
-        valueValue: 'payload.humidity',
-    },
-    {
-        keyType: 'msg',
-        keyValue: 'timestamp',
+        property: 'second',
+        propertyType: 'flow',
+        value: '2',
         valueType: 'num',
-        valueValue: '1234567890',
     },
 ];
-
-async function mount(): Promise<NROutputProperties> {
-    const el = document.createElement(
-        'ha-ws-output-properties',
-    ) as NROutputProperties;
-    document.body.append(el);
-    await el.updateComplete;
-    return el;
-}
-
-function $(el: NROutputProperties, selector: string): HTMLElement | null {
-    return el.shadowRoot!.querySelector<HTMLElement>(selector);
-}
-
-function $$(el: NROutputProperties, selector: string): HTMLElement[] {
-    return [...el.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
-}
-
-async function click(
-    el: NROutputProperties,
-    button: HTMLElement,
-): Promise<void> {
-    button.click();
-    await el.updateComplete;
-}
 
 afterEach(() => {
     document.body.innerHTML = '';
 });
 
+const list = (el: NROutputProperties) =>
+    el.shadowRoot!.querySelector('ha-ws-editable-list')!;
+
+const rows = (el: NROutputProperties) => [
+    ...list(el).shadowRoot!.querySelectorAll<HTMLElement>('.row'),
+];
+
+/** The text each typed input of a row shows. */
+const shown = (row: HTMLElement) =>
+    [...row.querySelectorAll('ha-ws-typed-input')].map((input) => {
+        const root = input.shadowRoot!;
+        const combobox = root.querySelector('ha-ws-combobox');
+        return (combobox?.shadowRoot ?? root).querySelector('input')!.value;
+    });
+
+async function mount(): Promise<NROutputProperties> {
+    const el = document.createElement('ha-ws-output-properties');
+    el.value = structuredClone(SAMPLE);
+    document.body.append(el);
+    await el.updateComplete;
+    return el;
+}
+
 describe('ha-ws-output-properties', () => {
-    it('renders the title, add button, and empty state', async () => {
+    it('moves a row with Alt+Down on its handle, controls and all', async () => {
         const el = await mount();
-
-        expect($(el, '.title')!.textContent!.trim()).toBe('Output properties');
-        expect($(el, 'button.add')).not.toBeNull();
-        expect($(el, '.empty-state')!.textContent).toContain(
-            'No output properties defined',
+        const events: OutputProperty[][] = [];
+        el.addEventListener('change', (e) =>
+            events.push((e as CustomEvent).detail.value),
         );
+
+        rows(el)[0].querySelector<HTMLElement>('.handle')!.focus();
+        await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+
+        await expect
+            .poll(() => rows(el).map(shown))
+            .toEqual([
+                ['second', '2'],
+                ['first', 'one'],
+            ]);
+        expect(el.value).toEqual([SAMPLE[1], SAMPLE[0]]);
+        expect(events).toEqual([el.value]);
     });
 
-    it('adds a row with key and value inputs and a remove button', async () => {
-        const el = await mount();
-        await click(el, $(el, 'button.add')!);
-
-        expect($$(el, '.property-row')).toHaveLength(1);
-        expect($(el, '.equals')!.textContent).toBe('=');
-        expect($$(el, 'ha-ws-typed-input')).toHaveLength(2);
-        expect($(el, 'button.remove')).not.toBeNull();
-        expect($(el, '.empty-state')).toBeNull();
-    });
-
-    it('adds multiple rows', async () => {
-        const el = await mount();
-        for (let i = 0; i < 3; i++) await click(el, $(el, 'button.add')!);
-
-        expect($$(el, '.property-row')).toHaveLength(3);
-        expect($$(el, 'ha-ws-typed-input')).toHaveLength(6);
-    });
-
-    it('removes a row, and shows the empty state when none are left', async () => {
-        const el = await mount();
-        await click(el, $(el, 'button.add')!);
-        await click(el, $(el, 'button.add')!);
-
-        await click(el, $$(el, 'button.remove')[0]);
-        expect($$(el, '.property-row')).toHaveLength(1);
-
-        await click(el, $(el, 'button.remove')!);
-        expect($$(el, '.property-row')).toHaveLength(0);
-        expect($(el, '.empty-state')).not.toBeNull();
-    });
-
-    it('setValues renders one row per value and getValues returns them', async () => {
+    it('keeps the value wider than the property', async () => {
         const el = await mount();
 
-        el.setValues(SAMPLE);
-        await el.updateComplete;
+        const [name, value] = rows(el)[0].querySelectorAll('ha-ws-typed-input');
 
-        expect($$(el, '.property-row')).toHaveLength(3);
-        expect(el.getValues()).toEqual(SAMPLE);
-    });
-
-    it('setValues([]) clears all rows', async () => {
-        const el = await mount();
-        el.setValues(SAMPLE);
-        await el.updateComplete;
-
-        el.setValues([]);
-        await el.updateComplete;
-
-        expect(el.getValues()).toEqual([]);
-        expect($(el, '.empty-state')).not.toBeNull();
+        await expect
+            .poll(() => value.getBoundingClientRect().width)
+            .toBeGreaterThan(name.getBoundingClientRect().width);
     });
 });

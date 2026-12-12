@@ -65,6 +65,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-combobox` (NRCombobox): an inline text input with suggestions from a `search` function. Any text is a valid value; it commits on a pick, Enter, Tab or blur.
 - `ha-ws-menu` (NRMenu): a menu of actions on the anchored popover (`ha-ws-anchored-popover`, which it extends). It takes its name from the trigger and owns the trigger's `aria-expanded`/`aria-controls`.
 - `ha-ws-editable-list` (NREditableList): the generic add/remove/reorder list; build new lists on it. Rows come from `renderItem(item, index, update)` and render into its shadow root; `createItem` makes a new row's item. Sorting uses Sortable.js on a drag handle, or Alt+Up/Down on it. `value` is the array; row keys are internal.
+- `ha-ws-output-properties` (NROutputProperties): a node's output properties on `ha-ws-editable-list`. `value` is the stored `{property, propertyType, value, valueType}` array; `valueTypes` takes custom types as full type objects.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
 - `ha-ws-select` (NRSelect): a button that opens an `ha-ws-listbox` in an `ha-ws-anchored-popover`. It and the HA selectors are the leaf inputs.
 - `ha-ws-entity-selector`, on the `HaRegistrySelector` base class: a form row holding a picker (a field button, and a popover with a search input and a virtual-focus `ha-ws-listbox`), with chips when `multiple`. Given a `server-id`, it reads the registered `HaDataSource` ([src/data/ha-data-source.ts](src/data/ha-data-source.ts)) and follows its changes; `items` gives a static list instead. `stacked` puts the label above the field.
@@ -92,10 +93,10 @@ Shadow DOM changes how `play` functions query and type, because every component 
   - `option-select` `{value, index}` from the listbox
   - `menu-select` `{value}` from the menu, before its `popover-close`
   - `change` `{value}` from NREditableList (the `change` and `value-changed` events of its rows are stopped there)
-  - `values-changed` `{values}` from NROutputProperties
+  - `change` `{value}` from NROutputProperties (its list's event)
   - `popover-close` from AnchoredPopover when it dismisses itself
   - internal `nr-conditions-dragstart`/`dragend`
-- Container components expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
+- The conditions editors expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.
 - `disconnectedCallback` must remove listeners and destroy Sortable instances. When Sortable moves DOM nodes that Lit renders, remove the moved node (`evt.item?.remove()`) and let Lit re-render from data.
 

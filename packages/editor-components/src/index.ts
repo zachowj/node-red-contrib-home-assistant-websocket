@@ -75,7 +75,7 @@ export type { RenderItem } from './components/NREditableList/NREditableList.js';
 export { NREditableList } from './components/NREditableList/NREditableList.js';
 
 // <ha-ws-output-properties>
-export type { OutputPropertyValue } from './components/NROutputProperties/NROutputProperties.js';
+export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';
 
 // <ha-ws-anchored-popover>
