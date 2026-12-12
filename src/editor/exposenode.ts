@@ -24,6 +24,9 @@ const NodeMinIntegraionVersion = {
     [NodeType.Webhook]: '1.6.0',
 } as const;
 type IntegrationNodeType = keyof typeof NodeMinIntegraionVersion;
+// First companion release that reads object_id (the Entity ID field of an
+// entity config) from the discovery config
+export const ENTITY_ID_MIN_INTEGRATION_VERSION = '5.2.0';
 
 const version: { [serverId: string]: string } = {};
 // Node type whose integration alert is shown in the open edit dialog
@@ -108,17 +111,15 @@ function getServerId(editorNode?: {
     return selectedServer;
 }
 
+function getServerIntegrationVersion(serverId?: string): string {
+    return (serverId && version[serverId]) || NO_VERSION;
+}
+
 function getIntegrationVersion(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string {
-    const serverId = getServerId(editorNode);
-
-    if (serverId && version[serverId]) {
-        return version[serverId];
-    }
-
-    return NO_VERSION;
+    return getServerIntegrationVersion(getServerId(editorNode));
 }
 
 export function isIntegrationLoaded(editorNode?: {
@@ -137,8 +138,8 @@ export function isIntegrationOlderThan(
     minVersion: string,
     serverId?: string,
 ): boolean {
-    const current = serverId ? version[serverId] : undefined;
-    if (!current || current === NO_VERSION) {
+    const current = getServerIntegrationVersion(serverId);
+    if (current === NO_VERSION) {
         return false;
     }
     return !haUtils.compareVersion(minVersion, current);
@@ -424,6 +425,10 @@ const DOCS_URL =
 const INSTALLATION_URL = `${DOCS_URL}/guide/custom_integration/`;
 const DIAGNOSTICS_URL = `${DOCS_URL}/guide/diagnostics.html`;
 const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
+
+export function companionReleasesLink() {
+    return alertLink(RELEASES_URL, 'update_link');
+}
 
 function alertLink(url: string, textId: string) {
     return $('<a />', {

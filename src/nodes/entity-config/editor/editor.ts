@@ -123,21 +123,17 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                 ...(haConfigOptions[value] ?? []),
             ];
             mergedOptions.forEach((o) => {
-                const val =
-                    self.haConfig.find((c) => c.property === o.id)?.value ?? '';
+                const val = findProperty(self.haConfig, o.id) ?? '';
 
-                $container.append(
-                    createRow(val, o, { $name: $('#ha-config-name') }),
-                );
+                $container.append(createRow(val, o, $('#ha-config-name')));
             });
 
             // Sensor/number node changes unit of measurement based on the selected device class
             if (value === EntityType.Number || value === EntityType.Sensor) {
                 $('#ha-config-device_class').on('change', function () {
                     const val =
-                        self.haConfig.find(
-                            (c) => c.property === 'unit_of_measurement',
-                        )?.value ?? '';
+                        findProperty(self.haConfig, 'unit_of_measurement') ??
+                        '';
 
                     const values =
                         mergedOptions.find(

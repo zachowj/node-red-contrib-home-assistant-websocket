@@ -1,8 +1,12 @@
 import { EditorRED } from 'node-red';
 
 import { EntityType } from '../../../const';
-import { isIntegrationOlderThan } from '../../../editor/exposenode';
-import type { HaConfigOptionType } from './data';
+import {
+    companionReleasesLink,
+    ENTITY_ID_MIN_INTEGRATION_VERSION,
+    isIntegrationOlderThan,
+} from '../../../editor/exposenode';
+import type { HaConfigOption } from './data';
 
 declare const RED: EditorRED;
 
@@ -123,12 +127,10 @@ const createSelect = (
 export const getSelectedEntityType = () =>
     $('#node-config-input-entityType').val() as string;
 
-// First companion release that reads object_id from the discovery config
-export const OBJECT_ID_MIN_COMPANION_VERSION = '5.2.0';
-
 const OBJECT_ID_PATTERN = /^[a-z0-9_]+$/;
 
-// Blank is valid: Home Assistant then derives the entity ID from the friendly name
+// Blank is valid: Home Assistant then derives the entity ID from the friendly
+// name
 export const isValidObjectId = (value: string) =>
     value === '' || OBJECT_ID_PATTERN.test(value);
 
@@ -142,16 +144,48 @@ const slugify = (text: string) =>
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '');
 
+// Older companions ignore object_id; warn but never block saving
+const createObjectIdCompanionHint = ($input: JQuery) => {
+    const $hint = $('<div />', {
+        id: 'objectIdCompanionAlert',
+        class: 'ui-state-error ha-alert-box',
+        style: 'margin-top: 6px;',
+    }).append(
+        $('<span />', {
+            text: RED._(`${localePath}.object_id_companion_alert`, {
+                version: ENTITY_ID_MIN_INTEGRATION_VERSION,
+            }),
+        }),
+        $('<br />'),
+        companionReleasesLink(),
+    );
+    const $server = $('#node-config-input-server');
+    const updateHint = () => {
+        $hint.toggle(
+            (($input.val() as string) ?? '').trim() !== '' &&
+                isIntegrationOlderThan(
+                    ENTITY_ID_MIN_INTEGRATION_VERSION,
+                    $server.val() as string | undefined,
+                ),
+        );
+    };
+    $input.on('input', updateHint);
+    // Rows are rebuilt on entity type change, so replace the old handler
+    $server.off('change.objectIdHint').on('change.objectIdHint', updateHint);
+    updateHint();
+
+    return $hint;
+};
+
 const createObjectIdField = (
     id: string,
     value: string,
-    data: { id: any; type?: any },
+    data: { id: string },
     $name: JQuery,
 ) => {
-    const entityType = getSelectedEntityType();
     const $prefix = $('<span />', {
         class: 'ha-object-id-prefix',
-        text: `${entityType}.`,
+        text: `${getSelectedEntityType()}.`,
         style: 'margin-right: 2px; white-space: nowrap;',
     });
     const $input = createInput(id, value, data).css({
@@ -183,42 +217,7 @@ const createObjectIdField = (
         text: RED._(`${localePath}.object_id_help`),
     });
 
-    // Older companions ignore object_id; warn but never block saving
-    const $hint = $('<div />', {
-        id: 'objectIdCompanionAlert',
-        class: 'ui-state-error ha-alert-box',
-        style: 'margin-top: 6px;',
-    }).append(
-        $('<span />', {
-            text: RED._(`${localePath}.object_id_companion_alert`, {
-                version: OBJECT_ID_MIN_COMPANION_VERSION,
-            }),
-        }),
-        ' ',
-        $('<a />', {
-            href: 'https://github.com/zachowj/hass-node-red',
-            target: '_blank',
-            rel: 'noopener noreferrer',
-            text: 'hass-node-red',
-        }),
-    );
-    const $server = $('#node-config-input-server');
-    const updateHint = () => {
-        const objectId = (($input.val() as string) ?? '').trim();
-        $hint.toggle(
-            objectId !== '' &&
-                isIntegrationOlderThan(
-                    OBJECT_ID_MIN_COMPANION_VERSION,
-                    $server.val() as string | undefined,
-                ),
-        );
-    };
-    $input.on('input', updateHint);
-    // Rows are rebuilt on entity type change, so replace the old handler
-    $server.off('change.objectIdHint').on('change.objectIdHint', updateHint);
-    updateHint();
-
-    return [$field, $help, $hint];
+    return [$field, $help, createObjectIdCompanionHint($input)];
 };
 
 export const createUnitOfMeasurement = (
@@ -250,15 +249,14 @@ export const createUnitOfMeasurement = (
     return $select;
 };
 
-export interface CreateRowContext {
-    // The friendly name input, which the entity ID row takes its placeholder from
-    $name?: JQuery;
-}
-
+/**
+ * @param $name - The friendly name input, which the entity ID row takes its
+ * placeholder from
+ */
 export const createRow = (
     value: any,
-    data: { id: string; type: HaConfigOptionType; values?: any },
-    { $name = $() }: CreateRowContext = {},
+    data: HaConfigOption,
+    $name: JQuery = $(),
 ) => {
     const id = `ha-config-${data.id}`;
     const $row = $('<div />', {
@@ -280,7 +278,7 @@ export const createRow = (
             break;
         case 'editableList':
             $label.css({ verticalAlign: 'top' });
-            $row.append(createEditableList(id, value, data.values));
+            $row.append(createEditableList(id, value, data.values as string[]));
             break;
         case 'number':
             $row.append(createNumber(id, value, data));

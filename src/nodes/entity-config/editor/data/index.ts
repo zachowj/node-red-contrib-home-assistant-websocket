@@ -16,10 +16,13 @@ export type HaConfigOptionType =
     | 'string'
     | 'unit_of_measurement';
 
+// Units of measurement keyed by device class; null allows any unit
+export type UnitOfMeasurementValues = Record<string, string[] | null>;
+
 export interface HaConfigOption {
     id: string;
     type: HaConfigOptionType;
-    values?: string[];
+    values?: string[] | UnitOfMeasurementValues;
 }
 
 export const defaultHaConfigOptions: HaConfigOption[] = [
