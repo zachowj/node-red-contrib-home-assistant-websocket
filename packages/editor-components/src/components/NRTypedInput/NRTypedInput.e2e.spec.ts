@@ -115,6 +115,44 @@ describe('ha-ws-typed-input focus and states', () => {
         expect(input.getAttribute('aria-invalid')).toBe('true');
     });
 
+    it("completes keys from the stored value's context store", async () => {
+        const red = (window as unknown as { RED: Record<string, unknown> }).RED;
+        const stores: string[] = [];
+        red.settings = {
+            context: { stores: ['default', 'memory'], default: 'default' },
+        };
+        red.utils = {
+            getContextKeys: (_scope: string, store: string) => {
+                stores.push(store);
+                return Promise.resolve(['a']);
+            },
+        };
+        const el = document.createElement('ha-ws-typed-input') as NRTypedInput;
+        el.types = ['flow'];
+        el.type = 'flow';
+        el.value = '#:(memory)::a';
+        document.body.append(el);
+        await el.updateComplete;
+        el.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(() => stores).toEqual(['memory']);
+        delete red.settings;
+        delete red.utils;
+    });
+
+    it('marks the option select of a type without a text value', async () => {
+        const { el } = await mount('bool', 'true');
+        el.setAttribute('aria-invalid', 'true');
+        el.setAttribute('aria-required', 'true');
+        await el.updateComplete;
+        const select = part(el, 'ha-ws-select.option-select');
+        const button = () => select.shadowRoot!.querySelector('button')!;
+        await expect
+            .poll(() => button().getAttribute('aria-invalid'))
+            .toBe('true');
+        expect(button().getAttribute('aria-required')).toBe('true');
+    });
+
     it('stores a context store with the typed key', async () => {
         const red = (window as unknown as { RED: Record<string, unknown> }).RED;
         red.settings = {

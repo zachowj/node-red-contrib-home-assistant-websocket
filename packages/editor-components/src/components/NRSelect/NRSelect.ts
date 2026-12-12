@@ -158,6 +158,8 @@ export class NRSelect extends ValueElementMixin(LitElement) {
     @property() label = '';
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean, reflect: true }) opened = false;
+    @property({ type: Boolean }) invalid = false;
+    @property({ type: Boolean }) required = false;
     @property({ reflect: true, attribute: 'arrow-side' })
     arrowSide: 'left' | 'right' = 'right';
 
@@ -281,6 +283,8 @@ export class NRSelect extends ValueElementMixin(LitElement) {
                 aria-expanded=${this.opened ? 'true' : 'false'}
                 aria-controls=${(this.opened && this._listId) || nothing}
                 aria-label=${this.label ? `${this.label}: ${text}` : nothing}
+                aria-invalid=${this.invalid ? 'true' : nothing}
+                aria-required=${this.required ? 'true' : nothing}
                 ?disabled=${this.disabled}
                 @click=${this._onClick}
                 @keydown=${this._onButtonKeydown}

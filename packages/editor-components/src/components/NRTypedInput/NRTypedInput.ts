@@ -953,10 +953,11 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             input.type = 'hidden';
             input.id = id;
             this.after(input);
-        } else if (Object.getOwnPropertyDescriptor(input, 'value')) {
-            // bound already: a moved element
-            return;
-        } else if (input.value) {
+        } else if (
+            // not one already bound, by this element or one it replaces
+            !Object.getOwnPropertyDescriptor(input, 'value') &&
+            input.value
+        ) {
             this.type = input.value;
         }
         Object.defineProperty(input, 'value', {
@@ -1066,14 +1067,15 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         this._emitChange();
     }
 
-    /** A value typed without its store, stored with it. */
-    private _userText(text: string) {
+    /** `text` as stored with its context store, for the types that have one. */
+    private _withStore(text: string, store: string): string {
         const type = this._currentType;
-        this._userValue(
-            type?.parse && type.export
-                ? type.export(text, this._parsed.option)
-                : text,
-        );
+        return type?.parse && type.export ? type.export(text, store) : text;
+    }
+
+    /** A value typed without its store. */
+    private _userText(text: string) {
+        this._userValue(this._withStore(text, this._parsed.option));
     }
 
     /**
@@ -1163,8 +1165,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         scope: string,
     ): (value: string) => Promise<AutoCompleteOption[]> {
         return async (val: string): Promise<AutoCompleteOption[]> => {
-            const store =
-                this._optionValue || getContextSettings()?.default || 'default';
+            const store = this._parsed.option || 'default';
             const getKeys = getRed()?.utils?.getContextKeys;
             if (!getKeys) return [];
             try {
@@ -1229,11 +1230,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         const { value } = this._parsed;
         this._optionValue = picked;
         // the context store is part of the stored value
-        if (type?.parse && type.export) {
-            this._userValue(type.export(value, picked));
-        } else {
-            this._emitChange();
-        }
+        if (type?.parse) this._userValue(this._withStore(value, picked));
+        else this._emitChange();
     }
 
     /** Toggles one of a `multiple` type's options; others stay as stored. */
@@ -1355,7 +1353,11 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         </div>`;
     }
 
-    private _renderOptions(options: TypedInputOption[]) {
+    private _renderOptions(
+        options: TypedInputOption[],
+        invalid: boolean,
+        required: boolean,
+    ) {
         const type = this._currentType!;
         if (type.multiple) {
             const selected = String(this.value).split(',');
@@ -1369,6 +1371,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                         html`<label
                             ><input
                                 type="checkbox"
+                                aria-invalid=${invalid ? 'true' : nothing}
                                 .checked=${selected.includes(o.value)}
                                 @change=${(e: Event) =>
                                     this._toggleOption(
@@ -1386,6 +1389,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         const select = html`<ha-ws-select
             class="option-select${valueIsOption ? ' full-width' : ''}"
             label=${this.label}
+            .invalid=${invalid && valueIsOption}
+            .required=${required && valueIsOption}
             .items=${options.map((o) => ({
                 label: o.label || o.value,
                 value: o.value,
@@ -1493,7 +1498,11 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                         : ''
                 }
                 ${showInput ? this._renderText(invalid, required) : ''}
-                ${options.length > 0 ? this._renderOptions(options) : ''}
+                ${
+                    options.length > 0
+                        ? this._renderOptions(options, invalid, required)
+                        : ''
+                }
                 ${showValueLabel ? html`<div class="value-label-container" id="value-label"></div>` : ''}
                 ${isCred && !credMasked ? this._renderCredButtons() : ''}
                 ${

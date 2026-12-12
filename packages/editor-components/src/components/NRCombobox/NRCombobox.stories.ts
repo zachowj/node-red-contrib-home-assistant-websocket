@@ -53,3 +53,32 @@ export const PickASuggestion: Story = {
 export const Disabled: Story = {
     args: { value: 'payload', disabled: true },
 };
+
+export const Empty: Story = {};
+
+export const Invalid: Story = {
+    render: () =>
+        html`<ha-ws-combobox
+            label="Property"
+            value="payload."
+            invalid
+        ></ha-ws-combobox>`,
+    play: async ({ canvasElement }) => {
+        const el = host<NRCombobox>(canvasElement, 'ha-ws-combobox');
+        await expect(shadow(el, 'input').getAttribute('aria-invalid')).toBe(
+            'true',
+        );
+    },
+};
+
+export const NoMatches: Story = {
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host<NRCombobox>(canvasElement, 'ha-ws-combobox');
+        await userEvent.type(shadow<HTMLInputElement>(el, 'input'), 'zzz');
+        await waitFor(() =>
+            expect(shadow(el, '[role="status"]').textContent).toBe(
+                'Results: 0',
+            ),
+        );
+    },
+};

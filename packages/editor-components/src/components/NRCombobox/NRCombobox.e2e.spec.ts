@@ -64,6 +64,21 @@ describe('ha-ws-combobox', () => {
         await expect.poll(status).toBe('Results: 11');
     });
 
+    it('announces no count until the search has answered', async () => {
+        const { el, input, status } = await mount();
+        let answer = (_items: []) => {};
+        el.search = () => new Promise((resolve) => (answer = resolve));
+        input.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await el.updateComplete;
+        expect(status()).toBe('');
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        answer([]);
+        await expect.poll(status).toBe('Results: 0');
+        await userEvent.keyboard('x');
+        await expect.poll(status).toBe('');
+    });
+
     it('moves with arrows and pages, and commits with Enter', async () => {
         const { el, events, input, attr, activeText } = await mount();
         input.focus();

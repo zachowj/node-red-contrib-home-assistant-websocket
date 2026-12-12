@@ -200,6 +200,21 @@ describe('scalar binding', () => {
         expect(jQuery('#node-input-valueType').val()).toBe('str');
     });
 
+    it('hands the hidden input to a replacement element', async () => {
+        const old = await fill();
+        const next = document.createElement(
+            'ha-ws-typed-input',
+        ) as NRTypedInput;
+        next.typeField = 'valueType';
+        next.setAttribute('type-field', 'valueType');
+        next.type = 'bool';
+        old.replaceWith(next);
+        await next.updateComplete;
+        expect(jQuery('#node-input-valueType').val()).toBe('bool');
+        jQuery('#node-input-valueType').val('str');
+        expect(next.type).toBe('str');
+    });
+
     it('adopts a hidden input that is already in the markup', async () => {
         document.body.innerHTML = `
             <input type="hidden" id="node-input-valueType" value="num" />

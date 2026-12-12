@@ -86,6 +86,8 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
     /** What the user has typed and not yet committed. */
     @state() private _draft: string | null = null;
     @state() private _open = false;
+    /** The list shows what the current text matches. */
+    @state() private _answered = false;
     @state() private _items: ListboxItem[] = [];
     @state() private _activeId = '';
 
@@ -134,12 +136,14 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         window.clearTimeout(this._searchTimer);
         this._searchNumber++;
         this._open = false;
+        this._answered = false;
         this._items = [];
     }
 
     private _show(delay = 0): void {
         if (this.disabled || !this.search) return;
         this._open = true;
+        this._answered = false;
         window.clearTimeout(this._searchTimer);
         const number = ++this._searchNumber;
         this._searchTimer = window.setTimeout(async () => {
@@ -149,7 +153,9 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
             } catch {
                 // no suggestions: the text still commits
             }
-            if (number === this._searchNumber) this._items = items;
+            if (number !== this._searchNumber) return;
+            this._items = items;
+            this._answered = true;
         }, delay);
     }
 
@@ -218,7 +224,10 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
             case 'Escape':
                 // an open popover takes Escape itself, before it gets here
                 if (this._expanded) this._close();
-                else if (this._draft !== null && this._draft !== this.value) {
+                else if (
+                    this._draft !== null &&
+                    this._draft !== String(this.value)
+                ) {
                     this._draft = null;
                     this._close();
                 } else {
@@ -264,7 +273,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                 @blur=${() => this._commit()}
             />
             <span class="sr-only" role="status"
-                >${this._open ? t('combobox.results', { count: this._items.length }) : nothing}</span
+                >${this._answered ? t('combobox.results', { count: this._items.length }) : nothing}</span
             >
             <ha-ws-anchored-popover
                 .open=${expanded}
