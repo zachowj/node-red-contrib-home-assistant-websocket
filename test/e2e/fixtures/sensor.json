@@ -72,7 +72,8 @@
       { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
       { "property": "empty", "propertyType": "msg", "value": "", "valueType": "str" },
       { "property": "count", "propertyType": "flow", "value": "3", "valueType": "num" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" }
+      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
+      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
     ],
     "z": "flow-sensor",
     "x": 100,
@@ -144,7 +145,8 @@
     "inputOverride": "block",
     "outputProperties": [
       { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" }
+      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
+      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
     ],
     "z": "flow-sensor",
     "x": 300,
