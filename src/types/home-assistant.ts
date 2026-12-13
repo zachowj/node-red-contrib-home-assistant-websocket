@@ -176,6 +176,7 @@ export type SlimHassEntityRegistryEntry = Pick<
     | 'name'
     | 'original_name'
     | 'platform'
+    | 'translation_key'
 >;
 
 export interface HassFloor {
@@ -199,6 +200,6 @@ export type SlimHassEntity = {
     state: HomeAssistantEntity['state'];
     attributes: Pick<
         HassEntityStateAttributeBase,
-        'device_class' | 'friendly_name' | 'supported_features'
+        'device_class' | 'friendly_name' | 'icon' | 'supported_features'
     >;
 };

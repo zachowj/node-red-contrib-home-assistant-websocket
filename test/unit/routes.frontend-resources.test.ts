@@ -2,6 +2,7 @@ import {
     mdiHelpCircleOutline,
     mdiLightbulb,
     mdiLightbulbOutline,
+    mdiSofa,
 } from '@mdi/js';
 import { EventEmitter } from 'events';
 import { NodeAPI } from 'node-red';
@@ -26,7 +27,7 @@ describe('frontend resource routes', () => {
     let respond: (message: Message) => unknown;
 
     const callRoute = async (
-        name: 'translations' | 'icons',
+        name: 'translations' | 'icons' | 'mdi',
         query: Record<string, string>,
     ) => {
         const res = { json: vi.fn() };
@@ -482,6 +483,24 @@ describe('frontend resource routes', () => {
         it('returns {} when the category is missing', async () => {
             expect(await callRoute('icons', {})).toEqual({});
             expect(websocket.send).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('mdi', () => {
+        it('returns the paths of mdi: names without asking Home Assistant', async () => {
+            expect(
+                await callRoute('mdi', {
+                    names: 'mdi:sofa, mdi:no-such-icon,hass:x',
+                }),
+            ).toEqual({
+                'mdi:sofa': mdiSofa,
+                'mdi:no-such-icon': mdiHelpCircleOutline,
+            });
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
+
+        it('returns {} without names', async () => {
+            expect(await callRoute('mdi', {})).toEqual({});
         });
     });
 });

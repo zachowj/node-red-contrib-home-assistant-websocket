@@ -391,6 +391,68 @@ export const DataSource: Story = {
     },
 };
 
+// Paths of a few Material Design Icons, as the server resolves them
+const CALENDAR =
+    'M19,19H5V8H19M16,1V3H8V1H6V3H5C3.89,3 3,3.89 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5C21,3.89 20.1,3 19,3H18V1M17,12H12V17H17V12Z';
+const LIGHT =
+    'M12,2A7,7 0 0,0 5,9C5,11.38 6.19,13.47 8,14.74V17A1,1 0 0,0 9,18H15A1,1 0 0,0 16,17V14.74C17.81,13.47 19,11.38 19,9A7,7 0 0,0 12,2M9,21A1,1 0 0,0 10,22H14A1,1 0 0,0 15,21V20H9V21Z';
+const SOFA =
+    'M12.5 7C12.5 5.89 13.39 5 14.5 5H18C19.1 5 20 5.9 20 7V9.16C18.84 9.57 18 10.67 18 11.97V14H12.5V7M6 11.96V14H11.5V7C11.5 5.89 10.61 5 9.5 5H6C4.9 5 4 5.9 4 7V9.15C5.16 9.56 6 10.67 6 11.96M20.66 10.03C19.68 10.19 19 11.12 19 12.12V15H5V12C5 10.9 4.11 10 3 10S1 10.9 1 12V17C1 18.1 1.9 19 3 19V21H5V19H19V21H21V19C22.1 19 23 18.1 23 17V12C23 10.79 21.91 9.82 20.66 10.03Z';
+
+/** Home Assistant's icons: by domain, and one an entity sets itself. */
+export const WithIcons: Story = {
+    loaders: [
+        () => {
+            const fake = installFakeHaDataSource();
+            const list = entities(
+                ['calendar.jason', 'Jason'],
+                ['calendar.test', 'test'],
+                ['light.kitchen', 'Kitchen'],
+                ['light.sofa', 'Sofa Lamp'],
+            );
+            list['light.sofa'].attributes = {
+                friendly_name: 'Sofa Lamp',
+                icon: 'mdi:sofa',
+            };
+            fake.set('demo', 'entities', list);
+            fake.set('demo', 'icons', {
+                components: {
+                    calendar: { _: { default: CALENDAR } },
+                    light: { _: { default: LIGHT } },
+                },
+                entities: {},
+                named: { 'mdi:sofa': SOFA },
+            });
+            return {};
+        },
+    ],
+    render: () => html`
+        <ha-ws-entity-selector
+            label="Entity"
+            server-id="demo"
+            value="calendar.jason"
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = selector(canvasElement);
+        const pathOf = (root: Element | null) =>
+            root?.querySelector('svg.ha-icon path')?.getAttribute('d');
+        await waitFor(() =>
+            expect(pathOf(shadow(el, '#control'))).toBe(CALENDAR),
+        );
+        await openPicker(userEvent, el);
+        const option = (id: string) =>
+            shadowAll(el, '[role="option"]').find(
+                (o) => o.getAttribute('data-value') === id,
+            ) ?? null;
+        await waitFor(() =>
+            expect(pathOf(option('calendar.test'))).toBe(CALENDAR),
+        );
+        await expect(pathOf(option('light.kitchen'))).toBe(LIGHT);
+        await expect(pathOf(option('light.sofa'))).toBe(SOFA);
+    },
+};
+
 export const NotFound: Story = {
     name: 'Id the server does not have',
     loaders: [

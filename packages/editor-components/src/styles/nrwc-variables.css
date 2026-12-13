@@ -30,6 +30,13 @@
         sans-serif
     );
     --nrwc-font-size: var(--red-ui-primary-font-size, 14px);
+    --nrwc-font-family-monospace: var(
+        --red-ui-monospace-font,
+        Menlo,
+        Consolas,
+        'DejaVu Sans Mono',
+        monospace
+    );
 
     /* --- Text colors --- */
     --nrwc-text-color: var(--red-ui-node-label-color, #555);

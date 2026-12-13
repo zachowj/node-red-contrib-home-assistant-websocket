@@ -189,6 +189,19 @@ export default class FrontendResources {
         return mergeEntries(wanted.map((name) => cache.get(key(name))));
     }
 
+    /**
+     * The SVG paths of `mdi:` names, such as the icons entities set
+     * themselves. Names that aren't `mdi:` ones are left out.
+     */
+    async getMdiPaths(names: string[]): Promise<Record<string, string>> {
+        const wanted = names.filter((name) => name.startsWith(MDI_PREFIX));
+        if (wanted.length === 0) return {};
+        const mdi = await this.#loadMdi();
+        return Object.fromEntries(
+            wanted.map((name) => [name, resolveMdiPath(mdi, name)]),
+        );
+    }
+
     async #resolveIcons(resources: HassIcons): Promise<HassIcons> {
         const mdi = await this.#loadMdi();
         const resolve = (value: unknown): unknown => {
