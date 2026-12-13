@@ -6,6 +6,7 @@ import InputOutputController, {
     InputOutputControllerOptions,
 } from '../../common/controllers/InputOutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import { getErrorData } from '../../common/errors/inputErrorHandler';
 import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import State from '../../common/State';
@@ -172,44 +173,37 @@ export default class TriggerStateController extends ExposeAsController {
     #getConstraintTargetData(
         constraint: Constraint,
         triggerEvent: TriggerEvent,
-    ) {
-        const isTargetThisEntity =
-            constraint.targetType === TargetType.ThisEntity;
-        const entityId = isTargetThisEntity
-            ? triggerEvent.entity_id
-            : constraint.targetValue;
-        const entity = isTargetThisEntity
-            ? triggerEvent
-            : (this.homeAssistant.websocket.getState(
-                  entityId,
-              ) as DeepReadonly<HassEntity>);
+    ): TargetData {
+        if (constraint.targetType === TargetType.ThisEntity) {
+            return {
+                entityId: triggerEvent.entity_id,
+                state: triggerEvent,
+            };
+        }
 
-        if (entity === null) {
+        const entityId = constraint.targetValue;
+        const entity = this.homeAssistant.websocket.getState(entityId);
+
+        if (entity == null) {
             throw new ConfigError([
                 'trigger-state.error.entity_id_not_found',
                 { entity_id: entityId },
             ]);
         }
 
-        const targetData: TargetData = {
-            entityId,
-            state: entity,
-        };
-
-        if (
-            !isTargetThisEntity &&
+        const state: DeepReadonly<HassEntity> | TriggerEvent =
             constraint.propertyType === PropertyType.CurrentState
-        ) {
-            targetData.state = {
-                entity_id: entityId,
-                old_state: null,
-                new_state: this.homeAssistant.websocket.getState(
-                    entityId,
-                ) as DeepReadonly<HassEntity>,
-            };
-        }
+                ? {
+                      entity_id: entityId,
+                      old_state: null,
+                      new_state: entity,
+                  }
+                : entity;
 
-        return targetData;
+        return {
+            entityId,
+            state,
+        };
     }
 
     async #getCustomOutputsComparatorResults(
@@ -352,7 +346,7 @@ export default class TriggerStateController extends ExposeAsController {
         return true;
     }
 
-    public onInputTesting(message: NodeMessage): boolean {
+    public async onInputTesting(message: NodeMessage): Promise<boolean> {
         const {
             entity_id: entityId,
             new_state: newState,
@@ -365,7 +359,13 @@ export default class TriggerStateController extends ExposeAsController {
                 event: message.payload,
             };
 
-            this.onEntityStateChanged(evt as HassStateChangedEvent);
+            try {
+                await this.onEntityStateChanged(evt as HassStateChangedEvent);
+            } catch (e) {
+                const { error, statusMessage } = getErrorData(e);
+                this.node.error(error);
+                this.status.setFailed(statusMessage);
+            }
         }
         return true;
     }
