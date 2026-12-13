@@ -392,7 +392,7 @@ describe('row shell', () => {
         expect(el.opened).toBe(0);
     });
 
-    it('lays out a 100px label column and a 70% control', async () => {
+    it('lays out a 100px label column, and a control that fills the rest', async () => {
         const el = await mount<NRTextField>('ha-ws-text-field', {
             label: 'A very long translated label Zustandsänderungsbenachrichtigung',
         });
@@ -403,7 +403,8 @@ describe('row shell', () => {
         expect(label.width).toBe(100);
         expect(label.height).toBeGreaterThan(input.height);
         expect($(el, 'label').scrollWidth).toBeLessThanOrEqual(100);
-        expect(input.width).toBeCloseTo(420, 0);
+        // the row, less the label and the gap
+        expect(input.width).toBeCloseTo(600 - 100 - 4, 0);
         expect(input.height).toBe(34);
         expect(getComputedStyle(el).marginBottom).toBe('12px');
     });
