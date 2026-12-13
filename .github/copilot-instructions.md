@@ -6,7 +6,7 @@ Node-RED extension providing WebSocket and REST API integration with Home Assist
 
 **Tech Stack:**
 
-- **Runtime**: Node.js v20+, Node-RED v3.1.1+
+- **Runtime**: Node.js v22+, Node-RED v4.0.0+
 - **Language**: TypeScript (separate configs for server and editor)
 - **Package Manager**: pnpm, version pinned in `package.json` `packageManager` (never use npm)
 - **Build System**: Custom `build.mjs` (esbuild, Sass, HTML/Markdown processing)
@@ -294,8 +294,8 @@ enum Queue {
 
 ## CI/CD Validation
 
-- **Node Versions**: CI tests Node.js 20/22/24/26
-- **Node-RED Versions**: CI tests 3.1.1, ^3, ^4 and ^5
+- **Node Versions**: CI tests Node.js 22/24/26
+- **Node-RED Versions**: CI tests 4.0.0, ^4 and ^5
 - **Pre-commit**: Husky runs `pnpm test`
 - **Pre-push**: Husky runs `pnpm run lint` and `pnpm run test`
 - **Lint-staged**: auto-fixes ESLint/Prettier on staged files

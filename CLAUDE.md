@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A Node-RED node package (`node-red-contrib-home-assistant-websocket`) that talks to Home Assistant over WebSocket and REST. Requirements: Node.js >= 20, Node-RED >= 3.1.1, Home Assistant >= 2024.3. Use **pnpm** (version pinned in `packageManager`), not npm.
+A Node-RED node package (`node-red-contrib-home-assistant-websocket`) that talks to Home Assistant over WebSocket and REST. Requirements: Node.js >= 22, Node-RED >= 4.0.0, Home Assistant >= 2024.3. Use **pnpm** (version pinned in `packageManager`), not npm.
 
 ## Commands
 
