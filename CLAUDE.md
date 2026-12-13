@@ -17,7 +17,7 @@ pnpm vitest run test/unit/nodes/action          # one directory
 pnpm vitest run test/unit/helpers/url.test.ts -t "name"   # one file / one test
 pnpm test:coverage
 pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
-pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 3.1.1 and 5
+pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
 pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
@@ -79,7 +79,7 @@ Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `home
 
 ### Editor e2e (`test/e2e/`)
 
-A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first; `run.mjs` runs it once per Node-RED version (`node-red-3` is an alias of 3.1.1). Husky and `pnpm test` skip it; the CI `browser` job runs it. Browsers: `pnpm exec playwright install chromium`.
+A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first. Husky and `pnpm test` skip it; the CI `browser` job runs it. Browsers: `pnpm exec playwright install chromium`.
 
 - Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
 - `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.

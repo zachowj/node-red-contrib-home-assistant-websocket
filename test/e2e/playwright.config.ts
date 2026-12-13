@@ -1,11 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { NODE_RED_PACKAGE } from './env';
-
 export default defineConfig({
     testDir: __dirname,
     testMatch: '*.spec.ts',
-    outputDir: `../../test-results/${NODE_RED_PACKAGE}`,
+    outputDir: '../../test-results',
     globalSetup: './global-setup.ts',
     // One Node-RED serves every test, and none of them deploys
     fullyParallel: true,
