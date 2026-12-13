@@ -1,42 +1,48 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name">
         <span data-i18n="ha-sensor.label.name"></span>
     </label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-entityConfig">
         <span data-i18n="ha-sensor.label.entity_config"></span>
     </label>
     <input type="text" id="node-input-entityConfig" />
 </div>
 
+<ha-ws-compound-field id="sensor-state-row">
+    <ha-ws-typed-input
+        id="node-input-state"
+        type-field="stateType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-stateType" />
+
+<ha-ws-compound-field id="sensor-available-row">
+    <ha-ws-typed-input
+        id="node-input-available"
+        type-field="availableType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-availableType" />
+
 <div class="form-row">
-    <label for="node-input-state">
-        <span data-i18n="ha-sensor.label.state"></span>
-    </label>
-    <input type="text" id="node-input-state" style="width: 70%" />
-    <input type="hidden" id="node-input-stateType" />
+    <ha-ws-editable-list id="attributes" sortable></ha-ws-editable-list>
 </div>
 
 <div class="form-row">
-    <label for="node-input-available">
-        <span data-i18n="ha-sensor.label.available"></span>
-    </label>
-    <input type="text" id="node-input-available" style="width: 70%" />
-    <input type="hidden" id="node-input-availableType" />
+    <ha-ws-output-properties
+        id="sensor-output-properties"
+    ></ha-ws-output-properties>
 </div>
 
-<div class="form-row">
-    <ol id="attributes"></ol>
-</div>
-
-<div class="form-row"><ol id="custom-outputs"></ol></div>
-
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-inputOverride">
         <span data-i18n="ha-sensor.label.input_override"></span>
     </label>

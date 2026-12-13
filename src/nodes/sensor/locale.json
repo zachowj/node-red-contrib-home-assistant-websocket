@@ -11,7 +11,9 @@
       },
       "name": "Name",
       "resend": "Resend state, attributes, and available",
-      "state": "State"
+      "state": "State",
+      "attribute_key": "Attribute key",
+      "attribute_value": "Value"
     }
   }
 }

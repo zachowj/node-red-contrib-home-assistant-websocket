@@ -1,0 +1,62 @@
+import { expect } from '@playwright/test';
+
+import { done, exportNode, openNode, test } from './helpers/editor';
+
+async function pickType(
+    page: import('@playwright/test').Page,
+    inputId: string,
+    type: string,
+) {
+    const types = page.locator(`#${inputId} .type-select`);
+    await types.getByRole('button').click();
+    await types.locator(`[role="option"][data-value="${type}"]`).click();
+}
+
+for (const [id, type] of [
+    ['sensor-default', 'ha-sensor'],
+    ['binary-sensor-default', 'ha-binary-sensor'],
+] as const) {
+    test(`${type}: saves a new attribute and typed state`, async ({
+        editor,
+    }) => {
+        await openNode(editor, id);
+
+        await pickType(editor, 'node-input-state', 'flow');
+        await editor.locator('#node-input-state input').fill('a.b');
+        await pickType(editor, 'node-input-available', 'msg');
+        await editor
+            .locator('#node-input-available input')
+            .fill('payload.available');
+
+        const attributes = editor.locator('#attributes');
+        await attributes.getByRole('button', { name: 'Add' }).click();
+        const row = attributes.locator('li.row').last();
+        await row.locator('input').first().fill('temperature');
+        const typed = row.locator('ha-ws-typed-input');
+        const typeSelect = typed.locator('.type-select');
+        await typeSelect.getByRole('button').click();
+        await typeSelect.locator('[role="option"][data-value="num"]').click();
+        await typed.locator('input').fill('21');
+
+        await done(editor);
+
+        const saved = await exportNode(editor, id);
+        expect(saved).toMatchObject({
+            state: 'a.b',
+            stateType: 'flow',
+            available: 'payload.available',
+            availableType: 'msg',
+        });
+        expect(saved.attributes).toEqual([
+            { property: 'temperature', value: '21', valueType: 'num' },
+        ]);
+    });
+
+    test(`${type}: keeps converted rows aligned`, async ({ editor }) => {
+        await openNode(editor, id);
+        await expect(editor.locator('#node-input-state')).toBeVisible();
+        await expect(editor.locator('#node-input-available')).toBeVisible();
+        await expect(editor.locator('#attributes')).toBeVisible();
+        await expect(editor.locator('ha-ws-output-properties')).toBeVisible();
+    });
+}

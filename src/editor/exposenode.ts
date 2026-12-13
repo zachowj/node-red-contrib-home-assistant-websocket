@@ -181,16 +181,9 @@ export function validateAvailableCompanion(
 ): boolean {
     const $available = $('#node-input-available');
     if ($available.length) {
-        try {
-            available = String($available.typedInput('value') ?? '');
-            availableType = String($available.typedInput('type') ?? '');
-        } catch {
-            available =
-                ($('#node-input-available').val() as string) ?? available;
-            availableType =
-                ($('#node-input-availableType').val() as string) ??
-                availableType;
-        }
+        available = ($('#node-input-available').val() as string) ?? available;
+        availableType =
+            ($('#node-input-availableType').val() as string) ?? availableType;
     } else if (editorNode) {
         available = available ?? editorNode.available;
         availableType = availableType ?? editorNode.availableType;
