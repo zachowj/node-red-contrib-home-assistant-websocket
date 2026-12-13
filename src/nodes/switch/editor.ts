@@ -1,14 +1,13 @@
-import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
-
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../../const';
+import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
-import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import { outputValueTypes } from '../../editor/output-value-types';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -60,7 +59,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
                 {
                     property: 'payload',
                     propertyType: 'msg',
-                    value: '',
+                    value: EntityStateCastType.String,
                     valueType: 'entityState',
                 },
             ],
@@ -73,11 +72,9 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
 
         saveEntityType(EntityType.Switch);
 
-        const outputs = element<NROutputProperties>('switch-outputs');
-        outputs.valueTypes = outputValueTypes([
+        setOutputProperties('switch-outputs', this.outputProperties, [
             'entityState',
-        ]) as NROutputProperties['valueTypes'];
-        outputs.value = this.outputProperties as NROutputProperties['value'];
+        ]);
 
         $('#node-input-outputOnStateChange').on('change', function () {
             $('#ha-custom-ouputs').toggle($(this).is(':checked'));
@@ -86,8 +83,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
         insertSocialBar('switch');
     },
     oneditsave: function () {
-        this.outputProperties =
-            element<NROutputProperties>('switch-outputs').value;
+        this.outputProperties = getOutputProperties('switch-outputs');
         $('#node-input-inputs').val(
             $('#node-input-enableInput').is(':checked') ? 1 : 0,
         );

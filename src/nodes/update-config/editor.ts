@@ -1,14 +1,13 @@
-import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
-
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
-import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
-import { outputValueTypes } from '../../editor/output-value-types';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
@@ -53,17 +52,12 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
             $('#node-input-entityConfig').val('_ADD_');
         }
 
-        const outputs = element<NROutputProperties>('update-config-outputs');
-        outputs.valueTypes =
-            outputValueTypes() as NROutputProperties['valueTypes'];
-        outputs.value = this.outputProperties as NROutputProperties['value'];
+        setOutputProperties('update-config-outputs', this.outputProperties);
 
         insertSocialBar('update-config');
     },
     oneditsave: function () {
-        this.outputProperties = element<NROutputProperties>(
-            'update-config-outputs',
-        ).value;
+        this.outputProperties = getOutputProperties('update-config-outputs');
     },
 };
 

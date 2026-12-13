@@ -1,9 +1,7 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
 
@@ -13,7 +11,10 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { outputValueTypes } from '../../editor/output-value-types';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
@@ -112,17 +113,12 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         // the rows above are wired up: show the stored protocol and method
         $('#node-input-protocol').trigger('change');
 
-        const outputs = element<NROutputProperties>('api-outputs');
-        outputs.valueTypes = outputValueTypes([
-            'results',
-        ]) as NROutputProperties['valueTypes'];
-        outputs.value = this.outputProperties as NROutputProperties['value'];
+        setOutputProperties('api-outputs', this.outputProperties, ['results']);
 
         insertSocialBar('API');
     },
     oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
-        this.outputProperties =
-            element<NROutputProperties>('api-outputs').value;
+        this.outputProperties = getOutputProperties('api-outputs');
     },
 };
 

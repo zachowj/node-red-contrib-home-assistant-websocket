@@ -55,7 +55,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       },
       {
@@ -88,7 +88,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       },
       {
@@ -213,6 +213,12 @@
         "propertyType": "msg",
         "value": "mystery",
         "valueType": "entityState"
+      },
+      {
+        "property": "unset",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
       }
     ],
     "name": "state-casts",
@@ -316,7 +322,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       },
       {

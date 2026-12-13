@@ -80,3 +80,22 @@ test('switch: shows the outputs only when it sends on changes', async ({
     await editor.locator('#node-input-outputOnStateChange').check();
     await expect(outputs(editor)).toBeVisible();
 });
+
+for (const type of ['ha-button', 'ha-switch']) {
+    test(`${type}: a new node outputs the entity state as a string`, async ({
+        editor,
+    }) => {
+        const defaults = await editor.evaluate(
+            (type) =>
+                (window as any).RED.nodes.getType(type).defaults
+                    .outputProperties.value,
+            type,
+        );
+        expect(defaults).toContainEqual(
+            expect.objectContaining({
+                valueType: 'entityState',
+                value: 'string',
+            }),
+        );
+    });
+}

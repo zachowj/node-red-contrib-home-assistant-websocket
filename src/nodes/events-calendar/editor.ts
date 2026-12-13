@@ -1,11 +1,9 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
@@ -16,7 +14,10 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { outputValueTypes } from '../../editor/output-value-types';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
@@ -113,21 +114,18 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             filter.types = [TypedInputTypes.String, TypedInputTypes.JSONata];
             filter.label = filterRow.label;
 
-            const outputs = element<NROutputProperties>(
+            setOutputProperties(
                 'events-calendar-outputs',
+                this.outputProperties,
+                ['calendarItem'],
             );
-            outputs.valueTypes = outputValueTypes([
-                'calendarItem',
-            ]) as NROutputProperties['valueTypes'];
-            outputs.value = this
-                .outputProperties as NROutputProperties['value'];
 
             insertSocialBar('events-calendar');
         },
         oneditsave: function () {
-            this.outputProperties = element<NROutputProperties>(
+            this.outputProperties = getOutputProperties(
                 'events-calendar-outputs',
-            ).value;
+            );
         },
     };
 

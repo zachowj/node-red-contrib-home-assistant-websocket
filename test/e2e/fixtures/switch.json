@@ -64,7 +64,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       }
     ],
@@ -94,7 +94,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       },
       {
@@ -209,6 +209,12 @@
         "property": "mystery",
         "propertyType": "msg",
         "value": "mystery",
+        "valueType": "entityState"
+      },
+      {
+        "property": "unset",
+        "propertyType": "msg",
+        "value": "",
         "valueType": "entityState"
       }
     ],
@@ -328,7 +334,7 @@
       {
         "property": "payload",
         "propertyType": "msg",
-        "value": "",
+        "value": "string",
         "valueType": "entityState"
       }
     ],

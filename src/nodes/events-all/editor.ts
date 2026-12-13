@@ -1,9 +1,7 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
@@ -14,7 +12,10 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { outputValueTypes } from '../../editor/output-value-types';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -111,17 +112,14 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
             },
         );
 
-        const outputs = element<NROutputProperties>('events-all-outputs');
-        outputs.valueTypes = outputValueTypes([
+        setOutputProperties('events-all-outputs', this.outputProperties, [
             'eventData',
-        ]) as NROutputProperties['valueTypes'];
-        outputs.value = this.outputProperties as NROutputProperties['value'];
+        ]);
 
         insertSocialBar('events-all');
     },
     oneditsave: function () {
-        this.outputProperties =
-            element<NROutputProperties>('events-all-outputs').value;
+        this.outputProperties = getOutputProperties('events-all-outputs');
     },
 };
 
