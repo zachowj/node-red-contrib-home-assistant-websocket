@@ -13,12 +13,7 @@ import { property, query, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
-import {
-    ICON_STYLES,
-    injectIconStylesheets,
-    isSvgIcon,
-    renderIcon,
-} from '../../utils/icons.js';
+import { ICON_STYLES, isSvgIcon, renderIcon } from '../../utils/icons.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
@@ -26,7 +21,7 @@ import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
 export interface NRSelectItem {
     value: string;
     label: string;
-    /** An inline SVG string or a CSS class string, e.g. `fa fa-envelope-o`. */
+    /** An inline SVG string, e.g. from `FA_ICONS`; anything else is ignored. */
     icon?: string;
 }
 
@@ -34,7 +29,7 @@ export interface NRSelectItem {
  * Select-only combobox for a fixed set of options: a button that opens a
  * listbox in a popover.
  *
- * An item with an `icon` shows only the icon on the button (its label stays
+ * An item with an SVG `icon` shows only the icon on the button (its label stays
  * the accessible name) and both in the list. A `value` that is not among the
  * items is kept and shown as it is.
  *
@@ -189,12 +184,6 @@ export class NRSelect extends ValueElementMixin(LitElement) {
     }
 
     protected override updated(changed: PropertyValues<this>): void {
-        const hasCssIcons = this.items.some(
-            (item) => item.icon && !isSvgIcon(item.icon),
-        );
-        if (hasCssIcons && this.shadowRoot) {
-            injectIconStylesheets(this.shadowRoot);
-        }
         if (changed.has('opened') && this.opened) this._focusList();
     }
 
@@ -265,7 +254,8 @@ export class NRSelect extends ValueElementMixin(LitElement) {
 
     private _renderValue() {
         const item = this._selected;
-        if (!item?.icon) {
+        // only an SVG icon can stand in for the label
+        if (!item || !isSvgIcon(item.icon)) {
             return html`<span class="value text"
                 >${item?.label ?? this.value}</span
             >`;

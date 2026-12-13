@@ -9,7 +9,8 @@ import { live } from 'lit/directives/live.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
-import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
+import { isSvgIcon } from '../../utils/icons.js';
 import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
@@ -362,7 +363,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             border-left: 1px solid var(--nrwc-border-color, #ccc);
             font-size: 10px;
             color: var(--nrwc-text-color-secondary, #888);
-            letter-spacing: 2px;
+            gap: 2px;
             background: var(--nrwc-input-background, #fff);
         }
 
@@ -774,7 +775,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         date: {
             value: 'date',
             label: 'typedInput.type.date',
-            icon: 'fa fa-clock-o',
+            icon: FA_ICONS.clock,
             hasValue: false,
             options: [
                 { value: '', label: 'typedInput.date.ms' },
@@ -895,7 +896,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         cred: {
             value: 'cred',
             label: 'typedInput.type.cred',
-            icon: 'fa fa-lock',
+            icon: FA_ICONS.lock,
             inputType: 'password',
         },
         node: {
@@ -923,7 +924,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         'conf-types': {
             value: 'conf-types',
             label: 'typedInput.type.conf-types',
-            icon: 'fa fa-cog',
+            icon: FA_ICONS.cog,
             hasValue: false,
             options: (): TypedInputOption[] => {
                 const getDefs = getRed()?.nodes?.registry?.getNodeDefinitions;
@@ -987,7 +988,6 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
     protected override firstUpdated(changed: PropertyValues) {
         super.firstUpdated(changed);
-        if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
     }
 
     protected override updated(changed: PropertyValues) {
@@ -1060,7 +1060,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                 .map((store) => ({
                     value: store,
                     label: store,
-                    icon: 'fa fa-database',
+                    icon: FA_ICONS.database,
                 }));
         }
         if (getRed()?.utils?.getContextKeys) {
@@ -1525,11 +1525,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                     credMasked
                         ? html`
                               <div class="cred-masked">
-                                  <i class="fa fa-asterisk"></i
-                                  ><i class="fa fa-asterisk"></i
-                                  ><i class="fa fa-asterisk"></i
-                                  ><i class="fa fa-asterisk"></i
-                                  ><i class="fa fa-asterisk"></i>
+                                  ${unsafeHTML(FA_ICONS.asterisk.repeat(5))}
                               </div>
                               <div class="cred-buttons">
                                   <button
@@ -1540,7 +1536,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                                       title=${t('typedInput.editCredential')}
                                       aria-label=${t('typedInput.editCredential')}
                                   >
-                                      <i class="fa fa-pencil"></i>
+                                      ${unsafeHTML(FA_ICONS.pencil)}
                                   </button>
                               </div>
                           `
@@ -1578,7 +1574,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                                   title=${t('typedInput.expand')}
                                   aria-label=${t('typedInput.expand')}
                               >
-                                  <i class="fa fa-ellipsis-h"></i>
+                                  ${unsafeHTML(FA_ICONS.ellipsisH)}
                               </button>
                           `
                         : ''
@@ -1602,9 +1598,9 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                 title=${toggle}
                 aria-label=${toggle}
             >
-                <i
-                    class="fa ${this._passwordVisible ? 'fa-eye-slash' : 'fa-eye'}"
-                ></i>
+                ${unsafeHTML(
+                    this._passwordVisible ? FA_ICONS.eyeSlash : FA_ICONS.eye,
+                )}
             </button>
             ${
                 this._credEditing
@@ -1616,7 +1612,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                           title=${t('common.cancel')}
                           aria-label=${t('common.cancel')}
                       >
-                          <i class="fa fa-times"></i>
+                          ${unsafeHTML(FA_ICONS.times)}
                       </button>`
                     : ''
             }

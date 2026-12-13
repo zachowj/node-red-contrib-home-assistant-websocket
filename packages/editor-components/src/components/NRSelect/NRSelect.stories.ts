@@ -12,6 +12,7 @@ import {
     shadow,
     shadowAll,
 } from '../../test-helpers/play.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
 import type { NRSelectItem } from './NRSelect.js';
 
 function select(canvasElement: HTMLElement): SelectLike {
@@ -24,7 +25,6 @@ function shown(el: SelectLike) {
     return {
         text: button.textContent?.trim() ?? '',
         svg: button.querySelector('.nrwc-icon svg'),
-        faClass: button.querySelector('i')?.className ?? null,
     };
 }
 
@@ -136,24 +136,26 @@ export const WithSvgIcons: Story = {
 export const WithFontAwesomeIcons: Story = {
     args: {
         items: [
-            { label: 'envelope', value: 'envelope', icon: 'fa fa-envelope-o' },
-            { label: 'tag', value: 'tag', icon: 'fa fa-tag' },
-            { label: 'star', value: 'star', icon: 'fa fa-star' },
+            { label: 'database', value: 'database', icon: FA_ICONS.database },
+            { label: 'settings', value: 'cog', icon: FA_ICONS.cog },
+            { label: 'locked', value: 'lock', icon: FA_ICONS.lock },
         ],
-        value: 'envelope',
+        value: 'database',
     },
     play: async ({ canvasElement, userEvent }) => {
         const el = select(canvasElement);
-        await waitFor(() => expect(shown(el).faClass).toBe('fa fa-envelope-o'));
-
-        await pick(userEvent, el, 'star');
-        await waitFor(() => expect(shown(el).faClass).toBe('fa fa-star'));
-        // the stylesheet reaches into the shadow root, so the glyph renders
         await waitFor(() =>
-            expect(
-                getComputedStyle(shadow(el, 'button i'), '::before').content,
-            ).not.toBe('none'),
+            expect(shown(el).svg?.classList.contains('fa-icon')).toBe(true),
         );
+
+        await pick(userEvent, el, 'lock');
+        await waitFor(() => expect(el.value).toBe('lock'));
+        // the glyph draws in its 13px box
+        await waitFor(() => {
+            const box = shown(el).svg!.getBoundingClientRect();
+            expect(box.width).toBeGreaterThan(0);
+            expect(box.height).toBeGreaterThan(0);
+        });
     },
 };
 

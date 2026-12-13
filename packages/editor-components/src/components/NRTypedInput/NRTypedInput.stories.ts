@@ -12,6 +12,7 @@ import {
     type SelectLike,
     shadow,
 } from '../../test-helpers/play.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
 import type { NRTypedInput } from './NRTypedInput.js';
 
 /** The nth <ha-ws-typed-input> in the story. */
@@ -716,7 +717,7 @@ export const MultiSelect: Story = {
                         {
                             value: 'methods',
                             label: 'methods',
-                            icon: 'fa fa-list',
+                            icon: FA_ICONS.cog,
                             options: [
                                 { value: 'GET', label: 'GET' },
                                 { value: 'POST', label: 'POST' },
@@ -753,7 +754,7 @@ export const MultiSelect: Story = {
 
 // ─── Custom Types ───────────────────────────────────────────────────────────
 
-/** Custom type definitions with a mix of SVG icons, FA icons, and text-only labels. */
+/** Custom type definitions with a mix of SVG icons, Font Awesome glyphs, and text-only labels. */
 export const CustomTypes: Story = {
     args: {
         types: [
@@ -762,8 +763,8 @@ export const CustomTypes: Story = {
             { value: 'global', label: 'global.', icon: svgIconGlobal },
             { value: 'str', label: 'string', icon: svgIconStr },
             { value: 'num', label: 'number', icon: svgIconNum },
-            { value: 'envelope', label: 'envelope', icon: 'fa fa-envelope-o' },
-            { value: 'tag', label: 'tag', icon: 'fa fa-tag' },
+            { value: 'database', label: 'database', icon: FA_ICONS.database },
+            { value: 'lock', label: 'lock', icon: FA_ICONS.lock },
             {
                 value: 'bool',
                 label: 'boolean',
