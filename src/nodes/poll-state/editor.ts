@@ -1,3 +1,10 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { TransformType } from '../../common/TransformState';
@@ -8,17 +15,22 @@ import {
     TimeUnit,
     TypedInputTypes,
 } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
 import * as ifState from '../../editor/components/ifstate';
 import * as haOutputs from '../../editor/components/output-properties';
 import {
     DeprecatedSettingType,
     renderDeprecatedSettings,
 } from '../../editor/deprecated_settings';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
+import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -123,29 +135,40 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
+        const entity = element<HaEntitySelector>('node-input-entityId');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            entity.serverId = serverId;
+        });
+        entity.serverId = haServer.getSelectedServerId();
+        entity.label = i18n('poll-state.label.entity_id');
+        requireValue(entity);
         exposeNode.init(this);
-        hassAutocomplete({ root: '#node-input-entityId' });
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        $('#node-input-updateInterval').typedInput({
-            types: [TypedInputTypes.Number, TypedInputTypes.JSONata],
-            typeField: '#node-input-updateIntervalType',
-        });
+        const updateIntervalRow = element<NRCompoundField>(
+            'poll-state-updateInterval',
+        );
+        updateIntervalRow.label = i18n('poll-state.label.update_interval');
+        const updateInterval = element<NRTypedInput>(
+            'node-input-updateInterval',
+        );
+        updateInterval.types = [
+            TypedInputTypes.Number,
+            TypedInputTypes.JSONata,
+        ];
+        updateInterval.label = updateIntervalRow.label;
 
         ifState.init(
             '#node-input-ifState',
             '#node-input-ifStateType',
             '#node-input-ifStateOperator',
         );
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                'entity',
-                'entityId',
-                'entityState',
-                'timeSinceChangedMs',
-            ],
-        });
+        setOutputProperties('poll-state-outputs', this.outputProperties, [
+            'entity',
+            'entityId',
+            'entityState',
+            'timeSinceChangedMs',
+        ]);
 
         insertSocialBar('poll-state');
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
@@ -157,7 +180,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
                 ? 2
                 : 1;
         $('#node-input-outputs').val(outputs);
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('poll-state-outputs');
     },
 };
 

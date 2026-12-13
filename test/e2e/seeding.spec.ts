@@ -7,9 +7,11 @@ test('seeded registry data reaches an editor widget', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'current-state-default');
 
-    await editor.locator('#node-input-entity_id').fill('front');
+    const entity = editor.locator('#node-input-entity_id');
+    await entity.locator('.field').click();
+    await entity.locator('.search input').fill('front');
 
-    await expect(editor.locator('.ui-autocomplete li')).toContainText(
-        'Front door',
-    );
+    await expect(
+        entity.getByRole('option', { name: /Front door/ }),
+    ).toBeVisible();
 });

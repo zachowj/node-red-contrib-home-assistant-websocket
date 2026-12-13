@@ -1,3 +1,10 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import {
@@ -6,15 +13,20 @@ import {
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
 import * as ifState from '../../editor/components/ifstate';
 import * as haOutputs from '../../editor/components/output-properties';
 import {
     DeprecatedSettingType,
     renderDeprecatedSettings,
 } from '../../editor/deprecated_settings';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
@@ -92,8 +104,12 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
-        hassAutocomplete({ root: '#node-input-entity_id' });
+        const entity = element<HaEntitySelector>('node-input-entity_id');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            entity.serverId = serverId;
+        });
+        entity.serverId = haServer.getSelectedServerId();
+        entity.label = i18n('api-current-state.label.entity_id');
 
         ifState.init(
             '#node-input-halt_if',
@@ -115,26 +131,24 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             },
         );
 
-        $('#node-input-for').typedInput({
-            default: TypedInputTypes.Number,
-            types: [
-                TypedInputTypes.Number,
-                TypedInputTypes.JSONata,
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-            ],
-            typeField: '#node-input-forType',
-        });
+        const forRow = element<NRCompoundField>('for-row');
+        forRow.label = i18n('api-current-state.label.for');
+        const forInput = element<NRTypedInput>('node-input-for');
+        forInput.types = [
+            TypedInputTypes.Number,
+            TypedInputTypes.JSONata,
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+        ];
+        forInput.label = forRow.label;
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                'entity',
-                'entityId',
-                'entityState',
-                'timeSinceChangedMs',
-            ],
-        });
+        setOutputProperties('current-state-outputs', this.outputProperties, [
+            'entity',
+            'entityId',
+            'entityState',
+            'timeSinceChangedMs',
+        ]);
 
         insertSocialBar('current-state');
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
@@ -145,7 +159,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             $('#node-input-halt_if_type').val() === 'habool';
         const outputs = useIfState ? 2 : 1;
         $('#node-input-outputs').val(outputs);
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('current-state-outputs');
     },
 };
 
