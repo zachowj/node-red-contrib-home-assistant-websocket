@@ -24,7 +24,7 @@
     "test": "vitest --run",
     "test:browser": "pnpm --filter @ha-websocket/editor-components test:browser && pnpm build && pnpm test:e2e",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "node test/e2e/run.mjs",
+    "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
     "test:watch": "vitest"
   },
   "repository": {
@@ -118,7 +118,6 @@
     "merge-json": "0.1.0-b.3",
     "nock": "^14.0.17",
     "node-red": "^5.0.10",
-    "node-red-3": "npm:node-red@3.1.1",
     "node-red-node-test-helper": "^0.3.6",
     "postcss": "^8.5.34",
     "prettier": "^3.9.10",

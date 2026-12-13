@@ -5,7 +5,7 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 
-import { NODE_RED_PACKAGE, SERVER_ID } from './env';
+import { SERVER_ID } from './env';
 import { readFixtures } from './fixtures';
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
@@ -70,8 +70,8 @@ export default async function globalSetup() {
         }),
     );
 
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- the version is picked at run time
-    const RED = require(NODE_RED_PACKAGE);
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded after the user dir is set up
+    const RED = require('node-red');
     const server = http.createServer();
     const settings = {
         userDir,
@@ -85,7 +85,7 @@ export default async function globalSetup() {
         logging: { console: { level: 'fatal' } },
     };
     RED.init(server, settings);
-    // Node-RED 3 and 5 both expose the admin app as an express app
+    // Node-RED exposes the admin app as an express app
     server.on('request', RED.httpAdmin);
     await new Promise<void>((resolve) =>
         server.listen(0, '127.0.0.1', resolve),
@@ -94,12 +94,6 @@ export default async function globalSetup() {
 
     const { port } = server.address() as { port: number };
     // Inherited by the test workers
-    process.env.E2E_NODE_RED_VERSION = JSON.parse(
-        await fs.readFile(
-            require.resolve(`${NODE_RED_PACKAGE}/package.json`),
-            'utf-8',
-        ),
-    ).version;
     process.env.E2E_BASE_URL = `http://127.0.0.1:${port}`;
 
     return async () => {

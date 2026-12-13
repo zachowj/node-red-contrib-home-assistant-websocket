@@ -23,10 +23,6 @@ export const test = base.extend<{ editor: Page }>({
             SERVER_ID,
         );
         await expect(page.locator('#red-ui-loading-progress')).toBeHidden();
-        // Guards against both runs serving the same Node-RED
-        expect(await page.evaluate(() => RED.settings.version)).toBe(
-            process.env.E2E_NODE_RED_VERSION,
-        );
         await use(page);
         expect(errors).toEqual([]);
     },
