@@ -20,8 +20,10 @@ export type {
     HaEntity,
     HaEntityRegistryEntry,
     HaFloor,
+    HaIcons,
     HaLabel,
     HaService,
+    HaStateIcons,
 } from './data/ha-data-source.js';
 export { getHaDataSource, setHaDataSource } from './data/ha-data-source.js';
 

@@ -9,7 +9,7 @@ declare const RED: EditorRED;
 const cache = new Map<string, Promise<Record<string, unknown>>>();
 
 function fetchResource<T extends Record<string, unknown>>(
-    type: 'translations' | 'icons',
+    type: 'translations' | 'icons' | 'mdi',
     serverId: string,
     params: Record<string, string>,
 ): Promise<T> {
@@ -56,6 +56,17 @@ export function getIcons(
         cat: category,
         ...integrationParam(integrations),
     });
+}
+
+/**
+ * The SVG paths of `mdi:` names, by name. Names the server doesn't return
+ * are left out.
+ */
+export function getMdiPaths(
+    serverId: string,
+    names: string[],
+): Promise<Record<string, string>> {
+    return fetchResource('mdi', serverId, { names: names.join(',') });
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

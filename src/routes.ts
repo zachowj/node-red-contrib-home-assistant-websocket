@@ -249,6 +249,19 @@ async function getIcons(req: CustomRequest, res: Response): Promise<void> {
     );
 }
 
+// Comma-separated mdi: names, e.g. ?names=mdi:sofa,mdi:lamp
+async function getMdiPaths(req: CustomRequest, res: Response): Promise<void> {
+    const names = (req.query.names?.toString() ?? '')
+        .split(',')
+        .map((name) => name.trim())
+        .filter(Boolean);
+    if (!req.homeAssistant) {
+        res.json({});
+        return;
+    }
+    res.json(await req.homeAssistant.frontendResources.getMdiPaths(names));
+}
+
 function getIntegrationVersion(req: CustomRequest, res: Response): void {
     res.json({
         version: req?.homeAssistant?.integrationVersion ?? NO_VERSION,
@@ -302,6 +315,7 @@ export function createRoutes(): void {
         deviceTriggerCapabilities: getDeviceTriggerCapabilities,
         entities: getEntities,
         icons: getIcons,
+        mdi: getMdiPaths,
         properties: getProperties,
         services: getServices,
         states: getStates,

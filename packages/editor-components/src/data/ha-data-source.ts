@@ -9,7 +9,13 @@
 export interface HaEntity {
     entity_id: string;
     state: string;
-    attributes?: { friendly_name?: string; [key: string]: unknown };
+    attributes?: {
+        friendly_name?: string;
+        device_class?: string;
+        /** An `mdi:` name the entity or its registry entry sets. */
+        icon?: string;
+        [key: string]: unknown;
+    };
 }
 
 export interface HaArea {
@@ -45,10 +51,30 @@ export interface HaEntityRegistryEntry {
     name?: string | null;
     original_name?: string | null;
     platform?: string;
+    translation_key?: string | null;
 }
 
 export interface HaService {
     description?: string;
+}
+
+/** An icon by state, with a default, as Home Assistant's icon files give it. */
+export interface HaStateIcons {
+    default?: string;
+    state?: Record<string, string>;
+}
+
+/**
+ * Home Assistant's icons, every one an SVG path (24×24 viewBox) in place of its
+ * `mdi:` name.
+ */
+export interface HaIcons {
+    /** `entity_component` icons: domain, then device class or `_`. */
+    components: Record<string, Record<string, HaStateIcons>>;
+    /** `entity` icons: platform, then domain, then translation key. */
+    entities: Record<string, Record<string, Record<string, HaStateIcons>>>;
+    /** The icons entities set themselves, by `mdi:` name. */
+    named: Record<string, string>;
 }
 
 export interface HaDataMap {
@@ -60,6 +86,8 @@ export interface HaDataMap {
     entityRegistry: HaEntityRegistryEntry[];
     /** Service definitions by domain, then by service. */
     services: Record<string, Record<string, HaService>>;
+    /** Optional: a source without icons never has this kind. */
+    icons: HaIcons;
 }
 
 export type HaDataKind = keyof HaDataMap;

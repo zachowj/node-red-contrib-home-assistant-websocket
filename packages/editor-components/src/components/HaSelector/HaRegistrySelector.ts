@@ -20,7 +20,7 @@ import {
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { filterItems } from '../../utils/filter-items.js';
-import { ICON_STYLES } from '../../utils/icons.js';
+import { ICON_STYLES, renderIcon } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
 import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
@@ -47,6 +47,8 @@ export interface HaSelectorItem {
     value: string;
     /** Optional secondary line shown below the label (e.g. entity domain or area). */
     description?: string;
+    /** An inline SVG string, shown before the label in the list and field. */
+    icon?: string;
 }
 
 /**
@@ -264,10 +266,11 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     private _buildRows(): ListboxItem[] {
         const offered = this._offered;
         const matches = filterItems(offered, this._search).map(
-            ({ value, label, description }) => ({
+            ({ value, label, description, icon }) => ({
                 value,
                 label,
                 description: description === label ? undefined : description,
+                icon,
             }),
         );
         this._matchCount = matches.length;
@@ -293,9 +296,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return [String(value)];
     }
 
-    /** A selected id's name. Looks past `_visibleItems`: it may hide it. */
+    /** A selected id's item. Looks past `_visibleItems`: it may hide it. */
+    private _itemOf(id: string): HaSelectorItem | undefined {
+        return this._allItems.find((item) => item.value === id);
+    }
+
     private _nameOf(id: string): string {
-        return this._allItems.find((item) => item.value === id)?.label ?? id;
+        return this._itemOf(id)?.label ?? id;
     }
 
     /** The name and id in full, for hover: either may be cut off. */
@@ -550,12 +557,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 >${this.placeholder || empty}</span
             >`;
         }
-        const name = this._nameOf(id);
-        return html`<span class="selection"
-            ><span class="name">${name}</span>${
-                name === id ? nothing : html`<span class="id">${id}</span>`
-            }${this._renderMissing(id)}</span
-        >`;
+        const item = this._itemOf(id);
+        const name = item?.label ?? id;
+        return html`${renderIcon(item?.icon)}<span class="selection"
+                ><span class="name">${name}</span>${
+                    name === id ? nothing : html`<span class="id">${id}</span>`
+                }${this._renderMissing(id)}</span
+            >`;
     }
 
     private _renderMissing(id: string) {
@@ -703,7 +711,8 @@ function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
             (item, i) =>
                 item.value === b[i].value &&
                 item.label === b[i].label &&
-                item.description === b[i].description,
+                item.description === b[i].description &&
+                item.icon === b[i].icon,
         )
     );
 }

@@ -140,6 +140,33 @@ export const haSelectorStyles = css`
         flex: 1;
     }
 
+    /* Home Assistant's icons, in the field and the list */
+    .field .nrwc-icon,
+    ha-ws-listbox .nrwc-option .nrwc-icon {
+        width: 24px;
+        margin-inline-end: 12px;
+        color: ${mutedColor};
+    }
+
+    .field .nrwc-icon {
+        width: 20px;
+        margin-inline-end: 4px;
+    }
+
+    .field .nrwc-icon svg.ha-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    ha-ws-listbox .nrwc-option .nrwc-icon svg.ha-icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    svg.ha-icon {
+        fill: currentcolor;
+    }
+
     .arrow {
         flex: none;
         width: 8px;

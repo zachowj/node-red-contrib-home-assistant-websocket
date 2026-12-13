@@ -50,7 +50,8 @@ const entitySnapshots = new Set<string>();
 // deltas arrive throttled by the server, so at most one event per second.
 export const changes = new EventTarget();
 
-export const changeEvent = (serverId: string, kind: StoreKind) =>
+// `icons` aren't a comms store: they load on demand (haIcons.ts)
+export const changeEvent = (serverId: string, kind: StoreKind | 'icons') =>
     `${kind}/${serverId}`;
 
 function changed(serverId: string, kind: StoreKind) {

@@ -95,6 +95,7 @@ export default class Comms {
                     name: entity.name,
                     original_name: entity.original_name,
                     platform: entity.platform,
+                    translation_key: entity.translation_key,
                 };
             },
         );
@@ -129,6 +130,7 @@ export default class Comms {
             attributes: {
                 device_class: event.event.new_state?.attributes.device_class,
                 friendly_name: event.event.new_state?.attributes.friendly_name,
+                icon: event.event.new_state?.attributes.icon,
                 supported_features:
                     event.event.new_state?.attributes.supported_features,
             },
@@ -148,6 +150,7 @@ export default class Comms {
                 attributes: {
                     device_class: entity.attributes.device_class,
                     friendly_name: entity.attributes.friendly_name,
+                    icon: entity.attributes.icon,
                     supported_features: entity.attributes.supported_features,
                 },
             };
