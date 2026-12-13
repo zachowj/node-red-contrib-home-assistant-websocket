@@ -4,6 +4,10 @@
 
 (Upcoming release)
 
+### Dropped Node.js 20 and Node-RED 3
+
+Node.js 22 or newer and Node-RED 4.0.0 or newer are now required.
+
 ### Removed `timeSinceChangedMs` from entities
 
 The `timeSinceChangedMs` property is no longer added to entity objects (`msg.data`, `new_state`, `entity`, etc.). Use the new **time since changed (ms)** output property type, or calculate it from `last_changed` in JSONata, for example `$millis() - $toMillis(data.last_changed)`.
