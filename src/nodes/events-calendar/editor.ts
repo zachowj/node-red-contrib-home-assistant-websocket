@@ -11,6 +11,7 @@ import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -23,9 +24,6 @@ import { saveEntityType } from '../entity-config/editor/helpers';
 import { CalendarEventType } from './const';
 
 declare const RED: EditorRED;
-
-const element = <T extends HTMLElement>(id: string) =>
-    document.getElementById(id) as T;
 
 interface EventsCalendarEditorNodeProperties extends EditorNodeProperties {
     version: number;

@@ -1,10 +1,19 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { outputValueTypes } from '../../editor/output-value-types';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
@@ -76,18 +85,15 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         ha.setup(this);
         haServer.init(this, '#node-input-server');
 
-        $('#node-input-data').typedInput({
-            types: [TypedInputTypes.JSONata, TypedInputTypes.JSON],
-            typeField: '#node-input-dataType',
-        });
+        const dataRow = element<NRCompoundField>('api-data');
+        const data = element<NRTypedInput>('node-input-data');
+        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
 
-        $('#node-input-protocol')
-            .on('change', function () {
-                const isHttp = $(this).val() === ApiProtocol.Http;
-                $('.http').toggle(isHttp);
-                $('#node-input-method').trigger('change');
-            })
-            .trigger('change');
+        $('#node-input-protocol').on('change', function () {
+            const isHttp = $(this).val() === ApiProtocol.Http;
+            $('.http').toggle(isHttp);
+            $('#node-input-method').trigger('change');
+        });
 
         $('#node-input-method').on('change', function () {
             const method = $('#node-input-method').val() as ApiMethod;
@@ -97,27 +103,23 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
                     ? 'parameters'
                     : 'data';
 
-            $('#data-label').text(i18n(`ha-api.label.${label}`));
+            dataRow.label = i18n(`ha-api.label.${label}`);
+            data.label = dataRow.label;
         });
+        // the rows above are wired up: show the stored protocol and method
+        $('#node-input-protocol').trigger('change');
 
-        $('#node-input-location').typedInput({
-            types: [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-                { value: 'none', label: 'None', hasValue: false },
-            ],
-            typeField: '#node-input-locationType',
-        });
-
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['results'],
-        });
+        const outputs = element<NROutputProperties>('api-outputs');
+        outputs.valueTypes = outputValueTypes([
+            'results',
+        ]) as NROutputProperties['valueTypes'];
+        outputs.value = this.outputProperties as NROutputProperties['value'];
 
         insertSocialBar('API');
     },
     oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties =
+            element<NROutputProperties>('api-outputs').value;
     },
 };
 

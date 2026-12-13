@@ -1,0 +1,240 @@
+[
+  {
+    "id": "flow-api",
+    "type": "tab",
+    "label": "api"
+  },
+  {
+    "id": "api-default",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "default",
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "",
+    "dataType": "jsonata",
+    "responseType": "json",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      }
+    ],
+    "z": "flow-api",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "api-websocket-json",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "websocket-json",
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "{\"type\":\"config/area_registry/list\"}",
+    "dataType": "json",
+    "responseType": "json",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      }
+    ],
+    "z": "flow-api",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "api-http-get",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "http-get",
+    "debugenabled": true,
+    "protocol": "http",
+    "method": "get",
+    "path": "states",
+    "data": "{\"a\":1}",
+    "dataType": "json",
+    "responseType": "text",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      }
+    ],
+    "z": "flow-api",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "api-http-post",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "http-post",
+    "debugenabled": false,
+    "protocol": "http",
+    "method": "post",
+    "path": "services/light/turn_on",
+    "data": "{\"entity_id\": payload}",
+    "dataType": "jsonata",
+    "responseType": "arraybuffer",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      }
+    ],
+    "z": "flow-api",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "api-empty-values",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "empty-values",
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "",
+    "dataType": "json",
+    "responseType": "json",
+    "outputProperties": [],
+    "z": "flow-api",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "api-unknown-types",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "unknown-types",
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "kept",
+    "dataType": "mystery",
+    "responseType": "json",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "z": "flow-api",
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  },
+  {
+    "id": "api-no-outputs",
+    "type": "ha-api",
+    "server": "e2e-server",
+    "version": 1,
+    "name": "no-outputs",
+    "debugenabled": false,
+    "protocol": "websocket",
+    "method": "get",
+    "path": "",
+    "data": "",
+    "dataType": "jsonata",
+    "responseType": "json",
+    "z": "flow-api",
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  }
+]

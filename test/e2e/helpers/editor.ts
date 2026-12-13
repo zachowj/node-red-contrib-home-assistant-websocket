@@ -124,6 +124,12 @@ export async function expectTrayClosed(page: Page): Promise<void> {
     await expect(page.locator('#node-dialog-ok')).toHaveCount(0);
 }
 
+/** Press Done and wait for the tray to go. */
+export async function done(page: Page): Promise<void> {
+    await page.locator('#node-dialog-ok').click();
+    await expectTrayClosed(page);
+}
+
 /**
  * The round-trip check: open a node, press Done, and nothing has changed, in
  * the node or in the flow.

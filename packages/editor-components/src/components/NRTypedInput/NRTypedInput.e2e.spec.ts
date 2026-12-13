@@ -227,3 +227,14 @@ describe('ha-ws-typed-input events from its selects', () => {
         expect(events).toEqual([{ type: 'bool', value: 'false' }]);
     });
 });
+
+describe('ha-ws-typed-input validation message', () => {
+    it('is shown on focus, not before', async () => {
+        const { el } = await mount('num', 'abc');
+        const message = part(el, '.error-tooltip');
+        expect(getComputedStyle(message).visibility).toBe('hidden');
+
+        part(el, 'input#input').focus();
+        expect(getComputedStyle(message).visibility).toBe('visible');
+    });
+});

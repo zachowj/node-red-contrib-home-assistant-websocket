@@ -30,15 +30,17 @@
     <span data-i18n="server-events.alert_message"></span>
 </div>
 
-<div class="form-row">
-    <label
-        for="node-input-eventData"
-        data-i18n="server-events.label.event_data"
-    ></label>
-    <input type="text" id="node-input-eventData" style="width: 70%" />
-</div>
+<ha-ws-compound-field id="events-all-event-data">
+    <ha-ws-typed-input
+        id="node-input-eventData"
+        type="json"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties id="events-all-outputs"></ha-ws-output-properties>
+</div>
 
 <div class="form-row" id="exposed-as-row">
     <label

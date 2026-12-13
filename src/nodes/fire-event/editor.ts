@@ -1,8 +1,15 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 
 declare const RED: EditorRED;
@@ -46,10 +53,11 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
         ha.setup(this);
         haServer.init(this, '#node-input-server');
 
-        $('#node-input-data').typedInput({
-            types: [TypedInputTypes.JSON, TypedInputTypes.JSONata],
-            typeField: '#node-input-dataType',
-        });
+        const dataRow = element<NRCompoundField>('fire-event-data');
+        dataRow.label = i18n('ha-fire-event.label.data');
+        const data = element<NRTypedInput>('node-input-data');
+        data.types = [TypedInputTypes.JSON, TypedInputTypes.JSONata];
+        data.label = dataRow.label;
 
         insertSocialBar('fire-event');
     },

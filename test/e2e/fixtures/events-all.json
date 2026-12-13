@@ -1,0 +1,179 @@
+[
+  {
+    "id": "flow-events-all",
+    "type": "tab",
+    "label": "events all"
+  },
+  {
+    "id": "events-all-default",
+    "type": "server-events",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "default",
+    "exposeAsEntityConfig": "",
+    "eventType": "",
+    "eventData": "",
+    "waitForRunning": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "$outputData(\"eventData\").event_type",
+        "valueType": "jsonata"
+      }
+    ],
+    "z": "flow-events-all",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "events-all-filtered",
+    "type": "server-events",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "filtered",
+    "exposeAsEntityConfig": "",
+    "eventType": "state_changed",
+    "eventData": "{\"entity_id\":\"light.kitchen\"}",
+    "waitForRunning": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      }
+    ],
+    "z": "flow-events-all",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "events-all-empty-values",
+    "type": "server-events",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "empty-values",
+    "exposeAsEntityConfig": "",
+    "eventType": "",
+    "eventData": "",
+    "waitForRunning": true,
+    "outputProperties": [],
+    "z": "flow-events-all",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "events-all-unknown-types",
+    "type": "server-events",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "unknown-types",
+    "exposeAsEntityConfig": "",
+    "eventType": "call_service",
+    "eventData": "not json",
+    "waitForRunning": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "z": "flow-events-all",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "events-all-no-outputs",
+    "type": "server-events",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "no-outputs",
+    "exposeAsEntityConfig": "",
+    "eventType": "",
+    "eventData": "",
+    "waitForRunning": true,
+    "z": "flow-events-all",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  }
+]
