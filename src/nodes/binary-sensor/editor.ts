@@ -1,3 +1,11 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import { html } from '@ha-websocket/editor-components/template';
 import {
     EditorNodeDef,
     EditorNodeInstance,
@@ -11,9 +19,15 @@ import {
     NodeType,
 } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import {
     HassNodeProperties,
@@ -120,84 +134,77 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         ha.setup(this);
         haServer.init(this, '#node-input-server');
         exposeNode.init(this);
-        const $inputState = $('#node-input-state');
-        $inputState.typedInput({
-            types: stateTypes,
-            typeField: '#node-input-stateType',
-            // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
-            type: this.stateType,
-        });
-        const $inputAvailable = $('#node-input-available');
-        $inputAvailable.typedInput({
-            types: availableTypes,
-            typeField: '#node-input-availableType',
-            // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
-            type: this.availableType,
-        });
+        const stateRow = element<NRCompoundField>('binary-sensor-state-row');
+        stateRow.label = i18n('ha-binary-sensor.label.state');
+        const state = element<NRTypedInput>('node-input-state');
+        state.types = stateTypes as NRTypedInput['types'];
+        state.label = stateRow.label;
+
+        const availableRow = element<NRCompoundField>(
+            'binary-sensor-available-row',
+        );
+        availableRow.label = i18n('ha-binary-sensor.label.available');
+        const available = element<NRTypedInput>('node-input-available');
+        available.types = availableTypes as NRTypedInput['types'];
+        available.label = availableRow.label;
         exposeNode.setupAvailableCompanionWarning(
             COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
         );
         saveEntityType(EntityType.BinarySensor);
-
-        $('#attributes')
-            .editableList({
-                removable: true,
-                addButton: 'add attribute',
-                header: $('<div>').append(
-                    $.parseHTML(
-                        "<div style='width:40%; display: inline-grid'>Attribute Key</div><div style='display: inline-grid'>Value</div>",
-                    ),
-                ),
-                addItem: function (container, _, data: EntityAttribute) {
-                    const $row = $('<div />').appendTo(container);
-                    $('<input />', {
-                        type: 'text',
-                        name: 'property',
-                        style: 'width: 40%;margin-right: 5px;',
-                    })
-                        .attr('autocomplete', 'disable')
-                        .appendTo($row)
-                        .val(data.property);
-                    const $value = $('<input />', {
-                        type: 'text',
-                        name: 'value',
-                        style: 'width: 55%;',
-                    })
-                        .appendTo($row)
-                        .val(data.value);
-
-                    $value.typedInput({
-                        types: attributeTypes,
-                    });
-                    $value.typedInput('type', data.valueType);
-                },
-            })
-            .editableList('addItems', this.attributes);
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['sentData'],
+        const attributes =
+            element<NREditableList<EntityAttribute>>('attributes');
+        attributes.label = i18n('ha-binary-sensor.label.attribute_key');
+        attributes.createItem = () => ({
+            property: '',
+            value: '',
+            valueType: 'str',
         });
+        attributes.renderItem = (item, _index, update) => html`
+            <input
+                type="text"
+                aria-label=${i18n('ha-binary-sensor.label.attribute_key')}
+                autocomplete="off"
+                .value=${item.property}
+                @input=${(e: InputEvent) =>
+                    update({
+                        ...item,
+                        property: (e.currentTarget as HTMLInputElement).value,
+                    })}
+            />
+            <ha-ws-typed-input
+                label=${i18n('ha-binary-sensor.label.attribute_value')}
+                style="flex: 1"
+                .types=${attributeTypes}
+                .value=${item.value}
+                .type=${item.valueType}
+                @value-changed=${(
+                    e: CustomEvent<{
+                        type: EditorWidgetTypedInputType;
+                        value: string;
+                    }>,
+                ) =>
+                    update({
+                        ...item,
+                        value: e.detail.value,
+                        valueType: e.detail.type,
+                    })}
+            ></ha-ws-typed-input>
+        `;
+        attributes.value = [...(this.attributes ?? [])];
+        setOutputProperties(
+            'binary-sensor-output-properties',
+            this.outputProperties,
+            ['sentData'],
+        );
 
         insertSocialBar('binary-sensor');
     },
     oneditsave: function () {
-        this.attributes = [];
-
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        const self = this;
-        $('#attributes')
-            .editableList('items')
-            .each(function () {
-                const $row = $(this);
-                self.attributes.push({
-                    property: $row.find('input[name=property]').val() as string,
-                    value: $row.find('input[name=value]').typedInput('value'),
-                    valueType: $row
-                        .find('input[name=value]')
-                        .typedInput('type') as EditorWidgetTypedInputType,
-                });
-            });
-
-        this.outputProperties = haOutputs.getOutputs();
+        this.attributes =
+            element<NREditableList<EntityAttribute>>('attributes').value;
+        this.outputProperties = getOutputProperties(
+            'binary-sensor-output-properties',
+        );
     },
 };
 
