@@ -308,14 +308,11 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             min-width: 0;
         }
 
-        /* or the button's hover would stop short of the box's edges */
-        .type-only ha-ws-select.type-select {
-            padding: 0;
-        }
-
         /* Constrain ha-ws-select when used as type selector */
         ha-ws-select.type-select {
             flex: 0 0 auto;
+            /* the button's focus outline is to reach the box's edges */
+            padding: 0;
         }
 
         .type-label {
@@ -511,7 +508,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         ha-ws-select.type-select::part(button) {
             gap: 4px;
             min-width: auto;
-            padding: 0 4px 0 6px;
+            padding: 0 7px 0 9px;
+            border-radius: 3px 0 0 3px;
             background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
@@ -534,6 +532,19 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         ha-ws-select.option-select.full-width::part(button) {
             min-width: 0;
             padding-left: 8px;
+        }
+
+        /* The outline follows the box's corners */
+        .type-only ha-ws-select.type-select::part(button) {
+            border-radius: 3px;
+        }
+
+        .typed-input-container
+            > .type-select-wrapper:last-child
+            ha-ws-select.option-select::part(button),
+        .typed-input-container
+            > ha-ws-select.option-select:last-child::part(button) {
+            border-radius: 0 3px 3px 0;
         }
 
         ha-ws-select::part(button):hover {

@@ -127,6 +127,18 @@ describe('ha-ws-typed-input focus and states', () => {
         expect(arrow.getBoundingClientRect().width).toBeGreaterThan(0);
     });
 
+    // a button's focus outline is its own box, so it must reach the edges
+    it('has its type button flush with the box', async () => {
+        const { el } = await mount('str', 'x');
+        const box = part(el, '.typed-input-container').getBoundingClientRect();
+        const button = part(el, 'ha-ws-select.type-select')
+            .shadowRoot!.querySelector('button')!
+            .getBoundingClientRect();
+        expect(button.left).toBe(box.left + 1);
+        expect(button.top).toBe(box.top + 1);
+        expect(button.bottom).toBe(box.bottom - 1);
+    });
+
     it("passes the host's invalid and required state to its input", async () => {
         const { el } = await mount('str', 'x');
         const input = part(el, 'input#input');
