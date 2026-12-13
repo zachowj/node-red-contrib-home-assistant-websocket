@@ -16,6 +16,7 @@ import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { outputValueTypes } from '../../editor/output-value-types';
+import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -92,7 +93,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             });
             calendar.serverId = haServer.getSelectedServerId();
             calendar.label = i18n('ha-events-calendar.label.entityId');
-            calendar.required = true;
+            requireValue(calendar);
 
             exposeNode.init(this);
             saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
@@ -101,10 +102,10 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
                 'events-calendar-offset',
             );
             offsetRow.label = i18n('ha-events-calendar.label.offset');
-            offsetRow.required = true;
             const offset = element<NRTypedInput>('node-input-offset');
             offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
             offset.label = offsetRow.label;
+            requireValue(offsetRow, offset);
 
             const filterRow = element<NRCompoundField>(
                 'events-calendar-filter',

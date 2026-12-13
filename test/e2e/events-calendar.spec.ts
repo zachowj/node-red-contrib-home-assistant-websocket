@@ -36,6 +36,39 @@ test('the calendar picker offers calendars and stores the pick', async ({
     ).toBe('calendar.family');
 });
 
+test('says under an empty required field that it is required', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'events-calendar-empty-values');
+    const calendarError = editor.locator('#node-input-entityId #error');
+    const offsetError = editor.locator('#events-calendar-offset #error');
+    const offset = editor.getByRole('textbox', { name: 'Offset', exact: true });
+    await expect(calendarError).toHaveText('Required');
+    await expect(picker(editor)).toHaveAccessibleDescription('Required');
+    await expect(offsetError).toHaveText('Required');
+    await expect(
+        editor.getByRole('group', { name: 'Offset' }),
+    ).toHaveAccessibleDescription('Required');
+
+    await picker(editor).click();
+    await editor.locator('#node-input-entityId [role="option"]').click();
+    await expect(calendarError).toHaveCount(0);
+
+    await offset.fill('5');
+    await expect(offsetError).toHaveCount(0);
+    await offset.fill('');
+    await expect(offsetError).toHaveText('Required');
+});
+
+test('shows no error on a filled-in node', async ({ editor }) => {
+    await openNode(editor, 'events-calendar-default');
+    await expect(editor.locator('#node-input-entityId #error')).toHaveCount(0);
+    await expect(editor.locator('#events-calendar-offset #error')).toHaveCount(
+        0,
+    );
+});
+
 test('the calendar picker follows the server row', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'events-calendar-default');
