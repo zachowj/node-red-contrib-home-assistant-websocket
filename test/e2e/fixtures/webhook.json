@@ -1,0 +1,322 @@
+[
+  {
+    "id": "flow-webhook",
+    "type": "tab",
+    "label": "webhook"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "webhook-switch",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "webhook-switch name",
+    "version": 6,
+    "entityType": "switch",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "webhook-switch name"
+      }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "webhook-default",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": false,
+    "method_head": false,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "data"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "default",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "webhook-all-types",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "webhook-switch",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": true,
+    "method_head": true,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "data"
+      },
+      {
+        "property": "headers",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "headers"
+      },
+      {
+        "property": "params",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "params"
+      },
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "all-types",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "webhook-empty-values",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "",
+    "outputs": 1,
+    "webhookId": "",
+    "method_get": false,
+    "method_head": false,
+    "method_post": false,
+    "method_put": false,
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "empty-values",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "webhook-unknown-types",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": false,
+    "method_head": false,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "unknown-types",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "webhook-unknown-config",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "missing-entity-config",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": false,
+    "method_head": false,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "data"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "unknown-config",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "webhook-no-outputs",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": false,
+    "method_head": false,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "no-outputs",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  }
+]

@@ -1,20 +1,19 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="ha-webhook.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-webhook.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <label for="node-input-webhookId" data-i18n="ha-webhook.label.id"></label
-    >&nbsp;
-    <div style="display: inline-flex; width: 70%">
+<div class="form-row ha-full-width">
+    <label for="node-input-webhookId" data-i18n="ha-webhook.label.id"></label>
+    <div style="display: inline-flex">
         <input type="text" id="node-input-webhookId" style="flex-grow: 1" />
         <a id="copyId" class="editor-button" style="margin-left: 10px">
             <i class="fa fa-copy"></i>
@@ -57,9 +56,11 @@
     </ul>
 </div>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties id="webhook-outputs"></ha-ws-output-properties>
+</div>
 
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

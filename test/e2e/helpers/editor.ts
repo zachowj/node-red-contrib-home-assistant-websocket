@@ -152,3 +152,41 @@ export async function expectRoundTrip(
     expect(await exportNode(page, id)).toStrictEqual(before);
     expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
 }
+
+export const box = async (page: Page, selector: string) =>
+    (await page.locator(selector).first().boundingBox())!;
+
+/** Each control starts where the name field does and is as tall. */
+export async function expectAligned(page: Page, selectors: string[]) {
+    const name = await box(page, '#node-input-name');
+    for (const selector of selectors) {
+        const control = await box(page, selector);
+        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
+        expect(control.height, selector).toBe(name.height);
+    }
+}
+
+/**
+ * The rows Node-RED draws itself end where the lib rows do, also once the tray
+ * is dragged wider.
+ */
+export async function expectFullWidth(
+    page: Page,
+    id: string,
+    libRow: string,
+    controls: readonly string[],
+) {
+    await openNode(page, id);
+    // as when the tray is dragged wider
+    await page
+        .locator('#dialog-form')
+        .evaluate((form) => (form.style.width = '900px'));
+    const lib = await box(page, libRow);
+    for (const selector of controls) {
+        const control = await box(page, selector);
+        expect(
+            Math.abs(control.x + control.width - lib.x - lib.width),
+            selector,
+        ).toBeLessThanOrEqual(1);
+    }
+}

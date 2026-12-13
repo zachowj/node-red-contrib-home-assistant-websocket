@@ -1,10 +1,15 @@
+import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { outputValueTypes } from '../../editor/output-value-types';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -133,14 +138,20 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
             })
             .trigger('change');
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['receivedData', 'headers', 'params', 'triggerId'],
-        });
+        const outputs = element<NROutputProperties>('webhook-outputs');
+        outputs.valueTypes = outputValueTypes([
+            'receivedData',
+            'headers',
+            'params',
+            'triggerId',
+        ]) as NROutputProperties['valueTypes'];
+        outputs.value = this.outputProperties as NROutputProperties['value'];
 
         insertSocialBar('webhook');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties =
+            element<NROutputProperties>('webhook-outputs').value;
     },
 };
 

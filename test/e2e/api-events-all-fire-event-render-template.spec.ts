@@ -1,22 +1,18 @@
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { expect, type Page } from '@playwright/test';
 
-import { done, exportNode, openNode, test } from './helpers/editor';
+import {
+    box,
+    done,
+    expectAligned,
+    expectFullWidth,
+    exportNode,
+    openNode,
+    test,
+} from './helpers/editor';
 
 const textbox = (page: Page, name: string) =>
     page.getByRole('textbox', { name, exact: true });
-
-const box = async (page: Page, selector: string) =>
-    (await page.locator(selector).first().boundingBox())!;
-
-async function expectAligned(page: Page, selectors: string[]) {
-    const name = await box(page, '#node-input-name');
-    for (const selector of selectors) {
-        const control = await box(page, selector);
-        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
-        expect(control.height, selector).toBe(name.height);
-    }
-}
 
 /** The rows Node-RED draws itself end where the lib rows do. */
 for (const [id, libRow, controls] of [
@@ -42,19 +38,7 @@ for (const [id, libRow, controls] of [
     ],
 ] as const) {
     test(`${id}: uses the full width of the tray`, async ({ editor }) => {
-        await openNode(editor, id);
-        // as when the tray is dragged wider
-        await editor
-            .locator('#dialog-form')
-            .evaluate((form) => (form.style.width = '900px'));
-        const lib = await box(editor, libRow);
-        for (const selector of controls) {
-            const control = await box(editor, selector);
-            expect(
-                Math.abs(control.x + control.width - lib.x - lib.width),
-                selector,
-            ).toBeLessThanOrEqual(1);
-        }
+        await expectFullWidth(editor, id, libRow, controls);
     });
 }
 

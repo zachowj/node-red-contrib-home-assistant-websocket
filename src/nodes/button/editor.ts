@@ -1,9 +1,14 @@
+import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import { outputValueTypes } from '../../editor/output-value-types';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -71,14 +76,19 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
 
         saveEntityType(EntityType.Button);
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['entity', 'entityState', 'entityId'],
-        });
+        const outputs = element<NROutputProperties>('button-outputs');
+        outputs.valueTypes = outputValueTypes([
+            'entity',
+            'entityState',
+            'entityId',
+        ]) as NROutputProperties['valueTypes'];
+        outputs.value = this.outputProperties as NROutputProperties['value'];
 
         insertSocialBar('button');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties =
+            element<NROutputProperties>('button-outputs').value;
     },
 };
 
