@@ -73,6 +73,12 @@ export interface AutoCompleteOption {
     i?: number;
 }
 
+/** A "J:" for JSONata, as Node-RED marks its expression type. */
+const EXPRESSION_ICON =
+    '<svg viewBox="0 0 13 13" aria-hidden="true" fill="currentColor">' +
+    '<path d="M6 1v8c0 2.2-1.5 3.3-4 3.5" fill="none" stroke="currentColor" stroke-width="2"/>' +
+    '<circle cx="10.5" cy="4.5" r="1.4"/><circle cx="10.5" cy="9.5" r="1.4"/></svg>';
+
 /** Read context settings from RED.settings (matching Node-RED runtime). */
 function getContextSettings(): NRSettings['context'] | undefined {
     return getRed()?.settings?.context;
@@ -759,7 +765,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         jsonata: {
             value: 'jsonata',
             label: 'typedInput.type.jsonata',
-            icon: 'fa fa-code',
+            icon: EXPRESSION_ICON,
             validate: (v: string) => {
                 // Basic JSONata validation: check balanced brackets/parens/quotes
                 try {

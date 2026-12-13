@@ -161,14 +161,14 @@ describe('ha-ws-text-field', () => {
         expect(input.hasAttribute('aria-describedby')).toBe(false);
     });
 
-    it('hides the required marker from the accessibility tree', async () => {
+    it("shows no required marker, as Node-RED's rows don't", async () => {
         const el = await mount<NRTextField>('ha-ws-text-field', {
             label: 'Topic',
             required: true,
         });
 
-        expect($(el, 'label').textContent).toContain('*');
-        expect($(el, '.required').getAttribute('aria-hidden')).toBe('true');
+        expect($(el, 'label').textContent?.trim()).toBe('Topic');
+        expect($(el, 'input').getAttribute('aria-required')).toBe('true');
     });
 
     it('focuses the input when the label is clicked', async () => {

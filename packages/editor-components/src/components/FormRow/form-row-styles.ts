@@ -71,7 +71,6 @@ export const formRowStyles = css`
         border-color: ${errorBorderColor};
     }
 
-    .required,
     .error {
         color: var(--red-ui-text-color-error, #ad1625);
     }

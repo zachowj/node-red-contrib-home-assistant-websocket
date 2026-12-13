@@ -226,3 +226,15 @@ describe('scalar binding', () => {
         expect(jQuery('#node-input-valueType').val()).toBe('num');
     });
 });
+
+describe('the expression type', () => {
+    it("has Node-RED's J: icon, not the code icon of JSON", async () => {
+        await load();
+        const el = await mount({ types: ['json', 'jsonata'], type: 'json' });
+        const icons = (
+            typeItems(el) as unknown as { value: string; icon: string }[]
+        ).map((item) => item.icon);
+        expect(icons[0]).toBe('fa fa-code');
+        expect(icons[1]).toContain('<svg');
+    });
+});
