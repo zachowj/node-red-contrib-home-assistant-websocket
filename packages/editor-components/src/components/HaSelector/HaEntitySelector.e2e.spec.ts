@@ -219,6 +219,25 @@ describe('picker popover', () => {
     });
 });
 
+describe('picker scrolling', () => {
+    it('scrolls only the list, never the popover around it', async () => {
+        const many = Array.from({ length: 30 }, (_, i) => ({
+            value: `calendar.number_${i}`,
+            label: `calendar.number_${i}`,
+            description: `Calendar ${i}`,
+        }));
+        const { el } = await mount({ items: many });
+        await open(el);
+
+        const popover = dialog(el);
+        const list = root(el).querySelector<HTMLElement>('.nrwc-listbox')!;
+        expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+        expect({
+            popover: popover.scrollHeight,
+        }).toEqual({ popover: popover.clientHeight });
+    });
+});
+
 describe('picker custom values', () => {
     it('takes typed text only through the "Use …" row', async () => {
         const { el, changes } = await mount();

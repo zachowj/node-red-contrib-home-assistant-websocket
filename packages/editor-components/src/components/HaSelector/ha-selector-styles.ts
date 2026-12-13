@@ -227,6 +227,9 @@ export const haSelectorStyles = css`
 
     .sr-only {
         position: absolute;
+        /* left where it falls, below the list, it gives the popover 1px to
+           scroll */
+        top: 0;
         width: 1px;
         height: 1px;
         overflow: hidden;
