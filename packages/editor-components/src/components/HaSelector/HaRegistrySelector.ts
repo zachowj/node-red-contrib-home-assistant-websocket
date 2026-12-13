@@ -298,6 +298,12 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return this._allItems.find((item) => item.value === id)?.label ?? id;
     }
 
+    /** The name and id in full, for hover: either may be cut off. */
+    private _titleOf(id: string): string {
+        const name = this._nameOf(id);
+        return name === id ? id : `${name}\n${id}`;
+    }
+
     /** A change made by the user. */
     private _commit(value: string | string[]) {
         this.value = value;
@@ -565,7 +571,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 (id) => id,
                 (id, index) => {
                     const name = this._nameOf(id);
-                    return html`<span class="chip" title=${id}
+                    return html`<span class="chip" title=${this._titleOf(id)}
                         ><span class="chip-label">${name}</span
                         >${this._renderMissing(id)}<button
                             type="button"
@@ -644,6 +650,11 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                     type="button"
                     class="field"
                     role="combobox"
+                    title=${
+                        !this.multiple && this._selected.length
+                            ? this._titleOf(this._selected[0])
+                            : nothing
+                    }
                     aria-haspopup="dialog"
                     aria-expanded=${this._opened ? 'true' : 'false'}
                     aria-controls="dialog"

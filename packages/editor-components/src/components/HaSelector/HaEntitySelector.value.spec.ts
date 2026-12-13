@@ -43,6 +43,33 @@ afterEach(() => {
     document.body.innerHTML = '';
 });
 
+describe('ha-ws-entity-selector hover text', () => {
+    it('gives the name and id on the field', async () => {
+        const { el } = await mount({ value: 'light.kitchen' });
+        expect(field(el).title).toBe('Kitchen Light\nlight.kitchen');
+    });
+
+    it('gives the id once when there is no name', async () => {
+        const { el } = await mount({ value: 'sensor.gone' });
+        expect(field(el).title).toBe('sensor.gone');
+    });
+
+    it('has none on an empty field', async () => {
+        const { el } = await mount();
+        expect(field(el).hasAttribute('title')).toBe(false);
+    });
+
+    it('gives the name and id on each chip, and none on the field', async () => {
+        const { el } = await mount({
+            multiple: true,
+            value: ['light.kitchen'],
+        });
+        const chip = el.shadowRoot!.querySelector<HTMLElement>('.chip')!;
+        expect(chip.title).toBe('Kitchen Light\nlight.kitchen');
+        expect(field(el).hasAttribute('title')).toBe(false);
+    });
+});
+
 describe('ha-ws-entity-selector value contract', () => {
     // first, while the element is still undefined
     it('keeps a value set before the element is defined', async () => {
