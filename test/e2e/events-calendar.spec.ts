@@ -155,17 +155,50 @@ test('keeps a long option label inside its field', async ({ editor }) => {
     expect(button.x + button.width).toBeLessThanOrEqual(host.x + host.width);
 });
 
-test('lines the converted rows up with the plain rows', async ({ editor }) => {
-    await openNode(editor, 'events-calendar-default');
-    const box = async (selector: string) =>
-        (await editor.locator(selector).boundingBox())!;
-    const name = await box('#node-input-name');
-    const calendar = await box('#node-input-entityId .input-row');
-    const offset = await box('#events-calendar-offset .group');
-    const filter = await box('#events-calendar-filter .group');
+const box = async (page: Page, selector: string) =>
+    (await page.locator(selector).first().boundingBox())!;
 
-    for (const control of [calendar, offset, filter]) {
-        expect(Math.abs(control.x - name.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(control.width - name.width)).toBeLessThanOrEqual(1);
+test('gives every control the height of the plain rows', async ({ editor }) => {
+    // jsonata offset: its typed input also has the expand button
+    await openNode(editor, 'events-calendar-jsonata');
+    const { height } = await box(editor, '#node-input-name');
+    for (const selector of [
+        '#node-input-entityId .field',
+        '#node-input-offset .typed-input-container',
+        '#node-input-offsetUnits',
+        '#node-input-filter .typed-input-container',
+        'ha-ws-output-properties .typed-input-container',
+    ]) {
+        expect((await box(editor, selector)).height, selector).toBe(height);
     }
+});
+
+test('lets the converted rows use the full width of the tray', async ({
+    editor,
+}) => {
+    await openNode(editor, 'events-calendar-default');
+    // as when the tray is dragged wider
+    await editor
+        .locator('#dialog-form')
+        .evaluate((form) => (form.style.width = '900px'));
+    const name = await box(editor, '#node-input-name');
+    const outputs = await box(editor, 'ha-ws-output-properties');
+    const right = outputs.x + outputs.width;
+
+    for (const selector of [
+        '#node-input-entityId .input-row',
+        '#events-calendar-offset .group',
+        '#events-calendar-filter .group',
+    ]) {
+        const control = await box(editor, selector);
+        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
+        expect(
+            Math.abs(control.x + control.width - right),
+            selector,
+        ).toBeLessThanOrEqual(1);
+    }
+    // the units keep their size: the extra room is the value's
+    expect(
+        (await box(editor, '#node-input-offsetUnits')).width,
+    ).toBeLessThanOrEqual(120);
 });

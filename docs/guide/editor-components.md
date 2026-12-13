@@ -82,6 +82,9 @@ the node used to pass as `extraTypes`.
   (`data-i18n="[aria-label]..."`) on a plain control.
 - Put the hidden type input outside the compound field.
 - `<ha-ws-output-properties>` goes in a `.form-row`.
+- A lib row's control takes the rest of the row, so it widens with the tray.
+  Give a small control beside a typed input a fixed width
+  (`style="flex: none; width: 110px"`), so the value gets the extra room.
 
 ## 3. Delete what has no users left
 

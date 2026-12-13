@@ -493,6 +493,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         /* The selects sit flush inside the typed input's border */
         ha-ws-select::part(button) {
+            /* 34px in all, with the box's border */
+            min-height: 32px;
             border: none;
             border-radius: 0;
             padding: 0 8px;
