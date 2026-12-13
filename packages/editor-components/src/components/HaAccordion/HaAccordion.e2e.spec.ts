@@ -1,0 +1,141 @@
+import './HaAccordion.js';
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import type { HaWsAccordion, HaWsAccordionItem } from './HaAccordion.js';
+
+async function mount(markup: string): Promise<HaWsAccordion> {
+    const accordion = document.createElement(
+        'ha-ws-accordion',
+    ) as HaWsAccordion;
+    accordion.innerHTML = markup;
+    document.body.append(accordion);
+
+    await Promise.resolve();
+    await accordion.updateComplete;
+    for (const item of accordion.querySelectorAll<HaWsAccordionItem>(
+        'ha-ws-accordion-item',
+    )) {
+        await item.updateComplete;
+    }
+
+    return accordion;
+}
+
+function details(item: HaWsAccordionItem): HTMLDetailsElement {
+    const element = item.shadowRoot?.querySelector('details');
+    if (!element) throw new Error('accordion item has no details element');
+    return element;
+}
+
+function summary(item: HaWsAccordionItem): HTMLElement {
+    const element = item.shadowRoot?.querySelector('summary');
+    if (!element) throw new Error('accordion item has no summary element');
+    return element;
+}
+
+afterEach(() => {
+    document.body.innerHTML = '';
+});
+
+describe('ha-ws-accordion', () => {
+    it('keeps one panel open and does not collapse the active panel', async () => {
+        const accordion = await mount(`
+            <ha-ws-accordion-item label="Connection" open>
+                <p>Connection settings</p>
+            </ha-ws-accordion-item>
+            <ha-ws-accordion-item label="Config">
+                <p>Config settings</p>
+            </ha-ws-accordion-item>
+        `);
+        const [connection, config] =
+            accordion.querySelectorAll<HaWsAccordionItem>(
+                'ha-ws-accordion-item',
+            );
+
+        expect(details(connection).open).toBe(true);
+        expect(details(config).open).toBe(false);
+
+        await userEvent.click(summary(config));
+        expect(details(connection).open).toBe(false);
+        expect(details(config).open).toBe(true);
+
+        await userEvent.click(summary(config));
+        await expect.poll(() => details(config).open).toBe(true);
+    });
+
+    it('opens the first item when none is marked open', async () => {
+        const accordion = await mount(`
+            <ha-ws-accordion-item label="Connection"></ha-ws-accordion-item>
+            <ha-ws-accordion-item label="Config"></ha-ws-accordion-item>
+        `);
+        const [connection, config] =
+            accordion.querySelectorAll<HaWsAccordionItem>(
+                'ha-ws-accordion-item',
+            );
+
+        expect(details(connection).open).toBe(true);
+        expect(details(config).open).toBe(false);
+    });
+
+    it('keeps only the first marked item open when several are marked', async () => {
+        const accordion = await mount(`
+            <ha-ws-accordion-item label="Connection" open></ha-ws-accordion-item>
+            <ha-ws-accordion-item label="Config" open></ha-ws-accordion-item>
+        `);
+        const [connection, config] =
+            accordion.querySelectorAll<HaWsAccordionItem>(
+                'ha-ws-accordion-item',
+            );
+
+        expect(details(connection).open).toBe(true);
+        expect(details(config).open).toBe(false);
+    });
+
+    it('supports jQuery UI keyboard navigation and a roving tab stop', async () => {
+        const accordion = await mount(`
+            <ha-ws-accordion-item label="Connection" open></ha-ws-accordion-item>
+            <ha-ws-accordion-item label="Config"></ha-ws-accordion-item>
+            <ha-ws-accordion-item label="UI"></ha-ws-accordion-item>
+        `);
+        const [connection, config, ui] =
+            accordion.querySelectorAll<HaWsAccordionItem>(
+                'ha-ws-accordion-item',
+            );
+        const focusedElement = (): Element | null => {
+            let active = document.activeElement;
+            while (active?.shadowRoot?.activeElement) {
+                active = active.shadowRoot.activeElement;
+            }
+            return active;
+        };
+
+        expect(summary(connection).tabIndex).toBe(0);
+        expect(summary(config).tabIndex).toBe(-1);
+        expect(summary(ui).tabIndex).toBe(-1);
+
+        summary(connection).focus();
+        await userEvent.keyboard('{ArrowUp}');
+        await expect.poll(focusedElement).toBe(summary(ui));
+        expect(details(connection).open).toBe(true);
+
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(focusedElement).toBe(summary(connection));
+        await userEvent.keyboard('{ArrowRight}');
+        await expect.poll(focusedElement).toBe(summary(config));
+        expect(details(connection).open).toBe(true);
+
+        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => details(config).open).toBe(true);
+        expect(details(connection).open).toBe(false);
+
+        await userEvent.keyboard('{Space}');
+        await expect.poll(() => details(config).open).toBe(true);
+
+        await userEvent.keyboard('{End}');
+        await expect.poll(focusedElement).toBe(summary(ui));
+        await userEvent.keyboard('{Home}');
+        await expect.poll(focusedElement).toBe(summary(connection));
+    });
+});
