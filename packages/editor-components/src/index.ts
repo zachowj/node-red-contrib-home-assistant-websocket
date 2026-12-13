@@ -32,6 +32,12 @@ export { HaEntitySelector } from './components/HaSelector/HaEntitySelector.js';
 export type { HaSelectorItem } from './components/HaSelector/HaRegistrySelector.js';
 export { HaRegistrySelector } from './components/HaSelector/HaRegistrySelector.js';
 
+// <ha-ws-accordion> and <ha-ws-accordion-item>
+export {
+    HaWsAccordion,
+    HaWsAccordionItem,
+} from './components/HaAccordion/HaAccordion.js';
+
 // <ha-ws-device-selector>, -area-, -floor-, -label- and -action-selector
 export { HaActionSelector } from './components/HaSelector/HaActionSelector.js';
 export { HaAreaSelector } from './components/HaSelector/HaAreaSelector.js';
