@@ -1,9 +1,17 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
 
@@ -79,9 +87,21 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
+        const entity = element<HaEntitySelector>('node-input-entityId');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            entity.serverId = serverId;
+        });
+        entity.serverId = haServer.getSelectedServerId();
+        const entityRow = element<NRCompoundField>('get-history-entity');
+        entityRow.label = i18n('api-get-history.label.entity_id');
+        entity.label = entityRow.label;
 
-        hassAutocomplete({ root: '#node-input-entityId' });
+        // a pattern is no entity's id, so nothing is "not found"
+        $('#node-input-entityIdType')
+            .on('change', function (this: HTMLSelectElement) {
+                entity.freeform = this.value === EntityFilterType.Regex;
+            })
+            .trigger('change');
 
         $('#node-input-useRelativeTime').on(
             'change',
@@ -96,14 +116,17 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
             },
         );
 
-        $('#node-input-outputLocation').typedInput({
-            types: [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-            ],
-            typeField: '#node-input-outputLocationType',
-        });
+        const locationRow = element<NRCompoundField>(
+            'get-history-output-location',
+        );
+        locationRow.label = i18n('api-get-history.label.output_location');
+        const location = element<NRTypedInput>('node-input-outputLocation');
+        location.types = [
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+        ];
+        location.label = locationRow.label;
 
         $('#node-input-outputType')
             .on('change', (e) => {

@@ -41,6 +41,25 @@ export const formRowStyles = css`
         overflow-wrap: anywhere;
     }
 
+    /* A control beside others, or in a list row: the label only names it */
+    :host([bare]) {
+        margin-bottom: 0;
+    }
+
+    :host([bare]) .row {
+        gap: 0;
+    }
+
+    :host([bare]) label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
     .control {
         flex: 1;
         min-width: 0;

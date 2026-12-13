@@ -1,12 +1,31 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
+import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
+import {
+    EntityStateCastType,
+    EntityType,
+    NodeType,
+    TypedInputTypes,
+} from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
-import * as haData from '../../editor/data';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
+import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -80,7 +99,7 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
                 {
                     property: 'payload',
                     propertyType: 'msg',
-                    value: '',
+                    value: EntityStateCastType.String,
                     valueType: 'entityState',
                 },
                 {
@@ -116,34 +135,33 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const $server = $('#node-input-server');
-        const $entityId = $('#node-input-entityId');
 
-        haServer.init(this, '#node-input-server');
+        const entity = element<HaEntitySelector>('node-input-entityId');
+        const property = element<HaPropertyCombobox>('node-input-property');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            entity.serverId = serverId;
+            property.serverId = serverId;
+        });
+        entity.serverId = haServer.getSelectedServerId();
+        entity.label = i18n('ha-time.label.entity_id');
+        requireValue(entity);
+
+        property.serverId = entity.serverId;
+        property.label = i18n('ha-time.label.property');
+        const followEntity = () => {
+            property.entityId = String(entity.value ?? '');
+        };
+        entity.addEventListener('change', followEntity);
+        followEntity();
+
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        hassAutocomplete({ root: '#node-input-entityId' });
-        $('#node-input-property').autocomplete({
-            source: (request: any, response: any) => {
-                const properties = haData.getProperties(
-                    $server.val() as string,
-                    $entityId.val() as string,
-                );
-                response($.ui.autocomplete.filter(properties, request.term));
-            },
-            minLength: 0,
-        });
-
-        $('#node-input-offset').typedInput({
-            types: ['num', 'jsonata'],
-            typeField: '#node-input-offsetType',
-        });
-
-        $('#node-input-payload').typedInput({
-            types: ['str', 'num', 'bool', 'jsonata', 'date'],
-            typeField: '#node-input-payloadType',
-        });
+        const offsetRow = element<NRCompoundField>('time-offset');
+        offsetRow.label = i18n('ha-time.label.offset');
+        const offset = element<NRTypedInput>('node-input-offset');
+        offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
+        offset.label = offsetRow.label;
 
         $('#node-input-repeatDaily')
             .on('change', function () {
@@ -151,19 +169,17 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
             })
             .trigger('change');
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                'entityState',
-                'entityId',
-                'entity',
-                'timeSinceChangedMs',
-            ],
-        });
+        setOutputProperties('time-outputs', this.outputProperties, [
+            'entityState',
+            'entityId',
+            'entity',
+            'timeSinceChangedMs',
+        ]);
 
         insertSocialBar('time');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('time-outputs');
     },
 };
 

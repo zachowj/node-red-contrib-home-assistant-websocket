@@ -20,6 +20,7 @@
         "minutes": "minutes",
         "seconds": "seconds"
       },
+      "offset_units": "Offset units",
       "payload": "Payload",
       "property": "Property",
       "randomize_offset": "Randomize time within the offset",

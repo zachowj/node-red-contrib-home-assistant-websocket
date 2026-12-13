@@ -144,7 +144,7 @@ export function getAutocomplete(serverId: string, type: any) {
     return list;
 }
 
-export type AutocompleteType = 'entities' | 'properties' | 'trackers' | 'zones';
+export type AutocompleteType = 'entities' | 'properties';
 export function getAutocompleteData(serverId: string, type: AutocompleteType) {
     let list: { value: any; label: any }[] = [];
     switch (type) {
@@ -168,38 +168,6 @@ export function getAutocompleteData(serverId: string, type: AutocompleteType) {
                     return {
                         value: item.entity_id,
                         label: item.state,
-                    };
-                })
-                .sort(sortFriendlyName);
-            break;
-        }
-        case 'trackers': {
-            if (!(serverId in entities)) return [];
-            const path = 'attributes.friendly_name';
-            list = Object.values(entities[serverId])
-                .filter(
-                    (item) =>
-                        item.entity_id.startsWith('person.') ||
-                        item.entity_id.startsWith('device_tracker.'),
-                )
-                .map((item) => {
-                    return {
-                        value: item.entity_id,
-                        label: deepFind(path, item) || item.entity_id,
-                    };
-                })
-                .sort(sortFriendlyName);
-            break;
-        }
-        case 'zones': {
-            if (!(serverId in entities)) return [];
-            const path = 'attributes.friendly_name';
-            list = Object.values(entities[serverId])
-                .filter((item) => item.entity_id.startsWith('zone.'))
-                .map((item) => {
-                    return {
-                        value: item.entity_id,
-                        label: deepFind(path, item) || item.entity_id,
                     };
                 })
                 .sort(sortFriendlyName);

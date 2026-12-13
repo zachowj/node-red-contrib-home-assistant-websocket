@@ -1,6 +1,8 @@
 {
   "ha-zone": {
     "label": {
+      "entities": "Entities",
+      "entity": "Entity",
       "event": "Event",
       "name": "Name",
       "option": {
@@ -8,7 +10,9 @@
         "enter_or_leave": "enter or leave",
         "leave": "leave"
       },
-      "server": "Server"
+      "server": "Server",
+      "zone": "Zone",
+      "zones": "Zones"
     }
   }
 }

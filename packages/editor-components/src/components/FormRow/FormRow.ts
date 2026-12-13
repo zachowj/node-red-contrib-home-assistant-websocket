@@ -15,6 +15,9 @@ const FOCUSABLE = 'input, select, textarea, button, [tabindex]';
  * matching `aria-*` attributes. A control that a label click would activate (a
  * button) takes its name through `aria-labelledby="label"` and leaves
  * `labelFor` unset; a plain input sets `labelFor` to use `<label for>`.
+ *
+ * With the `bare` attribute the label is hidden from view and still names the
+ * control, for a control inside a compound field or a list row.
  */
 export abstract class FormRow extends LitElement {
     static override styles: CSSResultGroup = formRowStyles;

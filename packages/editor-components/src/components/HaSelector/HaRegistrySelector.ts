@@ -105,6 +105,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** The server config whose data the selector offers. */
     @property({ attribute: 'server-id' }) serverId = '';
 
+    /** Any text is a value (a pattern, say): none is marked "not found". */
+    @property({ type: Boolean }) freeform = false;
+
     /** A static list, offered instead of the server's data. */
     @property({ type: Array }) items?: HaSelectorItem[];
 
@@ -240,7 +243,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** Whether the server's data lacks a selected id. */
     private _isMissing(id: string): boolean {
-        if (this.items || !this._sourceItems) return false;
+        if (this.freeform || this.items || !this._sourceItems) return false;
         return !this._sourceItems.some((item) => item.value === id);
     }
 

@@ -81,6 +81,13 @@ Stored values stay as they are.
 ### Rows
 
 - A selector is its own row. Replace the whole `.form-row` with it.
+- A selector beside another control goes in a compound field, or in a list row,
+  with the `bare` attribute: its label then only names it. Set `freeform` while
+  any text is a value (a regex, say), so that none is marked "not found".
+- A list of ids is `<ha-ws-editable-list>` with one selector per row. Write its
+  `renderItem` with `html` from `@ha-websocket/editor-components/template`, and
+  call `requestUpdate()` on the list when something else it reads changes, such
+  as the server id.
 - A typed input is not. Wrap it, with any other control of its row, in
   `<ha-ws-compound-field>`. Set `label` on the field, and give each control its
   own name: `label` on a typed input, `aria-label`

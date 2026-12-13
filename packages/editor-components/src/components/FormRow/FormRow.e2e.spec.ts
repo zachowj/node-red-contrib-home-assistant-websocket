@@ -447,3 +447,19 @@ describe('ha-ws-compound-field with a marked control', () => {
         expect(select.hasAttribute('aria-required')).toBe(false);
     });
 });
+
+describe('bare rows', () => {
+    it('take no label column and keep their name', async () => {
+        const el = await mount<FormRow>('ha-ws-test-picker', {
+            label: 'Entity',
+        });
+        el.setAttribute('bare', '');
+
+        const control = $(el, '#control').getBoundingClientRect();
+        expect(control.left).toBe(el.getBoundingClientRect().left);
+        expect(getComputedStyle(el).marginBottom).toBe('0px');
+        await expect
+            .element(page.getByRole('button', { name: 'Entity' }))
+            .toBeInTheDocument();
+    });
+});
