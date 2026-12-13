@@ -1,16 +1,19 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
 import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
+import ConfigError from '../../../../src/common/errors/ConfigError';
 import ComparatorService from '../../../../src/common/services/ComparatorService';
 import Status from '../../../../src/common/status/Status';
 import TransformState, {
     TransformType,
 } from '../../../../src/common/TransformState';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
+import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import {
+    testingSchema,
     TriggerStateNode,
     TriggerStateProperties,
 } from '../../../../src/nodes/trigger-state';
@@ -24,7 +27,11 @@ import {
 } from '../../../../src/nodes/trigger-state/const';
 import TriggerStateController from '../../../../src/nodes/trigger-state/TriggerStateController';
 import { HassStateChangedEvent } from '../../../../src/types/home-assistant';
-import { entity, FakeNode } from '../../../helpers/controllerTestUtils';
+import {
+    entity,
+    FakeNode,
+    sendInput,
+} from '../../../helpers/controllerTestUtils';
 import { setupOutputPropertiesRed } from '../../../helpers/outputPropertiesHarness';
 
 const stateIsOn: Constraint = {
@@ -100,7 +107,7 @@ function createTestContext(overrides: Partial<TriggerStateProperties> = {}) {
         ...deps,
     });
 
-    return { controller, node, status };
+    return { controller, homeAssistant, node, status };
 }
 
 function stateChanged(
@@ -184,5 +191,131 @@ describe('TriggerStateController event order', () => {
         await expect(next).resolves.toBeUndefined();
         expect(sent(node)).toEqual([['binary_sensor.a', 1, 'off']]);
         expect(status.setFailed).toHaveBeenCalledWith('off');
+    });
+});
+
+describe('TriggerStateController constraint target lookup', () => {
+    beforeAll(() => {
+        setupOutputPropertiesRed();
+        vi.mocked(RED._).mockImplementation(
+            (key: string, params?: Record<string, unknown>) =>
+                params ? `${key}:${JSON.stringify(params)}` : key,
+        );
+    });
+
+    const otherEntityConstraint = (
+        overrides: Partial<Constraint> = {},
+    ): Constraint => ({
+        targetType: TargetType.EntityId,
+        targetValue: 'sensor.missing',
+        propertyType: PropertyType.CurrentState,
+        propertyValue: 'new_state.state',
+        comparatorType: ComparatorType.Is,
+        comparatorValueDatatype: TypedInputTypes.String,
+        comparatorValue: 'on',
+        ...overrides,
+    });
+
+    it('rejects with ConfigError when a constraint targets an entity with no state and sends no messages', async () => {
+        const { controller, homeAssistant, node } = createTestContext({
+            constraints: [otherEntityConstraint()],
+            customOutputs: [],
+        });
+        homeAssistant.websocket.getState.mockReturnValue(undefined);
+
+        await expect(
+            controller.onEntityStateChanged(stateChanged('off', 'on')),
+        ).rejects.toThrow(ConfigError);
+
+        await expect(
+            controller.onEntityStateChanged(stateChanged('off', 'on')),
+        ).rejects.toMatchObject({
+            name: 'ConfigError',
+            message: expect.stringContaining(
+                'trigger-state.error.entity_id_not_found',
+            ),
+        });
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('reports missing constraint entity via testing input with node.error and failed status without unhandled rejection', async () => {
+        const { controller, homeAssistant, node, status } = createTestContext({
+            constraints: [otherEntityConstraint()],
+            customOutputs: [],
+            enableInput: true,
+        });
+        homeAssistant.websocket.getState.mockReturnValue(undefined);
+        controller.addOptionalInput(
+            'testing',
+            testingSchema,
+            controller.onInputTesting.bind(controller),
+        );
+
+        const unhandled: unknown[] = [];
+        const onUnhandled = (reason: unknown) => unhandled.push(reason);
+        process.on('unhandledRejection', onUnhandled);
+        try {
+            const { done } = await sendInput(node, {
+                payload: {
+                    entity_id: 'binary_sensor.a',
+                    old_state: entity('binary_sensor.a', 'off'),
+                    new_state: entity('binary_sensor.a', 'on'),
+                },
+            });
+            // Let any stray microtasks settle
+            await new Promise((resolve) => setTimeout(resolve, 0));
+
+            expect(unhandled).toEqual([]);
+            expect(done).toHaveBeenCalledWith();
+            expect(node.error).toHaveBeenCalledWith(expect.any(ConfigError));
+            expect(status.setFailed).toHaveBeenCalledWith(
+                'home-assistant.status.error',
+            );
+            expect(node.send).not.toHaveBeenCalled();
+        } finally {
+            process.off('unhandledRejection', onUnhandled);
+        }
+    });
+
+    it('evaluates constraints targeting an existing entity for current_state and previous_state', async () => {
+        const currentCtx = createTestContext({
+            constraints: [
+                otherEntityConstraint({
+                    targetValue: 'sensor.other',
+                    propertyType: PropertyType.CurrentState,
+                    propertyValue: 'new_state.state',
+                    comparatorValue: 'on',
+                }),
+            ],
+            customOutputs: [],
+        });
+        currentCtx.homeAssistant.websocket.getState.mockReturnValue(
+            entity('sensor.other', 'on') as any,
+        );
+
+        await currentCtx.controller.onEntityStateChanged(
+            stateChanged('off', 'on'),
+        );
+        expect(sent(currentCtx.node)).toEqual([['binary_sensor.a', 0, 'on']]);
+
+        const prevCtx = createTestContext({
+            constraints: [
+                otherEntityConstraint({
+                    targetValue: 'sensor.other',
+                    propertyType: PropertyType.PreviousState,
+                    propertyValue: 'old_state.state',
+                    comparatorValue: 'on',
+                }),
+            ],
+            customOutputs: [],
+        });
+        prevCtx.homeAssistant.websocket.getState.mockReturnValue(
+            entity('sensor.other', 'on') as any,
+        );
+
+        await prevCtx.controller.onEntityStateChanged(
+            stateChanged('off', 'on'),
+        );
+        expect(sent(prevCtx.node)).toEqual([['binary_sensor.a', 1, 'on']]);
     });
 });
