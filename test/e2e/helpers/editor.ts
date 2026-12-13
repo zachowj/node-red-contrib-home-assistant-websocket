@@ -49,10 +49,8 @@ async function recordComms(page: Page): Promise<void> {
     });
 }
 
-/** Pushes registry data into the editor's comms stores (the seeded pass). */
-export async function seedCommsStores(page: Page): Promise<void> {
-    const data = seedData();
-    // The editor subscribes one topic at a time, on timers
+/** Waits for the editor, which subscribes one topic at a time, on timers. */
+async function subscribed(page: Page, types: string[]): Promise<void> {
     await page.waitForFunction(
         (types) =>
             types.every((type) =>
@@ -60,8 +58,25 @@ export async function seedCommsStores(page: Page): Promise<void> {
                     `homeassistant/${type}/#`,
                 ),
             ),
-        Object.keys(data),
+        types,
     );
+}
+
+/** Pushes registry data into the editor's comms stores (the seeded pass). */
+export async function seedCommsStores(page: Page): Promise<void> {
+    const data = seedData();
+    await subscribed(page, Object.keys(data));
+    await publishComms(page, data);
+}
+
+/**
+ * Delivers one comms message per topic type to the editor, as the test server
+ * would. The editor must have subscribed to those types.
+ */
+async function publishComms(
+    page: Page,
+    data: Record<string, unknown>,
+): Promise<void> {
     await page.evaluate(
         ({ data, serverId }) => {
             const messages = Object.entries(data).map(([type, payload]) => ({
@@ -76,6 +91,15 @@ export async function seedCommsStores(page: Page): Promise<void> {
         },
         { data, serverId: SERVER_ID },
     );
+}
+
+/** Tells the editor which companion version the server runs. */
+export async function setCompanionVersion(
+    page: Page,
+    version: string,
+): Promise<void> {
+    await subscribed(page, ['integration']);
+    await publishComms(page, { integration: { version } });
 }
 
 /** The node as it would be written to the flow file. */

@@ -1,12 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 
-import { SERVER_ID } from './env';
 import {
     done,
     expectAligned,
     expectFullWidth,
     exportNode,
     openNode,
+    setCompanionVersion,
     test,
 } from './helpers/editor';
 
@@ -19,28 +19,6 @@ async function pickType(page: Page, inputId: string, type: string) {
     const types = page.locator(`#${inputId} .type-select`);
     await types.getByRole('button').click();
     await types.locator(`[role="option"][data-value="${type}"]`).click();
-}
-
-/** Tells the editor which companion version the server runs. */
-async function setCompanionVersion(page: Page, version: string) {
-    await page.waitForFunction(() =>
-        (window as any).e2eComms.topics.includes('homeassistant/integration/#'),
-    );
-    await page.evaluate(
-        ({ serverId, version }) => {
-            (window as any).e2eComms.socket.dispatchEvent(
-                new MessageEvent('message', {
-                    data: JSON.stringify([
-                        {
-                            topic: `homeassistant/integration/${serverId}`,
-                            data: { version },
-                        },
-                    ]),
-                }),
-            );
-        },
-        { serverId: SERVER_ID, version },
-    );
 }
 
 for (const node of NODES) {
