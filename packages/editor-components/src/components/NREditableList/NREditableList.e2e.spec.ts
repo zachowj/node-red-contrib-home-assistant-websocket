@@ -2,9 +2,15 @@ import './NREditableList.js';
 
 import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 
 import type { NREditableList } from './NREditableList.js';
+
+declare module 'vitest/browser' {
+    interface BrowserCommands {
+        dragSlowly: (from: string, to: string) => Promise<void>;
+    }
+}
 
 interface Fixture {
     list: NREditableList<string>;
@@ -132,13 +138,12 @@ describe('ha-ws-editable-list keyboard', () => {
     });
 });
 
-// Sortable starts a drag a tick after `dragstart`, and Playwright can drop
-// sooner than that (seen in WebKit under load). A person can't.
-describe('ha-ws-editable-list drag', { retry: 2 }, () => {
+describe('ha-ws-editable-list drag', () => {
     const drag = async (fx: Fixture, from: number, to: number) => {
-        await userEvent.dragAndDrop(
-            all(fx, '.handle')[from],
-            all(fx, '.row')[to],
+        const list = 'ha-ws-editable-list';
+        await commands.dragSlowly(
+            `${list} .handle >> nth=${from}`,
+            `${list} .row >> nth=${to}`,
         );
         await fx.list.updateComplete;
     };

@@ -5,6 +5,8 @@ import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 
+import { dragSlowly } from './src/test-helpers/drag-command.js';
+
 const dirname = import.meta.dirname;
 
 // Set SKIP_BROWSER_TESTS=1 to run only unit tests without Playwright.
@@ -22,6 +24,7 @@ const browser = (browsers: BrowserName[] = ['chromium']) => ({
     headless: true,
     provider: playwright({}),
     instances: browsers.map((name) => ({ browser: name })),
+    commands: { dragSlowly },
 });
 
 export default defineConfig({
@@ -48,6 +51,9 @@ export default defineConfig({
                                   'src/test-helpers/install-red-i18n.ts',
                               ],
                               browser: browser(e2eBrowsers),
+                              // a first render can outlast the 1s default on a
+                              // busy machine
+                              expect: { poll: { timeout: 10_000 } },
                           },
                       },
                       // Every story in .storybook/main.ts `stories` is a test; play functions run as

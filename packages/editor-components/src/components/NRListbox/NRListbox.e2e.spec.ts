@@ -20,7 +20,7 @@ async function mount(
     el.items = items;
     Object.assign(el, props);
     document.body.append(el);
-    // the first render can take more frames than settle() waits on a busy machine
+    // the first render can take more frames than settle() waits for
     await expect.poll(() => options(el).length).toBeGreaterThan(0);
     await settle(el);
     return el;
