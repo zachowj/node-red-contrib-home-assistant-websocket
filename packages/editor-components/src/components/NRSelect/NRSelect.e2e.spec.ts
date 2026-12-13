@@ -90,6 +90,7 @@ describe('ha-ws-select button', () => {
         const { el } = await mount({
             items: [
                 { value: 'num', label: 'number', icon: '<svg></svg>' },
+                // a CSS class icon can't render in the shadow root
                 { value: 'tag', label: 'tag', icon: 'fa fa-tag' },
             ],
             value: 'num',
@@ -100,7 +101,8 @@ describe('ha-ws-select button', () => {
         expect(name.getBoundingClientRect().width).toBeLessThanOrEqual(1);
         el.value = 'tag';
         await el.updateComplete;
-        expect(button(el).querySelector('i')?.className).toBe('fa fa-tag');
+        expect(button(el).querySelector('.nrwc-icon')).toBeNull();
+        expect(button(el).textContent?.trim()).toBe('tag');
     });
 });
 

@@ -10,14 +10,16 @@ import {
 } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
+import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import {
     getHaDataSource,
     type HaDataKind,
     type HaDataSource,
 } from '../../data/ha-data-source.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
 import { filterItems } from '../../utils/filter-items.js';
-import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
+import { ICON_STYLES } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
 import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
@@ -183,7 +185,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     protected override firstUpdated() {
         // the popover is anchored to the field, which exists only now
         this._popover.anchor = this._field;
-        if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
     }
 
     protected override updated() {
@@ -581,10 +582,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             ?disabled=${this._selected.length === 0}
             @click=${this._copyValue}
         >
-            <i
-                class="fa ${this._copied ? 'fa-check' : 'fa-copy'}"
-                aria-hidden="true"
-            ></i>
+            ${unsafeHTML(this._copied ? FA_ICONS.check : FA_ICONS.copy)}
         </button>`;
     }
 

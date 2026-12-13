@@ -4,6 +4,7 @@ import jQuery from 'jquery';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
 import type { NRTypedInput, TypedInputType } from './NRTypedInput.js';
 
 // Not imported statically: the first test needs the element before it's defined
@@ -239,8 +240,8 @@ describe('the built-in types', () => {
         for (const icon of icons.slice(0, -1)) {
             expect(icon).toContain('class="nr-type-icon"');
         }
-        // Node-RED's own is a Font Awesome one
-        expect(icons.at(-1)).toBe('fa fa-clock-o');
+        // Node-RED's own is a Font Awesome one, drawn as SVG
+        expect(icons.at(-1)).toBe(FA_ICONS.clock);
     });
 });
 
