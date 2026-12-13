@@ -85,6 +85,38 @@ describe('ha-ws-accordion', () => {
         expect(details(config).open).toBe(false);
     });
 
+    it('handles navigation keys with a single item', async () => {
+        const accordion = await mount(`
+            <ha-ws-accordion-item label="Connection"></ha-ws-accordion-item>
+        `);
+        const [connection] = accordion.querySelectorAll<HaWsAccordionItem>(
+            'ha-ws-accordion-item',
+        );
+        const header = summary(connection);
+        header.focus();
+
+        for (const key of [
+            'ArrowUp',
+            'ArrowLeft',
+            'ArrowDown',
+            'ArrowRight',
+            'Home',
+            'End',
+        ]) {
+            const event = new KeyboardEvent('keydown', {
+                key,
+                bubbles: true,
+                cancelable: true,
+                composed: true,
+            });
+            header.dispatchEvent(event);
+            expect(event.defaultPrevented).toBe(true);
+        }
+
+        expect(connection.shadowRoot?.activeElement).toBe(header);
+        expect(details(connection).open).toBe(true);
+    });
+
     it('supports jQuery UI keyboard navigation and a roving tab stop', async () => {
         const accordion = await mount(`
             <ha-ws-accordion-item label="Connection" open></ha-ws-accordion-item>

@@ -148,7 +148,7 @@ export class HaWsAccordion extends LitElement {
 
     private readonly _onKeyDown = (event: KeyboardEvent): void => {
         const items = this._items();
-        if (items.length < 2) return;
+        if (items.length === 0) return;
 
         const current = event.target;
         if (!(current instanceof HaWsAccordionItem)) return;
