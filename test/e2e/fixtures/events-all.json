@@ -97,6 +97,18 @@
         "propertyType": "msg",
         "value": "#:(default)::a",
         "valueType": "global"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
       }
     ],
     "z": "flow-events-all",

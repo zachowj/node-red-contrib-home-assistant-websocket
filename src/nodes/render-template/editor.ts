@@ -6,6 +6,7 @@ import type { NRTypedInput } from '@ha-websocket/editor-components/components/NR
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
@@ -13,9 +14,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 
 declare const RED: EditorRED;
-
-const element = <T extends HTMLElement>(id: string) =>
-    document.getElementById(id) as T;
 
 interface RenderTemplateEditorNodeProperties extends HassNodeProperties {
     server: string;

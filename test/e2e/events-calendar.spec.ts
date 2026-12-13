@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import {
-    expectTrayClosed,
+    done,
     exportNode,
     openNode,
     seedCommsStores,
@@ -10,11 +10,6 @@ import {
 
 const picker = (page: Page) =>
     page.getByRole('combobox', { name: 'Calendar', exact: true });
-
-async function done(page: Page) {
-    await page.locator('#node-dialog-ok').click();
-    await expectTrayClosed(page);
-}
 
 test('the calendar picker offers calendars and stores the pick', async ({
     editor,

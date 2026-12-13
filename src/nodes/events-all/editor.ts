@@ -9,6 +9,7 @@ import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -19,9 +20,6 @@ import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
 declare const RED: EditorRED;
-
-const element = <T extends HTMLElement>(id: string) =>
-    document.getElementById(id) as T;
 
 interface EventsAllEditorNodeProperties extends HassNodeProperties {
     server: string;

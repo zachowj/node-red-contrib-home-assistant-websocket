@@ -9,6 +9,7 @@ import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
@@ -18,9 +19,6 @@ import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
 
 declare const RED: EditorRED;
-
-const element = <T extends HTMLElement>(id: string) =>
-    document.getElementById(id) as T;
 
 interface ApiEditorNodeProperties extends HassNodeProperties {
     server: any;

@@ -1,11 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { expectTrayClosed, exportNode, openNode, test } from './helpers/editor';
-
-async function done(page: Page) {
-    await page.locator('#node-dialog-ok').click();
-    await expectTrayClosed(page);
-}
+import { done, exportNode, openNode, test } from './helpers/editor';
 
 const textbox = (page: Page, name: string) =>
     page.getByRole('textbox', { name, exact: true });
