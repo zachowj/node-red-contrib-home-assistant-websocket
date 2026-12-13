@@ -105,7 +105,7 @@ export default class ApiController extends InputOutputController<
                     );
             }
         } else {
-            if (!('type' in data)) {
+            if (typeof data !== 'object' || !data || !('type' in data)) {
                 throw new InputError('ha-api.error.requires_type');
             }
 
