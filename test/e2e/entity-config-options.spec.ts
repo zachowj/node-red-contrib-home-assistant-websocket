@@ -57,7 +57,7 @@ test('entity config options can be added, removed, and reordered', async ({
             { property: 'icon', value: '' },
             { property: 'entity_picture', value: '' },
             { property: 'entity_category', value: '' },
-            { property: 'options', value: ['comfort', 'quiet'] },
+            { property: 'options', value: ['comfort', '', 'quiet'] },
         ],
     });
 });

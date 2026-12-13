@@ -61,5 +61,40 @@
     "x": 200,
     "y": 60,
     "wires": [[]]
+  },
+  {
+    "id": "sentence-empty-list",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 0,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-empty-list",
+    "mode": "trigger",
+    "sentences": [],
+    "response": "",
+    "responseType": "jsonata",
+    "triggerResponse": "Done",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
   }
 ]

@@ -34,7 +34,7 @@
     "server": "e2e-server",
     "version": 2,
     "exposeAsEntityConfig": "",
-    "tags": ["__ALL_TAGS__"],
+    "tags": ["__ALL_TAGS__", "tag-not-on-server"],
     "devices": ["device-thermometer", "device-custom"],
     "outputProperties": [
       {
@@ -53,6 +53,34 @@
     "name": "tag-lists",
     "x": 200,
     "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "tag-empty-lists",
+    "type": "ha-tag",
+    "z": "flow-tag",
+    "server": "e2e-server",
+    "version": 2,
+    "exposeAsEntityConfig": "",
+    "tags": [""],
+    "devices": [],
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "name": "tag-empty-lists",
+    "x": 200,
+    "y": 120,
     "wires": [[]]
   }
 ]

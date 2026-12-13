@@ -13,7 +13,7 @@
       { "property": "icon", "value": "" },
       { "property": "entity_picture", "value": "" },
       { "property": "entity_category", "value": "" },
-      { "property": "options", "value": ["eco", "comfort"] }
+      { "property": "options", "value": ["eco", "comfort", ""] }
     ],
     "resend": false,
     "debugEnabled": false

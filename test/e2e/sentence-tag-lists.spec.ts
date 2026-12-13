@@ -54,6 +54,7 @@ test('tag lists keep refresh in the header and clean values on save', async ({
     await refresh.click();
     await refreshRequest;
 
+    await tags.getByRole('button', { name: 'Remove' }).nth(1).click();
     await tags.locator('ha-ws-select').first().click();
     await editor.getByRole('option', { name: 'Evening' }).click();
 
