@@ -66,6 +66,27 @@ describe('ha-ws-listbox semantics', () => {
     });
 });
 
+describe('ha-ws-listbox hover text', () => {
+    it('gives both lines of a two-line row in full', async () => {
+        const el = await mount(
+            [
+                { value: 'a', label: 'Name', description: 'sensor.a' },
+                { value: 'b', label: 'Alone' },
+            ],
+            { twoLine: true },
+        );
+        expect(options(el).map((o) => o.title)).toEqual([
+            'Name\nsensor.a',
+            'Alone',
+        ]);
+    });
+
+    it('gives none on a one-line row', async () => {
+        const el = await mount(makeItems(1));
+        expect(options(el)[0].hasAttribute('title')).toBe(false);
+    });
+});
+
 describe('ha-ws-listbox virtualization', () => {
     it('renders only a window of 1500 items', async () => {
         const el = await mount(makeItems(1500));

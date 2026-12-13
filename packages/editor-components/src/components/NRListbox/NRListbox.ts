@@ -476,6 +476,7 @@ export class NRListbox extends LitElement {
             class="nrwc-option"
             role="option"
             data-value=${item.value}
+            title=${this.twoLine ? this._titleOf(item) : nothing}
             aria-selected=${this._isSelected(item) ? 'true' : 'false'}
             aria-posinset=${index + 1}
             aria-setsize=${this.items.length}
@@ -493,6 +494,11 @@ export class NRListbox extends LitElement {
         return this.selectedValues
             ? this.selectedValues.includes(item.value)
             : item.value === this.value;
+    }
+
+    /** Both lines in full, for hover: either may be cut off with an ellipsis. */
+    private _titleOf({ label, description }: ListboxItem): string {
+        return description ? `${label}\n${description}` : label;
     }
 
     private _renderText({ label, description }: ListboxItem) {
