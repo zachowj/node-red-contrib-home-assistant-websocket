@@ -1,15 +1,20 @@
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
+
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { NRSelectItem } from '@ha-websocket/editor-components/components/NRSelect/NRSelect';
+import { html } from '@ha-websocket/editor-components/template';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TAGS_ALL } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
-import {
-    EditorWidgetEditableListOptions,
-    OutputProperty,
-} from '../../editor/types';
+import { OutputProperty } from '../../editor/types';
 import { HassTag } from '../../types/home-assistant';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
@@ -84,64 +89,57 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         exposeNode.init(this);
-        const $tags = $('#tags');
-        const $devices = $('#devices');
         let tags: HassTag[] = [];
-        const i18n = this._;
+        const tagList = element<NREditableList<string>>('tags');
+        const deviceList = element<NREditableList<string>>('devices');
+        const tagOptions = (): NRSelectItem[] => [
+            {
+                value: TAGS_ALL,
+                label: i18n('ha-tag.label.all_tags'),
+            },
+            ...tags.map((tag) => ({
+                value: tag.id,
+                label: tag.name || tag.id,
+            })),
+        ];
 
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const buildSelect = (row: JQuery<HTMLElement>, data: string) => {
-            const $select = $('<select>', { width: '70%' })
-                .append(
-                    $('<option>')
-                        .attr({
-                            value: TAGS_ALL,
-                            selected: data === TAGS_ALL,
-                        })
-                        .text(i18n('ha-tag.label.all_tags')),
-                )
-                .appendTo(row);
-            tags.forEach((tag) => {
-                $('<option>')
-                    .attr({ value: tag.id, selected: tag.id === data })
-                    .text(tag.name || tag.id)
-                    .appendTo($select);
+        tagList.label = i18n('ha-tag.label.tags');
+        tagList.createItem = () => TAGS_ALL;
+        tagList.renderItem = (value, _index, update) =>
+            html`<ha-ws-select
+                label=${i18n('ha-tag.label.tag')}
+                .items=${tagOptions()}
+                .value=${value}
+                @value-changed=${(event: CustomEvent<{ value: string }>) =>
+                    update(event.detail.value)}
+            ></ha-ws-select>`;
+        tagList.value = [...this.tags];
+
+        deviceList.label = i18n('ha-tag.label.devices');
+        deviceList.createItem = () => '';
+        deviceList.renderItem = (value, _index, update) =>
+            html`<input
+                type="text"
+                aria-label=${i18n('ha-tag.label.device_id')}
+                .value=${value}
+                @input=${(event: Event) =>
+                    update((event.target as HTMLInputElement).value)}
+            />`;
+        deviceList.value = [...(this.devices ?? [])];
+
+        const refreshButton = element<HTMLButtonElement>(
+            'ha-tag-update-tag-list',
+        );
+        const refreshLabel = i18n('ha-tag.label.refresh_tag_list');
+        refreshButton.setAttribute('aria-label', refreshLabel);
+        refreshButton.title = refreshLabel;
+        refreshButton.addEventListener('click', () => {
+            haServer.getJSON(updateTagList, 'tags', {
+                params: { update: true },
             });
-        };
-
-        $tags.editableList({
-            addButton: true,
-            removable: true,
-            height: 'auto',
-            header: $('<div>').append(i18n('ha-tag.label.tags')),
-            addItem: function (container, _, data) {
-                const $row = $('<div />').appendTo(container);
-                $('<span />', {
-                    text: i18n('ha-tag.label.tag'),
-                    style: 'padding-right: 74px;',
-                }).appendTo($row);
-
-                buildSelect($row, data);
-            },
-
-            buttons: [
-                {
-                    id: 'ha-tag-update-tag-list',
-                    label: i18n('ha-tag.label.refresh_tag_list'),
-                    icon: 'fa fa-refresh',
-                    click: () => {
-                        haServer.getJSON(updateTagList, 'tags', {
-                            params: { update: true },
-                        });
-                    },
-                },
-            ],
-        } as unknown as EditorWidgetEditableListOptions<string>);
-        // Move update button to the right
-        $('#ha-tag-update-tag-list')
-            .css('float', 'right')
-            .css('margin-right', 'unset');
+        });
 
         const tagCountUpdate = () => {
             $('#no-tags-found').toggle(tags.length === 0);
@@ -156,52 +154,14 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
 
         const updateTagList = (data: HassTag[]) => {
             tags = data.sort(sortByName);
-            const currentTagData = new Set<string>();
-            // save current list of tag ids
-            $tags.editableList('items').each(function () {
-                const val = $(this).find('select').val() as string;
-                currentTagData.add(val);
-            });
-            // Filter out tags that no longer exists
-            const list = Array.from(currentTagData).filter((item) => {
-                if (item === TAGS_ALL) {
-                    return true;
-                }
-
-                return tags.find((tag) => tag.id === item);
-            });
-
-            // Create new list
-            $tags.editableList('empty');
-            $tags.editableList('addItems', list as any[]);
+            tagList.requestUpdate();
             tagCountUpdate();
         };
 
         haServer.init(this, '#node-input-server');
         haServer.autocomplete('tags', (data: HassTag[]) => {
-            tags = data;
-            $tags.editableList('addItems', this.tags as any[]);
             updateTagList(data);
         });
-
-        $devices.editableList({
-            addButton: true,
-            removable: true,
-            height: 'auto',
-            header: $('<div>').append(i18n('ha-tag.label.devices')),
-            addItem: function (container, _, data: string) {
-                const $row = $('<div />').appendTo(container);
-                $('<span />', {
-                    text: i18n('ha-tag.label.device_id'),
-                    style: 'padding-right: 35px;',
-                }).appendTo($row);
-                const value = $.isEmptyObject(data) ? '' : data;
-                $('<input />', { type: 'text', class: 'input-device' })
-                    .appendTo($row)
-                    .val(value);
-            },
-        });
-        $devices.editableList('addItems', this.devices as any[]);
 
         haOutputs.createOutputs(this.outputProperties, {
             extraTypes: ['eventData', 'tagId'],
@@ -210,23 +170,16 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         insertSocialBar('tag');
     },
     oneditsave: function () {
-        const tagList = $('#tags').editableList('items');
-        const deviceList = $('#devices').editableList('items');
-        const tags = new Set<string>();
-        const devices = new Set<string>();
-        tagList.each(function () {
-            const val = $(this).find('select').val() as string;
-            tags.add(val);
-        });
-        deviceList.each(function () {
-            const val = $(this).find('.input-device').val() as string;
-
-            if (val.trim().replace(/\s/g, '').length) {
-                devices.add(val);
-            }
-        });
-        this.tags = Array.from(tags);
-        this.devices = Array.from(devices);
+        this.tags = Array.from(
+            new Set(element<NREditableList<string>>('tags').value),
+        );
+        this.devices = Array.from(
+            new Set(
+                element<NREditableList<string>>('devices').value.filter(
+                    (value) => value.trim().replace(/\s/g, '').length,
+                ),
+            ),
+        );
         this.outputProperties = haOutputs.getOutputs();
     },
 };

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "select-options",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "Options config",
+    "version": 6,
+    "entityType": "select",
+    "haConfig": [
+      { "property": "name", "value": "select-options" },
+      { "property": "object_id", "value": "" },
+      { "property": "icon", "value": "" },
+      { "property": "entity_picture", "value": "" },
+      { "property": "entity_category", "value": "" },
+      { "property": "options", "value": ["eco", "comfort"] }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "select-options-host",
+    "type": "ha-select",
+    "z": "flow-select",
+    "version": 2,
+    "debugenabled": false,
+    "inputs": 0,
+    "outputs": 1,
+    "entityConfig": "select-options",
+    "exposeAsEntityConfig": "",
+    "name": "select-options-host",
+    "mode": "listen",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 900,
+    "wires": [[]]
+  }
+]
