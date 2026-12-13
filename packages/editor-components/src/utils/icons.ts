@@ -27,7 +27,9 @@ export const ICON_STYLES = `
     width: 13px;
     font-size: 13px;
 }
-.nrwc-icon svg { display: block; width: 13px; height: 13px; }
+/* a flex item, so it can overflow the box evenly */
+.nrwc-icon svg { display: block; flex: none; width: 13px; height: 13px; }
+.nrwc-icon svg.nr-type-icon { height: 18px; }
 `;
 
 /**

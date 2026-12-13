@@ -10,6 +10,7 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
+import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
 import { t } from '../../utils/translate.js';
@@ -72,12 +73,6 @@ export interface AutoCompleteOption {
     source?: string[];
     i?: number;
 }
-
-/** A "J:" for JSONata, as Node-RED marks its expression type. */
-const EXPRESSION_ICON =
-    '<svg viewBox="0 0 13 13" aria-hidden="true" fill="currentColor">' +
-    '<path d="M6 1v8c0 2.2-1.5 3.3-4 3.5" fill="none" stroke="currentColor" stroke-width="2"/>' +
-    '<circle cx="10.5" cy="4.5" r="1.4"/><circle cx="10.5" cy="9.5" r="1.4"/></svg>';
 
 /** Read context settings from RED.settings (matching Node-RED runtime). */
 function getContextSettings(): NRSettings['context'] | undefined {
@@ -695,18 +690,22 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             },
             validate: (v: string) => validatePropertyExpression(v),
         },
-        str: { value: 'str', label: 'typedInput.type.str', icon: 'fa fa-font' },
+        str: {
+            value: 'str',
+            label: 'typedInput.type.str',
+            icon: NR_TYPE_ICONS.str,
+        },
         num: {
             value: 'num',
             label: 'typedInput.type.num',
-            icon: 'fa fa-hashtag',
+            icon: NR_TYPE_ICONS.num,
             validate: (v: string) =>
                 !isNaN(Number(v)) || t('typedInput.error.number'),
         },
         bool: {
             value: 'bool',
             label: 'typedInput.type.bool',
-            icon: 'fa fa-circle-o',
+            icon: NR_TYPE_ICONS.bool,
             options: [
                 { value: 'true', label: 'true' },
                 { value: 'false', label: 'false' },
@@ -716,7 +715,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         json: {
             value: 'json',
             label: 'typedInput.type.json',
-            icon: 'fa fa-code',
+            icon: NR_TYPE_ICONS.json,
             validate: (v: string) => {
                 try {
                     JSON.parse(v);
@@ -760,7 +759,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         re: {
             value: 're',
             label: 'typedInput.type.re',
-            icon: 'fa fa-asterisk',
+            icon: NR_TYPE_ICONS.re,
         },
         date: {
             value: 'date',
@@ -776,7 +775,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         jsonata: {
             value: 'jsonata',
             label: 'typedInput.type.jsonata',
-            icon: EXPRESSION_ICON,
+            icon: NR_TYPE_ICONS.jsonata,
             validate: (v: string) => {
                 // Basic JSONata validation: check balanced brackets/parens/quotes
                 try {
@@ -832,7 +831,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         bin: {
             value: 'bin',
             label: 'typedInput.type.bin',
-            icon: 'fa fa-file-o',
+            icon: NR_TYPE_ICONS.bin,
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;
@@ -856,7 +855,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         env: {
             value: 'env',
             label: 'typedInput.type.env',
-            icon: 'fa fa-database',
+            icon: NR_TYPE_ICONS.env,
             autoComplete: (val: string): AutoCompleteOption[] => {
                 const envVars = getRed()?.utils?.getEnvVars?.() ?? [];
                 // Handle ${...} wrapper: strip prefix for search, wrap results back
@@ -892,7 +891,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         node: {
             value: 'node',
             label: 'typedInput.type.node',
-            icon: 'fa fa-crosshairs',
+            icon: NR_TYPE_ICONS.node,
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 if (getRed()?.view?.selectNodes) {
