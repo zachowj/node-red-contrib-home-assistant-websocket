@@ -17,6 +17,7 @@ import {
     type HaDataKind,
     type HaDataSource,
 } from '../../data/ha-data-source.js';
+import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { filterItems } from '../../utils/filter-items.js';
 import { ICON_STYLES } from '../../utils/icons.js';
@@ -53,7 +54,8 @@ export interface HaSelectorItem {
  * holding a picker. The field shows the chosen item's name and id and opens a
  * popover with a search input and the list. A value that isn't among the items
  * is kept and shown as it is; typed text becomes a value only through the
- * "Use …" row.
+ * "Use …" row. A template or environment variable isn't marked "not found", and
+ * the search opens with it.
  *
  * `value` is the selected id. What is set is what reads back, until the user
  * changes it. With `multiple` it is an array of ids, shown as chips; the list stays
@@ -249,6 +251,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** Whether the server's data lacks a selected id. */
     private _isMissing(id: string): boolean {
         if (this.freeform || this.items || !this._sourceItems) return false;
+        if (isDynamicValue(id)) return false;
         return !this._sourceItems.some((item) => item.value === id);
     }
 
@@ -320,8 +323,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     private async _open(): Promise<void> {
         if (this._opened || this.disabled) return;
-        this._search =
-            this.freeform && !this.multiple ? (this._selected[0] ?? '') : '';
+        // text that is no item is edited where it is typed
+        const [text = ''] = this.multiple ? [] : this._selected;
+        this._search = this.freeform || isDynamicValue(text) ? text : '';
         this._opened = true;
         await this.updateComplete;
         await this._popover.updateComplete;

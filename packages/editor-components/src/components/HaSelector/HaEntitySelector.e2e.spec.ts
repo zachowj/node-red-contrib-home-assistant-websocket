@@ -304,6 +304,23 @@ describe('freeform picker', () => {
     });
 });
 
+describe('picker values filled in at runtime', () => {
+    // eslint-disable-next-line no-template-curly-in-string
+    it.each(['light.{{topic}}', '${ROOM_LIGHT}'])(
+        'opens with %s, to be edited',
+        async (value) => {
+            const { el, changes } = await mount({ value });
+            await open(el);
+            expect(search(el).value).toBe(value);
+
+            // `{` and `[` are syntax to userEvent.keyboard
+            await userEvent.keyboard('{End}');
+            await userEvent.keyboard('_2{Enter}');
+            expect(changes).toEqual([`${value}_2`]);
+        },
+    );
+});
+
 describe('picker multi-select', () => {
     const chips = (el: HaEntitySelector) =>
         [...root(el).querySelectorAll('.chip-label')].map((c) => c.textContent);
