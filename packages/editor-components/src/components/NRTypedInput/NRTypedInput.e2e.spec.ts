@@ -118,6 +118,15 @@ describe('ha-ws-typed-input focus and states', () => {
         expect(button.getBoundingClientRect().width).toBe(box.width - 2);
     });
 
+    it('shows a dropdown arrow where the options are the value', async () => {
+        const { el } = await mount('bool', 'true');
+        const arrow = part(
+            el,
+            'ha-ws-select.option-select',
+        ).shadowRoot!.querySelector('.arrow')!;
+        expect(arrow.getBoundingClientRect().width).toBeGreaterThan(0);
+    });
+
     it("passes the host's invalid and required state to its input", async () => {
         const { el } = await mount('str', 'x');
         const input = part(el, 'input#input');

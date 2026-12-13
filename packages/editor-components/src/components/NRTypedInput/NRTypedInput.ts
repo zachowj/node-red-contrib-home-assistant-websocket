@@ -1430,7 +1430,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             .value=${valueIsOption ? this.value : store}
             ?disabled=${this.disabled}
             @value-changed=${this._handleOptionSelectChange}
-            hide-arrow
+            ?hide-arrow=${!valueIsOption}
         >
         </ha-ws-select>`;
         if (!isContextType) return select;
