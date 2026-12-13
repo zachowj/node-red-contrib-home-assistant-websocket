@@ -51,6 +51,11 @@ test('says under an empty required field that it is required', async ({
         editor.getByRole('group', { name: 'Offset' }),
     ).toHaveAccessibleDescription('Required');
 
+    // the units are fine as they are
+    await expect(
+        editor.getByRole('combobox', { name: 'Offset units' }),
+    ).not.toHaveAttribute('aria-invalid', 'true');
+
     await picker(editor).click();
     await editor.locator('#node-input-entityId [role="option"]').click();
     await expect(calendarError).toHaveCount(0);

@@ -1,4 +1,5 @@
 import { css, html, PropertyValues } from 'lit';
+import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { errorBorderColor, formRowStyles } from './form-row-styles.js';
@@ -9,8 +10,9 @@ import { FormRow } from './FormRow.js';
  *
  * The controls are the element's children, so they stay in the light DOM where
  * Node-RED can fill them by id. Each needs its own accessible name. The row
- * sets `aria-invalid` and `aria-required` on those children; the error and
- * helper describe the group, as ids can't point into its shadow root.
+ * sets `aria-invalid` and `aria-required` on those children, or only on
+ * `markedControl` when the two are about one of them; the error and helper
+ * describe the group, as ids can't point into its shadow root.
  *
  * Tag: `<ha-ws-compound-field>`
  */
@@ -52,6 +54,9 @@ export class NRCompoundField extends FormRow {
         `,
     ];
 
+    /** The one child that `required` and `error` are about; unset, all. */
+    @property({ attribute: false }) markedControl?: Element;
+
     /** Attributes this row added, so it removes only its own. */
     private readonly _marked = new WeakMap<Element, Set<string>>();
 
@@ -73,7 +78,10 @@ export class NRCompoundField extends FormRow {
         for (const control of this._controls) {
             const added = this._marked.get(control) ?? new Set<string>();
             this._marked.set(control, added);
-            for (const [name, on] of Object.entries(states)) {
+            const marked =
+                !this.markedControl || control === this.markedControl;
+            for (const [name, state] of Object.entries(states)) {
+                const on = marked && state;
                 if (on && !control.hasAttribute(name)) {
                     control.setAttribute(name, 'true');
                     added.add(name);

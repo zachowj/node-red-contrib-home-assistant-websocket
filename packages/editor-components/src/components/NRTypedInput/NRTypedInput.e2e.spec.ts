@@ -101,6 +101,23 @@ describe('ha-ws-typed-input focus and states', () => {
         expect(el.shadowRoot!.activeElement).toBe(part(el, '.type-select'));
     });
 
+    it('fills the whole box with the type of a type with no value', async () => {
+        const el = document.createElement('ha-ws-typed-input') as NRTypedInput;
+        el.style.width = '300px';
+        el.types = [
+            { value: 'entity', label: 'entity', hasValue: false },
+            'str',
+        ];
+        el.type = 'entity';
+        document.body.append(el);
+        await el.updateComplete;
+        const box = part(el, '.typed-input-container').getBoundingClientRect();
+        const select = part(el, 'ha-ws-select.type-select');
+        const button = select.shadowRoot!.querySelector('button')!;
+        // inside the box's 1px border
+        expect(button.getBoundingClientRect().width).toBe(box.width - 2);
+    });
+
     it("passes the host's invalid and required state to its input", async () => {
         const { el } = await mount('str', 'x');
         const input = part(el, 'input#input');

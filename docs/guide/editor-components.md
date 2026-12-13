@@ -46,7 +46,8 @@ Labels are translated by the node editor (`i18n(...)`) and set as properties in
 For a value the node requires and the user can leave empty, call
 `requireValue(row, control)` from `src/editor/required-field.ts`. It marks the
 row required and shows "Required" under it while the control is empty. A
-selector is its own row and control: `requireValue(selector)`. A component never
+selector is its own row and control: `requireValue(selector)`. In a compound
+field only that control is marked invalid. A component never
 decides on its own to show an error, so without this an empty field only gets
 Node-RED's red border.
 

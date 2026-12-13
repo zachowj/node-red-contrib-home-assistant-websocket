@@ -427,3 +427,22 @@ describe('row shell', () => {
         document.documentElement.style.cssText = '';
     });
 });
+
+describe('ha-ws-compound-field with a marked control', () => {
+    it('marks only that control required and invalid', async () => {
+        const el = await mount<NRCompoundField>(
+            'ha-ws-compound-field',
+            { required: true },
+            '<input aria-label="Offset" /><select aria-label="Units"></select>',
+        );
+        const [input, select] = Array.from(el.children);
+        el.markedControl = input;
+        el.error = 'Required';
+        await el.updateComplete;
+
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(input.getAttribute('aria-required')).toBe('true');
+        expect(select.hasAttribute('aria-invalid')).toBe(false);
+        expect(select.hasAttribute('aria-required')).toBe(false);
+    });
+});

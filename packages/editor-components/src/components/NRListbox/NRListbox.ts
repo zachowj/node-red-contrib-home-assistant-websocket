@@ -35,6 +35,13 @@ ha-ws-listbox .nrwc-listbox {
     outline: none;
     background: var(--nrwc-background, #fff);
 }
+/* The virtualizer's hidden end marker would take the page's line height and
+   give a short list a scrollbar. It is pulled up 2px, so that is its height;
+   at 0 WebKit can't scroll to it. */
+ha-ws-listbox .nrwc-listbox > :not(.nrwc-option) {
+    height: 2px;
+    overflow: hidden;
+}
 ha-ws-listbox .nrwc-option {
     box-sizing: border-box;
     display: flex;

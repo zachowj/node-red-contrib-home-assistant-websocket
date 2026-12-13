@@ -291,6 +291,22 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             cursor: default;
         }
 
+        /* A type with no value: its name is all there is, so it is the box */
+        .typed-input-container.type-only {
+            background: var(--nrwc-background-subtle, #f7f7f7);
+        }
+
+        .type-only > .type-select-wrapper,
+        .type-only .type-select {
+            flex: 1;
+            min-width: 0;
+        }
+
+        /* or the button's hover would stop short of the box's edges */
+        .type-only ha-ws-select.type-select {
+            padding: 0;
+        }
+
         /* Constrain ha-ws-select when used as type selector */
         ha-ws-select.type-select {
             flex: 0 0 auto;
@@ -1461,6 +1477,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             !nodeInfo;
         const showValueLabel = type?.valueLabel && type.hasValue !== false;
         const options = this._optionsOf(type);
+        const typeOnly = type?.hasValue === false && options.length === 0;
 
         return html`
             <div
@@ -1468,6 +1485,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                     'typed-input-container': true,
                     error: invalid,
                     disabled: this.disabled,
+                    'type-only': typeOnly,
                 })}
             >
                 ${error ? html`<div class="error-tooltip">${error}</div>` : ''}
