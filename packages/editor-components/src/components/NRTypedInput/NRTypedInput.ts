@@ -192,6 +192,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
     /** Accessible name of the control, already translated. */
     @property() label = '';
     @property({ type: Boolean }) disabled = false;
+    /** An empty value is valid, whatever the type. */
+    @property({ type: Boolean, attribute: 'allow-blank' }) allowBlank = false;
     /** The stored key of the type, e.g. `valueType`. */
     @property({ attribute: 'type-field' }) typeField = '';
 
@@ -1101,6 +1103,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         const validate = this._currentType?.validate;
         if (!validate) return '';
         const value = String(this.value);
+        if (this.allowBlank && value === '') return '';
         if (typeof validate !== 'function') {
             return validate.test(value) ? '' : t('typedInput.error.format');
         }
