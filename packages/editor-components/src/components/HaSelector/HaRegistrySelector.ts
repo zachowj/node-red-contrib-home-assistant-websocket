@@ -1,0 +1,675 @@
+import '../AnchoredPopover/AnchoredPopover.js';
+import '../NRListbox/NRListbox.js';
+
+import {
+    type CSSResultGroup,
+    html,
+    nothing,
+    type PropertyValues,
+    unsafeCSS,
+} from 'lit';
+import { property, query, state } from 'lit/decorators.js';
+import { repeat } from 'lit/directives/repeat.js';
+
+import {
+    getHaDataSource,
+    type HaDataKind,
+    type HaDataSource,
+} from '../../data/ha-data-source.js';
+import { filterItems } from '../../utils/filter-items.js';
+import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
+import { t } from '../../utils/translate.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
+import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
+import { formRowStyles } from '../FormRow/form-row-styles.js';
+import { FormRow } from '../FormRow/FormRow.js';
+import type {
+    ListboxItem,
+    NRListbox,
+    OptionSelectDetail,
+} from '../NRListbox/NRListbox.js';
+import { haSelectorStyles } from './ha-selector-styles.js';
+
+// Rows of the list: tall enough for a label over its description
+const ROW_HEIGHT = 40;
+const PAGE_SIZE = 10;
+
+/**
+ * A single item shown in the selector dropdown.
+ */
+export interface HaSelectorItem {
+    /** Display label shown in the dropdown. */
+    label: string;
+    /** The actual value emitted on selection. */
+    value: string;
+    /** Optional secondary line shown below the label (e.g. entity domain or area). */
+    description?: string;
+}
+
+/**
+ * Abstract base class for Home Assistant registry selectors: a lib form row
+ * holding a picker. The field shows the chosen item's name and id and opens a
+ * popover with a search input and the list. A value that isn't among the items
+ * is kept and shown as it is; typed text becomes a value only through the
+ * "Use …" row.
+ *
+ * `value` is the selected id. What is set is what reads back, until the user
+ * changes it. With `multiple` it is an array of ids, shown as chips; the list stays
+ * open to add or take away more.
+ *
+ * Field: Enter, Space, ArrowUp/ArrowDown or a click open the picker;
+ * Delete/Backspace clears (when multiple, removes the last chip). Search:
+ * arrows, PageUp/PageDown and Ctrl+Home/End move, Enter picks, Escape and Tab
+ * close and return focus to the field, Backspace in an empty search removes the
+ * last chip. Chips: ArrowLeft/ArrowRight move, Delete/Backspace removes.
+ *
+ * Items come from the registered `HaDataSource` for `server-id`, sorted by
+ * label, and change with it. A selected id the server's data doesn't have is marked "not found";
+ * before any data has arrived the list is empty with a hint. A static list can
+ * be given as `items` instead.
+ *
+ * Subclasses set `_kinds` and implement `_itemsFrom`.
+ *
+ * @fires value-changed - `{value}` on a user's pick or removal only
+ */
+export abstract class HaRegistrySelector extends ValueElementMixin<
+    typeof FormRow,
+    string | string[]
+>(FormRow) {
+    static override shadowRootOptions: ShadowRootInit = {
+        ...FormRow.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
+    static override styles: CSSResultGroup = [
+        formRowStyles,
+        haSelectorStyles,
+        unsafeCSS(ICON_STYLES),
+    ];
+
+    // ── Public API ─────────────────────────────────────────────────────────────
+
+    @property({ type: Boolean }) multiple = false;
+
+    /** Shown when nothing is selected. */
+    @property() placeholder = '';
+
+    @property({ type: Boolean, reflect: true }) disabled = false;
+
+    /** Label above the control, for places too narrow for a label column. */
+    @property({ type: Boolean, reflect: true }) stacked = false;
+
+    /** The server config whose data the selector offers. */
+    @property({ attribute: 'server-id' }) serverId = '';
+
+    /** A static list, offered instead of the server's data. */
+    @property({ type: Array }) items?: HaSelectorItem[];
+
+    // ── Internal state ──────────────────────────────────────────────────────────
+
+    /** From the data source; `undefined` until the server's data arrives. */
+    @state() private _sourceItems?: HaSelectorItem[];
+    @state() private _opened = false;
+    @state() private _search = '';
+    @state() private _copied = false;
+    /** The chip that is the tab stop. */
+    @state() private _tabStopChip = 0;
+
+    @query('#control') private _field!: HTMLButtonElement;
+    @query('ha-ws-anchored-popover') private _popover!: AnchoredPopover;
+    @query('.search input') private _searchInput?: HTMLInputElement;
+    @query('ha-ws-listbox') private _list?: NRListbox;
+
+    private _unsubscribers: (() => void)[] = [];
+    private _copiedTimeout = 0;
+    // what the list shows, built once per update
+    private _rows: ListboxItem[] = [];
+    private _matchCount = 0;
+
+    // ── Abstract contract ───────────────────────────────────────────────────────
+
+    /** The kinds of data the items are built from. */
+    protected abstract readonly _kinds: readonly HaDataKind[];
+
+    /** The server's items, or `undefined` while its data hasn't arrived. */
+    protected abstract _itemsFrom(
+        source: HaDataSource,
+        serverId: string,
+    ): HaSelectorItem[] | undefined;
+
+    /**
+     * Narrow the offered items (from any source) before search filtering. Runs
+     * on every update, so subclasses can filter on their own reactive
+     * properties. Default: all items.
+     */
+    protected _visibleItems(items: HaSelectorItem[]): HaSelectorItem[] {
+        return items;
+    }
+
+    /** The field, where `delegatesFocus` would pick the first chip. */
+    override focus(options?: FocusOptions) {
+        if (this._field) this._field.focus(options);
+        else super.focus(options);
+    }
+
+    // ── Lifecycle ───────────────────────────────────────────────────────────────
+
+    connectedCallback() {
+        super.connectedCallback();
+        this._subscribe();
+    }
+
+    disconnectedCallback() {
+        super.disconnectedCallback();
+        this._unsubscribe();
+        window.clearTimeout(this._copiedTimeout);
+        this._opened = false;
+    }
+
+    protected override willUpdate(changed: PropertyValues) {
+        if (changed.has('serverId') && this.isConnected) this._subscribe();
+        if (this.disabled) this._opened = false;
+        this._tabStopChip = Math.max(
+            0,
+            Math.min(this._tabStopChip, this._selected.length - 1),
+        );
+        if (this._opened) this._rows = this._buildRows();
+    }
+
+    protected override firstUpdated() {
+        // the popover is anchored to the field, which exists only now
+        this._popover.anchor = this._field;
+        if (this.shadowRoot) injectIconStylesheets(this.shadowRoot);
+    }
+
+    protected override updated() {
+        const list = this._list;
+        if (!list) return;
+        // new items can take the active row away
+        if (list.activeIndex < 0) list.activateFirst();
+        this._linkSearchToList();
+    }
+
+    // ── Data ────────────────────────────────────────────────────────────────────
+
+    private _subscribe() {
+        this._unsubscribe();
+        const source = getHaDataSource();
+        if (source && this.serverId) {
+            this._unsubscribers = this._kinds.map((kind) =>
+                source.subscribe(this.serverId, kind, this._load),
+            );
+        }
+        this._load();
+    }
+
+    private _unsubscribe() {
+        this._unsubscribers.forEach((unsubscribe) => unsubscribe());
+        this._unsubscribers = [];
+    }
+
+    private _load = () => {
+        const source = getHaDataSource();
+        const items =
+            source && this.serverId
+                ? this._itemsFrom(source, this.serverId)?.sort((a, b) =>
+                      a.label.localeCompare(b.label),
+                  )
+                : undefined;
+        // most pushes change states, not what is offered here
+        if (!sameItems(items, this._sourceItems)) this._sourceItems = items;
+    };
+
+    private get _allItems(): HaSelectorItem[] {
+        return this.items ?? this._sourceItems ?? [];
+    }
+
+    private get _offered(): HaSelectorItem[] {
+        return this._visibleItems(this._allItems);
+    }
+
+    /** Whether the items should come from the server but it has sent none. */
+    private get _awaitingData(): boolean {
+        return !this.items && !this._sourceItems;
+    }
+
+    /** Whether the server's data lacks a selected id. */
+    private _isMissing(id: string): boolean {
+        if (this.items || !this._sourceItems) return false;
+        return !this._sourceItems.some((item) => item.value === id);
+    }
+
+    /** Why there is nothing to pick. */
+    private get _emptyText(): string {
+        return this._awaitingData ? t('picker.noData') : t('picker.empty');
+    }
+
+    /** The matching items, then a "Use …" row for text that is no item's id. */
+    private _buildRows(): ListboxItem[] {
+        const offered = this._offered;
+        const matches = filterItems(offered, this._search).map(
+            ({ value, label, description }) => ({
+                value,
+                label,
+                description: description === label ? undefined : description,
+            }),
+        );
+        this._matchCount = matches.length;
+        const typed = this._search.trim();
+        const known =
+            offered.some((item) => item.value === typed) ||
+            // picking it again would take it away: that is the chip's job
+            (this.multiple && this._selected.includes(typed));
+        if (!typed || known) {
+            return matches;
+        }
+        return [
+            ...matches,
+            { value: typed, label: t('picker.use', { value: typed }) },
+        ];
+    }
+
+    // ── Value ───────────────────────────────────────────────────────────────────
+
+    private get _selected(): string[] {
+        const value: unknown = this.value;
+        if (Array.isArray(value)) return value.map(String);
+        if (value === '' || value === null || value === undefined) return [];
+        return [String(value)];
+    }
+
+    /** A selected id's name. Looks past `_visibleItems`: it may hide it. */
+    private _nameOf(id: string): string {
+        return this._allItems.find((item) => item.value === id)?.label ?? id;
+    }
+
+    private _commit(value: string | string[]) {
+        this.value = value;
+        this.emitValueChanged(value);
+    }
+
+    private _removeAt(index: number) {
+        this._commit(this._selected.filter((_, i) => i !== index));
+    }
+
+    private _removeLast() {
+        const count = this._selected.length;
+        if (count > 0) this._removeAt(count - 1);
+    }
+
+    // ── Picker ──────────────────────────────────────────────────────────────────
+
+    private async _open(): Promise<void> {
+        if (this._opened || this.disabled) return;
+        this._search = '';
+        this._opened = true;
+        await this.updateComplete;
+        await this._popover.updateComplete;
+        const list = this._list;
+        if (!this._opened || !list) return;
+        const current = this.multiple
+            ? -1
+            : this._rows.findIndex((row) => row.value === this._selected[0]);
+        if (current >= 0) list.activeIndex = current;
+        else list.activateFirst();
+        this._linkSearchToList();
+        this._searchInput?.focus({ preventScroll: true });
+    }
+
+    private _close(): void {
+        this._opened = false;
+        this._field.focus({ preventScroll: true });
+    }
+
+    // The list and its options are in this shadow root, so the input can point
+    // at them. Set by hand: the list exists only after the input has rendered.
+    private _linkSearchToList() {
+        const input = this._searchInput;
+        if (!input || !this._list) return;
+        input.setAttribute('aria-controls', this._list.listboxId);
+        const id = this._list.activeDescendantId;
+        if (id) input.setAttribute('aria-activedescendant', id);
+        else input.removeAttribute('aria-activedescendant');
+    }
+
+    private _move(delta: number) {
+        this._list?.moveActive(delta);
+        this._linkSearchToList();
+    }
+
+    private _onFieldClick() {
+        if (this._opened) this._close();
+        else this._open();
+    }
+
+    private _onFieldKeydown(e: KeyboardEvent) {
+        // Ctrl+Enter belongs to the Node-RED editor, not to this button
+        if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
+            e.preventDefault();
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowDown':
+            case 'ArrowUp':
+                this._open();
+                break;
+            case 'Delete':
+            case 'Backspace':
+                if (this.multiple) this._removeLast();
+                else if (this._selected.length > 0) this._commit('');
+                break;
+            case 'ArrowLeft':
+                if (!this.multiple || this._selected.length === 0) return;
+                this._focusChip(this._selected.length - 1);
+                break;
+            default:
+                return;
+        }
+        // Node-RED's shortcuts (delete selection, move) must not see these
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    private _onSearchInput(e: Event) {
+        e.stopPropagation();
+        this._search = (e.target as HTMLInputElement).value;
+        // the best match is the one Enter should take
+        this.updateComplete.then(() => {
+            this._list?.activateFirst();
+            this._linkSearchToList();
+        });
+    }
+
+    private _onSearchKeydown(e: KeyboardEvent) {
+        if (e.isComposing) return;
+        const command = e.ctrlKey || e.metaKey;
+        // Ctrl+Enter and the like go on to the Node-RED editor
+        if (command && e.key !== 'Home' && e.key !== 'End') return;
+        // Escape is the popover's; nothing else may reach Node-RED's shortcuts
+        e.stopPropagation();
+        switch (e.key) {
+            case 'ArrowDown':
+                this._move(1);
+                break;
+            case 'ArrowUp':
+                this._move(-1);
+                break;
+            case 'PageDown':
+                this._move(PAGE_SIZE);
+                break;
+            case 'PageUp':
+                this._move(-PAGE_SIZE);
+                break;
+            case 'Home':
+            case 'End':
+                // without Ctrl they move the caret
+                if (!command) return;
+                if (e.key === 'Home') this._list?.activateFirst();
+                else this._list?.activateLast();
+                this._linkSearchToList();
+                break;
+            case 'Enter':
+                this._list?.selectActive();
+                break;
+            case 'Tab':
+                this._close();
+                break;
+            case 'Backspace':
+                if (!this.multiple || this._search !== '') return;
+                this._removeLast();
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+    }
+
+    private _onOptionSelect(e: CustomEvent<OptionSelectDetail>) {
+        e.stopPropagation();
+        const { value } = e.detail;
+        if (!this.multiple) {
+            this._close();
+            if (value !== this.value) this._commit(value);
+            return;
+        }
+        const selected = this._selected;
+        this._commit(
+            selected.includes(value)
+                ? selected.filter((id) => id !== value)
+                : [...selected, value],
+        );
+    }
+
+    private _onPopoverClose(e: Event) {
+        e.stopPropagation();
+        // an outside press moves focus on to its target after this
+        this._close();
+    }
+
+    // A press on the popover's padding or hints must not take focus from search
+    private _onPopoverMousedown(e: Event) {
+        if (e.composedPath()[0] !== this._searchInput) e.preventDefault();
+    }
+
+    // ── Chips ───────────────────────────────────────────────────────────────────
+
+    private async _focusChip(index: number) {
+        this._tabStopChip = index;
+        await this.updateComplete;
+        const chips =
+            this.renderRoot.querySelectorAll<HTMLButtonElement>('.chip-remove');
+        if (chips.length === 0) this._field.focus();
+        else chips[Math.min(index, chips.length - 1)].focus();
+    }
+
+    private _onChipKeydown(e: KeyboardEvent, index: number) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        switch (e.key) {
+            case 'ArrowLeft':
+                this._focusChip(Math.max(0, index - 1));
+                break;
+            case 'ArrowRight':
+                if (index < this._selected.length - 1) {
+                    this._focusChip(index + 1);
+                } else this._field.focus();
+                break;
+            case 'Delete':
+            case 'Backspace':
+                this._removeAt(index);
+                this._focusChip(index);
+                break;
+            default:
+                return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+    }
+
+    private _onChipClick(index: number) {
+        this._removeAt(index);
+        this._focusChip(index);
+    }
+
+    private _copyValue() {
+        const [id] = this._selected;
+        if (!id) return;
+        navigator.clipboard.writeText(id).then(() => {
+            this._copied = true;
+            window.clearTimeout(this._copiedTimeout);
+            this._copiedTimeout = window.setTimeout(() => {
+                this._copied = false;
+            }, 1500);
+        });
+    }
+
+    // ── Render ──────────────────────────────────────────────────────────────────
+
+    /** The accessible name of the parts the row's label doesn't reach. */
+    private get _name(): string {
+        return this.label || this.placeholder || t('picker.name');
+    }
+
+    private _renderSelection() {
+        const [id] = this.multiple ? [] : this._selected;
+        if (id === undefined) {
+            const empty = this.multiple ? t('common.add') : '';
+            return html`<span class="placeholder"
+                >${this.placeholder || empty}</span
+            >`;
+        }
+        const name = this._nameOf(id);
+        return html`<span class="selection"
+            ><span class="name">${name}</span>${
+                name === id ? nothing : html`<span class="id">${id}</span>`
+            }${this._renderMissing(id)}</span
+        >`;
+    }
+
+    private _renderMissing(id: string) {
+        return this._isMissing(id)
+            ? html`<span class="not-found">${t('picker.notFound')}</span>`
+            : nothing;
+    }
+
+    private _renderChips() {
+        return html`<div class="chips" role="group" aria-label=${this._name}>
+            ${repeat(
+                this._selected,
+                (id) => id,
+                (id, index) => {
+                    const name = this._nameOf(id);
+                    return html`<span class="chip" title=${id}
+                        ><span class="chip-label">${name}</span
+                        >${this._renderMissing(id)}<button
+                            type="button"
+                            class="chip-remove"
+                            tabindex=${index === this._tabStopChip ? '0' : '-1'}
+                            aria-label=${t('picker.remove', { name })}
+                            ?disabled=${this.disabled}
+                            @click=${() => this._onChipClick(index)}
+                            @focus=${() => (this._tabStopChip = index)}
+                            @keydown=${(e: KeyboardEvent) =>
+                                this._onChipKeydown(e, index)}
+                        >
+                            ×
+                        </button></span
+                    >`;
+                },
+            )}
+        </div>`;
+    }
+
+    private _renderCopyButton() {
+        const label = t('picker.copy');
+        return html`<button
+            type="button"
+            class="copy ${this._copied ? 'copied' : ''}"
+            title=${label}
+            aria-label=${label}
+            ?disabled=${this._selected.length === 0}
+            @click=${this._copyValue}
+        >
+            <i
+                class="fa ${this._copied ? 'fa-check' : 'fa-copy'}"
+                aria-hidden="true"
+            ></i>
+        </button>`;
+    }
+
+    private _renderPickerBody() {
+        return html`<div class="search">
+                <input
+                    type="text"
+                    role="combobox"
+                    aria-label=${t('picker.search')}
+                    placeholder=${t('picker.search')}
+                    aria-autocomplete="list"
+                    aria-expanded="true"
+                    autocomplete="off"
+                    spellcheck="false"
+                    .value=${this._search}
+                    @input=${this._onSearchInput}
+                    @keydown=${this._onSearchKeydown}
+                />
+            </div>
+            <ha-ws-listbox
+                virtual-focus
+                two-line
+                row-height=${ROW_HEIGHT}
+                label=${this._name}
+                value=${this.multiple ? '' : (this._selected[0] ?? '')}
+                .selectedValues=${this.multiple ? this._selected : undefined}
+                .items=${this._rows}
+                @option-select=${this._onOptionSelect}
+            ></ha-ws-listbox>
+            ${
+                this._rows.length === 0
+                    ? html`<div class="empty">${this._emptyText}</div>`
+                    : nothing
+            }
+            <div class="sr-only" role="status">
+                ${t('picker.results', { count: this._matchCount })}
+            </div>`;
+    }
+
+    protected renderControl() {
+        return html`${this.multiple ? this._renderChips() : nothing}
+            <div class="input-row">
+                <button
+                    id="control"
+                    type="button"
+                    class="field"
+                    role="combobox"
+                    aria-haspopup="dialog"
+                    aria-expanded=${this._opened ? 'true' : 'false'}
+                    aria-controls="dialog"
+                    aria-labelledby=${this.label ? 'label' : nothing}
+                    aria-label=${this.label ? nothing : this._name}
+                    aria-describedby=${this.describedBy}
+                    aria-invalid=${this.invalid}
+                    aria-required=${this.requiredState}
+                    ?disabled=${this.disabled}
+                    @click=${this._onFieldClick}
+                    @keydown=${this._onFieldKeydown}
+                >
+                    ${this._renderSelection()}<svg
+                        class="arrow"
+                        viewBox="0 0 8 8"
+                        aria-hidden="true"
+                    >
+                        <path d="M0 2h8L4 7z" />
+                    </svg>
+                </button>
+                ${this.multiple ? nothing : this._renderCopyButton()}
+            </div>
+            <ha-ws-anchored-popover
+                id="dialog"
+                role="dialog"
+                aria-label=${this._name}
+                .open=${this._opened}
+                @popover-close=${this._onPopoverClose}
+                @mousedown=${this._onPopoverMousedown}
+            >
+                ${this._opened ? this._renderPickerBody() : nothing}
+            </ha-ws-anchored-popover>
+            ${
+                this._offered.length === 0
+                    ? html`<div class="status">${this._emptyText}</div>`
+                    : nothing
+            }`;
+    }
+}
+
+function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
+    if (!a || !b) return a === b;
+    return (
+        a.length === b.length &&
+        a.every(
+            (item, i) =>
+                item.value === b[i].value &&
+                item.label === b[i].label &&
+                item.description === b[i].description,
+        )
+    );
+}

@@ -1,0 +1,156 @@
+import './HaPropertyCombobox.js';
+
+import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import { setHaDataSource } from '../../data/ha-data-source.js';
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import type { HaPropertyCombobox } from './HaPropertyCombobox.js';
+
+const PATHS = ['state', 'attributes.brightness', 'attributes.friendly_name'];
+
+async function mount(props: Partial<HaPropertyCombobox> = {}) {
+    const el = document.createElement(
+        'ha-ws-property-combobox',
+    ) as HaPropertyCombobox;
+    el.label = 'Property';
+    Object.assign(el, props);
+    document.body.append(el);
+    await el.updateComplete;
+    const events: unknown[] = [];
+    el.addEventListener('value-changed', (e) =>
+        events.push((e as CustomEvent).detail.value),
+    );
+    const combobox = el.shadowRoot!.querySelector('ha-ws-combobox')!;
+    await combobox.updateComplete;
+    const input = combobox.shadowRoot!.querySelector('input')!;
+    const options = () =>
+        [...combobox.shadowRoot!.querySelectorAll('[role="option"]')].map(
+            (option) => option.textContent!.trim(),
+        );
+    const hint = () =>
+        el.shadowRoot!.querySelector('.status')?.textContent?.trim() ?? '';
+    const open = async () => {
+        input.focus();
+        await userEvent.keyboard('{ArrowDown}');
+    };
+    return { el, combobox, input, events, options, hint, open };
+}
+
+/** Focus the input and type over its text. */
+async function type(input: HTMLInputElement, text: string) {
+    input.focus();
+    input.select();
+    await userEvent.keyboard(text);
+}
+
+afterEach(() => {
+    document.body.innerHTML = '';
+    setHaDataSource(undefined);
+});
+
+describe('ha-ws-property-combobox', () => {
+    it('suggests the paths of a supplied list that match', async () => {
+        const { input, options, hint } = await mount({ items: PATHS });
+        expect(input.getAttribute('aria-label')).toBe('Property');
+        expect(hint()).toBe('');
+
+        await type(input, 'bright');
+
+        await expect.poll(options).toEqual(['attributes.brightness']);
+    });
+
+    it('accepts any typed path', async () => {
+        const { el, input, events } = await mount({ items: PATHS });
+
+        await type(input, 'attributes.not.there{Enter}');
+
+        expect(el.value).toBe('attributes.not.there');
+        expect(events).toEqual(['attributes.not.there']);
+    });
+
+    it('takes a picked suggestion', async () => {
+        const { el, events, options, open } = await mount({ items: PATHS });
+        await open();
+        await expect.poll(options).toEqual(PATHS);
+
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+
+        expect(el.value).toBe('state');
+        expect(events).toEqual(['state']);
+    });
+
+    it('fires change on the host, which Node-RED validates on', async () => {
+        const { el, input } = await mount({ items: PATHS });
+        const seen: unknown[] = [];
+        el.addEventListener('change', () => seen.push(el.value));
+
+        await type(input, 'state{Enter}');
+
+        expect(seen).toEqual(['state']);
+    });
+
+    it('suggests the paths of the server, or of one of its entities', async () => {
+        const fake = installFakeHaDataSource();
+        fake.setProperties('s1', PATHS);
+        fake.setProperties('s1', ['state'], 'light.a');
+        const { el, options, open } = await mount({ serverId: 's1' });
+
+        await open();
+        await expect.poll(options).toEqual(PATHS);
+
+        el.entityId = 'light.a';
+        await expect.poll(options).toEqual(['state']);
+    });
+
+    it('fills in when the data arrives, and says why it is empty', async () => {
+        const fake = installFakeHaDataSource();
+        const { el, combobox, input, options, hint, open } = await mount({
+            serverId: 's1',
+        });
+        const described = () => {
+            const id = input.getAttribute('aria-describedby');
+            return id
+                ? combobox.shadowRoot!.getElementById(id)!.textContent!.trim()
+                : '';
+        };
+        expect(hint()).toContain('No data from Home Assistant yet');
+        expect(described()).toBe(hint());
+        await open();
+
+        fake.setProperties('s1', PATHS);
+        fake.set('s1', 'entities', {});
+
+        await expect.poll(options).toEqual(PATHS);
+        await expect.poll(hint).toBe('');
+        await expect.poll(described).toBe('');
+
+        el.remove();
+        expect(fake.listenerCount('s1', 'entities')).toBe(0);
+    });
+
+    it('says when a supplied list has nothing to suggest', async () => {
+        const { hint } = await mount({ items: [] });
+
+        expect(hint()).toBe('No items available.');
+    });
+
+    it('takes its name from the row label and describes its errors', async () => {
+        const { el, input, combobox } = await mount({
+            items: PATHS,
+            error: 'Required.',
+            helper: 'Such as state.',
+            required: true,
+        });
+
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(input.getAttribute('aria-required')).toBe('true');
+        const id = input.getAttribute('aria-describedby')!;
+        expect(
+            combobox.shadowRoot!.getElementById(id)!.textContent!.trim(),
+        ).toBe('Required. Such as state.');
+
+        await userEvent.click(el.shadowRoot!.querySelector('label')!);
+        expect(combobox.shadowRoot!.activeElement).toBe(input);
+    });
+});

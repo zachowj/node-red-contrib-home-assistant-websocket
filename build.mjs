@@ -27,6 +27,7 @@ const ICONS_DIR = 'icons';
 const LOCALES_DIR = 'locales';
 const RESOURCES_DIR = 'resources';
 const SRC_DIR = 'src';
+const EDITOR_COMPONENTS_SRC_DIR = 'packages/editor-components/src';
 const RESOURCE_PATH = 'resources/node-red-contrib-home-assistant-websocket';
 const RESOURCE_FILES = [
     `<link rel="stylesheet" href="${RESOURCE_PATH}/virtual-select.v1.0.44.min.css">`,
@@ -412,6 +413,11 @@ const buildEditorFiles = async () => {
             minify: !isDevMode,
             format: 'iife',
             tsconfig: tsconfigPath,
+            define: {
+                'process.env.NODE_ENV': JSON.stringify(
+                    isDevMode ? 'development' : 'production',
+                ),
+            },
         }),
         buildNodeHtml(isDevMode),
         buildEditorsHtml(isDevMode),
@@ -495,7 +501,10 @@ const copyLocales = async () => {
 };
 
 const buildLocales = async () => {
-    const localeFiles = await fastGlob([`${SRC_DIR}/**/locale.json`]);
+    const localeFiles = await fastGlob([
+        `${SRC_DIR}/**/locale.json`,
+        `${EDITOR_COMPONENTS_SRC_DIR}/**/locale.json`,
+    ]);
     const mergedLocales = await localeFiles.reduce(async (accPromise, file) => {
         const acc = await accPromise;
         const content = JSON.parse(await fs.readFile(file, 'utf-8'));
@@ -628,7 +637,19 @@ const startDevServer = () => {
             for (const filePath of files) {
                 console.log(`Building due to change in: ${filePath}`);
 
-                if (filePath.endsWith('.ts')) {
+                if (filePath.startsWith(EDITOR_COMPONENTS_SRC_DIR)) {
+                    // Editor-only code bundled into the editor IIFE
+                    if (filePath.endsWith('.css')) {
+                        invalidateCache(['scss']);
+                    }
+                    if (filePath.endsWith('locale.json')) {
+                        await buildLocales();
+                    } else if (/\.(ts|css)$/.test(filePath)) {
+                        await buildEditorFiles();
+                    } else {
+                        browserReloadRequired = false;
+                    }
+                } else if (filePath.endsWith('.ts')) {
                     if (/^src\/nodes\/[^/]+\/migrations\.ts$/.test(filePath)) {
                         invalidateCache(['html', 'markdown']);
                         await buildEditorFiles();
@@ -683,10 +704,19 @@ const startDevServer = () => {
     };
 
     // Watch for changes
-    const watchPaths = [`${DOCS_DIR}/node`, ICONS_DIR, RESOURCES_DIR, SRC_DIR];
+    const watchPaths = [
+        `${DOCS_DIR}/node`,
+        ICONS_DIR,
+        RESOURCES_DIR,
+        SRC_DIR,
+        EDITOR_COMPONENTS_SRC_DIR,
+    ];
 
     const watcher = chokidar.watch(watchPaths, {
         ignoreInitial: true,
+        // Storybook-only files never reach the editor bundle
+        ignored:
+            /(\.stories\.ts|\.spec\.ts|\/test-helpers\/|\/demo\.html|\.mdx?)$|\/test-helpers\//,
         awaitWriteFinish: {
             stabilityThreshold: 300,
             pollInterval: 100,

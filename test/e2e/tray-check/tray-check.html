@@ -1,0 +1,32 @@
+<script type="text/html" data-template-name="tray-check">
+    <div class="form-row">
+        <label for="node-input-name">Name</label>
+        <input type="text" id="node-input-name" />
+    </div>
+    <div class="form-row">
+        <label>Value</label>
+        <ha-ws-typed-input id="tray-check-input"></ha-ws-typed-input>
+    </div>
+    <!-- Lib rows between plain rows, to check that they line up -->
+    <ha-ws-text-field id="tray-check-text"></ha-ws-text-field>
+    <ha-ws-checkbox id="tray-check-checkbox"></ha-ws-checkbox>
+    <ha-ws-compound-field id="tray-check-compound">
+        <input type="text" aria-label="Duration" />
+        <select aria-label="Units">
+            <option>seconds</option>
+        </select>
+    </ha-ws-compound-field>
+    <div class="form-row">
+        <label for="tray-check-after">After</label>
+        <input type="text" id="tray-check-after" />
+    </div>
+    <!-- Every other exported element, to check that it upgrades -->
+    <div id="tray-check-elements">
+        <ha-ws-select></ha-ws-select>
+        <ha-ws-anchored-popover></ha-ws-anchored-popover>
+        <ha-ws-entity-selector></ha-ws-entity-selector>
+        <ha-ws-output-properties></ha-ws-output-properties>
+        <ha-ws-conditions-editor></ha-ws-conditions-editor>
+        <ha-ws-conditions-node-editor></ha-ws-conditions-node-editor>
+    </div>
+</script>

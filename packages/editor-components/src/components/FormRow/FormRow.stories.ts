@@ -1,0 +1,225 @@
+import './NRTextField.js';
+import './NRCheckbox.js';
+import './NRCompoundField.js';
+import './NRNumberField.js';
+
+import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import { html } from 'lit';
+import { expect, fn } from 'storybook/test';
+
+import { host, retype, shadow } from '../../test-helpers/play.js';
+import type { NRCheckbox } from './NRCheckbox.js';
+
+interface Args {
+    label: string;
+    helper: string;
+    error: string;
+    required: boolean;
+    onValueChanged?: (value: unknown) => void;
+}
+
+const meta: Meta<Args> = {
+    title: 'Node-RED/Form rows',
+    args: {
+        label: 'Topic',
+        helper: '',
+        error: '',
+        required: false,
+        onValueChanged: fn(),
+    },
+};
+export default meta;
+
+type Story = StoryObj<Args>;
+
+export const TextField: Story = {
+    args: { helper: 'Sent as msg.topic.' },
+    render: (args) =>
+        html`<ha-ws-text-field
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+            @value-changed=${(e: CustomEvent) =>
+                args.onValueChanged?.(e.detail.value)}
+        ></ha-ws-text-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-text-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await userEvent.click(shadow(el, 'label'));
+        await expect(el.shadowRoot!.activeElement).toBe(input);
+        await userEvent.type(input, 'a');
+        await expect(args.onValueChanged).toHaveBeenLastCalledWith('a');
+    },
+};
+
+export const TextFieldWithError: Story = {
+    ...TextField,
+    args: {
+        helper: 'Sent as msg.topic.',
+        error: 'Topic is required.',
+        required: true,
+    },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-text-field');
+        const input = shadow(el, 'input');
+
+        await expect(input.getAttribute('aria-describedby')).toBe(
+            'error helper',
+        );
+        await expect(input.getAttribute('aria-invalid')).toBe('true');
+        await expect(input.getAttribute('aria-required')).toBe('true');
+    },
+};
+
+export const LongLabel: Story = {
+    ...TextField,
+    args: {
+        label: 'Zustandsänderungsbenachrichtigung der auslösenden Entität',
+    },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-text-field');
+        const label = shadow(el, 'label');
+
+        await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    },
+};
+
+export const Checkbox: Story = {
+    args: { label: 'Output initially', helper: 'Also send on deploy.' },
+    render: (args) =>
+        html`<ha-ws-checkbox
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+            @value-changed=${(e: CustomEvent) =>
+                args.onValueChanged?.(e.detail.value)}
+        ></ha-ws-checkbox>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = host<NRCheckbox>(canvasElement, 'ha-ws-checkbox');
+
+        await userEvent.click(shadow(el, 'label'));
+        await expect(el.checked).toBe(true);
+        await expect(args.onValueChanged).toHaveBeenLastCalledWith(true);
+    },
+};
+
+export const CheckboxWithError: Story = {
+    ...Checkbox,
+    args: { label: 'Output initially', error: 'Pick one.', required: true },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-checkbox');
+
+        await expect(shadow(el, 'input').getAttribute('aria-invalid')).toBe(
+            'true',
+        );
+    },
+};
+
+export const CompoundField: Story = {
+    args: { label: 'For', helper: 'How long the state must hold.' },
+    render: (args) =>
+        html`<ha-ws-compound-field
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+        >
+            <input type="text" aria-label="Duration" />
+            <select aria-label="Units">
+                <option>seconds</option>
+                <option>minutes</option>
+            </select>
+        </ha-ws-compound-field>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-compound-field');
+
+        await userEvent.click(shadow(el, 'label'));
+        await expect(document.activeElement).toBe(el.querySelector('input'));
+        await userEvent.tab();
+        await expect(document.activeElement).toBe(el.querySelector('select'));
+    },
+};
+
+export const CompoundFieldWithError: Story = {
+    ...CompoundField,
+    args: { label: 'For', error: 'Enter a number.' },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-compound-field');
+
+        await expect(
+            el.querySelector('input')!.getAttribute('aria-invalid'),
+        ).toBe('true');
+    },
+};
+
+export const NumberField: Story = {
+    args: { label: 'Max results', helper: 'At least 1.' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            min="1"
+            value="2"
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+            @value-changed=${(e: CustomEvent) =>
+                args.onValueChanged?.(e.detail.value)}
+        ></ha-ws-number-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-number-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await userEvent.click(shadow(el, 'label'));
+        await expect(el.shadowRoot!.activeElement).toBe(input);
+        await retype(userEvent, input, '15');
+        await expect(args.onValueChanged).toHaveBeenLastCalledWith('15');
+    },
+};
+
+export const NumberFieldWithUnreadableValue: Story = {
+    args: { label: 'Max results' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            value="{{ count }}"
+            .label=${args.label}
+        ></ha-ws-number-field>`,
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-number-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await expect(input.type).toBe('text');
+        await expect(input.value).toBe('{{ count }}');
+    },
+};
+
+export const NumberFieldEmpty: Story = {
+    args: { label: 'Max results' },
+    render: (args) =>
+        html`<ha-ws-number-field
+            placeholder="1"
+            .label=${args.label}
+        ></ha-ws-number-field>`,
+};
+
+export const NumberFieldWithError: Story = {
+    ...NumberFieldEmpty,
+    args: { label: 'Max results', error: 'Enter a number.', required: true },
+    render: (args) =>
+        html`<ha-ws-number-field
+            .label=${args.label}
+            .error=${args.error}
+            .required=${args.required}
+        ></ha-ws-number-field>`,
+};
+
+export const NumberFieldDisabled: Story = {
+    render: () =>
+        html`<ha-ws-number-field
+            label="Max results"
+            value="2"
+            disabled
+        ></ha-ws-number-field>`,
+};

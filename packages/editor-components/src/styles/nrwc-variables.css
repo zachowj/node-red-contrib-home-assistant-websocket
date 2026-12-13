@@ -1,0 +1,92 @@
+/**
+ * NRWC component CSS custom properties — distributed with the library.
+ *
+ * The --nrwc-* theme namespace. Override these on :root to theme the
+ * components without touching the Node-RED UI. In a Node-RED deployment the
+ * --red-ui-* variables are already present and each --nrwc-* token resolves
+ * through them automatically. Hardcoded values serve as a final fallback.
+ */
+/* =====================================================================
+ * NRWC Theme Namespace
+ *
+ * These --nrwc-* custom properties are the single override point for
+ * theming the NRWC components. They default to the matching Node-RED
+ * design tokens, falling back to hardcoded values.
+ *
+ * Theme builder usage (in Node-RED):
+ *   :root { --nrwc-action-background: #1a73e8; }
+ *
+ * This changes only NRWC components without touching the rest of the
+ * Node-RED UI. The cascade is:
+ *   --nrwc-*  →  --red-ui-*  →  hardcoded
+ * ===================================================================== */
+:root {
+    /* --- Typography --- */
+    --nrwc-font-family: var(
+        --red-ui-primary-font,
+        'Helvetica Neue',
+        Arial,
+        Helvetica,
+        sans-serif
+    );
+    --nrwc-font-size: var(--red-ui-primary-font-size, 14px);
+
+    /* --- Text colors --- */
+    --nrwc-text-color: var(--red-ui-node-label-color, #555);
+    --nrwc-text-color-secondary: var(--red-ui-secondary-text-color, #888);
+    --nrwc-text-color-placeholder: var(
+        --red-ui-secondary-text-color-focus,
+        #666
+    );
+    --nrwc-text-color-disabled: var(
+        --red-ui-secondary-text-color-disabled,
+        #bbb
+    );
+    --nrwc-text-color-muted: var(--red-ui-tertiary-text-color, #aaa);
+    --nrwc-text-color-error: var(--red-ui-text-color-error, #ad1625);
+    --nrwc-color-success: var(--red-ui-text-color-success, #3a3);
+    --nrwc-color-warning: var(--red-ui-text-color-warning, #cab200);
+
+    /* --- Backgrounds --- */
+    --nrwc-background: var(--red-ui-secondary-background, #fff);
+    --nrwc-background-subtle: var(--red-ui-tertiary-background, #f7f7f7);
+    --nrwc-background-hover: var(--red-ui-secondary-background-hover, #e6e6e6);
+    --nrwc-background-inactive: var(
+        --red-ui-secondary-background-inactive,
+        #f0f0f0
+    );
+    --nrwc-input-background: var(--red-ui-form-input-background, #fff);
+    --nrwc-input-background-disabled: var(
+        --red-ui-form-input-background-disabled,
+        #f5f5f5
+    );
+    --nrwc-button-background: var(--red-ui-form-button-background, #efefef);
+    --nrwc-action-background: var(
+        --red-ui-workspace-button-background-primary,
+        #ad1625
+    );
+    --nrwc-action-background-hover: var(
+        --red-ui-workspace-button-background-primary-hover,
+        #6e0a1e
+    );
+    --nrwc-action-color: var(--red-ui-workspace-button-color-primary, #eee);
+
+    /* --- Borders --- */
+    --nrwc-border-color: var(--red-ui-form-input-border-color, #ccc);
+    --nrwc-border-color-strong: var(--red-ui-primary-border-color, #bbbbbb);
+    --nrwc-border-color-subtle: var(--red-ui-secondary-border-color, #dddddd);
+    --nrwc-border-color-focus: var(
+        --red-ui-form-input-border-selected-color,
+        #aaa
+    );
+    --nrwc-border-color-error: var(--red-ui-border-color-error, #df2935);
+    --nrwc-border-color-success: var(--red-ui-border-color-success, #4b8400);
+    --nrwc-border-color-warning: var(--red-ui-border-color-warning, #ffcf70);
+
+    /* --- Focus ring & effects --- */
+    --nrwc-focus-ring-color: var(
+        --red-ui-form-input-focus-color,
+        rgba(85, 150, 230, 0.8)
+    );
+    --nrwc-shadow: var(--red-ui-shadow, rgba(0, 0, 0, 0.2));
+}

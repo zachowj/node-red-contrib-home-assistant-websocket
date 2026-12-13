@@ -23,14 +23,62 @@ const services: { [serverId: string]: HassServices } = {};
 const entityRegistry: { [serverId: string]: SlimHassEntityRegistryEntry[] } =
     {};
 
+interface Stores {
+    areas: HassArea[];
+    devices: SlimHassDevice[];
+    entities: { [entity_id: string]: SlimHassEntity };
+    entityRegistry: SlimHassEntityRegistryEntry[];
+    floors: HassFloor[];
+    labels: HassLabel[];
+    services: HassServices;
+}
+export type StoreKind = keyof Stores;
+const stores: { [K in StoreKind]: { [serverId: string]: Stores[K] } } = {
+    areas,
+    devices,
+    entities,
+    entityRegistry,
+    floors,
+    labels,
+    services,
+};
+
+// Deltas alone leave a partial entity store, which must not pass for the data
+const entitySnapshots = new Set<string>();
+
+// Fires `<kind>/<serverId>` when a comms message changes that store. Entity
+// deltas arrive throttled by the server, so at most one event per second.
+export const changes = new EventTarget();
+
+export const changeEvent = (serverId: string, kind: StoreKind) =>
+    `${kind}/${serverId}`;
+
+function changed(serverId: string, kind: StoreKind) {
+    changes.dispatchEvent(new Event(changeEvent(serverId, kind)));
+}
+
+/**
+ * A server's store as it is: `undefined` until its snapshot arrives, so deltas
+ * don't count for entities.
+ */
+export function getStore<K extends StoreKind>(
+    serverId: string,
+    kind: K,
+): Stores[K] | undefined {
+    if (kind === 'entities' && !entitySnapshots.has(serverId)) return undefined;
+    return stores[kind][serverId];
+}
+
 export function updateAreas(topic: string, data: HassArea[]): void {
     const serverId = parseServerId(topic);
     areas[serverId] = data;
+    changed(serverId, 'areas');
 }
 
 export function updateDevices(topic: string, data: SlimHassDevice[]): void {
     const serverId = parseServerId(topic);
     devices[serverId] = data;
+    changed(serverId, 'devices');
 }
 
 export function updateEntity(topic: string, data: SlimHassEntity[]): void {
@@ -39,6 +87,7 @@ export function updateEntity(topic: string, data: SlimHassEntity[]): void {
     data.forEach((item) => {
         entities[serverId][item.entity_id] = item;
     });
+    changed(serverId, 'entities');
 }
 
 export function updateEntityRegistry(
@@ -47,6 +96,7 @@ export function updateEntityRegistry(
 ): void {
     const serverId = parseServerId(topic);
     entityRegistry[serverId] = data;
+    changed(serverId, 'entityRegistry');
 }
 
 export function updateEntities(
@@ -55,21 +105,26 @@ export function updateEntities(
 ): void {
     const serverId = parseServerId(topic);
     entities[serverId] = data;
+    entitySnapshots.add(serverId);
+    changed(serverId, 'entities');
 }
 
 export function updateFloors(topic: string, data: HassFloor[]): void {
     const serverId = parseServerId(topic);
     floors[serverId] = data;
+    changed(serverId, 'floors');
 }
 
 export function updateLabels(topic: string, data: HassLabel[]): void {
     const serverId = parseServerId(topic);
     labels[serverId] = data;
+    changed(serverId, 'labels');
 }
 
 export function updateServices(topic: string, data: HassServices): void {
     const serverId = parseServerId(topic);
     services[serverId] = data;
+    changed(serverId, 'services');
 }
 
 function parseServerId(topic: string) {

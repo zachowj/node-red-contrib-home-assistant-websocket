@@ -1,0 +1,10 @@
+{
+  "name": "e2e-tray-check",
+  "version": "1.0.0",
+  "private": true,
+  "node-red": {
+    "nodes": {
+      "tray-check": "tray-check.js"
+    }
+  }
+}

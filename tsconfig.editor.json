@@ -8,7 +8,15 @@
     "allowSyntheticDefaultImports": true,
     "baseUrl": ".",
     "forceConsistentCasingInFileNames": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "experimentalDecorators": true,
+    "useDefineForClassFields": false
   },
-  "exclude": ["./test"]
+  "include": ["./src", "./packages/editor-components/src"],
+  "exclude": [
+    "./test",
+    "./packages/editor-components/src/**/*.stories.ts",
+    "./packages/editor-components/src/**/*.spec.ts",
+    "./packages/editor-components/src/test-helpers"
+  ]
 }

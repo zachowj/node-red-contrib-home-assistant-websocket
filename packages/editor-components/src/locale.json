@@ -1,0 +1,100 @@
+{
+  "editor-components": {
+    "common": {
+      "add": "Add",
+      "cancel": "Cancel",
+      "done": "Done",
+      "remove": "Remove"
+    },
+    "menu": {
+      "copy": "Copy",
+      "cut": "Cut",
+      "delete": "Delete",
+      "duplicate": "Duplicate",
+      "more": "More options",
+      "paste": "Paste"
+    },
+    "list": {
+      "dragHandle": "Drag to reorder, or press Alt+Up or Alt+Down",
+      "empty": "No items",
+      "moved": "Moved to position __position__ of __count__"
+    },
+    "outputProperties": {
+      "property": "Property",
+      "title": "Output properties",
+      "value": "Value"
+    },
+    "picker": {
+      "copy": "Copy ID",
+      "empty": "No items available.",
+      "name": "Picker",
+      "noArea": "No area",
+      "noData": "No data from Home Assistant yet: deploy the server config or check the connection",
+      "notFound": "not found on this server",
+      "remove": "Remove __name__",
+      "results": "Results: __count__",
+      "search": "Search",
+      "use": "Use “__value__”"
+    },
+    "combobox": {
+      "results": "Results: __count__"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (unavailable)",
+      "expand": "Expand editor",
+      "editCredential": "Edit credential",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "type": {
+        "str": "string",
+        "num": "number",
+        "bool": "boolean",
+        "json": "JSON",
+        "re": "regular expression",
+        "date": "timestamp",
+        "jsonata": "expression",
+        "bin": "buffer",
+        "env": "env variable",
+        "cred": "credential",
+        "node": "node",
+        "conf-types": "config node"
+      },
+      "date": {
+        "ms": "milliseconds since epoch",
+        "object": "JavaScript Date Object"
+      },
+      "error": {
+        "number": "Invalid number",
+        "json": "Invalid JSON",
+        "expression": "Invalid expression",
+        "string": "Unterminated string",
+        "brackets": "Unbalanced brackets",
+        "property": "Invalid property expression",
+        "format": "Invalid format",
+        "value": "Invalid value"
+      }
+    },
+    "targets": {
+      "add": {
+        "entity": "Add entity",
+        "device": "Add device",
+        "area": "Add area",
+        "floor": "Add floor",
+        "label": "Add label",
+        "substring": "Add substring",
+        "regex": "Add regex"
+      },
+      "kind": {
+        "entity": "Entity",
+        "device": "Device",
+        "area": "Area",
+        "floor": "Floor",
+        "label": "Label",
+        "substring": "Substring",
+        "regex": "Regex"
+      },
+      "matches": "Matching entities: __count__",
+      "noMatches": "No matches found"
+    }
+  }
+}

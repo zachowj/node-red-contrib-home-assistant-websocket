@@ -1,7 +1,10 @@
 .github
 .vscode
 coverage/
+test-results/
 node_modules/
 dist
 resources
 
+packages/*/storybook-static
+packages/*/node_modules

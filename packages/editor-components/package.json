@@ -1,0 +1,56 @@
+{
+  "name": "@ha-websocket/editor-components",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Web Components for Node-RED",
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "typesVersions": {
+    "*": {
+      "ha-data-source": [
+        "./src/data/ha-data-source.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles": "./src/styles/nrwc-variables.css",
+    "./define-element": "./src/utils/define-element.ts",
+    "./ha-data-source": "./src/data/ha-data-source.ts"
+  },
+  "scripts": {
+    "test": "SKIP_BROWSER_TESTS=1 vitest --run",
+    "test:browser": "vitest --run",
+    "test:storybook": "vitest --project storybook --run",
+    "test:e2e": "vitest --project e2e --run",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build"
+  },
+  "dependencies": {
+    "@lit-labs/virtualizer": "^2.1.1",
+    "lit": "^3.3.3",
+    "sortablejs": "^1.15.7"
+  },
+  "devDependencies": {
+    "@chromatic-com/storybook": "^5.6.1",
+    "@storybook/addon-a11y": "^11.0.3",
+    "@storybook/addon-docs": "^11.0.3",
+    "@storybook/addon-vitest": "^11.0.3",
+    "@storybook/web-components-vite": "^11.0.3",
+    "@types/node": "^24.19.4",
+    "@types/sortablejs": "^1.15.9",
+    "@vitest/browser-playwright": "^5.1.2",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "eslint-plugin-lit": "^2.4.0",
+    "eslint-plugin-storybook": "^11.0.3",
+    "font-awesome": "4.7.0",
+    "jquery": "^3.8.0",
+    "jsdom": "^29.1.1",
+    "playwright": "^1.65.2",
+    "storybook": "^11.0.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
