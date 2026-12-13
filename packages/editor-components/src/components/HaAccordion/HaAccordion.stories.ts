@@ -4,6 +4,10 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, waitFor } from 'storybook/test';
 
+import {
+    accordionDetails as details,
+    accordionSummary as summary,
+} from '../../test-helpers/accordion.js';
 import { host } from '../../test-helpers/play.js';
 
 function accordion(canvasElement: HTMLElement): HTMLElement {
@@ -12,18 +16,6 @@ function accordion(canvasElement: HTMLElement): HTMLElement {
 
 function items(el: HTMLElement): HTMLElement[] {
     return [...el.querySelectorAll<HTMLElement>('ha-ws-accordion-item')];
-}
-
-function details(item: HTMLElement): HTMLDetailsElement {
-    const element = item.shadowRoot?.querySelector('details');
-    if (!element) throw new Error('accordion item has no details element');
-    return element;
-}
-
-function summary(item: HTMLElement): HTMLElement {
-    const element = item.shadowRoot?.querySelector('summary');
-    if (!element) throw new Error('accordion item has no summary element');
-    return element;
 }
 
 const meta: Meta = {

@@ -3,6 +3,10 @@ import './HaAccordion.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import {
+    accordionDetails as details,
+    accordionSummary as summary,
+} from '../../test-helpers/accordion.js';
 import type { HaWsAccordion, HaWsAccordionItem } from './HaAccordion.js';
 
 async function mount(markup: string): Promise<HaWsAccordion> {
@@ -21,18 +25,6 @@ async function mount(markup: string): Promise<HaWsAccordion> {
     }
 
     return accordion;
-}
-
-function details(item: HaWsAccordionItem): HTMLDetailsElement {
-    const element = item.shadowRoot?.querySelector('details');
-    if (!element) throw new Error('accordion item has no details element');
-    return element;
-}
-
-function summary(item: HaWsAccordionItem): HTMLElement {
-    const element = item.shadowRoot?.querySelector('summary');
-    if (!element) throw new Error('accordion item has no summary element');
-    return element;
 }
 
 afterEach(() => {

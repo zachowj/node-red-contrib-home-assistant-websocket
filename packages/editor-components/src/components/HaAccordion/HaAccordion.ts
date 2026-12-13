@@ -4,8 +4,6 @@ import { live } from 'lit/directives/live.js';
 
 import { defineElement } from '../../utils/define-element.js';
 
-const itemToggleEvent = 'accordion-item-toggle';
-
 export class HaWsAccordionItem extends LitElement {
     static override styles = css`
         :host {
@@ -105,20 +103,8 @@ export class HaWsAccordionItem extends LitElement {
         this._headerTabIndex = value;
     }
 
-    private _onToggle(event: Event): void {
-        const details = event.currentTarget as HTMLDetailsElement;
-        this.open = details.open;
-        this.dispatchEvent(
-            new CustomEvent(itemToggleEvent, {
-                bubbles: true,
-                composed: true,
-                detail: { open: this.open },
-            }),
-        );
-    }
-
     override render() {
-        return html`<details ?open=${live(this.open)} @toggle=${this._onToggle}>
+        return html`<details ?open=${live(this.open)}>
             <summary tabindex=${this._headerTabIndex}>${this.label}</summary>
             <div class="panel"><slot></slot></div>
         </details>`;
@@ -140,13 +126,24 @@ export class HaWsAccordion extends LitElement {
 
     private _activeItem?: HaWsAccordionItem;
 
-    private readonly _onItemToggle = (event: Event): void => {
+    private readonly _onItemClick = (event: MouseEvent): void => {
         const item = event.target;
         if (!(item instanceof HaWsAccordionItem)) return;
         if (!this._items().includes(item)) return;
+        if (
+            !event
+                .composedPath()
+                .some(
+                    (target) =>
+                        target instanceof HTMLElement &&
+                        target.tagName === 'SUMMARY',
+                )
+        ) {
+            return;
+        }
 
-        const { open } = (event as CustomEvent<{ open: boolean }>).detail;
-        if (open || item === this._activeItem) this._setActive(item);
+        event.preventDefault();
+        this._setActive(item);
     };
 
     private readonly _onKeyDown = (event: KeyboardEvent): void => {
@@ -185,12 +182,12 @@ export class HaWsAccordion extends LitElement {
 
     override connectedCallback(): void {
         super.connectedCallback();
-        this.addEventListener(itemToggleEvent, this._onItemToggle);
+        this.addEventListener('click', this._onItemClick);
         this.addEventListener('keydown', this._onKeyDown);
     }
 
     override disconnectedCallback(): void {
-        this.removeEventListener(itemToggleEvent, this._onItemToggle);
+        this.removeEventListener('click', this._onItemClick);
         this.removeEventListener('keydown', this._onKeyDown);
         super.disconnectedCallback();
     }
