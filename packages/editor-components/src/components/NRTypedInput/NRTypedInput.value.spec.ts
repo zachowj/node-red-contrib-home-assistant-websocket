@@ -243,3 +243,31 @@ describe('the built-in types', () => {
         expect(icons.at(-1)).toBe('fa fa-clock-o');
     });
 });
+
+describe('allow-blank', () => {
+    beforeAll(load);
+
+    it.each(['json', 'num', 'jsonata'])(
+        'accepts an empty %s value',
+        async (type) => {
+            const el = await mount({ types: [type], allowBlank: true });
+            el.type = type;
+            await el.updateComplete;
+            expect(el.validate()).toBe(true);
+        },
+    );
+
+    it('still rejects a value that is wrong', async () => {
+        const el = await mount({ types: ['json'], allowBlank: true });
+        el.setValue('{', 'json');
+        await el.updateComplete;
+        expect(el.validate()).toBe(false);
+    });
+
+    it('is off unless asked for', async () => {
+        const el = await mount({ types: ['json'] });
+        el.type = 'json';
+        await el.updateComplete;
+        expect(el.validate()).toBe(false);
+    });
+});

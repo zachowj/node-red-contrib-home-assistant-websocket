@@ -105,6 +105,9 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
 
             dataRow.label = i18n(`ha-api.label.${label}`);
             data.label = dataRow.label;
+            // a websocket call needs data with a `type`
+            data.allowBlank =
+                $('#node-input-protocol').val() === ApiProtocol.Http;
         });
         // the rows above are wired up: show the stored protocol and method
         $('#node-input-protocol').trigger('change');

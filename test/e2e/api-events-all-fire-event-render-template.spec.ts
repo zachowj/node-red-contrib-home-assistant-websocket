@@ -1,3 +1,4 @@
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { expect, type Page } from '@playwright/test';
 
 import { done, exportNode, openNode, test } from './helpers/editor';
@@ -164,11 +165,37 @@ test('render-template: fits the template editor in the tray', async ({
 test('events-all: says why the JSON is invalid only when asked', async ({
     editor,
 }) => {
-    // empty, which the node allows: the widget still marks it
     await openNode(editor, 'events-all-default');
+    await textbox(editor, 'Event data').fill('{');
+    await textbox(editor, 'Event data').blur();
     const message = editor.locator('#node-input-eventData .error-tooltip');
     await expect(message).toBeHidden();
 
     await editor.locator('#node-input-eventData').hover();
     await expect(message).toBeVisible();
+});
+
+const validates = (page: Page, selector: string) =>
+    page
+        .locator(selector)
+        .evaluate((el) => (el as HTMLElement & NRTypedInput).validate());
+
+for (const [id, field] of [
+    ['events-all-default', '#node-input-eventData'],
+    ['fire-event-empty-values', '#node-input-data'],
+] as const) {
+    test(`${id}: accepts blank data`, async ({ editor }) => {
+        await openNode(editor, id);
+        expect(await validates(editor, field)).toBe(true);
+    });
+}
+
+test('api: accepts blank JSON data for HTTP only', async ({ editor }) => {
+    await openNode(editor, 'api-default');
+    await editor
+        .locator('#node-input-data')
+        .evaluate((el) => ((el as HTMLElement & NRTypedInput).type = 'json'));
+    expect(await validates(editor, '#node-input-data')).toBe(false);
+    await editor.locator('#node-input-protocol').selectOption('http');
+    expect(await validates(editor, '#node-input-data')).toBe(true);
 });
