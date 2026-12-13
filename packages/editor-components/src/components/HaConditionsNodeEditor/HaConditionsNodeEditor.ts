@@ -157,7 +157,6 @@ export class HaConditionsNodeEditor extends LitElement {
     set outputs(val: OutputItem[]) {
         this._outputs = Array.isArray(val) ? val : [];
         this.requestUpdate();
-        this._emitChange();
     }
 
     /** jQuery .val() compatibility — get/set outputs as an object via getValues()/setValues(). */
@@ -311,7 +310,6 @@ export class HaConditionsNodeEditor extends LitElement {
         }));
         this._outputs = outputs;
         this.requestUpdate();
-        this._emitChange();
     }
 
     render() {

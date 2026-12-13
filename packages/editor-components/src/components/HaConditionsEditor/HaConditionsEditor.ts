@@ -39,7 +39,6 @@ import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
 import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
 
 // Constants
-const DEBOUNCE_DELAY = 300;
 
 /** A select-dropdown field in a schema-driven condition type. */
 export interface SelectFieldDef {
@@ -260,9 +259,16 @@ export class HaConditionsEditor extends LitElement {
     @property({ type: Array }) conditionTypes: ConditionType[] = [];
     @property({ type: Object }) conditions?: ConditionNode;
 
-    /** jQuery .val() compatibility — get/set conditions as an object. */
+    /**
+     * jQuery .val() compatibility — get/set conditions as an object. It reads
+     * the tree as edited, not the `conditions` the editor was given.
+     */
     get value(): ConditionNode | undefined {
-        return this.conditions;
+        this._applyConditions();
+        if (!this.conditions && !this._internalConditions.conditions.length) {
+            return undefined;
+        }
+        return this.getConditions();
     }
 
     set value(v: ConditionNode | string | undefined) {
@@ -281,7 +287,7 @@ export class HaConditionsEditor extends LitElement {
 
     @state() private _internalConditions: LogicalCondition;
     @state() private _menu: OpenMenu | null = null;
-    private _emitChangeTimeout: number | null = null;
+    private _appliedConditions?: ConditionNode;
     private _sortableInstances: Map<string, Sortable> = new Map();
 
     static styles = css`
@@ -696,11 +702,7 @@ export class HaConditionsEditor extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
-        if (this.conditions) {
-            this._internalConditions = ensureIds(
-                this.conditions,
-            ) as LogicalCondition;
-        }
+        this._applyConditions();
     }
 
     disconnectedCallback() {
@@ -760,14 +762,18 @@ export class HaConditionsEditor extends LitElement {
     }
 
     // ===== Lifecycle and Event Handlers =====
-    willUpdate(changedProperties: PropertyValues) {
-        if (
-            changedProperties.has('conditions') &&
-            this.conditions &&
-            !this._isCurrentTree(this.conditions)
-        ) {
+    willUpdate() {
+        this._applyConditions();
+    }
+
+    /** Takes a `conditions` the host has set since the last call. */
+    private _applyConditions() {
+        const { conditions } = this;
+        if (conditions === this._appliedConditions) return;
+        this._appliedConditions = conditions;
+        if (conditions && !this._isCurrentTree(conditions)) {
             this._internalConditions = ensureIds(
-                this.conditions,
+                conditions,
             ) as LogicalCondition;
         }
     }
@@ -890,6 +896,10 @@ export class HaConditionsEditor extends LitElement {
             (f): f is TypedInputFieldDef =>
                 f.type === 'typed-input' && f.key === 'property',
         );
+        const propSelect = selectedType?.fields?.find(
+            (f): f is SelectFieldDef =>
+                f.type === 'select' && f.key === 'property',
+        );
         const valField = selectedType?.fields?.find(
             (f): f is TypedInputFieldDef =>
                 f.type === 'typed-input' && f.key === 'value',
@@ -903,7 +913,11 @@ export class HaConditionsEditor extends LitElement {
             id: generateId(),
             condition: conditionType,
             ...(entityField ? { entity: entityField.default ?? '' } : {}),
-            property: '',
+            property:
+                propSelect?.default ??
+                propSelect?.options[0]?.value ??
+                propField?.default ??
+                '',
             ...(propField
                 ? { propertyType: propField.defaultType ?? propField.types[0] }
                 : {}),
@@ -1121,13 +1135,12 @@ export class HaConditionsEditor extends LitElement {
     }
 
     /**
-     * Updates a specific value field with debouncing
+     * Updates one of a condition's values
      */
     private _updateValue(
         path: ConditionPath,
         valueIndex: number,
-        field: 'value' | 'valueType',
-        newValue: string,
+        changes: Partial<ConditionValue>,
     ) {
         // Get fresh condition from current state
         const freshCondition = getConditionAtPath(
@@ -1140,45 +1153,13 @@ export class HaConditionsEditor extends LitElement {
             !isLogicalCondition(freshCondition) &&
             freshCondition.values
         ) {
-            const newValues = freshCondition.values.map(
-                (v: ConditionValue, i: number) =>
-                    i === valueIndex ? { ...v, [field]: newValue } : v,
-            );
-            // Update without emitting change
-            this._updateCondition(
-                path,
-                {
-                    values: newValues,
-                },
-                true,
-            );
-
-            // Debounce the emit change
-            if (this._emitChangeTimeout) {
-                clearTimeout(this._emitChangeTimeout);
-            }
-            this._emitChangeTimeout = window.setTimeout(() => {
-                this._emitChange();
-                this._emitChangeTimeout = null;
-            }, DEBOUNCE_DELAY);
+            this._updateCondition(path, {
+                values: freshCondition.values.map(
+                    (v: ConditionValue, i: number) =>
+                        i === valueIndex ? { ...v, ...changes } : v,
+                ),
+            });
         }
-    }
-
-    /**
-     * Updates a condition's property with debouncing
-     */
-    private _updateProperty(path: ConditionPath, newValue: string) {
-        // Update without emitting change
-        this._updateCondition(path, { property: newValue }, true);
-
-        // Debounce the emit change
-        if (this._emitChangeTimeout) {
-            clearTimeout(this._emitChangeTimeout);
-        }
-        this._emitChangeTimeout = window.setTimeout(() => {
-            this._emitChange();
-            this._emitChangeTimeout = null;
-        }, DEBOUNCE_DELAY);
     }
 
     /**
@@ -1211,7 +1192,10 @@ export class HaConditionsEditor extends LitElement {
             const toAdd = requiredCount - currentValues.length;
             return [
                 ...currentValues,
-                ...Array(toAdd).fill({ value: '', valueType: 'str' }),
+                ...Array.from({ length: toAdd }, () => ({
+                    value: '',
+                    valueType: 'str',
+                })),
             ];
         }
 
@@ -2333,18 +2317,10 @@ export class HaConditionsEditor extends LitElement {
                                 path,
                             ) as BaseCondition;
                             if (cur?.values?.length) {
-                                this._updateValue(
-                                    path,
-                                    0,
-                                    'value',
-                                    detail.value,
-                                );
-                                this._updateValue(
-                                    path,
-                                    0,
-                                    'valueType',
-                                    detail.type,
-                                );
+                                this._updateValue(path, 0, {
+                                    value: detail.value,
+                                    valueType: detail.type,
+                                });
                             } else {
                                 this._updateCondition(path, {
                                     values: [
@@ -2394,10 +2370,9 @@ export class HaConditionsEditor extends LitElement {
                                             @input=${(e: Event) => {
                                                 const target =
                                                     e.target as HTMLInputElement;
-                                                this._updateProperty(
-                                                    path,
-                                                    target.value,
-                                                );
+                                                this._updateCondition(path, {
+                                                    property: target.value,
+                                                });
                                             }}
                                         />`
                                       : html`
@@ -2481,18 +2456,10 @@ export class HaConditionsEditor extends LitElement {
                                         type: string;
                                         value: string;
                                     };
-                                    this._updateValue(
-                                        path,
-                                        index,
-                                        'value',
-                                        detail.value,
-                                    );
-                                    this._updateValue(
-                                        path,
-                                        index,
-                                        'valueType',
-                                        detail.type,
-                                    );
+                                    this._updateValue(path, index, {
+                                        value: detail.value,
+                                        valueType: detail.type,
+                                    });
                                 }}
                             ></ha-ws-typed-input>
                             ${
