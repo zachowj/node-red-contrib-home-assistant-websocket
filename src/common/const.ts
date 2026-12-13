@@ -8,6 +8,11 @@ export enum IdSelectorType {
     Regex = 'regex',
 }
 
+export enum SelectorType {
+    Id = 'id',
+    FriendlyName = 'friendlyName',
+}
+
 export enum PropertySelectorType {
     Floor = 'floor_registry',
     Area = 'area_registry',

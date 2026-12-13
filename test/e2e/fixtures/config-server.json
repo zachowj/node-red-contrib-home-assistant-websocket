@@ -1,0 +1,25 @@
+[
+  {
+    "id": "config-server-round-trip",
+    "type": "server",
+    "name": "Round-trip Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["open", "", "Custom", "YES", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  }
+]

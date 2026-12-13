@@ -67,6 +67,10 @@ export default async function globalSetup() {
                 host: 'http://127.0.0.1:9',
                 access_token: 'e2e-token',
             },
+            'config-server-round-trip': {
+                host: 'http://round-trip-home-assistant:8123',
+                access_token: 'e2e-config-token',
+            },
         }),
     );
 
