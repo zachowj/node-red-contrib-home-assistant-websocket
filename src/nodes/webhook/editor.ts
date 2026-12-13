@@ -5,6 +5,10 @@ import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -133,14 +137,17 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
             })
             .trigger('change');
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['receivedData', 'headers', 'params', 'triggerId'],
-        });
+        setOutputProperties('webhook-outputs', this.outputProperties, [
+            'receivedData',
+            'headers',
+            'params',
+            'triggerId',
+        ]);
 
         insertSocialBar('webhook');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('webhook-outputs');
     },
 };
 

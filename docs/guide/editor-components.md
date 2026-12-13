@@ -69,9 +69,14 @@ haServer.init(this, "#node-input-server", (serverId) => {
 selector.serverId = haServer.getSelectedServerId();
 ```
 
-Output property types are full type objects for the node's custom types:
-`outputValueTypes([...])` in `src/editor/output-value-types.ts` takes the names
-the node used to pass as `extraTypes`.
+Output properties go through `src/editor/output-properties-row.ts`:
+`setOutputProperties(id, this.outputProperties, [...])` in `oneditprepare`, with
+the names the node used to pass as `extraTypes`, and `getOutputProperties(id)` in
+`oneditsave`. It imports the component, so the editor doesn't.
+
+A new node's default for an `entityState` output is
+`EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
+Stored values stay as they are.
 
 ### Rows
 

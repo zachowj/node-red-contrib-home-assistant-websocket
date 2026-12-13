@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import {
+    box,
     done,
     exportNode,
     openNode,
@@ -149,9 +150,6 @@ test('keeps a long option label inside its field', async ({ editor }) => {
 
     expect(button.x + button.width).toBeLessThanOrEqual(host.x + host.width);
 });
-
-const box = async (page: Page, selector: string) =>
-    (await page.locator(selector).first().boundingBox())!;
 
 test('gives every control the height of the plain rows', async ({ editor }) => {
     // jsonata offset: its typed input also has the expand button

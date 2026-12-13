@@ -1,6 +1,6 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-name"
         data-i18n="ha-update-config.label.name"
@@ -8,7 +8,7 @@
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="ha-update-config.label.server"
@@ -16,7 +16,7 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-entityConfig"
         data-i18n="ha-update-config.label.entity_config"
@@ -24,4 +24,8 @@
     <input type="text" id="node-input-entityConfig" />
 </div>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties
+        id="update-config-outputs"
+    ></ha-ws-output-properties>
+</div>

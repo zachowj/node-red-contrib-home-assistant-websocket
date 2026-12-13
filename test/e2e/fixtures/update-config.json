@@ -1,0 +1,247 @@
+[
+  {
+    "id": "flow-update-config",
+    "type": "tab",
+    "label": "update config"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "update-config-entity",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "update-config-entity name",
+    "version": 6,
+    "entityType": "sensor",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "update-config-entity name"
+      }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "update-config-default",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "",
+    "outputProperties": [],
+    "name": "default",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "update-config-all-types",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "update-config-entity",
+    "outputProperties": [
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
+    ],
+    "name": "all-types",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "update-config-unknown-types",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "name": "unknown-types",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "update-config-unknown-config",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "missing-entity-config",
+    "outputProperties": [],
+    "name": "unknown-config",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "update-config-no-outputs",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "",
+    "name": "no-outputs",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "update-config-empty-rows",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "",
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "name": "empty-rows",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  }
+]

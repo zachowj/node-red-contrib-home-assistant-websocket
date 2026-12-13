@@ -1,9 +1,13 @@
 import { EditorNodeDef, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../../const';
+import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -55,7 +59,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
                 {
                     property: 'payload',
                     propertyType: 'msg',
-                    value: '',
+                    value: EntityStateCastType.String,
                     valueType: 'entityState',
                 },
             ],
@@ -68,9 +72,9 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
 
         saveEntityType(EntityType.Switch);
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['entityState'],
-        });
+        setOutputProperties('switch-outputs', this.outputProperties, [
+            'entityState',
+        ]);
 
         $('#node-input-outputOnStateChange').on('change', function () {
             $('#ha-custom-ouputs').toggle($(this).is(':checked'));
@@ -79,7 +83,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
         insertSocialBar('switch');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('switch-outputs');
         $('#node-input-inputs').val(
             $('#node-input-enableInput').is(':checked') ? 1 : 0,
         );

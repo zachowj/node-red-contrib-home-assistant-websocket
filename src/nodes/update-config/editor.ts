@@ -4,6 +4,10 @@ import { NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
@@ -48,12 +52,12 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
             $('#node-input-entityConfig').val('_ADD_');
         }
 
-        haOutputs.createOutputs(this.outputProperties);
+        setOutputProperties('update-config-outputs', this.outputProperties);
 
         insertSocialBar('update-config');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('update-config-outputs');
     },
 };
 

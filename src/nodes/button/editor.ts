@@ -1,9 +1,13 @@
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../../const';
+import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -46,7 +50,7 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
                 {
                     property: 'payload',
                     propertyType: 'msg',
-                    value: '',
+                    value: EntityStateCastType.String,
                     valueType: 'entityState',
                 },
                 {
@@ -71,14 +75,16 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
 
         saveEntityType(EntityType.Button);
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['entity', 'entityState', 'entityId'],
-        });
+        setOutputProperties('button-outputs', this.outputProperties, [
+            'entity',
+            'entityState',
+            'entityId',
+        ]);
 
         insertSocialBar('button');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('button-outputs');
     },
 };
 

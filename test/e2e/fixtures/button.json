@@ -1,0 +1,361 @@
+[
+  {
+    "id": "flow-button",
+    "type": "tab",
+    "label": "button"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "button-entity",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "button-entity name",
+    "version": 6,
+    "entityType": "button",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "button-entity name"
+      }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "button-default",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entity"
+      }
+    ],
+    "name": "default",
+    "z": "flow-button",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "button-all-types",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entity"
+      },
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
+    ],
+    "name": "all-types",
+    "z": "flow-button",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "button-state-casts",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "string",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "number",
+        "propertyType": "msg",
+        "value": "number",
+        "valueType": "entityState"
+      },
+      {
+        "property": "boolean",
+        "propertyType": "msg",
+        "value": "boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "ha_boolean",
+        "propertyType": "msg",
+        "value": "ha_boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "mystery",
+        "propertyType": "msg",
+        "value": "mystery",
+        "valueType": "entityState"
+      },
+      {
+        "property": "unset",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      }
+    ],
+    "name": "state-casts",
+    "z": "flow-button",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "button-empty-rows",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "name": "empty-rows",
+    "z": "flow-button",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "button-unknown-types",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "name": "unknown-types",
+    "z": "flow-button",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "button-unknown-config",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "missing-entity-config",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entity"
+      }
+    ],
+    "name": "unknown-config",
+    "z": "flow-button",
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  },
+  {
+    "id": "button-empty-values",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "",
+    "outputProperties": [],
+    "name": "empty-values",
+    "z": "flow-button",
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  }
+]
