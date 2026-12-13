@@ -16,11 +16,26 @@
     data-i18n="ha-tag.errors.no_tags_found"
 ></div>
 
-<div class="form-row"><ol id="tags"></ol></div>
+<div class="form-row">
+    <ha-ws-editable-list id="tags">
+        <button
+            type="button"
+            class="red-ui-button"
+            id="ha-tag-update-tag-list"
+            slot="header"
+        >
+            <i class="fa fa-refresh" aria-hidden="true"></i>
+        </button>
+    </ha-ws-editable-list>
+</div>
 
-<div class="form-row"><ol id="devices"></ol></div>
+<div class="form-row">
+    <ha-ws-editable-list id="devices"></ha-ws-editable-list>
+</div>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties id="tag-outputs"></ha-ws-output-properties>
+</div>
 
 <div class="form-row" id="exposed-as-row">
     <label

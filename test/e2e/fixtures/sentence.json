@@ -1,0 +1,124 @@
+[
+  {
+    "id": "flow-sentence",
+    "type": "tab",
+    "label": "sentence"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "sentence-list",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 0,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-list",
+    "mode": "trigger",
+    "sentences": ["Turn on the lights", "Turn off the lights"],
+    "response": "",
+    "responseType": "jsonata",
+    "triggerResponse": "Done",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "result",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "results"
+      },
+      {
+        "property": "device",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "deviceId"
+      },
+      {
+        "property": "date",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "unknown",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
+    ],
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-empty-list",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 0,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-empty-list",
+    "mode": "trigger",
+    "sentences": [],
+    "response": "",
+    "responseType": "jsonata",
+    "triggerResponse": "Done",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  }
+]

@@ -17,6 +17,7 @@
         "dynamic": "dynamic",
         "fixed": "fixed"
       },
+      "sentence": "Sentence",
       "sentences": "Sentences",
       "server": "Server",
       "timeout": "Timeout"

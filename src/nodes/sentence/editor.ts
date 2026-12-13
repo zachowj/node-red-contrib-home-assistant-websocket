@@ -1,11 +1,20 @@
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import { html } from '@ha-websocket/editor-components/template';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -87,6 +96,19 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
+        const sentences = element<NREditableList<string>>('sentences');
+        sentences.label = i18n('ha-sentence.label.sentences');
+        sentences.createItem = () => '';
+        sentences.renderItem = (value, _index, update) =>
+            html`<input
+                type="text"
+                aria-label=${i18n('ha-sentence.label.sentence')}
+                .value=${value}
+                @input=${(event: Event) =>
+                    update((event.target as HTMLInputElement).value)}
+            />`;
+        sentences.value = this.sentences.length ? [...this.sentences] : [''];
+
         // Handle mode change
         // eslint-disable-next-line @typescript-eslint/no-this-alias
         const _self = this;
@@ -129,49 +151,19 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             })
             .trigger('change');
 
-        $('#node-input-sentences-container')
-            .editableList({
-                addButton: true,
-                removable: true,
-                height: 'auto',
-                header: $('<div>').append(
-                    this._('ha-sentence.label.sentences'),
-                ),
-                addItem: function (container, _, data: string) {
-                    $('<input />', {
-                        type: 'text',
-                        value: typeof data === 'string' ? data : '',
-                        style: 'width: 100%',
-                    }).appendTo(container);
-                },
-            })
-            .editableList(
-                'addItems',
-                (this.sentences.length ? this.sentences : ['']) as any,
-            );
-
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                TypedInputTypes.TriggerId,
-                TypedInputTypes.Results,
-                TypedInputTypes.DeviceId,
-            ],
-        });
+        setOutputProperties('sentence-outputs', this.outputProperties, [
+            TypedInputTypes.TriggerId,
+            TypedInputTypes.Results,
+            TypedInputTypes.DeviceId,
+        ]);
 
         insertSocialBar('sentence');
     },
     oneditsave: function () {
-        const _sentences: string[] = [];
-        $('#node-input-sentences-container')
-            .editableList('items')
-            .each(function () {
-                const $text = $(this).find('input');
-                const value = $text.val() as string;
-                // only add if not empty
-                if (value) _sentences.push(value);
-            });
-        this.sentences = _sentences;
-        this.outputProperties = haOutputs.getOutputs();
+        this.sentences = element<NREditableList<string>>(
+            'sentences',
+        ).value.filter((value) => !!value);
+        this.outputProperties = getOutputProperties('sentence-outputs');
     },
 };
 

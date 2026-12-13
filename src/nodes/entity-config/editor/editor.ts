@@ -1,7 +1,13 @@
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import { html } from '@ha-websocket/editor-components/template';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../../const';
+import { element } from '../../../editor/element';
 import ha, { NodeCategory } from '../../../editor/ha';
+import { i18n } from '../../../editor/i18n';
 import {
     defaultHaConfigOptions,
     HaConfigOption,
@@ -126,6 +132,31 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                 const val = findProperty(self.haConfig, o.id) ?? '';
 
                 $container.append(createRow(val, o, $('#ha-config-name')));
+                if (o.type === 'editableList') {
+                    const list = element<NREditableList<string>>(
+                        `ha-config-${o.id}`,
+                    );
+                    list.label = i18n('ha-entity-config.data.label.options');
+                    list.sortable = true;
+                    list.createItem = () => '';
+                    list.renderItem = (value, _index, update) =>
+                        html`<input
+                            type="text"
+                            aria-label=${i18n(
+                                'ha-entity-config.data.label.option',
+                            )}
+                            .value=${value}
+                            @input=${(event: Event) =>
+                                update(
+                                    (event.target as HTMLInputElement).value,
+                                )}
+                        />`;
+                    list.value = Array.isArray(val)
+                        ? [...val]
+                        : Array.isArray(o.values)
+                          ? [...o.values]
+                          : [];
+                }
             });
 
             // Sensor/number node changes unit of measurement based on the selected device class
@@ -169,15 +200,14 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                     break;
                 }
                 case 'editableList': {
-                    const $ol = $this.find('ol');
-                    const $options = $ol.editableList('items');
-                    const options: string[] = [];
-                    $options.each(function () {
-                        const $text = $(this).find('input');
-                        options.push($text.val() as string);
+                    const id = $this.data('property') as string;
+                    const options = element<NREditableList<string>>(
+                        `ha-config-${id}`,
+                    ).value;
+                    haConfig.push({
+                        property: id,
+                        value: [...options],
                     });
-
-                    haConfig.push({ property: 'options', value: options });
                     break;
                 }
                 case 'number': {

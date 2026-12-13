@@ -112,6 +112,7 @@
         "object_id": "Entity ID",
         "object_id_companion_alert": "Entity ID needs Node-RED custom integration __version__ or newer. Older versions ignore it.",
         "object_id_help": "Used only when the entity is first created in Home Assistant. Rename existing entities in Home Assistant.",
+        "option": "Option",
         "options": "Options",
         "pattern": "Pattern",
         "state_class": "State class",

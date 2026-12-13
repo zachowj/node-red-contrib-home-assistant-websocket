@@ -51,26 +51,11 @@ const createDateTime = (
     });
 };
 
-const createEditableList = (id: string, data: any[], defaults: any[]) => {
-    const $list = $('<ol />', { id });
+const createEditableList = (id: string) => {
+    const $list = $('<ha-ws-editable-list />', { id });
     const $div = $('<div />', {
         style: 'width: 70%;display: inline-block;',
     }).append($list);
-    $list.editableList({
-        addButton: true,
-        removable: true,
-        sortable: true,
-        height: 'auto',
-        addItem: function (container, _, data: string) {
-            $('<input />', {
-                type: 'text',
-                value: typeof data === 'string' ? data : '',
-                style: 'width: 95%',
-            }).appendTo(container);
-        },
-    });
-    // Use data from config if available, otherwise use defaults
-    $list.editableList('addItems', Array.isArray(data) ? data : defaults);
 
     return $div;
 };
@@ -268,12 +253,15 @@ export const createRow = (
     const $row = $('<div />', {
         class: 'form-row ha-config-row',
         'data-type': data.type,
+        'data-property': data.id,
     });
 
     const labelText = RED._(`${localePath}.${data.id}`);
 
     const $label = $('<label>', { for: id }).text(labelText);
-    $row.append($label, ' ');
+    if (data.type !== 'editableList') {
+        $row.append($label, ' ');
+    }
 
     switch (data.type) {
         case 'date':
@@ -283,8 +271,7 @@ export const createRow = (
             $row.append(createDateTime(id, value, data));
             break;
         case 'editableList':
-            $label.css({ verticalAlign: 'top' });
-            $row.append(createEditableList(id, value, data.values as string[]));
+            $row.append(createEditableList(id));
             break;
         case 'number':
             $row.append(createNumber(id, value, data));
