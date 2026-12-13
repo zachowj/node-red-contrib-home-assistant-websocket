@@ -143,6 +143,21 @@ export const CompoundField: Story = {
     },
 };
 
+export const BareControl: Story = {
+    name: 'Label only as a name (bare)',
+    render: () =>
+        html`<ha-ws-text-field bare label="Topic"></ha-ws-text-field>`,
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-text-field');
+        const input = shadow<HTMLInputElement>(el, 'input');
+
+        await expect(input.getBoundingClientRect().left).toBe(
+            el.getBoundingClientRect().left,
+        );
+        await expect(input.labels?.[0]).toHaveTextContent('Topic');
+    },
+};
+
 export const CompoundFieldWithError: Story = {
     ...CompoundField,
     args: { label: 'For', error: 'Enter a number.' },

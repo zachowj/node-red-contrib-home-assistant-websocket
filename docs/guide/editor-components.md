@@ -84,7 +84,8 @@ Stored values stay as they are.
 - A selector beside another control goes in a compound field, or in a list row,
   with the `bare` attribute: its label then only names it. Set `freeform` while
   any text is a value (a regex, say), so that none is marked "not found".
-- A list of ids is `<ha-ws-editable-list>` with one selector per row. Write its
+- A list of ids is `<ha-ws-editable-list>` with one selector per row, bound as
+  an array of objects, since the node cleans it up on save. Write its
   `renderItem` with `html` from `@ha-websocket/editor-components/template`, and
   call `requestUpdate()` on the list when something else it reads changes, such
   as the server id.

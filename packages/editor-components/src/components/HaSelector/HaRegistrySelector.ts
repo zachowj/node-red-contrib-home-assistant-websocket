@@ -59,6 +59,8 @@ export interface HaSelectorItem {
  * changes it. With `multiple` it is an array of ids, shown as chips; the list stays
  * open to add or take away more.
  *
+ * With `freeform`, see that property for how the search behaves.
+ *
  * Field: Enter, Space, ArrowUp/ArrowDown or a click open the picker;
  * Delete/Backspace clears (when multiple, removes the last chip). Search:
  * arrows, PageUp/PageDown and Ctrl+Home/End move, Enter picks, Escape and Tab
@@ -105,7 +107,10 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** The server config whose data the selector offers. */
     @property({ attribute: 'server-id' }) serverId = '';
 
-    /** Any text is a value (a pattern, say): none is marked "not found". */
+    /**
+     * Any text is a value (a pattern, say): none is marked "not found", the
+     * search opens with the value to edit it, and Enter takes what is typed.
+     */
     @property({ type: Boolean }) freeform = false;
 
     /** A static list, offered instead of the server's data. */
@@ -271,10 +276,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (!typed || known) {
             return matches;
         }
-        return [
-            ...matches,
-            { value: typed, label: t('picker.use', { value: typed }) },
-        ];
+        const use = { value: typed, label: t('picker.use', { value: typed }) };
+        // first is what Enter takes
+        return this.freeform ? [use, ...matches] : [...matches, use];
     }
 
     // ── Value ───────────────────────────────────────────────────────────────────
@@ -316,7 +320,8 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     private async _open(): Promise<void> {
         if (this._opened || this.disabled) return;
-        this._search = '';
+        this._search =
+            this.freeform && !this.multiple ? (this._selected[0] ?? '') : '';
         this._opened = true;
         await this.updateComplete;
         await this._popover.updateComplete;
@@ -329,6 +334,8 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         else list.activateFirst();
         this._linkSearchToList();
         this._searchInput?.focus({ preventScroll: true });
+        // so that typing replaces it
+        this._searchInput?.select();
     }
 
     private _close(): void {

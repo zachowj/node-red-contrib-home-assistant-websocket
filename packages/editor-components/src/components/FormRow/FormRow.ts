@@ -26,6 +26,8 @@ export abstract class FormRow extends LitElement {
     @property() helper = '';
     @property() error = '';
     @property({ type: Boolean }) required = false;
+    /** Hides the label, which still names the control. */
+    @property({ type: Boolean, reflect: true }) bare = false;
 
     /** The id for `<label for>`; unset, a label click only focuses. */
     protected readonly labelFor?: string;

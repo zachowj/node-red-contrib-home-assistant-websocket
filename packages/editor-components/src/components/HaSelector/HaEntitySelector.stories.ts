@@ -225,6 +225,26 @@ export const Stacked: Story = {
     },
 };
 
+export const Freeform: Story = {
+    name: 'Any text is a value (freeform)',
+    render: () => html`
+        <ha-ws-entity-selector
+            freeform
+            label="Entity pattern"
+            value="^light\\."
+            .items=${SAMPLE_ENTITIES}
+        ></ha-ws-entity-selector>
+    `,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = selector(canvasElement);
+        await openPicker(userEvent, el);
+        await expect(searchInput(el).value).toBe('^light\\.');
+
+        await userEvent.keyboard('door{Enter}');
+        await expect(el.value).toBe('door');
+    },
+};
+
 export const Multiple: Story = {
     name: 'Multi-select',
     render: () => html`

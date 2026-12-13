@@ -29,11 +29,13 @@ interface ZoneEditorNodeProperties extends EditorNodeProperties {
     haConfig: undefined;
 }
 
-const list = (id: string) => element<NREditableList>(id);
+const listElement = (id: string) => element<NREditableList>(id);
 
 /** The list's ids as they are stored: no whitespace, blanks or repeats. */
 function cleanIds(id: string): string[] {
-    const ids = list(id).value.map((value) => String(value).replace(/\s/g, ''));
+    const ids = listElement(id).value.map((value) =>
+        String(value).replace(/\s/g, ''),
+    );
     return Array.from(new Set(ids.filter(Boolean)));
 }
 
@@ -87,7 +89,7 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
                 domain,
             }: { label: string; rowLabel: string; domain: string },
         ) => {
-            const rows = list(id);
+            const rows = listElement(id);
             rows.label = label;
             rows.renderItem = (value, _index, update) =>
                 html`<ha-ws-entity-selector
@@ -104,8 +106,8 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
 
         haServer.init(this, '#node-input-server', (id) => {
             serverId = id;
-            list('zone-entities').requestUpdate();
-            list('zone-zones').requestUpdate();
+            listElement('zone-entities').requestUpdate();
+            listElement('zone-zones').requestUpdate();
         });
         serverId = haServer.getSelectedServerId();
         exposeNode.init(this);

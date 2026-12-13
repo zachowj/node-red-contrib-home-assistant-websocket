@@ -271,6 +271,39 @@ describe('picker custom values', () => {
     });
 });
 
+describe('freeform picker', () => {
+    it('takes the typed text on Enter, also when items match it', async () => {
+        const { el, changes } = await mount({ freeform: true });
+        await open(el);
+        await userEvent.keyboard('kitchen');
+        await expect.poll(() => active(el)).toBe('kitchen');
+        await userEvent.keyboard('{Enter}');
+        expect(changes).toEqual(['kitchen']);
+    });
+
+    it('opens with the stored text, to be edited', async () => {
+        const { el, changes } = await mount({
+            freeform: true,
+            value: '^light\\.',
+        });
+        await open(el);
+        expect(search(el).value).toBe('^light\\.');
+
+        await userEvent.keyboard('{End}k{Enter}');
+        expect(changes).toEqual(['^light\\.k']);
+    });
+
+    it('replaces the stored text when typed over', async () => {
+        const { el, changes } = await mount({
+            freeform: true,
+            value: '^light',
+        });
+        await open(el);
+        await userEvent.keyboard('door{Enter}');
+        expect(changes).toEqual(['door']);
+    });
+});
+
 describe('picker multi-select', () => {
     const chips = (el: HaEntitySelector) =>
         [...root(el).querySelectorAll('.chip-label')].map((c) => c.textContent);
