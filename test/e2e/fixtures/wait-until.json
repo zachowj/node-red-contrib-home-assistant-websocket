@@ -1,0 +1,217 @@
+[
+  {
+    "id": "flow-wait-until",
+    "type": "tab",
+    "label": "wait until"
+  },
+  {
+    "id": "wait-until-default",
+    "type": "ha-wait-until",
+    "z": "flow-wait-until",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "default",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "property": "state",
+    "comparator": "is",
+    "value": "20",
+    "valueType": "str",
+    "timeout": "0",
+    "timeoutType": "num",
+    "timeoutUnits": "seconds",
+    "checkCurrentState": true,
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "outputs": 1,
+    "x": 200,
+    "y": 100,
+    "wires": [[]]
+  },
+  {
+    "id": "wait-until-text-values",
+    "type": "ha-wait-until",
+    "z": "flow-wait-until",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "text values",
+    "entities": {
+      "entity": ["light.kitchen"],
+      "substring": ["kitchen"],
+      "regex": ["^binary_sensor\\."]
+    },
+    "property": "attributes.temperature",
+    "comparator": "gte",
+    "value": "21.5",
+    "valueType": "num",
+    "timeout": "-5",
+    "timeoutType": "num",
+    "timeoutUnits": "milliseconds",
+    "checkCurrentState": false,
+    "blockInputOverrides": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "elapsed",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "timeSinceChangedMs"
+      },
+      {
+        "property": "entity",
+        "propertyType": "msg",
+        "value": "sensor.kitchen_temperature",
+        "valueType": "entity"
+      }
+    ],
+    "outputs": 1,
+    "x": 200,
+    "y": 160,
+    "wires": [[], []]
+  },
+  {
+    "id": "wait-until-jsonata",
+    "type": "ha-wait-until",
+    "z": "flow-wait-until",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "jsonata",
+    "entities": {
+      "entity": ["binary_sensor.front_door"],
+      "substring": [],
+      "regex": []
+    },
+    "property": "",
+    "comparator": "jsonata",
+    "value": "$entity().state = 'on'",
+    "valueType": "jsonata",
+    "timeout": "$random() * 10",
+    "timeoutType": "jsonata",
+    "timeoutUnits": "days",
+    "checkCurrentState": true,
+    "blockInputOverrides": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      }
+    ],
+    "outputs": 2,
+    "x": 200,
+    "y": 220,
+    "wires": [[], []]
+  },
+  {
+    "id": "wait-until-empty-values",
+    "type": "ha-wait-until",
+    "z": "flow-wait-until",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "empty values",
+    "entities": {
+      "entity": [],
+      "substring": [],
+      "regex": []
+    },
+    "property": "",
+    "comparator": "is",
+    "value": "",
+    "valueType": "str",
+    "timeout": "",
+    "timeoutType": "num",
+    "timeoutUnits": "seconds",
+    "checkCurrentState": true,
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "outputs": 1,
+    "x": 200,
+    "y": 280,
+    "wires": [[]]
+  },
+  {
+    "id": "wait-until-unknown-types",
+    "type": "ha-wait-until",
+    "z": "flow-wait-until",
+    "server": "e2e-server",
+    "version": 3,
+    "name": "unknown types",
+    "entities": {
+      "entity": ["sensor.not_on_this_server"],
+      "substring": ["kept"],
+      "regex": ["^kept"]
+    },
+    "property": "kept",
+    "comparator": "includes",
+    "value": "kept",
+    "valueType": "mystery",
+    "timeout": "7",
+    "timeoutType": "mystery",
+    "timeoutUnits": "hours",
+    "checkCurrentState": true,
+    "blockInputOverrides": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "outputs": 1,
+    "x": 200,
+    "y": 340,
+    "wires": [[]]
+  }
+]
