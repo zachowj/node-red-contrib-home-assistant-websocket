@@ -318,5 +318,71 @@
     "x": 200,
     "y": 360,
     "wires": [[]]
+  },
+  {
+    "id": "webhook-empty-rows",
+    "type": "ha-webhook",
+    "version": 3,
+    "server": "e2e-server",
+    "exposeAsEntityConfig": "",
+    "outputs": 1,
+    "webhookId": "abcdefghijklmnopqrstuvwxyz012345",
+    "method_get": false,
+    "method_head": false,
+    "method_post": true,
+    "method_put": true,
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "payloadLocation": false,
+    "payloadLocationType": false,
+    "headersLocation": false,
+    "headersLocationType": false,
+    "name": "empty-rows",
+    "z": "flow-webhook",
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
   }
 ]

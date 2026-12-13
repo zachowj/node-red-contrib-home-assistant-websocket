@@ -187,5 +187,61 @@
     "x": 200,
     "y": 300,
     "wires": [[]]
+  },
+  {
+    "id": "update-config-empty-rows",
+    "type": "ha-update-config",
+    "version": 0,
+    "server": "e2e-server",
+    "entityConfig": "",
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "name": "empty-rows",
+    "z": "flow-update-config",
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
   }
 ]

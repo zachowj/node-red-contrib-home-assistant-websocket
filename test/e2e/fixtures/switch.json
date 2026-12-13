@@ -171,6 +171,114 @@
     "wires": [[], []]
   },
   {
+    "id": "switch-state-casts",
+    "type": "ha-switch",
+    "version": 0,
+    "debugenabled": false,
+    "inputs": 0,
+    "outputs": 2,
+    "entityConfig": "switch-entity",
+    "enableInput": false,
+    "outputOnStateChange": true,
+    "outputProperties": [
+      {
+        "property": "string",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "number",
+        "propertyType": "msg",
+        "value": "number",
+        "valueType": "entityState"
+      },
+      {
+        "property": "boolean",
+        "propertyType": "msg",
+        "value": "boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "ha_boolean",
+        "propertyType": "msg",
+        "value": "ha_boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "mystery",
+        "propertyType": "msg",
+        "value": "mystery",
+        "valueType": "entityState"
+      }
+    ],
+    "name": "state-casts",
+    "z": "flow-switch",
+    "x": 200,
+    "y": 180,
+    "wires": [[], []]
+  },
+  {
+    "id": "switch-empty-rows",
+    "type": "ha-switch",
+    "version": 0,
+    "debugenabled": false,
+    "inputs": 0,
+    "outputs": 2,
+    "entityConfig": "switch-entity",
+    "enableInput": false,
+    "outputOnStateChange": true,
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "name": "empty-rows",
+    "z": "flow-switch",
+    "x": 200,
+    "y": 240,
+    "wires": [[], []]
+  },
+  {
     "id": "switch-unknown-types",
     "type": "ha-switch",
     "version": 0,
@@ -197,7 +305,7 @@
     "name": "unknown-types",
     "z": "flow-switch",
     "x": 200,
-    "y": 180,
+    "y": 300,
     "wires": [[], []]
   },
   {
@@ -227,7 +335,7 @@
     "name": "unknown-config",
     "z": "flow-switch",
     "x": 200,
-    "y": 240,
+    "y": 360,
     "wires": [[], []]
   },
   {
@@ -244,7 +352,7 @@
     "name": "empty-values",
     "z": "flow-switch",
     "x": 200,
-    "y": 300,
+    "y": 420,
     "wires": [[], []]
   }
 ]

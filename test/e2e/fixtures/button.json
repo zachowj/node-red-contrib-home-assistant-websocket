@@ -222,6 +222,63 @@
     "wires": [[]]
   },
   {
+    "id": "button-empty-rows",
+    "type": "ha-button",
+    "version": 0,
+    "debugenabled": false,
+    "outputs": 1,
+    "entityConfig": "button-entity",
+    "outputProperties": [
+      {
+        "property": "",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "num",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "num"
+      },
+      {
+        "property": "bool",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "bool"
+      },
+      {
+        "property": "jsonata",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "global"
+      }
+    ],
+    "name": "empty-rows",
+    "z": "flow-button",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
     "id": "button-unknown-types",
     "type": "ha-button",
     "version": 0,
@@ -245,7 +302,7 @@
     "name": "unknown-types",
     "z": "flow-button",
     "x": 200,
-    "y": 240,
+    "y": 300,
     "wires": [[]]
   },
   {
@@ -278,7 +335,7 @@
     "name": "unknown-config",
     "z": "flow-button",
     "x": 200,
-    "y": 300,
+    "y": 360,
     "wires": [[]]
   },
   {
@@ -292,7 +349,7 @@
     "name": "empty-values",
     "z": "flow-button",
     "x": 200,
-    "y": 360,
+    "y": 420,
     "wires": [[]]
   }
 ]
