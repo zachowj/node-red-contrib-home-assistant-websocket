@@ -11,6 +11,10 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -147,13 +151,11 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             })
             .trigger('change');
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                TypedInputTypes.TriggerId,
-                TypedInputTypes.Results,
-                TypedInputTypes.DeviceId,
-            ],
-        });
+        setOutputProperties('sentence-outputs', this.outputProperties, [
+            TypedInputTypes.TriggerId,
+            TypedInputTypes.Results,
+            TypedInputTypes.DeviceId,
+        ]);
 
         insertSocialBar('sentence');
     },
@@ -161,7 +163,7 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         this.sentences = element<NREditableList<string>>(
             'sentences',
         ).value.filter((value) => !!value);
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('sentence-outputs');
     },
 };
 

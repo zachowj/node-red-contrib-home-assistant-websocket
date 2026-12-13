@@ -18,6 +18,14 @@
     }
 }
 
+#integrationAlert {
+    box-sizing: border-box;
+    // Keep the alert's text from setting the tray's initial minimum width.
+    width: 0;
+    min-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .home-assistant {
     .form-row {
         &.checkbox-option {

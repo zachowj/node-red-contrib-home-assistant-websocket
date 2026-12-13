@@ -48,6 +48,18 @@
         "propertyType": "msg",
         "value": "",
         "valueType": "triggerId"
+      },
+      {
+        "property": "date",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "unknown",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
       }
     ],
     "name": "tag-lists",

@@ -2,6 +2,92 @@ import { expect } from '@playwright/test';
 
 import { done, exportNode, openNode, test } from './helpers/editor';
 
+test('a fresh sentence tray opens at a usable width and can be resized', async ({
+    editor,
+}) => {
+    await openNode(editor, 'sentence-empty-list');
+    const tray = editor.locator('.red-ui-tray:visible').last();
+    const handle = tray.locator('.red-ui-tray-resize-handle');
+    const initial = (await tray.boundingBox())!;
+    expect(initial.width).toBeLessThanOrEqual(550);
+    const alert = editor.locator('#integrationAlert');
+    await expect(alert).toBeVisible();
+    expect(
+        await alert.evaluate((element) => element.scrollWidth),
+    ).toBeLessThanOrEqual(Math.ceil((await alert.boundingBox())!.width));
+
+    const drag = async (delta: number) => {
+        const bounds = (await handle.boundingBox())!;
+        await editor.mouse.move(
+            bounds.x + bounds.width / 2,
+            bounds.y + bounds.height / 2,
+        );
+        await editor.mouse.down();
+        await editor.mouse.move(
+            bounds.x + bounds.width / 2 + delta,
+            bounds.y + bounds.height / 2,
+            { steps: 5 },
+        );
+        await editor.mouse.up();
+    };
+    await drag(-200);
+    const expanded = (await tray.boundingBox())!;
+    expect(expanded.width).toBeGreaterThan(initial.width + 100);
+    expect((await alert.boundingBox())!.width).toBeGreaterThan(
+        initial.width + 50,
+    );
+    await drag(200);
+    const narrowed = (await tray.boundingBox())!;
+    expect(narrowed.width).toBeLessThan(expanded.width - 100);
+});
+
+test('tag refresh button is separated from the list border', async ({
+    editor,
+}) => {
+    await openNode(editor, 'tag-lists');
+    const refresh = (await editor
+        .locator('#ha-tag-update-tag-list')
+        .boundingBox())!;
+    const list = (await editor.locator('#tags .box').boundingBox())!;
+    expect(list.y - (refresh.y + refresh.height)).toBeGreaterThanOrEqual(4);
+});
+
+for (const [id, valueType] of [
+    ['sentence-list', 'results'],
+    ['tag-lists', 'triggerId'],
+] as const) {
+    test(`${id} saves an added custom output property`, async ({ editor }) => {
+        const before = await exportNode(editor, id);
+        await openNode(editor, id);
+        const outputs = editor.locator('ha-ws-output-properties');
+        await outputs.getByRole('button', { name: 'Add' }).click();
+        await outputs
+            .getByRole('combobox', { name: 'Property' })
+            .last()
+            .fill('custom');
+        const newValue = outputs
+            .locator('.row')
+            .last()
+            .locator('ha-ws-typed-input')
+            .last();
+        await newValue.locator('.type-select button').click();
+        await newValue
+            .locator(`[role="option"][data-value="${valueType}"]`)
+            .click();
+        await done(editor);
+
+        expect((await exportNode(editor, id)).outputProperties).toEqual([
+            ...(before.outputProperties as unknown[]),
+            {
+                property: 'custom',
+                propertyType: 'msg',
+                value: '',
+                valueType,
+            },
+        ]);
+    });
+}
+
 test('sentence list adds, removes, and drops empty rows on save', async ({
     editor,
 }) => {

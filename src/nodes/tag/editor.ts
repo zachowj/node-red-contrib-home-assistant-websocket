@@ -13,6 +13,10 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { HassTag } from '../../types/home-assistant';
@@ -163,9 +167,10 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             updateTagList(data);
         });
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['eventData', 'tagId'],
-        });
+        setOutputProperties('tag-outputs', this.outputProperties, [
+            'eventData',
+            'tagId',
+        ]);
 
         insertSocialBar('tag');
     },
@@ -180,7 +185,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
                 ),
             ),
         );
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('tag-outputs');
     },
 };
 
