@@ -1,12 +1,21 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 
 declare const RED: EditorRED;
+
+const element = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
 
 interface RenderTemplateEditorNodeProperties extends HassNodeProperties {
     server: string;
@@ -48,28 +57,38 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
 
             const $inputTemplate = $('#node-input-template');
 
-            $('#node-input-templateLocation').typedInput({
-                types: [
-                    TypedInputTypes.Message,
-                    TypedInputTypes.Flow,
-                    TypedInputTypes.Global,
-                    {
-                        value: TypedInputTypes.None,
-                        label: 'none',
-                        hasValue: false,
-                    },
-                ],
-                typeField: '#node-input-templateLocationType',
-            });
+            const templateRow = element<NRCompoundField>(
+                'render-template-template-location',
+            );
+            templateRow.label = i18n('api-render-template.label.template');
+            const templateLocation = element<NRTypedInput>(
+                'node-input-templateLocation',
+            );
+            templateLocation.types = [
+                TypedInputTypes.Message,
+                TypedInputTypes.Flow,
+                TypedInputTypes.Global,
+                {
+                    value: TypedInputTypes.None,
+                    label: 'none',
+                    hasValue: false,
+                },
+            ];
+            templateLocation.label = templateRow.label;
 
-            $('#node-input-resultsLocation').typedInput({
-                types: [
-                    TypedInputTypes.Message,
-                    TypedInputTypes.Flow,
-                    TypedInputTypes.Global,
-                ],
-                typeField: '#node-input-resultsLocationType',
-            });
+            const resultsRow = element<NRCompoundField>(
+                'render-template-results-location',
+            );
+            resultsRow.label = i18n('api-render-template.label.results');
+            const resultsLocation = element<NRTypedInput>(
+                'node-input-resultsLocation',
+            );
+            resultsLocation.types = [
+                TypedInputTypes.Message,
+                TypedInputTypes.Flow,
+                TypedInputTypes.Global,
+            ];
+            resultsLocation.label = resultsRow.label;
 
             // NOTE: Copypasta from node-red/nodes/core/template node
             // TODO: How to get jinja syntax highlighting with ace editor?
@@ -83,7 +102,8 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
             insertSocialBar('render-template');
         },
         oneditresize: function () {
-            const $rows = $('#dialog-form>div:not(.node-text-editor-row)');
+            // every row but the editor's, lib rows included
+            const $rows = $('#dialog-form>:visible:not(.node-text-editor-row)');
             const $editorRow = $('#dialog-form>div.node-text-editor-row');
             const $textEditor = $('.node-text-editor');
             const $dialogForm = $('#dialog-form');

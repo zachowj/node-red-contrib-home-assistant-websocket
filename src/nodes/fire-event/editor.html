@@ -18,8 +18,11 @@
     <input type="text" id="node-input-event" />
 </div>
 
-<div class="form-row">
-    <label for="node-input-data" data-i18n="ha-fire-event.label.data"></label>
-    <input type="text" id="node-input-data" style="width: 70%" />
-    <input type="hidden" id="node-input-dataType" />
-</div>
+<ha-ws-compound-field id="fire-event-data">
+    <ha-ws-typed-input
+        id="node-input-data"
+        type-field="dataType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-dataType" />

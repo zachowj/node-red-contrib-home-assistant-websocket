@@ -1,3 +1,10 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
@@ -5,11 +12,16 @@ import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
+import { outputValueTypes } from '../../editor/output-value-types';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
 declare const RED: EditorRED;
+
+const element = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
 
 interface EventsAllEditorNodeProperties extends HassNodeProperties {
     server: string;
@@ -86,9 +98,11 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        $('#node-input-eventData').typedInput({
-            types: ['json'],
-        });
+        const dataRow = element<NRCompoundField>('events-all-event-data');
+        dataRow.label = i18n('server-events.label.event_data');
+        const data = element<NRTypedInput>('node-input-eventData');
+        data.types = ['json'];
+        data.label = dataRow.label;
 
         $('#node-input-eventType').on(
             'change input',
@@ -99,14 +113,17 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
             },
         );
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['eventData'],
-        });
+        const outputs = element<NROutputProperties>('events-all-outputs');
+        outputs.valueTypes = outputValueTypes([
+            'eventData',
+        ]) as NROutputProperties['valueTypes'];
+        outputs.value = this.outputProperties as NROutputProperties['value'];
 
         insertSocialBar('events-all');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties =
+            element<NROutputProperties>('events-all-outputs').value;
     },
 };
 

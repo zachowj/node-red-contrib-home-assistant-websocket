@@ -562,6 +562,14 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             white-space: nowrap;
             margin-bottom: 4px;
             z-index: 1001;
+            visibility: hidden;
+        }
+
+        /* As Node-RED: the red border is always there, the reason on request,
+           so it never covers the row above unasked */
+        .typed-input-container:hover > .error-tooltip,
+        .typed-input-container:focus-within > .error-tooltip {
+            visibility: visible;
         }
     `;
 

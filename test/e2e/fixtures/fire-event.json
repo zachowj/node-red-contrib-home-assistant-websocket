@@ -1,0 +1,77 @@
+[
+  {
+    "id": "flow-fire-event",
+    "type": "tab",
+    "label": "fire event"
+  },
+  {
+    "id": "fire-event-default",
+    "type": "ha-fire-event",
+    "server": "e2e-server",
+    "version": 0,
+    "name": "default",
+    "event": "",
+    "data": "",
+    "dataType": "jsonata",
+    "z": "flow-fire-event",
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "fire-event-json",
+    "type": "ha-fire-event",
+    "server": "e2e-server",
+    "version": 0,
+    "name": "json",
+    "event": "my_event",
+    "data": "{\"a\":1}",
+    "dataType": "json",
+    "z": "flow-fire-event",
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "fire-event-jsonata",
+    "type": "ha-fire-event",
+    "server": "e2e-server",
+    "version": 0,
+    "name": "jsonata",
+    "event": "my_event",
+    "data": "{\"state\": payload}",
+    "dataType": "jsonata",
+    "z": "flow-fire-event",
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "fire-event-empty-values",
+    "type": "ha-fire-event",
+    "server": "e2e-server",
+    "version": 0,
+    "name": "empty-values",
+    "event": "",
+    "data": "",
+    "dataType": "json",
+    "z": "flow-fire-event",
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "fire-event-unknown-types",
+    "type": "ha-fire-event",
+    "server": "e2e-server",
+    "version": 0,
+    "name": "unknown-types",
+    "event": "kept",
+    "data": "kept",
+    "dataType": "mystery",
+    "z": "flow-fire-event",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  }
+]

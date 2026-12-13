@@ -32,20 +32,20 @@
     ></div>
 </div>
 
-<div class="form-row">
-    <label
-        for="node-input-templateLocation"
-        data-i18n="api-render-template.label.template"
-    ></label>
-    <input type="text" id="node-input-templateLocation" style="width: 70%" />
-    <input type="hidden" id="node-input-templateLocationType" />
-</div>
+<ha-ws-compound-field id="render-template-template-location">
+    <ha-ws-typed-input
+        id="node-input-templateLocation"
+        type-field="templateLocationType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-templateLocationType" />
 
-<div class="form-row">
-    <label
-        for="node-input-resultsLocation"
-        data-i18n="api-render-template.label.results"
-    ></label>
-    <input type="text" id="node-input-resultsLocation" style="width: 70%" />
-    <input type="hidden" id="node-input-resultsLocationType" />
-</div>
+<ha-ws-compound-field id="render-template-results-location">
+    <ha-ws-typed-input
+        id="node-input-resultsLocation"
+        type-field="resultsLocationType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-resultsLocationType" />
