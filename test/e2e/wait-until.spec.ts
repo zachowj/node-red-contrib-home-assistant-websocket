@@ -1,0 +1,67 @@
+import { expect } from '@playwright/test';
+
+import {
+    done,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
+
+test('changing the comparator keeps the stored value and type', async ({
+    editor,
+}) => {
+    await openNode(editor, 'wait-until-unknown-types');
+    await editor.locator('#node-input-comparator').selectOption('lt');
+    await done(editor);
+
+    expect(await exportNode(editor, 'wait-until-unknown-types')).toMatchObject({
+        comparator: 'lt',
+        value: 'kept',
+        valueType: 'mystery',
+    });
+});
+
+test('saves typed, timeout and output edits', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'wait-until-empty-values');
+
+    await editor.locator('#node-input-property').fill('state');
+    await editor.locator('#node-input-comparator').selectOption('gte');
+    await editor.locator('#node-input-value input').fill('21');
+    await editor.locator('#node-input-timeout input').fill('5');
+    await editor.locator('#node-input-timeoutUnits').selectOption('minutes');
+
+    const outputs = editor.locator('ha-ws-output-properties');
+    await outputs.getByRole('button', { name: 'Add' }).click();
+    await outputs
+        .getByRole('combobox', { name: 'Property' })
+        .last()
+        .fill('elapsed');
+
+    await done(editor);
+
+    expect(await exportNode(editor, 'wait-until-empty-values')).toMatchObject({
+        entities: {
+            entity: [],
+            substring: [],
+            regex: [],
+        },
+        property: 'state',
+        comparator: 'gte',
+        value: '21',
+        valueType: 'str',
+        timeout: '5',
+        timeoutType: 'num',
+        timeoutUnits: 'minutes',
+        outputs: 2,
+        outputProperties: [
+            {
+                property: 'elapsed',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'str',
+            },
+        ],
+    });
+});

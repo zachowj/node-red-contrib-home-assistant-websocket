@@ -1,11 +1,11 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="ha-wait-until.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="ha-wait-until.label.server"
@@ -13,11 +13,9 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <div id="entity-list"></div>
-</div>
+<ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-property"
         data-i18n="ha-wait-until.label.wait_until"
@@ -29,91 +27,95 @@
     />
 </div>
 
-<div class="form-row">
-    <label></label>&nbsp;
-    <div class="ha-multi-item-row">
-        <select id="node-input-comparator">
-            <option
-                value="is"
-                data-i18n="ha-wait-until.label.comparator_option.is"
-            ></option>
-            <option
-                value="is_not"
-                data-i18n="ha-wait-until.label.comparator_option.is_not"
-            ></option>
-            <option
-                value="lt"
-                data-i18n="ha-wait-until.label.comparator_option.less_than"
-            ></option>
-            <option
-                value="lte"
-                data-i18n="ha-wait-until.label.comparator_option.less_than_or_equal_to"
-            ></option>
-            <option
-                value="gt"
-                data-i18n="ha-wait-until.label.comparator_option.greater_than"
-            ></option>
-            <option
-                value="gte"
-                data-i18n="ha-wait-until.label.comparator_option.greater_than_or_equal_to"
-            ></option>
-            <option
-                value="includes"
-                data-i18n="ha-wait-until.label.comparator_option.includes"
-            ></option>
-            <option
-                value="does_not_include"
-                data-i18n="ha-wait-until.label.comparator_option.does_not_include"
-            ></option>
-            <option
-                value="jsonata"
-                data-i18n="ha-wait-until.label.comparator_option.jsonata"
-            ></option>
-        </select>
-        <input id="node-input-valueType" type="hidden" />
-        <input
-            id="node-input-value"
-            type="text"
-            data-i18n="[placeholder]ha-wait-until.placeholder.value"
-        />
-    </div>
-</div>
+<ha-ws-compound-field id="wait-until-value">
+    <select
+        id="node-input-comparator"
+        style="flex: none; width: 110px"
+        data-i18n="[aria-label]ha-wait-until.label.wait_until"
+    >
+        <option
+            value="is"
+            data-i18n="ha-wait-until.label.comparator_option.is"
+        ></option>
+        <option
+            value="is_not"
+            data-i18n="ha-wait-until.label.comparator_option.is_not"
+        ></option>
+        <option
+            value="lt"
+            data-i18n="ha-wait-until.label.comparator_option.less_than"
+        ></option>
+        <option
+            value="lte"
+            data-i18n="ha-wait-until.label.comparator_option.less_than_or_equal_to"
+        ></option>
+        <option
+            value="gt"
+            data-i18n="ha-wait-until.label.comparator_option.greater_than"
+        ></option>
+        <option
+            value="gte"
+            data-i18n="ha-wait-until.label.comparator_option.greater_than_or_equal_to"
+        ></option>
+        <option
+            value="includes"
+            data-i18n="ha-wait-until.label.comparator_option.includes"
+        ></option>
+        <option
+            value="does_not_include"
+            data-i18n="ha-wait-until.label.comparator_option.does_not_include"
+        ></option>
+        <option
+            value="jsonata"
+            data-i18n="ha-wait-until.label.comparator_option.jsonata"
+        ></option>
+    </select>
+    <ha-ws-typed-input
+        id="node-input-value"
+        type-field="valueType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input id="node-input-valueType" type="hidden" />
+
+<ha-ws-compound-field id="wait-until-timeout">
+    <ha-ws-typed-input
+        id="node-input-timeout"
+        type-field="timeoutType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+    <select
+        id="node-input-timeoutUnits"
+        style="flex: none; width: 110px"
+        data-i18n="[aria-label]ha-wait-until.label.timeout"
+    >
+        <option
+            value="milliseconds"
+            data-i18n="ha-wait-until.label.timeout_units_option.milliseconds"
+        ></option>
+        <option
+            value="seconds"
+            data-i18n="ha-wait-until.label.timeout_units_option.seconds"
+        ></option>
+        <option
+            value="minutes"
+            data-i18n="ha-wait-until.label.timeout_units_option.minutes"
+        ></option>
+        <option
+            value="hours"
+            data-i18n="ha-wait-until.label.timeout_units_option.hours"
+        ></option>
+        <option
+            value="days"
+            data-i18n="ha-wait-until.label.timeout_units_option.days"
+        ></option>
+    </select>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-timeoutType" />
 
 <div class="form-row">
-    <label
-        for="node-input-timeout"
-        data-i18n="ha-wait-until.label.timeout"
-    ></label
-    >&nbsp;
-    <div class="ha-multi-item-row">
-        <input type="text" id="node-input-timeout" />
-        <input type="hidden" id="node-input-timeoutType" />
-        <select id="node-input-timeoutUnits">
-            <option
-                value="milliseconds"
-                data-i18n="ha-wait-until.label.timeout_units_option.milliseconds"
-            ></option>
-            <option
-                value="seconds"
-                data-i18n="ha-wait-until.label.timeout_units_option.seconds"
-            ></option>
-            <option
-                value="minutes"
-                data-i18n="ha-wait-until.label.timeout_units_option.minutes"
-            ></option>
-            <option
-                value="hours"
-                data-i18n="ha-wait-until.label.timeout_units_option.hours"
-            ></option>
-            <option
-                value="days"
-                data-i18n="ha-wait-until.label.timeout_units_option.days"
-            ></option>
-        </select>
-    </div>
+    <ha-ws-output-properties id="wait-until-outputs"></ha-ws-output-properties>
 </div>
-
-<div class="form-row"><ol id="custom-outputs"></ol></div>
 
 <div class="form-row exact-only checkbox-option">
     <input type="checkbox" id="node-input-checkCurrentState" checked />

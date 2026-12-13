@@ -1,25 +1,28 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import {
+    cleanTargets,
+    type HaTargetList,
+    type Targets,
+    type TargetType,
+} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
-import {
-    ComparatorType,
-    EntityFilterType,
-    NodeType,
-    TypedInputTypes,
-} from '../../const';
-import IdSelector, {
-    getSelectedIds,
-} from '../../editor/components/idSelector/IdSelector';
-import * as haOutputs from '../../editor/components/output-properties';
+import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { insertSocialBar } from '../../editor/socialbar';
 import {
-    HassNodeProperties,
-    HATypedInputTypeOptions,
-    OutputProperty,
-} from '../../editor/types';
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
+import { insertSocialBar } from '../../editor/socialbar';
+import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { EntitySelectorList } from '../events-state';
 
 declare const RED: EditorRED;
@@ -87,24 +90,19 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server', () => {
-            idSelector.refreshOptions();
+        const targetTypes: TargetType[] = [
+            IdSelectorType.Entity,
+            IdSelectorType.Substring,
+            IdSelectorType.Regex,
+        ];
+        const targets = element<HaTargetList>('entity-list');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            targets.serverId = serverId;
         });
-
-        const idSelector = new IdSelector({
-            element: '#entity-list',
-            types: [
-                IdSelectorType.Entity,
-                IdSelectorType.Substring,
-                IdSelectorType.Regex,
-            ],
-            headerText: i18n('server-state-changed.label.entities'),
-        });
-        Object.entries(this.entities).forEach(([type, ids]) => {
-            ids?.forEach((id) => {
-                idSelector.addId(type as IdSelectorType, id);
-            });
-        });
+        targets.serverId = haServer.getSelectedServerId();
+        targets.label = i18n('server-state-changed.label.entities');
+        targets.types = targetTypes;
+        targets.value = this.entities as unknown as Targets;
 
         let availableProperties: string[] = [];
         haServer.autocomplete('properties', (properties: string[]) => {
@@ -116,7 +114,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         });
 
         const entityType = { value: 'entity', label: 'entity.' };
-        const defaultTypes: HATypedInputTypeOptions = [
+        const defaultTypes = [
             TypedInputTypes.String,
             TypedInputTypes.Number,
             TypedInputTypes.Boolean,
@@ -127,21 +125,19 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             TypedInputTypes.Global,
             entityType,
         ];
-        $('#node-input-value').typedInput({
-            default: TypedInputTypes.String,
-            types: defaultTypes,
-            typeField: '#node-input-valueType',
-        });
+        const valueRow = element<NRCompoundField>('wait-until-value');
+        valueRow.label = i18n('ha-wait-until.label.wait_until');
+        const value = element<NRTypedInput>('node-input-value');
+        value.label = i18n('ha-wait-until.placeholder.value');
 
-        $('#node-input-comparator').on('change', function () {
+        const updateComparatorTypes = (comparator: string) => {
             let types = defaultTypes;
-            const value = $(this).val() as string;
             $('#node-input-property').prop(
                 'disabled',
-                value === TypedInputTypes.JSONata,
+                comparator === ComparatorType.JSONata,
             );
 
-            switch (value) {
+            switch (comparator) {
                 case ComparatorType.Is:
                 case ComparatorType.IsNot:
                     break;
@@ -172,35 +168,32 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
                     types = [TypedInputTypes.JSONata];
                     break;
             }
-            $('#node-input-value').typedInput('types', types);
+            value.types = types;
+        };
+        $('#node-input-comparator').on('change', function () {
+            updateComparatorTypes($(this).val() as string);
         });
+        updateComparatorTypes(this.comparator);
 
-        $('#node-input-timeout').typedInput({
-            default: TypedInputTypes.Number,
-            types: [TypedInputTypes.Number, TypedInputTypes.JSONata],
-            typeField: '#node-input-timeoutType',
-        });
+        const timeoutRow = element<NRCompoundField>('wait-until-timeout');
+        timeoutRow.label = i18n('ha-wait-until.label.timeout');
+        const timeout = element<NRTypedInput>('node-input-timeout');
+        timeout.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
+        timeout.label = i18n('ha-wait-until.label.timeout');
 
-        const $filterType = $('#node-input-entityIdFilterType');
-        $filterType.on('change', function () {
-            $('.exact-only').toggle(
-                $filterType.val() === EntityFilterType.Exact,
-            );
-        });
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['entity', 'timeSinceChangedMs'],
-        });
+        setOutputProperties('wait-until-outputs', this.outputProperties, [
+            'entity',
+            'timeSinceChangedMs',
+        ]);
 
         insertSocialBar('wait-until');
     },
     oneditsave: function () {
-        // entities
-        const entities = getSelectedIds('#entity-list');
-        this.entities = {
-            [IdSelectorType.Entity]: entities[IdSelectorType.Entity],
-            [IdSelectorType.Substring]: entities[IdSelectorType.Substring],
-            [IdSelectorType.Regex]: entities[IdSelectorType.Regex],
-        };
+        const targets = element<HaTargetList>('entity-list');
+        this.entities = cleanTargets(
+            targets.value,
+            targets.types,
+        ) as unknown as EntitySelectorList;
 
         // timeout
         const timeoutType = $('#node-input-timeoutType').val() as string;
@@ -212,7 +205,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
                 : 1;
 
         // output properties
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('wait-until-outputs');
     },
 };
 export default WaitUntilEditor;
