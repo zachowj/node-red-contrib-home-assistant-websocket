@@ -85,6 +85,8 @@ the node used to pass as `extraTypes`.
 - A lib row's control takes the rest of the row, so it widens with the tray.
   Give a small control beside a typed input a fixed width
   (`style="flex: none; width: 110px"`), so the value gets the extra room.
+- The rows you leave to Node-RED (name, server, a plain `<select>`, a config
+  node picker) have to widen too. Add `ha-full-width` to their `.form-row`.
 
 ## 3. Delete what has no users left
 

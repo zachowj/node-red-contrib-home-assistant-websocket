@@ -197,6 +197,20 @@ test('lets the converted rows use the full width of the tray', async ({
             selector,
         ).toBeLessThanOrEqual(1);
     }
+    // and so do the rows Node-RED draws itself. The server is a select and its
+    // buttons in a wrapper
+    for (const selector of [
+        '#node-input-name',
+        '.form-row:has(#node-input-server) > div',
+        '#node-input-eventType',
+    ]) {
+        const control = await box(editor, selector);
+        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
+        expect(
+            Math.abs(control.x + control.width - right),
+            selector,
+        ).toBeLessThanOrEqual(1);
+    }
     // the units keep their size: the extra room is the value's
     expect(
         (await box(editor, '#node-input-offsetUnits')).width,
