@@ -43,13 +43,15 @@ export function init(
         setDefault();
     }
     serverId = $server.val() as string;
-    // Delay the listener so only get one event on load
-    setTimeout(() => {
-        $server.on('change', () => {
-            serverId = $server.val() as string;
-            onChange?.(serverId);
-        });
-    }, 500);
+    // While the editor fills the row it reports the server it already has
+    let opening = true;
+    setTimeout(() => (opening = false), 500);
+    $server.on('change', () => {
+        const selected = $server.val() as string;
+        if (opening && selected === serverId) return;
+        serverId = selected;
+        onChange?.(serverId);
+    });
 }
 export function getSelectedServerId() {
     return serverId;

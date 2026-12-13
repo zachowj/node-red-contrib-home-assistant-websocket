@@ -17,6 +17,46 @@ async function expectAligned(page: Page, selectors: string[]) {
     }
 }
 
+/** The rows Node-RED draws itself end where the lib rows do. */
+for (const [id, libRow, controls] of [
+    [
+        'api-default',
+        '#node-input-data .typed-input-container',
+        ['#node-input-name', '#node-input-protocol'],
+    ],
+    [
+        'events-all-default',
+        '#node-input-eventData .typed-input-container',
+        ['#node-input-name', '#node-input-eventType'],
+    ],
+    [
+        'fire-event-default',
+        '#node-input-data .typed-input-container',
+        ['#node-input-name', '#node-input-event'],
+    ],
+    [
+        'render-template-default',
+        '#node-input-resultsLocation .typed-input-container',
+        ['#node-input-name'],
+    ],
+] as const) {
+    test(`${id}: uses the full width of the tray`, async ({ editor }) => {
+        await openNode(editor, id);
+        // as when the tray is dragged wider
+        await editor
+            .locator('#dialog-form')
+            .evaluate((form) => (form.style.width = '900px'));
+        const lib = await box(editor, libRow);
+        for (const selector of controls) {
+            const control = await box(editor, selector);
+            expect(
+                Math.abs(control.x + control.width - lib.x - lib.width),
+                selector,
+            ).toBeLessThanOrEqual(1);
+        }
+    });
+}
+
 test('api: saves the typed data and an added output', async ({ editor }) => {
     const id = 'api-default';
     await openNode(editor, id);
