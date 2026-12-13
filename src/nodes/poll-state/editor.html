@@ -1,32 +1,29 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="poll-state.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="poll-state.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <label
-        for="node-input-entityId"
-        data-i18n="poll-state.label.entity_id"
-    ></label>
-    <input type="text" id="node-input-entityId" />
-</div>
+<ha-ws-entity-selector id="node-input-entityId"></ha-ws-entity-selector>
 
-<div class="form-row">
-    <label
-        for="node-input-updateinterval"
-        data-i18n="poll-state.label.update_interval"
-    ></label>
-    <input type="text" id="node-input-updateInterval" style="width: 43%" />
-    <input type="hidden" id="node-input-updateIntervalType" />
-    <select id="node-input-updateIntervalUnits" style="width: 27%">
+<ha-ws-compound-field id="poll-state-updateInterval">
+    <ha-ws-typed-input
+        id="node-input-updateInterval"
+        type-field="updateIntervalType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+    <select
+        id="node-input-updateIntervalUnits"
+        style="flex: none; width: 110px"
+        data-i18n="[aria-label]poll-state.label.update_interval_units"
+    >
         <option
             value="seconds"
             data-i18n="poll-state.label.update_interval_option.seconds"
@@ -40,9 +37,10 @@
             data-i18n="poll-state.label.update_interval_option.hours"
         ></option>
     </select>
-</div>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-updateIntervalType" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-ifStateOperator"
         data-i18n="poll-state.label.if_state"
@@ -105,9 +103,11 @@
     ></label>
 </div>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties id="poll-state-outputs"></ha-ws-output-properties>
+</div>
 
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

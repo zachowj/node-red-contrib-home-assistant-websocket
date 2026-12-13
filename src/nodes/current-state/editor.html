@@ -1,7 +1,7 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-name"
         data-i18n="api-current-state.label.name"
@@ -9,7 +9,7 @@
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="api-current-state.label.server"
@@ -17,15 +17,9 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <label
-        for="node-input-entity_id"
-        data-i18n="api-current-state.label.entity_id"
-    ></label>
-    <input type="text" id="node-input-entity_id" />
-</div>
+<ha-ws-entity-selector id="node-input-entity_id"></ha-ws-entity-selector>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-halt_if_compare"
         data-i18n="api-current-state.label.if_state"
@@ -72,11 +66,17 @@
     <input type="hidden" id="node-input-halt_if_type" />
 </div>
 
-<div class="form-row" id="for-row">
-    <label for="node-input-for" data-i18n="api-current-state.label.for"></label>
-    <input type="text" id="node-input-for" style="width: 45%" />
-    <input type="hidden" id="node-input-forType" />
-    <select id="node-input-forUnits" style="width: 25%">
+<ha-ws-compound-field id="for-row">
+    <ha-ws-typed-input
+        id="node-input-for"
+        type-field="forType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+    <select
+        id="node-input-forUnits"
+        style="flex: none; width: 110px"
+        data-i18n="[aria-label]api-current-state.label.for_units"
+    >
         <option
             value="milliseconds"
             data-i18n="api-current-state.label.for_option.milliseconds"
@@ -98,9 +98,14 @@
             data-i18n="api-current-state.label.for_option.days"
         ></option>
     </select>
-</div>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-forType" />
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties
+        id="current-state-outputs"
+    ></ha-ws-output-properties>
+</div>
 
 <div class="form-row checkbox-option">
     <input type="checkbox" id="node-input-blockInputOverrides" />&nbsp;

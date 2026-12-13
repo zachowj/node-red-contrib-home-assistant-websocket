@@ -4,6 +4,7 @@
       "block_input_overrides": "Block Input Overrides",
       "entity_id": "Entity ID",
       "for": "For",
+      "for_units": "For units",
       "for_option": {
         "days": "days",
         "hours": "hours",

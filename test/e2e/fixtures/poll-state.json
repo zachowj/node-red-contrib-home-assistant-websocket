@@ -1,0 +1,293 @@
+[
+  { "id": "flow-poll-state", "type": "tab", "label": "poll state" },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "poll-state-default",
+    "type": "poll-state",
+    "z": "flow-poll-state",
+    "name": "",
+    "server": "e2e-server",
+    "version": 3,
+    "exposeAsEntityConfig": "",
+    "updateInterval": "60",
+    "updateIntervalType": "num",
+    "updateIntervalUnits": "seconds",
+    "outputInitially": false,
+    "outputOnChanged": false,
+    "entityId": "sensor.kitchen_temperature",
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputs": 1,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 100,
+    "wires": [[]]
+  },
+  {
+    "id": "poll-state-jsonata",
+    "type": "poll-state",
+    "z": "flow-poll-state",
+    "name": "jsonata interval",
+    "server": "e2e-server",
+    "version": 3,
+    "exposeAsEntityConfig": "",
+    "updateInterval": "$number(msg.interval)",
+    "updateIntervalType": "jsonata",
+    "updateIntervalUnits": "minutes",
+    "outputInitially": true,
+    "outputOnChanged": true,
+    "entityId": "sensor.kitchen_temperature",
+    "stateType": "str",
+    "ifState": "21.5",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputs": 2,
+    "outputProperties": [],
+    "x": 200,
+    "y": 200,
+    "wires": [[], []]
+  },
+  {
+    "id": "poll-state-empty",
+    "type": "poll-state",
+    "z": "flow-poll-state",
+    "name": "empty values",
+    "server": "e2e-server",
+    "version": 3,
+    "exposeAsEntityConfig": "",
+    "updateInterval": "",
+    "updateIntervalType": "num",
+    "updateIntervalUnits": "hours",
+    "outputInitially": false,
+    "outputOnChanged": false,
+    "entityId": "",
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputs": 1,
+    "outputProperties": [],
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "poll-state-unknown-types",
+    "type": "poll-state",
+    "z": "flow-poll-state",
+    "name": "unknown types",
+    "server": "e2e-server",
+    "version": 3,
+    "exposeAsEntityConfig": "",
+    "updateInterval": "7",
+    "updateIntervalType": "mystery",
+    "updateIntervalUnits": "minutes",
+    "outputInitially": false,
+    "outputOnChanged": false,
+    "entityId": "sensor.not_on_this_server",
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputs": 1,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
+    ],
+    "x": 200,
+    "y": 400,
+    "wires": [[]]
+  },
+  {
+    "id": "poll-state-output-values",
+    "type": "poll-state",
+    "z": "flow-poll-state",
+    "name": "output value types",
+    "server": "e2e-server",
+    "version": 3,
+    "exposeAsEntityConfig": "",
+    "updateInterval": "30",
+    "updateIntervalType": "num",
+    "updateIntervalUnits": "seconds",
+    "outputInitially": false,
+    "outputOnChanged": false,
+    "entityId": "sensor.kitchen_temperature",
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputs": 1,
+    "outputProperties": [
+      {
+        "property": "entity",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entity"
+      },
+      {
+        "property": "entity-id",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "entity-state-empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      },
+      {
+        "property": "state",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "number-entity-state",
+        "propertyType": "msg",
+        "value": "number",
+        "valueType": "entityState"
+      },
+      {
+        "property": "boolean-entity-state",
+        "propertyType": "msg",
+        "value": "boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "ha-boolean-entity-state",
+        "propertyType": "msg",
+        "value": "ha_boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "changed",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "timeSinceChangedMs"
+      },
+      {
+        "property": "date-empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "date-iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "date-object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "number",
+        "propertyType": "msg",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "boolean",
+        "propertyType": "msg",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "expression",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "flow-value",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "flow-key",
+        "propertyType": "flow",
+        "value": "a.b",
+        "valueType": "str"
+      },
+      {
+        "property": "global-key",
+        "propertyType": "global",
+        "value": "climate",
+        "valueType": "str"
+      },
+      {
+        "property": "empty-entity-state",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "global-value",
+        "propertyType": "msg",
+        "value": "#:(default)::climate",
+        "valueType": "global"
+      }
+    ],
+    "x": 200,
+    "y": 500,
+    "wires": [[]]
+  }
+]

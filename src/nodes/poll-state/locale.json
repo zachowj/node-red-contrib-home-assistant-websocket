@@ -30,6 +30,7 @@
         "string": "string"
       },
       "update_interval": "Update Interval",
+      "update_interval_units": "Update interval units",
       "update_interval_option": {
         "hours": "hours",
         "minutes": "minutes",

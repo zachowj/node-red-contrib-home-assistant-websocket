@@ -10,7 +10,6 @@ import {
     SlimHassEntityRegistryEntry,
 } from '../types/home-assistant';
 import { i18n } from './i18n';
-import { deepFind } from './utils';
 
 const areas: { [serverId: string]: HassArea[] } = {};
 const devices: { [serverId: string]: SlimHassDevice[] } = {};
@@ -131,60 +130,6 @@ export function updateServices(topic: string, data: HassServices): void {
 function parseServerId(topic: string) {
     const parts = topic.split('/');
     return parts[2];
-}
-
-export function getAutocomplete(serverId: string, type: any) {
-    let list: string[] = [];
-    switch (type) {
-        case 'entities':
-            if (!(serverId in entities)) return [];
-            list = Object.keys(entities[serverId]).sort();
-            break;
-    }
-
-    return list;
-}
-
-export type AutocompleteType = 'entities' | 'properties';
-export function getAutocompleteData(serverId: string, type: AutocompleteType) {
-    let list: { value: any; label: any }[] = [];
-    switch (type) {
-        case 'entities': {
-            if (!(serverId in entities)) return [];
-            const path = 'attributes.friendly_name';
-            list = Object.values(entities[serverId])
-                .map((item) => {
-                    return {
-                        value: item.entity_id,
-                        label: deepFind(path, item) || item.entity_id,
-                    };
-                })
-                .sort(sortFriendlyName);
-            break;
-        }
-        case 'properties': {
-            if (!(serverId in entities)) return [];
-            list = Object.values(entities[serverId])
-                .map((item) => {
-                    return {
-                        value: item.entity_id,
-                        label: item.state,
-                    };
-                })
-                .sort(sortFriendlyName);
-            break;
-        }
-    }
-
-    return list;
-}
-
-function sortFriendlyName(a: Record<string, any>, b: Record<string, any>) {
-    const aName = a.label;
-    const bName = b.label;
-    if (aName === bName) return 0;
-
-    return aName.localeCompare(bName);
 }
 
 export function getAreaNameById($serverId: string, areaId?: string) {

@@ -56,12 +56,12 @@
     "id": "current-state-if-state",
     "type": "api-current-state",
     "z": "flow-current-state",
-    "name": "door open for a while",
+    "name": "message condition",
     "server": "e2e-server",
     "version": 3,
     "outputs": 2,
-    "halt_if": "on",
-    "halt_if_type": "str",
+    "halt_if": "payload.state",
+    "halt_if_type": "msg",
     "halt_if_compare": "is_not",
     "entity_id": "binary_sensor.front_door",
     "state_type": "str",
@@ -86,5 +86,287 @@
     "x": 200,
     "y": 200,
     "wires": [[], []]
+  },
+  {
+    "id": "current-state-for-jsonata",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "jsonata duration",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.kitchen_temperature",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "$number(msg.duration)",
+    "forType": "jsonata",
+    "forUnits": "hours",
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-for-msg",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "message duration",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.kitchen_temperature",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "duration",
+    "forType": "msg",
+    "forUnits": "days",
+    "x": 200,
+    "y": 400,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-for-flow",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "flow duration",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.kitchen_temperature",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "duration",
+    "forType": "flow",
+    "forUnits": "seconds",
+    "x": 200,
+    "y": 450,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-for-global",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "global duration",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.kitchen_temperature",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "duration",
+    "forType": "global",
+    "forUnits": "seconds",
+    "x": 200,
+    "y": 475,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-for-empty",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "empty duration",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "",
+    "forType": "num",
+    "forUnits": "minutes",
+    "x": 200,
+    "y": 500,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-unknown-types",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "unknown types",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.not_on_this_server",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
+    ],
+    "for": "5",
+    "forType": "mystery",
+    "forUnits": "minutes",
+    "x": 200,
+    "y": 600,
+    "wires": [[]]
+  },
+  {
+    "id": "current-state-output-values",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "output value types",
+    "server": "e2e-server",
+    "version": 3,
+    "outputs": 1,
+    "halt_if": "",
+    "halt_if_type": "str",
+    "halt_if_compare": "is",
+    "entity_id": "sensor.kitchen_temperature",
+    "state_type": "str",
+    "blockInputOverrides": true,
+    "outputProperties": [
+      {
+        "property": "state",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "entity",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entity"
+      },
+      {
+        "property": "trigger",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "changed",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "timeSinceChangedMs"
+      },
+      {
+        "property": "date-empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "date-iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "date-object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "number",
+        "propertyType": "msg",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "boolean",
+        "propertyType": "msg",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "expression",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "flow-value",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "flow-key",
+        "propertyType": "flow",
+        "value": "a.b",
+        "valueType": "str"
+      },
+      {
+        "property": "global-key",
+        "propertyType": "global",
+        "value": "climate",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "empty-entity-state",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "entityState"
+      },
+      {
+        "property": "number-entity-state",
+        "propertyType": "msg",
+        "value": "number",
+        "valueType": "entityState"
+      },
+      {
+        "property": "boolean-entity-state",
+        "propertyType": "msg",
+        "value": "boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "ha-boolean-entity-state",
+        "propertyType": "msg",
+        "value": "ha_boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "global-value",
+        "propertyType": "msg",
+        "value": "#:(default)::climate",
+        "valueType": "global"
+      }
+    ],
+    "for": "0",
+    "forType": "num",
+    "forUnits": "minutes",
+    "x": 200,
+    "y": 700,
+    "wires": [[]]
   }
 ]
