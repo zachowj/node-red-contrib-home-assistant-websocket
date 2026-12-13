@@ -8,25 +8,19 @@ import {
     ValueIntegrationMode,
 } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
+import { setupEntityValueRows } from '../../editor/entity-value-rows';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import { insertSocialBar } from '../../editor/socialbar';
+import { i18n } from '../../editor/i18n';
 import {
-    HassNodeProperties,
-    HATypedInputTypeOptions,
-    OutputProperty,
-} from '../../editor/types';
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
+import { insertSocialBar } from '../../editor/socialbar';
+import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
 declare const RED: EditorRED;
-
-const availableTypes: HATypedInputTypeOptions = [
-    'msg',
-    'flow',
-    'global',
-    'bool',
-    'jsonata',
-];
 
 interface TextEditorNodeProperties extends HassNodeProperties {
     available: string;
@@ -112,45 +106,21 @@ const TextEditor: EditorNodeDef<TextEditorNodeProperties> = {
         saveEntityType(EntityType.Text);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const $valueRow = $('#node-input-value').parent();
-        $('#node-input-mode').on('change', function (this: HTMLSelectElement) {
-            $valueRow.toggle(this.value === ValueIntegrationMode.Set);
-            $('#available-row').toggle(this.value === ValueIntegrationMode.Set);
-            $('#node-input-inputs').val(
-                this.value === ValueIntegrationMode.Listen ? 0 : 1,
-            );
+        setupEntityValueRows({
+            valueLabel: i18n('ha-text.label.text'),
+            availableLabel: i18n('ha-text.label.available'),
+            literalType: TypedInputTypes.String,
         });
 
-        $('#node-input-value').typedInput({
-            types: [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-                TypedInputTypes.JSONata,
-                TypedInputTypes.String,
-            ],
-            typeField: '#node-input-valueType',
-            // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
-            type: this.valueType,
-        });
-        $('#node-input-available').typedInput({
-            types: availableTypes,
-            typeField: '#node-input-availableType',
-            // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
-            type: this.availableType,
-        });
-        exposeNode.setupAvailableCompanionWarning(
-            COMPANION_MIN_VERSION_INPUT_ENTITY,
-        );
-
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [TypedInputTypes.Value, TypedInputTypes.PreviousValue],
-        });
+        setOutputProperties('entity-outputs', this.outputProperties, [
+            TypedInputTypes.Value,
+            TypedInputTypes.PreviousValue,
+        ]);
 
         insertSocialBar('text');
     },
     oneditsave: function () {
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('entity-outputs');
     },
 };
 
