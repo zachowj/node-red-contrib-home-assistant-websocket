@@ -12,6 +12,7 @@
         "regex": "regex",
         "equal": "=="
       },
+      "entity_id_type": "Entity ID type",
       "example": "example",
       "flatten_results": "Flatten results",
       "in_the_last": "In the last",

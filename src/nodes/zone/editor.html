@@ -1,15 +1,17 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="ha-zone.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-zone.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
-<div class="form-row"><ol id="entities"></ol></div>
 <div class="form-row">
+    <ha-ws-editable-list id="zone-entities"></ha-ws-editable-list>
+</div>
+<div class="form-row ha-full-width">
     <label for="node-input-event" data-i18n="ha-zone.label.event"></label>
     <select id="node-input-event">
         <option value="enter" data-i18n="ha-zone.label.option.enter"></option>
@@ -20,9 +22,11 @@
         ></option>
     </select>
 </div>
-<div class="form-row"><ol id="zones"></ol></div>
+<div class="form-row">
+    <ha-ws-editable-list id="zone-zones"></ha-ws-editable-list>
+</div>
 
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

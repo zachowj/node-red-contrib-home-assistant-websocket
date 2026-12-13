@@ -65,6 +65,41 @@ describe('ha-ws-entity-selector value contract', () => {
         expect(changes).toEqual([]);
     });
 
+    it('marks nothing as not found when any text is a value', async () => {
+        const source = installFakeHaDataSource();
+        source.set('server', 'entities', entities('light.kitchen'));
+        const { el } = await mount({
+            items: undefined,
+            serverId: 'server',
+            value: '^light\\.',
+        });
+        expect(el.shadowRoot!.querySelector('.not-found')).not.toBeNull();
+
+        el.freeform = true;
+        await el.updateComplete;
+
+        expect(el.shadowRoot!.querySelector('.not-found')).toBeNull();
+        expect(el.value).toBe('^light\\.');
+    });
+
+    // eslint-disable-next-line no-template-curly-in-string
+    it.each(['{{payload.entity}}', 'light.{{topic}}', '${ROOM_LIGHT}'])(
+        'does not mark %s, filled in at runtime, as not found',
+        async (value) => {
+            const source = installFakeHaDataSource();
+            source.set('server', 'entities', entities(['light.kitchen']));
+            const { el, changes } = await mount({
+                items: undefined,
+                serverId: 'server',
+                value,
+            });
+
+            expect(el.shadowRoot!.querySelector('.not-found')).toBeNull();
+            expect(el.value).toBe(value);
+            expect(changes).toEqual([]);
+        },
+    );
+
     it('keeps an empty value', async () => {
         const { el, changes } = await mount({ value: '' });
         expect(el.value).toBe('');

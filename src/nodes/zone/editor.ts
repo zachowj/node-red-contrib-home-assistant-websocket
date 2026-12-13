@@ -1,10 +1,16 @@
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import { html } from '@ha-websocket/editor-components/template';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
@@ -21,6 +27,16 @@ interface ZoneEditorNodeProperties extends EditorNodeProperties {
     // deprecated but needed for migration
     exposeToHomeAssistant: undefined;
     haConfig: undefined;
+}
+
+const listElement = (id: string) => element<NREditableList>(id);
+
+/** The list's ids as they are stored: no whitespace, blanks or repeats. */
+function cleanIds(id: string): string[] {
+    const ids = listElement(id).value.map((value) =>
+        String(value).replace(/\s/g, ''),
+    );
+    return Array.from(new Set(ids.filter(Boolean)));
 }
 
 const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
@@ -62,91 +78,57 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const $entities = $('#entities');
-        const $zones = $('#zones');
 
-        haServer.init(this, '#node-input-server');
+        let serverId = '';
+        const setList = (
+            id: string,
+            values: string[] | undefined,
+            {
+                label,
+                rowLabel,
+                domain,
+            }: { label: string; rowLabel: string; domain: string },
+        ) => {
+            const rows = listElement(id);
+            rows.label = label;
+            rows.renderItem = (value, _index, update) =>
+                html`<ha-ws-entity-selector
+                    bare
+                    label=${rowLabel}
+                    domain=${domain}
+                    server-id=${serverId}
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent<{ value: string }>) =>
+                        update(e.detail.value)}
+                ></ha-ws-entity-selector>`;
+            rows.value = [...(values ?? [])];
+        };
+
+        haServer.init(this, '#node-input-server', (id) => {
+            serverId = id;
+            listElement('zone-entities').requestUpdate();
+            listElement('zone-zones').requestUpdate();
+        });
+        serverId = haServer.getSelectedServerId();
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        $entities.editableList<string[]>({
-            addButton: true,
-            removable: true,
-            height: 'auto',
-            header: $('<div>').append('Entities'),
-            addItem: function (container, _, data) {
-                const $row = $('<div />').appendTo(container);
-                $('<span />', {
-                    text: 'Entity',
-                    style: 'padding-right: 35px;',
-                }).appendTo($row);
-                const value = $.isEmptyObject(data) ? '' : data;
-                const $input = $('<input />', {
-                    type: 'text',
-                    class: 'input-entity',
-                })
-                    .appendTo($row)
-                    .val(value);
-                hassAutocomplete({
-                    root: $input,
-                    options: { type: 'trackers' },
-                });
-            },
+        setList('zone-entities', this.entities, {
+            label: i18n('ha-zone.label.entities'),
+            rowLabel: i18n('ha-zone.label.entity'),
+            domain: 'person device_tracker',
         });
-        $entities.editableList('addItems', this.entities as any);
-        $zones.editableList<string[]>({
-            addButton: true,
-            removable: true,
-            height: 'auto',
-            header: $('<div>').append('zones'),
-            addItem: function (container, _, data) {
-                const $row = $('<div />').appendTo(container);
-                $('<span />', {
-                    text: 'Zone',
-                    style: 'padding-right: 35px;',
-                }).appendTo($row);
-                const value = $.isEmptyObject(data) ? '' : data;
-                const $input = $('<input />', {
-                    type: 'text',
-                    class: 'input-zone',
-                })
-                    .appendTo($row)
-                    .val(value);
-                hassAutocomplete({
-                    root: $input,
-                    options: { type: 'zones' },
-                });
-            },
+        setList('zone-zones', this.zones, {
+            label: i18n('ha-zone.label.zones'),
+            rowLabel: i18n('ha-zone.label.zone'),
+            domain: 'zone',
         });
-        $zones.editableList('addItems', this.zones as any);
 
         insertSocialBar('zone');
     },
     oneditsave: function () {
-        const entityList = $('#entities').editableList('items');
-        const zoneList = $('#zones').editableList('items');
-        const entities = new Set<string>();
-        const zones = new Set<string>();
-        entityList.each(function () {
-            const val = ($(this).find('.input-entity').val() as string).replace(
-                /\s/g,
-                '',
-            );
-            if (val.length) {
-                entities.add(val);
-            }
-        });
-        zoneList.each(function () {
-            const val = ($(this).find('.input-zone').val() as string).replace(
-                /\s/g,
-                '',
-            );
-            if (val.length) {
-                zones.add(val);
-            }
-        });
-        this.entities = Array.from(entities);
-        this.zones = Array.from(zones);
+        this.entities = cleanIds('zone-entities');
+        this.zones = cleanIds('zone-zones');
     },
 };
 

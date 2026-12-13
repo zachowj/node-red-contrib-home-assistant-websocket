@@ -35,6 +35,10 @@ export function seedData() {
             'Front door',
         ),
         'calendar.family': entity('calendar.family', 'off', 'Family'),
+        'person.alex': entity('person.alex', 'home', 'Alex'),
+        'device_tracker.phone': entity('device_tracker.phone', 'home', 'Phone'),
+        'zone.home': entity('zone.home', '1', 'Home'),
+        'zone.work': entity('zone.work', '0', 'Work'),
     };
 
     const areas: Partial<HassArea>[] = [

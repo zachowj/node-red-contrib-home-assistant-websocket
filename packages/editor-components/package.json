@@ -11,6 +11,9 @@
       "ha-data-source": [
         "./src/data/ha-data-source.ts"
       ],
+      "template": [
+        "./src/utils/template.ts"
+      ],
       "components/*": [
         "./src/components/*"
       ]
@@ -21,6 +24,7 @@
     "./components/*": "./src/components/*.ts",
     "./styles": "./src/styles/nrwc-variables.css",
     "./define-element": "./src/utils/define-element.ts",
+    "./template": "./src/utils/template.ts",
     "./ha-data-source": "./src/data/ha-data-source.ts"
   },
   "scripts": {

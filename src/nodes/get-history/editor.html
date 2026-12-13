@@ -1,11 +1,11 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="api-get-history.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="api-get-history.label.server"
@@ -13,14 +13,12 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<!-- Comparator Selection -->
-<div class="form-row">
-    <label
-        for="node-input-entityId"
-        data-i18n="api-get-history.label.entity_id"
-    ></label>
-
-    <select type="text" id="node-input-entityIdType" style="width: 18%">
+<ha-ws-compound-field id="get-history-entity">
+    <select
+        id="node-input-entityIdType"
+        style="flex: none; width: 90px"
+        data-i18n="[aria-label]api-get-history.label.entity_id_type"
+    >
         <option
             value="equals"
             data-i18n="api-get-history.label.entity_id_option.equal"
@@ -30,9 +28,12 @@
             data-i18n="api-get-history.label.entity_id_option.regex"
         ></option>
     </select>
-
-    <input type="text" id="node-input-entityId" style="width: 52%" />
-</div>
+    <ha-ws-entity-selector
+        id="node-input-entityId"
+        bare
+        style="flex: 1 1 0%"
+    ></ha-ws-entity-selector>
+</ha-ws-compound-field>
 
 <div class="form-row checkbox-option">
     <input type="checkbox" id="node-input-useRelativeTime" />
@@ -42,7 +43,7 @@
     ></label>
 </div>
 
-<div class="form-row relative_row">
+<div class="form-row ha-full-width relative_row">
     <label
         for="node-input-relativeTime"
         data-i18n="api-get-history.label.in_the_last"
@@ -51,11 +52,10 @@
         type="text"
         id="node-input-relativeTime"
         data-i18n="[placeholder]api-get-history.placeholder.relative_time"
-        .
     />
 </div>
 
-<div class="form-row date_row">
+<div class="form-row ha-full-width date_row">
     <label
         for="node-input-startDate"
         data-i18n="api-get-history.label.start_date"
@@ -63,7 +63,7 @@
     <input type="datetime-local" id="node-input-startDate" />
 </div>
 
-<div class="form-row date_row">
+<div class="form-row ha-full-width date_row">
     <label
         for="node-input-endDate"
         data-i18n="api-get-history.label.end_date"
@@ -79,12 +79,12 @@
     ></label>
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-outputType"
         data-i18n="api-get-history.label.output_type"
     ></label>
-    <select id="node-input-outputType" style="width: 70%">
+    <select id="node-input-outputType">
         <option
             value="array"
             data-i18n="api-get-history.label.output_type_option.array"
@@ -96,11 +96,11 @@
     </select>
 </div>
 
-<div class="form-row output-option" id="output_location">
-    <label
-        for="node-input-outputLocation"
-        data-i18n="api-get-history.label.output_location"
-    ></label>
-    <input type="hidden" id="node-input-outputLocationType" />
-    <input type="text" id="node-input-outputLocation" style="width: 70%" />
-</div>
+<ha-ws-compound-field id="get-history-output-location" class="output-option">
+    <ha-ws-typed-input
+        id="node-input-outputLocation"
+        type-field="outputLocationType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-outputLocationType" />
