@@ -19,7 +19,7 @@ import {
 import { filterItems } from '../../utils/filter-items.js';
 import { ICON_STYLES, injectIconStylesheets } from '../../utils/icons.js';
 import { t } from '../../utils/translate.js';
-import { ValueElementMixin } from '../../utils/value-element.js';
+import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
@@ -71,6 +71,7 @@ export interface HaSelectorItem {
  * Subclasses set `_kinds` and implement `_itemsFrom`.
  *
  * @fires value-changed - `{value}` on a user's pick or removal only
+ * @fires change - on the same, for Node-RED's validation
  */
 export abstract class HaRegistrySelector extends ValueElementMixin<
     typeof FormRow,
@@ -104,6 +105,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** A static list, offered instead of the server's data. */
     @property({ type: Array }) items?: HaSelectorItem[];
+
+    // Node-RED's validation marks the field it binds to with `input-error`
+    @property({ attribute: 'class' }) _hostClass: string | null = null;
 
     // ── Internal state ──────────────────────────────────────────────────────────
 
@@ -283,9 +287,16 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return this._allItems.find((item) => item.value === id)?.label ?? id;
     }
 
+    /** A change made by the user. */
     private _commit(value: string | string[]) {
         this.value = value;
         this.emitValueChanged(value);
+        // what Node-RED revalidates on
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    protected override get invalid() {
+        return hasInputError(this._hostClass) ? 'true' : super.invalid;
     }
 
     private _removeAt(index: number) {

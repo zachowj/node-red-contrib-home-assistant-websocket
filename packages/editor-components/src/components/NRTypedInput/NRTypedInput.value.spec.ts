@@ -226,3 +226,20 @@ describe('scalar binding', () => {
         expect(jQuery('#node-input-valueType').val()).toBe('num');
     });
 });
+
+describe('the built-in types', () => {
+    it("have Node-RED's icons", async () => {
+        await load();
+        const el = await mount({
+            types: ['str', 'num', 'bool', 'json', 'jsonata', 'env', 'date'],
+        });
+        const icons = (
+            typeItems(el) as unknown as { value: string; icon: string }[]
+        ).map((item) => item.icon);
+        for (const icon of icons.slice(0, -1)) {
+            expect(icon).toContain('class="nr-type-icon"');
+        }
+        // Node-RED's own is a Font Awesome one
+        expect(icons.at(-1)).toBe('fa fa-clock-o');
+    });
+});

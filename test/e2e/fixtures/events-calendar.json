@@ -1,0 +1,237 @@
+[
+  {
+    "id": "flow-events-calendar",
+    "type": "tab",
+    "label": "events calendar"
+  },
+  {
+    "id": "e2e-server-other",
+    "type": "server",
+    "name": "Other server",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "events-calendar-default",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "default",
+    "entityId": "calendar.family",
+    "filter": "",
+    "filterType": "str",
+    "eventType": "start",
+    "offset": 0,
+    "offsetType": "num",
+    "offsetUnits": "minutes",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "calendarItem"
+      }
+    ],
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "events-calendar-text-values",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "text-values",
+    "entityId": "calendar.family",
+    "filter": "Dinner",
+    "filterType": "str",
+    "eventType": "end",
+    "offset": "-15",
+    "offsetType": "num",
+    "offsetUnits": "seconds",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
+    ],
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "events-calendar-jsonata",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "jsonata",
+    "entityId": "calendar.family",
+    "filter": "$contains(summary, \"Bin\")\t",
+    "filterType": "jsonata",
+    "eventType": "start",
+    "offset": "$random() * 10",
+    "offsetType": "jsonata",
+    "offsetUnits": "hours",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "calendarItem"
+      }
+    ],
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "events-calendar-empty-values",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "empty-values",
+    "entityId": "",
+    "filter": "",
+    "filterType": "str",
+    "eventType": "start",
+    "offset": "",
+    "offsetType": "num",
+    "offsetUnits": "minutes",
+    "outputProperties": [],
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "events-calendar-unknown-types",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "unknown-types",
+    "entityId": "calendar.not_on_this_server",
+    "filter": "kept",
+    "filterType": "mystery",
+    "eventType": "start",
+    "offset": "7",
+    "offsetType": "mystery",
+    "offsetUnits": "minutes",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "events-calendar-no-outputs",
+    "type": "ha-events-calendar",
+    "z": "flow-events-calendar",
+    "server": "e2e-server",
+    "version": 0,
+    "exposeAsEntityConfig": "",
+    "name": "no-outputs",
+    "entityId": "calendar.family",
+    "filter": "",
+    "filterType": "str",
+    "eventType": "start",
+    "offset": 0,
+    "offsetType": "num",
+    "offsetUnits": "minutes",
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  }
+]

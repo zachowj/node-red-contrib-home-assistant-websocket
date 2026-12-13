@@ -142,6 +142,7 @@
   "files": [
     "dist/**/*",
     "examples/",
+    "THIRD_PARTY_NOTICES.md",
     "resources/"
   ]
 }

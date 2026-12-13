@@ -34,6 +34,7 @@ export function seedData() {
             'off',
             'Front door',
         ),
+        'calendar.family': entity('calendar.family', 'off', 'Family'),
     };
 
     const areas: Partial<HassArea>[] = [

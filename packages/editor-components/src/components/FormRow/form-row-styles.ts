@@ -7,8 +7,9 @@ export const errorBorderColor = css`var(
 
 /**
  * Node-RED's form look for lib rows, so they line up with the plain `.form-row`
- * rows of the same tray: a 100px label column, a 70% control, 34px inputs and
- * 12px between rows. Unlike Node-RED's rows, long labels wrap.
+ * rows of the same tray: a 100px label column, 34px inputs and 12px between
+ * rows. Unlike Node-RED's rows, the control takes the rest of the row (not
+ * 70%), so it grows with the tray, and long labels wrap.
  */
 export const formRowStyles = css`
     :host {
@@ -41,7 +42,7 @@ export const formRowStyles = css`
     }
 
     .control {
-        flex: 0 1 70%;
+        flex: 1;
         min-width: 0;
     }
 
@@ -70,7 +71,6 @@ export const formRowStyles = css`
         border-color: ${errorBorderColor};
     }
 
-    .required,
     .error {
         color: var(--red-ui-text-color-error, #ad1625);
     }

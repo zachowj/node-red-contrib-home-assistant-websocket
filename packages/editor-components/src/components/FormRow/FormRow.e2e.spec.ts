@@ -161,14 +161,14 @@ describe('ha-ws-text-field', () => {
         expect(input.hasAttribute('aria-describedby')).toBe(false);
     });
 
-    it('hides the required marker from the accessibility tree', async () => {
+    it("shows no required marker, as Node-RED's rows don't", async () => {
         const el = await mount<NRTextField>('ha-ws-text-field', {
             label: 'Topic',
             required: true,
         });
 
-        expect($(el, 'label').textContent).toContain('*');
-        expect($(el, '.required').getAttribute('aria-hidden')).toBe('true');
+        expect($(el, 'label').textContent?.trim()).toBe('Topic');
+        expect($(el, 'input').getAttribute('aria-required')).toBe('true');
     });
 
     it('focuses the input when the label is clicked', async () => {
@@ -392,7 +392,7 @@ describe('row shell', () => {
         expect(el.opened).toBe(0);
     });
 
-    it('lays out a 100px label column and a 70% control', async () => {
+    it('lays out a 100px label column, and a control that fills the rest', async () => {
         const el = await mount<NRTextField>('ha-ws-text-field', {
             label: 'A very long translated label Zustandsänderungsbenachrichtigung',
         });
@@ -403,7 +403,8 @@ describe('row shell', () => {
         expect(label.width).toBe(100);
         expect(label.height).toBeGreaterThan(input.height);
         expect($(el, 'label').scrollWidth).toBeLessThanOrEqual(100);
-        expect(input.width).toBeCloseTo(420, 0);
+        // the row, less the label and the gap
+        expect(input.width).toBeCloseTo(600 - 100 - 4, 0);
         expect(input.height).toBe(34);
         expect(getComputedStyle(el).marginBottom).toBe('12px');
     });
@@ -425,5 +426,24 @@ describe('row shell', () => {
         await el.updateComplete;
         expect(getComputedStyle(input).borderTopColor).toBe('rgb(4, 5, 6)');
         document.documentElement.style.cssText = '';
+    });
+});
+
+describe('ha-ws-compound-field with a marked control', () => {
+    it('marks only that control required and invalid', async () => {
+        const el = await mount<NRCompoundField>(
+            'ha-ws-compound-field',
+            { required: true },
+            '<input aria-label="Offset" /><select aria-label="Units"></select>',
+        );
+        const [input, select] = Array.from(el.children);
+        el.markedControl = input;
+        el.error = 'Required';
+        await el.updateComplete;
+
+        expect(input.getAttribute('aria-invalid')).toBe('true');
+        expect(input.getAttribute('aria-required')).toBe('true');
+        expect(select.hasAttribute('aria-invalid')).toBe(false);
+        expect(select.hasAttribute('aria-required')).toBe(false);
     });
 });

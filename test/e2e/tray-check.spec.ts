@@ -44,9 +44,13 @@ test('lines lib rows up with the plain Node-RED rows', async ({ editor }) => {
     const after = await box('#tray-check-after');
 
     expect(textLabel.x).toBeCloseTo(nameLabel.x, 0);
+    // lib controls start where the plain ones do, and take the rest of the row
+    const form = await box('#dialog-form .form-row >> nth=0');
     for (const control of [text, group]) {
         expect(Math.abs(control.x - name.x)).toBeLessThanOrEqual(1);
-        expect(Math.abs(control.width - name.width)).toBeLessThanOrEqual(1);
+        expect(
+            Math.abs(control.x + control.width - (form.x + form.width)),
+        ).toBeLessThanOrEqual(1);
     }
     expect(text.height).toBe(name.height);
     const units = await box('#tray-check-compound select');

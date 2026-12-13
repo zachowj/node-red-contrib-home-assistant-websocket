@@ -586,3 +586,16 @@ describe('ha-ws-listbox with changing items', () => {
         expect(errors).toEqual([]);
     });
 });
+
+describe('ha-ws-listbox in a page with a tall line height', () => {
+    // the virtualizer's hidden end marker inherits it
+    it('does not scroll a list short enough to fit', async () => {
+        document.body.style.lineHeight = '20px';
+        try {
+            const list = scroller(await mount(makeItems(2)));
+            expect(list.scrollHeight).toBe(list.clientHeight);
+        } finally {
+            document.body.style.lineHeight = '';
+        }
+    });
+});

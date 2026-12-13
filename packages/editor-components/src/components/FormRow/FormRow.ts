@@ -62,13 +62,7 @@ export abstract class FormRow extends LitElement {
             id="label"
             for=${this.labelFor ?? nothing}
             @click=${this.labelFor ? nothing : this._focusControl}
-            >${this.label}${
-                this.required
-                    ? html`<span class="required" aria-hidden="true"
-                          >&nbsp;*</span
-                      >`
-                    : nothing
-            }</label
+            >${this.label}</label
         >`;
     }
 

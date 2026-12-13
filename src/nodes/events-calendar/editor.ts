@@ -1,17 +1,31 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
-import { hassAutocomplete } from '../../editor/components/hassAutocomplete';
 import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
+import { outputValueTypes } from '../../editor/output-value-types';
+import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { CalendarEventType } from './const';
 
 declare const RED: EditorRED;
+
+const element = <T extends HTMLElement>(id: string) =>
+    document.getElementById(id) as T;
 
 interface EventsCalendarEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -72,34 +86,50 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
         },
         oneditprepare: function () {
             ha.setup(this);
-            haServer.init(this, '#node-input-server');
+
+            const calendar = element<HaEntitySelector>('node-input-entityId');
+            haServer.init(this, '#node-input-server', (serverId) => {
+                calendar.serverId = serverId;
+            });
+            calendar.serverId = haServer.getSelectedServerId();
+            calendar.label = i18n('ha-events-calendar.label.entityId');
+            requireValue(calendar);
+
             exposeNode.init(this);
             saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-            hassAutocomplete({
-                root: '#node-input-entityId',
-                options: { type: 'calendars' },
-            });
+            const offsetRow = element<NRCompoundField>(
+                'events-calendar-offset',
+            );
+            offsetRow.label = i18n('ha-events-calendar.label.offset');
+            const offset = element<NRTypedInput>('node-input-offset');
+            offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
+            offset.label = offsetRow.label;
+            requireValue(offsetRow, offset);
 
-            $('#node-input-offset').typedInput({
-                default: TypedInputTypes.Number,
-                types: [TypedInputTypes.Number, TypedInputTypes.JSONata],
-                typeField: '#node-input-offsetType',
-            });
+            const filterRow = element<NRCompoundField>(
+                'events-calendar-filter',
+            );
+            filterRow.label = i18n('ha-events-calendar.label.filter');
+            const filter = element<NRTypedInput>('node-input-filter');
+            filter.types = [TypedInputTypes.String, TypedInputTypes.JSONata];
+            filter.label = filterRow.label;
 
-            $('#node-input-filter').typedInput({
-                types: [TypedInputTypes.String, TypedInputTypes.JSONata],
-                typeField: '#node-input-filterType',
-            });
-
-            haOutputs.createOutputs(this.outputProperties, {
-                extraTypes: ['calendarItem'],
-            });
+            const outputs = element<NROutputProperties>(
+                'events-calendar-outputs',
+            );
+            outputs.valueTypes = outputValueTypes([
+                'calendarItem',
+            ]) as NROutputProperties['valueTypes'];
+            outputs.value = this
+                .outputProperties as NROutputProperties['value'];
 
             insertSocialBar('events-calendar');
         },
         oneditsave: function () {
-            this.outputProperties = haOutputs.getOutputs();
+            this.outputProperties = element<NROutputProperties>(
+                'events-calendar-outputs',
+            ).value;
         },
     };
 

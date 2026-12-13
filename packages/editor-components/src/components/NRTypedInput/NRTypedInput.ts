@@ -10,10 +10,11 @@ import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { injectIconStylesheets, isSvgIcon } from '../../utils/icons.js';
+import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
 import { t } from '../../utils/translate.js';
-import { ValueElementMixin } from '../../utils/value-element.js';
+import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 
 export type { EditorEditOptions, NRSettings };
@@ -291,9 +292,22 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             cursor: default;
         }
 
+        /* A type with no value: its name is all there is, so it is the box */
+        .typed-input-container.type-only {
+            background: var(--nrwc-background-subtle, #f7f7f7);
+        }
+
+        .type-only > .type-select-wrapper,
+        .type-only .type-select {
+            flex: 1;
+            min-width: 0;
+        }
+
         /* Constrain ha-ws-select when used as type selector */
         ha-ws-select.type-select {
             flex: 0 0 auto;
+            /* the button's focus outline is to reach the box's edges */
+            padding: 0;
         }
 
         .type-label {
@@ -477,6 +491,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         /* The selects sit flush inside the typed input's border */
         ha-ws-select::part(button) {
+            /* 34px in all, with the box's border */
+            min-height: 32px;
             border: none;
             border-radius: 0;
             padding: 0 8px;
@@ -487,7 +503,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         ha-ws-select.type-select::part(button) {
             gap: 4px;
             min-width: auto;
-            padding: 0 4px 0 6px;
+            padding: 0 7px 0 9px;
+            border-radius: 3px 0 0 3px;
             background: var(--nrwc-background-subtle, #f7f7f7);
         }
 
@@ -508,7 +525,21 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         }
 
         ha-ws-select.option-select.full-width::part(button) {
+            min-width: 0;
             padding-left: 8px;
+        }
+
+        /* The outline follows the box's corners */
+        .type-only ha-ws-select.type-select::part(button) {
+            border-radius: 3px;
+        }
+
+        .typed-input-container
+            > .type-select-wrapper:last-child
+            ha-ws-select.option-select::part(button),
+        .typed-input-container
+            > ha-ws-select.option-select:last-child::part(button) {
+            border-radius: 0 3px 3px 0;
         }
 
         ha-ws-select::part(button):hover {
@@ -659,18 +690,22 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             },
             validate: (v: string) => validatePropertyExpression(v),
         },
-        str: { value: 'str', label: 'typedInput.type.str', icon: 'fa fa-font' },
+        str: {
+            value: 'str',
+            label: 'typedInput.type.str',
+            icon: NR_TYPE_ICONS.str,
+        },
         num: {
             value: 'num',
             label: 'typedInput.type.num',
-            icon: 'fa fa-hashtag',
+            icon: NR_TYPE_ICONS.num,
             validate: (v: string) =>
                 !isNaN(Number(v)) || t('typedInput.error.number'),
         },
         bool: {
             value: 'bool',
             label: 'typedInput.type.bool',
-            icon: 'fa fa-circle-o',
+            icon: NR_TYPE_ICONS.bool,
             options: [
                 { value: 'true', label: 'true' },
                 { value: 'false', label: 'false' },
@@ -680,7 +715,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         json: {
             value: 'json',
             label: 'typedInput.type.json',
-            icon: 'fa fa-code',
+            icon: NR_TYPE_ICONS.json,
             validate: (v: string) => {
                 try {
                     JSON.parse(v);
@@ -724,7 +759,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         re: {
             value: 're',
             label: 'typedInput.type.re',
-            icon: 'fa fa-asterisk',
+            icon: NR_TYPE_ICONS.re,
         },
         date: {
             value: 'date',
@@ -740,7 +775,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         jsonata: {
             value: 'jsonata',
             label: 'typedInput.type.jsonata',
-            icon: 'fa fa-code',
+            icon: NR_TYPE_ICONS.jsonata,
             validate: (v: string) => {
                 // Basic JSONata validation: check balanced brackets/parens/quotes
                 try {
@@ -796,7 +831,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         bin: {
             value: 'bin',
             label: 'typedInput.type.bin',
-            icon: 'fa fa-file-o',
+            icon: NR_TYPE_ICONS.bin,
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;
@@ -820,7 +855,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         env: {
             value: 'env',
             label: 'typedInput.type.env',
-            icon: 'fa fa-database',
+            icon: NR_TYPE_ICONS.env,
             autoComplete: (val: string): AutoCompleteOption[] => {
                 const envVars = getRed()?.utils?.getEnvVars?.() ?? [];
                 // Handle ${...} wrapper: strip prefix for search, wrap results back
@@ -856,7 +891,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         node: {
             value: 'node',
             label: 'typedInput.type.node',
-            icon: 'fa fa-crosshairs',
+            icon: NR_TYPE_ICONS.node,
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 if (getRed()?.view?.selectNodes) {
@@ -1413,7 +1448,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             .value=${valueIsOption ? this.value : store}
             ?disabled=${this.disabled}
             @value-changed=${this._handleOptionSelectChange}
-            hide-arrow
+            ?hide-arrow=${!valueIsOption}
         >
         </ha-ws-select>`;
         if (!isContextType) return select;
@@ -1433,7 +1468,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         const invalid =
             !!error ||
             this._hostInvalid === 'true' ||
-            !!this._hostClass?.split(' ').includes('input-error');
+            hasInputError(this._hostClass);
         const required = this._hostRequired === 'true';
 
         const isCred = type?.value === 'cred';
@@ -1460,6 +1495,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             !nodeInfo;
         const showValueLabel = type?.valueLabel && type.hasValue !== false;
         const options = this._optionsOf(type);
+        const typeOnly = type?.hasValue === false && options.length === 0;
 
         return html`
             <div
@@ -1467,6 +1503,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                     'typed-input-container': true,
                     error: invalid,
                     disabled: this.disabled,
+                    'type-only': typeOnly,
                 })}
             >
                 ${error ? html`<div class="error-tooltip">${error}</div>` : ''}
