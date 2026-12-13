@@ -1,5 +1,4 @@
-import { IdSelectorType } from '../../../common/const';
-import { SelectorType } from '../../../nodes/config-server/editor';
+import { IdSelectorType, SelectorType } from '../../../common/const';
 import { VirtualSelectOption } from '../../../types/virtual-select';
 import * as haServer from '../../haserver';
 import { getUiSettings } from '../../haserver';

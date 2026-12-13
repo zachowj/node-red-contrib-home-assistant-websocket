@@ -140,8 +140,40 @@ export async function openNode(page: Page, id: string): Promise<void> {
     );
 }
 
+/** Opens a config node's edit dialog. */
+export async function openConfig(page: Page, id: string): Promise<void> {
+    await page.evaluate((id) => {
+        const node = RED.nodes.node(id);
+        RED.editor.editConfig('', node.type, node.id);
+    }, id);
+    await expect(page.locator('#node-config-dialog-ok')).toBeVisible();
+}
+
 export async function expectTrayClosed(page: Page): Promise<void> {
     await expect(page.locator('#node-dialog-ok')).toHaveCount(0);
+}
+
+/** Opens a config node, presses Done, and verifies its config and flow stay clean. */
+export async function expectConfigRoundTrip(
+    page: Page,
+    id: string,
+    type: string,
+): Promise<void> {
+    expect(
+        await page.evaluate((id) => {
+            const node = RED.nodes.node(id);
+            return RED.nodes.getType(node.type) && node.type;
+        }, id),
+    ).toBe(type);
+    expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
+    const before = await exportNode(page, id);
+
+    await openConfig(page, id);
+    await page.locator('#node-config-dialog-ok').click();
+    await expect(page.locator('#node-config-dialog-ok')).toHaveCount(0);
+
+    expect(await exportNode(page, id)).toStrictEqual(before);
+    expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
 }
 
 /** Press Done and wait for the tray to go. */

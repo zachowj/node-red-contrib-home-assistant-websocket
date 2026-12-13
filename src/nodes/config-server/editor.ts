@@ -1,5 +1,14 @@
+import '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
+import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+
+import type { NRCombobox } from '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { ListboxItem } from '@ha-websocket/editor-components/components/NRListbox/NRListbox';
+import { html } from '@ha-websocket/editor-components/template';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
+import { SelectorType } from '../../common/const';
+import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { formatDate } from '../../helpers/date';
@@ -10,10 +19,7 @@ import { DateTimeFormatOptions } from '../../types/DateTimeFormatOptions';
 
 declare const RED: EditorRED;
 
-export enum SelectorType {
-    Id = 'id',
-    FriendlyName = 'friendlyName',
-}
+export { SelectorType } from '../../common/const';
 
 export interface ConfigServerEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -82,6 +88,31 @@ const ConfigServerEditor: EditorNodeDef<
         ha.setup(this);
         const $addon = $('#node-config-input-addon');
         const $host = $('#node-config-input-host');
+        const hostInput = element<NRCombobox>('node-config-input-host');
+        hostInput.label = i18n('config-server.label.base_url');
+        let hostSuggestions: Promise<ListboxItem[]> | undefined;
+        hostInput.search = async (query) => {
+            hostSuggestions ??= new Promise<ListboxItem[]>(
+                (resolve, reject) => {
+                    $.ajax({
+                        dataType: 'json',
+                        url: '/homeassistant/discover',
+                        cache: false,
+                    })
+                        .done((data: ListboxItem[]) => resolve(data))
+                        .fail((_xhr, status, error) =>
+                            reject(new Error(String(error || status))),
+                        );
+                },
+            ).catch((error: unknown) => {
+                hostSuggestions = undefined;
+                throw error;
+            });
+            const normalizedQuery = query.toLowerCase();
+            return (await hostSuggestions).filter(({ label, value }) =>
+                `${label} ${value}`.toLowerCase().includes(normalizedQuery),
+            );
+        };
 
         if (this.rejectUnauthorizedCerts === false) {
             $('#accept_unauthorized_certs').prop('checked', true);
@@ -103,38 +134,6 @@ const ConfigServerEditor: EditorNodeDef<
         updateAddon();
         $addon.on('click', function () {
             updateAddon();
-        });
-
-        try {
-            $host.autocomplete('destroy');
-        } catch (err) {}
-
-        const $discovery = $('#discoverInstances');
-        $discovery.on('click', function () {
-            if ($(this).hasClass('disabled')) return;
-            const $icon = $('i', this)
-                .removeClass('fa-search')
-                .addClass('spinner');
-            $discovery.addClass('disabled');
-            $host
-                .autocomplete({
-                    source: (request: any, response: (data: any) => void) => {
-                        $.ajax({
-                            dataType: 'json',
-                            url: '/homeassistant/discover',
-                            cache: false,
-                        }).done((data) => {
-                            response(data);
-                        });
-                    },
-                    minLength: 0,
-                    response: () => {
-                        $icon.addClass('fa-search').removeClass('spinner');
-                        $discovery.removeClass('disabled');
-                    },
-                    close: () => $host.autocomplete('destroy'),
-                })
-                .autocomplete('search', '');
         });
 
         $('#node-config-input-heartbeat').on(
@@ -179,28 +178,20 @@ const ConfigServerEditor: EditorNodeDef<
             })
             .trigger('change');
 
-        $('#ha-boolean-list').editableList({
-            addButton: true,
-            removable: true,
-            sortable: false,
-            height: 'auto',
-            header: $('<div>').append(
-                i18n('config-server.label.state_boolean_list'),
-            ),
-            addItem: function (container, _, data: string[]) {
-                const row = $('<div/>').appendTo(container);
-                const input = $(
-                    '<input type="text" style="width: 100%"/>',
-                ).appendTo(row);
-                if (typeof data === 'string') {
-                    input.val(data);
-                }
-            },
-        });
-        // @ts-expect-error - addItems is missing in types
-        $('#ha-boolean-list').editableList('addItems', this.ha_boolean || []);
-
-        $('#ha-server-settings').accordion();
+        const haBooleanList =
+            element<NREditableList<string>>('ha-boolean-list');
+        const haBooleanLabel = i18n('config-server.label.state_boolean_list');
+        haBooleanList.label = haBooleanLabel;
+        haBooleanList.createItem = () => '';
+        haBooleanList.renderItem = (value, _index, update) =>
+            html`<input
+                type="text"
+                aria-label=${haBooleanLabel}
+                .value=${value}
+                @input=${(event: Event) =>
+                    update((event.target as HTMLInputElement).value)}
+            />`;
+        haBooleanList.value = [...(this.ha_boolean || [])];
         $('#node-config-dialog-edit-form').addClass('ha-config-server-editor');
     },
     oneditsave: function () {
@@ -211,16 +202,8 @@ const ConfigServerEditor: EditorNodeDef<
         if (hostname) {
             $host.val(hostname);
         }
-        const haBooleanList = new Set<string>();
-        $('#ha-boolean-list')
-            .editableList('items')
-            .each(function () {
-                const input = $('input', this).val();
-                if (input) {
-                    haBooleanList.add((input as string).toLowerCase().trim());
-                }
-            });
-        this.ha_boolean = Array.from(haBooleanList);
+        this.ha_boolean =
+            element<NREditableList<string>>('ha-boolean-list').value;
 
         if (addon) {
             this.addon = true;

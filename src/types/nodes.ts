@@ -1,9 +1,9 @@
 import { Node, NodeDef, NodeMessage as NodeMessageBase } from 'node-red';
 
+import { SelectorType } from '../common/const';
 import { ContextLocation } from '../common/services/NodeRedContextService';
 import { TypedInputTypes } from '../const';
 import { ExposedNodes } from '../nodes/config-server';
-import { SelectorType } from '../nodes/config-server/editor';
 import { DateTimeFormatOptions } from '../types/DateTimeFormatOptions';
 
 export interface NodeMessage extends NodeMessageBase {
