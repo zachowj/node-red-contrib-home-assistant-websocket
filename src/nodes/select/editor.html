@@ -1,21 +1,21 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-inputs" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name">
         <span data-i18n="ha-select.label.name"></span>
     </label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-entityConfig">
         <span data-i18n="ha-select.label.entity_config"></span>
     </label>
     <input type="text" id="node-input-entityConfig" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-mode">
         <span data-i18n="ha-select.label.mode"></span>
     </label>
@@ -29,27 +29,29 @@
     </select>
 </div>
 
+<ha-ws-compound-field id="value-row">
+    <ha-ws-typed-input
+        id="node-input-value"
+        type-field="valueType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-valueType" />
+
+<ha-ws-compound-field id="available-row">
+    <ha-ws-typed-input
+        id="node-input-available"
+        type-field="availableType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-availableType" />
+
 <div class="form-row">
-    <label for="node-input-value">
-        <span data-i18n="ha-select.label.value"></span>
-    </label>
-    <input type="text" id="node-input-value" style="width: 70%" />
-    <input type="hidden" id="node-input-valueType" />
+    <ha-ws-output-properties id="entity-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row" id="available-row">
-    <label for="node-input-available">
-        <span data-i18n="ha-select.label.available"></span>
-    </label>
-    <input type="text" id="node-input-available" style="width: 70%" />
-    <input type="hidden" id="node-input-availableType" />
-</div>
-
-<div class="form-row">
-    <ol id="custom-outputs"></ol>
-</div>
-
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

@@ -1,0 +1,593 @@
+[
+  {
+    "id": "flow-time-entity",
+    "type": "tab",
+    "label": "time-entity"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "time-entity-entity",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "time-entity-entity name",
+    "version": 6,
+    "entityType": "time",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "time-entity-entity name"
+      }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "time-entity-expose",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "time-entity-expose name",
+    "version": 6,
+    "entityType": "switch",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "time-entity-expose name"
+      }
+    ],
+    "resend": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "time-entity-default",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 0,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "default",
+    "mode": "listen",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-get",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "get",
+    "mode": "get",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-set",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "set",
+    "mode": "set",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-exposed",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 0,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "time-entity-expose",
+    "name": "exposed",
+    "mode": "listen",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-literal",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "literal",
+    "mode": "set",
+    "value": "12:34:00",
+    "valueType": "str",
+    "available": "false",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-flow",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "flow",
+    "mode": "set",
+    "value": "a.b",
+    "valueType": "flow",
+    "available": "payload.ok",
+    "availableType": "msg",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-global",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "global",
+    "mode": "set",
+    "value": "#:(default)::a",
+    "valueType": "global",
+    "available": "ok",
+    "availableType": "flow",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-jsonata",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "jsonata",
+    "mode": "set",
+    "value": "$entity().state",
+    "valueType": "jsonata",
+    "available": "#:(default)::ok",
+    "availableType": "global",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 480,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-expression-available",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "expression-available",
+    "mode": "set",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "$count([1]) > 0",
+    "availableType": "jsonata",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 540,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-empty-values",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "",
+    "exposeAsEntityConfig": "",
+    "name": "empty-values",
+    "mode": "set",
+    "value": "",
+    "valueType": "str",
+    "available": "",
+    "availableType": "msg",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 600,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-unknown-types",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "unknown-types",
+    "mode": "set",
+    "value": "kept",
+    "valueType": "mystery",
+    "available": "kept",
+    "availableType": "mystery",
+    "outputProperties": [
+      {
+        "property": "odd",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "where",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "str"
+      }
+    ],
+    "x": 200,
+    "y": 660,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-unknown-config",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "missing-config",
+    "exposeAsEntityConfig": "missing-expose",
+    "name": "unknown-config",
+    "mode": "set",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      }
+    ],
+    "x": 200,
+    "y": 720,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-outputs",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "outputs",
+    "mode": "set",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      },
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "from_flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "from_global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
+    ],
+    "x": 200,
+    "y": 780,
+    "wires": [[]]
+  },
+  {
+    "id": "time-entity-no-outputs",
+    "type": "ha-time-entity",
+    "z": "flow-time-entity",
+    "version": 1,
+    "debugenabled": false,
+    "inputs": 1,
+    "outputs": 1,
+    "entityConfig": "time-entity-entity",
+    "exposeAsEntityConfig": "",
+    "name": "no-outputs",
+    "mode": "set",
+    "value": "payload",
+    "valueType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "outputProperties": [],
+    "x": 200,
+    "y": 840,
+    "wires": [[]]
+  }
+]
