@@ -231,10 +231,13 @@ describe('TriggerStateController constraint target lookup', () => {
             controller.onEntityStateChanged(stateChanged('off', 'on')),
         ).rejects.toMatchObject({
             name: 'ConfigError',
-            message: expect.stringContaining(
-                'trigger-state.error.entity_id_not_found',
-            ),
+            message:
+                'trigger-state.error.entity_id_not_found:{"entity_id":"sensor.missing"}',
         });
+        expect(RED._).toHaveBeenCalledWith(
+            'trigger-state.error.entity_id_not_found',
+            { entity_id: 'sensor.missing' },
+        );
         expect(node.send).not.toHaveBeenCalled();
     });
 
