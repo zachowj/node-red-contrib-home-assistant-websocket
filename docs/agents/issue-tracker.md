@@ -13,7 +13,7 @@ Issues and specs for this repo live as GitHub issues by default. Use the `gh` CL
 - **Comment on an issue**: `gh issue comment <number> --body "..."`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --comment "..."`
-- **New issues are labelled automatically**: `.github/workflows/add-to-project.yml` adds `triage` to every new issue and puts it on the project board in Triage. Removing `triage` moves it to Todo, so don't re-add it after triage is done.
+- **New issues and triage**: only issues filed through an issue template get `needs-triage` automatically. When creating one with `gh` that still needs a maintainer's evaluation, pass `--label needs-triage`.
 
 Infer the repo from `git remote -v`; `gh` does this automatically when run inside a clone.
 

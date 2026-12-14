@@ -97,7 +97,7 @@ Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websoc
 
 ### Triage labels
 
-Default roles mapped to this repo's existing labels (`triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
+Default roles mapped to this repo's existing labels (`needs-triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

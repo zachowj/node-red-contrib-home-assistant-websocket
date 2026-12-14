@@ -1,5 +1,7 @@
 name: Documentation bug report
 description: Report incorrect/missing information or other issues with the documentation
+labels:
+  - needs-triage
 body:
   - type: input
     attributes:
