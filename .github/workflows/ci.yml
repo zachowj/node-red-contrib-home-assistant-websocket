@@ -59,9 +59,21 @@ jobs:
         env:
           CI: true
 
-  browser:
+  # The editor e2e suite against a real Node-RED. round-trip.spec.ts is about
+  # half its run time, so it gets a job of its own: Playwright's --shard splits
+  # by test count, which put nearly all of it in one shard.
+  editor-e2e-shard:
     runs-on: ubuntu-latest
-    name: browser
+    strategy:
+      # One shard's failure shouldn't hide the other's
+      fail-fast: false
+      matrix:
+        include:
+          - shard: round-trip
+            args: round-trip.spec
+          - shard: other
+            args: --grep-invert=round-trip\.spec
+    name: editor-e2e (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
       - name: Install pnpm
@@ -80,24 +92,71 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
       # Skips the download on a cache hit; system packages are always needed
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: pnpm test:browser
-        run: pnpm test:browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: pnpm build
+        run: pnpm build
+      - name: pnpm test:e2e
+        run: pnpm test:e2e '${{ matrix.args }}'
         env:
           CI: true
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.shard }}
           path: test-results/
+
+  # The required check: one name however many shards there are. It has to run
+  # when a shard fails, as GitHub counts a skipped required check as passed.
+  editor-e2e:
+    needs: editor-e2e-shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    name: editor-e2e
+    steps:
+      - name: Check the shards passed
+        env:
+          RESULT: ${{ needs.editor-e2e-shard.result }}
+        run: test "$RESULT" = success
+
+  # The editor components' browser tests (component e2e in three browsers, and
+  # Storybook). Their Node unit tests run in the Tests jobs.
+  editor-components:
+    runs-on: ubuntu-latest
+    name: editor-components
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Use current LTS Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-all
+      # Skips the download on a cache hit; system packages are always needed
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Editor components browser tests
+        run: pnpm --filter @ha-websocket/editor-components exec vitest --run --project e2e --project storybook
+        env:
+          CI: true
 
   release-please:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-    needs: [build, browser]
+    needs: [build, editor-e2e, editor-components]
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5

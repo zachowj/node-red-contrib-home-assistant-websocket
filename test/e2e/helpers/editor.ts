@@ -9,30 +9,44 @@ export const test = base.extend<{ editor: Page }>({
     // A loaded Node-RED editor. An uncaught page error fails the test, as does
     // an `onedit*` handler that throws: Node-RED only logs those.
     editor: async ({ page }, use) => {
-        const errors: string[] = [];
-        page.on('pageerror', (error) => errors.push(String(error.stack)));
-        page.on('console', (message) => {
-            if (/^onedit\w+ /.test(message.text())) {
-                errors.push(message.text());
-            }
-        });
+        const errors = watchErrors(page);
         await recordComms(page);
-        await page.goto(process.env.E2E_BASE_URL as string);
-        await page.waitForFunction(
-            (id) => !!(window as any).RED?.nodes?.node(id),
-            SERVER_ID,
-        );
-        await expect(page.locator('#red-ui-loading-progress')).toBeHidden();
+        await loadEditor(page);
         await use(page);
         expect(errors).toEqual([]);
     },
 });
 
 /**
+ * Collects the page's uncaught errors and the `onedit*` handler errors that
+ * Node-RED only logs. Empty the array to start afresh.
+ */
+export function watchErrors(page: Page): string[] {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(String(error.stack)));
+    page.on('console', (message) => {
+        if (/^onedit\w+ /.test(message.text())) {
+            errors.push(message.text());
+        }
+    });
+    return errors;
+}
+
+/** Loads (or reloads) the editor and waits until the flows are in. */
+export async function loadEditor(page: Page): Promise<void> {
+    await page.goto(process.env.E2E_BASE_URL as string);
+    await page.waitForFunction(
+        (id) => !!(window as any).RED?.nodes?.node(id),
+        SERVER_ID,
+    );
+    await expect(page.locator('#red-ui-loading-progress')).toBeHidden();
+}
+
+/**
  * Keeps hold of the editor's comms socket, so the seeded pass can deliver
  * messages through Node-RED's own routing to the editor's subscribers.
  */
-async function recordComms(page: Page): Promise<void> {
+export async function recordComms(page: Page): Promise<void> {
     await page.addInitScript(() => {
         const comms: { socket?: WebSocket; topics: string[] } = { topics: [] };
         (window as any).e2eComms = comms;
