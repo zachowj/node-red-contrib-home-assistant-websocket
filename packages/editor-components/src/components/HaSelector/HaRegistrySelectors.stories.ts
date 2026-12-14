@@ -155,6 +155,7 @@ export const Floors: Story = {
         await expect(shadow(el, '#control .name')).toHaveTextContent(
             'Upstairs',
         );
+        await expect(el.shadowRoot!.querySelector('.detail')).toBeNull();
     },
 };
 

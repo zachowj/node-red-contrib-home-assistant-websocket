@@ -160,8 +160,8 @@ describe.each([
             { floor_id: 'ground', name: 'Downstairs' },
         ],
         rows: [
-            ['ground', 'Downstairs', 'ground'],
-            ['up', 'Upstairs', 'up'],
+            ['ground', 'Downstairs', undefined],
+            ['up', 'Upstairs', undefined],
         ],
     },
     {
@@ -173,8 +173,8 @@ describe.each([
             { label_id: 'heat', name: 'Heating' },
         ],
         rows: [
-            ['heat', 'Heating', 'heat'],
-            ['night', 'Night', 'night'],
+            ['heat', 'Heating', undefined],
+            ['night', 'Night', undefined],
         ],
     },
     {
