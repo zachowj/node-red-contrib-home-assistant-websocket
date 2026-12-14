@@ -30,8 +30,6 @@ const SRC_DIR = 'src';
 const EDITOR_COMPONENTS_SRC_DIR = 'packages/editor-components/src';
 const RESOURCE_PATH = 'resources/node-red-contrib-home-assistant-websocket';
 const RESOURCE_FILES = [
-    `<link rel="stylesheet" href="${RESOURCE_PATH}/virtual-select.v1.0.44.min.css">`,
-    `<script src="${RESOURCE_PATH}/virtual-select.v1.0.44.min.js"></script>`,
     `<script src="${RESOURCE_PATH}/handlebars.min-v4.7.8.js"></script>`,
 ];
 
@@ -74,16 +72,10 @@ const nodeMap = {
     zone: { doc: 'zone', type: 'ha-zone' },
 };
 
-// Editor HTML templates that are not tied to a specific node
-const editorMap = {
-    'entity-filter': 'ha_entity_filter',
-};
-
 // Build cache to store processed results
 const buildCache = {
     scss: null,
     html: null,
-    editorsHtml: null,
     markdown: null,
     sidebar: null,
     sidebarToolbar: null,
@@ -151,24 +143,6 @@ const buildNodeHtml = async (isDevMode) => {
 
     buildCache.html = await Promise.all(htmlPromises);
     return buildCache.html;
-};
-
-const buildEditorsHtml = async (isDevMode) => {
-    if (buildCache.editorsHtml) return buildCache.editorsHtml;
-
-    const editorsHtmlFiles = await fastGlob([
-        `${SRC_DIR}/editor/editors/*.html`,
-    ]);
-    const editorsHtmlPromises = editorsHtmlFiles.map(async (file) => {
-        const html = await fs.readFile(file, 'utf-8');
-        const minifiedHtml = isDevMode ? html : minifyHtml(html);
-
-        const filename = path.basename(file, path.extname(file));
-        return `<script type="text/html" data-template-name="${editorMap[filename]}">${minifiedHtml}</script>`;
-    });
-
-    buildCache.editorsHtml = await Promise.all(editorsHtmlPromises);
-    return buildCache.editorsHtml;
 };
 
 const buildMarkdown = async (isDevMode) => {
@@ -399,7 +373,6 @@ const buildEditorFiles = async () => {
         css,
         js,
         html,
-        editorsHtml,
         markdown,
         sidebar,
         sidebarToolbar,
@@ -420,7 +393,6 @@ const buildEditorFiles = async () => {
             },
         }),
         buildNodeHtml(isDevMode),
-        buildEditorsHtml(isDevMode),
         buildMarkdown(isDevMode),
         buildSidebarCached(),
         buildSidebarToolbarCached(),
@@ -432,7 +404,6 @@ const buildEditorFiles = async () => {
         css,
         ...html,
         ...markdown,
-        ...editorsHtml,
         sidebar,
         sidebarToolbar,
         ...handlebars,
@@ -669,9 +640,7 @@ const startDevServer = () => {
                     invalidateCache(['scss']);
                     await buildEditorFiles();
                 } else if (filePath.endsWith('.html')) {
-                    if (filePath.includes('/editor/editors/')) {
-                        invalidateCache(['editorsHtml']);
-                    } else if (filePath.includes('/editor/sidebar/')) {
+                    if (filePath.includes('/editor/sidebar/')) {
                         invalidateCache(['sidebar', 'sidebarToolbar']);
                     } else {
                         invalidateCache(['html']);
@@ -737,7 +706,6 @@ const cleanAll = async () => {
     invalidateCache([
         'scss',
         'html',
-        'editorsHtml',
         'markdown',
         'sidebar',
         'sidebarToolbar',

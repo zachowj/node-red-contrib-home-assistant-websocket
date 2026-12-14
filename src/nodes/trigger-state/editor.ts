@@ -1,3 +1,9 @@
+import {
+    cleanTargets,
+    type HaTargetList,
+    type Targets,
+    type TargetType as ListTargetType,
+} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
@@ -8,14 +14,11 @@ import {
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import IdSelector, {
-    type EntitySelectorType,
-    getSelectedIds,
-} from '../../editor/components/idSelector/IdSelector';
 import {
     DeprecatedSettingType,
     renderDeprecatedSettings,
 } from '../../editor/deprecated_settings';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -181,25 +184,20 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         const $constraintList = $('#constraint-list');
         const $outputList = $('#output-list');
 
-        haServer.init(this, '#node-input-server', () => {
-            idSelector.refreshOptions();
+        const targetTypes: ListTargetType[] = [
+            IdSelectorType.Entity,
+            IdSelectorType.Substring,
+            IdSelectorType.Regex,
+        ];
+        const targets = element<HaTargetList>('entity-list');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            targets.serverId = serverId;
         });
+        targets.serverId = haServer.getSelectedServerId();
+        targets.label = i18n('server-state-changed.label.entities');
+        targets.types = targetTypes;
+        targets.value = this.entities as unknown as Targets;
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const idSelector = new IdSelector({
-            element: '#entity-list',
-            types: [
-                IdSelectorType.Entity,
-                IdSelectorType.Substring,
-                IdSelectorType.Regex,
-            ],
-            headerText: i18n('server-state-changed.label.entities'),
-        });
-        Object.entries(this.entities).forEach(([type, ids]) => {
-            ids?.forEach((id) => {
-                idSelector.addId(type as EntitySelectorType, id);
-            });
-        });
 
         let availableEntities: string[] = [];
         let availableProperties: string[] = [];
@@ -626,12 +624,11 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         this.constraints = constraints;
         this.customOutputs = outputs;
 
-        const entities = getSelectedIds('#entity-list');
-        this.entities = {
-            [IdSelectorType.Entity]: entities[IdSelectorType.Entity],
-            [IdSelectorType.Substring]: entities[IdSelectorType.Substring],
-            [IdSelectorType.Regex]: entities[IdSelectorType.Regex],
-        };
+        const targets = element<HaTargetList>('entity-list');
+        this.entities = cleanTargets(
+            targets.value,
+            targets.types,
+        ) as unknown as EntitySelectorList;
     },
 };
 

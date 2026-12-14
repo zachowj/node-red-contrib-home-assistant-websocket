@@ -1,0 +1,355 @@
+[
+  {
+    "id": "flow-trigger-state",
+    "type": "tab",
+    "label": "trigger state"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "trigger-state-default",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "default",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": ""
+      }
+    ],
+    "customOutputs": [],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 100,
+    "wires": [[], []]
+  },
+  {
+    "id": "trigger-state-empty-lists",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "empty lists",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [],
+    "customOutputs": [],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 160,
+    "wires": [[], []]
+  },
+  {
+    "id": "trigger-state-targets",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "targets",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 1,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [
+        "binary_sensor.front_door",
+        "sensor.kitchen_temperature",
+        "sensor.not_on_the_server"
+      ],
+      "substring": ["kitchen", "door"],
+      "regex": ["^sensor\\..*_temperature$", "("]
+    },
+    "debugEnabled": true,
+    "constraints": [],
+    "customOutputs": [],
+    "outputInitially": true,
+    "stateType": "str",
+    "enableInput": true,
+    "x": 200,
+    "y": 220,
+    "wires": [[], []]
+  },
+  {
+    "id": "trigger-state-conditions",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "conditions",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": "on"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "previous_state",
+        "propertyValue": "old_state.state",
+        "comparatorType": "is_not",
+        "comparatorValueDatatype": "num",
+        "comparatorValue": "21"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "property",
+        "propertyValue": "new_state.attributes.friendly_name",
+        "comparatorType": ">",
+        "comparatorValueDatatype": "bool",
+        "comparatorValue": "true"
+      },
+      {
+        "targetType": "entity_id",
+        "targetValue": "binary_sensor.front_door",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": ">=",
+        "comparatorValueDatatype": "re",
+        "comparatorValue": "^on"
+      },
+      {
+        "targetType": "entity_id",
+        "targetValue": "zone.home",
+        "propertyType": "property",
+        "propertyValue": "attributes.friendly_name",
+        "comparatorType": "<",
+        "comparatorValueDatatype": "jsonata",
+        "comparatorValue": "$states(\"zone.home\")"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "<=",
+        "comparatorValueDatatype": "entity",
+        "comparatorValue": "state"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "includes",
+        "comparatorValueDatatype": "prevEntity",
+        "comparatorValue": "state"
+      },
+      {
+        "targetType": "entity_id",
+        "targetValue": "sensor.not_on_the_server",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "does_not_include",
+        "comparatorValueDatatype": "habool",
+        "comparatorValue": ""
+      }
+    ],
+    "customOutputs": [],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 280,
+    "wires": [[], []]
+  },
+  {
+    "id": "trigger-state-custom-outputs",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "custom outputs",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 1,
+    "outputs": 11,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [],
+      "substring": ["door"],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": "on"
+      }
+    ],
+    "customOutputs": [
+      {
+        "messageType": "default",
+        "messageValue": "",
+        "messageValueType": "json",
+        "comparatorPropertyType": "always",
+        "comparatorPropertyValue": "",
+        "comparatorType": "is",
+        "comparatorValue": "",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "custom",
+        "messageValue": "{\"topic\":\"door\"}",
+        "messageValueType": "json",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "on",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "open",
+        "messageValueType": "str",
+        "comparatorPropertyType": "previous_state",
+        "comparatorPropertyValue": "old_state.state",
+        "comparatorType": "is_not",
+        "comparatorValue": "1",
+        "comparatorValueDataType": "num"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "5",
+        "messageValueType": "num",
+        "comparatorPropertyType": "property",
+        "comparatorPropertyValue": "new_state.attributes.friendly_name",
+        "comparatorType": ">",
+        "comparatorValue": "false",
+        "comparatorValueDataType": "bool"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "true",
+        "messageValueType": "bool",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": ">=",
+        "comparatorValue": "^o",
+        "comparatorValueDataType": "re"
+      },
+      {
+        "messageType": "custom",
+        "messageValue": "{\"payload\": 1}",
+        "messageValueType": "jsonata",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "<",
+        "comparatorValue": "1 + 1",
+        "comparatorValueDataType": "jsonata"
+      },
+      {
+        "messageType": "default",
+        "messageValue": "",
+        "messageValueType": "json",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "<=",
+        "comparatorValue": "state",
+        "comparatorValueDataType": "entity"
+      },
+      {
+        "messageType": "default",
+        "messageValue": "",
+        "messageValueType": "json",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "includes",
+        "comparatorValue": "state",
+        "comparatorValueDataType": "prevEntity"
+      },
+      {
+        "messageType": "default",
+        "messageValue": "",
+        "messageValueType": "json",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "does_not_include",
+        "comparatorValue": "",
+        "comparatorValueDataType": "habool"
+      }
+    ],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": true,
+    "x": 200,
+    "y": 340,
+    "wires": [
+      [],
+      [],
+      ["trigger-state-targets"],
+      [],
+      ["trigger-state-targets"],
+      [],
+      ["trigger-state-targets"],
+      [],
+      ["trigger-state-targets"],
+      [],
+      ["trigger-state-targets"]
+    ]
+  }
+]

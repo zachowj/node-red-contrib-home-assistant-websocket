@@ -23,8 +23,7 @@
       },
       "no_data": "No data from Home Assistant yet: deploy the server config or check the connection",
       "notifications": {
-        "attention": "Attention",
-        "clipboard_copy": "Copied to clipboard"
+        "attention": "Attention"
       },
       "text": {
         "discord": "Join Discord",

@@ -11,7 +11,6 @@ import {
     updateLabels,
     updateServices,
 } from './editor/data';
-import { setupEditors } from './editor/editors';
 import { updateIntegration } from './editor/exposenode';
 import { registerHaDataSource } from './editor/haDataSource';
 import { updateIssues } from './editor/issues';
@@ -81,7 +80,6 @@ Object.entries(subscriptions).forEach(([topic, updateFunction], index) => {
 });
 registerHaDataSource();
 setupMigrations();
-setupEditors();
 RED.events.on('nodes:add', onNodesAdd);
 RED.events.on('nodes:remove', onNodesRemove);
 RED.events.on('editor:open', versionCheck);

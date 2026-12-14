@@ -3,13 +3,13 @@
 <input type="hidden" id="node-input-outputs" />
 
 <!-- Name -->
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="trigger-state.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
 <!-- Server -->
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="trigger-state.label.server"
@@ -17,9 +17,7 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <div id="entity-list"></div>
-</div>
+<ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
 <!-- Constraints List -->
 <div class="form-row">
@@ -237,7 +235,7 @@
     </div>
 </div>
 
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
