@@ -10,6 +10,13 @@ import { html } from '@ha-websocket/editor-components/template';
 import { ComparatorType, TypedInputTypes } from '../../../const';
 import { i18n } from '../../../editor/i18n';
 import { Constraint, PropertyType, TargetType } from '../const';
+import {
+    comparators,
+    items,
+    statePaths,
+    thisEntityPrefixes,
+    valueTypes,
+} from './options';
 
 const targetTypes = [
     [TargetType.ThisEntity, 'target_value_option.this_entity'],
@@ -20,49 +27,6 @@ const propertyTypes = [
     [PropertyType.PreviousState, 'target_type_option.previous_state'],
     [PropertyType.Property, 'target_type_option.property'],
 ];
-const comparators = [
-    [ComparatorType.Is, 'comparator_option.is'],
-    [ComparatorType.IsNot, 'comparator_option.is_not'],
-    [ComparatorType.IsGreaterThan, 'comparator_option.greater_than'],
-    [
-        ComparatorType.IsGreaterThanOrEqual,
-        'comparator_option.greater_than_or_equal_to',
-    ],
-    [ComparatorType.IsLessThan, 'comparator_option.less_than'],
-    [
-        ComparatorType.IsLessThanOrEqual,
-        'comparator_option.less_than_or_equal_to',
-    ],
-    [ComparatorType.Includes, 'comparator_option.includes'],
-    [ComparatorType.DoesNotInclude, 'comparator_option.does_not_include'],
-];
-
-const valueTypes = [
-    TypedInputTypes.String,
-    TypedInputTypes.Number,
-    TypedInputTypes.Boolean,
-    TypedInputTypes.Regex,
-    TypedInputTypes.JSONata,
-    { value: TypedInputTypes.Entity, label: 'entity.' },
-    { value: TypedInputTypes.PrevEntity, label: 'prev entity.' },
-    {
-        value: 'habool',
-        label: 'Home Assistant State Boolean',
-        hasValue: false,
-    },
-];
-
-const statePaths: Partial<Record<PropertyType, string>> = {
-    [PropertyType.CurrentState]: 'new_state.state',
-    [PropertyType.PreviousState]: 'old_state.state',
-};
-const thisEntityPrefixes = ['new_state.', 'old_state.'];
-
-const items = (options: string[][]) =>
-    options.map(([value, key]) => ({
-        value,
-        label: i18n(`trigger-state.label.${key}`),
-    }));
 
 function newConstraint(): Constraint {
     return {

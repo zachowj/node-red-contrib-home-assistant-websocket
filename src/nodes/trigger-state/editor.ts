@@ -32,11 +32,16 @@ import {
     ComparatorPropertyType,
     Constraint,
     CustomOutput,
-    MessageType,
     PropertyType,
     TargetType,
 } from './const';
 import { getConditions, setupConditions } from './editor/conditions';
+import {
+    getOutputs,
+    getPortMap,
+    type OutputRow,
+    setupOutputs,
+} from './editor/outputs';
 
 declare const RED: EditorRED;
 
@@ -61,19 +66,13 @@ interface TriggerStateEditorNodeProperties extends HassNodeProperties {
     state_type: undefined;
 }
 
-const typedInputOptionEntity = {
-    value: 'entity',
-    label: 'entity.',
-} as const;
-const typedInputOptionPrevEntity = {
-    value: 'prevEntity',
-    label: 'prev entity.',
-} as const;
-const typedInputOptionHabool = {
-    value: 'habool',
-    label: 'Home Assistant State Boolean',
-    hasValue: false,
-} as const;
+function writePortMap(storedOutputs: number) {
+    const map = getPortMap(
+        element<NREditableList<OutputRow>>('output-list'),
+        storedOutputs,
+    );
+    $('#node-input-outputs').val(JSON.stringify(map));
+}
 
 const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
@@ -183,8 +182,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const $outputList = $('#output-list');
-
         const targetTypes: ListTargetType[] = [
             IdSelectorType.Entity,
             IdSelectorType.Substring,
@@ -193,9 +190,11 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         const targets = element<HaTargetList>('entity-list');
         const conditions =
             element<NREditableList<Constraint>>('constraint-list');
+        const outputs = element<NREditableList<OutputRow>>('output-list');
         haServer.init(this, '#node-input-server', (serverId) => {
             targets.serverId = serverId;
             conditions.requestUpdate();
+            outputs.requestUpdate();
         });
         setupConditions(
             conditions,
@@ -208,274 +207,18 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         targets.value = this.entities as unknown as Targets;
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        let availablePropertiesPrefixed: string[] = [];
-        haServer.autocomplete('properties', (properties: string[]) => {
-            // prefix properties with new_state and old_state
-            availablePropertiesPrefixed = [
-                ...properties.map((e) => `new_state.${e}`),
-                ...properties.map((e) => `old_state.${e}`),
-            ].sort();
-        });
         exposeNode.init(this);
 
-        const $customOutputs = $('#node-input-outputs').val('{"0": 0, "1": 1}');
-        const getOutputs = () => {
-            return JSON.parse($customOutputs.val() as string);
-        };
-        const saveOutputs = (data: any) => {
-            $customOutputs.val(JSON.stringify(data));
-        };
-        const updateOutputs = (outputs: Record<string, number>) => {
-            const outputItems = $outputList.editableList('items');
-            outputItems.each(function (i) {
-                const data = $(this).data('data');
-                outputs[
-                    Object.prototype.hasOwnProperty.call(data, 'index')
-                        ? data.index
-                        : data._index
-                ] = i + 2;
-            });
-        };
-
-        $outputList.on('change', '.comparator-property-type', function (e) {
-            const val = e.target.value;
-            const $container = $(this).parent().parent();
-            const $type = $container.find('.comparator-type');
-            const $value = $container.find('.comparator-value');
-            const $propertyValue = $container.find(
-                '.comparator-property-value',
-            );
-
-            switch (val) {
-                case 'always':
-                    $propertyValue.attr('disabled', 'disabled');
-                    $type.attr('disabled', 'disabled');
-                    $value.attr('disabled', 'disabled');
-                    $propertyValue.val('');
-                    break;
-                case 'previous_state':
-                case 'current_state':
-                    $propertyValue.attr('disabled', 'disabled');
-                    $type.removeAttr('disabled');
-                    $value.removeAttr('disabled');
-                    $propertyValue.val('');
-                    break;
-                case 'property':
-                    $propertyValue.removeAttr('disabled');
-                    $type.removeAttr('disabled');
-                    $value.removeAttr('disabled');
-                    break;
-            }
-        });
-
-        $outputList.on('change', '.message-type', function (e) {
-            const val = e.target.value as MessageType;
-            $(this)
-                .parent()
-                .find('.message-value')
-                .typedInput((val === 'default' ? 'hide' : 'show') as any);
-        });
-        $outputList.on('change', '.comparator-property-type', function (e) {
-            const val = e.target.value as ComparatorPropertyType;
-            const $container = $(this).parent().parent();
-            const $comparatorPropertyValue = $container.find(
-                '.comparator-property-value',
-            );
-            const $comparatorType = $container.find('.comparator-type');
-            const $comparatorValue = $container.find('.comparator-value');
-
-            switch (val) {
-                case ComparatorPropertyType.Always:
-                    $comparatorPropertyValue.attr('disabled', 'disabled');
-                    $comparatorType.attr('disabled', 'disabled');
-                    $comparatorValue.typedInput('hide');
-                    $comparatorPropertyValue.val('');
-                    break;
-                case ComparatorPropertyType.PreviousState:
-                case ComparatorPropertyType.CurrentState:
-                    $comparatorPropertyValue.attr('disabled', 'disabled');
-                    $comparatorType.removeAttr('disabled');
-                    $comparatorValue.typedInput('show');
-                    $comparatorPropertyValue.val('');
-                    break;
-                case ComparatorPropertyType.Property:
-                    $comparatorPropertyValue.removeAttr('disabled');
-                    $comparatorType.removeAttr('disabled');
-                    $comparatorValue.typedInput('show');
-                    break;
-            }
-        });
-
-        $outputList.editableList({
-            addButton: true,
-            removable: true,
-            sortable: true,
-            height: 'auto',
-            header: $('<div>').append('Custom outputs'),
-            addItem: function (container, index, opt: any) {
-                if (!opt.hasOwnProperty('condition')) {
-                    opt.condition = {};
-                }
-                const data = opt.condition;
-                if (!opt.hasOwnProperty('index')) {
-                    opt._index = Math.floor(
-                        (0x99999 - 0x10000) * Math.random(),
-                    ).toString();
-                }
-
-                $('#output-template').children().clone().appendTo(container);
-
-                container.css({
-                    overflow: 'hidden',
-                    whiteSpace: 'nowrap',
-                });
-                container.find('.message-value').typedInput({
-                    default: TypedInputTypes.JSON,
-                    types: [
-                        TypedInputTypes.String,
-                        TypedInputTypes.Number,
-                        TypedInputTypes.Boolean,
-                        TypedInputTypes.JSON,
-                        TypedInputTypes.JSONata,
-                    ],
-                });
-                container.find('.comparator-property-value').autocomplete({
-                    source: (req: any, cb: (properties: string[]) => void) => {
-                        const term = req.term.toLowerCase();
-                        const props = availablePropertiesPrefixed;
-                        const filiteredProps = props.filter((prop) =>
-                            prop.includes(term),
-                        );
-
-                        cb(filiteredProps);
-                    },
-                    minLength: 0,
-                });
-                container.find('.comparator-value').typedInput({
-                    default: TypedInputTypes.String,
-                    types: [
-                        TypedInputTypes.String,
-                        TypedInputTypes.Number,
-                        TypedInputTypes.Boolean,
-                        TypedInputTypes.Regex,
-                        TypedInputTypes.JSONata,
-                        typedInputOptionEntity,
-                        typedInputOptionPrevEntity,
-                        typedInputOptionHabool,
-                    ],
-                });
-
-                const currentOutputs = getOutputs();
-                currentOutputs[
-                    opt.hasOwnProperty('index') ? opt.index : opt._index
-                ] = index + 2;
-                saveOutputs(currentOutputs);
-
-                // Add Item clicked
-                if ($.isEmptyObject(data)) {
-                    container
-                        .find('.message-type,.comparator-property-type')
-                        .trigger('change');
-
-                    return;
-                }
-
-                container
-                    .find('.message-type')
-                    .val(data.messageType)
-                    .trigger('change');
-                const $messageValue = container.find('.message-value');
-                $messageValue.typedInput('value', data.messageValue);
-                $messageValue.typedInput('type', data.messageValueType);
-                container
-                    .find('.comparator-property-type')
-                    .val(data.comparatorPropertyType)
-                    .trigger('change');
-                if (data.comparatorPropertyType === 'property') {
-                    container
-                        .find('.comparator-property-value')
-                        .val(data.comparatorPropertyValue);
-                }
-                container.find('.comparator-type').val(data.comparatorType);
-                const $comparatorValue = container.find('.comparator-value');
-                $comparatorValue.typedInput('value', data.comparatorValue);
-                $comparatorValue.typedInput(
-                    'type',
-                    data.comparatorValueDataType,
-                );
-            },
-            removeItem: function (opt) {
-                const currentOutputs = getOutputs();
-                if (Object.prototype.hasOwnProperty.call(opt, 'index')) {
-                    currentOutputs[opt.index] = -1;
-                } else {
-                    delete currentOutputs[opt._index];
-                }
-                updateOutputs(currentOutputs);
-                saveOutputs(currentOutputs);
-            },
-            sortItems: function () {
-                const currentOutputs = getOutputs();
-                updateOutputs(currentOutputs);
-                saveOutputs(currentOutputs);
-            },
-        });
-
-        this.customOutputs.forEach((output, index) =>
-            $outputList.editableList('addItem', {
-                condition: output,
-                index: index + 2,
-            }),
-        );
+        setupOutputs(outputs, this.customOutputs, haServer.getSelectedServerId);
+        // also written on each change, for the port labels on the Appearance tab
+        const writePorts = () => writePortMap(this.customOutputs.length);
+        outputs.addEventListener('change', writePorts);
+        writePorts();
 
         insertSocialBar('trigger-state');
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
-        const outputItems = $('#output-list').editableList('items');
-        const outputs: CustomOutput[] = [];
-
-        // Compile Outputs
-        outputItems.each(function () {
-            const $this = $(this);
-            const $message = $this.find('.message-value');
-            const $comparatorValue = $this.find('.comparator-value');
-            const output: CustomOutput = {
-                messageType: $this.find('.message-type').val() as MessageType,
-                messageValue: $message.typedInput('value'),
-                messageValueType: $message.typedInput(
-                    'type',
-                ) as TypedInputTypes,
-                comparatorPropertyType: $this
-                    .find('.comparator-property-type')
-                    .val() as ComparatorPropertyType,
-                comparatorPropertyValue: $this
-                    .find('.comparator-property-value')
-                    .val() as string,
-                comparatorType: $this
-                    .find('.comparator-type')
-                    .val() as ComparatorType,
-                comparatorValue: $comparatorValue.typedInput('value'),
-                comparatorValueDataType: $comparatorValue.typedInput(
-                    'type',
-                ) as TypedInputTypes,
-            };
-
-            if (
-                output.comparatorPropertyType ===
-                ComparatorPropertyType.CurrentState
-            ) {
-                output.comparatorPropertyValue = 'new_state.state';
-            } else if (
-                output.comparatorPropertyType ===
-                ComparatorPropertyType.PreviousState
-            ) {
-                output.comparatorPropertyValue = 'old_state.state';
-            }
-
-            outputs.push(output);
-        });
-
         $('#node-input-inputs').val(
             $('#node-input-enableInput').is(':checked') ? 1 : 0,
         );
@@ -483,7 +226,9 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         this.constraints = getConditions(
             element<NREditableList<Constraint>>('constraint-list'),
         );
-        this.customOutputs = outputs;
+        const outputs = element<NREditableList<OutputRow>>('output-list');
+        writePortMap(this.customOutputs.length);
+        this.customOutputs = getOutputs(outputs);
 
         const targets = element<HaTargetList>('entity-list');
         this.entities = cleanTargets(

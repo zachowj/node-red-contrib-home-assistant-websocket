@@ -422,5 +422,143 @@
       [],
       ["trigger-state-targets"]
     ]
+  },
+  {
+    "id": "trigger-state-wired",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "wired outputs",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 5,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [],
+    "customOutputs": [
+      {
+        "messageType": "payload",
+        "messageValue": "a",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "a",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "b",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "b",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "c",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "c",
+        "comparatorValueDataType": "str"
+      }
+    ],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 460,
+    "wires": [
+      ["trigger-state-custom-outputs"],
+      [],
+      ["trigger-state-targets"],
+      ["trigger-state-custom-outputs"],
+      ["trigger-state-custom-outputs", "trigger-state-targets"]
+    ]
+  },
+  {
+    "id": "trigger-state-unknown-outputs",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "unknown outputs",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 7,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [],
+    "customOutputs": [
+      {
+        "messageType": "mystery_message",
+        "messageValue": "message",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "message",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "value",
+        "messageValueType": "mystery_type",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "value",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "property",
+        "messageValueType": "str",
+        "comparatorPropertyType": "mystery_property",
+        "comparatorPropertyValue": "attributes.kept",
+        "comparatorType": "is",
+        "comparatorValue": "property",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "comparator",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "mystery_comparator",
+        "comparatorValue": "comparator",
+        "comparatorValueDataType": "str"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "datatype",
+        "messageValueType": "str",
+        "comparatorPropertyType": "current_state",
+        "comparatorPropertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValue": "datatype",
+        "comparatorValueDataType": "mystery_type"
+      }
+    ],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 520,
+    "wires": [[], [], [], [], [], [], []]
   }
 ]
