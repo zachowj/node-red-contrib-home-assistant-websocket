@@ -12,7 +12,7 @@ import { i18n } from '../../../editor/i18n';
 import { Constraint, PropertyType, TargetType } from '../const';
 import {
     comparators,
-    items,
+    selectItems,
     statePaths,
     thisEntityPrefixes,
     valueTypes,
@@ -96,7 +96,7 @@ export function setupConditions(
         >
             <ha-ws-select
                 .label=${i18n('trigger-state.label.target')}
-                .items=${items(targetTypes)}
+                .items=${selectItems(targetTypes)}
                 .value=${constraint.targetType}
                 @value-changed=${(e: CustomEvent<{ value: TargetType }>) => update(withTargetType(current(), e.detail.value))}
             ></ha-ws-select>
@@ -110,7 +110,7 @@ export function setupConditions(
             ></ha-ws-entity-selector>
             <ha-ws-select
                 .label=${i18n('trigger-state.label.property_type')}
-                .items=${items(offered)}
+                .items=${selectItems(offered)}
                 .value=${constraint.propertyType}
                 @value-changed=${(e: CustomEvent<{ value: PropertyType }>) => update(withPropertyType(current(), e.detail.value))}
             ></ha-ws-select>
@@ -125,7 +125,7 @@ export function setupConditions(
             ></ha-ws-property-combobox>
             <ha-ws-select
                 .label=${i18n('trigger-state.label.comparator')}
-                .items=${items(comparators)}
+                .items=${selectItems(comparators)}
                 .value=${constraint.comparatorType}
                 @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value })}
             ></ha-ws-select>

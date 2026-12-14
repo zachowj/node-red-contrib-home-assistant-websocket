@@ -36,12 +36,7 @@ import {
     TargetType,
 } from './const';
 import { getConditions, setupConditions } from './editor/conditions';
-import {
-    getOutputs,
-    getPortMap,
-    type OutputRow,
-    setupOutputs,
-} from './editor/outputs';
+import { getOutputs, type OutputRow, setupOutputs } from './editor/outputs';
 
 declare const RED: EditorRED;
 
@@ -64,14 +59,6 @@ interface TriggerStateEditorNodeProperties extends HassNodeProperties {
     customoutputs: undefined;
     outputinitially: undefined;
     state_type: undefined;
-}
-
-function writePortMap(storedOutputs: number) {
-    const map = getPortMap(
-        element<NREditableList<OutputRow>>('output-list'),
-        storedOutputs,
-    );
-    $('#node-input-outputs').val(JSON.stringify(map));
 }
 
 const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
@@ -209,11 +196,12 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
 
         exposeNode.init(this);
 
-        setupOutputs(outputs, this.customOutputs, haServer.getSelectedServerId);
-        // also written on each change, for the port labels on the Appearance tab
-        const writePorts = () => writePortMap(this.customOutputs.length);
-        outputs.addEventListener('change', writePorts);
-        writePorts();
+        setupOutputs(
+            outputs,
+            this.customOutputs,
+            haServer.getSelectedServerId,
+            (map) => $('#node-input-outputs').val(JSON.stringify(map)),
+        );
 
         insertSocialBar('trigger-state');
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
@@ -226,9 +214,9 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         this.constraints = getConditions(
             element<NREditableList<Constraint>>('constraint-list'),
         );
-        const outputs = element<NREditableList<OutputRow>>('output-list');
-        writePortMap(this.customOutputs.length);
-        this.customOutputs = getOutputs(outputs);
+        this.customOutputs = getOutputs(
+            element<NREditableList<OutputRow>>('output-list'),
+        );
 
         const targets = element<HaTargetList>('entity-list');
         this.entities = cleanTargets(

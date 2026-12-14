@@ -16,7 +16,7 @@ import {
 } from '../const';
 import {
     comparators,
-    items,
+    selectItems,
     statePaths,
     thisEntityPrefixes,
     valueTypes,
@@ -59,14 +59,17 @@ const messageValueTypes = [
     TypedInputTypes.JSONata,
 ];
 
-/** The property types that leave nothing for the user to fill in. */
-const fixedProperties: Partial<Record<ComparatorPropertyType, string>> = {
-    [ComparatorPropertyType.Always]: '',
+/** What a state is read from: the path an output on it saves. */
+const savedPaths: Partial<Record<ComparatorPropertyType, string>> = {
     [ComparatorPropertyType.CurrentState]:
         statePaths[PropertyType.CurrentState],
     [ComparatorPropertyType.PreviousState]:
         statePaths[PropertyType.PreviousState],
 };
+
+/** Whether the property type leaves no path for the user to fill in. */
+const takesNoPath = (type: ComparatorPropertyType) =>
+    type === ComparatorPropertyType.Always || type in savedPaths;
 
 function newOutput(): CustomOutput {
     return {
@@ -88,8 +91,8 @@ function withPropertyType(
     const next = { ...output, comparatorPropertyType };
     // a state's path is not a property the user chose
     if (
-        comparatorPropertyType in fixedProperties ||
-        output.comparatorPropertyType in fixedProperties
+        takesNoPath(comparatorPropertyType) ||
+        takesNoPath(output.comparatorPropertyType)
     ) {
         next.comparatorPropertyValue = '';
     }
@@ -100,6 +103,7 @@ export function setupOutputs(
     list: NREditableList<OutputRow>,
     outputs: CustomOutput[],
     server: () => string,
+    onPortMap: (map: Record<number, number>) => void,
 ) {
     // a new row takes a port no stored output has had
     let nextPort = FIXED_OUTPUTS + outputs.length;
@@ -117,14 +121,14 @@ export function setupOutputs(
             });
         const always =
             output.comparatorPropertyType === ComparatorPropertyType.Always;
-        const fixedProperty = output.comparatorPropertyType in fixedProperties;
+        const noPath = takesNoPath(output.comparatorPropertyType);
 
         return html`<div
             style="display:grid;grid-template-columns:160px minmax(0,1fr);gap:5px;width:100%;align-items:center"
         >
             <ha-ws-select
                 .label=${i18n('trigger-state.label.message')}
-                .items=${items(messageTypes)}
+                .items=${selectItems(messageTypes)}
                 .value=${output.messageType}
                 @value-changed=${(e: CustomEvent<{ value: MessageType }>) => change({ messageType: e.detail.value })}
             ></ha-ws-select>
@@ -141,7 +145,7 @@ export function setupOutputs(
             }
             <ha-ws-select
                 .label=${i18n('trigger-state.label.send_if')}
-                .items=${items(propertyTypes)}
+                .items=${selectItems(propertyTypes)}
                 .value=${output.comparatorPropertyType}
                 @value-changed=${(e: CustomEvent<{ value: ComparatorPropertyType }>) => change(withPropertyType(current().output, e.detail.value))}
             ></ha-ws-select>
@@ -150,13 +154,13 @@ export function setupOutputs(
                 .label=${i18n('trigger-state.label.property')}
                 .serverId=${server()}
                 .prefixes=${thisEntityPrefixes}
-                .value=${fixedProperty ? '' : output.comparatorPropertyValue}
-                .disabled=${fixedProperty}
+                .value=${noPath ? '' : output.comparatorPropertyValue}
+                .disabled=${noPath}
                 @value-changed=${(e: CustomEvent<{ value: string }>) => change({ comparatorPropertyValue: e.detail.value })}
             ></ha-ws-property-combobox>
             <ha-ws-select
                 .label=${i18n('trigger-state.label.comparator')}
-                .items=${items(comparators)}
+                .items=${selectItems(comparators)}
                 .value=${output.comparatorType}
                 .disabled=${always}
                 @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value })}
@@ -178,6 +182,12 @@ export function setupOutputs(
         output: { ...output },
         port: FIXED_OUTPUTS + index,
     }));
+
+    // on each change, not only on Done: the Appearance tab's port labels
+    // read the map too
+    const writePortMap = () => onPortMap(getPortMap(list, outputs.length));
+    list.addEventListener('change', writePortMap);
+    writePortMap();
 }
 
 /** The outputs to store: a state's property path is the state's own. */
@@ -185,7 +195,7 @@ export function getOutputs(list: NREditableList<OutputRow>): CustomOutput[] {
     return list.value.map(({ output }) => ({
         ...output,
         comparatorPropertyValue:
-            fixedProperties[output.comparatorPropertyType] ??
+            savedPaths[output.comparatorPropertyType] ??
             output.comparatorPropertyValue,
     }));
 }
@@ -194,7 +204,7 @@ export function getOutputs(list: NREditableList<OutputRow>): CustomOutput[] {
  * Node-RED's map of old to new port numbers, which moves the wires with their
  * output: -1 for a removed output, and a new output's key is one no wire is on.
  */
-export function getPortMap(
+function getPortMap(
     list: NREditableList<OutputRow>,
     storedOutputs: number,
 ): Record<number, number> {

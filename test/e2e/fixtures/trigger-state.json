@@ -493,7 +493,7 @@
     "server": "e2e-server",
     "version": 5,
     "inputs": 0,
-    "outputs": 7,
+    "outputs": 8,
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": [],
@@ -552,6 +552,16 @@
         "comparatorType": "is",
         "comparatorValue": "datatype",
         "comparatorValueDataType": "mystery_type"
+      },
+      {
+        "messageType": "payload",
+        "messageValue": "message",
+        "messageValueType": "str",
+        "comparatorPropertyType": "always",
+        "comparatorPropertyValue": "attributes.left_over",
+        "comparatorType": "is",
+        "comparatorValue": "leftover",
+        "comparatorValueDataType": "str"
       }
     ],
     "outputInitially": false,
@@ -559,6 +569,6 @@
     "enableInput": false,
     "x": 200,
     "y": 520,
-    "wires": [[], [], [], [], [], [], []]
+    "wires": [[], [], [], [], [], [], [], []]
   }
 ]

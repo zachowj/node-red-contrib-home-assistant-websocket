@@ -41,7 +41,7 @@ export const statePaths: Partial<Record<PropertyType, string>> = {
 };
 export const thisEntityPrefixes = ['new_state.', 'old_state.'];
 
-export const items = (options: string[][]) =>
+export const selectItems = (options: string[][]) =>
     options.map(([value, key]) => ({
         value,
         label: i18n(`trigger-state.label.${key}`),
