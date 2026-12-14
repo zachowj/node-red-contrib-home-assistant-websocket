@@ -253,6 +253,15 @@ describe('evaluateConditions', () => {
             ).resolves.toBe(expected);
         });
 
+        it.each(['flow', 'global'])(
+            'fails regex on an unset %s value',
+            async (type) => {
+                await expect(
+                    evaluate(and(leaf('regex', [['unset', type]]))),
+                ).resolves.toBe(false);
+            },
+        );
+
         it('compares against values resolved by their own type', async () => {
             flow.set('limit', '10');
             global.set('name', 'on');
