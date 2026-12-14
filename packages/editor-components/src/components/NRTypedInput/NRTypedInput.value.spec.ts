@@ -272,3 +272,35 @@ describe('allow-blank', () => {
         expect(el.validate()).toBe(false);
     });
 });
+
+describe('the only type of a field', () => {
+    beforeAll(load);
+
+    const name = async (type: TypedInputType) => {
+        const el = await mount({ types: [type], type: type.value });
+        return shadow(el, '.type-select span:last-of-type')!;
+    };
+
+    it('is named by its icon alone when it has one', async () => {
+        const label = await name({
+            value: 'custom',
+            label: 'Custom',
+            icon: FA_ICONS.clock,
+        });
+        expect(label.className).toBe('sr-only');
+        expect(label.textContent).toBe('Custom');
+    });
+
+    it.each([
+        ['has no icon', {}],
+        ['asks for it', { icon: FA_ICONS.clock, showLabel: true }],
+        ['has no control', { icon: FA_ICONS.clock, hasValue: false }],
+    ])('shows its name when it %s', async (_, extra) => {
+        const label = await name({
+            value: 'custom',
+            label: 'Custom',
+            ...extra,
+        });
+        expect(label.className).toBe('type-label');
+    });
+});
