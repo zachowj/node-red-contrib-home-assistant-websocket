@@ -138,3 +138,64 @@ test('action data follows its type and takes example data', async ({
         dataType: 'json',
     });
 });
+
+test('action filters the targets once Home Assistant data arrives', async ({
+    editor,
+}) => {
+    await openNode(editor, 'action-default');
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: { fields: {}, target: { entity: { domain: 'sensor' } } },
+        },
+    });
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add entity/i }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await entity.locator('.field').click();
+    await expect(
+        entity.getByRole('option', { name: /Kitchen temperature/ }),
+    ).toBeVisible();
+    await expect(
+        entity.getByRole('option', { name: /Front door/ }),
+    ).toHaveCount(0);
+});
+
+test('action without target support shows the targets it still holds', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-targets');
+    const targets = editor.locator('#target-list');
+    await expect(targets).toBeVisible();
+    // the first row is the first stored floor
+    await targets.getByRole('button', { name: 'Remove' }).first().click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-targets')).toMatchObject({
+        floorId: ['missing'],
+        areaId: ['kitchen'],
+        entityId: ['sensor.kitchen_temperature', 'light.missing'],
+    });
+});
+
+test('action without target support hides an empty target list', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#target-list')).toBeHidden();
+});
+
+test('action can be cleared with the mouse', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    await editor
+        .locator('#ha-action')
+        .getByRole('button', { name: 'Clear' })
+        .click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        action: '',
+    });
+});

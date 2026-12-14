@@ -15,6 +15,7 @@ import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
 import * as haOutputs from '../../../editor/components/output-properties';
+import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haServer from '../../../editor/haserver';
@@ -30,6 +31,30 @@ import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
 
 declare const RED: EditorRED;
+
+/** The data the offered targets are filtered from. */
+const TARGET_DATA: StoreKind[] = [
+    'entities',
+    'entityRegistry',
+    'devices',
+    'areas',
+    'floors',
+    'labels',
+];
+
+/** Stops the open tray's watch on its server's data. */
+let stopWatching: (() => void) | undefined;
+
+function watchServer(
+    serverId: string,
+    kinds: StoreKind[],
+    listener: () => void,
+): () => void {
+    const events = kinds.map((kind) => changeEvent(serverId, kind));
+    events.forEach((event) => changes.addEventListener(event, listener));
+    return () =>
+        events.forEach((event) => changes.removeEventListener(event, listener));
+}
 
 interface ActionEditorNodeProperties extends EditorNodeProperties {
     server: any;
@@ -122,6 +147,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             IdSelectorType.Label,
         ];
         action.label = i18n('ha-action.label.action');
+        action.clearable = true;
         action.value = this.action;
         targets.label = i18n('ha-action.label.targets');
         targets.types = types;
@@ -132,9 +158,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             entity: this.entityId,
             label: this.labelId,
         };
-        const refresh = (clear: boolean) => {
-            updateServiceSelection();
-            targets.allowedIds = allowedTargetIds(getTargetFilters(), {
+        const takesTargets = () =>
+            getValidTargets(action.value as string) === ValidTarget.All;
+        const filterTargets = () => {
+            const allowed = allowedTargetIds(getTargetFilters(), {
                 entities: haServer.getEntities(),
                 entityRegistry: haServer.getEntityRegistry(),
                 devices: haServer.getDevices(),
@@ -142,20 +169,42 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 floors: haServer.getFloors(),
                 labels: haServer.getLabels(),
             });
-            const show =
-                getValidTargets(action.value as string) === ValidTarget.All;
-            // the list's row, so that no gap is left behind
-            $(targets).parent().toggle(show);
-            if (!show && clear) targets.value = {};
+            // most pushes change states, which leave the same ids
+            if (
+                JSON.stringify(allowed) !== JSON.stringify(targets.allowedIds)
+            ) {
+                targets.allowedIds = allowed;
+            }
         };
-        action.addEventListener('value-changed', () => refresh(true));
-        haServer.init(this, '#node-input-server', (serverId) => {
+        const refresh = () => {
+            updateServiceSelection();
+            filterTargets();
+            // stored targets stay in view, to be seen and removed
+            const held = Object.values(cleanTargets(targets.value, types)).some(
+                (ids) => ids.length > 0,
+            );
+            // the list's row, so that no gap is left behind
+            $(targets)
+                .parent()
+                .toggle(takesTargets() || held);
+        };
+        const setServer = (serverId: string) => {
             action.serverId = serverId;
             targets.serverId = serverId;
-            refresh(false);
+            stopWatching?.();
+            const stops = [
+                watchServer(serverId, ['services'], refresh),
+                watchServer(serverId, TARGET_DATA, filterTargets),
+            ];
+            stopWatching = () => stops.forEach((stop) => stop());
+            refresh();
+        };
+        action.addEventListener('value-changed', () => {
+            if (!takesTargets()) targets.value = {};
+            refresh();
         });
-        action.serverId = targets.serverId = haServer.getSelectedServerId();
-        refresh(false);
+        haServer.init(this, '#node-input-server', setServer);
+        setServer(haServer.getSelectedServerId());
 
         const dataRow = element<NRCompoundField>('action-data');
         dataRow.label = i18n('ha-action.label.data');
@@ -197,6 +246,13 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         this.labelId = targets.label;
 
         this.outputProperties = getOutputProperties('action-outputs');
+        stopWatching?.();
+    },
+    oneditcancel: function () {
+        stopWatching?.();
+    },
+    oneditdelete: function () {
+        stopWatching?.();
     },
 };
 

@@ -114,6 +114,37 @@ export const ActionTargets: Story = {
     },
 };
 
+export const AllowedIds: Story = {
+    args: {
+        label: 'Targets',
+        types: ['entity'],
+        value: { entity: ['light.hall'] },
+    },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            .label=${args.label}
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ entity: ['sensor.front_door'] }}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const picker = shadow(list(canvasElement), 'ha-ws-entity-selector');
+        // the stored id stays, though it is not one to pick
+        await expect(shadow(picker, '#control .name')).toHaveTextContent(
+            'Hall light',
+        );
+        await userEvent.click(shadow<HTMLButtonElement>(picker, '#control'));
+        await waitFor(() =>
+            expect(
+                shadowAll(picker, '[role="option"]').map((option) =>
+                    option.textContent?.includes('Front door'),
+                ),
+            ).toEqual([true]),
+        );
+    },
+};
+
 export const NoMatches: Story = {
     args: { value: { substring: ['cellar'], regex: ['('] } },
     play: async ({ canvasElement, userEvent }) => {

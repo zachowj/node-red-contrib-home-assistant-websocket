@@ -25,6 +25,7 @@
       "value": "Value"
     },
     "picker": {
+      "clear": "Clear",
       "copy": "Copy ID",
       "empty": "No items available.",
       "name": "Picker",
