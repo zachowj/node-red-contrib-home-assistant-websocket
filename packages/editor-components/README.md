@@ -42,7 +42,7 @@ When used as a package, the entry points are:
 
 ### Node-RED integration
 
-`ha-ws-typed-input` uses the Node-RED editor's `window.RED` APIs when they exist: `RED.settings.context` for context stores, `RED.utils.getContextKeys` for autocomplete, the `RED.editor.editJSON` / `editExpression` / `editBuffer` editors, and `RED.view.selectNodes` for node pickers. Outside Node-RED these features fall back gracefully. You can supply settings yourself with `NRTypedInput.setSettings(...)`.
+`ha-ws-typed-input` uses the Node-RED editor's `window.RED` APIs when they exist: `RED.settings.context` for context stores, Node-RED's `context/…?keysOnly` endpoint (through the editor's jQuery) for flow and global autocomplete, the `RED.editor.editJSON` / `editExpression` / `editBuffer` editors, and `RED.view.selectNodes` for node pickers. Outside Node-RED these features fall back gracefully. You can supply settings yourself with `NRTypedInput.setSettings(...)`.
 
 ### Theming
 

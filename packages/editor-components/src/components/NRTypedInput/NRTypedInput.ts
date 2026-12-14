@@ -8,6 +8,10 @@ import { classMap } from 'lit/directives/class-map.js';
 import { live } from 'lit/directives/live.js';
 import { unsafeHTML } from 'lit/directives/unsafe-html.js';
 
+import {
+    canListContextKeys,
+    getContextKeys,
+} from '../../utils/context-keys.js';
 import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { isSvgIcon } from '../../utils/icons.js';
@@ -278,7 +282,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         .context-label {
             position: absolute;
-            bottom: 1px;
+            bottom: 0;
+            line-height: 1;
             left: -2px;
             transform: translateX(-100%);
             font-size: 0.7em;
@@ -1080,7 +1085,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                     icon: FA_ICONS.database,
                 }));
         }
-        if (getRed()?.utils?.getContextKeys) {
+        if (canListContextKeys()) {
             updated.autoComplete = this._createContextAutoComplete(scope);
         }
         return updated;
@@ -1233,31 +1238,33 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         this._passwordVisible = !this._passwordVisible;
     }
 
-    /**
-     * Creates a context autocomplete search function for flow/global types.
-     * Matches Node-RED's contextAutoComplete pattern: queries RED.utils.getContextKeys
-     * for known context keys in the given scope and currently selected store.
-     */
+    /** Completes the keys of flow or global context, in the selected store. */
     private _createContextAutoComplete(
-        scope: string,
+        scope: 'flow' | 'global',
     ): (value: string) => Promise<AutoCompleteOption[]> {
         return async (val: string): Promise<AutoCompleteOption[]> => {
-            const store = this._parsed.option || 'default';
-            const getKeys = getRed()?.utils?.getContextKeys;
-            if (!getKeys) return [];
-            try {
-                const keys = await getKeys(scope, store, val);
-                const search = val.toLowerCase();
-                return keys
-                    .filter((k) => k.toLowerCase().includes(search))
-                    .map((k) => {
-                        const idx = k.toLowerCase().indexOf(search);
-                        return { value: k, label: k, i: idx > -1 ? idx : 999 };
-                    })
-                    .sort((a, b) => (a.i ?? 999) - (b.i ?? 999));
-            } catch {
-                return [];
-            }
+            const store =
+                this._parsed.option ||
+                getContextSettings()?.default ||
+                'default';
+            const keys = await getContextKeys(scope, store, val);
+            const search = val.toLowerCase();
+            // `a.` also leads to keys that need brackets, `a["b c"]`
+            const bracket = search.endsWith('.')
+                ? `${search.slice(0, -1)}["`
+                : search;
+            return keys
+                .map((k) => {
+                    const lower = k.toLowerCase();
+                    const idx = lower.indexOf(search);
+                    return {
+                        value: k,
+                        label: k,
+                        i: idx > -1 ? idx : lower.indexOf(bracket),
+                    };
+                })
+                .filter((k) => k.i > -1)
+                .sort((a, b) => a.i - b.i);
         };
     }
 

@@ -25,11 +25,6 @@ export interface RedAdapter {
     _?: (id: string, options?: Record<string, unknown>) => string;
     settings?: NRSettings;
     utils?: {
-        getContextKeys?: (
-            scope: string,
-            store: string,
-            searchKey: string,
-        ) => Promise<string[]>;
         parseContextKey?: (value: string) => unknown;
         validatePropertyExpression?: (value: string) => boolean;
         getEnvVars?: () => string[];
@@ -43,6 +38,7 @@ export interface RedAdapter {
         editJSON?: (options: EditorEditOptions) => void;
         editExpression?: (options: EditorEditOptions) => void;
         editBuffer?: (options: EditorEditOptions) => void;
+        getEditStack?: () => { z?: string }[];
         generateViewStateId?: (
             prefix: string,
             instance: unknown,

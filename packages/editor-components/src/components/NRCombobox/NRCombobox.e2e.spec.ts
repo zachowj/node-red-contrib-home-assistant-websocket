@@ -182,6 +182,22 @@ describe('ha-ws-combobox', () => {
         expect(input.value).toBe('beta');
     });
 
+    it('widens the list past a narrow field to fit its suggestions', async () => {
+        const { el, input, attr } = await mount();
+        const long = 'a_rather_long_suggestion_name';
+        el.search = () => [{ value: long, label: long }];
+        el.style.width = '60px';
+        await type(input, 'a');
+        await expect.poll(attr('aria-expanded')).toBe('true');
+        const option = () =>
+            el.shadowRoot!.querySelector<HTMLElement>(`[data-value="${long}"]`);
+        await expect.poll(option).not.toBeNull();
+        await expect
+            .poll(() => option()!.scrollWidth - option()!.clientWidth)
+            .toBe(0);
+        expect(option()!.getBoundingClientRect().width).toBeGreaterThan(150);
+    });
+
     it('commits before Ctrl+Enter reaches the editor', async () => {
         const { el, input } = await mount();
         let seen = '';
