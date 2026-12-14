@@ -2,6 +2,89 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.88.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.87.0...v0.88.0) (2026-12-14)
+
+
+### ⚠ BREAKING CHANGES
+
+* Node.js 20 and Node-RED 3 are no longer supported
+
+### Features
+
+* **config-server:** use shared accordion component ([#2228](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2228)) ([ffc61bf](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ffc61bf7a510bf79e7c4dfe5c2874b36fbe40039))
+* **editor-components:** add reusable accordion ([#2227](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2227)) ([e6f162f](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/e6f162fbb5c2f4a3f99586f43ad6f2114c305ae3))
+* **editor:** add the editor components package and shared primitives ([#2207](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2207)) ([3e074c5](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/3e074c54b34a3544db0eba4e318128fd3d5aa217))
+* **editor:** migrate action to lit components ([#2237](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2237)) ([ecd34b2](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ecd34b25047335afa6088e296ce46d4f47e814e5))
+* **editor:** migrate device to lit components ([#2238](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2238)) ([75c367c](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/75c367c55e37dc8769876683aa87af01480a360e))
+* **editor:** migrate events-state to lit components ([#2239](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2239)) ([aa0437a](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/aa0437adc600c00fbc47f36da5822a796f9ca100))
+* **editor:** migrate get-entities to lit components ([#2236](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2236)) ([46f5fb6](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/46f5fb67dd491fa5cf3ddaf91fee56522d539ef7))
+* **editor:** migrate poll-state and current-state ([#2230](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2230)) ([44d7603](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/44d7603c65364669c5a89b0edb6eb06496d16b84))
+* **editor:** migrate sentence, tag, and entity option lists ([#2226](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2226)) ([3ae9208](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/3ae9208d1c626c1339ff0482c4be66272d7c3165))
+* **editor:** migrate wait-until to lit components ([#2231](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2231)) ([064a16b](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/064a16bea31afaddc2729cac7587a5300f2ed651))
+* **editor:** move api, events-all, fire-event and render-template onto the editor components ([#2209](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2209)) ([0867589](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/0867589e6f0dbf04a6b67b8d9840ca324131f690))
+* **editor:** move get-history, time and zone onto the editor components ([#2220](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2220)) ([7d7fe8f](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/7d7fe8f86a46c7930bb9ea8f4960a3691edefa2d))
+* **editor:** move number, select, text and time-entity onto the editor components ([#2219](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2219)) ([5212a1f](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/5212a1f6686c5fecc9582e4d72332468e42dff69))
+* **editor:** move sensor and binary-sensor onto editor components ([#2225](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2225)) ([d3f55d6](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/d3f55d6d1f125ae74ee029409f86b1dfd343f0a4))
+* **editor:** move update-config, webhook, button and switch onto the editor components ([#2217](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2217)) ([e3052de](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/e3052decb7cd04359f3caca0838bb16a878f473c))
+* **editor:** show Home Assistant's icons in the entity selector ([#2223](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2223)) ([bdf42c4](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/bdf42c476b7c2c98160a0b47648f1741eb34510d))
+* **entity-config:** hide the type once it's set ([#2232](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2232)) ([8650fca](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8650fca5c9247513424847b00001f1d3d4ce7120))
+* **events-calendar:** move the editor onto the editor components ([#2208](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2208)) ([bb6945d](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/bb6945da8da6c24e52cad574a9ac758b087f8250))
+* **get-history:** preview regex matches and tidy the entity ID row ([#2262](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2262)) ([c8884c8](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/c8884c86dcd5b8be2c3625941bef5d7159f4c1c3))
+
+
+### Bug Fixes
+
+* **api:** ask for a type when a websocket call has no data ([#2216](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2216)) ([432e908](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/432e90856cd5b719afba7e9e5a6b0e8bb28a8a7a))
+* **editor:** accept blank data on events: all, fire event and API ([#2215](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2215)) ([ffbae56](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ffbae5643ab799192deff82443bd02adb509eb3c))
+* **editor:** allow blank JSON data in the action node ([#2256](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2256)) ([c46f8e9](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/c46f8e93335461aa90f7b475034e92ca6093e63c))
+* **editor:** complete context keys and widen suggestion lists ([#2258](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2258)) ([1649a7a](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/1649a7a9dbf21471413226f154e139c84ef1b8ab))
+* **editor:** draw the editor component icons as SVG so edit trays open smoothly ([#2218](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2218)) ([754527b](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/754527b66143b9dbc96fa4075cc28c4970756b5a))
+* **editor:** fix the bugs found reviewing the editor components ([#2210](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2210)) ([baa6734](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/baa67346a7ad6f06c35cb9a7a2de4b761b5c333c))
+* **editor:** give the pickers one scrollbar, not two ([#2221](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2221)) ([cd2db2f](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/cd2db2f2fe2b13d437f5ba6cdc76124ab838554e))
+* **editor:** show the floor or area under selector names, not the id ([#2257](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2257)) ([62b81cd](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/62b81cdccaff037ce2c3e1823c74ee60d824d039))
+* **editor:** show the full name and id on hover in the pickers ([#2222](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2222)) ([b0702a9](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/b0702a9c0c47d0f979fde9f44dc7dc6f61d2b435))
+* **editor:** tidy the wait-until tray and target lists ([#2246](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2246)) ([d5efd1d](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/d5efd1d66ebe2fde9d3510fe552a5f896886a967))
+* **editor:** warn once at the top when there is no Home Assistant data ([#2248](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2248)) ([318a5b8](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/318a5b88dc890642827c3131b6c38ebb0d89148e))
+* **editor:** wrap alert boxes instead of widening the tray ([#2255](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2255)) ([6bcbe1e](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/6bcbe1ea84f489483fc963fe9bdbdbd9d0d36d49))
+* **tag:** show a Refresh label on the refresh button ([#2261](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2261)) ([6fed809](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/6fed80943216e0374653e0cfb3a32327ecd9a202))
+* **trigger-state:** report missing constraint target entities ([#2224](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2224)) ([dda36cb](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/dda36cbc11a54d636bfaac5008e324da8be0cf0c))
+
+
+### Tests
+
+* **e2e:** load the editor once per fixture file in the round-trip check ([#2247](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2247)) ([bfc6997](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/bfc699705a8f36f143c6ee43e219dcb588575265))
+* **editor:** run the editor tests on Node-RED 5 only ([#2212](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2212)) ([8255707](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/82557070dde7c332a1f26e521ec191690532d679))
+
+
+### Build System
+
+* drop Node.js 20 and Node-RED 3 from supported versions ([#2211](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2211)) ([70d773e](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/70d773e15d610b6d5e58f721fcd754c2ec652d8e))
+
+
+### Continuous Integration
+
+* announce releases on Discord from GitHub Actions ([#2263](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2263)) ([f3db56a](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/f3db56a0f474a8f5b0b1f0bde8c848f99df21d98))
+* show commit authors in the changelog ([#2214](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2214)) ([97b6d17](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/97b6d1760cfe2dbd6cfc4cc65c9ae91a4637716a))
+* stop adding issues to the project board and rename triage to needs-triage ([#2243](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2243)) ([0ab7683](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/0ab768356114737021affe0001da087676bc1b37))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @types/node to ^24.19.5 ([#2233](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2233)) ([ff5f8d3](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ff5f8d36415984b3df21ad3e805f782d940f6d60))
+* **deps:** update dependency @vuepress/plugin-copy-code to ^2.0.0-rc.144 ([#2234](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2234)) ([913e6d2](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/913e6d23cf69be8045e01301a5e044139b4e13af))
+* **deps:** update dependency @vuepress/plugin-markdown-include to v2.0.0-rc.144 ([#2240](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2240)) ([e2eeaef](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/e2eeaef8a403720f4908495bd12a11c22e91afc9))
+* **deps:** update dependency chokidar to ^6.0.1 ([#2241](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2241)) ([14bc6fe](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/14bc6fe3b5138980f37c5f13d8f3019395c93fc0))
+* **deps:** update dependency engine.io@&gt;=6 &lt;6.6.7 to ^6.6.13 ([#2244](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2244)) ([e6c931d](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/e6c931d7209bc6351aa2d273e593d2544e169b04))
+* **deps:** update dependency ip-address@&gt;=10 &lt;10.7.1 to ^10.7.7 ([#2245](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2245)) ([ee51845](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/ee5184588d112985f64a44ebecffd15bcb0cb039))
+* **deps:** update dependency js-yaml@&gt;=3 &lt;3.15.2 to ^3.15.3 ([#2249](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2249)) ([260b77e](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/260b77ea2cf362ec24569741b4afc7dc1af006bd))
+* **deps:** update dependency js-yaml@&gt;=4 &lt;4.3.2 to ^4.3.3 ([#2250](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2250)) ([7ab9718](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/7ab97182f8328f8fbf0a9391319dbefe1e14cc19))
+* **deps:** update dependency playwright to ^1.66.0 ([#2251](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2251)) ([8f80784](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8f807844b58a638e1f9e8b9b7a85a0af2ea58779))
+* **deps:** update dependency terser@&gt;=5 &lt;5.51.3 to ^5.51.4 ([#2252](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2252)) ([b64d23b](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/b64d23bd570c596d5d6bfbe23c15a98cad5fed66))
+* **deps:** update dependency undici@&gt;=7 &lt;7.30.1 to ^7.30.5 ([#2253](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2253)) ([0bdf5f8](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/0bdf5f8d95108e862ccfa26680fec29e4c4c4876))
+* **deps:** update dependency yargs to ^18.2.1 ([#2254](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2254)) ([748d5df](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/748d5df8757a2799438c10c9c3d2278a0a426934))
+* **deps:** update storybook monorepo ([#2259](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2259)) ([2e528eb](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/2e528ebc0add072594b404485c0ad6b5fafa8ad0))
+* **deps:** update vuepress monorepo ([#2260](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2260)) ([14341a8](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/14341a8df9dff7566f935f7886bb87ff9992fb1c))
+
 ## [0.87.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.86.0...v0.87.0) (2026-12-12)
 
 
