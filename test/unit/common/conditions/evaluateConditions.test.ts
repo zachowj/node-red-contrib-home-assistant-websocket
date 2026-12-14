@@ -234,6 +234,7 @@ describe('evaluateConditions', () => {
             ['kitchen', 'ends_with', ['chen'], true],
             ['kitchen', 'ends_with', ['kit'], false],
             ['kitchen', 'ends_with', [''], false],
+            ['kitchen', 'regex', [''], false],
             ['sensor_42', 'regex', ['^sensor_\\d+$'], true],
             ['Sensor', 'regex', ['^sensor'], false],
             [42, 'regex', ['^4'], true],

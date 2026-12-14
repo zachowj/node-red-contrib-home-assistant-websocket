@@ -48,11 +48,7 @@ export const operators: Record<Operator, OperatorTest> = {
     contains: text((a, b) => a.includes(b)),
     starts_with: text((a, b) => a.startsWith(b)),
     ends_with: text((a, b) => a.endsWith(b)),
-    // An unset value would otherwise make a pattern that matches everything
-    regex: (actual, [value]) =>
-        value !== undefined &&
-        value !== null &&
-        new RegExp(value as string).test(String(actual)),
+    regex: text((a, pattern) => new RegExp(pattern).test(a)),
     is_true: (actual, _, haBooleans) => isTrue(actual, haBooleans),
     is_false: (actual, _, haBooleans) => !isTrue(actual, haBooleans),
 };
