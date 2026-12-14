@@ -59,15 +59,21 @@ jobs:
         env:
           CI: true
 
-  # The editor e2e suite against a real Node-RED, split across shards
+  # The editor e2e suite against a real Node-RED. round-trip.spec.ts is about
+  # half its run time, so it gets a job of its own: Playwright's --shard splits
+  # by test count, which put nearly all of it in one shard.
   editor-e2e-shard:
     runs-on: ubuntu-latest
     strategy:
       # One shard's failure shouldn't hide the other's
       fail-fast: false
       matrix:
-        shard: [1, 2]
-    name: editor-e2e (${{ matrix.shard }}/${{ strategy.job-total }})
+        include:
+          - shard: round-trip
+            args: round-trip.spec
+          - shard: other
+            args: --grep-invert=round-trip\.spec
+    name: editor-e2e (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
       - name: Install pnpm
@@ -93,7 +99,7 @@ jobs:
       - name: pnpm build
         run: pnpm build
       - name: pnpm test:e2e
-        run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: pnpm test:e2e '${{ matrix.args }}'
         env:
           CI: true
       - name: Upload Playwright traces
