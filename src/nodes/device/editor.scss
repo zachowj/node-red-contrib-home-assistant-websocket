@@ -3,8 +3,16 @@
         text-transform: capitalize;
     }
 
-    > input[type='checkbox'] {
+    // beside the control of an `ha-full-width` row: these keep their own size
+    > input[type='checkbox'],
+    > span {
+        flex: none;
         width: auto;
+    }
+
+    > span,
+    > input + select {
+        margin-left: 4px;
     }
 
     .range-row {
@@ -28,11 +36,9 @@
     }
 }
 
-#ha-device {
-    margin-left: 4px;
-}
-
 #ha-device-event-icon {
+    // an id, to win over the row that would stretch it like a control
+    flex: none;
     margin-left: 6px;
 
     &:empty {

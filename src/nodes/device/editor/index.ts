@@ -1,12 +1,23 @@
+import '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
+
+import type { HaDeviceSelector } from '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
 import * as haOutputs from '../../../editor/components/output-properties';
 import * as haData from '../../../editor/data';
+import { element } from '../../../editor/element';
 import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
+import { i18n } from '../../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../../editor/output-properties-row';
+import { outputValueTypes } from '../../../editor/output-value-types';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import * as haUtils from '../../../editor/utils';
@@ -22,7 +33,6 @@ import { DeviceType } from '../const';
 import * as action from './action';
 import * as trigger from './trigger';
 import * as deviceUI from './ui';
-import { buildDevices } from './utils';
 
 declare const RED: EditorRED;
 
@@ -130,7 +140,9 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const SERVER_ADD = '_ADD_';
         const $server = $<HTMLSelectElement>('#node-input-server');
         const $type = $<HTMLSelectElement>('#node-input-deviceType');
-        const $device = $('#ha-device');
+        const device = element<HaDeviceSelector>('ha-device');
+        device.label = i18n('ha-device.label.device');
+        device.value = this.device;
         const $event = $<HTMLSelectElement>('#event');
 
         let event = getDevice($type.val() as string);
@@ -151,15 +163,15 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             if (serverId === currentServerId) return;
             currentServerId = serverId;
             resetElements();
-            // @ts-expect-error - VirtualSelect is not recognized
-            $device[0].setOptions(buildDevices(serverId));
+            device.serverId = serverId;
 
             if (serverId === SERVER_ADD) return;
 
-            updateEvents($device.val() as string);
+            updateEvents(device.value as string);
         });
         // read after init, which selects the default server for a new node
         currentServerId = $server.val() as string;
+        device.serverId = haServer.getSelectedServerId();
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
@@ -189,28 +201,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             if (path) $eventIcon.append(haResources.renderHaIcon(path));
         };
 
-        // Device selector
-        // @ts-expect-error - VirtualSelect is not recognized
-        VirtualSelect.init({
-            ele: '#ha-device',
-            allowNewOption: true,
-            search: true,
-            maxWidth: '70%',
-            placeholder: '',
-            selectedValue: this.device,
-            silentInitialValueSet: true,
-            hasOptionDescription: true,
-            options: buildDevices(haServer.getSelectedServerId()),
-            optionsCount: 8,
-            hideClearButton: true,
+        device.addEventListener('value-changed', (event) => {
+            updateEvents(
+                (event as CustomEvent<{ value: string }>).detail.value,
+            );
         });
-        $device.on(
-            // @ts-expect-error - no idea why this is not recognized
-            'change',
-            function (e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>) {
-                updateEvents(e.currentTarget.value);
-            },
-        );
 
         $event.on(
             'change',
@@ -245,17 +240,16 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             if (type === currentType) return;
             currentType = type;
 
-            const deviceId = $device.val() as string;
+            const deviceId = device.value as string;
             event = getDevice(type);
             resetElements();
             if (deviceId) {
                 updateEvents(deviceId);
             }
-            haOutputs.setTypes(getExtraTypes(type));
-            const propertiesList =
-                type === DeviceType.Trigger ? defaultOutputProperties : [];
-            const defaultProperties = event.setDefaultOutputs(propertiesList);
-            haOutputs.loadData(defaultProperties);
+            element<NROutputProperties>('device-outputs').valueTypes =
+                outputValueTypes(
+                    getExtraTypes(type),
+                ) as NROutputProperties['valueTypes'];
 
             $event.prev().text(type);
 
@@ -305,12 +299,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             }
 
             // ignore if selected device has already changed
-            if (data[0].device_id !== $device.val()) return;
+            if (data[0].device_id !== device.value) return;
 
             const resources = await fetchResources(data);
             // a newer request or device change may have happened meanwhile
             if (request !== eventsRequest) return;
-            if (data[0].device_id !== $device.val()) return;
+            if (data[0].device_id !== device.value) return;
             [translations, icons] = resources;
 
             const deviceType = $type.val() as string;
@@ -438,9 +432,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         };
 
         $('#dialog-form').prepend(ha.betaWarning(1467));
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: getExtraTypes($type.val() as DeviceType),
-        });
+        setOutputProperties(
+            'device-outputs',
+            this.outputProperties,
+            getExtraTypes($type.val() as DeviceType),
+        );
 
         insertSocialBar('device');
 
@@ -465,13 +461,14 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 ? events?.[eventIndex]
                 : undefined;
         if (selectedEvent && $event.data('ready') === true) {
-            this.device = $('#ha-device').val() as string;
+            this.device = element<HaDeviceSelector>('ha-device')
+                .value as string;
             this.event = selectedEvent;
             this.capabilities = deviceUI.getCapabilities(
                 $event.data('capabilities'),
             );
         }
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('device-outputs');
     },
 };
 

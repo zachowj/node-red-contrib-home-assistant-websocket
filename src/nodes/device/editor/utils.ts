@@ -1,37 +1,11 @@
-import { getAreaNameById, getDevices } from '../../../editor/data';
 import * as haServer from '../../../editor/haserver';
 import { i18n } from '../../../editor/i18n';
-import { SlimHassDevice } from '../../../types/home-assistant';
-import { VirtualSelectOption } from '../../../types/virtual-select';
 
 export enum DeviceEndpoint {
     DeviceActionCapabilities = 'deviceActionCapabilities',
     DeviceActions = 'deviceActions',
     DeviceTriggerCapabilities = 'deviceTriggerCapabilities',
     DeviceTriggers = 'deviceTriggers',
-}
-
-/**
- * Builds an array of virtual select options based on the devices associated with a server.
- *
- * @param serverId - The ID of the server.
- * @returns An array of virtual select options.
- */
-export function buildDevices(serverId: string) {
-    const devices: SlimHassDevice[] = getDevices(serverId);
-    const options: VirtualSelectOption[] = [];
-    devices.forEach((device) => {
-        options.push({
-            value: device.id,
-            label: device.name_by_user || device.name,
-            description: getAreaNameById(serverId, device.area_id),
-        });
-    });
-
-    options.sort((a, b) =>
-        (a.label || a.value).localeCompare(b.label || b.value),
-    );
-    return options;
 }
 
 /**

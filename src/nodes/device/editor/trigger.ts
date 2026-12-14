@@ -24,7 +24,3 @@ export async function getEventList(
         'ha-device.error.failed_to_fetch_actions',
     );
 }
-
-export function setDefaultOutputs(config: any) {
-    return config;
-}

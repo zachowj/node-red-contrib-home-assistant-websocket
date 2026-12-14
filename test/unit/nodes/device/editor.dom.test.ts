@@ -14,8 +14,6 @@ vi.mock('../../../../src/editor/socialbar', () => ({
 vi.mock('../../../../src/editor/components/output-properties', () => ({
     createOutputs: vi.fn(),
     getOutputs: vi.fn(() => []),
-    loadData: vi.fn(),
-    setTypes: vi.fn(),
     validate: vi.fn(),
 }));
 vi.mock('../../../../src/nodes/entity-config/editor/helpers', () => ({
@@ -74,12 +72,13 @@ function deviceHtml() {
                 <option value="trigger">trigger</option>
                 <option value="action">action</option>
             </select>
-            <div class="form-row"><div id="ha-device"></div></div>
+            <ha-ws-device-selector id="ha-device"></ha-ws-device-selector>
             <div class="form-row">
                 <label for="event">trigger</label>
                 <select id="event" disabled></select>
             </div>
             <input type="text" id="node-input-exposeAsEntityConfig" />
+            <ha-ws-output-properties id="device-outputs"></ha-ws-output-properties>
         </div>`;
 }
 
@@ -125,7 +124,6 @@ function selectedEventIndex() {
 
 describe('device editor', () => {
     beforeEach(() => {
-        vi.resetModules();
         deferredTranslations = jQuery.Deferred();
         handlers = {
             translations: () => deferredTranslations.promise(),
@@ -155,13 +153,6 @@ describe('device editor', () => {
                 nodes: {
                     eachConfig: vi.fn(),
                     node: vi.fn(),
-                },
-            },
-            VirtualSelect: {
-                init: (options: { ele: string; selectedValue?: string }) => {
-                    const ele = document.querySelector(options.ele) as any;
-                    ele.value = options.selectedValue ?? '';
-                    ele.setOptions = vi.fn();
                 },
             },
         });
