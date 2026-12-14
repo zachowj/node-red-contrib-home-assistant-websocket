@@ -7,6 +7,18 @@
         width: auto;
     }
 
+    // beside the control of an `ha-full-width` row these keep their own size,
+    // and the classes are repeated to win over its rule that stretches them
+    &.form-row.ha-full-width > input[type='checkbox'],
+    &.form-row.ha-full-width > span {
+        flex: none;
+    }
+
+    > span,
+    > input + select {
+        margin-left: 4px;
+    }
+
     .range-row {
         display: inline-flex;
         align-items: center;
@@ -28,11 +40,9 @@
     }
 }
 
-#ha-device {
-    margin-left: 4px;
-}
-
 #ha-device-event-icon {
+    // an id, to win over the row that would stretch it like a control
+    flex: none;
     margin-left: 6px;
 
     &:empty {

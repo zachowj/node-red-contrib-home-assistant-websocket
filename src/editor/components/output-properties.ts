@@ -99,19 +99,6 @@ export function getOutputs() {
     return outputs;
 }
 
-export function empty() {
-    $outputs.empty();
-}
-
-export function loadData(data: OutputProperty[]) {
-    $outputs.editableList('empty');
-    $outputs.editableList('addItems', data);
-}
-
-export function setTypes(types: string[]) {
-    _extraTypes = types;
-}
-
 export function validate(value: string): boolean {
     return (
         value === undefined ||

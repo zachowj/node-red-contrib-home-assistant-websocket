@@ -1,0 +1,239 @@
+[
+  {
+    "id": "flow-device",
+    "type": "tab",
+    "label": "device"
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 0,
+    "deviceType": "trigger",
+    "device": "device-thermometer",
+    "event": null,
+    "capabilities": [],
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-default",
+    "name": "default",
+    "y": 60
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 1,
+    "deviceType": "action",
+    "device": "device-thermometer",
+    "event": null,
+    "capabilities": [],
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "data"
+      }
+    ],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-action",
+    "name": "action",
+    "y": 120
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 0,
+    "deviceType": "trigger",
+    "device": "device-thermometer",
+    "event": null,
+    "capabilities": [],
+    "outputProperties": [
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "global",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "epoch",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expression",
+        "propertyType": "msg",
+        "value": "$foo",
+        "valueType": "jsonata"
+      },
+      {
+        "property": "config",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "flow",
+        "propertyType": "msg",
+        "value": "a.b",
+        "valueType": "flow"
+      },
+      {
+        "property": "global",
+        "propertyType": "msg",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      },
+      {
+        "property": "event",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "trigger",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-types",
+    "name": "types",
+    "y": 180
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 0,
+    "deviceType": "trigger",
+    "device": "device-not-on-server",
+    "event": null,
+    "capabilities": [],
+    "outputProperties": [
+      {
+        "property": "x",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
+    ],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-unknown",
+    "name": "unknown",
+    "y": 240
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 0,
+    "deviceType": "trigger",
+    "device": "",
+    "event": null,
+    "capabilities": [],
+    "outputProperties": [],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-empty",
+    "name": "empty",
+    "y": 300
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 1,
+    "exposeAsEntityConfig": "",
+    "inputs": 0,
+    "deviceType": "trigger",
+    "device": "device-thermometer",
+    "event": {
+      "device_id": "device-thermometer",
+      "domain": "sensor",
+      "platform": "device",
+      "type": "temperature"
+    },
+    "capabilities": [
+      {
+        "name": "above",
+        "type": "float",
+        "value": 21.5
+      },
+      {
+        "name": "for",
+        "type": "positive_time_period_dict",
+        "value": 5,
+        "unit": "minutes"
+      }
+    ],
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      }
+    ],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-event",
+    "name": "event",
+    "y": 360
+  }
+]

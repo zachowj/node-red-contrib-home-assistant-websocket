@@ -72,7 +72,7 @@ function createDeviceBoolean(field: any, store: any) {
     const id = `deviceExtra-${field.name}`;
     const value = store ? store.value : '';
     const html = `${createLabel(field.name, id)}        
-        <input type="checkbox" id="${id}" style="width: auto" value="${value}"/>        
+        <input type="checkbox" id="${id}" value="${value}"/>        
         `;
 
     return wrapWithRow(html);
@@ -83,7 +83,7 @@ function createDeviceFloat(field: any, store: any) {
     const value = store ? store.value : '';
     let html = `
         ${createLabel(field.name, id)}
-        <input type="text" id="${id}" style="width: 35%" value="${value}"/>        
+        <input type="text" id="${id}" value="${value}"/>        
         `;
     if (field.description && field.description.suffix) {
         html += `<span>${field.description.suffix}</span>`;
@@ -153,8 +153,8 @@ function createDeviceDuration(field: Record<string, any>, store: any) {
     };
     const html = `
         ${createLabel(field.name, id)}
-        <input type="text" id="${id}" style="width: 35%" value="${value}"/>
-        <select id="${id}Units" style="width: 35%">
+        <input type="text" id="${id}" value="${value}"/>
+        <select id="${id}Units">
             <option value="seconds" ${selected('seconds')}>${
                 i18n.seconds
             }</option>
@@ -182,7 +182,7 @@ function createDeviceSelect(
 
     const html = `
         ${createLabel(field.name, id)}
-        <select id="${id}" style="width: 70%">
+        <select id="${id}">
         ${options.join('')}
         </select>        
         `;
@@ -197,7 +197,7 @@ function createDeviceString(
     const value = store ? store.value : '';
     const html = `
         ${createLabel(field.name, id)}
-        <input type="text" id="${id}" style="width: 70%" value="${value}"/>
+        <input type="text" id="${id}" value="${value}"/>
         `;
     return wrapWithRow(html);
 }
@@ -206,12 +206,16 @@ function createDeviceError(text: string, opts: any = {}) {
     const html = `<label class="error"><i class="fa fa-exclamation-triangle"></i> Error</label>${text} -- <a href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/new?title=[Device Node] Unknown extra type: ${
         opts.type
     }" target="_blank"> ${haI18n('ha-device.error.report')}</a>`;
-    return wrapWithRow(html);
+    // text and a link, not a label and its control
+    return wrapWithRow(html, ['deviceExtra']);
 }
 
 function wrapWithRow(ele: JQuery, cls?: string[]): JQuery;
 function wrapWithRow(ele: string, cls?: string[]): string;
-function wrapWithRow(ele: unknown, cls: string[] = ['deviceExtra']): unknown {
+function wrapWithRow(
+    ele: unknown,
+    cls: string[] = ['deviceExtra', 'ha-full-width'],
+): unknown {
     if (ele instanceof $) {
         return $(`<div class="form-row ${cls.join(' ')}"></div>`).append(
             ele as JQuery,

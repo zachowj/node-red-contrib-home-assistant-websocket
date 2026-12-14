@@ -1,0 +1,230 @@
+import { expect } from '@playwright/test';
+
+import {
+    box,
+    done,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
+
+test('device picker follows the selected server', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-default');
+    const picker = editor.getByRole('combobox', {
+        name: 'Device',
+        exact: true,
+    });
+
+    await expect(picker).toContainText('Thermometer');
+    await editor.waitForTimeout(600);
+    await editor.locator('#node-input-server').selectOption('e2e-server-other');
+    await expect(picker).toContainText('device-thermometer');
+    await expect(editor.locator('#ha-device .status')).toContainText(
+        'No data from Home Assistant yet',
+    );
+});
+
+test('the picker and plain controls align when the tray is wide', async ({
+    editor,
+}) => {
+    await openNode(editor, 'device-default');
+    await editor
+        .locator('#dialog-form')
+        .evaluate((form) => (form.style.width = '900px'));
+    const name = await box(editor, '#node-input-name');
+    const outputs = await box(editor, '#device-outputs');
+    for (const selector of [
+        '#ha-device .input-row',
+        '.form-row:has(#node-input-server) > div',
+        '#node-input-deviceType',
+        '#event',
+    ]) {
+        const control = await box(editor, selector);
+        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
+        expect(
+            Math.abs(control.x + control.width - outputs.x - outputs.width),
+            selector,
+        ).toBeLessThanOrEqual(1);
+    }
+});
+
+const triggerRows = [
+    {
+        property: 'payload',
+        propertyType: 'msg',
+        value: '',
+        valueType: 'eventData',
+    },
+    {
+        property: 'topic',
+        propertyType: 'msg',
+        value: '',
+        valueType: 'triggerId',
+    },
+];
+
+test('switching trigger and action swaps the offered types and default rows', async ({
+    editor,
+}) => {
+    await openNode(editor, 'device-default');
+    const outputs = editor.locator('#device-outputs');
+    const types = () =>
+        outputs.evaluate((el: any) =>
+            el.valueTypes.map((type: any) =>
+                typeof type === 'string' ? type : type.value,
+            ),
+        );
+    const rows = () => outputs.evaluate((el: any) => el.value);
+    expect(await types()).toContain('eventData');
+    expect(await types()).toContain('triggerId');
+    await editor.locator('#node-input-deviceType').selectOption('action');
+    await expect.poll(types).toContain('data');
+    expect(await types()).not.toContain('eventData');
+    expect(await rows()).toEqual([]);
+    await editor.locator('#node-input-deviceType').selectOption('trigger');
+    await expect.poll(types).toContain('eventData');
+    expect(await rows()).toEqual(triggerRows);
+    await editor.locator('#node-input-deviceType').selectOption('action');
+    await done(editor);
+    expect(
+        (await exportNode(editor, 'device-default')).outputProperties,
+    ).toEqual([]);
+});
+
+test('switching to action keeps rows that are not the defaults', async ({
+    editor,
+}) => {
+    await openNode(editor, 'device-types');
+    const { outputProperties } = await exportNode(editor, 'device-types');
+    await editor.locator('#node-input-deviceType').selectOption('action');
+    await done(editor);
+    expect(await exportNode(editor, 'device-types')).toMatchObject({
+        deviceType: 'action',
+        outputProperties,
+    });
+});
+
+test('selecting a device loads and saves its trigger and capability', async ({
+    editor,
+}) => {
+    const trigger = {
+        device_id: 'device-thermometer',
+        domain: 'sensor',
+        platform: 'device',
+        type: 'temperature',
+    };
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({ json: { success: true, data: [trigger] } }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) =>
+            route.fulfill({
+                json: {
+                    success: true,
+                    data: [{ name: 'threshold', type: 'float' }],
+                },
+            }),
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-empty');
+    await editor.getByRole('combobox', { name: 'Device', exact: true }).click();
+    await editor
+        .locator('#ha-device [role="option"]')
+        .filter({ hasText: 'Thermometer' })
+        .click();
+    await expect(editor.locator('#event')).toBeEnabled();
+    await editor.locator('#deviceExtra-threshold').fill('12');
+    await done(editor);
+    expect(await exportNode(editor, 'device-empty')).toMatchObject({
+        device: 'device-thermometer',
+        event: trigger,
+        capabilities: [{ name: 'threshold', type: 'float', value: 12 }],
+    });
+});
+
+test('the event row and its extra fields widen with the tray', async ({
+    editor,
+}) => {
+    const trigger = {
+        device_id: 'device-thermometer',
+        domain: 'sensor',
+        platform: 'device',
+        type: 'temperature',
+    };
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({ json: { success: true, data: [trigger] } }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) =>
+            route.fulfill({
+                json: {
+                    success: true,
+                    data: [
+                        {
+                            name: 'above',
+                            type: 'float',
+                            description: { suffix: 'deg' },
+                        },
+                        { name: 'flag', type: 'boolean' },
+                        { name: 'for', type: 'positive_time_period_dict' },
+                        { name: 'level', type: 'integer', valueMax: 10 },
+                        { name: 'mode', type: 'select', options: [['a', 'A']] },
+                        { name: 'note', type: 'string' },
+                    ],
+                },
+            }),
+    );
+    await editor.route('**/homeassistant/icons/**', (route) =>
+        route.fulfill({ json: { sensor: { _: { default: 'M0 0h24v24z' } } } }),
+    );
+    await openNode(editor, 'device-default');
+    await editor
+        .locator('#dialog-form')
+        .evaluate((form) => (form.style.width = '900px'));
+    await expect(editor.locator('#deviceExtra-note')).toBeVisible();
+    await expect(editor.locator('#ha-device-event-icon svg')).toBeVisible();
+
+    const name = await box(editor, '#node-input-name');
+    const end = name.x + name.width;
+    const rightEdge = async (selector: string) => {
+        const control = await box(editor, selector);
+        return control.x + control.width;
+    };
+    for (const selector of [
+        '#ha-device-event-icon',
+        // the unit after the input
+        '.deviceExtra > span',
+        '#deviceExtra-forUnits',
+        '.deviceExtra .range-row',
+        '#deviceExtra-mode',
+        '#deviceExtra-note',
+    ]) {
+        expect(
+            Math.abs((await rightEdge(selector)) - end),
+            selector,
+        ).toBeLessThanOrEqual(1);
+    }
+    for (const selector of [
+        '#event',
+        '#deviceExtra-above',
+        '#deviceExtra-for',
+        '.deviceExtra .range-row',
+        '#deviceExtra-mode',
+        '#deviceExtra-note',
+    ]) {
+        const control = await box(editor, selector);
+        expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
+    }
+    // what sits beside a control takes only its own room
+    for (const selector of [
+        '#ha-device-event-icon',
+        '#deviceExtra-flag',
+        '.deviceExtra > span',
+    ]) {
+        expect((await box(editor, selector)).width, selector).toBeLessThan(40);
+    }
+});
