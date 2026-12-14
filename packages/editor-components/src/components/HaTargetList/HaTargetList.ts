@@ -4,6 +4,7 @@ import '../HaSelector/HaEntitySelector.js';
 import '../HaSelector/HaFloorSelector.js';
 import '../HaSelector/HaLabelSelector.js';
 import '../NREditableList/NREditableList.js';
+import './HaEntityMatches.js';
 
 import { css, LitElement, nothing, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -122,6 +123,14 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
             /* The space other rows leave below them */
             margin-bottom: 12px;
         }
+
+        /* Level with the row's field, below its label: a row grows downwards
+           with its matches. 20px of label, 4px of gap, and half of what the
+           24px button leaves of the 34px field. */
+        ha-ws-editable-list {
+            --nrwc-list-button-align: flex-start;
+            --nrwc-list-button-offset: 29px;
+        }
     `;
 
     override connectedCallback() {
@@ -213,9 +222,9 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
             /* eslint-enable lit/binding-positions, lit/no-invalid-html */
         }
         return html`<div>
-            <label style="display: flex; flex-direction: column"
+            <label style="display: flex; flex-direction: column; gap: 4px"
                 ><span
-                    style="color: var(--nrwc-text-color-placeholder, var(--red-ui-secondary-text-color, #888)); font-size: 11px; font-weight: 500"
+                    style="line-height: 20px; color: var(--nrwc-text-color-placeholder, var(--red-ui-secondary-text-color, #888)); font-size: 11px; font-weight: 500"
                     >${kind}</span
                 ><input
                     type="text"
@@ -261,11 +270,10 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                 matches.length === 0
                     ? html`<div>${t('targets.noMatches')}</div>`
                     : this._openPreviews.has(row)
-                      ? html`<ul
-                            style="max-height: 150px; margin: 3px 0; overflow: auto"
-                        >
-                            ${matches.map((id) => html`<li>${id}</li>`)}
-                        </ul>`
+                      ? html`<ha-ws-entity-matches
+                            server-id=${this.serverId}
+                            .ids=${matches}
+                        ></ha-ws-entity-matches>`
                       : nothing
             }
         </details>`;

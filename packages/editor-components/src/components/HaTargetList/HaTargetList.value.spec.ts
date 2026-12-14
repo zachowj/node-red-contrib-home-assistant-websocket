@@ -344,6 +344,13 @@ describe('the match preview', () => {
         // `toggle` fires in a later task
         await new Promise((resolve) => setTimeout(resolve));
         await settle(el);
+        for (const matches of list(el).querySelectorAll(
+            'ha-ws-entity-matches',
+        )) {
+            await matches.updateComplete;
+            await matches.shadowRoot!.querySelector('ha-ws-listbox')!
+                .updateComplete;
+        }
     }
 
     const preview = (el: HaTargetList, index: number) => {
@@ -351,9 +358,12 @@ describe('the match preview', () => {
         return (
             details && {
                 summary: details.querySelector('summary')!.textContent!.trim(),
-                matches: [...details.querySelectorAll('li')].map((li) =>
-                    li.textContent!.trim(),
-                ),
+                // jsdom has no layout, so the list renders no rows
+                matches:
+                    details
+                        .querySelector('ha-ws-entity-matches')
+                        ?.shadowRoot!.querySelector('ha-ws-listbox')!
+                        .items.map((item) => item.value) ?? [],
             }
         );
     };
@@ -401,7 +411,7 @@ describe('the match preview', () => {
         const { el } = await mount(ENTITY_TYPES, { substring: ['hall'] });
         await open(el, 0);
         type(el, 0, 'back');
-        await settle(el);
+        await open(el);
         expect(preview(el, 0)!.matches).toEqual(['binary_sensor.back_door']);
     });
 
@@ -415,6 +425,7 @@ describe('the match preview', () => {
         await open(el, 0);
         fake.set('one', 'entities', entities(['switch.hall']));
         await settle(el);
+        await open(el);
         expect(preview(el, 0)!.matches).toEqual(['switch.hall']);
 
         el.serverId = 'two';

@@ -80,6 +80,11 @@ ha-ws-listbox .nrwc-option[data-active],
 ha-ws-listbox .nrwc-option:hover:not([aria-disabled='true']) {
     background: var(--nrwc-background-hover, #e6e6e6);
 }
+ha-ws-listbox[readonly] .nrwc-option { cursor: default; }
+/* nothing is about to be picked until the keyboard is in the list */
+ha-ws-listbox[readonly] .nrwc-option[data-active]:not(:focus):not(:hover) {
+    background: transparent;
+}
 ha-ws-listbox .nrwc-option:focus-visible,
 ha-ws-listbox[virtual-focus] .nrwc-option[data-active] {
     box-shadow: inset 0 0 0 1px var(--nrwc-focus-ring-color, #ad1625);
@@ -98,6 +103,8 @@ ha-ws-listbox[virtual-focus] .nrwc-option[data-active] {
  *   nothing: set `activeIndex` for that.
  * - otherwise roving tabindex: the active option is the only tab stop, and
  *   arrow keys, Home/End and type-ahead move focus.
+ *
+ * With `readonly`, rows can be scrolled through but not picked.
  *
  * Rows have a fixed height (`rowHeight`, default 28px) so the list can scroll
  * to an unrendered index by arithmetic.
@@ -131,6 +138,9 @@ export class NRListbox extends LitElement {
     @property() label = '';
     @property({ type: Boolean, reflect: true, attribute: 'virtual-focus' })
     virtualFocus = false;
+
+    /** A list to look through: nothing can be picked. */
+    @property({ type: Boolean, reflect: true }) readonly = false;
 
     @property({ type: Number, attribute: 'row-height' }) rowHeight = 28;
     /** Put descriptions under the labels; needs a `rowHeight` for two lines. */
@@ -337,7 +347,7 @@ export class NRListbox extends LitElement {
 
     private _select(index: number): void {
         const item = this.items[index];
-        if (!item || item.disabled) return;
+        if (this.readonly || !item || item.disabled) return;
         this._activeIndex = index;
         if (!this.virtualFocus && this._hasFocus) this._focusActive();
         this.value = item.value;

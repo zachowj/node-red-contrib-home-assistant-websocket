@@ -70,14 +70,24 @@ export const Entities: Story = {
         const rows = list(canvasElement);
 
         await userEvent.click(shadow(rows, 'details summary'));
-        await expect(
-            shadowAll(rows, 'details li').map((li) => li.textContent),
-        ).toEqual(['binary_sensor.back_door', 'sensor.front_door']);
+        const matches = () =>
+            shadowAll(
+                shadow(rows, 'details ha-ws-entity-matches'),
+                '[role="option"]',
+            );
+        await waitFor(() =>
+            expect(matches().map((option) => option.dataset.value)).toEqual([
+                'binary_sensor.back_door',
+                'sensor.front_door',
+            ]),
+        );
+        // the matches are not to pick from
+        await userEvent.click(matches()[0]);
+        await expect(matches()[0]).toHaveAttribute('aria-selected', 'false');
+        await expect(args.onChange).not.toHaveBeenCalled();
 
         await retype(userEvent, shadow(rows, 'input'), 'front');
-        await waitFor(() =>
-            expect(shadowAll(rows, 'details li')).toHaveLength(1),
-        );
+        await waitFor(() => expect(matches()).toHaveLength(1));
         await expect(args.onChange).toHaveBeenLastCalledWith({
             entity: ['light.hall'],
             substring: ['front'],
