@@ -120,6 +120,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** A static list, offered instead of the server's data. */
     @property({ type: Array }) items?: HaSelectorItem[];
 
+    /** Restrict offered ids without changing the saved selection. */
+    @property({ attribute: false }) allowedIds?: readonly string[];
+
     // Node-RED's validation marks the field it binds to with `input-error`
     @property({ attribute: 'class' }) _hostClass: string | null = null;
 
@@ -264,7 +267,10 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** The matching items, then a "Use …" row for text that is no item's id. */
     private _buildRows(): ListboxItem[] {
-        const offered = this._offered;
+        const allowed = this.allowedIds && new Set(this.allowedIds);
+        const offered = allowed
+            ? this._offered.filter((item) => allowed.has(item.value))
+            : this._offered;
         const matches = filterItems(offered, this._search).map(
             ({ value, label, description, icon }) => ({
                 value,

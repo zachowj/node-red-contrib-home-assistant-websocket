@@ -1,19 +1,33 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaActionSelector } from '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
+import {
+    cleanTargets,
+    type HaTargetList,
+    type TargetType,
+} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
-import IdSelector, {
-    getSelectedIds,
-} from '../../../editor/components/idSelector/IdSelector';
 import * as haOutputs from '../../../editor/components/output-properties';
+import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haServer from '../../../editor/haserver';
 import { i18n } from '../../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import { loadExampleData, updateServiceSelection } from './service-table';
+import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
-import { buildDomainServices } from './utils';
 
 declare const RED: EditorRED;
 
@@ -98,94 +112,67 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const $haAction = $('#ha-action');
-        let lastServerId = '';
-        haServer.init(this, '#node-input-server', function (serverId) {
-            if (serverId === lastServerId) {
-                return;
-            }
-            lastServerId = serverId;
-            updateServiceSelection();
-            idSelector.refreshOptions();
-            const services = haServer.getServices();
-            // @ts-expect-error - VirtualSelect is not recognized
-            $haAction[0].setOptions(buildDomainServices(services), true);
-        });
-
-        // Action selector
-        // @ts-expect-error - VirtualSelect is not recognized
-        VirtualSelect.init({
-            ele: '#ha-action',
-            allowNewOption: true,
-            search: true,
-            maxWidth: '70%',
-            placeholder: '',
-            selectedValue: this.action,
-            silentInitialValueSet: true,
-            hasOptionDescription: true,
-            options: buildDomainServices(haServer.getServices()),
-            optionsCount: 8,
-        });
-
-        // Target selectors
-        const idSelector = new IdSelector({
-            element: '#target-list',
-            types: [
-                IdSelectorType.Entity,
-                IdSelectorType.Device,
-                IdSelectorType.Area,
-                IdSelectorType.Floor,
-                IdSelectorType.Label,
-            ],
-            headerText: i18n('ha-action.label.targets'),
-            filter: getTargetFilters(),
-        });
-        const ids = {
-            [IdSelectorType.Floor]: this.floorId,
-            [IdSelectorType.Area]: this.areaId,
-            [IdSelectorType.Device]: this.deviceId,
-            [IdSelectorType.Entity]: this.entityId,
-            [IdSelectorType.Label]: this.labelId,
+        const action = element<HaActionSelector>('ha-action');
+        const targets = element<HaTargetList>('target-list');
+        const types: TargetType[] = [
+            IdSelectorType.Entity,
+            IdSelectorType.Device,
+            IdSelectorType.Area,
+            IdSelectorType.Floor,
+            IdSelectorType.Label,
+        ];
+        action.label = i18n('ha-action.label.action');
+        action.value = this.action;
+        targets.label = i18n('ha-action.label.targets');
+        targets.types = types;
+        targets.value = {
+            floor: this.floorId,
+            area: this.areaId,
+            device: this.deviceId,
+            entity: this.entityId,
+            label: this.labelId,
         };
-        Object.entries(ids).forEach(([type, ids]) => {
-            ids?.forEach((id) => {
-                idSelector.addId(type as IdSelectorType, id);
+        const refresh = (clear: boolean) => {
+            updateServiceSelection();
+            targets.allowedIds = allowedTargetIds(getTargetFilters(), {
+                entities: haServer.getEntities(),
+                entityRegistry: haServer.getEntityRegistry(),
+                devices: haServer.getDevices(),
+                areas: haServer.getAreas(),
+                floors: haServer.getFloors(),
+                labels: haServer.getLabels(),
             });
+            const show =
+                getValidTargets(action.value as string) === ValidTarget.All;
+            targets.style.display = show ? '' : 'none';
+            if (!show && clear) targets.value = {};
+        };
+        action.addEventListener('value-changed', () => refresh(true));
+        haServer.init(this, '#node-input-server', (serverId) => {
+            action.serverId = serverId;
+            targets.serverId = serverId;
+            refresh(false);
         });
+        action.serverId = targets.serverId = haServer.getSelectedServerId();
+        refresh(false);
 
-        // Update lists when action changes
-        $haAction
-            .on('change', () => {
-                updateServiceSelection();
-                idSelector.updateFilter(getTargetFilters());
-                const action = $haAction.val() as string;
-                const showTargets = getValidTargets(action) === ValidTarget.All;
-                const $formRow = $('#target-list').parents('.form-row');
-                $formRow.toggle(showTargets);
-                if (!showTargets) {
-                    idSelector.clear();
-                }
-            })
-            .trigger('change');
-
-        // Data field
-        const $data = $('#node-input-data');
-        const $dataType = $('#node-input-dataType');
-        $data.typedInput({
-            default: TypedInputTypes.JSONata,
-            types: [TypedInputTypes.JSONata, TypedInputTypes.JSON],
-            typeField: '#node-input-dataType',
-        });
-        $data.on('change', () => {
+        const dataRow = element<NRCompoundField>('action-data');
+        dataRow.label = i18n('ha-action.label.data');
+        const data = element<NRTypedInput>('node-input-data');
+        data.label = dataRow.label;
+        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
+        const updateDataType = () =>
             $('#mustacheAltTags').toggle(
-                $dataType.val() === TypedInputTypes.JSON,
+                $('#node-input-dataType').val() === TypedInputTypes.JSON,
             );
-        });
+        data.addEventListener('change', updateDataType);
+        updateDataType();
 
-        // Output properties
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: ['sentData', 'results', 'msg'],
-        });
+        setOutputProperties('action-outputs', this.outputProperties, [
+            'sentData',
+            'results',
+            'msg',
+        ]);
 
         // Service data info
         $('#example-data').on('click', loadExampleData);
@@ -193,21 +180,22 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         insertSocialBar('action');
     },
     oneditsave: function () {
-        this.action = $('#ha-action').val() as string;
+        this.action = element<HaActionSelector>('ha-action').value as string;
         // TODO: Remove with version 1.0
         // Here so input overrides still work
         if (this.action.indexOf('.') !== -1) {
             [this.domain, this.service] = this.action.split('.');
         }
 
-        const targets = getSelectedIds('#target-list');
-        this.floorId = targets[IdSelectorType.Floor];
-        this.areaId = targets[IdSelectorType.Area];
-        this.deviceId = targets[IdSelectorType.Device];
-        this.entityId = targets[IdSelectorType.Entity];
-        this.labelId = targets[IdSelectorType.Label];
+        const list = element<HaTargetList>('target-list');
+        const targets = cleanTargets(list.value, list.types);
+        this.floorId = targets.floor;
+        this.areaId = targets.area;
+        this.deviceId = targets.device;
+        this.entityId = targets.entity;
+        this.labelId = targets.label;
 
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('action-outputs');
     },
 };
 

@@ -1,3 +1,6 @@
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import { element } from '../../../editor/element';
 import * as haServer from '../../../editor/haserver';
 import { getNormalizedDomainServices } from './utils';
 
@@ -62,8 +65,6 @@ export const updateServiceSelection = () => {
 
 // Load example data into data field
 export const loadExampleData = () => {
-    const $data = $('#node-input-data');
-
     const [domain, service] = getNormalizedDomainServices();
     const server = $('#node-input-server').val() as string;
     if (domain && service && server) {
@@ -105,7 +106,8 @@ export const loadExampleData = () => {
                 {} as Record<string, any>,
             );
             if (Object.keys(exampleData).length) {
-                $data.typedInput('value', JSON.stringify(exampleData));
+                const data = element<NRTypedInput>('node-input-data');
+                data.value = JSON.stringify(exampleData);
             }
         }
     }
