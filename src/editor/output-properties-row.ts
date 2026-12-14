@@ -9,6 +9,17 @@ import { OutputProperty } from './types';
 const row = (id: string) => element<NROutputProperties>(id);
 
 /**
+ * Changes what a node editor's `<ha-ws-output-properties>` offers. Its rows
+ * stay as they are. `extraTypes` names the node's own value types (see
+ * `outputValueTypes`).
+ */
+export function setOutputTypes(id: string, extraTypes: string[] = []): void {
+    row(id).valueTypes = outputValueTypes(
+        extraTypes,
+    ) as NROutputProperties['valueTypes'];
+}
+
+/**
  * Fills a node editor's `<ha-ws-output-properties>`, for `oneditprepare`.
  * `extraTypes` names the node's own value types (see `outputValueTypes`).
  */
@@ -17,11 +28,8 @@ export function setOutputProperties(
     properties: OutputProperty[] | undefined,
     extraTypes: string[] = [],
 ): void {
-    const outputs = row(id);
-    outputs.valueTypes = outputValueTypes(
-        extraTypes,
-    ) as NROutputProperties['valueTypes'];
-    outputs.value = properties as NROutputProperties['value'];
+    setOutputTypes(id, extraTypes);
+    row(id).value = properties as NROutputProperties['value'];
 }
 
 /** What the row holds now, for `oneditsave`. */

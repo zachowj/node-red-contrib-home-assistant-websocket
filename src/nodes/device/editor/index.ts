@@ -1,7 +1,6 @@
 import '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
 
 import type { HaDeviceSelector } from '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
-import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
@@ -16,8 +15,8 @@ import { i18n } from '../../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    setOutputTypes,
 } from '../../../editor/output-properties-row';
-import { outputValueTypes } from '../../../editor/output-value-types';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import * as haUtils from '../../../editor/utils';
@@ -98,6 +97,21 @@ const defaultOutputProperties: OutputProperty[] = [
         valueType: 'triggerId',
     },
 ];
+
+/** The rows a node of that type starts with. */
+const defaultRows = (type: string): OutputProperty[] =>
+    type === DeviceType.Trigger
+        ? defaultOutputProperties.map((row) => ({ ...row }))
+        : [];
+
+function isDefaultRows(rows: OutputProperty[], type: string): boolean {
+    const defaults = defaultRows(type);
+    return (
+        rows.length === defaults.length &&
+        haUtils.compareObjects(rows, defaults) &&
+        haUtils.compareObjects(defaults, rows)
+    );
+}
 
 const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
@@ -238,6 +252,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             const type = e.currentTarget.value as DeviceType;
             // Node-RED's own change event on open doesn't change the type
             if (type === currentType) return;
+            // rows the user hasn't touched move to the new type's defaults
+            const untouched = isDefaultRows(
+                getOutputProperties('device-outputs'),
+                currentType,
+            );
             currentType = type;
 
             const deviceId = device.value as string;
@@ -246,10 +265,15 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             if (deviceId) {
                 updateEvents(deviceId);
             }
-            element<NROutputProperties>('device-outputs').valueTypes =
-                outputValueTypes(
+            if (untouched) {
+                setOutputProperties(
+                    'device-outputs',
+                    defaultRows(type),
                     getExtraTypes(type),
-                ) as NROutputProperties['valueTypes'];
+                );
+            } else {
+                setOutputTypes('device-outputs', getExtraTypes(type));
+            }
 
             $event.prev().text(type);
 

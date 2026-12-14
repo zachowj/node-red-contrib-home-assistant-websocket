@@ -50,7 +50,22 @@ test('the picker and plain controls align when the tray is wide', async ({
     }
 });
 
-test('switching trigger and action updates offered output types without changing stored types', async ({
+const triggerRows = [
+    {
+        property: 'payload',
+        propertyType: 'msg',
+        value: '',
+        valueType: 'eventData',
+    },
+    {
+        property: 'topic',
+        propertyType: 'msg',
+        value: '',
+        valueType: 'triggerId',
+    },
+];
+
+test('switching trigger and action swaps the offered types and default rows', async ({
     editor,
 }) => {
     await openNode(editor, 'device-default');
@@ -61,31 +76,34 @@ test('switching trigger and action updates offered output types without changing
                 typeof type === 'string' ? type : type.value,
             ),
         );
+    const rows = () => outputs.evaluate((el: any) => el.value);
     expect(await types()).toContain('eventData');
     expect(await types()).toContain('triggerId');
     await editor.locator('#node-input-deviceType').selectOption('action');
     await expect.poll(types).toContain('data');
     expect(await types()).not.toContain('eventData');
+    expect(await rows()).toEqual([]);
     await editor.locator('#node-input-deviceType').selectOption('trigger');
     await expect.poll(types).toContain('eventData');
+    expect(await rows()).toEqual(triggerRows);
     await editor.locator('#node-input-deviceType').selectOption('action');
     await done(editor);
     expect(
         (await exportNode(editor, 'device-default')).outputProperties,
-    ).toEqual([
-        {
-            property: 'payload',
-            propertyType: 'msg',
-            value: '',
-            valueType: 'eventData',
-        },
-        {
-            property: 'topic',
-            propertyType: 'msg',
-            value: '',
-            valueType: 'triggerId',
-        },
-    ]);
+    ).toEqual([]);
+});
+
+test('switching to action keeps rows that are not the defaults', async ({
+    editor,
+}) => {
+    await openNode(editor, 'device-types');
+    const { outputProperties } = await exportNode(editor, 'device-types');
+    await editor.locator('#node-input-deviceType').selectOption('action');
+    await done(editor);
+    expect(await exportNode(editor, 'device-types')).toMatchObject({
+        deviceType: 'action',
+        outputProperties,
+    });
 });
 
 test('selecting a device loads and saves its trigger and capability', async ({
