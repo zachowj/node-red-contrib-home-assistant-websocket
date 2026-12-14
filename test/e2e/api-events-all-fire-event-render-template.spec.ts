@@ -43,6 +43,17 @@ for (const [id, libRow, controls] of [
     });
 }
 
+test('events: all: the all events alert wraps instead of widening the tray', async ({
+    editor,
+}) => {
+    await openNode(editor, 'events-all-default');
+    await expect(editor.locator('#eventAlert')).toBeVisible();
+    // the narrowest a tray opens
+    await expect
+        .poll(async () => (await box(editor, '.red-ui-tray')).width)
+        .toBe(500);
+});
+
 test('api: saves the typed data and an added output', async ({ editor }) => {
     const id = 'api-default';
     await openNode(editor, id);
