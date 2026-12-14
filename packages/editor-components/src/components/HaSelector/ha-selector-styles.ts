@@ -115,12 +115,12 @@ export const haSelectorStyles = css`
         text-overflow: ellipsis;
     }
 
-    .id,
+    .detail,
     .placeholder {
         color: ${mutedColor};
     }
 
-    .id,
+    .detail,
     .not-found {
         font-size: 11px;
     }

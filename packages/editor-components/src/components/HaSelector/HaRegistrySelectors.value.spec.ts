@@ -73,9 +73,10 @@ describe('ha-ws-device-selector', () => {
     it('names devices and describes them by their area', async () => {
         const { el, changes } = await mount(TAG, { value: 'd1' });
         expect(shown(el, '#control .name')).toBe('Hue bulb');
+        expect(shown(el, '#control .detail')).toBe('Kitchen');
         expect(await offered(el)).toEqual([
             ['d1', 'Hue bulb', 'Kitchen'],
-            ['d2', 'Kettle plug', 'picker.noArea'],
+            ['d2', 'Kettle plug', undefined],
         ]);
         expect(el.value).toBe('d1');
         expect(changes).toEqual([]);
@@ -86,14 +87,14 @@ describe('ha-ws-device-selector', () => {
         const { el } = await mount(TAG);
         expect(await offered(el)).toEqual([
             ['d1', 'd1', 'Kitchen'],
-            ['d2', 'd2', 'picker.noArea'],
+            ['d2', 'd2', undefined],
         ]);
     });
 
-    it('says "no area" for an area the server does not have', async () => {
+    it('describes no area the server does not have', async () => {
         fake.set('one', 'devices', [{ id: 'd1', area_id: 'gone' }]);
         const { el } = await mount(TAG);
-        expect(await offered(el)).toEqual([['d1', 'd1', 'picker.noArea']]);
+        expect(await offered(el)).toEqual([['d1', 'd1', undefined]]);
     });
 
     it('fills in the area name when the areas arrive later', async () => {
@@ -123,17 +124,18 @@ describe('ha-ws-area-selector', () => {
         await import('./HaAreaSelector.js');
         fake.set('one', 'areas', [
             { area_id: 'kitchen', name: 'Kitchen' },
-            { area_id: 'attic', name: 'Loft' },
+            { area_id: 'attic', name: 'Loft', floor_id: 'up' },
         ]);
+        fake.set('one', 'floors', [{ floor_id: 'up', name: 'Upstairs' }]);
     });
 
-    it('names areas and describes them by their id', async () => {
+    it('names areas and describes them by their floor', async () => {
         const { el, changes } = await mount(TAG, { value: 'attic' });
         expect(shown(el, '#control .name')).toBe('Loft');
-        expect(shown(el, '#control .id')).toBe('attic');
+        expect(shown(el, '#control .detail')).toBe('Upstairs');
         expect(await offered(el)).toEqual([
-            ['kitchen', 'Kitchen', 'kitchen'],
-            ['attic', 'Loft', 'attic'],
+            ['kitchen', 'Kitchen', undefined],
+            ['attic', 'Loft', 'Upstairs'],
         ]);
         expect(changes).toEqual([]);
     });
@@ -158,8 +160,8 @@ describe.each([
             { floor_id: 'ground', name: 'Downstairs' },
         ],
         rows: [
-            ['ground', 'Downstairs', 'ground'],
-            ['up', 'Upstairs', 'up'],
+            ['ground', 'Downstairs', undefined],
+            ['up', 'Upstairs', undefined],
         ],
     },
     {
@@ -171,8 +173,8 @@ describe.each([
             { label_id: 'heat', name: 'Heating' },
         ],
         rows: [
-            ['heat', 'Heating', 'heat'],
-            ['night', 'Night', 'night'],
+            ['heat', 'Heating', undefined],
+            ['night', 'Night', undefined],
         ],
     },
     {

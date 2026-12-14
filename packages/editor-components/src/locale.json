@@ -29,7 +29,6 @@
       "copy": "Copy ID",
       "empty": "No items available.",
       "name": "Picker",
-      "noArea": "No area",
       "notFound": "not found on this server",
       "remove": "Remove __name__",
       "results": "Results: __count__",

@@ -68,7 +68,7 @@ export class HaEntitySelector extends HaRegistrySelector {
         HaRegistrySelector.styles,
         css`
             /* the id, under the name, as Home Assistant shows it */
-            :host(:not([data-names-below])) .id,
+            :host(:not([data-names-below])) .detail,
             :host(:not([data-names-below])) ha-ws-listbox .nrwc-description {
                 font-family: var(
                     --nrwc-font-family-monospace,

@@ -7,7 +7,8 @@ import {
 
 /**
  * Area selector. Offers the areas of the server given as `server-id`, named by
- * their name or their id as the server config says.
+ * their name or their id as the server config says, and described by their floor
+ * (by their name when ids are shown), in the list and in the field.
  *
  * ## Events
  *
@@ -17,7 +18,10 @@ import {
  * @tag ha-ws-area-selector
  */
 export class HaAreaSelector extends HaRegistrySelector {
-    protected override readonly _kinds: readonly HaDataKind[] = ['areas'];
+    protected override readonly _kinds: readonly HaDataKind[] = [
+        'areas',
+        'floors',
+    ];
 
     protected override _itemsFrom(
         source: HaDataSource,
@@ -25,13 +29,27 @@ export class HaAreaSelector extends HaRegistrySelector {
     ): HaSelectorItem[] | undefined {
         const byId = source.displayMode(serverId, 'area') === 'id';
 
+        const floors = new Map(
+            source
+                .get(serverId, 'floors')
+                ?.map(({ floor_id: floorId, name }) => [floorId, name]),
+        );
+
         return source
             .get(serverId, 'areas')
-            ?.map(({ area_id: id, name }) =>
+            ?.map(({ area_id: id, name, floor_id: floorId }) =>
                 byId
                     ? { value: id, label: id, description: name }
-                    : { value: id, label: name, description: id },
+                    : {
+                          value: id,
+                          label: name,
+                          description: floors.get(floorId ?? ''),
+                      },
             );
+    }
+
+    protected override _detailOf(_id: string, item?: HaSelectorItem) {
+        return item?.description;
     }
 }
 

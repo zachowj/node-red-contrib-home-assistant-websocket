@@ -25,11 +25,11 @@ export class HaFloorSelector extends HaRegistrySelector {
     ): HaSelectorItem[] | undefined {
         return source
             .get(serverId, 'floors')
-            ?.map(({ floor_id: id, name }) => ({
-                value: id,
-                label: name,
-                description: id,
-            }));
+            ?.map(({ floor_id: id, name }) => ({ value: id, label: name }));
+    }
+
+    protected override _detailOf() {
+        return undefined;
     }
 }
 

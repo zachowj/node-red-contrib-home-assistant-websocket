@@ -25,11 +25,11 @@ export class HaLabelSelector extends HaRegistrySelector {
     ): HaSelectorItem[] | undefined {
         return source
             .get(serverId, 'labels')
-            ?.map(({ label_id: id, name }) => ({
-                value: id,
-                label: name,
-                description: id,
-            }));
+            ?.map(({ label_id: id, name }) => ({ value: id, label: name }));
+    }
+
+    protected override _detailOf() {
+        return undefined;
     }
 }
 
