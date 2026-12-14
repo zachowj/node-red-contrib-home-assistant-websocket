@@ -127,7 +127,7 @@
     "vitest-mock-extended": "^5.1.1",
     "vue": "^3.5.47",
     "vuepress": "^2.0.0-rc.33",
-    "yargs": "^18.2.0"
+    "yargs": "^18.2.1"
   },
   "lint-staged": {
     "*.{js,ts}": "eslint -c .eslintrc.js --fix",
