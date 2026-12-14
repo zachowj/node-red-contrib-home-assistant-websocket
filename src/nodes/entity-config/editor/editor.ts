@@ -102,7 +102,11 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
             $('#node-config-input-deviceConfig').val('_ADD_');
         }
 
-        setEntityType();
+        // The type is only shown for a new config, which isn't in the flow yet,
+        // when the node it's added from doesn't decide the type. Another type
+        // would be a different entity in Home Assistant.
+        const isTypeSet = setEntityType();
+        $('#entity-type-row').toggle(!isTypeSet && !RED.nodes.node(this.id));
 
         const $container = $('#ha-config-rows');
         // eslint-disable-next-line @typescript-eslint/no-this-alias

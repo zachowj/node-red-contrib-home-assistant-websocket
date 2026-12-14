@@ -10,7 +10,7 @@ import {
 
 async function openEntityConfig(page: Page) {
     await page.locator('#node-input-btn-entityConfig-edit').click();
-    await expect(page.locator('#node-config-input-entityType')).toBeVisible();
+    await expect(page.locator('#ha-config-name')).toBeVisible();
 }
 
 for (const pass of ['empty', 'seeded']) {
@@ -60,4 +60,30 @@ test('entity config options can be added, removed, and reordered', async ({
             { property: 'options', value: ['comfort', '', 'quiet'] },
         ],
     });
+});
+
+test('entity type is hidden once something has set it', async ({ editor }) => {
+    const type = editor.locator('#node-config-input-entityType');
+
+    await openNode(editor, 'select-options-host');
+    await openEntityConfig(editor);
+    await expect(type).toBeHidden();
+    await expect(type).toHaveValue('select');
+    await editor.getByRole('button', { name: 'Update' }).click();
+    await expect(type).toHaveCount(0);
+
+    // The select node sets the type of a config added from it
+    await editor.locator('#node-input-btn-entityConfig-add').click();
+    await expect(editor.locator('#ha-config-name')).toBeVisible();
+    await expect(type).toBeHidden();
+    await expect(type).toHaveValue('select');
+});
+
+test('entity type can be selected when the node does not set it', async ({
+    editor,
+}) => {
+    await openNode(editor, 'update-config-default');
+    await editor.locator('#node-input-btn-entityConfig-add').click();
+
+    await expect(editor.locator('#node-config-input-entityType')).toBeVisible();
 });

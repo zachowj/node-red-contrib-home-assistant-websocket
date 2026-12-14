@@ -24,7 +24,9 @@ If the entity has already been registered with Home Assistant when no device was
 ### Type <Badge text="required"/>
 
 - Type: `string`
-- Values: `binary_sensor|button|sensor|switch`
+- Values: `binary_sensor|button|number|select|sensor|switch|text|time`
+
+The type is set by the node the config is created from, and can't be changed later. It's only shown when the config is created from somewhere that works with any type, such as the [Update Config](/node/update-config.md) node. To use another type, create a new entity config, select it in the nodes that use the old one, and delete the old one. If Node-RED is connected to Home Assistant when you deploy, deleting the old config also removes its entity.
 
 ### Entity ID
 

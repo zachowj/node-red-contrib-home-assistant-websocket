@@ -79,7 +79,7 @@ Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `home
 
 ### Editor e2e (`test/e2e/`)
 
-A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first. Husky and `pnpm test` skip it; the CI `browser` job runs it. Browsers: `pnpm exec playwright install chromium`.
+A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first. Husky and `pnpm test` skip it; the CI `editor-e2e` job runs it, split into two jobs. Browsers: `pnpm exec playwright install chromium`.
 
 - Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
 - `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.
@@ -97,7 +97,7 @@ Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websoc
 
 ### Triage labels
 
-Default roles mapped to this repo's existing labels (`triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
+Default roles mapped to this repo's existing labels (`needs-triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 

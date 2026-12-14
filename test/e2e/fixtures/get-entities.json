@@ -1,0 +1,372 @@
+[
+  {
+    "id": "flow-get-entities",
+    "type": "tab",
+    "label": "get entities"
+  },
+  {
+    "id": "get-entities-default",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "default",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [
+      {
+        "condition": "state_object",
+        "property": "",
+        "logic": "is",
+        "value": "",
+        "valueType": "str"
+      }
+    ],
+    "outputType": "array",
+    "outputEmptyResults": false,
+    "outputLocationType": "msg",
+    "outputLocation": "payload",
+    "outputResultsCount": 1,
+    "x": 200,
+    "y": 120,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-types",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "types",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "sensor.*",
+        "valueType": "re"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "payload",
+        "valueType": "msg"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "#:(default)::value",
+        "valueType": "flow"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "value",
+        "valueType": "global"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "attributes.name",
+        "valueType": "entity"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "condition": "state_object",
+        "property": "attributes.temperature",
+        "logic": "is",
+        "value": "kept",
+        "valueType": "mystery"
+      }
+    ],
+    "outputType": "random",
+    "outputEmptyResults": true,
+    "outputLocationType": "flow",
+    "outputLocation": "results",
+    "outputResultsCount": 3,
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-registries",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "registries",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [
+      {
+        "condition": "device_registry",
+        "property": "manufacturer",
+        "logic": "is",
+        "value": "x",
+        "valueType": "entity"
+      },
+      {
+        "condition": "area_registry",
+        "property": "area_id",
+        "logic": "is",
+        "value": "x",
+        "valueType": "entity"
+      },
+      {
+        "condition": "floor_registry",
+        "property": "floor_id",
+        "logic": "is",
+        "value": "x",
+        "valueType": "entity"
+      },
+      {
+        "condition": "label_registry",
+        "property": "label_id",
+        "logic": "is",
+        "value": "x",
+        "valueType": "entity"
+      }
+    ],
+    "outputType": "count",
+    "outputEmptyResults": false,
+    "outputLocationType": "global",
+    "outputLocation": "results",
+    "outputResultsCount": 1,
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-operators",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "operators",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "lt",
+        "value": "2",
+        "valueType": "num"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "gte",
+        "value": "4",
+        "valueType": "num"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "includes",
+        "value": "sensor",
+        "valueType": "str"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "in_group",
+        "value": "group.missing",
+        "valueType": "str"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "jsonata",
+        "value": "$exists(entity)",
+        "valueType": "jsonata"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "is_not",
+        "value": "1",
+        "valueType": "str"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "lte",
+        "value": "1",
+        "valueType": "num"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "gt",
+        "value": "1",
+        "valueType": "num"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "does_not_include",
+        "value": "1",
+        "valueType": "str"
+      },
+      {
+        "condition": "state_object",
+        "property": "state",
+        "logic": "starts_with",
+        "value": "1",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "is_not",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "cont",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "does_not_cont",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "includes",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "does_not_include",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "starts_with",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "is_null",
+        "value": "x",
+        "valueType": "str"
+      },
+      {
+        "condition": "area_registry",
+        "property": "name",
+        "logic": "is_not_null",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "outputType": "split",
+    "outputEmptyResults": false,
+    "outputLocationType": "msg",
+    "outputLocation": "payload",
+    "outputResultsCount": 1,
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-empty",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "empty",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [],
+    "outputType": "array",
+    "outputEmptyResults": false,
+    "outputLocationType": "msg",
+    "outputLocation": "",
+    "outputResultsCount": 1,
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-unknown",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "unknown",
+    "server": "e2e-server",
+    "version": 1,
+    "rules": [
+      {
+        "condition": "state_object",
+        "property": "attributes.not_on_this_server",
+        "logic": "is",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "condition": "area_registry",
+        "property": "mystery_property",
+        "logic": "mystery_logic",
+        "value": "kept",
+        "valueType": "str"
+      },
+      {
+        "property": "state",
+        "logic": "is",
+        "value": "no condition",
+        "valueType": "str"
+      }
+    ],
+    "outputType": "array",
+    "outputEmptyResults": false,
+    "outputLocationType": "mystery",
+    "outputLocation": "kept",
+    "outputResultsCount": "",
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  }
+]
