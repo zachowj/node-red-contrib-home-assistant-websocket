@@ -53,7 +53,8 @@ export interface HaSelectorItem {
 
 /**
  * Abstract base class for Home Assistant registry selectors: a lib form row
- * holding a picker. The field shows the chosen item's name and id and opens a
+ * holding a picker. The field shows the chosen item's name, with its id (or
+ * what a subclass puts there) under it, and opens a
  * popover with a search input and the list. A value that isn't among the items
  * is kept and shown as it is; typed text becomes a value only through the
  * "Use …" row. A template or environment variable isn't marked "not found", and
@@ -161,6 +162,14 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         source: HaDataSource,
         serverId: string,
     ): HaSelectorItem[] | undefined;
+
+    /** The field's line under the chosen item's name. Default: its id. */
+    protected _detailOf(
+        id: string,
+        _item: HaSelectorItem | undefined,
+    ): string | undefined {
+        return id;
+    }
 
     /**
      * Narrow the offered items (from any source) before search filtering. Runs
@@ -571,9 +580,12 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         }
         const item = this._itemOf(id);
         const name = item?.label ?? id;
+        const detail = this._detailOf(id, item);
         return html`${renderIcon(item?.icon)}<span class="selection"
                 ><span class="name">${name}</span>${
-                    name === id ? nothing : html`<span class="id">${id}</span>`
+                    !detail || detail === name
+                        ? nothing
+                        : html`<span class="detail">${detail}</span>`
                 }${this._renderMissing(id)}</span
             >`;
     }

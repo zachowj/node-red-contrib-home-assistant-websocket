@@ -224,7 +224,7 @@ describe('ha-ws-entity-selector with a data source', () => {
     it('names the value from the source, given only a server id', async () => {
         const { el } = await mountOn('one', { value: 'light.kitchen' });
         expect(shown(el, '#control .name')).toBe('Kitchen Light');
-        expect(shown(el, '#control .id')).toBe('light.kitchen');
+        expect(shown(el, '#control .detail')).toBe('light.kitchen');
         expect(shown(el, '.not-found')).toBeUndefined();
     });
 
@@ -232,7 +232,7 @@ describe('ha-ws-entity-selector with a data source', () => {
         fake.setDisplayMode('one', 'entity', 'id');
         const { el } = await mountOn('one', { value: 'light.kitchen' });
         expect(shown(el, '#control .name')).toBe('light.kitchen');
-        expect(shown(el, '#control .id')).toBeUndefined();
+        expect(shown(el, '#control .detail')).toBeUndefined();
     });
 
     it('keeps the value on a server change and marks an unknown id', async () => {

@@ -94,7 +94,7 @@ describe('picker field', () => {
         expect(field(el).querySelector('.name')!.textContent).toBe(
             'Kitchen Light',
         );
-        expect(field(el).querySelector('.id')!.textContent).toBe(
+        expect(field(el).querySelector('.detail')!.textContent).toBe(
             'light.kitchen',
         );
     });

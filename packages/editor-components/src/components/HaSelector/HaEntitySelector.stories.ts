@@ -183,7 +183,7 @@ export const WithPreselectedValue: Story = {
         await expect(shadow(el, '#control .name')).toHaveTextContent(
             'Living Room Light',
         );
-        await expect(shadow(el, '#control .id')).toHaveTextContent(
+        await expect(shadow(el, '#control .detail')).toHaveTextContent(
             'light.living_room',
         );
     },

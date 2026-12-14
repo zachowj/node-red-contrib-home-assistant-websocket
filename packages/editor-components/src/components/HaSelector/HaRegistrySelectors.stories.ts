@@ -92,7 +92,7 @@ export const Devices: Story = {
         await waitFor(() =>
             expect(rows(el)).toEqual([
                 ['Ceiling light', 'Kitchen'],
-                ['Kettle', 'No area'],
+                ['Kettle', undefined],
             ]),
         );
         await userEvent.keyboard('kitchen{Enter}');
@@ -230,7 +230,9 @@ export const AllowedIds: Story = {
         await expect(shadow(el, '#control .name')).toHaveTextContent('Kitchen');
         await expect(el.shadowRoot!.querySelector('.not-found')).toBeNull();
         await open(userEvent, el);
-        await waitFor(() => expect(rows(el)).toEqual([['Bedroom', 'bedroom']]));
+        await waitFor(() =>
+            expect(rows(el)).toEqual([['Bedroom', 'Upstairs']]),
+        );
     },
 };
 
