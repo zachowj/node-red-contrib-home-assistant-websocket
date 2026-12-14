@@ -59,6 +59,7 @@ jobs:
         env:
           CI: true
 
+  # The editor e2e suite against a real Node-RED. The name is a required check.
   browser:
     runs-on: ubuntu-latest
     name: browser
@@ -80,12 +81,14 @@ jobs:
         uses: actions/cache@v5
         with:
           path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-chromium
       # Skips the download on a cache hit; system packages are always needed
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
-      - name: pnpm test:browser
-        run: pnpm test:browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: pnpm build
+        run: pnpm build
+      - name: pnpm test:e2e
+        run: pnpm test:e2e
         env:
           CI: true
       - name: Upload Playwright traces
@@ -95,9 +98,41 @@ jobs:
           name: playwright-traces
           path: test-results/
 
+  # The editor components' browser tests (component e2e in three browsers, and
+  # Storybook). Their Node unit tests run in the Tests jobs.
+  browser-lib:
+    runs-on: ubuntu-latest
+    name: browser-lib
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Use current LTS Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: Get Playwright version
+        id: playwright
+        run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}-all
+      # Skips the download on a cache hit; system packages are always needed
+      - name: Install Playwright browsers
+        run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - name: Editor components browser tests
+        run: pnpm --filter @ha-websocket/editor-components exec vitest --run --project e2e --project storybook
+        env:
+          CI: true
+
   release-please:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-    needs: [build, browser]
+    needs: [build, browser, browser-lib]
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5
