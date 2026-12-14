@@ -103,8 +103,7 @@ Stored values stay as they are.
 
 ## 3. Delete what has no users left
 
-- the `typedInput`, `editableList`, `hassAutocomplete` and
-  `haOutputs.createOutputs`/`getOutputs` calls of the node
+- the `typedInput`, `editableList` and `hassAutocomplete` calls of the node
 - the `data-i18n` label rows the lib rows replace
 - the node's own `.scss` rules for the old widgets
 - when this was the last user of a shared jQuery component (output-properties,
@@ -123,3 +122,18 @@ node's `defaults` keep using.
   up with the plain ones.
 - Look at the open tray by hand: rows aligned, nothing clipped or overflowing,
   invalid fields marked.
+
+## The mixed-tray screenshot
+
+`test/e2e/events-state.spec.ts` compares the events-state tray, which mixes lib,
+jQuery and Node-RED rows, with a baseline to guard the shared row CSS. It only
+runs with `CI` set, since fonts differ between machines. After a deliberate
+change to the tray, run `pnpm build`, then update the baseline in the Playwright
+image that matches the `@playwright/test` version, and look at the new image:
+
+```bash
+docker run --rm --ipc=host -u "$(id -u):$(id -g)" -e HOME=/tmp -e CI=1 \
+    -v "$PWD:$PWD" -w "$PWD" mcr.microsoft.com/playwright:v1.66.0-noble \
+    node node_modules/@playwright/test/cli.js test \
+    -c test/e2e/playwright.config.ts -g "mixed tray" --update-snapshots
+```

@@ -119,6 +119,8 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     static styles = css`
         :host {
             display: block;
+            /* The space other rows leave below them */
+            margin-bottom: 12px;
         }
     `;
 

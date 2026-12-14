@@ -8,8 +8,7 @@
           "number": "as number",
           "string": "as string"
         }
-      },
-      "output_properties": "Output properties"
+      }
     }
   }
 }

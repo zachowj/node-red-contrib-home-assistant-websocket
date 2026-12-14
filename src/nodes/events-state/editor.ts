@@ -1,3 +1,14 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import {
+    cleanTargets,
+    type HaTargetList,
+    type Targets,
+    type TargetType,
+} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
@@ -9,20 +20,21 @@ import {
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import IdSelector, {
-    type EntitySelectorType,
-    getSelectedIds,
-} from '../../editor/components/idSelector/IdSelector';
 import * as ifState from '../../editor/components/ifstate';
 import * as haOutputs from '../../editor/components/output-properties';
 import {
     DeprecatedSettingType,
     renderDeprecatedSettings,
 } from '../../editor/deprecated_settings';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    getOutputProperties,
+    setOutputProperties,
+} from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -168,26 +180,22 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server', () => {
-            idSelector.refreshOptions();
+        const targetTypes: TargetType[] = [
+            IdSelectorType.Entity,
+            IdSelectorType.Substring,
+            IdSelectorType.Regex,
+        ];
+        const targets = element<HaTargetList>('entity-list');
+        haServer.init(this, '#node-input-server', (serverId) => {
+            targets.serverId = serverId;
         });
+        targets.serverId = haServer.getSelectedServerId();
+        targets.label = i18n('server-state-changed.label.entities');
+        targets.types = targetTypes;
+        targets.value = this.entities as unknown as Targets;
+
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const idSelector = new IdSelector({
-            element: '#entity-list',
-            types: [
-                IdSelectorType.Entity,
-                IdSelectorType.Substring,
-                IdSelectorType.Regex,
-            ],
-            headerText: i18n('server-state-changed.label.entities'),
-        });
-        Object.entries(this.entities).forEach(([type, ids]) => {
-            ids?.forEach((id) => {
-                idSelector.addId(type as EntitySelectorType, id);
-            });
-        });
 
         ifState.init(
             '#node-input-ifState',
@@ -195,25 +203,23 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             '#node-input-ifStateOperator',
         );
 
-        $('#node-input-for').typedInput({
-            default: TypedInputTypes.Number,
-            types: [
-                TypedInputTypes.Number,
-                TypedInputTypes.JSONata,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-            ],
-            typeField: '#node-input-forType',
-        });
+        const forRow = element<NRCompoundField>('events-state-for');
+        forRow.label = i18n('server-state-changed.label.for');
+        const forInput = element<NRTypedInput>('node-input-for');
+        forInput.types = [
+            TypedInputTypes.Number,
+            TypedInputTypes.JSONata,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+        ];
+        forInput.label = forRow.label;
 
-        haOutputs.createOutputs(this.outputProperties, {
-            extraTypes: [
-                'eventData',
-                'entityId',
-                'entityState',
-                'timeSinceChangedMs',
-            ],
-        });
+        setOutputProperties('events-state-outputs', this.outputProperties, [
+            'eventData',
+            'entityId',
+            'entityState',
+            'timeSinceChangedMs',
+        ]);
 
         insertSocialBar('events-state');
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
@@ -225,14 +231,13 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
                 ? 2
                 : 1;
         $('#node-input-outputs').val(outputs);
-        const entities = getSelectedIds('#entity-list');
-        this.entities = {
-            [IdSelectorType.Entity]: entities[IdSelectorType.Entity],
-            [IdSelectorType.Substring]: entities[IdSelectorType.Substring],
-            [IdSelectorType.Regex]: entities[IdSelectorType.Regex],
-        };
+        const targets = element<HaTargetList>('entity-list');
+        this.entities = cleanTargets(
+            targets.value,
+            targets.types,
+        ) as unknown as EntitySelectorList;
 
-        this.outputProperties = haOutputs.getOutputs();
+        this.outputProperties = getOutputProperties('events-state-outputs');
     },
 };
 

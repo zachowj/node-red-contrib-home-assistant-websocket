@@ -14,6 +14,7 @@
         "substring": "substring"
       },
       "for": "For",
+      "for_units": "For units",
       "for_option": {
         "days": "days",
         "hours": "hours",
