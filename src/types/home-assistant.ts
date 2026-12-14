@@ -74,7 +74,7 @@ export interface HassDeviceCapability {
     name: string;
     type: DeviceCapabilityType;
     value: unknown;
-    unit: string;
+    unit?: string;
 }
 export type HassDeviceCapabilities = HassDeviceCapability[];
 
