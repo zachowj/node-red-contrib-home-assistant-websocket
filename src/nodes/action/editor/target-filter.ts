@@ -1,3 +1,5 @@
+import type { TargetType } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+
 import {
     HassAreas,
     HassFloor,
@@ -18,7 +20,8 @@ export interface TargetRegistries {
     labels: HassLabel[];
 }
 
-type TargetKind = 'entity' | 'device' | 'area' | 'floor' | 'label';
+/** The kinds of target picked by id. */
+type TargetKind = Exclude<TargetType, 'substring' | 'regex'>;
 
 /** Whether `bitmask` has any of the features, or all of a nested group. */
 function supportsFeatures(

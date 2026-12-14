@@ -124,10 +124,6 @@ export const getAreaById = (areaId: string): HassArea | undefined => {
     }
 };
 
-export const getAreaNameById = (areaId?: string): string => {
-    return haData.getAreaNameById(serverId, areaId);
-};
-
 export const getAreas = (): HassAreas => {
     return haData.getAreas(serverId);
 };
