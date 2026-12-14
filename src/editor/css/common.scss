@@ -147,6 +147,13 @@
     margin-left: 2px;
 }
 
+// A full-width row is flex, where an absolute child with no offsets lands on the
+// label: the button takes its own place at the end instead
+.ha-full-width > #clearIfState {
+    position: static;
+    flex: none;
+}
+
 .ha-node-label-legacy {
     fill: #fdfd96;
 }

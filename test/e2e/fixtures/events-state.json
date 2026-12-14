@@ -1,0 +1,423 @@
+[
+  {
+    "id": "flow-events-state",
+    "type": "tab",
+    "label": "events state"
+  },
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "events-state-default",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "default",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "0",
+    "forType": "num",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 100,
+    "wires": [[]]
+  },
+  {
+    "id": "events-state-text-values",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "text values",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["light.kitchen", "binary_sensor.front_door"],
+      "substring": ["kitchen"],
+      "regex": ["^binary_sensor\\."]
+    },
+    "outputInitially": true,
+    "stateType": "str",
+    "ifState": "21.5",
+    "ifStateType": "num",
+    "ifStateOperator": "gte",
+    "outputOnlyOnStateChange": false,
+    "for": "5",
+    "forType": "num",
+    "forUnits": "milliseconds",
+    "ignorePrevStateNull": true,
+    "ignorePrevStateUnknown": true,
+    "ignorePrevStateUnavailable": true,
+    "ignoreCurrentStateUnknown": true,
+    "ignoreCurrentStateUnavailable": true,
+    "outputProperties": [
+      {
+        "property": "data",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "eventData"
+      },
+      {
+        "property": "id",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "state",
+        "propertyType": "flow",
+        "value": "number",
+        "valueType": "entityState"
+      },
+      {
+        "property": "bool",
+        "propertyType": "global",
+        "value": "boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "hab",
+        "propertyType": "msg",
+        "value": "ha_boolean",
+        "valueType": "entityState"
+      },
+      {
+        "property": "elapsed",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "timeSinceChangedMs"
+      },
+      {
+        "property": "cfg",
+        "propertyType": "msg",
+        "value": "name",
+        "valueType": "config"
+      },
+      {
+        "property": "ctx",
+        "propertyType": "msg",
+        "value": "key",
+        "valueType": "flow"
+      },
+      {
+        "property": "shared",
+        "propertyType": "msg",
+        "value": "key",
+        "valueType": "global"
+      },
+      {
+        "property": "text",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "msg",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "flag",
+        "propertyType": "msg",
+        "value": "false",
+        "valueType": "bool"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "iso",
+        "propertyType": "msg",
+        "value": "iso",
+        "valueType": "date"
+      },
+      {
+        "property": "object",
+        "propertyType": "msg",
+        "value": "object",
+        "valueType": "date"
+      },
+      {
+        "property": "expr",
+        "propertyType": "msg",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      }
+    ],
+    "x": 200,
+    "y": 160,
+    "wires": [[], []]
+  },
+  {
+    "id": "events-state-for-jsonata",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "for jsonata",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "$entity().state = \"on\"",
+    "ifStateType": "jsonata",
+    "ifStateOperator": "jsonata",
+    "outputOnlyOnStateChange": true,
+    "for": "$random() * 10",
+    "forType": "jsonata",
+    "forUnits": "seconds",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 220,
+    "wires": [[], []]
+  },
+  {
+    "id": "events-state-for-flow",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "for flow",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "habool",
+    "ifStateOperator": "includes",
+    "outputOnlyOnStateChange": true,
+    "for": "delay",
+    "forType": "flow",
+    "forUnits": "hours",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 280,
+    "wires": [[], []]
+  },
+  {
+    "id": "events-state-for-global",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "for global",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "delay",
+    "forType": "global",
+    "forUnits": "days",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 340,
+    "wires": [[]]
+  },
+  {
+    "id": "events-state-empty-values",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "empty values",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": [],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "stateType": "str",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "",
+    "forType": "num",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [],
+    "x": 200,
+    "y": 400,
+    "wires": [[]]
+  },
+  {
+    "id": "events-state-unknown-types",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "unknown types",
+    "server": "e2e-server",
+    "version": 6,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.not_on_this_server"],
+      "substring": ["kept"],
+      "regex": ["^kept"]
+    },
+    "outputInitially": false,
+    "stateType": "habool",
+    "ifState": "",
+    "ifStateType": "str",
+    "ifStateOperator": "is",
+    "outputOnlyOnStateChange": true,
+    "for": "kept",
+    "forType": "mystery",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "kept",
+        "valueType": "mystery"
+      },
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
+    ],
+    "x": 200,
+    "y": 460,
+    "wires": [[]]
+  }
+]
