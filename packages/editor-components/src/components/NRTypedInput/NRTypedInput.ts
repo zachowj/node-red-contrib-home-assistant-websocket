@@ -278,7 +278,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         .context-label {
             position: absolute;
-            bottom: 1px;
+            bottom: 0;
+            line-height: 1;
             left: -2px;
             transform: translateX(-100%);
             font-size: 0.7em;

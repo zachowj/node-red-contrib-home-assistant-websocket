@@ -4,6 +4,7 @@ import '../NRListbox/NRListbox.js';
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
+import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
@@ -17,6 +18,8 @@ import type {
 
 const SEARCH_DEBOUNCE_MS = 100;
 const PAGE = 10;
+// Widest the list grows past the field to show long suggestions
+const MAX_LIST_WIDTH = 450;
 
 export type ComboboxSearch = (
     query: string,
@@ -260,6 +263,17 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         this._close();
     }
 
+    // The list is virtualized, so its rows give it no width of their own
+    private get _listMinWidth(): string {
+        const longest = this._items.reduce(
+            (max, i) =>
+                Math.max(max, i.label.length + (i.description?.length ?? 0)),
+            0,
+        );
+        // the extra is the row's padding, the description's gap and a scrollbar
+        return `min(calc(${longest}ch + 48px), ${MAX_LIST_WIDTH}px, calc(100vw - 16px))`;
+    }
+
     override render() {
         const expanded = this._expanded;
         return html`<input
@@ -295,6 +309,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
             >
             <ha-ws-anchored-popover
                 .open=${expanded}
+                style=${styleMap({ minWidth: this._listMinWidth })}
                 @popover-close=${this._onPopoverClose}
             >
                 <ha-ws-listbox
