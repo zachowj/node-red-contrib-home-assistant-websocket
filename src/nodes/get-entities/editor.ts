@@ -89,13 +89,8 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const rules = element<NREditableList<Rule>>('conditions-list');
-        let serverId = '';
-        haServer.init(this, '#node-input-server', (id) => {
-            serverId = id;
-            rules.requestUpdate();
-        });
-        serverId = haServer.getSelectedServerId();
-        setupRules(rules, this.rules ?? [], () => serverId);
+        haServer.init(this, '#node-input-server', () => rules.requestUpdate());
+        setupRules(rules, this.rules, haServer.getSelectedServerId);
 
         const locationRow = element<NRCompoundField>('output_location');
         locationRow.label = i18n('ha-get-entities.label.output_location');

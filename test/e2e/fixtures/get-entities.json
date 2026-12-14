@@ -345,6 +345,19 @@
         "logic": "is",
         "value": "kept",
         "valueType": "mystery"
+      },
+      {
+        "condition": "area_registry",
+        "property": "mystery_property",
+        "logic": "mystery_logic",
+        "value": "kept",
+        "valueType": "str"
+      },
+      {
+        "property": "state",
+        "logic": "is",
+        "value": "no condition",
+        "valueType": "str"
       }
     ],
     "outputType": "array",

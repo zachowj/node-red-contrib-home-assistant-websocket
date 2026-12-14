@@ -91,6 +91,19 @@ test('get entities suggests server properties and changes operator types', async
     });
 });
 
+test('get entities keeps the value when the operator changes its type', async ({
+    editor,
+}) => {
+    await openNode(editor, 'get-entities-default');
+    const list = editor.locator('#conditions-list');
+    await list.locator('ha-ws-typed-input input').fill('5');
+    await list.getByLabel('Operator').selectOption('lt');
+    await done(editor);
+    expect(await exportNode(editor, 'get-entities-default')).toMatchObject({
+        rules: [{ logic: 'lt', value: '5', valueType: 'num' }],
+    });
+});
+
 test('get entities aligns its converted rows', async ({ editor }) => {
     await expectFullWidth(editor, 'get-entities-default', '#output_location', [
         '#node-input-name',

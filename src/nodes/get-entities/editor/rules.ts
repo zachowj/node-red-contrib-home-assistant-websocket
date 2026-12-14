@@ -50,6 +50,11 @@ const properties: Record<string, string[]> = {
     ],
     label_registry: ['description', 'label_id', 'name'],
 };
+// Node-RED's styles don't reach into the list
+const selectStyle =
+    'box-sizing:border-box;width:100%;height:34px;margin:0;padding:4px 6px;' +
+    'border:1px solid var(--red-ui-form-input-border-color,#ccc);border-radius:4px;' +
+    'background:var(--red-ui-form-input-background,#fff);color:inherit;font:inherit';
 const entityType = { value: 'entity', label: 'entity.' };
 const otherTypes = [
     TypedInputTypes.JSONata,
@@ -98,9 +103,7 @@ export function setupRules(
         PropertySelectorType.Label,
     ];
     list.addButtons = conditions.map((condition) => ({
-        label: i18n(
-            `home-assistant.component.property-selector.label.add-button.${condition}`,
-        ),
+        label: i18n(`ha-get-entities.label.add_rule.${condition}`),
         createItem: () => ({
             condition,
             property:
@@ -115,9 +118,7 @@ export function setupRules(
     list.renderItem = (rule, index, update) => {
         const condition = rule.condition ?? PropertySelectorType.State;
         const isEntity = condition === PropertySelectorType.State;
-        const label = i18n(
-            `home-assistant.component.property-selector.label.${condition}_property`,
-        );
+        const label = i18n(`ha-get-entities.label.property.${condition}`);
         const operators = isEntity ? entityOperators : registryOperators;
         const choices = properties[condition] ?? [];
         const current = () => list.value[index] ?? rule;
@@ -141,6 +142,7 @@ export function setupRules(
                           @value-changed=${(e: CustomEvent<{ value: string }>) => updateProperty(e.detail.value)}
                       ></ha-ws-property-combobox>`
                     : html`<select
+                          style=${selectStyle}
                           aria-label=${label}
                           .value=${rule.property}
                           @change=${(e: Event) => updateProperty((e.target as HTMLSelectElement).value)}
@@ -149,6 +151,7 @@ export function setupRules(
                       </select>`
             }
             <select
+                style=${selectStyle}
                 aria-label=${i18n('ha-get-entities.label.operator')}
                 .value=${rule.logic}
                 @change=${(e: Event) => {
@@ -166,7 +169,6 @@ export function setupRules(
                         const first = types[0];
                         next.valueType =
                             typeof first === 'string' ? first : first.value;
-                        next.value = '';
                     }
                     if (logic === ComparatorType.JSONata) next.property = '';
                     update(next);

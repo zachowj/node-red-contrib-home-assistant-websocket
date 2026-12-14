@@ -14,34 +14,26 @@
       "send_empty_results": "Send empty results",
       "server": "Server",
       "operator": "Operator",
-      "value": "Value"
+      "value": "Value",
+      "add_rule": {
+        "area_registry": "add area",
+        "device_registry": "add device",
+        "floor_registry": "add floor",
+        "label_registry": "add label",
+        "state_object": "add entity"
+      },
+      "property": {
+        "area_registry": "Area Property",
+        "device_registry": "Device Property",
+        "floor_registry": "Floor Property",
+        "label_registry": "Label Property",
+        "state_object": "Entity Property"
+      }
     },
     "status": {
       "no_results": "no results",
       "number_of_results": "__count__ entities",
       "number_of_random_resuls": "__count__ random"
-    }
-  },
-  "home-assistant": {
-    "component": {
-      "property-selector": {
-        "label": {
-          "add-button": {
-            "area_registry": "add area",
-            "device_registry": "add device",
-            "floor_registry": "add floor",
-            "label_registry": "add label",
-            "state_object": "add entity"
-          },
-          "area_registry_property": "Area Property",
-          "copy": "Copy ID",
-          "delete": "Delete ID",
-          "device_registry_property": "Device Property",
-          "floor_registry_property": "Floor Property",
-          "label_registry_property": "Label Property",
-          "state_object_property": "Entity Property"
-        }
-      }
     }
   }
 }
