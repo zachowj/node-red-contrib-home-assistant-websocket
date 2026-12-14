@@ -4,16 +4,16 @@ import '../HaSelector/HaEntitySelector.js';
 import '../HaSelector/HaFloorSelector.js';
 import '../HaSelector/HaLabelSelector.js';
 import '../NREditableList/NREditableList.js';
-import './HaEntityMatches.js';
+import './HaMatchPreview.js';
 
-import { css, LitElement, nothing, PropertyValues } from 'lit';
-import { property, state } from 'lit/decorators.js';
+import { css, LitElement } from 'lit';
+import { property } from 'lit/decorators.js';
 import { html, literal } from 'lit/static-html.js';
 
-import { getHaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
+import type { MatchType } from './HaMatchPreview.js';
 
 const PICKERS = {
     entity: literal`ha-ws-entity-selector`,
@@ -23,8 +23,6 @@ const PICKERS = {
     label: literal`ha-ws-label-selector`,
 };
 
-/** The kinds of entry that are text matched against entity ids. */
-type MatchType = 'substring' | 'regex';
 export type TargetType = keyof typeof PICKERS | MatchType;
 
 const TARGET_TYPES: readonly TargetType[] = [
@@ -56,17 +54,6 @@ export function cleanTargets(value: Targets, types: TargetType[]): Targets {
             [...new Set((value[type] ?? []).filter((id) => id !== ''))],
         ]),
     );
-}
-
-/** The ids a substring or regex entry matches; a broken regex matches none. */
-function matching(ids: string[], type: MatchType, text: string): string[] {
-    if (type === 'substring') return ids.filter((id) => id.includes(text));
-    try {
-        const regex = new RegExp(text);
-        return ids.filter((id) => regex.test(id));
-    } catch {
-        return [];
-    }
 }
 
 /**
@@ -101,15 +88,9 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         Record<TargetType, readonly string[]>
     >;
 
-    /** Sorted, for the previews; `undefined` until the server's data arrives. */
-    @state() private _entityIds?: string[];
-
     private _rows: Row[] = [];
     /** The `value` that `_rows` belongs to. */
     private _rowsFor?: Targets;
-    private _unsubscribe?: () => void;
-    /** The rows whose matches are shown. */
-    private _openPreviews = new WeakSet<Row>();
 
     constructor() {
         super();
@@ -133,42 +114,9 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         }
     `;
 
-    override connectedCallback() {
-        super.connectedCallback();
-        this._subscribe();
-    }
-
-    override disconnectedCallback() {
-        super.disconnectedCallback();
-        this._unsubscribe?.();
-        this._unsubscribe = undefined;
-    }
-
-    protected override willUpdate(changed: PropertyValues) {
-        if (changed.has('serverId') && this.isConnected) this._subscribe();
+    protected override willUpdate() {
         this._syncRows();
     }
-
-    private _subscribe() {
-        this._unsubscribe?.();
-        this._unsubscribe = this.serverId
-            ? getHaDataSource()?.subscribe(
-                  this.serverId,
-                  'entities',
-                  this._load,
-              )
-            : undefined;
-        this._load();
-    }
-
-    private _load = () => {
-        const entities = this.serverId
-            ? getHaDataSource()?.get(this.serverId, 'entities')
-            : undefined;
-        const ids = entities && Object.keys(entities).sort();
-        // most pushes change states, not which entities there are
-        if (ids?.join() !== this._entityIds?.join()) this._entityIds = ids;
-    };
 
     private _syncRows() {
         if (this.value === this._rowsFor) return;
@@ -230,51 +178,18 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                     type="text"
                     spellcheck="false"
                     .value=${text}
-                    @input=${(e: Event) => {
-                        const next = {
+                    @input=${(e: Event) =>
+                        update({
                             type,
                             text: (e.target as HTMLInputElement).value,
-                        };
-                        if (this._openPreviews.has(row)) {
-                            this._openPreviews.add(next);
-                        }
-                        update(next);
-                    }}
+                        })}
             /></label>
-            ${text === '' ? nothing : this._renderPreview(row, type)}
+            <ha-ws-match-preview
+                .serverId=${this.serverId}
+                match-type=${type}
+                .text=${text}
+            ></ha-ws-match-preview>
         </div>`;
-    }
-
-    /** The matches are listed only while open: there can be thousands. */
-    private _renderPreview(row: Row, type: MatchType) {
-        const style = 'margin-top: 3px; font-size: 12px';
-        if (!this._entityIds) return nothing;
-        const matches = matching(this._entityIds, type, row.text);
-        return html`<details
-            style=${style}
-            @toggle=${(e: Event) => {
-                const { open } = e.target as HTMLDetailsElement;
-                if (open === this._openPreviews.has(row)) return;
-                if (open) this._openPreviews.add(row);
-                else this._openPreviews.delete(row);
-                // a new `renderItem` renders the row again
-                this.requestUpdate();
-            }}
-        >
-            <summary style="cursor: pointer">
-                ${t('targets.matches', { count: matches.length })}
-            </summary>
-            ${
-                matches.length === 0
-                    ? html`<div>${t('targets.noMatches')}</div>`
-                    : this._openPreviews.has(row)
-                      ? html`<ha-ws-entity-matches
-                            server-id=${this.serverId}
-                            .ids=${matches}
-                        ></ha-ws-entity-matches>`
-                      : nothing
-            }
-        </details>`;
     }
 
     override render() {

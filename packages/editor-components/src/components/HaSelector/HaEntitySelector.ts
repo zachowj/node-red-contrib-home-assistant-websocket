@@ -1,4 +1,6 @@
-import { css, type CSSResultGroup } from 'lit';
+import '../HaTargetList/HaMatchPreview.js';
+
+import { css, type CSSResultGroup, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import type {
@@ -7,6 +9,7 @@ import type {
     HaEntityRegistryEntry,
 } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
+import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { entityIconPath, svgIcon } from '../../utils/entity-icon.js';
 import {
     HaRegistrySelector,
@@ -51,6 +54,9 @@ export function entityItems(
  * static list given as `items`. Each shows Home Assistant's icon for it, once
  * the source has sent `icons`.
  *
+ * With `regex` the value is a pattern for entity ids: a text input, which opens
+ * a list of what it matches, takes the picker's place.
+ *
  * ## Events
  *
  * - `value-changed` → `{ value: string | string[] }` — fires when the user
@@ -91,6 +97,39 @@ export class HaEntitySelector extends HaRegistrySelector {
      * spaces: `"light switch"`.
      */
     @property({ type: String }) domain: string = '';
+
+    /** The value is a regex matched against entity ids, not one of them. */
+    @property({ type: Boolean }) regex = false;
+
+    protected override willUpdate(changed: PropertyValues) {
+        // the picker goes, so it must not stay open
+        if (this.regex) this.close();
+        super.willUpdate(changed);
+    }
+
+    protected override renderControl() {
+        if (!this.regex) return super.renderControl();
+        const text = String(this.value ?? '');
+        return html`<input
+                type="text"
+                id="control"
+                aria-labelledby="label"
+                spellcheck="false"
+                .value=${text}
+                ?disabled=${this.disabled}
+                aria-invalid=${this.invalid}
+                aria-required=${this.requiredState}
+                aria-describedby=${this.describedBy}
+                @input=${this._onPatternInput}
+            /><ha-ws-match-preview
+                .serverId=${this.serverId}
+                .text=${isDynamicValue(text) ? '' : text}
+            ></ha-ws-match-preview>`;
+    }
+
+    private _onPatternInput(e: Event) {
+        this.commit((e.target as HTMLInputElement).value);
+    }
 
     protected override _itemsFrom(
         source: HaDataSource,

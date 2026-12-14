@@ -210,12 +210,10 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (this._opened) this._rows = this._buildRows();
     }
 
-    protected override firstUpdated() {
-        // the popover is anchored to the field, which exists only now
-        this._popover.anchor = this._field;
-    }
-
     protected override updated() {
+        // the popover is anchored to the field, which exists only now; a
+        // subclass may render another control instead of them
+        if (this._popover) this._popover.anchor = this._field;
         const list = this._list;
         if (!list) return;
         // new items can take the active row away
@@ -325,8 +323,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return name === id ? id : `${name}\n${id}`;
     }
 
+    /** Closes the picker without moving focus. */
+    protected close() {
+        this._opened = false;
+    }
+
     /** A change made by the user. */
-    private _commit(value: string | string[]) {
+    protected commit(value: string | string[]) {
         this.value = value;
         this.emitValueChanged(value);
         // what Node-RED revalidates on
@@ -338,7 +341,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     }
 
     private _removeAt(index: number) {
-        this._commit(this._selected.filter((_, i) => i !== index));
+        this.commit(this._selected.filter((_, i) => i !== index));
     }
 
     private _removeLast() {
@@ -410,7 +413,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             case 'Delete':
             case 'Backspace':
                 if (this.multiple) this._removeLast();
-                else if (this._selected.length > 0) this._commit('');
+                else if (this._selected.length > 0) this.commit('');
                 break;
             case 'ArrowLeft':
                 if (!this.multiple || this._selected.length === 0) return;
@@ -483,11 +486,11 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         const { value } = e.detail;
         if (!this.multiple) {
             this._close();
-            if (value !== this.value) this._commit(value);
+            if (value !== this.value) this.commit(value);
             return;
         }
         const selected = this._selected;
-        this._commit(
+        this.commit(
             selected.includes(value)
                 ? selected.filter((id) => id !== value)
                 : [...selected, value],
@@ -546,7 +549,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     private _clear() {
         this._opened = false;
-        this._commit('');
+        this.commit('');
         // the button is about to be disabled: keep focus in the control
         this._field.focus({ preventScroll: true });
     }

@@ -48,6 +48,22 @@ export class NRCompoundField extends FormRow {
                 );
             }
 
+            /* \`joined\`: the controls as one, such as a type and its value */
+            :host([joined]) .group {
+                gap: 0;
+            }
+
+            :host([joined]) ::slotted(:not(:last-child)) {
+                border-start-end-radius: 0 !important;
+                border-end-end-radius: 0 !important;
+            }
+
+            /* a control's own field reads this: its border is out of reach */
+            :host([joined]) ::slotted(:not(:first-child)) {
+                margin-inline-start: -1px !important;
+                --nrwc-field-start-radius: 0;
+            }
+
             ::slotted([aria-invalid='true']) {
                 border-color: ${errorBorderColor} !important;
             }

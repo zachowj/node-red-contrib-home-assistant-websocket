@@ -78,6 +78,11 @@ export const formRowStyles = css`
         font: inherit;
     }
 
+    input#control:not([type='checkbox']) {
+        border-start-start-radius: var(--nrwc-field-start-radius, 4px);
+        border-end-start-radius: var(--nrwc-field-start-radius, 4px);
+    }
+
     input:not([type='checkbox']):focus {
         outline: 0;
         border-color: var(
