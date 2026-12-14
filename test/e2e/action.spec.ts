@@ -1,5 +1,6 @@
 import { expect, Page } from '@playwright/test';
 
+import type { NRTypedInput } from '../../packages/editor-components/src/components/NRTypedInput/NRTypedInput';
 import {
     done,
     expectAligned,
@@ -54,6 +55,17 @@ test('action filters target choices and saves edits', async ({ editor }) => {
         entityId: ['sensor.kitchen_temperature'],
         data: '{"test": true}',
     });
+});
+
+test('action: accepts blank JSON data', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    const valid = await editor.locator('#node-input-data').evaluate((el) => {
+        const data = el as HTMLElement & NRTypedInput;
+        data.type = 'json';
+        data.value = '';
+        return data.validate();
+    });
+    expect(valid).toBe(true);
 });
 
 test('action controls align with the name row', async ({ editor }) => {
