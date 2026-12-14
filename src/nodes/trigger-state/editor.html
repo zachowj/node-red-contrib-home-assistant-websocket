@@ -20,8 +20,8 @@
 <ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
 <!-- Constraints List -->
-<div class="form-row">
-    <ol id="constraint-list"></ol>
+<div class="form-row ha-full-width">
+    <ha-ws-editable-list id="constraint-list"></ha-ws-editable-list>
 </div>
 
 <!-- Output List -->
@@ -51,91 +51,6 @@
         for="node-input-debugEnabled"
         data-i18n="trigger-state.label.show_debug"
     ></label>
-</div>
-
-<div id="constraint-template" style="display: none">
-    <!-- Target Selection -->
-    <div class="editable-list-row">
-        <!-- Type -->
-        <select type="text" class="target-type" style="width: 140px">
-            <option
-                value="this_entity"
-                data-i18n="trigger-state.label.target_value_option.this_entity"
-            ></option>
-            <option
-                value="entity_id"
-                data-i18n="trigger-state.label.target_value_option.entity_id"
-            ></option>
-        </select>
-
-        <!-- Value -->
-        <input type="text" class="target-value" disabled />
-    </div>
-    <!-- Property Selection -->
-    <div class="editable-list-row">
-        <!-- Type -->
-        <select type="text" class="property-type" style="width: 140px">
-            <option
-                value="current_state"
-                data-i18n="trigger-state.label.target_type_option.current_state"
-            ></option>
-            <option
-                value="previous_state"
-                data-i18n="trigger-state.label.target_type_option.previous_state"
-            ></option>
-            <option
-                value="property"
-                data-i18n="trigger-state.label.target_type_option.property"
-            ></option>
-        </select>
-
-        <!-- Value -->
-        <input type="text" class="property-value" disabled />
-    </div>
-
-    <!-- Comparator Selection -->
-    <div class="editable-list-row">
-        <!-- Type -->
-        <select type="text" class="comparator-type" style="width: 140px">
-            <option
-                value="is"
-                data-i18n="trigger-state.label.comparator_option.is"
-            ></option>
-            <option
-                value="is_not"
-                data-i18n="trigger-state.label.comparator_option.is_not"
-            ></option>
-
-            <option
-                value=">"
-                data-i18n="trigger-state.label.comparator_option.greater_than"
-            ></option>
-            <option
-                value=">="
-                data-i18n="trigger-state.label.comparator_option.greater_than_or_equal_to"
-            ></option>
-            <option
-                value="<"
-                data-i18n="trigger-state.label.comparator_option.less_than"
-            ></option>
-            <option
-                value="<="
-                data-i18n="trigger-state.label.comparator_option.less_than_or_equal_to"
-            ></option>
-
-            <option
-                value="includes"
-                data-i18n="trigger-state.label.comparator_option.includes"
-            ></option>
-            <option
-                value="does_not_include"
-                data-i18n="trigger-state.label.comparator_option.does_not_include"
-            ></option>
-        </select>
-
-        <!-- Value -->
-        <input type="text" class="comparator-value" style="width: 65%" />
-    </div>
 </div>
 
 <div id="output-template" style="display: none">

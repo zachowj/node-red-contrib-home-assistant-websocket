@@ -215,6 +215,77 @@
     "wires": [[], []]
   },
   {
+    "id": "trigger-state-unknown-conditions",
+    "type": "trigger-state",
+    "z": "flow-trigger-state",
+    "name": "unknown conditions",
+    "server": "e2e-server",
+    "version": 5,
+    "inputs": 0,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "debugEnabled": false,
+    "constraints": [
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "mystery_comparator",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": "on"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "mystery_property",
+        "propertyValue": "attributes.kept",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": "on"
+      },
+      {
+        "targetType": "this_entity",
+        "targetValue": "",
+        "propertyType": "current_state",
+        "propertyValue": "new_state.state",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "mystery_type",
+        "comparatorValue": "kept"
+      },
+      {
+        "targetType": "entity_id",
+        "targetValue": "sensor.not_on_the_server",
+        "propertyType": "previous_state",
+        "propertyValue": "old_state.state",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "str",
+        "comparatorValue": ""
+      },
+      {
+        "targetType": "mystery_target",
+        "targetValue": "kept.value",
+        "propertyType": "property",
+        "propertyValue": "attributes.kept",
+        "comparatorType": "is",
+        "comparatorValueDatatype": "num",
+        "comparatorValue": ""
+      }
+    ],
+    "customOutputs": [],
+    "outputInitially": false,
+    "stateType": "str",
+    "enableInput": false,
+    "x": 200,
+    "y": 400,
+    "wires": [[], []]
+  },
+  {
     "id": "trigger-state-custom-outputs",
     "type": "trigger-state",
     "z": "flow-trigger-state",

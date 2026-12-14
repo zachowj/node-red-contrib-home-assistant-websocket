@@ -23,6 +23,7 @@
         "if_property": "if property",
         "if_state": "if state"
       },
+      "comparator": "Comparator",
       "conditions": "Conditions",
       "enable_input": "Enable input",
       "entity": "Entity",
@@ -39,6 +40,8 @@
       },
       "name": "Name",
       "output_on_connect": "Output on connect",
+      "property": "Property",
+      "property_type": "Property type",
       "server": "Server",
       "show_debug": "Show debug information",
       "state_type": "State Type",
@@ -47,6 +50,8 @@
         "number": "number",
         "string": "string"
       },
+      "target": "Target",
+      "target_entity": "Target entity",
       "target_type_option": {
         "current_state": "current state",
         "previous_state": "previous state",
@@ -55,7 +60,8 @@
       "target_value_option": {
         "entity_id": "entity id",
         "this_entity": "this entity"
-      }
+      },
+      "value": "Value"
     }
   }
 }

@@ -42,4 +42,25 @@ describe('ha-ws-property-combobox value contract', () => {
         expect(el.value).toBe('');
         expect(events).toEqual([]);
     });
+
+    it('suggests each path under each of its prefixes', async () => {
+        await import('./HaPropertyCombobox.js');
+        const el = document.createElement(
+            'ha-ws-property-combobox',
+        ) as HaPropertyCombobox;
+        el.items = ['attributes.x', 'state'];
+        el.prefixes = ['new_state.', 'old_state.'];
+        document.body.append(el);
+        await el.updateComplete;
+
+        const combobox = el.shadowRoot!.querySelector('ha-ws-combobox')!;
+        const suggested = await combobox.search!('state');
+
+        expect(suggested.map((item) => item.value)).toEqual([
+            'new_state.attributes.x',
+            'new_state.state',
+            'old_state.attributes.x',
+            'old_state.state',
+        ]);
+    });
 });

@@ -74,6 +74,9 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
     /** A static list, suggested instead of the server's paths. */
     @property({ type: Array }) items?: string[];
 
+    /** Suggest every path once under each, such as `new_state.`. */
+    @property({ type: Array }) prefixes?: string[];
+
     @property() placeholder = '';
     @property({ type: Boolean, reflect: true }) disabled = false;
 
@@ -94,7 +97,7 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
 
     protected override willUpdate(changed: PropertyValues): void {
         if (changed.has('serverId') && this.isConnected) this._subscribe();
-        const sources = ['serverId', 'entityId', 'items'] as const;
+        const sources = ['serverId', 'entityId', 'items', 'prefixes'] as const;
         if (sources.some((name) => changed.has(name))) {
             this._search = this._newSearch();
         }
@@ -124,8 +127,13 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
                 this.items ??
                 getHaDataSource()?.properties(this.serverId, this.entityId) ??
                 [];
+            const offered = this.prefixes
+                ? this.prefixes.flatMap((prefix) =>
+                      paths.map((path) => `${prefix}${path}`),
+                  )
+                : paths;
             return filterItems(
-                paths.map((path) => ({ value: path, label: path })),
+                offered.map((path) => ({ value: path, label: path })),
                 query,
             );
         };

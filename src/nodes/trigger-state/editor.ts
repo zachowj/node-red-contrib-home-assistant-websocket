@@ -4,6 +4,7 @@ import {
     type Targets,
     type TargetType as ListTargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
@@ -35,6 +36,7 @@ import {
     PropertyType,
     TargetType,
 } from './const';
+import { getConditions, setupConditions } from './editor/conditions';
 
 declare const RED: EditorRED;
 
@@ -181,7 +183,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const $constraintList = $('#constraint-list');
         const $outputList = $('#output-list');
 
         const targetTypes: ListTargetType[] = [
@@ -190,23 +191,25 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             IdSelectorType.Regex,
         ];
         const targets = element<HaTargetList>('entity-list');
+        const conditions =
+            element<NREditableList<Constraint>>('constraint-list');
         haServer.init(this, '#node-input-server', (serverId) => {
             targets.serverId = serverId;
+            conditions.requestUpdate();
         });
+        setupConditions(
+            conditions,
+            this.constraints,
+            haServer.getSelectedServerId,
+        );
         targets.serverId = haServer.getSelectedServerId();
         targets.label = i18n('server-state-changed.label.entities');
         targets.types = targetTypes;
         targets.value = this.entities as unknown as Targets;
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        let availableEntities: string[] = [];
-        let availableProperties: string[] = [];
         let availablePropertiesPrefixed: string[] = [];
-        haServer.autocomplete('entities', (entities: string[]) => {
-            availableEntities = entities;
-        });
         haServer.autocomplete('properties', (properties: string[]) => {
-            availableProperties = properties;
             // prefix properties with new_state and old_state
             availablePropertiesPrefixed = [
                 ...properties.map((e) => `new_state.${e}`),
@@ -233,39 +236,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
                 ] = i + 2;
             });
         };
-
-        $constraintList.on('change', '.target-type', function () {
-            const $this = $(this);
-            const thisEntitySelected = $this.val() === TargetType.ThisEntity;
-            const $parent = $this.parent().parent();
-            const $targetValue = $this.next();
-            const $propertyType = $parent.find('.property-type');
-
-            if (thisEntitySelected) {
-                $targetValue.attr('disabled', 'disabled').val('');
-            } else {
-                $targetValue.removeAttr('disabled');
-            }
-            $propertyType
-                .find(`option[value=${PropertyType.PreviousState}]`)
-                .toggle(thisEntitySelected);
-            if ($propertyType.val() === PropertyType.PreviousState) {
-                $propertyType.val(PropertyType.CurrentState).trigger('change');
-            }
-        });
-        $constraintList.on('change', '.property-type', function (e) {
-            const val = e.target.value;
-            if (
-                [
-                    PropertyType.CurrentState,
-                    PropertyType.PreviousState,
-                ].includes(val)
-            ) {
-                $(this).next().attr('disabled', 'disabled').val('');
-            } else {
-                $(this).next().removeAttr('disabled');
-            }
-        });
 
         $outputList.on('change', '.comparator-property-type', function (e) {
             const val = e.target.value;
@@ -297,88 +267,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
                     break;
             }
         });
-
-        const constraintListAddItem = (
-            container: JQuery<HTMLElement>,
-            index: number,
-            data: Constraint,
-        ) => {
-            $('#constraint-template').children().clone().appendTo(container);
-
-            container.find('.target-value').autocomplete({
-                source: (req: any, cb: (entities: string[]) => void) => {
-                    const term = req.term.toLowerCase();
-                    const filiteredEntities = availableEntities.filter(
-                        (entity) => entity.includes(term),
-                    );
-                    cb(filiteredEntities);
-                },
-                minLength: 0,
-            });
-            container.find('.property-value').autocomplete({
-                source: (req: any, cb: (entities: string[]) => void) => {
-                    const term = req.term.toLowerCase();
-                    const props =
-                        container.find('.target-type').val() ===
-                        TargetType.ThisEntity
-                            ? availablePropertiesPrefixed
-                            : availableProperties;
-                    const filiteredProps = props.filter((prop) =>
-                        prop.includes(term),
-                    );
-
-                    cb(filiteredProps);
-                },
-                minLength: 0,
-            });
-            container.find('.comparator-value').typedInput({
-                default: 'str',
-                types: [
-                    'str',
-                    'num',
-                    'bool',
-                    're',
-                    'jsonata',
-                    typedInputOptionEntity,
-                    typedInputOptionPrevEntity,
-                    typedInputOptionHabool,
-                ],
-            });
-
-            // Add Item clicked
-            if ($.isEmptyObject(data)) return;
-
-            container
-                .find('.target-type')
-                .val(data.targetType)
-                .trigger('change');
-            container.find('.target-value').val(data.targetValue);
-            container
-                .find('.property-type')
-                .val(data.propertyType)
-                .trigger('change');
-            if (data.propertyType === PropertyType.Property) {
-                container.find('.property-value').val(data.propertyValue);
-            }
-            container.find('.comparator-type').val(data.comparatorType);
-
-            const $comparatorValue = container.find('.comparator-value');
-            $comparatorValue.typedInput('type', data.comparatorValueDatatype);
-            $comparatorValue.typedInput('value', data.comparatorValue);
-        };
-
-        $constraintList.editableList({
-            addButton: true,
-            removable: true,
-            height: 'auto',
-            header: $('<div>').append(i18n('trigger-state.label.conditions')),
-            addItem: constraintListAddItem,
-        });
-
-        $constraintList.editableList(
-            'addItems',
-            this.constraints.length ? this.constraints : [],
-        );
 
         $outputList.on('change', '.message-type', function (e) {
             const val = e.target.value as MessageType;
@@ -544,38 +432,9 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
-        const constraintsItems = $('#constraint-list').editableList('items');
         const outputItems = $('#output-list').editableList('items');
-        const constraints: Constraint[] = [];
         const outputs: CustomOutput[] = [];
 
-        constraintsItems.each(function () {
-            const $this = $(this);
-            const $comparatorValue = $this.find('.comparator-value');
-            const constraint: Constraint = {
-                targetType: $this.find('.target-type').val() as TargetType,
-                targetValue: $this.find('.target-value').val() as string,
-                propertyType: $this
-                    .find('.property-type')
-                    .val() as PropertyType,
-                propertyValue: $this.find('.property-value').val() as string,
-                comparatorType: $this
-                    .find('.comparator-type')
-                    .val() as ComparatorType,
-                comparatorValueDatatype: $comparatorValue.typedInput(
-                    'type',
-                ) as TypedInputTypes,
-                comparatorValue: $comparatorValue.typedInput('value'),
-            };
-
-            if (constraint.propertyType === PropertyType.CurrentState) {
-                constraint.propertyValue = 'new_state.state';
-            } else if (constraint.propertyType === PropertyType.PreviousState) {
-                constraint.propertyValue = 'old_state.state';
-            }
-
-            constraints.push(constraint);
-        });
         // Compile Outputs
         outputItems.each(function () {
             const $this = $(this);
@@ -621,7 +480,9 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             $('#node-input-enableInput').is(':checked') ? 1 : 0,
         );
 
-        this.constraints = constraints;
+        this.constraints = getConditions(
+            element<NREditableList<Constraint>>('constraint-list'),
+        );
         this.customOutputs = outputs;
 
         const targets = element<HaTargetList>('entity-list');
