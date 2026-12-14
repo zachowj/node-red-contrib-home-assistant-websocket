@@ -1,11 +1,11 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="ha-get-entities.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-server"
         data-i18n="ha-get-entities.label.server"
@@ -13,16 +13,14 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row">
-    <ol id="conditions-list"></ol>
-</div>
+<ha-ws-editable-list id="conditions-list"></ha-ws-editable-list>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-outputType"
         data-i18n="ha-get-entities.label.output_type"
     ></label>
-    <select id="node-input-outputType" style="width: 70%">
+    <select id="node-input-outputType">
         <option
             value="array"
             data-i18n="ha-get-entities.label.output_type_option.array"
@@ -50,24 +48,17 @@
     ></label>
 </div>
 
-<div class="form-row output-option" id="output_results_count">
-    <label
-        for="node-input-outputResultsCount"
-        style="width: 160px"
-        data-i18n="ha-get-entities.label.max_results"
-    ></label>
-    <input
-        type="text"
-        id="node-input-outputResultsCount"
-        style="width: 150px"
-    />
-</div>
+<ha-ws-number-field
+    id="node-input-outputResultsCount"
+    class="output-option"
+    min="1"
+></ha-ws-number-field>
 
-<div class="form-row output-option" id="output_location">
-    <label
-        for="node-input-outputLocation"
-        data-i18n="ha-get-entities.label.output_location"
-    ></label>
-    <input type="hidden" id="node-input-outputLocationType" />
-    <input type="text" id="node-input-outputLocation" style="width: 70%" />
-</div>
+<ha-ws-compound-field id="output_location" class="output-option">
+    <ha-ws-typed-input
+        id="node-input-outputLocation"
+        type-field="outputLocationType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-outputLocationType" />

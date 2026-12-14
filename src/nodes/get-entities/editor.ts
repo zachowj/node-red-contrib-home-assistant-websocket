@@ -1,14 +1,22 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRNumberField } from '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { PropertySelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
-import PropertySelector, {
-    getRules,
-} from '../../editor/components/propertySelector/PropertySelector';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
+import { setupRules } from './editor/rules';
 import { Rule } from './types';
 
 declare const RED: EditorRED;
@@ -80,34 +88,27 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server', () => {
-            propertySelector.refreshOptions();
+        const rules = element<NREditableList<Rule>>('conditions-list');
+        let serverId = '';
+        haServer.init(this, '#node-input-server', (id) => {
+            serverId = id;
+            rules.requestUpdate();
         });
+        serverId = haServer.getSelectedServerId();
+        setupRules(rules, this.rules ?? [], () => serverId);
 
-        const propertySelector = new PropertySelector({
-            element: '#conditions-list',
-            types: [
-                PropertySelectorType.State,
-                PropertySelectorType.Device,
-                PropertySelectorType.Area,
-                PropertySelectorType.Floor,
-                PropertySelectorType.Label,
-            ],
-        });
-        this.rules.forEach((rule) => {
-            propertySelector.addId(rule);
-        });
-
-        $('#node-input-outputLocation').typedInput({
-            types: [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-            ],
-            typeField: '#node-input-outputLocationType',
-        });
-
-        $('#node-input-outputResultsCount').spinner({ min: 1 });
+        const locationRow = element<NRCompoundField>('output_location');
+        locationRow.label = i18n('ha-get-entities.label.output_location');
+        const location = element<NRTypedInput>('node-input-outputLocation');
+        location.label = locationRow.label;
+        location.types = [
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+        ];
+        element<NRNumberField>('node-input-outputResultsCount').label = i18n(
+            'ha-get-entities.label.max_results',
+        );
 
         $('#node-input-outputType')
             .on('change', function () {
@@ -121,7 +122,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
                         $('#output_location').show();
                         break;
                     case OutputType.Random:
-                        $('#output_results_count').show();
+                        $('#node-input-outputResultsCount').show();
                         $('#output_location').show();
                         break;
                     case OutputType.Split:
@@ -134,7 +135,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         insertSocialBar('get-entities');
     },
     oneditsave: function () {
-        this.rules = getRules('#conditions-list');
+        this.rules = element<NREditableList<Rule>>('conditions-list').value;
     },
 };
 
