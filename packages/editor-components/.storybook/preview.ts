@@ -21,7 +21,7 @@ const contextPresets: Record<
 };
 
 // ---------------------------------------------------------------------------
-// Mock RED.utils.getContextKeys — simulated context key data per scope/store
+// Simulated context key data per scope/store
 // Matches Node-RED runtime API: GET context/{scope}/{key}?store={store}&keysOnly
 // ---------------------------------------------------------------------------
 const mockContextKeys: Record<string, Record<string, string[]>> = {
@@ -191,6 +191,24 @@ function applyContextPreset(presetKey: string) {
 
 installRedTranslate();
 
+// The context endpoint, which the typed input reads through jQuery
+(window as { jQuery?: unknown }).jQuery ??= {
+    getJSON: async (url: string) => {
+        const [path, query] = url.split('?');
+        const parts = path.split('/');
+        const scope = parts[1];
+        const parent = decodeURIComponent(parts[parts.length - 1]);
+        const store = new URLSearchParams(query).get('store')!;
+        const prefix = parent ? `${parent}.` : '';
+        const keys = (mockContextKeys[scope]?.[store] ?? [])
+            .filter((key) => key.startsWith(prefix))
+            .map((key) => key.slice(prefix.length))
+            .filter((key) => !key.includes('.'))
+            .map((key) => ({ key }));
+        return { [store]: { keys } };
+    },
+};
+
 // Set up RED.utils once (persists across preset changes)
 (function initREDUtils() {
     const red = (((window as unknown as Record<string, unknown>).RED as Record<
@@ -198,16 +216,6 @@ installRedTranslate();
         unknown
     >) ??= {});
     red.utils = {
-        getContextKeys: async (
-            scope: string,
-            store: string,
-            _searchKey: string,
-        ): Promise<string[]> => {
-            // Simulate a small network delay like the real Node-RED runtime API
-            await new Promise((r) => setTimeout(r, 50));
-            const scopeData = mockContextKeys[scope] || {};
-            return scopeData[store] || [];
-        },
         getEnvVars: (): string[] => mockEnvVars,
         getNodeLabel: (
             node: { name?: string; type: string; id: string },

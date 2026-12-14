@@ -155,14 +155,21 @@ describe('ha-ws-typed-input focus and states', () => {
 
     it("completes keys from the stored value's context store", async () => {
         const red = (window as unknown as { RED: Record<string, unknown> }).RED;
-        const stores: string[] = [];
+        const urls: string[] = [];
         red.settings = {
             context: { stores: ['default', 'memory'], default: 'default' },
         };
-        red.utils = {
-            getContextKeys: (_scope: string, store: string) => {
-                stores.push(store);
-                return Promise.resolve(['a']);
+        red.editor = { getEditStack: () => [{ z: 'f1' }] };
+        const keys: Record<string, string[]> = { '': ['a'], a: ['b', 'c d'] };
+        (window as { jQuery?: unknown }).jQuery = {
+            getJSON: (url: string) => {
+                urls.push(url);
+                const parent = url.split('?')[0].split('/')[3];
+                return Promise.resolve({
+                    memory: {
+                        keys: (keys[parent] ?? []).map((key) => ({ key })),
+                    },
+                });
             },
         };
         const el = document.createElement('ha-ws-typed-input') as NRTypedInput;
@@ -173,9 +180,20 @@ describe('ha-ws-typed-input focus and states', () => {
         await el.updateComplete;
         el.focus();
         await userEvent.keyboard('{ArrowDown}');
-        await expect.poll(() => stores).toEqual(['memory']);
+        const listed = () =>
+            [
+                ...el
+                    .shadowRoot!.querySelector('ha-ws-combobox')!
+                    .shadowRoot!.querySelectorAll('[role="option"]'),
+            ].map((option) => option.textContent!.trim());
+        await expect.poll(listed).toEqual(['a', 'a.b', 'a["c d"]']);
+        expect(urls).toEqual([
+            'context/flow/f1/?store=memory&keysOnly',
+            'context/flow/f1/a?store=memory&keysOnly',
+        ]);
         delete red.settings;
-        delete red.utils;
+        delete red.editor;
+        delete (window as { jQuery?: unknown }).jQuery;
     });
 
     it('marks the option select of a type without a text value', async () => {
