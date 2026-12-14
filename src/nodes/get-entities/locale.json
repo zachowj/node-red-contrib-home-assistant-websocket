@@ -12,7 +12,23 @@
         "split": "split"
       },
       "send_empty_results": "Send empty results",
-      "server": "Server"
+      "server": "Server",
+      "operator": "Operator",
+      "value": "Value",
+      "add_rule": {
+        "area_registry": "add area",
+        "device_registry": "add device",
+        "floor_registry": "add floor",
+        "label_registry": "add label",
+        "state_object": "add entity"
+      },
+      "property": {
+        "area_registry": "Area Property",
+        "device_registry": "Device Property",
+        "floor_registry": "Floor Property",
+        "label_registry": "Label Property",
+        "state_object": "Entity Property"
+      }
     },
     "status": {
       "no_results": "no results",
