@@ -74,6 +74,7 @@ function evaluate(
         entity: current = entity('on'),
         prevEntity = entity('off'),
     }: Subject = {},
+    haBooleans = ['y', 'yes', 'true', 'On', 'home', 'open'],
 ) {
     const jsonataService = new JSONataService({ node });
     const typedInputService = new TypedInputService({
@@ -87,7 +88,7 @@ function evaluate(
         entity: current,
         prevEntity,
         getState: (entityId) => states[entityId] as HassEntity | undefined,
-        haBooleans: ['y', 'yes', 'true', 'On', 'home', 'open'],
+        haBooleans,
         jsonataService,
         typedInputService,
     });
@@ -299,6 +300,16 @@ describe('evaluateConditions', () => {
                 ).resolves.toBe(expected);
             },
         );
+
+        it('casts to ha_boolean by the server list alone', async () => {
+            const root = and(
+                leaf('is', [['false', 'bool']], { cast: 'ha_boolean' }),
+            );
+
+            await expect(
+                evaluate(root, { entity: entity(true) }, ['on']),
+            ).resolves.toBe(true);
+        });
 
         it('never casts the resolved value', async () => {
             await expect(

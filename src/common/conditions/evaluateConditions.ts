@@ -3,11 +3,11 @@ import selectn from 'selectn';
 
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
-import { parseValueToBoolean } from '../../helpers/utils';
+import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import JSONataService from '../services/JSONataService';
 import TypedInputService from '../services/TypedInputService';
-import { isHaBooleanTrue, operators } from './operators';
+import { operators } from './operators';
 import {
     Comparison,
     Condition,
@@ -158,7 +158,7 @@ function applyCast(
         case 'boolean':
             return parseValueToBoolean(actual);
         case 'ha_boolean':
-            return isHaBooleanTrue(actual, haBooleans);
+            return isHaBoolean(actual, haBooleans);
         case 'string':
             return String(actual);
         default:

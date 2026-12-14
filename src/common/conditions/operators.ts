@@ -1,15 +1,14 @@
 import { isHaBoolean } from '../../helpers/utils';
 import { Operator } from './types';
 
-export type OperatorTest = (
+type OperatorTest = (
     actual: unknown,
     values: unknown[],
     haBooleans: string[],
 ) => boolean;
 
-export function isHaBooleanTrue(value: unknown, haBooleans: string[]): boolean {
-    return value === true || isHaBoolean(value, haBooleans);
-}
+const isTrue = (value: unknown, haBooleans: string[]): boolean =>
+    value === true || isHaBoolean(value, haBooleans);
 
 const equals = (actual: unknown, expected: unknown): boolean =>
     typeof expected === 'number'
@@ -51,6 +50,6 @@ export const operators: Record<Operator, OperatorTest> = {
     ends_with: text((a, b) => a.endsWith(b)),
     regex: (actual, [value]) =>
         new RegExp(value as string).test(String(actual)),
-    is_true: (actual, _, haBooleans) => isHaBooleanTrue(actual, haBooleans),
-    is_false: (actual, _, haBooleans) => !isHaBooleanTrue(actual, haBooleans),
+    is_true: (actual, _, haBooleans) => isTrue(actual, haBooleans),
+    is_false: (actual, _, haBooleans) => !isTrue(actual, haBooleans),
 };
