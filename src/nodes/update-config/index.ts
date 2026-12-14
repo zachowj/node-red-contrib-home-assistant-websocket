@@ -22,7 +22,7 @@ export interface UpdateConfigNode extends BaseNode {
     config: UpdateConfigNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     id: {
         messageProp: 'payload.id',
         configProp: 'entityConfig',
@@ -39,6 +39,21 @@ const inputs: NodeInputs = {
     options: {
         messageProp: 'payload.options',
     },
+    minValue: {
+        messageProp: 'payload.minValue',
+    },
+    maxValue: {
+        messageProp: 'payload.maxValue',
+    },
+    stepValue: {
+        messageProp: 'payload.stepValue',
+    },
+    mode: {
+        messageProp: 'payload.mode',
+    },
+    unitOfMeasurement: {
+        messageProp: 'payload.unitOfMeasurement',
+    },
 };
 
 export const inputSchema: Joi.ObjectSchema = Joi.object({
@@ -47,6 +62,12 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
     icon: Joi.string().allow(''),
     entityPicture: Joi.string().allow(''),
     options: Joi.array().items(Joi.string()),
+    // Strict, as the values are sent to Home Assistant without conversion
+    minValue: Joi.number().strict(),
+    maxValue: Joi.number().strict(),
+    stepValue: Joi.number().strict().positive(),
+    mode: Joi.string().valid('auto', 'box', 'slider'),
+    unitOfMeasurement: Joi.string(),
 });
 
 export default function UpdateConfig(

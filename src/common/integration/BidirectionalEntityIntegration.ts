@@ -79,7 +79,7 @@ export default class BidirectionalEntityIntegration extends EntityIntegration {
             );
             return;
         }
-        this.saveHaConfigToContext(haConfig);
+        this.resetHaConfigInContext(haConfig);
         this.status.forEach((status) =>
             status?.setSuccess('home-assistant.status.registered'),
         );

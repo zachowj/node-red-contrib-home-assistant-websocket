@@ -1,5 +1,9 @@
 {
   "ha-update-config": {
+    "error": {
+      "limits_crossed": "The minimum (__min__) must be lower than the maximum (__max__)",
+      "wrong_entity_type": "\"__input__\" is only for __input_type__ entities, and this is a __type__ entity"
+    },
     "label": {
       "entity_config": "Entity Config",
       "name": "Name",
