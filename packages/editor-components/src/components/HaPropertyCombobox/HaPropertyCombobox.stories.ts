@@ -98,9 +98,7 @@ export const AwaitingServerData: Story = {
     play: async ({ canvasElement }) => {
         const el = host(canvasElement, 'ha-ws-property-combobox');
 
-        await expect(shadow(el, '.status').textContent).toContain(
-            'No data from Home Assistant yet',
-        );
+        await expect(el.shadowRoot!.querySelector('.status')).toBeNull();
     },
 };
 

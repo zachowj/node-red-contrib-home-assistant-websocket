@@ -351,7 +351,7 @@ export const EmptyState: Story = {
 /**
  * With a `server-id` and no `items`, the selector reads the registered
  * `HaDataSource` (a fake here) and fills in while open as data arrives. Until
- * then it says there is no data, and typed text can still be used.
+ * then the list is empty, and typed text can still be used.
  */
 export const DataSource: Story = {
     name: 'Server data, filling in live',
@@ -366,12 +366,10 @@ export const DataSource: Story = {
     play: async ({ canvasElement, userEvent, loaded }) => {
         const fake = loaded.fake as ReturnType<typeof installFakeHaDataSource>;
         const el = selector(canvasElement);
-        await expect(shadow(el, '.status')).toHaveTextContent(
-            'No data from Home Assistant yet',
-        );
+        await expect(el.shadowRoot!.querySelector('.status')).toBeNull();
         await openPicker(userEvent, el);
         await expect(shadow(el, '.empty')).toHaveTextContent(
-            'No data from Home Assistant yet',
+            'No items available',
         );
 
         fake.set(

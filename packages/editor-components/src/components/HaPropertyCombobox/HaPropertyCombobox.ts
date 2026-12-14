@@ -111,7 +111,7 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
         this._refill();
     }
 
-    /** The server's data changed: the list and the hint are out of date. */
+    /** The server's data changed: the list is out of date. */
     private _refill(): void {
         this._search = this._newSearch();
         this.requestUpdate();
@@ -131,12 +131,9 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
         };
     }
 
-    /** Why there is nothing to suggest, if there isn't. */
+    /** Says so when a static list has nothing to suggest. */
     private get _emptyText(): string {
-        if (this.items) return this.items.length ? '' : t('picker.empty');
-        return getHaDataSource()?.get(this.serverId, 'entities')
-            ? ''
-            : t('picker.noData');
+        return this.items?.length === 0 ? t('picker.empty') : '';
     }
 
     private _onValueChanged(e: CustomEvent<{ value: string }>): void {

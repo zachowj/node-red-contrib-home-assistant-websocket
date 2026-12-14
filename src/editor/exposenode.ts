@@ -2,7 +2,9 @@ import { EditorRED } from 'node-red';
 
 import { NO_VERSION, NodeType, ValueIntegrationMode } from '../const';
 import { SentenceMode } from '../nodes/sentence/const';
+import { changeEvent, changes, getStore } from './data';
 import { i18n } from './i18n';
+import { initNoDataAlert } from './noDataAlert';
 import { HassExposedConfig, HassNodeProperties } from './types';
 import * as haUtils from './utils';
 
@@ -34,6 +36,8 @@ const INTEGRATION_VERSION_EVENT = 'haIntegrationVersion';
 const version: { [serverId: string]: string } = {};
 // Node type whose integration alert is shown in the open edit dialog
 let alertNodeType: IntegrationNodeType | undefined;
+// Stops waiting for the server's first data
+let unwatchData: (() => void) | undefined;
 
 export function updateIntegration(topic: string, msg: any) {
     const parts = topic.split('/');
@@ -239,6 +243,8 @@ export function init(n: HassNodeProperties) {
     alertNodeType = undefined;
     const type = 'type' in node && (node.type as unknown as NodeType);
     render();
+    // Entity nodes have no server row, so `haServer.init` isn't called for them
+    if (isEntityNode()) initNoDataAlert();
 
     $('#node-input-server, #node-input-entityConfig').on('change', () => {
         switch (type) {
@@ -507,7 +513,22 @@ function renderAlert(type: IntegrationNodeType) {
         $('#dialog-form').prepend($alert);
     }
 
-    if (state === IntegrationAlertState.Ok) {
+    // Without data there's no telling; the no-data warning stands in for it
+    const serverId = getServerId();
+    unwatchData?.();
+    unwatchData = undefined;
+    const awaitingData =
+        state === IntegrationAlertState.NotLoaded &&
+        !!serverId &&
+        !getStore(serverId, 'entities');
+    if (awaitingData) {
+        const event = changeEvent(serverId, 'entities');
+        const rerender = () => renderAlert(type);
+        changes.addEventListener(event, rerender);
+        unwatchData = () => changes.removeEventListener(event, rerender);
+    }
+
+    if (state === IntegrationAlertState.Ok || awaitingData) {
         $alert.empty().hide();
         return;
     }

@@ -248,9 +248,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     /** The matches are listed only while open: there can be thousands. */
     private _renderPreview(row: Row, type: MatchType) {
         const style = 'margin-top: 3px; font-size: 12px';
-        if (!this._entityIds) {
-            return html`<div style=${style}>${t('picker.noData')}</div>`;
-        }
+        if (!this._entityIds) return nothing;
         const matches = matching(this._entityIds, type, row.text);
         return html`<details
             style=${style}

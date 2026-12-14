@@ -263,11 +263,11 @@ describe('ha-ws-entity-selector with a data source', () => {
         expect(marked).toEqual([false, true]);
     });
 
-    it('hints at missing data, and marks nothing, until data arrives', async () => {
+    it('gives no hint, and marks nothing, until data arrives', async () => {
         const { el, changes } = await mountOn('new', {
             value: 'light.kitchen',
         });
-        expect(shown(el, '.status')).toBe('picker.noData');
+        expect(shown(el, '.status')).toBeUndefined();
         expect(shown(el, '.not-found')).toBeUndefined();
         expect(shown(el, '#control .name')).toBe('light.kitchen');
 

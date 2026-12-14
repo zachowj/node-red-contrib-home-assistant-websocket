@@ -12,6 +12,7 @@ import {
     SlimHassEntity,
 } from '../types/home-assistant';
 import * as haData from './data';
+import { initNoDataAlert } from './noDataAlert';
 import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
@@ -52,6 +53,7 @@ export function init(
         serverId = selected;
         onChange?.(serverId);
     });
+    initNoDataAlert();
 }
 export function getSelectedServerId() {
     return serverId;

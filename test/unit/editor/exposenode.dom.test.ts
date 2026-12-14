@@ -9,6 +9,7 @@ import { HassNodeProperties } from '../../../src/editor/types';
 const ALERT_KEY = 'home-assistant.ui.integration_alert';
 
 let exposeNode: typeof ExposeNode;
+let receiveData: (serverId: string) => void;
 
 const configNodes: Record<string, { server?: string }> = {
     withServer: { server: 'server1' },
@@ -76,6 +77,21 @@ describe('integration alert', () => {
             },
         });
         exposeNode = await import('../../../src/editor/exposenode');
+        const { updateEntities } = await import('../../../src/editor/data');
+        receiveData = (serverId) =>
+            updateEntities(`homeassistant/entities/${serverId}`, {});
+        for (const serverId of ['server1', 'server2']) {
+            updateEntities(`homeassistant/entities/${serverId}`, {});
+        }
+    });
+
+    it('leaves a server with no data to the no-data warning', () => {
+        setupDialog('silent');
+        initWebhookNode();
+        expect(isAlertShown()).toBe(false);
+
+        receiveData('silent');
+        expect(isAlertShown()).toBe(true);
     });
 
     it('asks for a server when none is selected', () => {

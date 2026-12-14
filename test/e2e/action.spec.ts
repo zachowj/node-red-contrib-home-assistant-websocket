@@ -84,7 +84,7 @@ test('action selector follows the server row', async ({ editor }) => {
     await editor.waitForTimeout(600);
     await editor.locator('#node-input-server').selectOption('e2e-server-other');
     await action.locator('.field').click();
-    await expect(action.locator('.status')).toBeVisible();
+    await expect(editor.locator('#noDataAlert')).toBeVisible();
     await expect(option).toHaveCount(0);
 });
 

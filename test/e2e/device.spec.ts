@@ -21,7 +21,7 @@ test('device picker follows the selected server', async ({ editor }) => {
     await editor.waitForTimeout(600);
     await editor.locator('#node-input-server').selectOption('e2e-server-other');
     await expect(picker).toContainText('device-thermometer');
-    await expect(editor.locator('#ha-device .status')).toContainText(
+    await expect(editor.locator('#noDataAlert')).toContainText(
         'No data from Home Assistant yet',
     );
 });

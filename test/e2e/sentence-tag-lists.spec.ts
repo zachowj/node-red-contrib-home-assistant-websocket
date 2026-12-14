@@ -1,10 +1,17 @@
 import { expect } from '@playwright/test';
 
-import { done, exportNode, openNode, test } from './helpers/editor';
+import {
+    done,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
 
 test('a fresh sentence tray opens at a usable width and can be resized', async ({
     editor,
 }) => {
+    await seedCommsStores(editor);
     await openNode(editor, 'sentence-empty-list');
     const tray = editor.locator('.red-ui-tray:visible').last();
     const handle = tray.locator('.red-ui-tray-resize-handle');

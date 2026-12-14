@@ -430,7 +430,7 @@ describe('the match preview', () => {
 
         el.serverId = 'two';
         await settle(el);
-        expect(rows(el)[0].textContent).toContain('picker.noData');
+        expect(preview(el, 0)).toBeNull();
         expect(fake.listenerCount('one', 'entities')).toBe(0);
 
         el.remove();
