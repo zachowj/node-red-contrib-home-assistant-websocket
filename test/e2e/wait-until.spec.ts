@@ -26,7 +26,11 @@ test('saves typed, timeout and output edits', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'wait-until-empty-values');
 
-    await editor.locator('#node-input-property').fill('state');
+    const property = editor
+        .locator('#node-input-property')
+        .getByRole('combobox');
+    await property.fill('state');
+    await property.press('Tab');
     await editor.locator('#node-input-comparator').selectOption('gte');
     await editor.locator('#node-input-value input').fill('21');
     await editor.locator('#node-input-timeout input').fill('5');
@@ -50,7 +54,7 @@ test('saves typed, timeout and output edits', async ({ editor }) => {
         property: 'state',
         comparator: 'gte',
         value: '21',
-        valueType: 'str',
+        valueType: 'num',
         timeout: '5',
         timeoutType: 'num',
         timeoutUnits: 'minutes',
@@ -63,5 +67,19 @@ test('saves typed, timeout and output edits', async ({ editor }) => {
                 valueType: 'str',
             },
         ],
+    });
+});
+
+test('a comparator that cannot use the value type takes its own', async ({
+    editor,
+}) => {
+    await openNode(editor, 'wait-until-default');
+    await editor.locator('#node-input-comparator').selectOption('jsonata');
+    await done(editor);
+
+    expect(await exportNode(editor, 'wait-until-default')).toMatchObject({
+        comparator: 'jsonata',
+        value: '20',
+        valueType: 'jsonata',
     });
 });

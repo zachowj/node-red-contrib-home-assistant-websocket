@@ -180,8 +180,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
 
         .row > .handle,
         .row > .remove {
+            /* For a list whose rows are not best served by the middle */
+            align-self: var(--nrwc-list-button-align, center);
             width: 24px;
             height: 24px;
+            margin-top: var(--nrwc-list-button-offset, 0);
             padding: 0;
         }
 

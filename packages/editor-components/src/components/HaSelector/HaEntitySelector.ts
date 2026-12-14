@@ -14,6 +14,38 @@ import {
 } from './HaRegistrySelector.js';
 
 /**
+ * The server's entities as picker items: named by friendly name or id as the
+ * server config says, with Home Assistant's icon once the source has sent
+ * `icons`. Unsorted; `undefined` until the entities arrive.
+ */
+export function entityItems(
+    source: HaDataSource,
+    serverId: string,
+): HaSelectorItem[] | undefined {
+    const entities = source.get(serverId, 'entities');
+    if (!entities) return undefined;
+    const byId = source.displayMode(serverId, 'entity') === 'id';
+    const icons = source.get(serverId, 'icons');
+    const registry = new Map<string, HaEntityRegistryEntry>();
+    if (icons) {
+        for (const entry of source.get(serverId, 'entityRegistry') ?? []) {
+            registry.set(entry.entity_id, entry);
+        }
+    }
+
+    return Object.values(entities).map((entity) => {
+        const { entity_id: id, attributes } = entity;
+        const name = attributes?.friendly_name;
+        const icon = icons
+            ? svgIcon(entityIconPath(entity, icons, registry.get(id)))
+            : undefined;
+        return byId
+            ? { value: id, label: id, description: name, icon }
+            : { value: id, label: name || id, description: id, icon };
+    });
+}
+
+/**
  * Entity selector. Offers the entities of the server given as `server-id`,
  * named by their friendly name or their id as the server config says, or a
  * static list given as `items`. Each shows Home Assistant's icon for it, once
@@ -64,28 +96,11 @@ export class HaEntitySelector extends HaRegistrySelector {
         source: HaDataSource,
         serverId: string,
     ): HaSelectorItem[] | undefined {
-        const entities = source.get(serverId, 'entities');
-        if (!entities) return undefined;
-        const byId = source.displayMode(serverId, 'entity') === 'id';
-        this.toggleAttribute('data-names-below', byId);
-        const icons = source.get(serverId, 'icons');
-        const registry = new Map<string, HaEntityRegistryEntry>();
-        if (icons) {
-            for (const entry of source.get(serverId, 'entityRegistry') ?? []) {
-                registry.set(entry.entity_id, entry);
-            }
-        }
-
-        return Object.values(entities).map((entity) => {
-            const { entity_id: id, attributes } = entity;
-            const name = attributes?.friendly_name;
-            const icon = icons
-                ? svgIcon(entityIconPath(entity, icons, registry.get(id)))
-                : undefined;
-            return byId
-                ? { value: id, label: id, description: name, icon }
-                : { value: id, label: name || id, description: id, icon };
-        });
+        this.toggleAttribute(
+            'data-names-below',
+            source.displayMode(serverId, 'entity') === 'id',
+        );
+        return entityItems(source, serverId);
     }
 
     protected override _visibleItems(

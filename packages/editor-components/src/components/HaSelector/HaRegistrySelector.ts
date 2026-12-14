@@ -739,7 +739,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     }
 }
 
-function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
+export function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
     if (!a || !b) return a === b;
     return (
         a.length === b.length &&

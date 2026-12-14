@@ -1,7 +1,9 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import {
     cleanTargets,
     type HaTargetList,
@@ -96,22 +98,19 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             IdSelectorType.Regex,
         ];
         const targets = element<HaTargetList>('entity-list');
+        const property = element<HaPropertyCombobox>('node-input-property');
         haServer.init(this, '#node-input-server', (serverId) => {
             targets.serverId = serverId;
+            property.serverId = serverId;
         });
         targets.serverId = haServer.getSelectedServerId();
         targets.label = i18n('server-state-changed.label.entities');
         targets.types = targetTypes;
         targets.value = this.entities as unknown as Targets;
 
-        let availableProperties: string[] = [];
-        haServer.autocomplete('properties', (properties: string[]) => {
-            availableProperties = properties;
-            $('#node-input-property').autocomplete({
-                source: availableProperties,
-                minLength: 0,
-            });
-        });
+        property.serverId = targets.serverId;
+        property.label = i18n('ha-wait-until.label.wait_until');
+        property.placeholder = i18n('ha-wait-until.placeholder.property');
 
         const entityType = { value: 'entity', label: 'entity.' };
         const defaultTypes = [
@@ -125,17 +124,12 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             TypedInputTypes.Global,
             entityType,
         ];
-        const valueRow = element<NRCompoundField>('wait-until-value');
-        valueRow.label = i18n('ha-wait-until.label.wait_until');
         const value = element<NRTypedInput>('node-input-value');
         value.label = i18n('ha-wait-until.placeholder.value');
 
         const updateComparatorTypes = (comparator: string) => {
             let types = defaultTypes;
-            $('#node-input-property').prop(
-                'disabled',
-                comparator === ComparatorType.JSONata,
-            );
+            property.disabled = comparator === ComparatorType.JSONata;
 
             switch (comparator) {
                 case ComparatorType.Is:
@@ -170,8 +164,19 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             }
             value.types = types;
         };
+        const offers = (type: string) =>
+            value.types.some(
+                (t) => (typeof t === 'string' ? t : t.value) === type,
+            );
         $('#node-input-comparator').on('change', function () {
+            const wasOffered = offers(value.type);
             updateComparatorTypes($(this).val() as string);
+            // the new comparator can't use the type: take its first. A type
+            // that was never offered is a stored one, and is left alone.
+            if (wasOffered && !offers(value.type)) {
+                const [first] = value.types;
+                value.type = typeof first === 'string' ? first : first.value;
+            }
         });
         updateComparatorTypes(this.comparator);
 

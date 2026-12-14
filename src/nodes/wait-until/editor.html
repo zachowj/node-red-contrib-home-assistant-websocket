@@ -15,17 +15,7 @@
 
 <ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
-<div class="form-row ha-full-width">
-    <label
-        for="node-input-property"
-        data-i18n="ha-wait-until.label.wait_until"
-    ></label>
-    <input
-        type="text"
-        id="node-input-property"
-        data-i18n="[placeholder]ha-wait-until.placeholder.property"
-    />
-</div>
+<ha-ws-property-combobox id="node-input-property"></ha-ws-property-combobox>
 
 <ha-ws-compound-field id="wait-until-value">
     <select

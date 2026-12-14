@@ -317,10 +317,27 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             margin-right: 4px;
         }
 
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
+        }
+
         .type-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             margin-right: 4px;
             width: 13px;
             min-width: 13px;
+        }
+
+        /* the icon alone takes the middle of a box as wide as a menu of types */
+        .type-icon:has(+ .sr-only) {
+            margin: 0 7px;
         }
 
         .input-wrapper {
@@ -1360,6 +1377,12 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             >
             </ha-ws-select>`;
         }
+        // An icon stands for the name, as on a menu of types. The name shows
+        // if the type asks for it, or if the box would hold nothing else.
+        const iconOnly =
+            isSvgIcon(type?.icon) &&
+            type?.showLabel !== true &&
+            (type?.hasValue !== false || this._optionsOf(type).length > 0);
         // focusable from a label click when the type has no control at all
         return html`<div
             class="type-select"
@@ -1373,11 +1396,9 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                       >`
                     : ''
             }
-            ${
-                !isSvgIcon(type?.icon) || type?.showLabel !== false
-                    ? html`<span class="type-label">${type?.label}</span>`
-                    : ''
-            }
+            <span class=${iconOnly ? 'sr-only' : 'type-label'}
+                >${type?.label}</span
+            >
         </div>`;
     }
 
