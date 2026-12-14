@@ -56,17 +56,20 @@ export {
 } from './components/HaTargetList/HaTargetList.js';
 
 // <ha-ws-conditions-editor>
+export { HaConditionsEditor } from './components/HaConditionsEditor/HaConditionsEditor.js';
 export type {
-    ComboboxFieldDef,
+    BuiltinConditionType,
+    ComparisonFieldDef,
     ConditionFieldDef,
     ConditionType,
+    EntityFieldDef,
+    ExpressionFieldDef,
+    Operator,
+    PropertyFieldDef,
     SelectFieldDef,
-    TypedInputFieldDef,
-} from './components/HaConditionsEditor/HaConditionsEditor.js';
-export {
-    BUILTIN_CONDITION_TYPES,
-    HaConditionsEditor,
-} from './components/HaConditionsEditor/HaConditionsEditor.js';
+    TypedPropertyFieldDef,
+} from './utils/condition-types.js';
+export { isValidConditions } from './utils/condition-types.js';
 
 // <ha-ws-conditions-node-editor>
 export type { OutputValue } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';

@@ -9,22 +9,36 @@ export interface ConditionValue {
     valueType: string;
 }
 
+/**
+ * A leaf of the tree. Which keys it has depends on its `condition`; editor ids
+ * are never emitted.
+ */
 export interface BaseCondition {
     id?: string;
     condition: string;
-    /** Entity ID for entity-type conditions (e.g. 'light.living_room'). */
+    /** absent = true */
+    enabled?: boolean;
+    /** Which of the triggering entity's states a `trigger_entity` leaf reads. */
+    state?: string;
+    /** The entity of an `entity` leaf (e.g. 'light.living_room'). */
     entity?: string;
     property?: string;
-    /** For typed-input property fields: the selected type ('msg' | 'flow' | 'global' | etc.). */
+    /** For a `context` leaf: 'flow' or 'global'. */
     propertyType?: string;
-    logic?: string;
+    operator?: string;
     values?: ConditionValue[];
+    /** Applies to the actual value only; absent = raw. */
+    cast?: string;
+    /** The expression of a `jsonata` leaf. */
+    expression?: string;
 }
 
 export interface LogicalCondition {
     id?: string;
     condition: 'and' | 'or' | 'not';
     conditions: ConditionNode[];
+    /** absent = true */
+    enabled?: boolean;
 }
 
 export type ConditionNode = BaseCondition | LogicalCondition;

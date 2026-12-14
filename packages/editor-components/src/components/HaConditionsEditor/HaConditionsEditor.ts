@@ -1,11 +1,13 @@
-import '../NRTypedInput/NRTypedInput.js';
+import '../HaPropertyCombobox/HaPropertyCombobox.js';
 import '../HaSelector/HaEntitySelector.js';
 import '../NRMenu/NRMenu.js';
+import '../NRTypedInput/NRTypedInput.js';
 
 import {
     css,
     html,
     LitElement,
+    nothing,
     type PropertyValues,
     type TemplateResult,
 } from 'lit';
@@ -15,6 +17,14 @@ import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 import Sortable from 'sortablejs';
 
+import {
+    CASTS,
+    type ConditionFieldDef,
+    type ConditionType,
+    OPERATORS,
+    operatorValueCount,
+    resolveConditionTypes,
+} from '../../utils/condition-types.js';
 import {
     type BaseCondition,
     cloneCondition,
@@ -35,177 +45,34 @@ import {
 } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
-import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
 import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
+import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
 
-// Constants
+export type {
+    BuiltinConditionType,
+    ConditionFieldDef,
+    ConditionType,
+} from '../../utils/condition-types.js';
+// what a node editor's validation needs, from the module it imports
+export { isValidConditions } from '../../utils/condition-types.js';
 
-/** A select-dropdown field in a schema-driven condition type. */
-export interface SelectFieldDef {
-    type: 'select';
-    key: 'property' | 'logic';
-    label: string;
-    options: { value: string; label: string }[];
-    default?: string;
-}
+/** What a typed input reports. */
+type TypedValue = { type: string; value: string };
 
-/** A TypedInput field in a schema-driven condition type. */
-export interface TypedInputFieldDef {
-    type: 'typed-input';
-    /**
-     * - 'entity'   → condition.entity (entity ID string)
-     * - 'property' → condition.property + condition.propertyType
-     * - 'value'    → condition.values[0]
-     */
-    key: 'entity' | 'property' | 'value';
-    label: string;
-    types: string[];
-    default?: string;
-    defaultType?: string;
-}
-
-/** A combobox field in a schema-driven condition type. */
-export interface ComboboxFieldDef {
-    type: 'combobox';
-    key: 'entity';
-    label: string;
-    /** Optional list of pre-populated items shown in the dropdown. */
-    items?: HaSelectorItem[];
-    default?: string;
-}
-
-export type ConditionFieldDef =
-    SelectFieldDef | TypedInputFieldDef | ComboboxFieldDef;
-
-export interface ConditionType {
-    value: string;
-    label: string;
-    /** Schema-driven fields — when present, used instead of legacy properties / logicOperators. */
-    fields?: ConditionFieldDef[];
-    /** @deprecated use fields instead */
-    properties?: string[];
-    /** @deprecated use fields instead */
-    logicOperators?: string[];
-}
-
-const VALUE_TYPES = [
-    { value: 'str', label: 'String' },
-    { value: 'num', label: 'Number' },
-    { value: 'bool', label: 'Boolean' },
-    { value: 'json', label: 'JSON' },
-    { value: 'jsonata', label: 'JSONata' },
-    { value: 'msg', label: 'msg.' },
-    { value: 'flow', label: 'flow.' },
-    { value: 'global', label: 'global.' },
+// msg is for the nodes that evaluate a message; others pass their own types
+const DEFAULT_VALUE_TYPES = [
+    'str',
+    'num',
+    'bool',
+    'msg',
+    'flow',
+    'global',
+    'jsonata',
 ];
 
-const LOGIC_OPERATORS = [
-    { value: 'is', label: 'is' },
-    { value: 'is_not', label: 'is not' },
-    { value: 'gt', label: 'greater than' },
-    { value: 'gte', label: 'greater than or equal' },
-    { value: 'lt', label: 'less than' },
-    { value: 'lte', label: 'less than or equal' },
-    { value: 'between', label: 'between' },
-    { value: 'in', label: 'in' },
-    { value: 'not_in', label: 'not in' },
-    { value: 'contains', label: 'contains' },
-    { value: 'starts_with', label: 'starts with' },
-    { value: 'ends_with', label: 'ends with' },
-    { value: 'regex', label: 'regex' },
-];
+const EXPRESSION_TYPES = ['jsonata'];
 
-/**
- * Built-in condition types. Pass their keys to setConditionTypes(), e.g.
- *   editor.setConditionTypes(['entity', 'context'])
- */
-export const BUILTIN_CONDITION_TYPES: Record<string, ConditionType> = {
-    entity: {
-        value: 'entity',
-        label: 'Entity State',
-        fields: [
-            {
-                type: 'combobox',
-                key: 'entity',
-                label: 'Entity',
-            },
-            {
-                type: 'select',
-                key: 'property',
-                label: 'Property',
-                options: [
-                    { value: 'state', label: 'state' },
-                    { value: 'entity_id', label: 'entity_id' },
-                    { value: 'domain', label: 'domain' },
-                    { value: 'attributes', label: 'attributes' },
-                    { value: 'last_changed', label: 'last_changed' },
-                    { value: 'last_updated', label: 'last_updated' },
-                    { value: 'context', label: 'context' },
-                ],
-                default: 'state',
-            },
-            {
-                type: 'select',
-                key: 'logic',
-                label: 'Logic',
-                options: LOGIC_OPERATORS,
-                default: 'is',
-            },
-            {
-                type: 'typed-input',
-                key: 'value',
-                label: 'Value',
-                types: [
-                    'str',
-                    'num',
-                    'bool',
-                    'msg',
-                    'flow',
-                    'global',
-                    'jsonata',
-                ],
-                defaultType: 'str',
-            },
-        ],
-    },
-    context: {
-        value: 'context',
-        label: 'Context',
-        fields: [
-            {
-                type: 'typed-input',
-                key: 'property',
-                label: 'Property',
-                types: ['msg', 'flow', 'global'],
-                defaultType: 'msg',
-            },
-            {
-                type: 'select',
-                key: 'logic',
-                label: 'Logic',
-                options: LOGIC_OPERATORS,
-                default: 'is',
-            },
-            {
-                type: 'typed-input',
-                key: 'value',
-                label: 'Value',
-                types: [
-                    'str',
-                    'num',
-                    'bool',
-                    'json',
-                    'jsonata',
-                    're',
-                    'msg',
-                    'flow',
-                    'global',
-                ],
-                defaultType: 'str',
-            },
-        ],
-    },
-};
+const GROUP_OPERATORS = ['and', 'or', 'not'] as const;
 
 type MenuAction = 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
 
@@ -224,39 +91,22 @@ export class HaConditionsEditor extends LitElement {
         action: 'copy' | 'cut';
     } | null = null;
 
-    // Condition type registry — pre-seeded with built-ins; extensible via registerConditionType()
-    private static _registry: Map<string, ConditionType> = new Map(
-        Object.entries(BUILTIN_CONDITION_TYPES),
-    );
-
-    /** Register a custom condition type so it can be referenced by name in setConditionTypes(). */
-    static registerConditionType(type: ConditionType): void {
-        HaConditionsEditor._registry.set(type.value, type);
-    }
-
-    /** Register multiple custom condition types at once. */
-    static registerConditionTypes(types: ConditionType[]): void {
-        types.forEach((t) => HaConditionsEditor._registry.set(t.value, t));
-    }
-
     /**
-     * Resolve a mixed array of names / full objects to ConditionType objects.
-     * Unknown names fall back to `{ value: name, label: name }`.
+     * The types this instance offers: built-in names (`entity`, `context`,
+     * `jsonata`) or full types of the node's own.
      */
-    static resolveConditionTypes(
-        types: (string | ConditionType)[],
-    ): ConditionType[] {
-        return types.map((t) =>
-            typeof t === 'string'
-                ? (HaConditionsEditor._registry.get(t) ?? {
-                      value: t,
-                      label: t,
-                  })
-                : t,
-        );
-    }
+    @property({ type: Array }) conditionTypes: (string | ConditionType)[] = [
+        'entity',
+        'context',
+        'jsonata',
+    ];
 
-    @property({ type: Array }) conditionTypes: ConditionType[] = [];
+    /** The typed input types of the values; a new value takes the first. */
+    @property({ type: Array }) valueTypes: (string | TypedInputType)[] =
+        DEFAULT_VALUE_TYPES;
+
+    /** The server config whose entities and properties are suggested. */
+    @property({ attribute: 'server-id' }) serverId = '';
     @property({ type: Object }) conditions?: ConditionNode;
 
     /**
@@ -288,6 +138,8 @@ export class HaConditionsEditor extends LitElement {
     @state() private _internalConditions: LogicalCondition;
     @state() private _menu: OpenMenu | null = null;
     private _appliedConditions?: ConditionNode;
+    // Resolved once: a typed input rebuilds its lists when given new types
+    private _types: ConditionType[] = [];
     private _sortableInstances: Map<string, Sortable> = new Map();
 
     static styles = css`
@@ -461,8 +313,7 @@ export class HaConditionsEditor extends LitElement {
             font-weight: 500;
         }
 
-        .condition-field select,
-        .condition-field input {
+        .condition-field select {
             padding: 0 8px;
             height: 36px;
             border: 1px solid var(--nrwc-border-color, #ccc);
@@ -471,10 +322,6 @@ export class HaConditionsEditor extends LitElement {
             font-family: inherit;
             box-sizing: border-box;
             min-width: 0;
-        }
-
-        .condition-field input {
-            width: 100%;
         }
 
         .condition-type-label {
@@ -504,26 +351,6 @@ export class HaConditionsEditor extends LitElement {
         .value-row ha-ws-typed-input {
             flex: 1 1 0%;
             min-width: 0;
-        }
-
-        .value-row input {
-            flex: 1;
-            padding: 0 8px;
-            height: 34px;
-            border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: 3px;
-            font-size: 13px;
-            box-sizing: border-box;
-        }
-
-        .value-row select {
-            padding: 0 8px;
-            height: 34px;
-            border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: 3px;
-            font-size: 12px;
-            min-width: 100px;
-            box-sizing: border-box;
         }
 
         ha-ws-menu.add-menu::part(item) {
@@ -762,7 +589,10 @@ export class HaConditionsEditor extends LitElement {
     }
 
     // ===== Lifecycle and Event Handlers =====
-    willUpdate() {
+    willUpdate(changed: PropertyValues) {
+        if (changed.has('conditionTypes')) {
+            this._types = resolveConditionTypes(this.conditionTypes);
+        }
         this._applyConditions();
     }
 
@@ -842,38 +672,27 @@ export class HaConditionsEditor extends LitElement {
     }
 
     /**
-     * Sets the available condition types programmatically.
-     * This mirrors `setConditions` and allows setting types via a function call
-     * rather than passing them as a property in markup.
-     */
-    setConditionTypes(conditionTypes: (string | ConditionType)[]): void {
-        this.conditionTypes =
-            HaConditionsEditor.resolveConditionTypes(conditionTypes);
-        // Request an update so any dependent UI (pickers, menu items, etc.) re-renders
-        this.requestUpdate();
-    }
-
-    /**
-     * Updates a condition at path with partial updates
+     * Updates a condition at path with partial updates; a key updated to
+     * `undefined` is removed.
      */
     private _updateCondition(
         path: ConditionPath,
-        updates: Partial<ConditionNode>,
-        skipEmit: boolean = false,
+        updates: Partial<BaseCondition> | Partial<LogicalCondition>,
     ) {
         const updated = updateConditionAtPath(
             this._internalConditions,
             path,
-            (node) => ({
-                ...node,
-                ...updates,
-            }),
+            (node) => {
+                const next: Record<string, unknown> = { ...node, ...updates };
+                for (const [key, value] of Object.entries(updates)) {
+                    if (value === undefined) delete next[key];
+                }
+                return next as unknown as ConditionNode;
+            },
         );
         this._internalConditions = updated as LogicalCondition;
         this.requestUpdate();
-        if (!skipEmit) {
-            this._emitChange();
-        }
+        this._emitChange();
     }
 
     // ===== Condition Picker Methods =====
@@ -884,54 +703,41 @@ export class HaConditionsEditor extends LitElement {
      * @param conditionType The type of condition to create
      */
     private _addConditionOfType(path: ConditionPath, conditionType: string) {
-        const selectedType = this.conditionTypes.find(
-            (t) => t.value === conditionType,
-        );
-        const entityField = selectedType?.fields?.find(
-            (f): f is TypedInputFieldDef | ComboboxFieldDef =>
-                (f.type === 'typed-input' || f.type === 'combobox') &&
-                f.key === 'entity',
-        );
-        const propField = selectedType?.fields?.find(
-            (f): f is TypedInputFieldDef =>
-                f.type === 'typed-input' && f.key === 'property',
-        );
-        const propSelect = selectedType?.fields?.find(
-            (f): f is SelectFieldDef =>
-                f.type === 'select' && f.key === 'property',
-        );
-        const valField = selectedType?.fields?.find(
-            (f): f is TypedInputFieldDef =>
-                f.type === 'typed-input' && f.key === 'value',
-        );
-        const logicField = selectedType?.fields?.find(
-            (f): f is SelectFieldDef =>
-                f.type === 'select' && f.key === 'logic',
-        );
-
-        const newCondition: BaseCondition = {
+        const type = this._types.find((c) => c.value === conditionType);
+        const condition: Record<string, unknown> = {
             id: generateId(),
             condition: conditionType,
-            ...(entityField ? { entity: entityField.default ?? '' } : {}),
-            property:
-                propSelect?.default ??
-                propSelect?.options[0]?.value ??
-                propField?.default ??
-                '',
-            ...(propField
-                ? { propertyType: propField.defaultType ?? propField.types[0] }
-                : {}),
-            logic: logicField?.default ?? 'is',
-            values: [{ value: '', valueType: valField?.defaultType ?? 'str' }],
         };
+        for (const field of type?.fields ?? []) {
+            Object.assign(condition, this._initialKeys(field));
+        }
 
         // Add condition to the selected group if the target is a logical group
-        const targetGroup = getLogicalGroupAtPath(
-            this._internalConditions,
-            path,
-        );
-        if (targetGroup) {
-            this._addConditionAtPath(path, newCondition);
+        if (getLogicalGroupAtPath(this._internalConditions, path)) {
+            this._addConditionAtPath(
+                path,
+                condition as unknown as BaseCondition,
+            );
+        }
+    }
+
+    /** The stored keys a field gives a new condition. */
+    private _initialKeys(field: ConditionFieldDef): Partial<BaseCondition> {
+        switch (field.type) {
+            case 'select':
+                return {
+                    [field.key]: field.default ?? field.options[0]?.value ?? '',
+                };
+            case 'entity':
+                return { entity: '' };
+            case 'property':
+                return { property: field.default ?? '' };
+            case 'typed-property':
+                return { property: '', propertyType: field.types[0] };
+            case 'comparison':
+                return { operator: 'is', values: [this._newValue()] };
+            case 'expression':
+                return { expression: '' };
         }
     }
 
@@ -1101,110 +907,54 @@ export class HaConditionsEditor extends LitElement {
 
     // ===== Value Management =====
 
-    /**
-     * Adds an empty value to a condition's values array
-     */
-    private _addValue(path: ConditionPath) {
-        const condition = getConditionAtPath(
-            this._internalConditions,
-            path,
-        ) as BaseCondition;
-        if (condition && !isLogicalCondition(condition)) {
-            const values = condition.values || [];
-            this._updateCondition(path, {
-                values: [...values, { value: '', valueType: 'str' }],
-            });
-        }
+    private _newValue(): ConditionValue {
+        const [type = 'str'] = this.valueTypes;
+        return {
+            value: '',
+            valueType: typeof type === 'string' ? type : type.value,
+        };
     }
 
-    /**
-     * Removes a value at the specified index from a condition
-     */
-    private _removeValue(path: ConditionPath, valueIndex: number) {
-        const condition = getConditionAtPath(
-            this._internalConditions,
-            path,
-        ) as BaseCondition;
-        if (condition && !isLogicalCondition(condition) && condition.values) {
-            this._updateCondition(path, {
-                values: condition.values.filter(
-                    (_: ConditionValue, i: number) => i !== valueIndex,
-                ),
-            });
-        }
-    }
-
-    /**
-     * Updates one of a condition's values
-     */
-    private _updateValue(
-        path: ConditionPath,
-        valueIndex: number,
-        changes: Partial<ConditionValue>,
-    ) {
-        // Get fresh condition from current state
-        const freshCondition = getConditionAtPath(
-            this._internalConditions,
-            path,
-        ) as BaseCondition;
-
-        if (
-            freshCondition &&
-            !isLogicalCondition(freshCondition) &&
-            freshCondition.values
-        ) {
-            this._updateCondition(path, {
-                values: freshCondition.values.map(
-                    (v: ConditionValue, i: number) =>
-                        i === valueIndex ? { ...v, ...changes } : v,
-                ),
-            });
-        }
-    }
-
-    /**
-     * Gets the required number of values for a logic operator
-     */
-    private _getRequiredValueCount(logic: string): number {
-        if (logic === 'between') return 2;
-        if (logic === 'in' || logic === 'not_in') return -1; // Variable
-        return 1;
-    }
-
-    private _adjustValuesForLogic(
-        condition: BaseCondition,
-        newLogic: string,
+    private _padValues(
+        values: ConditionValue[],
+        length: number,
     ): ConditionValue[] {
-        const currentValues = condition.values || [
-            { value: '', valueType: 'str' },
+        const missing = Math.max(0, length - values.length);
+        return [
+            ...values,
+            ...Array.from({ length: missing }, () => this._newValue()),
         ];
-        const requiredCount = this._getRequiredValueCount(newLogic);
+    }
 
-        if (requiredCount === -1) {
-            // Variable count - ensure at least 1
-            return currentValues.length > 0
-                ? currentValues
-                : [{ value: '', valueType: 'str' }];
-        }
+    /**
+     * The values with a row: the stored ones, padded to what the operator
+     * needs. An operator that takes none has no rows.
+     */
+    private _shownValues({
+        operator = '',
+        values = [],
+    }: BaseCondition): ConditionValue[] {
+        const count = operatorValueCount(operator);
+        if (count === 0) return [];
+        return this._padValues(values, count === 'many' ? 1 : (count ?? 0));
+    }
 
-        if (currentValues.length < requiredCount) {
-            // Add missing values
-            const toAdd = requiredCount - currentValues.length;
-            return [
-                ...currentValues,
-                ...Array.from({ length: toAdd }, () => ({
-                    value: '',
-                    valueType: 'str',
-                })),
-            ];
-        }
+    /** The values to store when the user picks `operator`. */
+    private _valuesFor(
+        operator: string,
+        values: ConditionValue[] = [],
+    ): ConditionValue[] {
+        const count = operatorValueCount(operator);
+        if (count === undefined) return values;
+        if (count === 'many') return this._padValues(values, 1);
+        return this._padValues(values.slice(0, count), count);
+    }
 
-        if (currentValues.length > requiredCount) {
-            // Trim excess values
-            return currentValues.slice(0, requiredCount);
-        }
-
-        return currentValues;
+    private _freshLeaf(path: ConditionPath): BaseCondition {
+        return getConditionAtPath(
+            this._internalConditions,
+            path,
+        ) as BaseCondition;
     }
 
     // ===== Sortable.js Integration =====
@@ -1761,7 +1511,7 @@ export class HaConditionsEditor extends LitElement {
 
     private _menuItems(menu: OpenMenu): MenuItem[] {
         if (menu.kind === 'add') {
-            return this.conditionTypes.map(({ value, label }) => ({
+            return this._types.map(({ value, label }) => ({
                 value,
                 label,
             }));
@@ -1903,19 +1653,8 @@ export class HaConditionsEditor extends LitElement {
         const condition = getConditionAtPath(this._internalConditions, path);
         if (!condition) return;
 
-        // If copying root (path.length === 0), copy with the same wrapper as the root level
-        let conditionToCopy = condition;
-        if (path.length === 0 && isLogicalCondition(condition)) {
-            conditionToCopy = {
-                condition: condition.condition,
-                conditions: condition.conditions.map((c) =>
-                    JSON.parse(JSON.stringify(c)),
-                ),
-            };
-        }
-
         HaConditionsEditor._sharedClipboard = {
-            condition: JSON.parse(JSON.stringify(conditionToCopy)),
+            condition: JSON.parse(JSON.stringify(condition)),
             action: 'copy',
         };
     }
@@ -2074,28 +1813,29 @@ export class HaConditionsEditor extends LitElement {
         return html`
       <div class=${classMap(classes)} data-condition-id="${freshGroup.id}">
         <div class=${classMap(headerClasses)}>
-                    <select
-            @change=${(e: Event) => {
-                const target = e.target as HTMLSelectElement;
-                this._updateCondition(path, {
-                    condition: target.value as 'and' | 'or' | 'not',
-                });
-            }}
+          <select
+              aria-label=${t('conditions.group.operator')}
+              @change=${(e: Event) => {
+                  this._updateCondition(path, {
+                      condition: (e.target as HTMLSelectElement)
+                          .value as LogicalCondition['condition'],
+                  });
+              }}
           >
-            <option value="and" ?selected=${freshGroup.condition === 'and'}>
-              AND
-            </option>
-            <option value="or" ?selected=${freshGroup.condition === 'or'}>
-              OR
-            </option>
-            <option value="not" ?selected=${freshGroup.condition === 'not'}>
-              NOT
-            </option>
+              ${GROUP_OPERATORS.map(
+                  (operator) =>
+                      html`<option
+                          value=${operator}
+                          ?selected=${freshGroup.condition === operator}
+                      >
+                          ${t(`conditions.group.${operator}`)}
+                      </option>`,
+              )}
           </select>
           <span class="spacer"></span>
           ${html`
               <div style="display:flex; align-items:center; gap:8px;">
-                  ${!isRoot ? html` <span class="drag-handle" title="Drag to move"> ⋮⋮ </span> ` : ''}
+                  ${!isRoot ? html` <span class="drag-handle" title=${t('conditions.dragToMove')}> ⋮⋮ </span> ` : ''}
                   ${this._renderMenuButton(path)}
               </div>
           `}
@@ -2108,7 +1848,7 @@ export class HaConditionsEditor extends LitElement {
           ${
               freshGroup.conditions.length === 0
                   ? html`<div class="empty-state">
-                        No conditions. Add a condition or group below.
+                        ${t('conditions.empty')}
                     </div>`
                   : repeat(
                         freshGroup.conditions,
@@ -2132,14 +1872,14 @@ export class HaConditionsEditor extends LitElement {
                       @click=${(e: Event) => this._toggleMenu('add', path, e)}
                       @keydown=${(e: KeyboardEvent) => this._onTriggerKeydown('add', path, e)}
                   >
-                      + Add Condition
+                      ${t('conditions.addCondition')}
                   </button>
               </div>
               <button
                   class="btn btn-small"
                   @click=${() => this._addLogicalGroup(path)}
               >
-                  + Add Group
+                  ${t('conditions.addGroup')}
               </button>
           `}
           </div>
@@ -2165,354 +1905,267 @@ export class HaConditionsEditor extends LitElement {
         </button>`;
     }
 
-    /**
-     * Renders a single schema-driven field from a ConditionType.fields definition.
-     */
     private _renderField(
         field: ConditionFieldDef,
         path: ConditionPath,
-        freshCondition: BaseCondition,
+        condition: BaseCondition,
     ): TemplateResult {
-        if (field.type === 'select') {
-            const currentValue =
-                field.key === 'logic'
-                    ? freshCondition.logic ||
-                      field.default ||
-                      field.options[0]?.value ||
-                      ''
-                    : freshCondition.property ||
-                      field.default ||
-                      field.options[0]?.value ||
-                      '';
-
-            return html`
-                <div class="condition-field">
-                    <label>${field.label}</label>
-                    <select
-                        @change=${(e: Event) => {
-                            const target = e.target as HTMLSelectElement;
-                            if (field.key === 'logic') {
-                                const adjustedValues =
-                                    this._adjustValuesForLogic(
-                                        freshCondition,
-                                        target.value,
-                                    );
-                                this._updateCondition(path, {
-                                    logic: target.value,
-                                    values: adjustedValues,
-                                });
-                            } else {
-                                this._updateCondition(path, {
-                                    property: target.value,
-                                });
-                            }
-                        }}
-                    >
-                        ${field.options.map(
-                            (op) =>
-                                html`<option
-                                    value=${op.value}
-                                    ?selected=${op.value === currentValue}
-                                >
-                                    ${op.label}
-                                </option>`,
-                        )}
-                    </select>
-                </div>
-            `;
-        }
-
-        if (field.type === 'combobox') {
-            // field.key === 'entity'
-            return html`
-                <div class="condition-field">
+        const id = `${condition.id}-${field.type}`;
+        switch (field.type) {
+            case 'select':
+                return this._renderSelect(
+                    `${id}-${field.key}`,
+                    field.label,
+                    condition[field.key] ?? '',
+                    field.options,
+                    (value) =>
+                        this._updateCondition(path, { [field.key]: value }),
+                );
+            case 'entity':
+                return html`<div class="condition-field">
                     <ha-ws-entity-selector
                         stacked
                         .label=${field.label}
-                        .value=${freshCondition.entity || (field as ComboboxFieldDef).default || ''}
-                        .items=${(field as ComboboxFieldDef).items ?? []}
-                        @value-changed=${(e: Event) => {
-                            const val = (e as CustomEvent).detail
-                                .value as string;
-                            const current =
-                                (
-                                    getConditionAtPath(
-                                        this._internalConditions,
-                                        path,
-                                    ) as BaseCondition
-                                )?.entity ?? '';
-                            if (val === current) return;
-                            this._updateCondition(path, { entity: val });
+                        .serverId=${this.serverId}
+                        .value=${condition.entity ?? ''}
+                        @value-changed=${(
+                            e: CustomEvent<{ value: string }>,
+                        ) => {
+                            const { value } = e.detail;
+                            if (
+                                value === (this._freshLeaf(path).entity ?? '')
+                            ) {
+                                return;
+                            }
+                            this._updateCondition(path, { entity: value });
                         }}
                     ></ha-ws-entity-selector>
-                </div>
-            `;
+                </div>`;
+            case 'property':
+                return html`<div class="condition-field">
+                    <ha-ws-property-combobox
+                        stacked
+                        .label=${field.label}
+                        .serverId=${this.serverId}
+                        .entityId=${condition.entity ?? ''}
+                        .value=${condition.property ?? ''}
+                        @value-changed=${(e: CustomEvent<{ value: string }>) =>
+                            this._updateCondition(path, {
+                                property: e.detail.value,
+                            })}
+                    ></ha-ws-property-combobox>
+                </div>`;
+            case 'typed-property':
+                return this._renderTypedInput(
+                    field.label,
+                    field.types,
+                    condition.propertyType ?? field.types[0],
+                    condition.property ?? '',
+                    ({ type, value }) =>
+                        this._updateCondition(path, {
+                            property: value,
+                            propertyType: type,
+                        }),
+                );
+            case 'expression':
+                return this._renderTypedInput(
+                    field.label,
+                    EXPRESSION_TYPES,
+                    'jsonata',
+                    condition.expression ?? '',
+                    ({ value }) =>
+                        this._updateCondition(path, { expression: value }),
+                );
+            case 'comparison':
+                return this._renderComparison(id, path, condition);
         }
-
-        if (field.type === 'typed-input') {
-            if (field.key === 'entity') {
-                return html`
-                    <div class="condition-field">
-                        <label>${field.label}</label>
-                        <ha-ws-typed-input
-                            .types=${field.types}
-                            .type=${'str'}
-                            .value=${freshCondition.entity || field.default || ''}
-                            @value-changed=${(e: Event) => {
-                                const detail = (e as CustomEvent).detail as {
-                                    type: string;
-                                    value: string;
-                                };
-                                this._updateCondition(path, {
-                                    entity: detail.value,
-                                });
-                            }}
-                        ></ha-ws-typed-input>
-                    </div>
-                `;
-            }
-
-            if (field.key === 'property') {
-                return html`
-                    <div class="condition-field">
-                        <label>${field.label}</label>
-                        <ha-ws-typed-input
-                            .types=${field.types}
-                            .type=${freshCondition.propertyType || field.defaultType || field.types[0]}
-                            .value=${freshCondition.property || field.default || ''}
-                            @value-changed=${(e: Event) => {
-                                const detail = (e as CustomEvent).detail as {
-                                    type: string;
-                                    value: string;
-                                };
-                                this._updateCondition(path, {
-                                    property: detail.value,
-                                    propertyType: detail.type,
-                                });
-                            }}
-                        ></ha-ws-typed-input>
-                    </div>
-                `;
-            }
-
-            // key === 'value'
-            const val = freshCondition.values?.[0] ?? {
-                value: field.default || '',
-                valueType: field.defaultType || 'str',
-            };
-            return html`
-                <div class="condition-field">
-                    <label>${field.label}</label>
-                    <ha-ws-typed-input
-                        .types=${field.types}
-                        .type=${val.valueType}
-                        .value=${val.value}
-                        @value-changed=${(e: Event) => {
-                            const detail = (e as CustomEvent).detail as {
-                                type: string;
-                                value: string;
-                            };
-                            const cur = getConditionAtPath(
-                                this._internalConditions,
-                                path,
-                            ) as BaseCondition;
-                            if (cur?.values?.length) {
-                                this._updateValue(path, 0, {
-                                    value: detail.value,
-                                    valueType: detail.type,
-                                });
-                            } else {
-                                this._updateCondition(path, {
-                                    values: [
-                                        {
-                                            value: detail.value,
-                                            valueType: detail.type,
-                                        },
-                                    ],
-                                });
-                            }
-                        }}
-                    ></ha-ws-typed-input>
-                </div>
-            `;
-        }
-
-        return html``;
     }
 
-    /** Legacy rendering for ConditionTypes that don't define a fields schema. */
-    private _renderLegacyConditionFields(
-        freshCondition: BaseCondition,
-        path: ConditionPath,
-        selectedType: ConditionType | undefined,
+    /** A value that isn't among the options is shown as it is. */
+    private _renderSelect(
+        id: string,
+        label: string,
+        current: string,
+        options: { value: string; label: string }[],
+        onPick: (value: string) => void,
     ): TemplateResult {
-        const showProperty =
-            selectedType?.properties && selectedType.properties.length > 0;
-        const logicOptions =
-            selectedType?.logicOperators ||
-            LOGIC_OPERATORS.map((op) => op.value);
-        const requiredValueCount = this._getRequiredValueCount(
-            freshCondition.logic || 'is',
-        );
-        const supportsMultipleValues = requiredValueCount === -1;
-
-        return html`
-            ${
-                showProperty
-                    ? html`
-                          <div class="condition-field">
-                              <label>Property</label>
-                              ${
-                                  (selectedType?.properties?.length ?? 0) === 1
-                                      ? html`<input
-                                            type="text"
-                                            .value=${live(freshCondition.property || '')}
-                                            @input=${(e: Event) => {
-                                                const target =
-                                                    e.target as HTMLInputElement;
-                                                this._updateCondition(path, {
-                                                    property: target.value,
-                                                });
-                                            }}
-                                        />`
-                                      : html`
-                                            <select
-                                                @change=${(e: Event) => {
-                                                    const target =
-                                                        e.target as HTMLSelectElement;
-                                                    this._updateCondition(
-                                                        path,
-                                                        {
-                                                            property:
-                                                                target.value,
-                                                        },
-                                                    );
-                                                }}
-                                            >
-                                                ${(
-                                                    selectedType?.properties ??
-                                                    []
-                                                ).map(
-                                                    (prop) =>
-                                                        html`<option
-                                                            value=${prop}
-                                                            ?selected=${prop === freshCondition.property}
-                                                        >
-                                                            ${prop}
-                                                        </option>`,
-                                                )}
-                                            </select>
-                                        `
-                              }
-                          </div>
-                      `
-                    : ''
-            }
-
-            <div class="condition-field">
-                <label>Logic</label>
-                <select
-                    @change=${(e: Event) => {
-                        const target = e.target as HTMLSelectElement;
-                        const newLogic = target.value;
-                        const adjustedValues = this._adjustValuesForLogic(
-                            freshCondition,
-                            newLogic,
-                        );
-                        this._updateCondition(path, {
-                            logic: newLogic,
-                            values: adjustedValues,
-                        });
-                    }}
-                >
-                    ${LOGIC_OPERATORS.filter((op) =>
-                        logicOptions.includes(op.value),
-                    ).map(
-                        (op) =>
-                            html`<option
-                                value=${op.value}
-                                ?selected=${op.value === (freshCondition.logic || 'is')}
-                            >
-                                ${op.label}
-                            </option>`,
-                    )}
-                </select>
-            </div>
-
-            <div class="values-container">
-                <label
-                    >Value${requiredValueCount > 1 || supportsMultipleValues ? 's' : ''}</label
-                >
-                ${(freshCondition.values || []).map(
-                    (val, index) => html`
-                        <div class="value-row">
-                            <ha-ws-typed-input
-                                .types=${VALUE_TYPES.map((t) => t.value)}
-                                .type=${val.valueType}
-                                .value=${val.value}
-                                @value-changed=${(e: Event) => {
-                                    const detail = (e as CustomEvent)
-                                        .detail as {
-                                        type: string;
-                                        value: string;
-                                    };
-                                    this._updateValue(path, index, {
-                                        value: detail.value,
-                                        valueType: detail.type,
-                                    });
-                                }}
-                            ></ha-ws-typed-input>
-                            ${
-                                supportsMultipleValues &&
-                                (freshCondition.values?.length || 0) > 1
-                                    ? html`
-                                          <button
-                                              class="btn btn-icon btn-danger btn-small"
-                                              @click=${() => this._removeValue(path, index)}
-                                          >
-                                              ✕
-                                          </button>
-                                      `
-                                    : ''
-                            }
-                        </div>
-                    `,
+        const known = options.some((o) => o.value === current);
+        const offered = known
+            ? options
+            : [{ value: current, label: current }, ...options];
+        return html`<div class="condition-field">
+            <label for=${id}>${label}</label>
+            <select
+                id=${id}
+                @change=${(e: Event) =>
+                    onPick((e.target as HTMLSelectElement).value)}
+            >
+                ${offered.map(
+                    (o) =>
+                        html`<option
+                            value=${o.value}
+                            .selected=${live(o.value === current)}
+                        >
+                            ${o.label}
+                        </option>`,
                 )}
-                ${
-                    supportsMultipleValues
-                        ? html`
-                              <button
-                                  class="btn btn-small"
-                                  @click=${() => this._addValue(path)}
-                              >
-                                  + Add Value
-                              </button>
-                          `
-                        : ''
-                }
-            </div>
+            </select>
+        </div>`;
+    }
+
+    private _renderTypedInput(
+        label: string,
+        types: (string | TypedInputType)[],
+        type: string,
+        value: string,
+        onChange: (detail: TypedValue) => void,
+    ): TemplateResult {
+        return html`<div class="condition-field">
+            <label
+                @click=${(e: Event) => {
+                    const input = (e.target as Element).nextElementSibling;
+                    (input as HTMLElement | null)?.focus();
+                }}
+                >${label}</label
+            >
+            <ha-ws-typed-input
+                .label=${label}
+                .types=${types}
+                .type=${type}
+                .value=${value}
+                @value-changed=${(
+                    e: CustomEvent<{ type: string; value: string }>,
+                ) => onChange(e.detail)}
+            ></ha-ws-typed-input>
+        </div>`;
+    }
+
+    private _renderComparison(
+        id: string,
+        path: ConditionPath,
+        condition: BaseCondition,
+    ): TemplateResult {
+        const operator = condition.operator ?? '';
+        return html`
+            ${this._renderSelect(
+                `${id}-operator`,
+                t('conditions.field.operator'),
+                operator,
+                OPERATORS.map((value) => ({
+                    value,
+                    label: t(`conditions.operator.${value}`),
+                })),
+                (value) =>
+                    this._updateCondition(path, {
+                        operator: value,
+                        values: this._valuesFor(
+                            value,
+                            this._freshLeaf(path).values,
+                        ),
+                    }),
+            )}
+            ${this._renderValues(path, condition)}
+            ${this._renderSelect(
+                `${id}-cast`,
+                t('conditions.field.cast'),
+                condition.cast ?? '',
+                ['', ...CASTS].map((value) => ({
+                    value,
+                    label: t(`conditions.cast.${value || 'raw'}`),
+                })),
+                (value) =>
+                    this._updateCondition(path, {
+                        cast: value || undefined,
+                    }),
+            )}
         `;
     }
 
-    /**
-     * Renders a base condition (non-logical).
-     * Uses schema-driven field rendering when ConditionType.fields is defined;
-     * falls back to legacy property/logic/value layout otherwise.
-     */
+    private _renderValues(
+        path: ConditionPath,
+        condition: BaseCondition,
+    ): TemplateResult | typeof nothing {
+        const values = this._shownValues(condition);
+        const count = operatorValueCount(condition.operator ?? '');
+        if (values.length === 0 && count !== 'many') return nothing;
+
+        const label = t(
+            values.length > 1 || count === 'many'
+                ? 'conditions.field.values'
+                : 'conditions.field.value',
+        );
+        const change = (next: (values: ConditionValue[]) => ConditionValue[]) =>
+            this._updateCondition(path, {
+                values: next(this._shownValues(this._freshLeaf(path))),
+            });
+
+        return html`<div class="values-container">
+            <label>${label}</label>
+            ${values.map(
+                (val, index) =>
+                    html`<div class="value-row">
+                        <ha-ws-typed-input
+                            .label=${t('conditions.field.value')}
+                            .types=${this.valueTypes}
+                            .type=${val.valueType}
+                            .value=${val.value}
+                            @value-changed=${(e: CustomEvent<TypedValue>) =>
+                                change((all) =>
+                                    all.map((v, i) =>
+                                        i === index
+                                            ? {
+                                                  value: e.detail.value,
+                                                  valueType: e.detail.type,
+                                              }
+                                            : v,
+                                    ),
+                                )}
+                        ></ha-ws-typed-input>
+                        ${
+                            count === 'many' && values.length > 1
+                                ? html`<button
+                                      type="button"
+                                      class="btn btn-icon btn-danger btn-small"
+                                      aria-label=${t('conditions.removeValue')}
+                                      title=${t('conditions.removeValue')}
+                                      @click=${() =>
+                                          change((all) =>
+                                              all.filter((_, i) => i !== index),
+                                          )}
+                                  >
+                                      ✕
+                                  </button>`
+                                : nothing
+                        }
+                    </div>`,
+            )}
+            ${
+                count === 'many'
+                    ? html`<button
+                          type="button"
+                          class="btn btn-small"
+                          @click=${() =>
+                              change((all) => [...all, this._newValue()])}
+                      >
+                          ${t('conditions.addValue')}
+                      </button>`
+                    : nothing
+            }
+        </div>`;
+    }
+
+    /** A leaf; one of a type this instance doesn't have shows its name only. */
     private _renderBaseCondition(
         condition: BaseCondition,
         path: ConditionPath,
     ): TemplateResult {
         // Always get the fresh condition from _internalConditions to avoid stale data
-        const freshCondition = getConditionAtPath(
-            this._internalConditions,
-            path,
-        ) as BaseCondition;
+        const freshCondition = this._freshLeaf(path);
 
         if (!freshCondition) return html``;
 
-        const selectedType = this.conditionTypes.find(
-            (t) => t.value === freshCondition.condition,
+        const type = this._types.find(
+            (c) => c.value === freshCondition.condition,
         );
         const conditionId = freshCondition.id ?? '';
 
@@ -2528,10 +2181,13 @@ export class HaConditionsEditor extends LitElement {
             >
                 <div class="condition-header">
                     <div class="condition-type-label">
-                        ${selectedType?.label || freshCondition.condition}
+                        ${type?.label || freshCondition.condition}
                     </div>
                     <div style="display: flex; align-items: center; gap: 4px;">
-                        <span class="drag-handle" title="Drag to move">
+                        <span
+                            class="drag-handle"
+                            title=${t('conditions.dragToMove')}
+                        >
                             ⋮⋮
                         </span>
                         ${this._renderMenuButton(path)}
@@ -2539,21 +2195,9 @@ export class HaConditionsEditor extends LitElement {
                 </div>
 
                 <div class="condition-content">
-                    ${
-                        selectedType?.fields
-                            ? selectedType.fields.map((field) =>
-                                  this._renderField(
-                                      field,
-                                      path,
-                                      freshCondition,
-                                  ),
-                              )
-                            : this._renderLegacyConditionFields(
-                                  freshCondition,
-                                  path,
-                                  selectedType,
-                              )
-                    }
+                    ${type?.fields.map((field) =>
+                        this._renderField(field, path, freshCondition),
+                    )}
                 </div>
             </div>
         `;

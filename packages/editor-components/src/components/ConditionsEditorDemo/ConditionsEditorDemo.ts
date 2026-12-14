@@ -1,18 +1,14 @@
+import '../HaConditionsEditor/HaConditionsEditor.js';
+
 import { html, LitElement } from 'lit';
 import { state } from 'lit/decorators.js';
 
 import type { ConditionNode } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
-import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
 
 export class ConditionsEditorDemo extends LitElement {
     @state() private _conditions?: ConditionNode;
     @state() private _jsonOutput = '';
-
-    private _conditionTypes = [
-        BUILTIN_CONDITION_TYPES.entity,
-        BUILTIN_CONDITION_TYPES.context,
-    ];
 
     connectedCallback() {
         super.connectedCallback();
@@ -23,7 +19,7 @@ export class ConditionsEditorDemo extends LitElement {
                     condition: 'entity',
                     entity: 'light.living_room',
                     property: 'state',
-                    logic: 'is',
+                    operator: 'is',
                     values: [{ value: 'on', valueType: 'str' }],
                 },
             ],
@@ -116,7 +112,6 @@ export class ConditionsEditorDemo extends LitElement {
                     <div class="panel">
                         <h2>Visual Editor</h2>
                         <ha-ws-conditions-editor
-                            .conditionTypes=${this._conditionTypes}
                             .conditions=${this._conditions}
                             @conditions-changed=${this._handleConditionsChanged}
                         ></ha-ws-conditions-editor>

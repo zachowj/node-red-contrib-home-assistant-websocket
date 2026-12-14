@@ -234,14 +234,14 @@ export const WithConditions: Story = {
                                     condition: 'entity',
                                     entity: 'light.living_room',
                                     property: 'state',
-                                    logic: 'is',
+                                    operator: 'is',
                                     values: [{ value: 'on', valueType: 'str' }],
                                 },
                                 {
                                     condition: 'context',
                                     property: 'payload.topic',
-                                    propertyType: 'msg',
-                                    logic: 'is',
+                                    propertyType: 'flow',
+                                    operator: 'is',
                                     values: [
                                         { value: 'lights', valueType: 'str' },
                                     ],
