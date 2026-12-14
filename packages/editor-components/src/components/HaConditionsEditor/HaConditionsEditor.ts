@@ -464,6 +464,8 @@ export class HaConditionsEditor extends LitElement {
         /* ===== Drag and Drop ===== */
         .drag-handle {
             cursor: move;
+            /* The glyph's fallback font must not set the row height */
+            line-height: 1;
             padding: 0 8px;
             color: var(--nrwc-text-color-placeholder, #666);
             display: flex;
@@ -498,6 +500,8 @@ export class HaConditionsEditor extends LitElement {
         /* ===== Menus ===== */
         .menu-button {
             position: relative;
+            /* The glyph's fallback font must not set the row height */
+            line-height: 1;
             cursor: pointer;
             padding: 4px 8px;
             color: var(--nrwc-text-color-placeholder, #666);
