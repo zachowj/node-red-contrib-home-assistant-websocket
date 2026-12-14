@@ -12,6 +12,9 @@ export default defineConfig({
     timeout: 60_000,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 1 : 0,
+    // The 4-vCPU runner would get 2 (half its cores); Node-RED shares it, so
+    // not all 4
+    workers: process.env.CI ? 3 : undefined,
     reporter: process.env.CI ? [['github'], ['list']] : 'list',
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
     use: { trace: 'retain-on-failure' },
