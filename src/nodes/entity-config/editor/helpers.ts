@@ -305,10 +305,14 @@ export const saveEntityType = (
     });
 };
 
-export const setEntityType = () => {
+/**
+ * Applies the type saved by the node the config is being added from
+ * @returns Whether there was one
+ */
+export const setEntityType = (): boolean => {
     const type = $('body').data('haEntityType');
-    if (type) {
-        $('#node-config-input-entityType').val(type);
-        $('body').data('haEntityType', null);
-    }
+    if (!type) return false;
+    $('#node-config-input-entityType').val(type);
+    $('body').data('haEntityType', null);
+    return true;
 };
