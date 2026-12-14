@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, Locator } from '@playwright/test';
 
 import {
     done,
@@ -9,6 +9,15 @@ import {
     seedCommsStores,
     test,
 } from './helpers/editor';
+
+/** Picks an option of the `ha-ws-select` with that label. */
+async function pick(list: Locator, label: string, option: string) {
+    await list
+        .getByRole('button', { name: new RegExp(`^${label}: `) })
+        .first()
+        .click();
+    await list.getByRole('option', { name: option, exact: true }).click();
+}
 
 test('get entities saves edited and added rules and the result count', async ({
     editor,
@@ -24,7 +33,7 @@ test('get entities saves edited and added rules and the result count', async ({
         .locator('input')
         .fill('Kitchen');
     await list.getByRole('button', { name: 'add area' }).click();
-    await list.getByLabel('Area Property').selectOption('name');
+    await pick(list, 'Area Property', 'name');
     await list
         .locator('ha-ws-typed-input')
         .nth(1)
@@ -71,7 +80,7 @@ test('get entities suggests server properties and changes operator types', async
     await expect(property.locator('[role="option"]')).toContainText([
         'attributes.friendly_name',
     ]);
-    await list.getByLabel('Operator').selectOption('jsonata');
+    await pick(list, 'Operator', 'JSONata');
     await expect(property).toHaveAttribute('disabled');
     await expect(list.locator('ha-ws-typed-input')).toHaveJSProperty(
         'type',
@@ -97,11 +106,23 @@ test('get entities keeps the value when the operator changes its type', async ({
     await openNode(editor, 'get-entities-default');
     const list = editor.locator('#conditions-list');
     await list.locator('ha-ws-typed-input input').fill('5');
-    await list.getByLabel('Operator').selectOption('lt');
+    await pick(list, 'Operator', '<');
     await done(editor);
     expect(await exportNode(editor, 'get-entities-default')).toMatchObject({
         rules: [{ logic: 'lt', value: '5', valueType: 'num' }],
     });
+});
+
+test('get entities keeps a stored type it does not offer when the operator changes', async ({
+    editor,
+}) => {
+    await openNode(editor, 'get-entities-unknown');
+    await pick(editor.locator('#conditions-list'), 'Operator', '!=');
+    await done(editor);
+    const { rules } = await exportNode(editor, 'get-entities-unknown');
+    expect(rules).toContainEqual(
+        expect.objectContaining({ logic: 'is_not', valueType: 'mystery' }),
+    );
 });
 
 test('get entities aligns its converted rows', async ({ editor }) => {

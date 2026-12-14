@@ -1,5 +1,6 @@
 import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
@@ -10,58 +11,76 @@ import { ComparatorType, TypedInputTypes } from '../../../const';
 import { i18n } from '../../../editor/i18n';
 import { Rule } from '../types';
 
-const entityOperators = [
-    ['is', '=='],
-    ['is_not', '!='],
-    ['lt', '<'],
-    ['lte', '<='],
-    ['gt', '>'],
-    ['gte', '>='],
-    ['includes', 'in'],
-    ['does_not_include', 'not in'],
-    ['starts_with', 'starts with'],
-    ['in_group', 'in group'],
-    ['jsonata', 'JSONata'],
+type Operators = [ComparatorType, string][];
+
+const entityOperators: Operators = [
+    [ComparatorType.Is, '=='],
+    [ComparatorType.IsNot, '!='],
+    [ComparatorType.IsLessThan, '<'],
+    [ComparatorType.IsLessThanOrEqual, '<='],
+    [ComparatorType.IsGreaterThan, '>'],
+    [ComparatorType.IsGreaterThanOrEqual, '>='],
+    [ComparatorType.Includes, 'in'],
+    [ComparatorType.DoesNotInclude, 'not in'],
+    [ComparatorType.StartsWith, 'starts with'],
+    [ComparatorType.InGroup, 'in group'],
+    [ComparatorType.JSONata, 'JSONata'],
 ];
-const registryOperators = [
-    ['is', '=='],
-    ['is_not', '!='],
-    ['cont', 'contains'],
-    ['does_not_cont', 'does not contain'],
-    ['includes', 'in'],
-    ['does_not_include', 'not in'],
-    ['starts_with', 'starts with'],
-    ['is_null', 'is null'],
-    ['is_not_null', 'is not null'],
+const registryOperators: Operators = [
+    [ComparatorType.Is, '=='],
+    [ComparatorType.IsNot, '!='],
+    [ComparatorType.Contains, 'contains'],
+    [ComparatorType.DoesNotContain, 'does not contain'],
+    [ComparatorType.Includes, 'in'],
+    [ComparatorType.DoesNotInclude, 'not in'],
+    [ComparatorType.StartsWith, 'starts with'],
+    [ComparatorType.IsNull, 'is null'],
+    [ComparatorType.IsNotNull, 'is not null'],
 ];
-const properties: Record<string, string[]> = {
-    floor_registry: ['aliases', 'floor_id', 'level', 'name'],
-    area_registry: ['aliases', 'area_id', 'name'],
-    device_registry: [
-        'hw_version',
-        'id',
-        'manufacturer',
-        'model',
-        'model_id',
-        'name',
-        'name_by_user',
-        'serial_number',
-        'sw_version',
-    ],
-    label_registry: ['description', 'label_id', 'name'],
+
+/**
+ * What each kind of rule offers. A registry has a fixed set of `properties`;
+ * an entity takes any property path.
+ */
+const conditions: Record<
+    PropertySelectorType,
+    { operators: Operators; properties?: string[] }
+> = {
+    [PropertySelectorType.State]: { operators: entityOperators },
+    [PropertySelectorType.Device]: {
+        operators: registryOperators,
+        properties: [
+            'hw_version',
+            'id',
+            'manufacturer',
+            'model',
+            'model_id',
+            'name',
+            'name_by_user',
+            'serial_number',
+            'sw_version',
+        ],
+    },
+    [PropertySelectorType.Area]: {
+        operators: registryOperators,
+        properties: ['aliases', 'area_id', 'name'],
+    },
+    [PropertySelectorType.Floor]: {
+        operators: registryOperators,
+        properties: ['aliases', 'floor_id', 'level', 'name'],
+    },
+    [PropertySelectorType.Label]: {
+        operators: registryOperators,
+        properties: ['description', 'label_id', 'name'],
+    },
 };
-// Node-RED's styles don't reach into the list
-const selectStyle =
-    'box-sizing:border-box;width:100%;height:34px;margin:0;padding:4px 6px;' +
-    'border:1px solid var(--red-ui-form-input-border-color,#ccc);border-radius:4px;' +
-    'background:var(--red-ui-form-input-background,#fff);color:inherit;font:inherit';
-const entityType = { value: 'entity', label: 'entity.' };
+
 const otherTypes = [
     TypedInputTypes.JSONata,
     TypedInputTypes.Message,
     TypedInputTypes.Flow,
     TypedInputTypes.Global,
-    entityType,
+    { value: TypedInputTypes.Entity, label: 'entity.' },
 ];
 function typesFor(rule: Rule) {
     if (rule.condition && rule.condition !== PropertySelectorType.State)
@@ -90,37 +109,53 @@ function typesFor(rule: Rule) {
     }
 }
 
+const typeValues = (rule: Rule): string[] =>
+    typesFor(rule).map((type) =>
+        typeof type === 'string' ? type : type.value,
+    );
+
+/**
+ * The rule after an operator change. Its value type moves to one the operator
+ * offers only if it was offered before: a stored type the editor doesn't offer
+ * is left for the user to replace.
+ */
+function withOperator(rule: Rule, logic: string): Rule {
+    const next = { ...rule, logic };
+    const types = typeValues(next);
+    if (
+        typeValues(rule).includes(rule.valueType) &&
+        !types.includes(next.valueType)
+    )
+        next.valueType = types[0];
+    if (logic === ComparatorType.JSONata) next.property = '';
+    return next;
+}
+
 export function setupRules(
     list: NREditableList<Rule>,
     rules: Rule[],
     server: () => string,
 ) {
-    const conditions = [
-        PropertySelectorType.State,
-        PropertySelectorType.Device,
-        PropertySelectorType.Area,
-        PropertySelectorType.Floor,
-        PropertySelectorType.Label,
-    ];
-    list.addButtons = conditions.map((condition) => ({
-        label: i18n(`ha-get-entities.label.add_rule.${condition}`),
-        createItem: () => ({
-            condition,
-            property:
-                condition === PropertySelectorType.State
-                    ? ''
-                    : properties[condition][0],
-            logic: 'is',
-            value: '',
-            valueType: 'str',
+    list.addButtons = Object.entries(conditions).map(
+        ([condition, { properties }]) => ({
+            label: i18n(`ha-get-entities.label.add_rule.${condition}`),
+            createItem: () => ({
+                condition: condition as PropertySelectorType,
+                property: properties?.[0] ?? '',
+                logic: ComparatorType.Is,
+                value: '',
+                valueType: TypedInputTypes.String,
+            }),
         }),
-    }));
+    );
     list.renderItem = (rule, index, update) => {
         const condition = rule.condition ?? PropertySelectorType.State;
-        const isEntity = condition === PropertySelectorType.State;
         const label = i18n(`ha-get-entities.label.property.${condition}`);
-        const operators = isEntity ? entityOperators : registryOperators;
-        const choices = properties[condition] ?? [];
+        // a stored condition of no known kind is edited like a registry's
+        const { operators, properties } = conditions[condition] ?? {
+            operators: registryOperators,
+            properties: [],
+        };
         const current = () => list.value[index] ?? rule;
         const updateProperty = (value: string) => {
             const item = current();
@@ -132,8 +167,14 @@ export function setupRules(
         >
             <span>${label}</span>
             ${
-                isEntity
-                    ? html`<ha-ws-property-combobox
+                properties
+                    ? html`<ha-ws-select
+                          .label=${label}
+                          .items=${properties.map((value) => ({ value, label: value }))}
+                          .value=${rule.property}
+                          @value-changed=${(e: CustomEvent<{ value: string }>) => updateProperty(e.detail.value)}
+                      ></ha-ws-select>`
+                    : html`<ha-ws-property-combobox
                           bare
                           .label=${label}
                           .serverId=${server()}
@@ -141,41 +182,13 @@ export function setupRules(
                           .disabled=${rule.logic === ComparatorType.JSONata}
                           @value-changed=${(e: CustomEvent<{ value: string }>) => updateProperty(e.detail.value)}
                       ></ha-ws-property-combobox>`
-                    : html`<select
-                          style=${selectStyle}
-                          aria-label=${label}
-                          .value=${rule.property}
-                          @change=${(e: Event) => updateProperty((e.target as HTMLSelectElement).value)}
-                      >
-                          ${!choices.includes(rule.property) ? html`<option value=${rule.property}>${rule.property}</option>` : ''}${choices.map((choice) => html`<option value=${choice} ?selected=${choice === rule.property}>${choice}</option>`)}
-                      </select>`
             }
-            <select
-                style=${selectStyle}
-                aria-label=${i18n('ha-get-entities.label.operator')}
+            <ha-ws-select
+                .label=${i18n('ha-get-entities.label.operator')}
+                .items=${operators.map(([value, text]) => ({ value, label: text }))}
                 .value=${rule.logic}
-                @change=${(e: Event) => {
-                    const logic = (e.target as HTMLSelectElement).value;
-                    const next = { ...current(), logic };
-                    const types = typesFor(next);
-                    if (
-                        !types.some(
-                            (type) =>
-                                (typeof type === 'string'
-                                    ? type
-                                    : type.value) === next.valueType,
-                        )
-                    ) {
-                        const first = types[0];
-                        next.valueType =
-                            typeof first === 'string' ? first : first.value;
-                    }
-                    if (logic === ComparatorType.JSONata) next.property = '';
-                    update(next);
-                }}
-            >
-                ${!operators.some(([value]) => value === rule.logic) ? html`<option value=${rule.logic}>${rule.logic}</option>` : ''}${operators.map(([value, text]) => html`<option value=${value} ?selected=${value === rule.logic}>${text}</option>`)}
-            </select>
+                @value-changed=${(e: CustomEvent<{ value: string }>) => update(withOperator(current(), e.detail.value))}
+            ></ha-ws-select>
             <ha-ws-typed-input
                 .label=${i18n('ha-get-entities.label.value')}
                 .types=${typesFor(rule)}
