@@ -59,10 +59,15 @@ jobs:
         env:
           CI: true
 
-  # The editor e2e suite against a real Node-RED. The name is a required check.
-  browser:
+  # The editor e2e suite against a real Node-RED, split across shards
+  editor-e2e-shard:
     runs-on: ubuntu-latest
-    name: browser
+    strategy:
+      # One shard's failure shouldn't hide the other's
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    name: editor-e2e (${{ matrix.shard }}/${{ strategy.job-total }})
     steps:
       - uses: actions/checkout@v7
       - name: Install pnpm
@@ -88,21 +93,34 @@ jobs:
       - name: pnpm build
         run: pnpm build
       - name: pnpm test:e2e
-        run: pnpm test:e2e
+        run: pnpm test:e2e --shard=${{ matrix.shard }}/${{ strategy.job-total }}
         env:
           CI: true
       - name: Upload Playwright traces
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.shard }}
           path: test-results/
+
+  # The required check: one name however many shards there are. It has to run
+  # when a shard fails, as GitHub counts a skipped required check as passed.
+  editor-e2e:
+    needs: editor-e2e-shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    name: editor-e2e
+    steps:
+      - name: Check the shards passed
+        env:
+          RESULT: ${{ needs.editor-e2e-shard.result }}
+        run: test "$RESULT" = success
 
   # The editor components' browser tests (component e2e in three browsers, and
   # Storybook). Their Node unit tests run in the Tests jobs.
-  browser-lib:
+  editor-components:
     runs-on: ubuntu-latest
-    name: browser-lib
+    name: editor-components
     steps:
       - uses: actions/checkout@v7
       - name: Install pnpm
@@ -132,7 +150,7 @@ jobs:
 
   release-please:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
-    needs: [build, browser, browser-lib]
+    needs: [build, editor-e2e, editor-components]
     runs-on: ubuntu-latest
     steps:
       - uses: googleapis/release-please-action@v5
