@@ -2,7 +2,7 @@ import selectn from 'selectn';
 
 import { EntityStateCastType, TypedInputTypes } from '../../const';
 import { getServerConfigNode } from '../../helpers/node';
-import { parseValueToBoolean } from '../../helpers/utils';
+import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
 import JSONata from './JSONataService';
@@ -173,10 +173,10 @@ export default class TypedInputService {
                                 );
                                 haBooleans = serverConfig?.config.ha_boolean;
                             }
-                            val =
-                                haBooleans?.includes(
-                                    props.entity?.state as string,
-                                ) ?? false;
+                            val = isHaBoolean(
+                                props.entity?.state,
+                                haBooleans ?? [],
+                            );
                         }
                         break;
                     case EntityStateCastType.String:

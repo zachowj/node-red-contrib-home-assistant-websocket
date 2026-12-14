@@ -338,6 +338,26 @@ describe('Typed Input Service', function () {
                 expect(result).toBe(true);
             });
 
+            it.each(['ON', 'On', 'on'])(
+                'should match HA boolean values ignoring case: %s',
+                async (state) => {
+                    const service = new TypedInputService({
+                        nodeConfig: {},
+                        context: contextServiceStub,
+                        jsonata: jsonataServiceStub,
+                        haBooleans: ['oN'],
+                    });
+
+                    const result = await service.getValue(
+                        EntityStateCastType.HA_Boolean,
+                        TypedInputTypes.EntityState,
+                        { entity: { state } },
+                    );
+
+                    expect(result).toBe(true);
+                },
+            );
+
             it('should return entity state as string by default', async () => {
                 const entity = { state: 'on' };
                 const result = await typedInputService.getValue(
