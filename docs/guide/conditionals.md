@@ -7,6 +7,8 @@ sidebarDepth: 2
 Conditionals define how node values are compared or evaluated in **If State** rules.
 Each condition uses an **operator** and, optionally, a **value type** to determine how comparisons are made.
 
+The **Events: state** node uses [conditions](../node/events-state.md#conditions) instead, which have their own operators and rules.
+
 ---
 
 ## Operators

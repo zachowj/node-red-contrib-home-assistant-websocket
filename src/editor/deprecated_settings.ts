@@ -128,7 +128,6 @@ function createStateTypeSelector(
     node: Record<string, unknown>,
 ): JQuery<HTMLElement> {
     // NodeType.CurrentState: state_type
-    // NodeType.EventsState: stateType
     // NodeType.PollState: stateType
     // NodeType.TriggerState: stateType
     const type =

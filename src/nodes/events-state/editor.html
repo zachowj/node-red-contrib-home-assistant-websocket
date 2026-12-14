@@ -19,51 +19,18 @@
 
 <ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
-<div class="form-row ha-full-width">
+<div
+    class="form-row"
+    role="group"
+    aria-labelledby="events-state-conditions-label"
+>
     <label
-        for="node-input-ifState"
-        data-i18n="server-state-changed.label.if_state"
+        id="events-state-conditions-label"
+        data-i18n="server-state-changed.label.conditions"
     ></label>
-    <select id="node-input-ifStateOperator" style="width: 20%">
-        <option
-            value="is"
-            data-i18n="server-state-changed.label.if_state_option.is"
-        ></option>
-        <option
-            value="is_not"
-            data-i18n="server-state-changed.label.if_state_option.is_not"
-        ></option>
-        <option
-            value="lt"
-            data-i18n="server-state-changed.label.if_state_option.less_than"
-        ></option>
-        <option
-            value="lte"
-            data-i18n="server-state-changed.label.if_state_option.less_than_or_equal_to"
-        ></option>
-        <option
-            value="gt"
-            data-i18n="server-state-changed.label.if_state_option.greater_than"
-        ></option>
-        <option
-            value="gte"
-            data-i18n="server-state-changed.label.if_state_option.greater_than_or_equal_to"
-        ></option>
-        <option
-            value="includes"
-            data-i18n="server-state-changed.label.if_state_option.includes"
-        ></option>
-        <option
-            value="does_not_include"
-            data-i18n="server-state-changed.label.if_state_option.does_not_include"
-        ></option>
-        <option
-            value="jsonata"
-            data-i18n="server-state-changed.label.if_state_option.jsonata"
-        ></option>
-    </select>
-    <input type="text" id="node-input-ifState" style="width: 50%" />
-    <input type="hidden" id="node-input-ifStateType" />
+    <ha-ws-conditions-editor
+        id="events-state-conditions"
+    ></ha-ws-conditions-editor>
 </div>
 
 <ha-ws-compound-field id="events-state-for">

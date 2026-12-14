@@ -1,11 +1,10 @@
+import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ConfigError from '../../common/errors/ConfigError';
 import ClientEvents from '../../common/events/ClientEvents';
-import ComparatorService from '../../common/services/ComparatorService';
 import EventsStatus from '../../common/status/EventStatus';
 import { StatusColor, StatusShape } from '../../common/status/Status';
-import TransformState, { TransformType } from '../../common/TransformState';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -28,11 +27,8 @@ export type EntitySelectorList = {
 export interface EventsStateNodeProperties extends BaseNodeProperties {
     exposeAsEntityConfig: string;
     outputInitially: boolean;
-    stateType: TransformType;
     entities: EntitySelectorList;
-    ifState: string;
-    ifStateType: string;
-    ifStateOperator: string;
+    conditions: ConditionGroup;
     outputOnlyOnStateChange: boolean;
     for: string;
     forType: TypedInputTypes;
@@ -91,21 +87,10 @@ export default function eventsStateNode(
     });
     clientEvents.setStatus(status);
     const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const transformState = new TransformState(
-        serverConfigNode.config.ha_boolean,
-    );
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: controllerDeps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: controllerDeps.jsonataService,
-        transformState,
-    });
-
     const controller = new EventsStateController({
-        comparatorService,
+        haBooleans: serverConfigNode.config.ha_boolean,
         node: this,
         status,
-        transformState,
         ...controllerDeps,
     });
     controller.setExposeAsConfigNode(exposeAsConfigNode);

@@ -150,6 +150,26 @@ describe('evaluateConditions', () => {
         });
     });
 
+    describe('a looked up list', () => {
+        it.each<[Operator, string, boolean]>([
+            ['in', 'b', true],
+            ['in', 'c', false],
+            ['not_in', 'b', false],
+            ['not_in', 'c', true],
+        ])(
+            'matches %s against each item of %s',
+            async (operator, state, result) => {
+                flow.set('list', ['a', 'b']);
+
+                await expect(
+                    evaluate(and(leaf(operator, [['list', 'flow']])), {
+                        entity: entity(state),
+                    }),
+                ).resolves.toBe(result);
+            },
+        );
+    });
+
     describe('groups', () => {
         const pass = leaf('is', ['on']);
         const fail = leaf('is', ['off']);

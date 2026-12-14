@@ -1,7 +1,13 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import {
+    type ConditionType,
+    type HaConditionsEditor,
+    isValidConditions,
+} from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import {
     cleanTargets,
     type HaTargetList,
@@ -11,21 +17,16 @@ import {
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
+import { hasConditions } from '../../common/conditions/hasConditions';
+import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
-import { TransformType } from '../../common/TransformState';
 import {
-    ComparatorType,
     EntityStateCastType,
     EntityType,
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import * as ifState from '../../editor/components/ifstate';
 import * as haOutputs from '../../editor/components/output-properties';
-import {
-    DeprecatedSettingType,
-    renderDeprecatedSettings,
-} from '../../editor/deprecated_settings';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -48,10 +49,7 @@ interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     exposeAsEntityConfig: string;
     entities: EntitySelectorList;
     outputInitially: boolean;
-    stateType: TransformType;
-    ifState: string;
-    ifStateType: TypedInputTypes;
-    ifStateOperator: string;
+    conditions: ConditionGroup;
     outputOnlyOnStateChange: boolean;
     for: string;
     forType: string;
@@ -74,14 +72,69 @@ interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     halt_if_type: undefined;
     halt_if_compare: undefined;
     output_only_on_state_change: undefined;
+    stateType: undefined;
+    ifState: undefined;
+    ifStateType: undefined;
+    ifStateOperator: undefined;
 }
+
+/** The leaf only this node has: a property of the entity that triggered it. */
+const triggerEntityType = (): ConditionType => ({
+    value: 'trigger_entity',
+    label: i18n('server-state-changed.label.condition.trigger_entity'),
+    fields: [
+        {
+            type: 'select',
+            key: 'state',
+            label: i18n('server-state-changed.label.condition.state'),
+            options: ['new', 'old'].map((value) => ({
+                value,
+                label: i18n(
+                    `server-state-changed.label.condition.state_option.${value}`,
+                ),
+            })),
+        },
+        {
+            type: 'property',
+            label: i18n('server-state-changed.label.condition.property'),
+            default: 'state',
+        },
+        { type: 'comparison', cast: true },
+    ],
+});
+
+const conditionTypes = () => [
+    triggerEntityType(),
+    'entity',
+    'context',
+    'jsonata',
+];
+
+const VALUE_TYPES = [
+    TypedInputTypes.String,
+    TypedInputTypes.Number,
+    TypedInputTypes.Boolean,
+    TypedInputTypes.JSONata,
+    TypedInputTypes.Flow,
+    TypedInputTypes.Global,
+    // Here a path into the entity's new or old state
+    { value: TypedInputTypes.Entity, label: 'entity.' },
+    { value: TypedInputTypes.PrevEntity, label: 'prevEntity.' },
+];
 
 const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
     color: NodeColor.HaBlue,
     inputs: 0,
     outputs: 1,
-    outputLabels: ["'If State' is true", "'If State' is false"],
+    outputLabels: function (index) {
+        if (this.outputs !== 2) return undefined;
+        return i18n(
+            index === 0
+                ? 'server-state-changed.label.conditions_pass'
+                : 'server-state-changed.label.conditions_fail',
+        );
+    },
     icon: 'ha-events-state-changed.svg',
     paletteLabel: 'events: state',
     label: function () {
@@ -133,10 +186,17 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             // },
         },
         outputInitially: { value: false },
-        stateType: { value: TransformType.String },
-        ifState: { value: '' },
-        ifStateType: { value: TypedInputTypes.String },
-        ifStateOperator: { value: ComparatorType.Is },
+        conditions: {
+            value: { condition: 'and', conditions: [] },
+            // Nodes from before version 7 have none until they are migrated
+            validate: (value) =>
+                !value ||
+                // DefinitelyTyped types every value as a string
+                isValidConditions(
+                    value as unknown as ConditionGroup,
+                    conditionTypes(),
+                ),
+        },
         outputOnlyOnStateChange: { value: true },
         for: { value: '0' },
         forType: { value: 'num' },
@@ -177,6 +237,10 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         halt_if_type: { value: undefined },
         halt_if_compare: { value: undefined },
         output_only_on_state_change: { value: undefined },
+        stateType: { value: undefined },
+        ifState: { value: undefined },
+        ifStateType: { value: undefined },
+        ifStateOperator: { value: undefined },
     },
     oneditprepare: function () {
         ha.setup(this);
@@ -186,22 +250,25 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             IdSelectorType.Regex,
         ];
         const targets = element<HaTargetList>('entity-list');
+        const conditions = element<HaConditionsEditor>(
+            'events-state-conditions',
+        );
         haServer.init(this, '#node-input-server', (serverId) => {
             targets.serverId = serverId;
+            conditions.serverId = serverId;
         });
         targets.serverId = haServer.getSelectedServerId();
         targets.label = i18n('server-state-changed.label.entities');
         targets.types = targetTypes;
         targets.value = this.entities as unknown as Targets;
 
+        conditions.serverId = haServer.getSelectedServerId();
+        conditions.conditionTypes = conditionTypes();
+        conditions.valueTypes = VALUE_TYPES;
+        conditions.conditions = this.conditions;
+
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        ifState.init(
-            '#node-input-ifState',
-            '#node-input-ifStateType',
-            '#node-input-ifStateOperator',
-        );
 
         const forRow = element<NRCompoundField>('events-state-for');
         forRow.label = i18n('server-state-changed.label.for');
@@ -222,15 +289,11 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         ]);
 
         insertSocialBar('events-state');
-        renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
-        const outputs =
-            $('#node-input-ifState').val() ||
-            $('#node-input-ifStateType').val() === 'habool'
-                ? 2
-                : 1;
-        $('#node-input-outputs').val(outputs);
+        this.conditions = element<HaConditionsEditor>('events-state-conditions')
+            .value as ConditionGroup;
+        $('#node-input-outputs').val(hasConditions(this.conditions) ? 2 : 1);
         const targets = element<HaTargetList>('entity-list');
         this.entities = cleanTargets(
             targets.value,

@@ -74,7 +74,7 @@ const EXPRESSION_TYPES = ['jsonata'];
 
 const GROUP_OPERATORS = ['and', 'or', 'not'] as const;
 
-type MenuAction = 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
+type MenuAction = 'addCast' | 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
 
 /** The one menu open in the editor: a ⋮ button's, or an Add Condition's. */
 interface OpenMenu {
@@ -137,6 +137,8 @@ export class HaConditionsEditor extends LitElement {
 
     @state() private _internalConditions: LogicalCondition;
     @state() private _menu: OpenMenu | null = null;
+    // Leaves given a cast field that have no cast picked yet, by id
+    @state() private _addedCasts: ReadonlySet<string> = new Set();
     private _appliedConditions?: ConditionNode;
     // Resolved once: a typed input rebuilds its lists when given new types
     private _types: ConditionType[] = [];
@@ -172,9 +174,20 @@ export class HaConditionsEditor extends LitElement {
         .actions {
             display: flex;
             gap: 8px;
-            margin-bottom: 12px; /* provide space below the action buttons */
+            margin-bottom: 6px;
             padding-left: 8px;
             align-items: center;
+        }
+
+        .logical-group.bare {
+            border: none;
+            margin: 0;
+            background: none;
+        }
+
+        .logical-group.bare > .actions {
+            margin-bottom: 0;
+            padding-left: 0;
         }
 
         /* ensure consistent spacing between action elements */
@@ -257,12 +270,12 @@ export class HaConditionsEditor extends LitElement {
         .condition-row {
             display: flex;
             flex-direction: column;
-            gap: 8px;
-            padding: 8px;
+            gap: 6px;
+            padding: 6px 8px;
             background: var(--nrwc-background-subtle, #f7f7f7);
             border: 1px solid var(--nrwc-border-color-subtle, #dddddd);
             border-radius: 3px;
-            margin: 8px;
+            margin: 6px 8px;
             min-width: 0;
             overflow: hidden;
         }
@@ -292,18 +305,49 @@ export class HaConditionsEditor extends LitElement {
         .condition-content {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 6px;
             min-width: 0;
             width: 100%;
+        }
+
+        /* Fields share a row and wrap when the editor is narrow */
+        .field-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            gap: 6px;
+            min-width: 0;
         }
 
         .condition-field {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            width: 100%;
+            gap: 4px; /* as under a stacked form row's label */
+            flex: 1 1 180px;
             min-width: 0;
             overflow: hidden;
+        }
+
+        .condition-field.choice {
+            flex: 0 1 100px;
+        }
+
+        /* The picker shows a name and an id, so it has a line to itself */
+        .condition-field.entity {
+            flex-basis: 100%;
+        }
+
+        /* As wide as its longest option; the values take the rest */
+        .condition-field.operator {
+            flex: 0 1 auto;
+        }
+
+        .condition-field.cast {
+            flex: 0 1 130px;
+        }
+
+        .field-row > .full {
+            flex-basis: 100%;
         }
 
         .condition-field label,
@@ -315,7 +359,7 @@ export class HaConditionsEditor extends LitElement {
 
         .condition-field select {
             padding: 0 8px;
-            height: 36px;
+            height: 34px;
             border: 1px solid var(--nrwc-border-color, #ccc);
             border-radius: 3px;
             font-size: 13px;
@@ -328,15 +372,14 @@ export class HaConditionsEditor extends LitElement {
             font-weight: 600;
             color: var(--nrwc-text-color-placeholder, #666);
             font-size: 12px;
-            margin-bottom: 4px;
             text-transform: uppercase;
         }
 
         .values-container {
             display: flex;
             flex-direction: column;
-            gap: 4px;
-            width: 100%;
+            gap: 4px; /* as under a stacked form row's label */
+            flex: 1 1 180px;
             min-width: 0;
             overflow: hidden;
         }
@@ -363,6 +406,7 @@ export class HaConditionsEditor extends LitElement {
             border: 1px solid var(--nrwc-border-color, #ccc);
             border-radius: 3px;
             background: var(--nrwc-button-background, #efefef);
+            color: var(--nrwc-text-color, #333);
             cursor: pointer;
             font-size: 13px;
             font-family: inherit;
@@ -499,19 +543,7 @@ export class HaConditionsEditor extends LitElement {
             pointer-events: auto;
         }
 
-        /* Small screens: stack condition fields vertically */
         @media (max-width: 480px) {
-            .condition-content {
-                flex-direction: column;
-                gap: 4px;
-            }
-
-            .condition-field,
-            .values-container {
-                width: 100%;
-                min-width: 0;
-            }
-
             .value-row {
                 flex-wrap: wrap;
             }
@@ -1526,6 +1558,7 @@ export class HaConditionsEditor extends LitElement {
             ...extra,
         });
         return [
+            ...(this._canAddCast(menu.path) ? [item('addCast')] : []),
             ...(isRoot ? [] : [item('duplicate')]),
             item('copy'),
             ...(isRoot ? [] : [item('cut')]),
@@ -1545,6 +1578,9 @@ export class HaConditionsEditor extends LitElement {
             return;
         }
         switch (value as MenuAction) {
+            case 'addCast':
+                this._addCast(path);
+                break;
             case 'duplicate':
                 this._duplicateCondition(path);
                 break;
@@ -1565,14 +1601,58 @@ export class HaConditionsEditor extends LitElement {
         }
     }
 
+    // ===== Cast =====
+
+    /** A stored cast is applied, so it is always shown. */
+    private _showsCast({ id = '', cast }: BaseCondition): boolean {
+        return cast !== undefined || this._addedCasts.has(id);
+    }
+
+    private _canAddCast(path: ConditionPath): boolean {
+        const condition = getConditionAtPath(this._internalConditions, path);
+        if (!condition || isLogicalCondition(condition)) return false;
+
+        const type = this._types.find((c) => c.value === condition.condition);
+        return (
+            !this._showsCast(condition) &&
+            !!type?.fields.some(
+                (field) => field.type === 'comparison' && field.cast,
+            )
+        );
+    }
+
+    /** Shows the field; nothing is stored until a cast is picked. */
+    private async _addCast(path: ConditionPath) {
+        const { id = '' } = this._freshLeaf(path);
+        this._addedCasts = new Set([...this._addedCasts, id]);
+        await this.updateComplete;
+        this.shadowRoot
+            ?.getElementById(`${id}-comparison-cast`)
+            ?.focus({ preventScroll: true });
+    }
+
+    private _pickCast(path: ConditionPath, cast: string) {
+        if (!cast) {
+            const { id = '' } = this._freshLeaf(path);
+            this._addedCasts = new Set(
+                [...this._addedCasts].filter((added) => added !== id),
+            );
+        }
+        this._updateCondition(path, { cast: cast || undefined });
+    }
+
     // For when the trigger of the menu went with the condition
     private async _focusMenuButton(path: ConditionPath) {
         await this.updateComplete;
-        this.shadowRoot
-            ?.querySelector<HTMLElement>(
+        // An emptied tree has only its add buttons left
+        const target =
+            this.shadowRoot?.querySelector<HTMLElement>(
+                '.logical-group.bare [data-picker-anchor]',
+            ) ??
+            this.shadowRoot?.querySelector<HTMLElement>(
                 `.menu-button[data-menu-path="${this._pathToString(path)}"]`,
-            )
-            ?.focus({ preventScroll: true });
+            );
+        target?.focus({ preventScroll: true });
     }
 
     // ===== Condition ID to Path Mapping =====
@@ -1796,9 +1876,14 @@ export class HaConditionsEditor extends LitElement {
             return html``;
         }
 
+        // An empty tree takes no room beyond the ways to fill it. It is the
+        // same template, so the add buttons keep focus when it fills.
+        const bare = isRoot && freshGroup.conditions.length === 0;
+
         const classes = {
             'logical-group': true,
             [freshGroup.condition]: true,
+            bare,
             'recently-inserted': freshGroup.id === this._justInsertedId,
         };
 
@@ -1812,80 +1897,116 @@ export class HaConditionsEditor extends LitElement {
 
         return html`
       <div class=${classMap(classes)} data-condition-id="${freshGroup.id}">
-        <div class=${classMap(headerClasses)}>
-          <select
-              aria-label=${t('conditions.group.operator')}
-              @change=${(e: Event) => {
-                  this._updateCondition(path, {
-                      condition: (e.target as HTMLSelectElement)
-                          .value as LogicalCondition['condition'],
-                  });
-              }}
-          >
-              ${GROUP_OPERATORS.map(
-                  (operator) =>
-                      html`<option
-                          value=${operator}
-                          ?selected=${freshGroup.condition === operator}
+        ${
+            bare
+                ? nothing
+                : html`
+                      <div class=${classMap(headerClasses)}>
+                          <select
+                              aria-label=${t('conditions.group.operator')}
+                              @change=${(e: Event) => {
+                                  this._updateCondition(path, {
+                                      condition: (e.target as HTMLSelectElement)
+                                          .value as LogicalCondition['condition'],
+                                  });
+                              }}
+                          >
+                              ${GROUP_OPERATORS.map(
+                                  (operator) =>
+                                      html`<option
+                                          value=${operator}
+                                          ?selected=${freshGroup.condition === operator}
+                                      >
+                                          ${t(`conditions.group.${operator}`)}
+                                      </option>`,
+                              )}
+                          </select>
+                          <span class="spacer"></span>
+                          ${html`
+                              <div
+                                  style="display:flex; align-items:center; gap:8px;"
+                              >
+                                  ${!isRoot ? html` <span class="drag-handle" title=${t('conditions.dragToMove')}> ⋮⋮ </span> ` : ''}
+                                  ${this._renderMenuButton(path)}
+                              </div>
+                          `}
+                      </div>
+                  `
+        }
+        ${
+            bare
+                ? nothing
+                : html`
+                      <div
+                          class=${classMap(bodyClasses)}
+                          data-sortable-path="${path.join('-')}"
                       >
-                          ${t(`conditions.group.${operator}`)}
-                      </option>`,
-              )}
-          </select>
-          <span class="spacer"></span>
-          ${html`
-              <div style="display:flex; align-items:center; gap:8px;">
-                  ${!isRoot ? html` <span class="drag-handle" title=${t('conditions.dragToMove')}> ⋮⋮ </span> ` : ''}
-                  ${this._renderMenuButton(path)}
-              </div>
-          `}
-          
-        </div>
-        <div
-          class=${classMap(bodyClasses)}
-          data-sortable-path="${path.join('-')}"
-        >
+                          ${
+                              freshGroup.conditions.length === 0
+                                  ? html`<div class="empty-state">
+                                        ${t('conditions.empty')}
+                                    </div>`
+                                  : repeat(
+                                        freshGroup.conditions,
+                                        (c) =>
+                                            c.id || `fallback-${Math.random()}`,
+                                        (c, index) => {
+                                            const itemPath = [...path, index];
+                                            return this._renderCondition(
+                                                c,
+                                                itemPath,
+                                            );
+                                        },
+                                    )
+                          }
+                      </div>
+                  `
+        }
+        <div class="actions">
+          ${this._renderAddButtons(path, !bare)}
           ${
-              freshGroup.conditions.length === 0
-                  ? html`<div class="empty-state">
-                        ${t('conditions.empty')}
-                    </div>`
-                  : repeat(
-                        freshGroup.conditions,
-                        (c) => c.id || `fallback-${Math.random()}`,
-                        (c, index) => {
-                            const itemPath = [...path, index];
-                            return this._renderCondition(c, itemPath);
-                        },
-                    )
+              // Its menu stays while there is something to paste
+              bare && HaConditionsEditor._sharedClipboard
+                  ? this._renderMenuButton(path)
+                  : nothing
           }
         </div>
-        <div class="actions">
-          ${html`
-              <div style="position: relative; display: inline-block;">
-                  <button
-                      type="button"
-                      class="btn btn-small"
-                      data-picker-anchor
-                      aria-haspopup="menu"
-                      aria-expanded="false"
-                      @click=${(e: Event) => this._toggleMenu('add', path, e)}
-                      @keydown=${(e: KeyboardEvent) => this._onTriggerKeydown('add', path, e)}
-                  >
-                      ${t('conditions.addCondition')}
-                  </button>
-              </div>
-              <button
-                  class="btn btn-small"
-                  @click=${() => this._addLogicalGroup(path)}
-              >
-                  ${t('conditions.addGroup')}
-              </button>
-          `}
-          </div>
         </div>
       </div>
     `;
+    }
+
+    private _renderAddButtons(
+        path: ConditionPath,
+        offersGroup: boolean,
+    ): TemplateResult {
+        return html`
+            <div style="position: relative; display: inline-block;">
+                <button
+                    type="button"
+                    class="btn btn-small"
+                    data-picker-anchor
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    @click=${(e: Event) => this._toggleMenu('add', path, e)}
+                    @keydown=${(e: KeyboardEvent) =>
+                        this._onTriggerKeydown('add', path, e)}
+                >
+                    ${t('conditions.addCondition')}
+                </button>
+            </div>
+            ${
+                offersGroup
+                    ? html`<button
+                          type="button"
+                          class="btn btn-small"
+                          @click=${() => this._addLogicalGroup(path)}
+                      >
+                          ${t('conditions.addGroup')}
+                      </button>`
+                    : nothing
+            }
+        `;
     }
 
     private _renderMenuButton(path: ConditionPath): TemplateResult {
@@ -1920,9 +2041,10 @@ export class HaConditionsEditor extends LitElement {
                     field.options,
                     (value) =>
                         this._updateCondition(path, { [field.key]: value }),
+                    'choice',
                 );
             case 'entity':
-                return html`<div class="condition-field">
+                return html`<div class="condition-field entity">
                     <ha-ws-entity-selector
                         stacked
                         .label=${field.label}
@@ -1975,6 +2097,7 @@ export class HaConditionsEditor extends LitElement {
                     condition.expression ?? '',
                     ({ value }) =>
                         this._updateCondition(path, { expression: value }),
+                    'full',
                 );
             case 'comparison':
                 return this._renderComparison(id, path, condition);
@@ -1988,12 +2111,13 @@ export class HaConditionsEditor extends LitElement {
         current: string,
         options: { value: string; label: string }[],
         onPick: (value: string) => void,
+        width: 'choice' | 'operator' | 'cast',
     ): TemplateResult {
         const known = options.some((o) => o.value === current);
         const offered = known
             ? options
             : [{ value: current, label: current }, ...options];
-        return html`<div class="condition-field">
+        return html`<div class="condition-field ${width}">
             <label for=${id}>${label}</label>
             <select
                 id=${id}
@@ -2019,8 +2143,9 @@ export class HaConditionsEditor extends LitElement {
         type: string,
         value: string,
         onChange: (detail: TypedValue) => void,
+        width = '',
     ): TemplateResult {
-        return html`<div class="condition-field">
+        return html`<div class="condition-field ${width}">
             <label
                 @click=${(e: Event) => {
                     const input = (e.target as Element).nextElementSibling;
@@ -2063,21 +2188,24 @@ export class HaConditionsEditor extends LitElement {
                             this._freshLeaf(path).values,
                         ),
                     }),
+                'operator',
             )}
             ${this._renderValues(path, condition)}
-            ${this._renderSelect(
-                `${id}-cast`,
-                t('conditions.field.cast'),
-                condition.cast ?? '',
-                ['', ...CASTS].map((value) => ({
-                    value,
-                    label: t(`conditions.cast.${value || 'raw'}`),
-                })),
-                (value) =>
-                    this._updateCondition(path, {
-                        cast: value || undefined,
-                    }),
-            )}
+            ${
+                this._showsCast(condition)
+                    ? this._renderSelect(
+                          `${id}-cast`,
+                          t('conditions.field.cast'),
+                          condition.cast ?? '',
+                          ['', ...CASTS].map((value) => ({
+                              value,
+                              label: t(`conditions.cast.${value || 'raw'}`),
+                          })),
+                          (value) => this._pickCast(path, value),
+                          'cast',
+                      )
+                    : nothing
+            }
         `;
     }
 
@@ -2099,7 +2227,11 @@ export class HaConditionsEditor extends LitElement {
                 values: next(this._shownValues(this._freshLeaf(path))),
             });
 
-        return html`<div class="values-container">
+        // An expression needs the room
+        const full = values.some(({ valueType }) =>
+            EXPRESSION_TYPES.includes(valueType),
+        );
+        return html`<div class="values-container ${full ? 'full' : ''}">
             <label>${label}</label>
             ${values.map(
                 (val, index) =>
@@ -2195,9 +2327,23 @@ export class HaConditionsEditor extends LitElement {
                 </div>
 
                 <div class="condition-content">
-                    ${type?.fields.map((field) =>
-                        this._renderField(field, path, freshCondition),
-                    )}
+                    ${[false, true].map((comparison) => {
+                        const fields = type?.fields.filter(
+                            (field) =>
+                                (field.type === 'comparison') === comparison,
+                        );
+                        return fields?.length
+                            ? html`<div class="field-row">
+                                  ${fields.map((field) =>
+                                      this._renderField(
+                                          field,
+                                          path,
+                                          freshCondition,
+                                      ),
+                                  )}
+                              </div>`
+                            : nothing;
+                    })}
                 </div>
             </div>
         `;

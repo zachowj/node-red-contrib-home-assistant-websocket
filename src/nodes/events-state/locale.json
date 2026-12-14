@@ -5,8 +5,20 @@
       "invalid_for": "Invalid config value for 'for': \"__for__\" (type: __type__)"
     },
     "label": {
-      "entity": "Entity",
+      "condition": {
+        "trigger_entity": "Triggering entity",
+        "state": "State",
+        "state_option": {
+          "new": "current",
+          "old": "previous"
+        },
+        "property": "Property"
+      },
+      "conditions": "Conditions",
+      "conditions_fail": "conditions fail",
+      "conditions_pass": "conditions pass",
       "entities": "Entities",
+      "entity": "Entity",
       "entity_option": {
         "exact": "exact",
         "list": "list",
@@ -14,7 +26,6 @@
         "substring": "substring"
       },
       "for": "For",
-      "for_units": "For units",
       "for_option": {
         "days": "days",
         "hours": "hours",
@@ -22,18 +33,7 @@
         "minutes": "minutes",
         "seconds": "seconds"
       },
-      "if_state": "If State",
-      "if_state_option": {
-        "does_not_include": "not in",
-        "greater_than": ">",
-        "greater_than_or_equal_to": ">=",
-        "includes": "in",
-        "is": "is",
-        "is_not": "is not",
-        "jsonata": "JSONata",
-        "less_than": "<",
-        "less_than_or_equal_to": "<="
-      },
+      "for_units": "For units",
       "ignore_current_state_unavailable": "Current state is unavailable",
       "ignore_current_state_unknown": "Current state is unknown",
       "ignore_prev_state_null": "Previous state doesn't exist",
@@ -43,13 +43,7 @@
       "name": "Name",
       "output_on_connect": "Output on Connect",
       "output_only_on_state_change": "Current state equals previous state",
-      "server": "Server",
-      "state_type": "State Type",
-      "state_type_option": {
-        "boolean": "boolean",
-        "number": "number",
-        "string": "string"
-      }
+      "server": "Server"
     }
   }
 }

@@ -41,6 +41,8 @@ export interface TypedPropertyFieldDef {
 /** The `operator`, its `values` and the `cast` of the actual value. */
 export interface ComparisonFieldDef {
     type: 'comparison';
+    /** Offers the cast, for a value read from an entity's state. */
+    cast?: boolean;
 }
 
 /** A JSONata expression, stored as `expression`. */
@@ -118,7 +120,7 @@ const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
                 label: t('conditions.field.property'),
                 default: 'state',
             },
-            { type: 'comparison' },
+            { type: 'comparison', cast: true },
         ],
     }),
     context: () => ({
