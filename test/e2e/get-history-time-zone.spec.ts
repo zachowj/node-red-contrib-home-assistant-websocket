@@ -48,6 +48,16 @@ test('get-history: saves what the user picks and types', async ({ editor }) => {
     });
 });
 
+test('get-history: clears the picked entity', async ({ editor }) => {
+    await seedCommsStores(editor);
+    const id = 'get-history-equals';
+    await openNode(editor, id);
+    await editor.locator('#node-input-entityId .clear').click();
+
+    await done(editor);
+    expect(await exportNode(editor, id)).toMatchObject({ entityId: '' });
+});
+
 test('get-history: takes a pattern, and marks none as not found', async ({
     editor,
 }) => {
