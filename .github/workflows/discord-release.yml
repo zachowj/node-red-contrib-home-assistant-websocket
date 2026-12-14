@@ -1,0 +1,179 @@
+name: Announce release on Discord
+
+# Posts the highlights of a release-please release to a Discord channel.
+# Reusable: hass-node-red calls this workflow too, so it must not depend on
+# files from this repo. It runs in the caller's repo and reads the release
+# from there.
+#
+# Releases created with GITHUB_TOKEN don't fire `release` events, so callers
+# run this as a job after their release-please job.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag to announce (e.g. v1.2.3)
+        required: true
+        type: string
+      name:
+        description: Project name shown in the announcement title
+        required: false
+        type: string
+      dry-run:
+        description: Print the Discord payload instead of posting it
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      DISCORD_WEBHOOK_URL:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to announce (e.g. v1.2.3)
+        required: true
+        type: string
+      name:
+        description: Project name shown in the announcement title
+        required: false
+        type: string
+      dry-run:
+        description: Print the Discord payload instead of posting it
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Post release highlights to Discord
+        uses: actions/github-script@v9
+        env:
+          TAG: ${{ inputs.tag }}
+          PROJECT_NAME: ${{ inputs.name }}
+          DRY_RUN: ${{ inputs.dry-run }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        with:
+          script: |
+            // Sections of the release-please notes worth announcing, in
+            // display order. Docs, CI and chores are left out.
+            const SECTIONS = [
+                { heading: '⚠ BREAKING CHANGES', title: '⚠️ Breaking changes' },
+                { heading: 'Features', title: '✨ Features' },
+                { heading: 'Bug Fixes', title: '🐛 Bug fixes' },
+                { heading: 'Performance Improvements', title: '⚡ Performance' },
+                { heading: 'Reverts', title: '↩️ Reverts' },
+            ];
+            const MAX_ITEMS_PER_SECTION = 10;
+            const MAX_DESCRIPTION = 4000; // Discord's embed limit is 4096
+            const COLOR_DEFAULT = 0x41bdf5; // Home Assistant blue
+            const COLOR_BREAKING = 0xe74c3c;
+
+            // "### Heading" -> top-level "* item" lines under it.
+            function parseSections(body) {
+                const sections = new Map();
+                let current = null;
+                for (const line of (body ?? '').split(/\r?\n/)) {
+                    const heading = line.match(/^###\s+(.+?)\s*$/);
+                    if (heading) {
+                        current = heading[1];
+                        sections.set(current, []);
+                    } else if (current && /^[*-] /.test(line)) {
+                        sections.get(current).push(line.slice(2));
+                    }
+                }
+                return sections;
+            }
+
+            // Drop commit-hash links and "closes" tails; keep the PR link.
+            function cleanItem(item) {
+                return item
+                    .replace(/,?\s*closes\s+.*$/i, '')
+                    .replace(/\s*\(\[[0-9a-f]{7,40}\]\([^)]*\)\)/g, '')
+                    .trim();
+            }
+
+            function buildDescription(sections, releaseUrl) {
+                const blocks = [];
+                for (const { heading, title } of SECTIONS) {
+                    const items = (sections.get(heading) ?? []).map(cleanItem);
+                    if (items.length === 0) continue;
+                    const shown = items.slice(0, MAX_ITEMS_PER_SECTION);
+                    const lines = shown.map((item) => `• ${item}`);
+                    const hidden = items.length - shown.length;
+                    if (hidden > 0) lines.push(`…and ${hidden} more`);
+                    blocks.push(`**${title}**\n${lines.join('\n')}`);
+                }
+
+                const footer = `[Full release notes](${releaseUrl})`;
+                if (blocks.length === 0) {
+                    return `Maintenance release: dependency updates and internal changes.\n\n${footer}`;
+                }
+
+                let description = blocks.join('\n\n');
+                const budget = MAX_DESCRIPTION - footer.length - 4;
+                if (description.length > budget) {
+                    // Cut at a line boundary so no markdown link is split.
+                    const cut = description.slice(0, budget).lastIndexOf('\n');
+                    description = `${description.slice(0, cut)}\n…`;
+                }
+                return `${description}\n\n${footer}`;
+            }
+
+            const tag = process.env.TAG;
+            const { data: release } = await github.rest.repos.getReleaseByTag({
+                ...context.repo,
+                tag,
+            });
+            if (release.draft || release.prerelease) {
+                core.notice(`Skipping ${tag}: draft or prerelease.`);
+                return;
+            }
+
+            const sections = parseSections(release.body);
+            const name = process.env.PROJECT_NAME || context.repo.repo;
+            const payload = {
+                embeds: [
+                    {
+                        title: `${name} ${release.tag_name}`.slice(0, 256),
+                        url: release.html_url,
+                        description: buildDescription(sections, release.html_url),
+                        color: sections.has('⚠ BREAKING CHANGES')
+                            ? COLOR_BREAKING
+                            : COLOR_DEFAULT,
+                        timestamp: release.published_at ?? release.created_at,
+                        footer: { text: `${context.repo.owner}/${context.repo.repo}` },
+                    },
+                ],
+                // Release notes are not allowed to ping anyone.
+                allowed_mentions: { parse: [] },
+            };
+
+            if (process.env.DRY_RUN === 'true') {
+                core.info(JSON.stringify(payload, null, 2));
+                await core.summary
+                    .addHeading(`Dry run: ${payload.embeds[0].title}`)
+                    .addCodeBlock(payload.embeds[0].description, 'markdown')
+                    .write();
+                return;
+            }
+
+            const webhook = process.env.DISCORD_WEBHOOK_URL;
+            if (!webhook) {
+                core.setFailed('DISCORD_WEBHOOK_URL secret is not set.');
+                return;
+            }
+            const res = await fetch(webhook, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (!res.ok) {
+                core.setFailed(`Discord returned ${res.status}: ${await res.text()}`);
+                return;
+            }
+            core.info(`Announced ${release.tag_name} on Discord.`);

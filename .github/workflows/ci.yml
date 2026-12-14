@@ -197,6 +197,15 @@ jobs:
       contents: read
     secrets: inherit
 
+  announce-release:
+    needs: [release-please, publish]
+    if: ${{ needs.release-please.outputs.release_created }}
+    uses: ./.github/workflows/discord-release.yml
+    with:
+      tag: ${{ needs.release-please.outputs.release_tag }}
+    secrets:
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+
   publish-documentation:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
