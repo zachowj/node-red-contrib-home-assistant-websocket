@@ -125,7 +125,6 @@ export default class IdSelector {
             }
         });
     }
-
 }
 
 function isIdSelectorType(value: string): value is IdSelectorType {

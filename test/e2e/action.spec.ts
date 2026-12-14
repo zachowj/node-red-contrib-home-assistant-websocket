@@ -65,7 +65,7 @@ test('action controls align with the name row', async ({ editor }) => {
 });
 
 test('action plain rows widen with the lib rows', async ({ editor }) => {
-    await expectFullWidth(editor, 'action-default', '#ha-action .field', [
+    await expectFullWidth(editor, 'action-default', 'ha-ws-output-properties', [
         '#node-input-name',
         '#node-input-mergeContext',
         '#node-input-queue',

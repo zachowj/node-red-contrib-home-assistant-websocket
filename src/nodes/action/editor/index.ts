@@ -144,7 +144,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             });
             const show =
                 getValidTargets(action.value as string) === ValidTarget.All;
-            targets.style.display = show ? '' : 'none';
+            // the list's row, so that no gap is left behind
+            $(targets).parent().toggle(show);
             if (!show && clear) targets.value = {};
         };
         action.addEventListener('value-changed', () => refresh(true));
