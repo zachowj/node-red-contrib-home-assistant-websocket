@@ -46,7 +46,7 @@
     "@storybook/addon-docs": "^11.0.3",
     "@storybook/addon-vitest": "^11.0.3",
     "@storybook/web-components-vite": "^11.0.3",
-    "@types/node": "^24.19.4",
+    "@types/node": "^24.19.5",
     "@types/sortablejs": "^1.15.9",
     "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
