@@ -489,7 +489,7 @@ importers:
         specifier: ^29.1.1
         version: 29.1.1(@noble/hashes@1.8.0)
       playwright:
-        specifier: ^1.65.2
+        specifier: ^1.66.0
         version: 1.66.0
       storybook:
         specifier: ^11.0.3
