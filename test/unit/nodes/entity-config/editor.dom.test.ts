@@ -18,10 +18,12 @@ let exposeNode: typeof ExposeNode;
 
 function setupDialog() {
     document.body.innerHTML = `
-        <select id="node-config-input-entityType">
-            <option value="switch">switch</option>
-            <option value="sensor">sensor</option>
-        </select>
+        <div id="entity-type-row">
+            <select id="node-config-input-entityType">
+                <option value="switch">switch</option>
+                <option value="sensor">sensor</option>
+            </select>
+        </div>
         <select id="node-config-input-server"><option value="server1"></option></select>
         <select id="node-config-input-deviceConfig"><option value="x"></option></select>
         <div id="ha-config-rows"></div>`;
@@ -48,6 +50,7 @@ describe('entity config editor', () => {
             $: jQuery,
             RED: {
                 _: (id: string) => id,
+                nodes: { node: vi.fn(() => null) },
                 settings: { get: (_: string, def: unknown) => def },
             },
         });
@@ -65,6 +68,34 @@ describe('entity config editor', () => {
 
         expect(jQuery('.ha-object-id-prefix').text()).toBe('sensor.');
         expect(jQuery('.ha-object-id-prefix')).toHaveLength(1);
+    });
+
+    const isTypeShown = () =>
+        jQuery('#entity-type-row').css('display') !== 'none';
+
+    it('shows the type for a new config when no node set it', () => {
+        openEditor([]);
+
+        expect(isTypeShown()).toBe(true);
+    });
+
+    it('hides the type set by the node a new config is added from', () => {
+        jQuery('body').data('haEntityType', 'sensor');
+
+        openEditor([]);
+
+        expect(isTypeShown()).toBe(false);
+        expect(jQuery('#node-config-input-entityType').val()).toBe('sensor');
+    });
+
+    it('hides the type of an existing config', () => {
+        vi.mocked(RED.nodes.node).mockReturnValue({ id: 'abc123' } as any);
+
+        openEditor([], 'sensor');
+
+        expect(isTypeShown()).toBe(false);
+        expect(jQuery('#node-config-input-entityType').val()).toBe('sensor');
+        expect(jQuery('.ha-object-id-prefix').text()).toBe('sensor.');
     });
 
     it('saves a config without an entity ID with an empty one', () => {
