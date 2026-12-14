@@ -166,7 +166,7 @@ overrides:
   jsonata: 2.2.2
   brace-expansion@<1.1.22: ^1.1.22
   cross-spawn@>=7 <7.1.2: ^7.1.2
-  engine.io@>=6 <6.6.7: ^6.6.7
+  engine.io@>=6 <6.6.7: ^6.6.13
   fast-uri@>=3 <3.1.9: ^3.1.9
   flatted@<3.4.2: ^3.4.2
   follow-redirects@>=1 <1.16.3: ^1.16.3
