@@ -10,7 +10,7 @@
       "entity_id": "Entity ID",
       "entity_id_option": {
         "regex": "regex",
-        "equal": "=="
+        "equal": "is"
       },
       "entity_id_type": "Entity ID type",
       "example": "example",

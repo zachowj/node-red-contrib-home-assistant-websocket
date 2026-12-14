@@ -48,6 +48,16 @@ test('get-history: saves what the user picks and types', async ({ editor }) => {
     });
 });
 
+test('get-history: clears the picked entity', async ({ editor }) => {
+    await seedCommsStores(editor);
+    const id = 'get-history-equals';
+    await openNode(editor, id);
+    await editor.locator('#node-input-entityId .clear').click();
+
+    await done(editor);
+    expect(await exportNode(editor, id)).toMatchObject({ entityId: '' });
+});
+
 test('get-history: takes a pattern, and marks none as not found', async ({
     editor,
 }) => {
@@ -60,6 +70,12 @@ test('get-history: takes a pattern, and marks none as not found', async ({
     await expect(marked).toBeVisible();
     await editor.locator('#node-input-entityIdType').selectOption('regex');
     await expect(marked).toHaveCount(0);
+
+    // the pattern is typed, with its matches listed below
+    const entity = editor.locator('#node-input-entityId');
+    await expect(entity.getByRole('textbox')).toHaveValue('^sensor\\.');
+    await entity.locator('summary').click();
+    await expect(entity.getByRole('option').first()).toContainText('sensor');
 
     await done(editor);
     expect(await exportNode(editor, id)).toMatchObject({

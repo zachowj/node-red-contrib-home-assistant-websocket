@@ -93,6 +93,8 @@ export const haSelectorStyles = css`
         min-width: 0;
         min-height: 34px;
         padding: 0 8px;
+        border-start-start-radius: var(--nrwc-field-start-radius, 4px);
+        border-end-start-radius: var(--nrwc-field-start-radius, 4px);
         text-align: start;
     }
 

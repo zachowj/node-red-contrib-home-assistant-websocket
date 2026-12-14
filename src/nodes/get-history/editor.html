@@ -13,7 +13,7 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-compound-field id="get-history-entity">
+<ha-ws-compound-field id="get-history-entity" joined>
     <select
         id="node-input-entityIdType"
         style="flex: none; width: 90px"
@@ -31,6 +31,7 @@
     <ha-ws-entity-selector
         id="node-input-entityId"
         bare
+        clearable
         style="flex: 1 1 0%"
     ></ha-ws-entity-selector>
 </ha-ws-compound-field>

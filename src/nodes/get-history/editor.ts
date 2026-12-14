@@ -96,10 +96,10 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         entityRow.label = i18n('api-get-history.label.entity_id');
         entity.label = entityRow.label;
 
-        // a pattern is no entity's id, so nothing is "not found"
+        // a pattern is typed, with a preview, not picked
         $('#node-input-entityIdType')
             .on('change', function (this: HTMLSelectElement) {
-                entity.freeform = this.value === EntityFilterType.Regex;
+                entity.regex = this.value === EntityFilterType.Regex;
             })
             .trigger('change');
 
