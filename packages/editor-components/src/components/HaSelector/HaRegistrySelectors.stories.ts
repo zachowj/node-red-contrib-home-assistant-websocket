@@ -211,6 +211,54 @@ export const Actions: Story = {
     },
 };
 
+export const AllowedIds: Story = {
+    name: 'Offers only the allowed ids',
+    render: () => html`
+        <ha-ws-area-selector
+            label="Area"
+            server-id="demo"
+            value="kitchen"
+            .allowedIds=${['bedroom']}
+        ></ha-ws-area-selector>
+    `,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host<HaRegistrySelector>(
+            canvasElement,
+            'ha-ws-area-selector',
+        );
+        // a value outside them stays, and is not "not found"
+        await expect(shadow(el, '#control .name')).toHaveTextContent('Kitchen');
+        await expect(el.shadowRoot!.querySelector('.not-found')).toBeNull();
+        await open(userEvent, el);
+        await waitFor(() => expect(rows(el)).toEqual([['Bedroom', 'bedroom']]));
+    },
+};
+
+export const Clearable: Story = {
+    render: (args) => html`
+        <ha-ws-action-selector
+            label="Action"
+            server-id="demo"
+            value="light.turn_on"
+            clearable
+            @value-changed=${(e: CustomEvent<{ value: unknown }>) =>
+                args.onValueChanged(e.detail.value)}
+        ></ha-ws-action-selector>
+    `,
+    play: async ({ canvasElement, userEvent, args }) => {
+        const el = host<HaRegistrySelector>(
+            canvasElement,
+            'ha-ws-action-selector',
+        );
+        const clear = shadow<HTMLButtonElement>(el, '.clear');
+        await userEvent.click(clear);
+        await waitFor(() => expect(clear).toBeDisabled());
+        await expect(el.value).toBe('');
+        await expect(args.onValueChanged).toHaveBeenCalledExactlyOnceWith('');
+        await expect(el.shadowRoot!.activeElement).toBe(shadow(el, '#control'));
+    },
+};
+
 export const NoData: Story = {
     name: 'No data from the server',
     render: () => html`

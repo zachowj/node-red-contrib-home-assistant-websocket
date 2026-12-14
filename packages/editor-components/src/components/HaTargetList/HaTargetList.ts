@@ -95,6 +95,11 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     /** The server config whose data the rows offer and match. */
     @property({ attribute: 'server-id' }) serverId = '';
 
+    /** Optional allowed ids per kind, without changing selected values. */
+    @property({ attribute: false }) allowedIds?: Partial<
+        Record<TargetType, readonly string[]>
+    >;
+
     /** Sorted, for the previews; `undefined` until the server's data arrives. */
     @state() private _entityIds?: string[];
 
@@ -199,6 +204,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                 server-id=${this.serverId}
                 label=${kind}
                 .value=${text}
+                .allowedIds=${this.allowedIds?.[type]}
                 @value-changed=${({ detail }: CustomEvent) =>
                     update({ type, text: detail.value })}
             ></${tag}>`;

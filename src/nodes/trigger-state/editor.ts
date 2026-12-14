@@ -9,6 +9,7 @@ import {
     TypedInputTypes,
 } from '../../const';
 import IdSelector, {
+    type EntitySelectorType,
     getSelectedIds,
 } from '../../editor/components/idSelector/IdSelector';
 import {
@@ -196,7 +197,7 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         });
         Object.entries(this.entities).forEach(([type, ids]) => {
             ids?.forEach((id) => {
-                idSelector.addId(type as IdSelectorType, id);
+                idSelector.addId(type as EntitySelectorType, id);
             });
         });
 

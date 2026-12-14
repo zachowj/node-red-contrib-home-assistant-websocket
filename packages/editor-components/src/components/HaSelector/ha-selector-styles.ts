@@ -175,6 +175,7 @@ export const haSelectorStyles = css`
         opacity: 0.7;
     }
 
+    .clear,
     .copy {
         flex: none;
         width: 32px;

@@ -225,6 +225,40 @@ describe.each([
         expect(changes).toEqual([]);
     });
 
+    it('offers only the allowed ids, keeping a value outside them', async () => {
+        const [value] = rows[0];
+        const { el, changes } = await mount(tag, {
+            value,
+            allowedIds: [rows[1][0]!],
+        });
+        expect(await offered(el)).toEqual([rows[1]]);
+        expect(el.value).toBe(value);
+        expect(shown(el, '.not-found')).toBeUndefined();
+        expect(changes).toEqual([]);
+    });
+
+    const clearButton = (el: HaRegistrySelector) =>
+        el.shadowRoot!.querySelector<HTMLButtonElement>('button.clear');
+
+    it('has a clear control only when asked for one', async () => {
+        const [value] = rows[0];
+        const { el } = await mount(tag, { value });
+        expect(clearButton(el)).toBeNull();
+    });
+
+    it('clears a clearable value on the clear control', async () => {
+        const [value] = rows[0];
+        const { el, changes } = await mount(tag, { value, clearable: true });
+        const bound: unknown[] = [];
+        el.addEventListener('change', () => bound.push(el.value));
+        clearButton(el)!.click();
+        await el.updateComplete;
+        expect(el.value).toBe('');
+        expect(changes).toEqual(['']);
+        expect(bound).toEqual(['']);
+        expect(clearButton(el)!.disabled).toBe(true);
+    });
+
     it('hints at missing data', async () => {
         const { el } = await mount(tag, { serverId: 'new' });
         expect(shown(el, '.status')).toBe('picker.noData');

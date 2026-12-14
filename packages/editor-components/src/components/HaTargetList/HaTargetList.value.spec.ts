@@ -220,6 +220,26 @@ describe('ha-ws-target-list', () => {
         ]);
     });
 
+    it('passes each kind its allowed ids, also when they change', async () => {
+        const { el } = await mount(ACTION_TYPES, {
+            area: ['kitchen'],
+            entity: ['light.kitchen'],
+        });
+        const allowed = () =>
+            rows(el).map(
+                (row) =>
+                    row.querySelector<
+                        HTMLElement & { allowedIds?: readonly string[] }
+                    >('[server-id]')!.allowedIds,
+            );
+        el.allowedIds = { area: [], entity: ['light.porch'] };
+        await settle(el);
+        expect(allowed()).toEqual([[], ['light.porch']]);
+        el.allowedIds = undefined;
+        await settle(el);
+        expect(allowed()).toEqual([undefined, undefined]);
+    });
+
     it('has one add button per type', async () => {
         const { el } = await mount(ENTITY_TYPES, {});
         expect(

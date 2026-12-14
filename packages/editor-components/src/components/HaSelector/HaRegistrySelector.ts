@@ -66,7 +66,8 @@ export interface HaSelectorItem {
  * With `freeform`, see that property for how the search behaves.
  *
  * Field: Enter, Space, ArrowUp/ArrowDown or a click open the picker;
- * Delete/Backspace clears (when multiple, removes the last chip). Search:
+ * Delete/Backspace clears (when multiple, removes the last chip); with
+ * `clearable` a button does too. Search:
  * arrows, PageUp/PageDown and Ctrl+Home/End move, Enter picks, Escape and Tab
  * close and return focus to the field, Backspace in an empty search removes the
  * last chip. Chips: ArrowLeft/ArrowRight move, Delete/Backspace removes.
@@ -100,6 +101,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     @property({ type: Boolean }) multiple = false;
 
+    /** Gives a single selector a button that clears its value. */
+    @property({ type: Boolean }) clearable = false;
+
     /** Shown when nothing is selected. */
     @property() placeholder = '';
 
@@ -119,6 +123,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** A static list, offered instead of the server's data. */
     @property({ type: Array }) items?: HaSelectorItem[];
+
+    /** Restrict offered ids without changing the saved selection. */
+    @property({ attribute: false }) allowedIds?: readonly string[];
 
     // Node-RED's validation marks the field it binds to with `input-error`
     @property({ attribute: 'class' }) _hostClass: string | null = null;
@@ -264,7 +271,10 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** The matching items, then a "Use …" row for text that is no item's id. */
     private _buildRows(): ListboxItem[] {
-        const offered = this._offered;
+        const allowed = this.allowedIds && new Set(this.allowedIds);
+        const offered = allowed
+            ? this._offered.filter((item) => allowed.has(item.value))
+            : this._offered;
         const matches = filterItems(offered, this._search).map(
             ({ value, label, description, icon }) => ({
                 value,
@@ -530,6 +540,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         this._focusChip(index);
     }
 
+    private _clear() {
+        this._opened = false;
+        this._commit('');
+        // the button is about to be disabled: keep focus in the control
+        this._field.focus({ preventScroll: true });
+    }
+
     private _copyValue() {
         const [id] = this._selected;
         if (!id) return;
@@ -614,6 +631,20 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         </button>`;
     }
 
+    private _renderClearButton() {
+        const label = t('picker.clear');
+        return html`<button
+            type="button"
+            class="clear"
+            title=${label}
+            aria-label=${label}
+            ?disabled=${this.disabled || this._selected.length === 0}
+            @click=${this._clear}
+        >
+            ${unsafeHTML(FA_ICONS.times)}
+        </button>`;
+    }
+
     private _renderPickerBody() {
         return html`<div class="search">
                 <input
@@ -683,6 +714,11 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                         <path d="M0 2h8L4 7z" />
                     </svg>
                 </button>
+                ${
+                    this.clearable && !this.multiple
+                        ? this._renderClearButton()
+                        : nothing
+                }
                 ${this.multiple ? nothing : this._renderCopyButton()}
             </div>
             <ha-ws-anchored-popover

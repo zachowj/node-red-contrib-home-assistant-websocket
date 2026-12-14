@@ -1,29 +1,27 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-name" data-i18n="ha-action.label.name"></label>
     <input type="text" id="node-input-name" />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-action.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
 
+<ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
 <div class="form-row">
-    <label data-i18n="ha-action.label.action"></label>
-    <div id="ha-action"></div>
+    <ha-ws-target-list id="target-list"></ha-ws-target-list>
 </div>
-
-<div class="form-row">
-    <ol id="target-list"></ol>
-</div>
-
-<div class="form-row">
-    <label for="node-input-data" data-i18n="ha-action.label.data"></label>
-    <input type="text" id="node-input-data" style="width: 70%" />
-    <input type="hidden" id="node-input-dataType" />
-</div>
+<ha-ws-compound-field id="action-data">
+    <ha-ws-typed-input
+        id="node-input-data"
+        type-field="dataType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-dataType" />
 
 <div class="form-row checkbox-option" id="mustacheAltTags">
     <input type="checkbox" id="node-input-mustacheAltTags" />&nbsp;
@@ -34,7 +32,7 @@
     </label>
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label
         for="node-input-mergeContext"
         data-i18n="ha-action.label.merge_context"
@@ -46,7 +44,7 @@
     />
 </div>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-queue" data-i18n="ha-action.label.queue"> </label>
     <select type="text" id="node-input-queue">
         <option
@@ -68,7 +66,9 @@
     </select>
 </div>
 
-<div class="form-row"><ol id="custom-outputs"></ol></div>
+<div class="form-row">
+    <ha-ws-output-properties id="action-outputs"></ha-ws-output-properties>
+</div>
 
 <div class="form-row checkbox-option">
     <input type="checkbox" id="node-input-debugenabled" />

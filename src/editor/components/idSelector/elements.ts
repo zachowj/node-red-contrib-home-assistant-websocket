@@ -1,10 +1,11 @@
 import { EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
+import { SlimHassEntity } from '../../../types/home-assistant';
 import { openEntityFilter } from '../../editors/entity-filter';
 import { getEntities } from '../../haserver';
 import { i18n } from '../../i18n';
-import { TargetData } from './IdSelector';
+import { EntitySelectorType } from './IdSelector';
 import { createVirtualSelect } from './virtual-select';
 
 declare const RED: EditorRED;
@@ -125,9 +126,9 @@ function createPreviewButton(
 export function createRow(
     $editableList,
     $container: JQuery<HTMLElement>,
-    type: IdSelectorType,
+    type: EntitySelectorType,
     value: string,
-    targetData: TargetData,
+    entities: SlimHassEntity[],
 ): JQuery<HTMLElement>[] {
     const $row = $('<div>', {
         class: 'id-selector-row',
@@ -138,12 +139,8 @@ export function createRow(
     });
 
     switch (type) {
-        case IdSelectorType.Floor:
-        case IdSelectorType.Area:
-        case IdSelectorType.Device:
         case IdSelectorType.Entity:
-        case IdSelectorType.Label:
-            createVirtualSelect(targetData, type, value).appendTo($wrapper);
+            createVirtualSelect(entities, value).appendTo($wrapper);
             createCopyButton($container).appendTo($wrapper);
             break;
         case IdSelectorType.Substring:

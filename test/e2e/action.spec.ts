@@ -1,0 +1,201 @@
+import { expect, Page } from '@playwright/test';
+
+import {
+    done,
+    expectAligned,
+    expectFullWidth,
+    exportNode,
+    openNode,
+    seedCommsStores,
+    test,
+} from './helpers/editor';
+
+/** Pushes the actions the seeded server offers. */
+const publishServices = (editor: Page, services: object) =>
+    editor.evaluate((services) => {
+        (window as any).e2eComms.socket.dispatchEvent(
+            new MessageEvent('message', {
+                data: JSON.stringify([
+                    {
+                        topic: 'homeassistant/services/e2e-server',
+                        data: services,
+                    },
+                ]),
+            }),
+        );
+    }, services);
+
+test('action filters target choices and saves edits', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        sensor: {
+            update: { fields: {}, target: { entity: { domain: 'sensor' } } },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const action = editor.locator('#ha-action');
+    await action.locator('.field').click();
+    await action.getByRole('option', { name: /sensor.update/ }).click();
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add entity/i }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await entity.locator('.field').click();
+    await expect(
+        entity.getByRole('option', { name: /Kitchen temperature/ }),
+    ).toBeVisible();
+    await expect(
+        entity.getByRole('option', { name: /Front door/ }),
+    ).toHaveCount(0);
+    await entity.getByRole('option', { name: /Kitchen temperature/ }).click();
+    await editor.locator('#node-input-data input').fill('{"test": true}');
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        action: 'sensor.update',
+        entityId: ['sensor.kitchen_temperature'],
+        data: '{"test": true}',
+    });
+});
+
+test('action controls align with the name row', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    await expectAligned(editor, [
+        '#ha-action .field',
+        '#node-input-data .typed-input-container',
+    ]);
+});
+
+test('action plain rows widen with the lib rows', async ({ editor }) => {
+    await expectFullWidth(editor, 'action-default', 'ha-ws-output-properties', [
+        '#node-input-name',
+        '#node-input-mergeContext',
+        '#node-input-queue',
+    ]);
+});
+
+test('action selector follows the server row', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'action-default');
+    const action = editor.locator('#ha-action');
+    const option = action.getByRole('option', { name: /light.turn_on/ });
+    await action.locator('.field').click();
+    await expect(option).toBeVisible();
+    await editor.keyboard.press('Escape');
+    // the editor ignores the server it already had while the tray opens
+    await editor.waitForTimeout(600);
+    await editor.locator('#node-input-server').selectOption('e2e-server-other');
+    await action.locator('.field').click();
+    await expect(action.locator('.status')).toBeVisible();
+    await expect(option).toHaveCount(0);
+});
+
+test('action without targets hides them and saves none', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: { turn_on: { fields: {}, target: {} } },
+        homeassistant: { restart: { fields: {} } },
+    });
+    await openNode(editor, 'action-targets');
+    const targets = editor.locator('#target-list');
+    await expect(targets).toBeVisible();
+    const action = editor.locator('#ha-action');
+    await action.locator('.field').click();
+    await action.getByRole('option', { name: /homeassistant.restart/ }).click();
+    await expect(targets).toBeHidden();
+    await done(editor);
+    expect(await exportNode(editor, 'action-targets')).toMatchObject({
+        action: 'homeassistant.restart',
+        floorId: [],
+        areaId: [],
+        deviceId: [],
+        entityId: [],
+        labelId: [],
+    });
+});
+
+test('action data follows its type and takes example data', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: { brightness: { example: 120 } },
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const tags = editor.locator('#mustacheAltTags');
+    await expect(tags).toBeHidden();
+    const data = editor.locator('#node-input-data');
+    await data.locator('.type-select button').click();
+    await data.getByRole('option', { name: 'JSON', exact: true }).click();
+    await expect(tags).toBeVisible();
+    await editor.locator('#example-data').click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        data: '{"brightness":120}',
+        dataType: 'json',
+    });
+});
+
+test('action filters the targets once Home Assistant data arrives', async ({
+    editor,
+}) => {
+    await openNode(editor, 'action-default');
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: { fields: {}, target: { entity: { domain: 'sensor' } } },
+        },
+    });
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add entity/i }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await entity.locator('.field').click();
+    await expect(
+        entity.getByRole('option', { name: /Kitchen temperature/ }),
+    ).toBeVisible();
+    await expect(
+        entity.getByRole('option', { name: /Front door/ }),
+    ).toHaveCount(0);
+});
+
+test('action without target support shows the targets it still holds', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-targets');
+    const targets = editor.locator('#target-list');
+    await expect(targets).toBeVisible();
+    // the first row is the first stored floor
+    await targets.getByRole('button', { name: 'Remove' }).first().click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-targets')).toMatchObject({
+        floorId: ['missing'],
+        areaId: ['kitchen'],
+        entityId: ['sensor.kitchen_temperature', 'light.missing'],
+    });
+});
+
+test('action without target support hides an empty target list', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#target-list')).toBeHidden();
+});
+
+test('action can be cleared with the mouse', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    await editor
+        .locator('#ha-action')
+        .getByRole('button', { name: 'Clear' })
+        .click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        action: '',
+    });
+});

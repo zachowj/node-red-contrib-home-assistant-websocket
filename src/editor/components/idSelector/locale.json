@@ -4,11 +4,7 @@
       "id-selector": {
         "label": {
           "add-button": {
-            "area": "add area",
-            "device": "add device",
             "entity": "add entity",
-            "floor": "add floor",
-            "label": "add label",
             "regex": "add regex",
             "substring": "add substring"
           },
