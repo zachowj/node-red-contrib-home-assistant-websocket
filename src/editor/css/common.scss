@@ -113,6 +113,9 @@
     }
 
     .ha-alert-box {
+        // the tray opens as wide as its content, so a long message would
+        // widen it rather than wrap
+        contain: inline-size;
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 4px;
