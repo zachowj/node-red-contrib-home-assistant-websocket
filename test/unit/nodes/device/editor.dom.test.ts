@@ -12,8 +12,6 @@ vi.mock('../../../../src/editor/socialbar', () => ({
     insertSocialBar: vi.fn(),
 }));
 vi.mock('../../../../src/editor/components/output-properties', () => ({
-    createOutputs: vi.fn(),
-    getOutputs: vi.fn(() => []),
     validate: vi.fn(),
 }));
 vi.mock('../../../../src/nodes/entity-config/editor/helpers', () => ({
