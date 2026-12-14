@@ -3,11 +3,15 @@
         text-transform: capitalize;
     }
 
-    // beside the control of an `ha-full-width` row: these keep their own size
-    > input[type='checkbox'],
-    > span {
-        flex: none;
+    > input[type='checkbox'] {
         width: auto;
+    }
+
+    // beside the control of an `ha-full-width` row these keep their own size,
+    // and the classes are repeated to win over its rule that stretches them
+    &.form-row.ha-full-width > input[type='checkbox'],
+    &.form-row.ha-full-width > span {
+        flex: none;
     }
 
     > span,

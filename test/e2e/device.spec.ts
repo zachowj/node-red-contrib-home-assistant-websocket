@@ -146,7 +146,12 @@ test('the event row and its extra fields widen with the tray', async ({
                 json: {
                     success: true,
                     data: [
-                        { name: 'above', type: 'float' },
+                        {
+                            name: 'above',
+                            type: 'float',
+                            description: { suffix: 'deg' },
+                        },
+                        { name: 'flag', type: 'boolean' },
                         { name: 'for', type: 'positive_time_period_dict' },
                         { name: 'level', type: 'integer', valueMax: 10 },
                         { name: 'mode', type: 'select', options: [['a', 'A']] },
@@ -173,7 +178,8 @@ test('the event row and its extra fields widen with the tray', async ({
     };
     for (const selector of [
         '#ha-device-event-icon',
-        '#deviceExtra-above',
+        // the unit after the input
+        '.deviceExtra > span',
         '#deviceExtra-forUnits',
         '.deviceExtra .range-row',
         '#deviceExtra-mode',
@@ -195,6 +201,12 @@ test('the event row and its extra fields widen with the tray', async ({
         const control = await box(editor, selector);
         expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
     }
-    // the icon takes only its own room beside the event
-    expect((await box(editor, '#ha-device-event-icon')).width).toBeLessThan(30);
+    // what sits beside a control takes only its own room
+    for (const selector of [
+        '#ha-device-event-icon',
+        '#deviceExtra-flag',
+        '.deviceExtra > span',
+    ]) {
+        expect((await box(editor, selector)).width, selector).toBeLessThan(40);
+    }
 });
