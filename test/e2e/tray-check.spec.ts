@@ -131,8 +131,8 @@ test('fills a picker from the comms stores, given a server id', async ({
             value: 'sensor.kitchen_temperature',
         });
     }, SERVER_ID);
-    await expect(picker.locator('.status')).toContainText(
-        'No data from Home Assistant yet',
+    await expect(picker.locator('#control .name')).toHaveText(
+        'sensor.kitchen_temperature',
     );
 
     await seedCommsStores(editor);

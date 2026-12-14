@@ -173,9 +173,7 @@ export const NoData: Story = {
         installFakeHaDataSource();
     },
     play: async ({ canvasElement }) => {
-        await expect(list(canvasElement).shadowRoot!.textContent).toContain(
-            'No data from Home Assistant yet',
-        );
+        await expect(shadowAll(list(canvasElement), 'details')).toHaveLength(0);
     },
 };
 

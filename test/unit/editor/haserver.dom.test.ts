@@ -16,6 +16,7 @@ describe('editor server selection', () => {
     beforeEach(() => {
         vi.useFakeTimers();
         vi.stubGlobal('$', jQuery);
+        vi.stubGlobal('RED', { _: (id: string) => id });
         document.body.innerHTML =
             '<select id="server"><option>one</option><option>two</option></select>';
         onChange = vi.fn();

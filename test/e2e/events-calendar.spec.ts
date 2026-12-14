@@ -81,7 +81,7 @@ test('the calendar picker follows the server row', async ({ editor }) => {
 
     // the other server has sent no data, and the stored id stays
     await expect(picker(editor)).toContainText('calendar.family');
-    await expect(editor.locator('#node-input-entityId .status')).toContainText(
+    await expect(editor.locator('#noDataAlert')).toContainText(
         'No data from Home Assistant yet',
     );
 });

@@ -21,6 +21,7 @@
         "title": "Update Home Assistant Nodes",
         "warning": "It is recommended to back up your flows before updating all Home Assistant nodes."
       },
+      "no_data": "No data from Home Assistant yet: deploy the server config or check the connection",
       "notifications": {
         "attention": "Attention",
         "clipboard_copy": "Copied to clipboard"

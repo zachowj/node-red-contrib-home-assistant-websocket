@@ -8,6 +8,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    seedCommsStores,
     test,
 } from './helpers/editor';
 
@@ -126,6 +127,7 @@ test('render-template: saves the locations', async ({ editor }) => {
 test('render-template: fits the template editor in the tray', async ({
     editor,
 }) => {
+    await seedCommsStores(editor);
     await openNode(editor, 'render-template-default');
     await expectAligned(editor, [
         '#node-input-templateLocation .typed-input-container',

@@ -103,7 +103,7 @@ describe('ha-ws-property-combobox', () => {
         await expect.poll(options).toEqual(['state']);
     });
 
-    it('fills in when the data arrives, and says why it is empty', async () => {
+    it('fills in when the data arrives', async () => {
         const fake = installFakeHaDataSource();
         const { el, combobox, input, options, hint, open } = await mount({
             serverId: 's1',
@@ -114,8 +114,8 @@ describe('ha-ws-property-combobox', () => {
                 ? combobox.shadowRoot!.getElementById(id)!.textContent!.trim()
                 : '';
         };
-        expect(hint()).toContain('No data from Home Assistant yet');
-        expect(described()).toBe(hint());
+        expect(hint()).toBe('');
+        expect(described()).toBe('');
         await open();
 
         fake.setProperties('s1', PATHS);

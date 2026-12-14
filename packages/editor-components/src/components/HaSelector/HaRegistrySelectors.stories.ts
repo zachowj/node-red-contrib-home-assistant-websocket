@@ -269,8 +269,6 @@ export const NoData: Story = {
     `,
     play: async ({ canvasElement }) => {
         const el = host(canvasElement, 'ha-ws-area-selector');
-        await expect(shadow(el, '.status')).toHaveTextContent(
-            'No data from Home Assistant yet',
-        );
+        await expect(el.shadowRoot!.querySelector('.status')).toBeNull();
     },
 };

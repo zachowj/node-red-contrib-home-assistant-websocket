@@ -259,8 +259,8 @@ describe.each([
         expect(clearButton(el)!.disabled).toBe(true);
     });
 
-    it('hints at missing data', async () => {
+    it('leaves missing data to the host to warn about', async () => {
         const { el } = await mount(tag, { serverId: 'new' });
-        expect(shown(el, '.status')).toBe('picker.noData');
+        expect(shown(el, '.status')).toBeUndefined();
     });
 });

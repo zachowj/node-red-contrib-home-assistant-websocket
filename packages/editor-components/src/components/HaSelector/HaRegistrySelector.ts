@@ -74,7 +74,7 @@ export interface HaSelectorItem {
  *
  * Items come from the registered `HaDataSource` for `server-id`, sorted by
  * label, and change with it. A selected id the server's data doesn't have is marked "not found";
- * before any data has arrived the list is empty with a hint. A static list can
+ * before any data has arrived the list is empty. A static list can
  * be given as `items` instead.
  *
  * Subclasses set `_kinds` and implement `_itemsFrom`.
@@ -262,11 +262,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (this.freeform || this.items || !this._sourceItems) return false;
         if (isDynamicValue(id)) return false;
         return !this._sourceItems.some((item) => item.value === id);
-    }
-
-    /** Why there is nothing to pick. */
-    private get _emptyText(): string {
-        return this._awaitingData ? t('picker.noData') : t('picker.empty');
     }
 
     /** The matching items, then a "Use …" row for text that is no item's id. */
@@ -673,7 +668,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             ></ha-ws-listbox>
             ${
                 this._rows.length === 0
-                    ? html`<div class="empty">${this._emptyText}</div>`
+                    ? html`<div class="empty">${t('picker.empty')}</div>`
                     : nothing
             }
             <div class="sr-only" role="status">
@@ -732,8 +727,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 ${this._opened ? this._renderPickerBody() : nothing}
             </ha-ws-anchored-popover>
             ${
-                this._offered.length === 0
-                    ? html`<div class="status">${this._emptyText}</div>`
+                // the host warns when the server has sent nothing
+                !this._awaitingData && this._offered.length === 0
+                    ? html`<div class="status">${t('picker.empty')}</div>`
                     : nothing
             }`;
     }
