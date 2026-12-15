@@ -230,3 +230,22 @@ describe('registration with an entity ID', function () {
         });
     });
 });
+
+describe('registration after a runtime change', function () {
+    it('sends the changed settings for a sensor', async function () {
+        const setup = createSetup(undefined);
+        setup.entityConfigNode.config.haConfig = [
+            { property: 'name', value: 'Outside' },
+            { property: 'icon', value: 'mdi:sun' },
+        ];
+        setup.websocket.send.mockResolvedValue(undefined as never);
+        const integration = createSensor(setup);
+
+        integration.saveRuntimeHaConfig({ icon: 'mdi:moon', name: undefined });
+        await register(integration);
+
+        expect(setup.websocket.send.mock.calls[0][0]).toMatchObject({
+            config: { name: 'Outside', icon: 'mdi:moon' },
+        });
+    });
+});

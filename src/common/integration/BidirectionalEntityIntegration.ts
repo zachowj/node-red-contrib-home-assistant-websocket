@@ -3,7 +3,6 @@ import { SubscriptionUnsubscribe } from '../../types/home-assistant';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
 import EntityIntegration, { EntityMessage } from './EntityIntegration';
-import { createHaConfig } from './helpers';
 import { MessageType } from './Integration';
 
 export interface TriggerPayload {
@@ -53,7 +52,7 @@ export default class BidirectionalEntityIntegration extends EntityIntegration {
             return;
         }
 
-        const haConfig = createHaConfig(this.entityConfigNode.config.haConfig);
+        const haConfig = this.getRegistrationHaConfig();
 
         try {
             const payload = this.getDiscoveryPayload({

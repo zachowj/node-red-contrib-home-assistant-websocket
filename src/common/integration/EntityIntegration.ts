@@ -54,6 +54,9 @@ export default class EntityIntegration extends Integration {
     protected readonly deviceConfigNode?: DeviceConfigNode;
     protected readonly entityConfigNode: EntityConfigNode;
     #entityRefHeld = false;
+    // Settings changed by update-config nodes. Kept in memory, so a deploy of
+    // the entity config or a Node-RED restart goes back to the editor's.
+    #runtimeHaConfig: Record<string, any> = {};
 
     constructor(props: EntityIntegrationConstructor) {
         super(props);
@@ -202,7 +205,7 @@ export default class EntityIntegration extends Integration {
 
         if (this.isRegistered) return;
 
-        const config = createHaConfig(this.entityConfigNode.config.haConfig);
+        const config = this.getRegistrationHaConfig();
 
         const payload = this.getDiscoveryPayload({
             config,
@@ -359,30 +362,44 @@ export default class EntityIntegration extends Integration {
     }
 
     /**
-     * This method saves the Home Assistant (HA) configuration to the context.
-     * It first retrieves any existing HA configuration from the context.
-     * Then it removes any properties from the new HA configuration that have undefined values.
-     * Finally, it merges the existing and new HA configurations and saves the result back to the context.
-     *
-     * `object_id` is not saved: it is only used when the entity is first created.
-     *
-     * @param haConfig - The new HA configuration to save. Properties with undefined values will not be saved.
+     * The configuration to register the entity with: the editor's, with any
+     * runtime changes on top. Home Assistant replaces the entity's settings at
+     * registration, so runtime changes have to be sent again.
      */
-    public saveHaConfigToContext(haConfig: Record<string, any>) {
+    protected getRegistrationHaConfig(): Record<string, any> {
+        return {
+            ...createHaConfig(this.entityConfigNode.config.haConfig),
+            ...this.#runtimeHaConfig,
+        };
+    }
+
+    /**
+     * Save settings that were changed at runtime, to the context and for the
+     * next registration.
+     *
+     * Undefined and empty values are not saved, as Home Assistant ignores them
+     * in an update but would apply them at registration.
+     *
+     * @param haConfig - The settings that were sent to Home Assistant.
+     */
+    public saveRuntimeHaConfig(haConfig: Record<string, any>) {
+        const changes = Object.fromEntries(
+            Object.entries(haConfig).filter(
+                ([, value]) => value !== undefined && value?.length !== 0,
+            ),
+        );
+        this.#runtimeHaConfig = { ...this.#runtimeHaConfig, ...changes };
         this.resetHaConfigInContext({
             ...this.getHaConfigFromContext(),
-            ...Object.fromEntries(
-                Object.entries(haConfig).filter(
-                    ([, value]) => value !== undefined,
-                ),
-            ),
+            ...changes,
         });
     }
 
     /**
      * Replace the configuration in the context with the one the entity was
-     * registered with. Home Assistant drops runtime changes at registration,
-     * so the context has to as well.
+     * registered with.
+     *
+     * `object_id` is not saved: it is only used when the entity is first created.
      */
     protected resetHaConfigInContext(haConfig: Record<string, any>) {
         const savedHaConfig = { ...haConfig };
