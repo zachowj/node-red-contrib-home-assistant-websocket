@@ -48,7 +48,7 @@ export const Programmatic: Story = {
                                         condition: 'entity',
                                         entity: 'light.living_room',
                                         property: 'state',
-                                        logic: 'is',
+                                        operator: 'is',
                                         values: [
                                             { value: 'on', valueType: 'str' },
                                         ],
@@ -65,8 +65,8 @@ export const Programmatic: Story = {
                                     {
                                         condition: 'context',
                                         property: 'payload',
-                                        propertyType: 'msg',
-                                        logic: 'is_not',
+                                        propertyType: 'flow',
+                                        operator: 'is_not',
                                         values: [
                                             { value: '', valueType: 'str' },
                                         ],
@@ -94,7 +94,7 @@ export const Programmatic: Story = {
             const values = el.getValues();
             await expect(values.map((v) => v.conditions)).toMatchObject([
                 { conditions: [{ condition: 'entity' }] },
-                { conditions: [{ condition: 'context', logic: 'is_not' }] },
+                { conditions: [{ condition: 'context', operator: 'is_not' }] },
             ]);
         });
 

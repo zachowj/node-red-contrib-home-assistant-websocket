@@ -94,6 +94,58 @@
       },
       "matches": "Matching entities: __count__",
       "noMatches": "No matches found"
+    },
+    "conditions": {
+      "addCondition": "+ Add Condition",
+      "addGroup": "+ Add Group",
+      "addValue": "+ Add Value",
+      "cast": {
+        "raw": "none",
+        "string": "string",
+        "number": "number",
+        "boolean": "boolean",
+        "ha_boolean": "HA boolean"
+      },
+      "dragToMove": "Drag to move",
+      "empty": "No conditions. Add a condition or group below.",
+      "field": {
+        "cast": "Cast",
+        "entity": "Entity",
+        "expression": "Expression",
+        "operator": "Operator",
+        "property": "Property",
+        "value": "Value",
+        "values": "Values"
+      },
+      "group": {
+        "and": "AND",
+        "not": "NOT",
+        "operator": "Group operator",
+        "or": "OR"
+      },
+      "operator": {
+        "is": "is",
+        "is_not": "is not",
+        "gt": "greater than",
+        "gte": "greater than or equal",
+        "lt": "less than",
+        "lte": "less than or equal",
+        "between": "between",
+        "in": "in",
+        "not_in": "not in",
+        "contains": "contains",
+        "starts_with": "starts with",
+        "ends_with": "ends with",
+        "regex": "regex",
+        "is_true": "is true",
+        "is_false": "is false"
+      },
+      "removeValue": "Remove value",
+      "type": {
+        "context": "Context",
+        "entity": "Entity State",
+        "jsonata": "JSONata"
+      }
     }
   }
 }

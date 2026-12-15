@@ -65,6 +65,31 @@ export const formRowStyles = css`
         min-width: 0;
     }
 
+    /* For narrow places such as a condition: the label above the control */
+    :host([stacked]) {
+        margin-bottom: 0;
+    }
+
+    :host([stacked]) .row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    :host([stacked]) label {
+        width: auto;
+        padding: 0;
+        color: var(
+            --nrwc-text-color-placeholder,
+            var(--red-ui-secondary-text-color, #888)
+        );
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+    :host([stacked]) .control {
+        flex: none;
+    }
+
     input:not([type='checkbox']) {
         box-sizing: border-box;
         width: 100%;

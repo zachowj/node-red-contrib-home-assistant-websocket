@@ -128,8 +128,8 @@ describe('ha-ws-conditions-node-editor', () => {
             const leaf = {
                 condition: 'context',
                 property: 'a',
-                propertyType: 'msg',
-                logic: 'is',
+                propertyType: 'flow',
+                operator: 'is',
                 values: [{ value: 'x', valueType: 'str' }],
             };
             el.setValues([

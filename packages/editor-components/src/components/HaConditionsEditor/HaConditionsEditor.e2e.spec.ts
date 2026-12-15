@@ -10,8 +10,8 @@ import type { HaConditionsEditor } from './HaConditionsEditor.js';
 const context = (property: string): ConditionNode => ({
     condition: 'context',
     property,
-    propertyType: 'msg',
-    logic: 'is',
+    propertyType: 'flow',
+    operator: 'is',
     values: [{ value: 'x', valueType: 'str' }],
 });
 
@@ -19,7 +19,7 @@ async function mount(
     conditions: ConditionNode[] = [],
 ): Promise<HaConditionsEditor> {
     const el = document.createElement('ha-ws-conditions-editor');
-    el.setConditionTypes(['entity', 'context']);
+    el.conditionTypes = ['entity', 'context'];
     el.setConditions({ condition: 'and', conditions });
     document.body.append(el);
     await el.updateComplete;

@@ -1,4 +1,5 @@
 import '../NROutputProperties/NROutputProperties.js';
+import '../HaConditionsEditor/HaConditionsEditor.js';
 
 import { css, html, LitElement } from 'lit';
 import { property, state } from 'lit/decorators.js';
@@ -11,13 +12,9 @@ import {
     removeIds,
 } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
-import { BUILTIN_CONDITION_TYPES } from '../HaConditionsEditor/HaConditionsEditor.js';
 import type { OutputProperty } from '../NROutputProperties/NROutputProperties.js';
 
-const FIXED_CONDITION_TYPES = [
-    BUILTIN_CONDITION_TYPES.entity,
-    BUILTIN_CONDITION_TYPES.context,
-];
+const FIXED_CONDITION_TYPES = ['entity', 'context'];
 
 export interface OutputItem {
     id: string;

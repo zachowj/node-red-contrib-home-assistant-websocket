@@ -5,7 +5,7 @@ Lit web components for building Node-RED node editor UIs, with a focus on Home A
 ## Components
 
 - `ha-ws-conditions-node-editor`: list of outputs, each with a title, a condition tree, and optional custom output properties. Fires `outputs-changed` `{ outputs }`.
-- `ha-ws-conditions-editor`: recursive and/or/not condition tree editor with drag and drop, driven by `conditionTypes` and `conditions`. Fires `conditions-changed` `{ conditions }`.
+- `ha-ws-conditions-editor`: recursive and/or/not condition tree editor with drag and drop, driven by `conditionTypes`, `valueTypes`, `server-id` and `conditions`. Fires `conditions-changed` `{ conditions }`.
 - `ha-ws-entity-selector`: Home Assistant entity combo box; items come from the registered Home Assistant data source for `server-id`, or from the `items` property. Fires `value-changed` `{ value }`.
 - `ha-ws-typed-input`: Lit port of Node-RED's `typedInput` (str, num, bool, json, jsonata, msg, flow, global, env, node, …). Fires `value-changed` `{ type, value }`.
 - `ha-ws-select`: select-only combobox for fixed options, with an icon per item.

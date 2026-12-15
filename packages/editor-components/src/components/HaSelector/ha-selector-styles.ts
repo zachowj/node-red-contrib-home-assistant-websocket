@@ -32,28 +32,6 @@ export const haSelectorStyles = css`
         opacity: 0.6;
     }
 
-    /* For narrow places such as a condition: the label above the control */
-    :host([stacked]) {
-        margin-bottom: 0;
-    }
-
-    :host([stacked]) .row {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    :host([stacked]) label {
-        width: auto;
-        padding: 0;
-        color: ${mutedColor};
-        font-size: 11px;
-        font-weight: 500;
-    }
-
-    :host([stacked]) .control {
-        flex: none;
-    }
-
     .input-row {
         display: flex;
         align-items: stretch;

@@ -110,9 +110,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     @property({ type: Boolean, reflect: true }) disabled = false;
 
-    /** Label above the control, for places too narrow for a label column. */
-    @property({ type: Boolean, reflect: true }) stacked = false;
-
     /** The server config whose data the selector offers. */
     @property({ attribute: 'server-id' }) serverId = '';
 

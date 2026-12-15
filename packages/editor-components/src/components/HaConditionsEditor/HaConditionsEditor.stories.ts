@@ -5,87 +5,58 @@ import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import {
+    entities,
+    installFakeHaDataSource,
+} from '../../test-helpers/fake-ha-data-source.js';
+import {
     buttonNamed,
     host,
     shadow,
     shadowAll,
 } from '../../test-helpers/play.js';
-import type { HaSelectorItem } from '../HaSelector/HaRegistrySelector.js';
+import type { ConditionType } from '../../utils/condition-types.js';
 import type { HaConditionsEditor } from './HaConditionsEditor.js';
-import { BUILTIN_CONDITION_TYPES } from './HaConditionsEditor.js';
 
-const SAMPLE_ENTITIES: HaSelectorItem[] = [
-    {
-        label: 'Living Room Light',
-        value: 'light.living_room',
-        description: 'light.living_room',
-    },
-    {
-        label: 'Kitchen Light',
-        value: 'light.kitchen',
-        description: 'light.kitchen',
-    },
-    {
-        label: 'Bedroom Light',
-        value: 'light.bedroom',
-        description: 'light.bedroom',
-    },
-    {
-        label: 'Front Door Lock',
-        value: 'lock.front_door',
-        description: 'lock.front_door',
-    },
-    {
-        label: 'Living Room Temperature',
-        value: 'sensor.temperature',
-        description: 'sensor.temperature',
-    },
-    {
-        label: 'Outdoor Temperature',
-        value: 'sensor.outdoor_temperature',
-        description: 'sensor.outdoor_temperature',
-    },
-    {
-        label: 'Motion Sensor',
-        value: 'binary_sensor.motion',
-        description: 'binary_sensor.motion',
-    },
-    {
-        label: 'Door Sensor',
-        value: 'binary_sensor.door',
-        description: 'binary_sensor.door',
-    },
-    {
-        label: 'Thermostat',
-        value: 'climate.thermostat',
-        description: 'climate.thermostat',
-    },
-    {
-        label: 'Media Player',
-        value: 'media_player.living_room',
-        description: 'media_player.living_room',
-    },
-    {
-        label: 'Garage Door',
-        value: 'cover.garage',
-        description: 'cover.garage',
-    },
-    {
-        label: 'Smart Plug',
-        value: 'switch.smart_plug',
-        description: 'switch.smart_plug',
-    },
-];
-
-// Condition types with entity items pre-populated
-const entityType = {
-    ...BUILTIN_CONDITION_TYPES.entity,
-    fields: (BUILTIN_CONDITION_TYPES.entity.fields ?? []).map((f) =>
-        f.type === 'combobox' ? { ...f, items: SAMPLE_ENTITIES } : f,
+const source = installFakeHaDataSource();
+source.set(
+    'server',
+    'entities',
+    entities(
+        ['light.living_room', 'Living Room Light'],
+        ['light.kitchen', 'Kitchen Light'],
+        ['lock.front_door', 'Front Door Lock'],
+        ['sensor.temperature', 'Living Room Temperature'],
+        ['binary_sensor.motion', 'Motion Sensor'],
     ),
-};
+);
+source.setProperties('server', [
+    'state',
+    'attributes.brightness',
+    'attributes.friendly_name',
+    'last_changed',
+]);
 
-const defaultConditionTypes = [entityType, BUILTIN_CONDITION_TYPES.context];
+const defaultConditionTypes = ['entity', 'context', 'jsonata'];
+
+/** A type of a node's own, as events-state registers one. */
+const triggerType: ConditionType = {
+    value: 'trigger_entity',
+    label: 'Triggering entity',
+    fields: [
+        {
+            type: 'select',
+            key: 'state',
+            label: 'State',
+            options: [
+                { value: 'new', label: 'new' },
+                { value: 'old', label: 'old' },
+            ],
+            default: 'new',
+        },
+        { type: 'property', label: 'Property', default: 'state' },
+        { type: 'comparison' },
+    ],
+};
 
 // ─── play function helpers ──────────────────────────────────────────────────
 
@@ -117,7 +88,9 @@ const meta: Meta = {
     tags: ['autodocs'],
     render: (args: Record<string, unknown>) => html`
         <ha-ws-conditions-editor
+            server-id="server"
             .conditionTypes=${args.conditionTypes}
+            .valueTypes=${args.valueTypes ?? ['str', 'num', 'bool', 'flow']}
             .conditions=${args.conditions}
             @conditions-changed=${(e: CustomEvent) => {
                 (
@@ -168,7 +141,7 @@ export const Empty: Story = {
                 const emitted = lastEmitted(args.onConditionsChanged);
                 await expect(emitted).toMatchObject({
                     condition: 'and',
-                    conditions: [{ condition: 'entity', logic: 'is' }],
+                    conditions: [{ condition: 'entity', operator: 'is' }],
                 });
                 // Internal ids are stripped before emitting.
                 await expect(emitted.conditions[0]).not.toHaveProperty('id');
@@ -219,7 +192,7 @@ export const SingleCondition: Story = {
                     condition: 'entity',
                     entity: 'light.living_room',
                     property: 'state',
-                    logic: 'is',
+                    operator: 'is',
                     values: [{ value: 'on', valueType: 'str' }],
                 },
             ],
@@ -272,21 +245,21 @@ export const MultipleConditions: Story = {
                     condition: 'entity',
                     entity: 'light.living_room',
                     property: 'state',
-                    logic: 'is',
+                    operator: 'is',
                     values: [{ value: 'on', valueType: 'str' }],
                 },
                 {
                     condition: 'context',
                     property: 'payload.topic',
-                    propertyType: 'msg',
-                    logic: 'is',
+                    propertyType: 'flow',
+                    operator: 'is',
                     values: [{ value: 'lights', valueType: 'str' }],
                 },
                 {
                     condition: 'entity',
                     entity: 'sensor.temperature',
                     property: 'last_changed',
-                    logic: 'gt',
+                    operator: 'gt',
                     values: [{ value: '0', valueType: 'num' }],
                 },
             ],
@@ -304,7 +277,7 @@ export const BetweenOperator: Story = {
                     condition: 'entity',
                     entity: 'sensor.temperature',
                     property: 'state',
-                    logic: 'between',
+                    operator: 'between',
                     values: [
                         { value: '10', valueType: 'num' },
                         { value: '50', valueType: 'num' },
@@ -325,7 +298,7 @@ export const NestedGroups: Story = {
                     condition: 'entity',
                     entity: 'light.living_room',
                     property: 'state',
-                    logic: 'is',
+                    operator: 'is',
                     values: [{ value: 'on', valueType: 'str' }],
                 },
                 {
@@ -334,8 +307,8 @@ export const NestedGroups: Story = {
                         {
                             condition: 'context',
                             property: 'payload.room',
-                            propertyType: 'msg',
-                            logic: 'is',
+                            propertyType: 'flow',
+                            operator: 'is',
                             values: [
                                 { value: 'living_room', valueType: 'str' },
                             ],
@@ -343,8 +316,8 @@ export const NestedGroups: Story = {
                         {
                             condition: 'context',
                             property: 'payload.room',
-                            propertyType: 'msg',
-                            logic: 'is',
+                            propertyType: 'flow',
+                            operator: 'is',
                             values: [{ value: 'bedroom', valueType: 'str' }],
                         },
                     ],
@@ -367,7 +340,7 @@ export const NotOperator: Story = {
                             condition: 'entity',
                             entity: 'light.living_room',
                             property: 'state',
-                            logic: 'is',
+                            operator: 'is',
                             values: [
                                 { value: 'unavailable', valueType: 'str' },
                             ],
@@ -377,8 +350,8 @@ export const NotOperator: Story = {
                 {
                     condition: 'context',
                     property: 'payload',
-                    propertyType: 'msg',
-                    logic: 'is_not',
+                    propertyType: 'flow',
+                    operator: 'is_not',
                     values: [{ value: '', valueType: 'str' }],
                 },
             ],
@@ -386,9 +359,142 @@ export const NotOperator: Story = {
     },
 };
 
+const leaf = (canvasElement: HTMLElement, index = 0) =>
+    rows(editor(canvasElement))[index];
+
+const select = (row: HTMLElement, name: string) => {
+    const label = [...row.querySelectorAll('label')].find(
+        (l) => l.textContent?.trim() === name,
+    );
+    const found = row.querySelector<HTMLSelectElement>(
+        `[id="${label?.htmlFor}"]`,
+    );
+    if (!found) throw new Error(`no select labelled ${name}`);
+    return found;
+};
+
+export const RegisteredType: Story = {
+    args: {
+        conditionTypes: [triggerType, 'entity', 'context', 'jsonata'],
+        onConditionsChanged: fn(),
+        conditions: { condition: 'and', conditions: [] },
+    },
+    play: async ({ canvasElement, args, userEvent, step }) => {
+        const el = editor(canvasElement);
+
+        await step('adds a leaf of the registered type', async () => {
+            await userEvent.click(
+                buttonNamed(shadowAll(el, 'button'), '+ Add Condition'),
+            );
+            await userEvent.click(
+                await waitFor(() => menuItem(el, 'Triggering entity')),
+            );
+
+            await waitFor(() => expect(rows(el)).toHaveLength(1));
+            await expect(
+                lastEmitted(args.onConditionsChanged).conditions[0],
+            ).toEqual({
+                condition: 'trigger_entity',
+                state: 'new',
+                property: 'state',
+                operator: 'is',
+                values: [{ value: '', valueType: 'str' }],
+            });
+        });
+
+        await step('its own select is stored under its key', async () => {
+            await userEvent.selectOptions(
+                select(leaf(canvasElement), 'State'),
+                'old',
+            );
+
+            await waitFor(() =>
+                expect(
+                    lastEmitted(args.onConditionsChanged).conditions[0],
+                ).toHaveProperty('state', 'old'),
+            );
+        });
+
+        await step('a cast is stored on the leaf', async () => {
+            await userEvent.selectOptions(
+                select(leaf(canvasElement), 'Cast'),
+                'number',
+            );
+
+            await waitFor(() =>
+                expect(
+                    lastEmitted(args.onConditionsChanged).conditions[0],
+                ).toHaveProperty('cast', 'number'),
+            );
+        });
+
+        await step('is true takes no value', async () => {
+            await userEvent.selectOptions(
+                select(leaf(canvasElement), 'Operator'),
+                'is_true',
+            );
+
+            await waitFor(() =>
+                expect(
+                    leaf(canvasElement).querySelector('.value-row'),
+                ).toBeNull(),
+            );
+            await expect(
+                lastEmitted(args.onConditionsChanged).conditions[0],
+            ).toHaveProperty('values', []);
+        });
+    },
+};
+
+export const Jsonata: Story = {
+    args: {
+        conditionTypes: defaultConditionTypes,
+        onConditionsChanged: fn(),
+        conditions: {
+            condition: 'and',
+            conditions: [
+                { condition: 'jsonata', expression: '$entity().state = "on"' },
+            ],
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const input = leaf(canvasElement).querySelector('ha-ws-typed-input');
+        await expect(input).toHaveProperty('value', '$entity().state = "on"');
+    },
+};
+
+export const UnknownValues: Story = {
+    args: {
+        conditionTypes: defaultConditionTypes,
+        conditions: {
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'context',
+                    property: 'payload',
+                    propertyType: 'msg',
+                    operator: 'sounds_like',
+                    values: [{ value: 'on', valueType: 'str' }],
+                    cast: 'date',
+                },
+                { condition: 'sun' },
+            ],
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const row = leaf(canvasElement);
+        await expect(select(row, 'Operator')).toHaveValue('sounds_like');
+        await expect(select(row, 'Cast')).toHaveValue('date');
+        await expect(
+            leaf(canvasElement, 1).querySelector('.condition-type-label'),
+        ).toHaveTextContent('sun');
+    },
+};
+
 export const PasteScroll: Story = {
     render: () => html`
         <ha-ws-conditions-editor
+            server-id="server"
             .conditionTypes=${defaultConditionTypes}
             .conditions=${{
                 condition: 'and',
@@ -397,7 +503,7 @@ export const PasteScroll: Story = {
                     condition: 'entity',
                     entity: `light.entity_${i}`,
                     property: 'state',
-                    logic: 'is',
+                    operator: 'is',
                     values: [{ value: `${i}`, valueType: 'str' }],
                 })),
             }}

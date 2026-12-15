@@ -26,6 +26,8 @@ export abstract class FormRow extends LitElement {
     @property() helper = '';
     @property() error = '';
     @property({ type: Boolean }) required = false;
+    /** Label above the control, for places too narrow for a label column. */
+    @property({ type: Boolean, reflect: true }) stacked = false;
     /** Hides the label, which still names the control. */
     @property({ type: Boolean, reflect: true }) bare = false;
 
