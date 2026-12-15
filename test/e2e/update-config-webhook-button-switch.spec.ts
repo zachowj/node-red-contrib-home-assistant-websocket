@@ -99,3 +99,33 @@ for (const type of ['ha-button', 'ha-switch']) {
         );
     });
 }
+
+test('update-config: an unavailable type name stays inside its box', async ({
+    editor,
+}) => {
+    await openNode(editor, 'update-config-unknown-types');
+
+    const overlaps = await outputs(editor)
+        .locator('ha-ws-typed-input')
+        .evaluateAll((typedInputs) =>
+            typedInputs.flatMap((typed) => {
+                const box = typed.shadowRoot!.querySelector(
+                    '.typed-input-container',
+                )!;
+                const boxRight = box.getBoundingClientRect().right;
+                const children = [...box.children].filter(
+                    (child) => child.getBoundingClientRect().width > 0,
+                );
+                return children.flatMap((child, index) => {
+                    const right = child.getBoundingClientRect().right;
+                    const next = children[index + 1]?.getBoundingClientRect();
+                    // 1px of border and rounding
+                    return right > (next ? next.left : boxRight) + 1
+                        ? [child.className]
+                        : [];
+                });
+            }),
+        );
+
+    expect(overlaps).toStrictEqual([]);
+});

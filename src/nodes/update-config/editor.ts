@@ -38,7 +38,7 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
             type: NodeType.EntityConfig,
             required: false,
         },
-        version: { value: RED.settings.get('haSensorVersion', 0) },
+        version: { value: RED.settings.get('haUpdateConfigVersion', 0) },
         outputProperties: {
             value: [],
             validate: haOutputs.validate,

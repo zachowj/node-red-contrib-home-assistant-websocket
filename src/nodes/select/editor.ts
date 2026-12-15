@@ -45,7 +45,7 @@ const SelectEditor: EditorNodeDef<SelectEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     defaults: {
         name: { value: '' },
-        version: { value: RED.settings.get('haTextVersion', 0) },
+        version: { value: RED.settings.get('haSelectVersion', 0) },
         debugenabled: { value: false },
         inputs: { value: 0 },
         outputs: { value: 1 },

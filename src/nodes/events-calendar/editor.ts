@@ -55,7 +55,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
         labelStyle: ha.labelStyle,
         defaults: {
             name: { value: '' },
-            version: { value: RED.settings.get('eventsCalendarVersion', 0) },
+            version: { value: RED.settings.get('haEventsCalendarVersion', 0) },
             server: { value: '', type: NodeType.Server, required: true },
             exposeAsEntityConfig: {
                 value: '',

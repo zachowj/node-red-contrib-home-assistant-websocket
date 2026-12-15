@@ -18,6 +18,7 @@ pnpm vitest run test/unit/helpers/url.test.ts -t "name"   # one file / one test
 pnpm test:coverage
 pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
 pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
+pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 5 minutes)
 pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
