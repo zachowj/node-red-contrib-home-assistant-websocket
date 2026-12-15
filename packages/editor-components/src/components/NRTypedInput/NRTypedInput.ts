@@ -277,7 +277,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         .type-select-wrapper {
             position: relative;
             display: inline-flex;
-            flex: 0 0 auto;
+            flex: 0 1 auto;
+            min-width: 0;
         }
 
         .context-label {
@@ -313,7 +314,10 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         /* Constrain ha-ws-select when used as type selector */
         ha-ws-select.type-select {
-            flex: 0 0 auto;
+            /* a long name, like an unavailable type's, ends in an ellipsis
+               instead of running over the next control */
+            flex: 0 1 auto;
+            min-width: 0;
             /* the button's focus outline is to reach the box's edges */
             padding: 0;
         }
@@ -527,7 +531,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
 
         ha-ws-select.type-select::part(button) {
             gap: 4px;
-            min-width: auto;
+            min-width: 0;
             padding: 0 7px 0 9px;
             border-radius: 3px 0 0 3px;
             background: var(--nrwc-background-subtle, #f7f7f7);
