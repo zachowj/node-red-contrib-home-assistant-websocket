@@ -132,6 +132,15 @@
         color: variables.$beta-text-color;
         background-color: variables.$beta-background-color;
     }
+
+    // Information, not an error: a node that stays available but is not the
+    // recommended choice any more
+    .ha-legacy-box {
+        @extend .ha-alert-box;
+        color: variables.$primary-text-color;
+        background-color: variables.$legacy-background-color;
+        border: 1px solid variables.$legacy-border-color;
+    }
 }
 
 #output-list input {

@@ -1,0 +1,37 @@
+# Home Assistant WebSocket nodes for Node-RED
+
+Node-RED nodes that react to and act on a Home Assistant instance. These terms describe what the nodes do, as their users see it.
+
+## Conditions
+
+**Condition**:
+A test that passes or fails for an event: a leaf that applies an operator to one property of an entity, or a JSONata expression. A disabled condition is skipped as if it weren't there. A condition whose entity or property is missing fails.
+_Avoid_: constraint, comparator, if-state
+
+**Condition group**:
+A condition made of other conditions, combined by `and` (all pass), `or` (any passes) or `not` (none pass). A node's conditions always start from one root group. A group with no enabled conditions is skipped, and a skipped root group passes.
+_Avoid_: logical condition, condition block
+
+**Operator**:
+The comparison a condition applies between an actual value and its values, such as `is`, `gt`, `in` or `regex`.
+_Avoid_: logic, comparator type, comparison
+
+**Triggering entity**:
+The entity whose state change started the current event. A condition can test its current or its previous state.
+_Avoid_: this entity, trigger entity
+
+**Cast**:
+The type a condition converts its actual value to before comparing: string, number, boolean or HA boolean. Each condition has its own.
+_Avoid_: state type
+
+**Pass output / Fail output**:
+The two outputs of a node with conditions: an event goes to the pass output when the root condition group passes, and to the fail output when it fails.
+_Avoid_: if-state true/false output, allowed/blocked
+
+**HA boolean**:
+A state that counts as "true" because it is in the server's configured list (by default `y`, `yes`, `true`, `on`, `home`, `open`).
+_Avoid_: habool
+
+**Legacy node**:
+A node that is feature complete and gets bug fixes only, because a newer node covers what it does. It stays available and won't be removed.
+_Avoid_: deprecated, obsolete

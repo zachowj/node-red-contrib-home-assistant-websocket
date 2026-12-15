@@ -1,5 +1,9 @@
 # Trigger: state
 
+::: tip Legacy node
+This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use [Events: state](./events-state.md) for new flows. See [rebuilding a Trigger: state node as an Events: state node](../guide/trigger-state-to-events-state.md).
+:::
+
 The Trigger: State node functions similarly to the State Changed Node but provides advanced functionality for common automation use cases. This node allows for more complex conditions and actions based on entity state changes, making it a powerful tool for creating detailed and nuanced automations.
 
 ## Configuration
@@ -17,11 +21,6 @@ Example:
 - `light` (substring) listens for state changes of all entities that contain `light` in the entity ID
 
 ### State Type
-
-::: warning DEPRECATED
-This feature is being phased out and will be removed in version **1.0.0**.  
-Use the **output properties** for state conversion moving forward.
-:::
 
 - Type: `string`
 - Values: `string|number|boolean`

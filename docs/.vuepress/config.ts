@@ -127,6 +127,7 @@ export default defineUserConfig({
                             '/guide/first-automation',
                             '/guide/action',
                             '/guide/conditionals',
+                            '/guide/trigger-state-to-events-state',
                             '/guide/mustache-templates',
                         ]),
                         {
