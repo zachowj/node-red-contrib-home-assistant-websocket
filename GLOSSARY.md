@@ -31,3 +31,7 @@ _Avoid_: if-state true/false output, allowed/blocked
 **HA boolean**:
 A state that counts as "true" because it is in the server's configured list (by default `y`, `yes`, `true`, `on`, `home`, `open`).
 _Avoid_: habool
+
+**Legacy node**:
+A node that is feature complete and gets bug fixes only, because a newer node covers what it does. It stays available and won't be removed.
+_Avoid_: deprecated, obsolete
