@@ -66,6 +66,10 @@
         "this_entity": "this entity"
       },
       "value": "Value"
+    },
+    "legacy": {
+      "text": "This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use Events: state for new flows.",
+      "link": "How to rebuild this node as an Events: state node"
     }
   }
 }

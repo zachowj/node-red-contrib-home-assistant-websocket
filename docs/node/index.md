@@ -104,7 +104,7 @@ The Time node can be scheduled to trigger at a specific future date and time, ba
 
 The Time Entity node creates a time entity within Home Assistant that can be controlled from Node-RED. This entity type is used to represent time values, such as a specific time of day or a duration, and can be used to trigger automations based on time-related conditions.
 
-## [Trigger: state](./trigger-state.md)
+## [Trigger: state](./trigger-state.md) <Badge text="Legacy" type="warning"/>
 
 The Trigger: State node functions similarly to the State Changed Node but provides advanced functionality for common automation use cases. This node allows for more complex conditions and actions based on entity state changes, making it a powerful tool for creating detailed and nuanced automations.
 
