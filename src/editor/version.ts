@@ -9,6 +9,12 @@ import {
 } from './convert-entity';
 import { i18n } from './i18n';
 import { HassNodeProperties } from './types';
+import {
+    Conversion,
+    getConversion,
+    groupUpgradeNodes,
+    UpgradeNode,
+} from './upgradeList';
 
 type NodeCallback = (n: object) => boolean;
 
@@ -48,24 +54,17 @@ export function versionCheckOnEditPrepare(
     RED.notify(i18n('home-assistant.ui.migrations.node_schema_updated'));
 }
 
-const exposedEventNodes: NodeType[] = [
-    NodeType.Device,
-    NodeType.EventsAll,
-    NodeType.EventsState,
-    NodeType.PollState,
-    NodeType.Tag,
-    NodeType.Time,
-    NodeType.Zone,
-];
-
 function migrateNode(node: EditorNodeInstance<HassNodeProperties>) {
     const data = RED.nodes.convertNode(node, false) as HassNodeProperties;
 
     // TODO: Remove for version 1.0
     const haConfig =
-        exposedEventNodes.includes(node.type as unknown as NodeType) &&
-        (node.exposeToHomeAssistant === true ||
-            (node.type === NodeType.Device && node.version < 1))
+        getConversion({
+            type: node.type as unknown as string,
+            version: node.version,
+            exposeToHomeAssistant: node.exposeToHomeAssistant,
+            haConfig: data.haConfig,
+        }) === NodeType.EntityConfig
             ? data.haConfig
             : undefined;
 
@@ -92,16 +91,12 @@ function migrateNode(node: EditorNodeInstance<HassNodeProperties>) {
     // @ts-expect-error - DefinitelyTyped incorrectly defines the property
     node.changed = true;
     RED.editor.updateNodeProperties(node);
-    const $upgradeHaNode = $('#upgrade-ha-node');
-    if ($upgradeHaNode.is(':visible') && getOldNodeCount() === 0) {
-        $upgradeHaNode.hide();
-    }
+    refreshUpgradeButton();
 
     return node;
 }
 
-function migrateAllNodes() {
-    // Get all nodes then iterate over them to avoid stopping if one is removed
+function getOldNodes() {
     const nodes: EditorNodeInstance<HassNodeProperties>[] = [];
     const checkMigrate = (node: EditorNodeInstance<HassNodeProperties>) => {
         if (isHomeAssistantNode(node) && !isCurrentVersion(node)) {
@@ -110,6 +105,13 @@ function migrateAllNodes() {
     };
     RED.nodes.eachNode(checkMigrate as NodeCallback);
     RED.nodes.eachConfig(checkMigrate as NodeCallback);
+
+    return nodes;
+}
+
+function migrateAllNodes() {
+    // Get all nodes then iterate over them to avoid stopping if one is removed
+    const nodes = getOldNodes();
     nodes.forEach((n) => migrateNode(n));
     RED.nodes.dirty(true);
     RED.notify(i18n('home-assistant.ui.migrations.all_nodes_updated'));
@@ -120,11 +122,20 @@ export function migrateAllNodesConfirm() {
     const namespace = 'home-assistant.ui.migrations';
     const ok = i18n(`${namespace}.button_ok`);
     const cancel = i18n(`${namespace}.button_cancel`);
+    renderUpgradeList($('#ha-upgrade-list'));
     $('#ha-dialog-confirm').dialog({
         resizable: false,
         height: 'auto',
-        width: 400,
+        width: 500,
         modal: true,
+        // keep the focus off the list, which would otherwise scroll to a row
+        open: function () {
+            $(this)
+                .parent()
+                .find('.ui-dialog-buttonpane button')
+                .first()
+                .focus();
+        },
         buttons: {
             [ok]: function () {
                 $(this).dialog('close');
@@ -191,19 +202,6 @@ function isHomeAssistantConfigNode(
     );
 }
 
-export function getOldNodeCount() {
-    let count = 0;
-    const addToCount = (n: EditorNodeInstance<HassNodeProperties>) => {
-        if (isHomeAssistantNode(n) && !isCurrentVersion(n)) {
-            count++;
-        }
-    };
-    RED.nodes.eachNode(addToCount as NodeCallback);
-    RED.nodes.eachConfig(addToCount as NodeCallback);
-
-    return count;
-}
-
 export function setupMigrations() {
     createElements();
     $upgradeHaNode = $('#upgrade-ha-node');
@@ -213,17 +211,117 @@ export function setupMigrations() {
 
 export function onNodesAdd(node: EditorNodeInstance<HassNodeProperties>) {
     if (isHomeAssistantNode(node) && !isCurrentVersion(node)) {
-        $upgradeHaNode.show();
+        refreshUpgradeButton();
     }
 }
 
 export function onNodesRemove(node: EditorNodeInstance<HassNodeProperties>) {
-    if (
-        $upgradeHaNode.is(':visible') &&
-        isHomeAssistantNode(node) &&
-        getOldNodeCount() === 0
-    ) {
-        $upgradeHaNode.hide();
+    if (isHomeAssistantNode(node)) {
+        refreshUpgradeButton();
+    }
+}
+
+let refreshPending = false;
+
+// Deferred so that an import or a deletion of many nodes counts them only once
+function refreshUpgradeButton() {
+    if (refreshPending) return;
+
+    refreshPending = true;
+    setTimeout(() => {
+        refreshPending = false;
+        const count = getOldNodes().length;
+        $upgradeHaNode.find('.ha-upgrade-count').text(`(${count})`);
+        $upgradeHaNode.toggle(count > 0);
+    });
+}
+
+function toUpgradeNode(
+    node: EditorNodeInstance<HassNodeProperties>,
+): UpgradeNode {
+    const type = node.type as unknown as string;
+    const { paletteLabel } = getDefinition(node);
+
+    return {
+        id: node.id,
+        label: RED.utils.getNodeLabel(node, node.id),
+        typeLabel:
+            (typeof paletteLabel === 'function'
+                ? paletteLabel.call(node)
+                : paletteLabel) ?? type,
+        flowId: isConfigNode(node) ? undefined : node.z,
+        conversion: getConversion(
+            node as unknown as Parameters<typeof getConversion>[0],
+        ),
+    };
+}
+
+function isConfigNode(node: EditorNodeInstance<HassNodeProperties>) {
+    return getDefinition(node).category === 'config';
+}
+
+// DefinitelyTyped leaves the node definition off a node instance
+function getDefinition(node: EditorNodeInstance<HassNodeProperties>) {
+    return (
+        node as unknown as {
+            _def: {
+                category?: string;
+                paletteLabel?: string | (() => string);
+            };
+        }
+    )._def;
+}
+
+function getFlows() {
+    const flows: { id: string; label: string }[] = [];
+    RED.nodes.eachWorkspace(((flow: { id: string; label: string }) => {
+        flows.push({ id: flow.id, label: flow.label });
+    }) as unknown as NodeCallback);
+    RED.nodes.eachSubflow(((subflow: { id: string; name: string }) => {
+        flows.push({ id: subflow.id, label: subflow.name });
+    }) as unknown as NodeCallback);
+
+    return flows;
+}
+
+const conversionText = (conversion: Conversion) =>
+    conversion === NodeType.EntityConfig
+        ? i18n('home-assistant.ui.migrations.adds_entity_config')
+        : `→ ${conversion.replace('ha-', '').replace('-', ' ')}`;
+
+function renderUpgradeList($list: JQuery<HTMLElement>) {
+    $list.empty();
+    const groups = groupUpgradeNodes(
+        getOldNodes().map(toUpgradeNode),
+        getFlows(),
+    );
+    for (const group of groups) {
+        $('<div class="ha-upgrade-heading">')
+            .text(
+                group.heading ??
+                    i18n('home-assistant.ui.migrations.config_nodes'),
+            )
+            .appendTo($list);
+        const $rows = $('<ul>').appendTo($list);
+        for (const node of group.nodes) {
+            const $row = node.flowId
+                ? $('<a href="#">').on('click', (event) => {
+                      event.preventDefault();
+                      $('#ha-dialog-confirm').dialog('close');
+                      RED.view.reveal(node.id);
+                  })
+                : $('<span>');
+            $row.append($('<span>').text(node.label));
+            $('<span class="ha-upgrade-type">')
+                .text(node.typeLabel)
+                .appendTo($row);
+            if (node.conversion) {
+                $('<span class="ha-upgrade-conversion">')
+                    .text(conversionText(node.conversion))
+                    .appendTo($row);
+            }
+            $('<li>').append($row).appendTo($rows);
+        }
     }
 }
 
@@ -238,11 +336,12 @@ function createElements() {
     const $dialogHtml = $.parseHTML(
         `<div id="ha-dialog-confirm" title="${title}">
             ${message}
+            <div id="ha-upgrade-list"></div>
             <div class="ui-state-error ha-alert-box"><strong>${attention}:</strong> ${warning}</div>
         </div>`,
     );
     const $buttonHtml = $.parseHTML(
-        `<li><button id="upgrade-ha-node"><i class="fa fa-refresh"></i> ${buttonLabel}</button></li>`,
+        `<li><button id="upgrade-ha-node"><i class="fa fa-refresh"></i> ${buttonLabel} <span class="ha-upgrade-count"></span></button></li>`,
     );
     $('body').append($dialogHtml);
     $('#red-ui-header .red-ui-header-toolbar').prepend($buttonHtml);
