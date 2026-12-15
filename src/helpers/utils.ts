@@ -269,6 +269,13 @@ export function parseValueToBoolean(value: unknown): boolean {
     return false;
 }
 
+/** Whether a value is in the server's HA-boolean list, ignoring case. */
+export function isHaBoolean(value: unknown, haBooleans: string[]): boolean {
+    if (value === undefined || value === null) return false;
+    const normalized = String(value).toLowerCase();
+    return haBooleans.some((entry) => entry.toLowerCase() === normalized);
+}
+
 /**
  * Coerce a raw Available typed-input result using Home Assistant template
  * `bool` vocabulary (https://www.home-assistant.io/template-functions/bool/).
