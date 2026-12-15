@@ -32,6 +32,28 @@
 
 <ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
+<!-- State Type -->
+<div class="form-row ha-full-width">
+    <label
+        for="node-input-stateType"
+        data-i18n="trigger-state.label.state_type"
+    ></label>
+    <select id="node-input-stateType">
+        <option
+            value="str"
+            data-i18n="trigger-state.label.state_type_option.string"
+        ></option>
+        <option
+            value="num"
+            data-i18n="trigger-state.label.state_type_option.number"
+        ></option>
+        <option
+            value="habool"
+            data-i18n="trigger-state.label.state_type_option.boolean"
+        ></option>
+    </select>
+</div>
+
 <!-- Constraints List -->
 <div class="form-row ha-full-width">
     <ha-ws-editable-list id="constraint-list"></ha-ws-editable-list>

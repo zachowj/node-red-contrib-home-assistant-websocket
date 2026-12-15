@@ -15,10 +15,6 @@ import {
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import {
-    DeprecatedSettingType,
-    renderDeprecatedSettings,
-} from '../../editor/deprecated_settings';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -204,7 +200,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         );
 
         insertSocialBar('trigger-state');
-        renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
         $('#node-input-inputs').val(
