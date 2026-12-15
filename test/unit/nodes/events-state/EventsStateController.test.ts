@@ -9,13 +9,10 @@ import {
 } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
+import { ConditionGroup } from '../../../../src/common/conditions/types';
 import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import Status from '../../../../src/common/status/Status';
-import TransformState, {
-    TransformType,
-} from '../../../../src/common/TransformState';
 import { TimeUnit, TypedInputTypes } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import {
@@ -27,24 +24,34 @@ import { HassStateChangedEvent } from '../../../../src/types/home-assistant';
 import { entity, FakeNode } from '../../../helpers/controllerTestUtils';
 import { setupOutputPropertiesRed } from '../../../helpers/outputPropertiesHarness';
 
+const stateIs = (value: string): ConditionGroup => ({
+    condition: 'and',
+    conditions: [
+        {
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'state',
+            operator: 'is',
+            values: [{ value, valueType: 'str' }],
+        },
+    ],
+});
+
 function createTestContext(overrides: Partial<EventsStateNodeProperties> = {}) {
     const config: EventsStateNodeProperties = {
         id: 'events-state',
         type: 'server-state-changed',
         name: 'Events state',
         z: 'flow',
-        version: 6,
+        version: 7,
         exposeAsEntityConfig: '',
         outputInitially: false,
-        stateType: TransformType.String,
         entities: {
             [IdSelectorType.Entity]: ['binary_sensor.test'],
             [IdSelectorType.Substring]: [],
             [IdSelectorType.Regex]: [],
         },
-        ifState: 'off',
-        ifStateType: TypedInputTypes.String,
-        ifStateOperator: 'is',
+        conditions: stateIs('off'),
         outputOnlyOnStateChange: true,
         for: '4',
         forType: TypedInputTypes.Number,
@@ -78,22 +85,15 @@ function createTestContext(overrides: Partial<EventsStateNodeProperties> = {}) {
         node as unknown as EventsStateNode,
         homeAssistant,
     );
-    const transformState = new TransformState(['on', 'true']);
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: deps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: deps.jsonataService,
-        transformState,
-    });
+    const status = mock<Status>();
     const controller = new EventsStateController({
         node: node as unknown as EventsStateNode,
-        status: mock<Status>(),
-        comparatorService,
-        transformState,
+        status,
+        haBooleans: ['on', 'true'],
         ...deps,
     });
 
-    return { controller, node };
+    return { controller, node, status, homeAssistant };
 }
 
 function stateChanged(
@@ -313,5 +313,138 @@ describe('EventsStateController "for" timer', () => {
         await vi.advanceTimersByTimeAsync(4000);
 
         expect(node.send.mock.calls).toEqual([onMatchOutput('off')]);
+    });
+});
+
+describe('EventsStateController conditions', () => {
+    beforeAll(() => {
+        setupOutputPropertiesRed();
+    });
+
+    const noTimer = { for: '0' };
+
+    it('sends a passing change to the first output', async () => {
+        const { controller, node, status } = createTestContext(noTimer);
+
+        await controller.onHaEventsStateChanged(stateChanged('on', 'off'));
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('off')]);
+        expect(status.setSuccess).toHaveBeenCalledWith('off');
+    });
+
+    it('sends a failing change to the second output', async () => {
+        const { controller, node, status } = createTestContext(noTimer);
+
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+
+        expect(node.send.mock.calls).toEqual([onNoMatchOutput('on')]);
+        expect(status.setFailed).toHaveBeenCalledWith('on');
+    });
+
+    it('passes every change when there are no conditions', async () => {
+        const { controller, node } = createTestContext({
+            ...noTimer,
+            conditions: { condition: 'and', conditions: [] },
+        });
+
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('on')]);
+    });
+
+    it('tests another entity', async () => {
+        const { controller, node, homeAssistant } = createTestContext({
+            ...noTimer,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'entity',
+                        entity: 'person.a',
+                        property: 'state',
+                        operator: 'is',
+                        values: [{ value: 'home', valueType: 'str' }],
+                    },
+                ],
+            },
+        });
+        homeAssistant.websocket.getState.mockReturnValue(
+            entity('person.a', 'home') as any,
+        );
+
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+
+        expect(homeAssistant.websocket.getState).toHaveBeenCalledWith(
+            'person.a',
+        );
+        expect(node.send.mock.calls).toEqual([onMatchOutput('on')]);
+    });
+
+    it('rejects and sends nothing when a condition errors', async () => {
+        const { controller, node } = createTestContext({
+            ...noTimer,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'state',
+                        operator: 'regex',
+                        values: [{ value: '(', valueType: 'str' }],
+                    },
+                ],
+            },
+        });
+
+        await expect(
+            controller.onHaEventsStateChanged(stateChanged('off', 'on')),
+        ).rejects.toThrow();
+
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('compares raw states for "output only on state change"', async () => {
+        // Both states cast to the same number
+        const { controller, node } = createTestContext({
+            ...noTimer,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'state',
+                        cast: 'number',
+                        operator: 'is',
+                        values: [{ value: '1', valueType: 'num' }],
+                    },
+                ],
+            },
+        });
+
+        await controller.onHaEventsStateChanged(stateChanged('1', '1.0'));
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('1.0')]);
+    });
+
+    it('compares raw states before starting the "for" timer', async () => {
+        vi.useFakeTimers();
+        try {
+            const { controller, node } = createTestContext({
+                outputOnlyOnStateChange: false,
+                conditions: { condition: 'and', conditions: [] },
+            });
+
+            await controller.onHaEventsStateChanged(stateChanged('on', 'on'));
+            await vi.advanceTimersByTimeAsync(10_000);
+            expect(node.send).not.toHaveBeenCalled();
+
+            await controller.onHaEventsStateChanged(stateChanged('1', '1.0'));
+            await vi.advanceTimersByTimeAsync(4000);
+            expect(node.send.mock.calls).toEqual([onMatchOutput('1.0')]);
+        } finally {
+            vi.useRealTimers();
+        }
     });
 });

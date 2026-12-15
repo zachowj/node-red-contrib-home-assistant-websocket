@@ -14,11 +14,11 @@ This example uses the `sun.sun` entity in Home Assistant, which has states `belo
 
 2. In the **Entity ID** field, enter `sun.sun`. This is the entity that will trigger the automation.
 
-## If State Condition
+## Condition
 
-3. The **If State** condition checks the entity's state when the node is triggered. If the condition is `true`, the message will be sent through the top output; if `false`, it will be sent through the bottom output. If no condition is set, all messages will pass through a single output.
+3. **Conditions** check the entity's state when the node is triggered. If they pass, the message will be sent through the top output; if not, through the bottom output. Without conditions, all messages pass through a single output.
 
-   For this example, set the **If State** to `above_horizon`.
+   For this example, press **+ Add Condition**, choose **Triggering entity** and set the value to `above_horizon`.
 
 ![screenshot](./images/first-automation_02.png)
 
@@ -30,7 +30,7 @@ This example uses the `sun.sun` entity in Home Assistant, which has states `belo
 
 ![screenshot](./images/first-automation_03.png)
 
-- Since we set the **If State** to `above_horizon`, the top output will turn off the light, and the bottom output will turn it on.
+- Since the condition tests for `above_horizon`, the top output will turn off the light, and the bottom output will turn it on.
 
 6. Configure the **Action** nodes:
    - **Action**: `light.turn_off` (for the top output) and `light.turn_on` (for the bottom output)

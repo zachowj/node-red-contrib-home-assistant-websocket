@@ -54,7 +54,7 @@ const triggerType: ConditionType = {
             default: 'new',
         },
         { type: 'property', label: 'Property', default: 'state' },
-        { type: 'comparison' },
+        { type: 'comparison', cast: true },
     ],
 };
 
@@ -118,8 +118,10 @@ export const Empty: Story = {
     play: async ({ canvasElement, args, userEvent, step }) => {
         const el = editor(canvasElement);
 
-        await step('starts with an empty root group', async () => {
-            await expect(shadowAll(el, '.empty-state')).toHaveLength(1);
+        await step('starts with only the Add Condition button', async () => {
+            await expect(shadowAll(el, '.logical-group-header')).toHaveLength(
+                0,
+            );
             await expect(rows(el)).toHaveLength(0);
         });
 
@@ -415,7 +417,16 @@ export const RegisteredType: Story = {
             );
         });
 
-        await step('a cast is stored on the leaf', async () => {
+        await step('a cast is added from the menu and stored', async () => {
+            await userEvent.click(
+                leaf(canvasElement).querySelector<HTMLElement>('.menu-button')!,
+            );
+            await userEvent.click(
+                await waitFor(() => menuItem(el, 'Add cast')),
+            );
+            await waitFor(() =>
+                expect(select(leaf(canvasElement), 'Cast')).toBeTruthy(),
+            );
             await userEvent.selectOptions(
                 select(leaf(canvasElement), 'Cast'),
                 'number',

@@ -1,7 +1,6 @@
 import { expect } from '@playwright/test';
 
 import {
-    box,
     done,
     expectAligned,
     expectFullWidth,
@@ -11,7 +10,7 @@ import {
     test,
 } from './helpers/editor';
 
-test('saves target, For, If State and output edits', async ({ editor }) => {
+test('saves target, For, condition and output edits', async ({ editor }) => {
     const id = 'events-state-empty-values';
     await seedCommsStores(editor);
     await openNode(editor, id);
@@ -41,11 +40,15 @@ test('saves target, For, If State and output edits', async ({ editor }) => {
         .last()
         .fill('elapsed');
 
-    await editor.locator('#node-input-ifStateOperator').selectOption('gt');
-    await editor
-        .locator('#node-input-ifState + .red-ui-typedInput-container input')
-        .first()
-        .fill('21');
+    const conditions = editor.locator('ha-ws-conditions-editor');
+    await conditions.getByRole('button', { name: '+ Add Condition' }).click();
+    await conditions
+        .getByRole('menuitem', { name: 'Triggering entity' })
+        .click();
+    await conditions
+        .getByRole('combobox', { name: 'Operator', exact: true })
+        .selectOption('gt');
+    await conditions.locator('ha-ws-typed-input input').fill('21');
 
     await done(editor);
 
@@ -58,8 +61,18 @@ test('saves target, For, If State and output edits', async ({ editor }) => {
         for: '5',
         forType: 'num',
         forUnits: 'hours',
-        ifState: '21',
-        ifStateOperator: 'gt',
+        conditions: {
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'trigger_entity',
+                    state: 'new',
+                    property: 'state',
+                    operator: 'gt',
+                    values: [{ value: '21', valueType: 'str' }],
+                },
+            ],
+        },
         outputs: 2,
         outputProperties: [
             {
@@ -97,21 +110,6 @@ test('the Node-RED rows end where the lib rows do', async ({ editor }) => {
         'events-state-default',
         'ha-ws-compound-field .group',
         ['#node-input-name'],
-    );
-});
-
-test('the If State clear button ends the row, clear of its label', async ({
-    editor,
-}) => {
-    await openNode(editor, 'events-state-text-values');
-    const row = '.form-row:has(#node-input-ifState)';
-    const rowBox = await box(editor, row);
-    const select = await box(editor, '#node-input-ifStateOperator');
-    const clear = await box(editor, '#clearIfState');
-
-    expect(clear.x).toBeGreaterThan(select.x + select.width);
-    expect(clear.x + clear.width).toBeLessThanOrEqual(
-        rowBox.x + rowBox.width + 1,
     );
 });
 

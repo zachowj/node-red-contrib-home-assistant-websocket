@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import {
+    box,
     done,
     expectAligned,
     expectFullWidth,
@@ -108,3 +109,18 @@ for (const node of nodes) {
         await expectFullWidth(editor, node.id, node.row, ['#node-input-name']);
     });
 }
+
+test('the If State clear button ends the row, clear of its label', async ({
+    editor,
+}) => {
+    await openNode(editor, 'poll-state-jsonata');
+    const row = '.form-row:has(#node-input-ifState)';
+    const rowBox = await box(editor, row);
+    const select = await box(editor, '#node-input-ifStateOperator');
+    const clear = await box(editor, '#clearIfState');
+
+    expect(clear.x).toBeGreaterThan(select.x + select.width);
+    expect(clear.x + clear.width).toBeLessThanOrEqual(
+        rowBox.x + rowBox.width + 1,
+    );
+});

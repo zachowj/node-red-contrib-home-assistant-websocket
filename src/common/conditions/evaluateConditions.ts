@@ -7,7 +7,7 @@ import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import JSONataService from '../services/JSONataService';
 import TypedInputService from '../services/TypedInputService';
-import { operators } from './operators';
+import { LookedUpText, operators } from './operators';
 import {
     Comparison,
     Condition,
@@ -137,7 +137,15 @@ async function compare(
 
     const expected = [];
     for (const { value, valueType } of values) {
-        expected.push(await resolveValue(value, valueType, ctx));
+        const resolved = await resolveValue(value, valueType, ctx);
+        const isLookup = !['str', 'num', 'bool', 're'].includes(valueType);
+        expected.push(
+            isLookup &&
+                typeof resolved === 'string' &&
+                (operator === 'in' || operator === 'not_in')
+                ? new LookedUpText(resolved)
+                : resolved,
+        );
     }
 
     return operators[operator](

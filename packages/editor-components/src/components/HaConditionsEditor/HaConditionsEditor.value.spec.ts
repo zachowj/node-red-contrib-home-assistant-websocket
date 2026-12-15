@@ -69,7 +69,7 @@ const trigger: ConditionType = {
             default: 'new',
         },
         { type: 'property', label: 'Property', default: 'state' },
-        { type: 'comparison' },
+        { type: 'comparison', cast: true },
     ],
 };
 
@@ -427,16 +427,61 @@ describe('ha-ws-conditions-editor values', () => {
         expect(valueInputs(el)).toHaveLength(2);
     });
 
-    it('stores a cast, and no key for none', async () => {
-        const { el, emitted } = await mount(tree(context('a')));
+    const entityLeaf = (extra: Partial<BaseCondition> = {}) => ({
+        condition: 'entity',
+        entity: 'light.kitchen',
+        property: 'state',
+        operator: 'is',
+        values: [str('on')],
+        ...extra,
+    });
 
+    it('stores a cast, and no key for none', async () => {
+        const { el, emitted } = await mount(tree(entityLeaf()));
+
+        await act(el, 1, 'addCast');
         await pick(el, 'Cast', 'ha_boolean');
         await pick(el, 'Cast', '');
 
         expect(emitted[0]).toStrictEqual(
-            tree(context('a', { cast: 'ha_boolean' })),
+            tree(entityLeaf({ cast: 'ha_boolean' })),
         );
-        expect(emitted[1]).toStrictEqual(tree(context('a')));
+        expect(emitted[1]).toStrictEqual(tree(entityLeaf()));
+    });
+
+    const menuValues = async (el: HaConditionsEditor) => {
+        all<HTMLButtonElement>(el, '.menu-button')[1].click();
+        await el.updateComplete;
+        return menu(el).items.map(({ value }) => value);
+    };
+
+    it('shows the cast only once it is added from the menu', async () => {
+        const { el, emitted } = await mount(tree(entityLeaf()));
+        expect(() => control(el, 'Cast')).toThrow();
+
+        await act(el, 1, 'addCast');
+
+        expect(control<HTMLSelectElement>(el, 'Cast').value).toBe('');
+        expect(emitted).toEqual([]);
+        expect(await menuValues(el)).not.toContain('addCast');
+    });
+
+    it('hides the cast again when it is set to none', async () => {
+        const { el, emitted } = await mount(
+            tree(entityLeaf({ cast: 'number' })),
+        );
+
+        await pick(el, 'Cast', '');
+
+        expect(() => control(el, 'Cast')).toThrow();
+        expect(emitted).toStrictEqual([tree(entityLeaf())]);
+    });
+
+    it('offers no cast for a context value', async () => {
+        const { el } = await mount(tree(context('a')));
+
+        expect(() => control(el, 'Cast')).toThrow();
+        expect(await menuValues(el)).not.toContain('addCast');
     });
 
     it('translates the operators', async () => {
@@ -459,5 +504,52 @@ describe('ha-ws-conditions-editor values', () => {
             'is true',
             'is false',
         ]);
+    });
+});
+
+describe('ha-ws-conditions-editor without conditions', () => {
+    const groups = (el: HaConditionsEditor) => all(el, '.logical-group-header');
+    // without the ⋮ that an earlier test's copy gives the editor, for Paste
+    const buttons = (el: HaConditionsEditor) =>
+        all<HTMLButtonElement>(el, 'button:not(.menu-button)').map((button) =>
+            button.textContent!.trim(),
+        );
+
+    it('shows only the Add Condition button', async () => {
+        const { el, emitted } = await mount(tree());
+
+        expect(groups(el)).toHaveLength(0);
+        expect(buttons(el)).toEqual(['+ Add Condition']);
+        expect(el.value).toStrictEqual(tree());
+        expect(emitted).toEqual([]);
+    });
+
+    it('shows the group once it has a condition', async () => {
+        const { el } = await mount(tree());
+
+        await add(el, 'context');
+
+        expect(groups(el)).toHaveLength(1);
+    });
+
+    it('returns to the button, with focus, when the last is deleted', async () => {
+        const { el } = await mount(tree(context('a')));
+
+        await act(el, 1, 'delete');
+
+        expect(groups(el)).toHaveLength(0);
+        expect(el.shadowRoot!.activeElement?.textContent?.trim()).toBe(
+            '+ Add Condition',
+        );
+    });
+
+    it('can still paste what was copied', async () => {
+        const { el } = await mount(tree(context('a')));
+        await act(el, 1, 'copy');
+        await act(el, 1, 'delete');
+
+        await act(el, 0, 'paste');
+
+        expect(el.value).toStrictEqual(tree(context('a')));
     });
 });

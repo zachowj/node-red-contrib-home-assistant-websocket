@@ -108,6 +108,16 @@ const VERSION_6 = {
     entityIdType: undefined,
 };
 
+const VERSION_7 = {
+    ...VERSION_6,
+    version: 7,
+    conditions: { condition: 'and', conditions: [] },
+    ifState: undefined,
+    ifStateType: undefined,
+    ifStateOperator: undefined,
+    stateType: undefined,
+};
+
 describe('Migrations - Events: State Node', function () {
     describe('Version 0', function () {
         it('should add version 0 to schema when no version is defined', function () {
@@ -253,8 +263,183 @@ describe('Migrations - Events: State Node', function () {
         });
     });
 
+    describe('Version 7', function () {
+        const up = (overrides: Record<string, unknown>) =>
+            migrations
+                .find((m) => m.version === 7)
+                ?.up({ ...VERSION_6, ...overrides });
+
+        const empty = { condition: 'and', conditions: [] };
+        const root = (leaf: unknown) => ({
+            condition: 'and',
+            conditions: [leaf],
+        });
+        const leaf = (
+            operator: string,
+            values: { value: string; valueType: string }[],
+            cast?: string,
+        ) => ({
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'state',
+            operator,
+            values,
+            ...(cast && { cast }),
+        });
+        const str = (value: string) => ({ value, valueType: 'str' });
+
+        it('should update version 6 to version 7 and delete the old fields', function () {
+            expect(
+                migrations.find((m) => m.version === 7)?.up(VERSION_6),
+            ).toStrictEqual(VERSION_7);
+        });
+
+        it('should convert an empty ifState to an empty root', function () {
+            const migrated = up({ ifState: '', stateType: 'num' });
+
+            expect(migrated.conditions).toStrictEqual(empty);
+        });
+
+        it.each([
+            ['str', undefined],
+            ['num', 'number'],
+            ['bool', 'boolean'],
+            ['habool', 'ha_boolean'],
+        ])(
+            'should convert a %s state type to the cast %s',
+            function (stateType, cast) {
+                const migrated = up({ ifState: 'on', stateType });
+
+                expect(migrated.conditions).toStrictEqual(
+                    root(leaf('is', [str('on')], cast)),
+                );
+            },
+        );
+
+        it.each([
+            ['is', 'is'],
+            ['is_not', 'is_not'],
+            ['lt', 'lt'],
+            ['lte', 'lte'],
+            ['gt', 'gt'],
+            ['gte', 'gte'],
+            ['less_than', 'lt'],
+            ['greater_than', 'gt'],
+        ])('should convert the %s operator to %s', function (from, to) {
+            const migrated = up({ ifState: '5', ifStateOperator: from });
+
+            expect(migrated.conditions).toStrictEqual(
+                root(leaf(to, [str('5')])),
+            );
+        });
+
+        it.each([
+            ['includes', 'in'],
+            ['does_not_include', 'not_in'],
+        ])(
+            'should convert %s to %s with a value per list item',
+            function (from, to) {
+                const migrated = up({
+                    ifState: 'on, off ,home',
+                    ifStateOperator: from,
+                });
+
+                expect(migrated.conditions).toStrictEqual(
+                    root(leaf(to, [str('on'), str('off'), str('home')])),
+                );
+            },
+        );
+
+        it('should not split the value of a list operator that is looked up', function () {
+            const migrated = up({
+                ifState: 'a,b',
+                ifStateType: 'flow',
+                ifStateOperator: 'includes',
+            });
+
+            expect(migrated.conditions).toStrictEqual(
+                root(leaf('in', [{ value: 'a,b', valueType: 'flow' }])),
+            );
+        });
+
+        it.each([
+            ['is', 'is_true'],
+            ['includes', 'is_true'],
+            ['is_not', 'is_false'],
+            ['does_not_include', 'is_false'],
+        ])(
+            'should convert habool with the %s operator to %s',
+            function (from, to) {
+                const migrated = up({
+                    ifState: '',
+                    ifStateType: 'habool',
+                    ifStateOperator: from,
+                    stateType: 'habool',
+                });
+
+                expect(migrated.conditions).toStrictEqual(
+                    root(leaf(to, [], 'ha_boolean')),
+                );
+            },
+        );
+
+        it('should convert is with a regex value to the regex operator', function () {
+            const migrated = up({ ifState: '^o', ifStateType: 're' });
+
+            expect(migrated.conditions).toStrictEqual(
+                root(leaf('regex', [str('^o')])),
+            );
+        });
+
+        it('should convert is_not with a regex value to a not group', function () {
+            const migrated = up({
+                ifState: '^o',
+                ifStateType: 're',
+                ifStateOperator: 'is_not',
+            });
+
+            expect(migrated.conditions).toStrictEqual(
+                root({
+                    condition: 'not',
+                    conditions: [leaf('regex', [str('^o')])],
+                }),
+            );
+        });
+
+        it('should convert the jsonata operator to a jsonata condition', function () {
+            const migrated = up({
+                ifState: '$entity().state = "on"',
+                ifStateType: 'jsonata',
+                ifStateOperator: 'jsonata',
+                stateType: 'num',
+            });
+
+            expect(migrated.conditions).toStrictEqual(
+                root({
+                    condition: 'jsonata',
+                    expression: '$entity().state = "on"',
+                }),
+            );
+        });
+
+        it.each(['entity', 'flow', 'global', 'jsonata', 'str', 'num', 'bool'])(
+            'should keep the %s value type',
+            function (ifStateType) {
+                const migrated = up({ ifState: 'value', ifStateType });
+
+                expect(migrated.conditions).toStrictEqual(
+                    root(
+                        leaf('is', [
+                            { value: 'value', valueType: ifStateType },
+                        ]),
+                    ),
+                );
+            },
+        );
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_6);
+        expect(migratedSchema).toEqual(VERSION_7);
     });
 });

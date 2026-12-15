@@ -119,11 +119,12 @@ describe('ha-ws-conditions-node-editor', () => {
 
     // the node editor hands the emitted conditions back to the editor
     it.each([
-        ['Duplicate', '{Enter}', 1],
-        ['Delete', '{End}{Enter}', 0],
+        // deleting the only condition leaves the Add Condition button
+        ['Duplicate', '{Enter}', '.condition-row .menu-button'],
+        ['Delete', '{End}{Enter}', '[data-picker-anchor]'],
     ])(
-        'keeps focus on a ⋮ button after %s in a nested editor',
-        async (_action, keys, index) => {
+        'keeps focus on a button after %s in a nested editor',
+        async (_action, keys, target) => {
             const el = await mount();
             const leaf = {
                 condition: 'context',
@@ -155,7 +156,9 @@ describe('ha-ws-conditions-node-editor', () => {
             await userEvent.keyboard(keys);
             await new Promise((resolve) => setTimeout(resolve, 50));
 
-            expect(editor.shadowRoot!.activeElement).toBe(buttons()[index]);
+            expect(editor.shadowRoot!.activeElement).toBe(
+                editor.shadowRoot!.querySelector(target),
+            );
         },
     );
 

@@ -125,8 +125,8 @@ node's `defaults` keep using.
 
 ## The mixed-tray screenshot
 
-`test/e2e/events-state.spec.ts` compares the events-state tray, which mixes lib,
-jQuery and Node-RED rows, with a baseline to guard the shared row CSS. It only
+`test/e2e/events-state.spec.ts` compares the events-state tray, which mixes lib
+and Node-RED rows, with a baseline to guard the shared row CSS. It only
 runs with `CI` set, since fonts differ between machines. After a deliberate
 change to the tray, run `pnpm build`, then update the baseline in the Playwright
 image that matches the `@playwright/test` version, and look at the new image:

@@ -15,6 +15,27 @@ const equals = (actual: unknown, expected: unknown): boolean =>
         ? Number(actual) === expected
         : actual === expected;
 
+/**
+ * Text that was looked up (flow, global, entity or JSONata) rather than typed
+ * into the node. `in` matches a part of it, as If State did.
+ */
+export class LookedUpText {
+    readonly text: string;
+    constructor(text: string) {
+        this.text = text;
+    }
+}
+
+/** A value that resolved to a list counts as each of its items. */
+const isOneOf = (actual: unknown, values: unknown[]): boolean =>
+    values
+        .flat()
+        .some((value) =>
+            value instanceof LookedUpText
+                ? value.text.includes(String(actual))
+                : equals(actual, value),
+        );
+
 /** Both sides are numbers; a side that isn't finite fails. */
 const numeric =
     (test: (actual: number, ...expected: number[]) => boolean, arity = 1) =>
@@ -38,8 +59,8 @@ const text =
 export const operators: Record<Operator, OperatorTest> = {
     is: (actual, [value]) => equals(actual, value),
     is_not: (actual, [value]) => !equals(actual, value),
-    in: (actual, values) => values.some((value) => equals(actual, value)),
-    not_in: (actual, values) => !values.some((value) => equals(actual, value)),
+    in: (actual, values) => isOneOf(actual, values),
+    not_in: (actual, values) => !isOneOf(actual, values),
     gt: numeric((a, b) => a > b),
     gte: numeric((a, b) => a >= b),
     lt: numeric((a, b) => a < b),

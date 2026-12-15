@@ -1,10 +1,10 @@
 # Events: state
 
-The **Events: state** node receives state change _events_ for one or more entities, and will output a message in response. The message output can be optionally controlled by a test condition on the state value, and also by a test on the length of time the state remains at that value. Both the _state test condition_ and the _state time duration_ can use JSONata. This node can also provide _output message properties_, again with the ability to use JSONata.
+The **Events: state** node receives state change _events_ for one or more entities, and will output a message in response. The message output can be optionally controlled by [conditions](../../node/events-state.md#conditions), and also by a test on the length of time the state remains at that value. Both the _state test condition_ and the _state time duration_ can use JSONata. This node can also provide _output message properties_, again with the ability to use JSONata.
 
 ![screenshot](./images/jsonata_3_1.png)
 
-Here are three examples, showing how to use JSONata to perform **If-State conditional tests**, and to build **output properties**.
+Here are three examples, showing how to use JSONata to perform **condition tests**, and to build **output properties**.
 
 @[code](@examples/cookbook/jsonata-examples/events-state.json)
 
@@ -19,7 +19,7 @@ Here are three examples, showing how to use JSONata to perform **If-State condit
 )
 ```
 
-When the **If State** option is chosen with a _conditional_ (not JSONata) the condition expects a _value_ to test against. The result of the JSONata expression is the final line in the code block. This creates an array containing just ["on"] or if the time is before 08:30 or after 17:30, an array of ["on", "off"]. The motion sensor entity state will be compared with this array value using the inclusive condition 'in'.
+A **Triggering entity** condition expects a _value_ to test against, which can be a JSONata expression. The result of the JSONata expression is the final line in the code block. This creates an array containing just ["on"] or if the time is before 08:30 or after 17:30, an array of ["on", "off"]. The motion sensor entity state will be compared with this array value using the `in` operator.
 
 ![screenshot](./images/jsonata_value_example.png)
 
@@ -30,7 +30,7 @@ The [Time & Date Integration](https://www.home-assistant.io/integrations/time_da
 
 **Example:** Switch has just been turned off, and was previously on for less than three minutes.
 
-When the **If State** option is chosen with _JSONata_ (not a conditional) then the right hand side must be a JSONata expression that returns a Boolean value of either `true` or `false`. When true the "If State" test is successful (the message is output from the top exit) when false the test fails (the message is output from the lower exit).
+A **JSONata** condition is an expression that returns a Boolean value of either `true` or `false`. When `true` the condition passes (the message is output from the top exit), otherwise it fails (the message is output from the lower exit).
 
 ![screenshot](./images/jsonata_boolean_example.png)
 
@@ -48,7 +48,7 @@ In all the WebSocket nodes, the `$entity()` function will return an object for t
 
 **Example:** Motion has been detected before dawn or after dusk.
 
-Here JSONata is again used to generate a Boolean result for the If State test. The expression return is the final line in the code block, which tests for motion and either before dawn or after dusk. The use of 'or' here is an example of how JSONata can extend logic testing since the **Trigger state** node conditions can only group conditions as AND logic.
+Here JSONata is again used to generate a Boolean result for a **JSONata** condition. The expression return is the final line in the code block, which tests for motion and either before dawn or after dusk. The use of 'or' here is an example of how JSONata can extend logic testing since the **Trigger state** node conditions can only group conditions as AND logic.
 
 ```
 (

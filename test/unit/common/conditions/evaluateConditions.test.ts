@@ -150,6 +150,54 @@ describe('evaluateConditions', () => {
         });
     });
 
+    describe('a looked up list', () => {
+        it.each<[Operator, string, boolean]>([
+            ['in', 'b', true],
+            ['in', 'c', false],
+            ['not_in', 'b', false],
+            ['not_in', 'c', true],
+        ])(
+            'matches %s against each item of %s',
+            async (operator, state, result) => {
+                flow.set('list', ['a', 'b']);
+
+                await expect(
+                    evaluate(and(leaf(operator, [['list', 'flow']])), {
+                        entity: entity(state),
+                    }),
+                ).resolves.toBe(result);
+            },
+        );
+    });
+
+    describe('a looked up text', () => {
+        it.each<[Operator, string, boolean]>([
+            ['in', 'lock', true],
+            ['in', 'open', false],
+            ['not_in', 'lock', false],
+            ['not_in', 'open', true],
+        ])(
+            'matches a part of it for %s with state %s',
+            async (operator, state, result) => {
+                flow.set('text', 'unlocked');
+
+                await expect(
+                    evaluate(and(leaf(operator, [['text', 'flow']])), {
+                        entity: entity(state),
+                    }),
+                ).resolves.toBe(result);
+            },
+        );
+
+        it('still needs a whole item for typed text', async () => {
+            await expect(
+                evaluate(and(leaf('in', ['unlocked'])), {
+                    entity: entity('lock'),
+                }),
+            ).resolves.toBe(false);
+        });
+    });
+
     describe('groups', () => {
         const pass = leaf('is', ['on']);
         const fail = leaf('is', ['off']);

@@ -210,13 +210,10 @@ describe('shared websocket state is never changed by nodes', function () {
             const { homeAssistant, websocket } = seed({});
             const node = new FakeNode({
                 entities: { entity: ['sensor.temp'], substring: [], regex: [] },
-                stateType: 'num',
                 for: '',
                 forType: 'num',
                 forUnits: 'seconds',
-                ifState: '',
-                ifStateType: 'str',
-                ifStateOperator: 'is',
+                conditions: { condition: 'and', conditions: [] },
                 outputOnlyOnStateChange: false,
                 outputProperties: [
                     outputProperty('data', TypedInputTypes.Entity),
@@ -227,8 +224,7 @@ describe('shared websocket state is never changed by nodes', function () {
             const controller = new EventsStateController({
                 node: node as any,
                 status: mock<Status>(),
-                comparatorService: mock<ComparatorService>(),
-                transformState: new TransformState(),
+                haBooleans: [],
                 ...createControllerDependencies(node as any, homeAssistant),
             });
 
@@ -245,7 +241,7 @@ describe('shared websocket state is never changed by nodes', function () {
             },
         });
 
-        it('transforms copies and leaves the event untouched', async function () {
+        it('sends copies and leaves the event untouched', async function () {
             const { controller, node } = setup();
             const evt = stateChanged();
             const before = structuredClone(evt);

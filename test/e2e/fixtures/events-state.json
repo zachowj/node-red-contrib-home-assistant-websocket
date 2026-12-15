@@ -33,7 +33,7 @@
     "z": "flow-events-state",
     "name": "default",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -42,10 +42,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -71,7 +67,11 @@
     ],
     "x": 200,
     "y": 100,
-    "wires": [[]]
+    "wires": [[]],
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    }
   },
   {
     "id": "events-state-text-values",
@@ -79,7 +79,7 @@
     "z": "flow-events-state",
     "name": "text values",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -88,10 +88,6 @@
       "regex": ["^binary_sensor\\."]
     },
     "outputInitially": true,
-    "stateType": "str",
-    "ifState": "21.5",
-    "ifStateType": "num",
-    "ifStateOperator": "gte",
     "outputOnlyOnStateChange": false,
     "for": "5",
     "forType": "num",
@@ -201,7 +197,24 @@
     ],
     "x": 200,
     "y": 160,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "gte",
+          "values": [
+            {
+              "value": "21.5",
+              "valueType": "num"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-for-jsonata",
@@ -209,7 +222,7 @@
     "z": "flow-events-state",
     "name": "for jsonata",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -218,10 +231,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "$entity().state = \"on\"",
-    "ifStateType": "jsonata",
-    "ifStateOperator": "jsonata",
     "outputOnlyOnStateChange": true,
     "for": "$random() * 10",
     "forType": "jsonata",
@@ -247,7 +256,16 @@
     ],
     "x": 200,
     "y": 220,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "jsonata",
+          "expression": "$entity().state = \"on\""
+        }
+      ]
+    }
   },
   {
     "id": "events-state-for-flow",
@@ -255,7 +273,7 @@
     "z": "flow-events-state",
     "name": "for flow",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -264,10 +282,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "habool",
-    "ifStateOperator": "includes",
     "outputOnlyOnStateChange": true,
     "for": "delay",
     "forType": "flow",
@@ -293,7 +307,19 @@
     ],
     "x": 200,
     "y": 280,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is_true",
+          "values": []
+        }
+      ]
+    }
   },
   {
     "id": "events-state-for-global",
@@ -301,7 +327,7 @@
     "z": "flow-events-state",
     "name": "for global",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -310,10 +336,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
     "outputOnlyOnStateChange": true,
     "for": "delay",
     "forType": "global",
@@ -339,7 +361,11 @@
     ],
     "x": 200,
     "y": 340,
-    "wires": [[]]
+    "wires": [[]],
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    }
   },
   {
     "id": "events-state-empty-values",
@@ -347,7 +373,7 @@
     "z": "flow-events-state",
     "name": "empty values",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -356,10 +382,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
     "outputOnlyOnStateChange": true,
     "for": "",
     "forType": "num",
@@ -372,7 +394,11 @@
     "outputProperties": [],
     "x": 200,
     "y": 400,
-    "wires": [[]]
+    "wires": [[]],
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    }
   },
   {
     "id": "events-state-unknown-types",
@@ -380,8 +406,8 @@
     "z": "flow-events-state",
     "name": "unknown types",
     "server": "e2e-server",
-    "version": 6,
-    "outputs": 1,
+    "version": 7,
+    "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
       "entity": ["sensor.not_on_this_server"],
@@ -389,10 +415,6 @@
       "regex": ["^kept"]
     },
     "outputInitially": false,
-    "stateType": "habool",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
     "outputOnlyOnStateChange": true,
     "for": "kept",
     "forType": "mystery",
@@ -418,7 +440,25 @@
     ],
     "x": 200,
     "y": 460,
-    "wires": [[]]
+    "wires": [[]],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is",
+          "values": [
+            {
+              "value": "kept",
+              "valueType": "mystery"
+            }
+          ],
+          "cast": "mystery"
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-is",
@@ -426,7 +466,7 @@
     "z": "flow-events-state",
     "name": "if state is",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -435,10 +475,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "^on",
-    "ifStateType": "re",
-    "ifStateOperator": "is",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -464,7 +500,24 @@
     ],
     "x": 200,
     "y": 520,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "regex",
+          "values": [
+            {
+              "value": "^on",
+              "valueType": "str"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-is-not",
@@ -472,7 +525,7 @@
     "z": "flow-events-state",
     "name": "if state is not",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -481,10 +534,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "true",
-    "ifStateType": "bool",
-    "ifStateOperator": "is_not",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -510,7 +559,24 @@
     ],
     "x": 200,
     "y": 580,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is_not",
+          "values": [
+            {
+              "value": "true",
+              "valueType": "bool"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-lt",
@@ -518,7 +584,7 @@
     "z": "flow-events-state",
     "name": "if state lt",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -527,10 +593,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "limit",
-    "ifStateType": "flow",
-    "ifStateOperator": "lt",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -556,7 +618,24 @@
     ],
     "x": 200,
     "y": 640,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "lt",
+          "values": [
+            {
+              "value": "limit",
+              "valueType": "flow"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-lte",
@@ -564,7 +643,7 @@
     "z": "flow-events-state",
     "name": "if state lte",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -573,10 +652,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "limit",
-    "ifStateType": "global",
-    "ifStateOperator": "lte",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -602,7 +677,24 @@
     ],
     "x": 200,
     "y": 700,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "lte",
+          "values": [
+            {
+              "value": "limit",
+              "valueType": "global"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-gt",
@@ -610,7 +702,7 @@
     "z": "flow-events-state",
     "name": "if state gt",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -619,10 +711,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "attributes.limit",
-    "ifStateType": "entity",
-    "ifStateOperator": "gt",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -648,7 +736,24 @@
     ],
     "x": 200,
     "y": 760,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "gt",
+          "values": [
+            {
+              "value": "attributes.limit",
+              "valueType": "entity"
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "events-state-if-state-does-not-include",
@@ -656,7 +761,7 @@
     "z": "flow-events-state",
     "name": "if state does not include",
     "server": "e2e-server",
-    "version": 6,
+    "version": 7,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -665,10 +770,6 @@
       "regex": []
     },
     "outputInitially": false,
-    "stateType": "str",
-    "ifState": "on,off",
-    "ifStateType": "str",
-    "ifStateOperator": "does_not_include",
     "outputOnlyOnStateChange": true,
     "for": "0",
     "forType": "num",
@@ -694,6 +795,157 @@
     ],
     "x": 200,
     "y": 820,
-    "wires": [[], []]
+    "wires": [[], []],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "not_in",
+          "values": [
+            {
+              "value": "on",
+              "valueType": "str"
+            },
+            {
+              "value": "off",
+              "valueType": "str"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "events-state-tree",
+    "type": "server-state-changed",
+    "z": "flow-events-state",
+    "name": "condition tree",
+    "server": "e2e-server",
+    "version": 7,
+    "outputs": 2,
+    "exposeAsEntityConfig": "",
+    "entities": {
+      "entity": ["sensor.kitchen_temperature"],
+      "substring": [],
+      "regex": []
+    },
+    "outputInitially": false,
+    "outputOnlyOnStateChange": true,
+    "for": "0",
+    "forType": "num",
+    "forUnits": "minutes",
+    "ignorePrevStateNull": false,
+    "ignorePrevStateUnknown": false,
+    "ignorePrevStateUnavailable": false,
+    "ignoreCurrentStateUnknown": false,
+    "ignoreCurrentStateUnavailable": false,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      },
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 900,
+    "wires": [[]],
+    "conditions": {
+      "condition": "or",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "old",
+          "property": "attributes.friendly_name",
+          "operator": "contains",
+          "values": [
+            {
+              "value": "kitchen",
+              "valueType": "str"
+            }
+          ],
+          "cast": "string"
+        },
+        {
+          "condition": "entity",
+          "entity": "sensor.kitchen_temperature",
+          "property": "state",
+          "operator": "between",
+          "values": [
+            {
+              "value": "18",
+              "valueType": "num"
+            },
+            {
+              "value": "attributes.max",
+              "valueType": "entity"
+            }
+          ],
+          "cast": "number"
+        },
+        {
+          "condition": "context",
+          "property": "mode",
+          "propertyType": "global",
+          "operator": "in",
+          "values": [
+            {
+              "value": "home",
+              "valueType": "str"
+            },
+            {
+              "value": "away",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "not",
+          "conditions": [
+            {
+              "condition": "and",
+              "enabled": false,
+              "conditions": [
+                {
+                  "condition": "jsonata",
+                  "expression": "$prevEntity().state = \"on\""
+                }
+              ]
+            },
+            {
+              "condition": "trigger_entity",
+              "state": "new",
+              "property": "state",
+              "operator": "is_false",
+              "values": [],
+              "cast": "ha_boolean",
+              "enabled": false
+            },
+            {
+              "condition": "trigger_entity",
+              "state": "new",
+              "property": "state",
+              "operator": "is",
+              "values": [
+                {
+                  "value": "state",
+                  "valueType": "prevEntity"
+                }
+              ],
+              "cast": "boolean"
+            }
+          ]
+        }
+      ]
+    }
   }
 ]

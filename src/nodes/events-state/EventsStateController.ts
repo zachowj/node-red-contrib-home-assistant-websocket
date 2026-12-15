@@ -1,14 +1,14 @@
 import { HassEntityStates } from 'home-assistant-js-websocket';
 
+import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { hasConditions } from '../../common/conditions/hasConditions';
 import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
 import OutputController, {
     OutputControllerConstructor,
 } from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
 import KeyedSerialQueue from '../../common/KeyedSerialQueue';
-import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
-import TransformState from '../../common/TransformState';
 import {
     getTimeInMilliseconds,
     getWaitStatusText,
@@ -22,8 +22,7 @@ import { NodeMessage } from '../../types/nodes';
 import { EventsStateNode } from '.';
 
 interface EventsStateNodeConstructor extends OutputControllerConstructor<EventsStateNode> {
-    comparatorService: ComparatorService;
-    transformState: TransformState;
+    haBooleans: string[];
 }
 
 interface EntityTimer {
@@ -43,18 +42,15 @@ const ExposeAsController = ExposeAsMixin(
     >,
 );
 export default class EventsStateController extends ExposeAsController {
-    #comparatorService: ComparatorService;
+    #haBooleans: string[];
     // Events for the same entity are processed one at a time, in arrival
     // order, so an older event can never undo the timer of a newer one.
     #entityQueue = new KeyedSerialQueue();
     #topics: Record<string, EntityTimer> = {};
 
-    #transformState: TransformState;
-
     constructor(props: EventsStateNodeConstructor) {
         super(props);
-        this.#comparatorService = props.comparatorService;
-        this.#transformState = props.transformState;
+        this.#haBooleans = props.haBooleans;
     }
 
     async #getTimerValue() {
@@ -132,18 +128,8 @@ export default class EventsStateController extends ExposeAsController {
         const entityId = evt.entity_id;
         const oldEntity = evt.event.old_state;
         const newEntity = evt.event.new_state;
-        const oldState = oldEntity
-            ? this.#transformState.transform(
-                  config.stateType,
-                  oldEntity.state as string,
-              )
-            : undefined;
-        const newState = newEntity
-            ? this.#transformState.transform(
-                  config.stateType,
-                  newEntity.state as string,
-              )
-            : undefined;
+        const oldState = oldEntity?.state;
+        const newState = newEntity?.state;
 
         // Output only on state change
         if (
@@ -154,17 +140,15 @@ export default class EventsStateController extends ExposeAsController {
             return;
         }
 
-        // Get if state condition
-        const isIfState = await this.#comparatorService.getComparatorResult(
-            config.ifStateOperator,
-            config.ifState,
-            newState,
-            config.ifStateType,
-            {
-                entity: newEntity ?? undefined,
-                prevEntity: oldEntity ?? undefined,
-            },
-        );
+        const passed = await evaluateConditions(config.conditions, {
+            node: this.node,
+            entity: newEntity,
+            prevEntity: oldEntity,
+            getState: (id) => this.homeAssistant.websocket.getState(id),
+            haBooleans: this.#haBooleans,
+            jsonataService: this.jsonataService,
+            typedInputService: this.typedInputService,
+        });
 
         // Track multiple entity ids
         this.#topics[entityId] = this.#topics[entityId] || { active: false };
@@ -175,26 +159,28 @@ export default class EventsStateController extends ExposeAsController {
 
         if (validTimer) {
             if (
-                // If the ifState is not used and prev and current state are the same return because timer should already be running
+                // The state hasn't changed, so a timer should already be running
                 oldState === newState ||
                 // Don't run timers for on connection updates
                 runAll ||
-                // Timer already active and ifState is still true turn don't update
-                (config.ifState && isIfState && this.#topics[entityId].active)
+                // The conditions still pass, so leave the running timer alone
+                (hasConditions(config.conditions) &&
+                    passed &&
+                    this.#topics[entityId].active)
             ) {
                 return;
             }
 
-            if (config.ifState && !isIfState) {
+            if (!passed) {
                 this.#topics[entityId].active = false;
             }
         }
 
         clearTimeout(this.#topics[entityId].timeoutId);
 
-        if (!validTimer || (config.ifState && !isIfState)) {
+        if (!validTimer || !passed) {
             this.#topics[entityId].timeoutId = undefined;
-            await this.output(evt, isIfState);
+            await this.output(evt, passed);
             return;
         }
 
@@ -210,7 +196,7 @@ export default class EventsStateController extends ExposeAsController {
                 // A newer event, queued before this output, may have replaced
                 // or cancelled this timer
                 if (this.#topics[entityId] !== topic || !topic.active) return;
-                await this.output(evt, isIfState);
+                await this.output(evt, passed);
             });
         }, timeout);
         this.#topics[entityId] = topic;
@@ -231,7 +217,7 @@ export default class EventsStateController extends ExposeAsController {
 
         const statusMessage = `${eventMessage.event.new_state?.state}`;
 
-        if ((config.ifState || config.ifStateType === 'habool') && !condition) {
+        if (!condition) {
             this.status.setFailed(statusMessage);
             this.node.send([null, message]);
             return;
