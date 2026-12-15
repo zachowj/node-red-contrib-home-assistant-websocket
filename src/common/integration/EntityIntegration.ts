@@ -228,7 +228,7 @@ export default class EntityIntegration extends Integration {
             return;
         }
 
-        this.saveHaConfigToContext(config);
+        this.resetHaConfigInContext(config);
         this.status.forEach((status) =>
             status?.setSuccess('home-assistant.status.registered'),
         );
@@ -369,18 +369,25 @@ export default class EntityIntegration extends Integration {
      * @param haConfig - The new HA configuration to save. Properties with undefined values will not be saved.
      */
     public saveHaConfigToContext(haConfig: Record<string, any>) {
-        const existingHaConfig = this.getHaConfigFromContext() ?? {};
-        const savedHaConfig = Object.fromEntries(
-            Object.entries(haConfig).filter(
-                ([key, value]) => value !== undefined && key !== 'object_id',
+        this.resetHaConfigInContext({
+            ...this.getHaConfigFromContext(),
+            ...Object.fromEntries(
+                Object.entries(haConfig).filter(
+                    ([, value]) => value !== undefined,
+                ),
             ),
-        );
+        });
+    }
 
-        const mergedHaConfig = {
-            ...existingHaConfig,
-            ...savedHaConfig,
-        };
-        this.entityConfigNode.context().set('haConfig', mergedHaConfig);
+    /**
+     * Replace the configuration in the context with the one the entity was
+     * registered with. Home Assistant drops runtime changes at registration,
+     * so the context has to as well.
+     */
+    protected resetHaConfigInContext(haConfig: Record<string, any>) {
+        const savedHaConfig = { ...haConfig };
+        delete savedHaConfig.object_id;
+        this.entityConfigNode.context().set('haConfig', savedHaConfig);
     }
 
     /**

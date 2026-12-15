@@ -26,6 +26,8 @@ The node id of an [entity config](/node/entity-config.md). This can be overridde
 
 All properties must be under `msg.payload` and will be ignored if not.
 
+Some properties are only for select or number entities. If one is sent to another type of entity, the node reports an error and nothing is updated.
+
 ### Example input
 
 Example of the `msg.payload` object.
@@ -62,6 +64,42 @@ The friendly name to use for the entity.
 - Type: `string`
 
 The entity picture to use for the entity.
+
+### options
+
+- Type: `string[]`
+
+The options of a select entity.
+
+### minValue
+
+- Type: `number`
+
+The minimum value of a number entity. If the current value is below it, Home Assistant moves the value up to it and Listen nodes fire.
+
+### maxValue
+
+- Type: `number`
+
+The maximum value of a number entity. It must be higher than the minimum. If you only send one limit, it's checked against the entity's other one, so send both to move to a range that doesn't overlap. If the current value is above it, Home Assistant moves the value down to it and Listen nodes fire.
+
+### stepValue
+
+- Type: `number`
+
+The step of a number entity. It must be higher than 0.
+
+### mode
+
+- Type: `auto | box | slider`
+
+How a number entity is shown in Home Assistant.
+
+### unitOfMeasurement
+
+- Type: `string`
+
+The unit of measurement of a number entity.
 
 ## Examples
 
