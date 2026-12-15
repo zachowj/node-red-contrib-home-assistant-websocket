@@ -2,6 +2,7 @@
   "home-assistant": {
     "error": {
       "cannot_connect": "Cannot connect to Home Assistant server",
+      "condition_entity_not_found": "Condition entity __entity_id__ not found",
       "connection_lost": "connection lost",
       "hass_host_required": "Base URL not set in server config",
       "integration_not_loaded": "Integration not loaded",
