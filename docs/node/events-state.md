@@ -70,7 +70,6 @@ Existing **If State** checks are converted to conditions when a flow is upgraded
 - A `boolean` state type treated any non-empty state as `true`. In the `boolean` cast only `true` and numbers other than zero are `true`, so `on` is `false`. Use the HA boolean cast or `is true` for states such as `on`.
 - **Current state equals previous state** and **For** compare the states as Home Assistant sends them, without any conversion.
 - A condition on a missing state fails, including `is not` and `not in`.
-- `in` and `not in` (before, **in** and **not in**) with a `flow`, `global`, `entity.` or JSONata value that is text now need the whole text to match. Before, a part of it was enough. Use a list instead, or the `contains` operator.
 - The greater than and less than operators only compare numbers. Text such as dates or times always fails; use a JSONata condition for those.
 - The `number` cast reads the whole state: `12 W` isn't a number, and an empty state is `0`.
 - `is` and `is not` with a `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
