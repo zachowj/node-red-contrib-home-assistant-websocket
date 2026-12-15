@@ -2,7 +2,6 @@ import { HassServices } from 'home-assistant-js-websocket';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
-import { ConfigServerEditorNodeProperties } from '../nodes/config-server/editor';
 import {
     HassArea,
     HassAreas,
@@ -156,24 +155,4 @@ export const getLabels = (): HassLabel[] => {
 
 export const getServices = (): HassServices => {
     return haData.getServices(serverId);
-};
-
-export const getUiSettings = () => {
-    const node = RED.nodes.node(
-        serverId,
-    ) as EditorNodeInstance<ConfigServerEditorNodeProperties>;
-
-    return {
-        areaSelector: node?.areaSelector,
-        deviceSelector: node?.deviceSelector,
-        entitySelector: node?.entitySelector,
-        status: {
-            separator: node?.statusSeparator,
-            year: node?.statusYear,
-            month: node?.statusMonth,
-            day: node?.statusDay,
-            hourCycle: node?.statusHourCycle,
-            timeFormat: node?.statusTimeFormat,
-        },
-    };
 };

@@ -6,6 +6,7 @@
       "entity_required": "An entity is required"
     },
     "label": {
+      "comparator": "Comparator",
       "comparator_option": {
         "does_not_include": "not in",
         "greater_than": ">",
@@ -24,6 +25,7 @@
         "if_state": "if state"
       },
       "conditions": "Conditions",
+      "custom_outputs": "Custom outputs",
       "enable_input": "Enable input",
       "entity": "Entity",
       "entity_filter_type_option": {
@@ -32,6 +34,8 @@
         "regex": "regex",
         "substring": "substring"
       },
+      "message": "Message",
+      "message_value": "Message value",
       "message_value_option": {
         "custom": "custom message",
         "custom_payload": "custom payload",
@@ -39,6 +43,9 @@
       },
       "name": "Name",
       "output_on_connect": "Output on connect",
+      "property": "Property",
+      "property_type": "Property type",
+      "send_if": "Send if",
       "server": "Server",
       "show_debug": "Show debug information",
       "state_type": "State Type",
@@ -47,6 +54,8 @@
         "number": "number",
         "string": "string"
       },
+      "target": "Target",
+      "target_entity": "Target entity",
       "target_type_option": {
         "current_state": "current state",
         "previous_state": "previous state",
@@ -55,7 +64,8 @@
       "target_value_option": {
         "entity_id": "entity id",
         "this_entity": "this entity"
-      }
+      },
+      "value": "Value"
     }
   }
 }

@@ -61,6 +61,26 @@ export const Suggestions: Story = {
     },
 };
 
+export const Prefixed: Story = {
+    render: (args) =>
+        html`<ha-ws-property-combobox
+            label="Property"
+            .items=${args.items}
+            .prefixes=${['new_state.', 'old_state.']}
+        ></ha-ws-property-combobox>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-property-combobox');
+        const combobox = shadow(el, 'ha-ws-combobox');
+        const input = shadow<HTMLInputElement>(combobox, 'input');
+
+        await retype(userEvent, input, 'bright');
+
+        await waitFor(() =>
+            expect(shadowAll(combobox, '[role="option"]')).toHaveLength(2),
+        );
+    },
+};
+
 export const TypedPath: Story = {
     play: async ({ args, canvasElement, userEvent }) => {
         const el = host(canvasElement, 'ha-ws-property-combobox');
