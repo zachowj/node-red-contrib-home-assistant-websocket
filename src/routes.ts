@@ -8,7 +8,6 @@ import { NO_VERSION } from './const';
 import { RED } from './globals';
 import { getEnvironmentData } from './helpers/diagnostics';
 import { getServerConfigNode } from './helpers/node';
-import { getSortedPropertyPaths } from './helpers/properties';
 import { Credentials, getHomeAssistant } from './homeAssistant';
 import { toHaLanguage } from './homeAssistant/FrontendResources';
 import HomeAssistant from './homeAssistant/HomeAssistant';
@@ -166,21 +165,6 @@ function getServices(req: CustomRequest, res: Response): void {
     res.json(services ?? []);
 }
 
-function getProperties(req: CustomRequest, res: Response): void {
-    const websocket = req?.homeAssistant?.websocket;
-    if (!websocket) {
-        res.json([]);
-        return;
-    }
-
-    const entityId = req.query.entityId?.toString();
-    const entities = entityId
-        ? [websocket.getState(entityId)].filter((e) => e !== undefined)
-        : Object.values(websocket.getStates());
-
-    res.json(getSortedPropertyPaths(entities));
-}
-
 async function getTags(req: CustomRequest, res: Response): Promise<void> {
     const homeAssistant = req?.homeAssistant;
     const tags = req.query.update
@@ -316,7 +300,6 @@ export function createRoutes(): void {
         entities: getEntities,
         icons: getIcons,
         mdi: getMdiPaths,
-        properties: getProperties,
         services: getServices,
         states: getStates,
         tags: getTags,
