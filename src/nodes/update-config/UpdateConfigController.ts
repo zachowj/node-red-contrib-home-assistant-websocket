@@ -87,7 +87,7 @@ export default class UpdateConfig<
             entityId,
             config,
         );
-        entityConfigNode?.integration?.saveHaConfigToContext(config);
+        entityConfigNode?.integration?.saveRuntimeHaConfig(config);
         this.status.setSuccess('home-assistant.status.updated');
 
         await this.setCustomOutputs(

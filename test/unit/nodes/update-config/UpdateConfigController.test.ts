@@ -35,6 +35,20 @@ const homeAssistant = new HomeAssistant({
     eventBus: new EventEmitter(),
 });
 
+function createIntegration(entityConfigNode: EntityConfigNode) {
+    return new InputEntityIntegration({
+        clientEvents: mock(),
+        homeAssistant,
+        state: mock<State>(),
+        entityConfigNode,
+    });
+}
+
+// register() is protected; it runs on connect and on every reconnect
+function register(integration: InputEntityIntegration) {
+    return (integration as unknown as { register(): Promise<void> }).register();
+}
+
 /** A number with the limits 0 to 10 and a context that keeps what's set */
 function createNumberConfig(id: string) {
     const context = new Map<string, unknown>();
@@ -53,12 +67,7 @@ function createNumberConfig(id: string) {
         get: (key: string) => context.get(key),
         set: (key: string, value: unknown) => context.set(key, value),
     } as unknown as ReturnType<EntityConfigNode['context']>);
-    const integration = new InputEntityIntegration({
-        clientEvents: mock(),
-        homeAssistant,
-        state: mock<State>(),
-        entityConfigNode: node,
-    });
+    const integration = createIntegration(node);
     node.integration = integration;
     return { node, integration };
 }
@@ -104,6 +113,9 @@ describe('UpdateConfigController', function () {
 
     beforeEach(function () {
         websocket.send.mockReset().mockResolvedValue(undefined as never);
+        websocket.subscribeMessage
+            .mockReset()
+            .mockResolvedValue(async () => {});
         websocket.connectionState = ClientState.Connected;
         websocket.integrationVersion = '5.1.0';
         websocket.isHomeAssistantRunning = true;
@@ -255,18 +267,55 @@ describe('UpdateConfigController', function () {
         expect(done).toHaveBeenCalledExactlyOnceWith();
     });
 
-    it('should drop runtime settings when the entity is registered again', async function () {
+    it('should send runtime settings again when the entity is registered again', async function () {
         const input = createUpdateConfigNode(own.integration);
         await input({ maxValue: 50, unitOfMeasurement: '%' });
-        websocket.subscribeMessage.mockResolvedValue(async () => {});
+        await input({ maxValue: 60, name: 'New' });
 
-        await (
-            own.integration as unknown as { register(): Promise<void> }
-        ).register();
+        await register(own.integration);
 
-        expect(own.integration.getHaConfigFromContext()).toEqual({
+        const config = {
             min_value: 0,
-            max_value: 10,
+            max_value: 60,
+            unit_of_measurement: '%',
+            name: 'New',
+        };
+        expect(websocket.subscribeMessage.mock.calls[0][1]).toMatchObject({
+            config,
         });
+        expect(own.integration.getHaConfigFromContext()).toEqual(config);
+    });
+
+    it('should not register an entity with empty settings', async function () {
+        const input = createUpdateConfigNode(own.integration);
+        await input({ name: '', icon: '', entityPicture: '' });
+
+        await register(own.integration);
+
+        expect(
+            (
+                websocket.subscribeMessage.mock.calls[0][1] as unknown as {
+                    config: unknown;
+                }
+            ).config,
+        ).toEqual({ min_value: 0, max_value: 10 });
+    });
+
+    it('should go back to the editor settings when the entity config is deployed', async function () {
+        const input = createUpdateConfigNode(own.integration);
+        await input({ maxValue: 50, unitOfMeasurement: '%' });
+
+        // A deploy creates a new integration, with the same node context
+        await register(createIntegration(own.node));
+
+        const config = { min_value: 0, max_value: 10 };
+        expect(
+            (
+                websocket.subscribeMessage.mock.calls[0][1] as unknown as {
+                    config: unknown;
+                }
+            ).config,
+        ).toEqual(config);
+        expect(own.integration.getHaConfigFromContext()).toEqual(config);
     });
 });

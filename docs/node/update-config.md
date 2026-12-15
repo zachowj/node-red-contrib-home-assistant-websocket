@@ -2,6 +2,8 @@
 
 The Update Config node allows you to update the configuration of entities within Home Assistant. This node is used for dynamically adjusting the settings of entities, ensuring they stay in sync with your automation requirements.
 
+Changes last until the [entity config](/node/entity-config.md) is deployed again or Node-RED restarts. The entity then goes back to the settings in the editor. The editor always shows its own settings, not the changed ones. If Node-RED loses its connection, or Home Assistant restarts, the changes are sent again when it reconnects.
+
 ## Configuration
 
 ### Name
