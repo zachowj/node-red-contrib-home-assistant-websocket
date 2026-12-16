@@ -3,6 +3,7 @@
     "label": {
       "device": "Device",
       "name": "Name",
+      "persist_config": "Keep runtime config changes in context",
       "resend": "Resend state, attributes, and available",
       "server": "Server",
       "show_debug": "Show debug information",

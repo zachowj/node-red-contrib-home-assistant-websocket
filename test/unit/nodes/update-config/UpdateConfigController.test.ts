@@ -304,6 +304,11 @@ describe('UpdateConfigController', function () {
             config,
         });
         expect(own.integration.getHaConfigFromContext()).toEqual(config);
+        expect(own.integration.state.getRuntimeConfig()).toEqual({
+            max_value: { value: 60, editorValue: 10 },
+            unit_of_measurement: { value: '%', editorValue: undefined },
+            name: { value: 'New', editorValue: undefined },
+        });
     });
 
     it('should not register an entity with empty settings', async function () {

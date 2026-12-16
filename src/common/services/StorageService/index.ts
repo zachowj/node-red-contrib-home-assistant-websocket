@@ -14,7 +14,12 @@ import {
     isKnownPersistentContextStore,
     validateContextStore,
 } from './ContextStores';
-import { LastPayloadData, NodeData, PACKAGE_NAME } from './types';
+import {
+    LastPayloadData,
+    NodeData,
+    PACKAGE_NAME,
+    RuntimeConfig,
+} from './types';
 
 export {
     LastPayloadData,
@@ -288,7 +293,8 @@ export class Storage {
         await this.#backend!.update((data) => {
             const slug = this.#nodeSlug(nodeId);
             data.nodes[slug] ??= {} as NodeData;
-            data.nodes[slug][key] = value;
+            if (value === undefined) delete data.nodes[slug][key];
+            else data.nodes[slug][key] = value;
         });
     }
 
@@ -298,11 +304,16 @@ export class Storage {
         key: 'lastPayload',
     ): LastPayloadData | undefined;
 
+    public getNodeData(
+        nodeId: string,
+        key: 'runtimeConfig',
+    ): RuntimeConfig | undefined;
+
     public getNodeData(nodeId: string): NodeData | undefined;
     public getNodeData(
         nodeId: string,
         key?: keyof NodeData,
-    ): boolean | LastPayloadData | NodeData | undefined {
+    ): boolean | LastPayloadData | RuntimeConfig | NodeData | undefined {
         const node = this.#backend?.getNode(this.#nodeSlug(nodeId));
         return key ? node?.[key] : node;
     }

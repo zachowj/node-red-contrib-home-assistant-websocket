@@ -101,10 +101,12 @@ test('entity config shows the values changed at runtime', async ({
 
     const values = editor.locator('.ha-config-runtime-value');
     await expect(values).toHaveText([/mdi:a\/b$/, /: x$/]);
+    await editor.locator('#node-config-input-persistConfig').check();
     await editor.getByRole('button', { name: 'Update' }).click();
     await done(editor);
 
     expect(await exportNode(editor, 'select-options')).toMatchObject({
+        persistConfig: true,
         haConfig: expect.arrayContaining([{ property: 'icon', value: '' }]),
     });
 });

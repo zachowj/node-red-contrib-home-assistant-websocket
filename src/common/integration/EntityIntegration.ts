@@ -12,6 +12,7 @@ import Status from '../status/Status';
 import {
     createHaConfig,
     DEFAULT_NUMBER_CONFIG,
+    getRuntimeValues,
     removeEmptySettings,
 } from './helpers';
 import Integration, {
@@ -379,7 +380,7 @@ export default class EntityIntegration extends Integration {
 
     /** The settings changed by update-config nodes */
     public getRuntimeHaConfig(): Record<string, any> {
-        return this.state.getRuntimeConfig() ?? {};
+        return getRuntimeValues(this.state.getRuntimeConfig());
     }
 
     /**
@@ -399,9 +400,17 @@ export default class EntityIntegration extends Integration {
             ...this.getHaConfigFromContext(),
             ...changes,
         });
+        const editorConfig = createHaConfig(
+            this.entityConfigNode.config.haConfig,
+        );
         await this.state.setRuntimeConfig({
             ...this.state.getRuntimeConfig(),
-            ...changes,
+            ...Object.fromEntries(
+                Object.entries(changes).map(([key, value]) => [
+                    key,
+                    { value, editorValue: editorConfig[key] },
+                ]),
+            ),
         });
     }
 

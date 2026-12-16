@@ -35,6 +35,7 @@ interface EntityConfigEditorNodeProperties extends EditorNodeProperties {
     entityType: string;
     haConfig: HaConfig[];
     resend: boolean;
+    persistConfig: boolean;
     debugEnabled: boolean;
 }
 
@@ -87,6 +88,7 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
             },
         },
         resend: { value: false },
+        persistConfig: { value: false },
         debugEnabled: { value: false },
     },
     label: function () {
