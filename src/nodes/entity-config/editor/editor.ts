@@ -18,6 +18,7 @@ import {
     getSelectedEntityType,
     isValidObjectId,
     setEntityType,
+    showRuntimeValues,
 } from './helpers';
 
 declare const RED: EditorRED;
@@ -111,6 +112,20 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         const $container = $('#ha-config-rows');
         // eslint-disable-next-line @typescript-eslint/no-this-alias
         const self = this;
+        let runtimeConfig: Record<string, unknown> = {};
+        const updateRuntimeValues = () =>
+            showRuntimeValues(runtimeConfig, (id) =>
+                findProperty(self.haConfig, id),
+            );
+        // A new config isn't in the flow yet, so nothing has changed it
+        if (RED.nodes.node(this.id)) {
+            $.getJSON(`homeassistant/runtimeConfig/${this.id}`).done(
+                (config) => {
+                    runtimeConfig = config ?? {};
+                    updateRuntimeValues();
+                },
+            );
+        }
         $('#node-config-input-entityType').on('change', function () {
             const value = $(this).val() as keyof typeof haConfigOptions;
             $('.ha-config-row').remove();
@@ -184,8 +199,10 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                                 values,
                             }),
                         );
+                    updateRuntimeValues();
                 });
             }
+            updateRuntimeValues();
         });
     },
     oneditsave: function () {

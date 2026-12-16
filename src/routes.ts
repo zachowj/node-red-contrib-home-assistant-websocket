@@ -4,13 +4,14 @@ import { NextFunction, Request, Response } from 'express';
 
 import issueService from './common/services/IssueService';
 import storageService from './common/services/StorageService';
-import { NO_VERSION } from './const';
+import { NO_VERSION, NodeType } from './const';
 import { RED } from './globals';
 import { getEnvironmentData } from './helpers/diagnostics';
-import { getServerConfigNode } from './helpers/node';
+import { getNode, getServerConfigNode } from './helpers/node';
 import { Credentials, getHomeAssistant } from './homeAssistant';
 import { toHaLanguage } from './homeAssistant/FrontendResources';
 import HomeAssistant from './homeAssistant/HomeAssistant';
+import { EntityConfigNode } from './nodes/entity-config';
 import { HassTag } from './types/home-assistant';
 import { ServerNode } from './types/nodes';
 
@@ -266,6 +267,17 @@ async function postHandleHiddenIssue(
     }
 }
 
+// Settings changed by update-config nodes: an empty result when there are none
+// or the entity config isn't deployed
+function getRuntimeConfig(req: Request, res: Response): void {
+    const node = getNode<EntityConfigNode>(req.params.nodeId);
+    res.json(
+        node?.type === NodeType.EntityConfig
+            ? node.integration.getRuntimeHaConfig()
+            : {},
+    );
+}
+
 function findServers(req: CustomRequest, res: Response): void {
     const instances: {
         label: string;
@@ -332,6 +344,11 @@ export function createRoutes(): void {
     );
 
     RED.httpAdmin.post('/homeassistant/issues/hidden', postHandleHiddenIssue);
+    RED.httpAdmin.get(
+        '/homeassistant/runtimeConfig/:nodeId',
+        RED.auth.needsPermission('flows.read'),
+        getRuntimeConfig,
+    );
     RED.httpAdmin.get(
         '/homeassistant/storage',
         RED.auth.needsPermission('flows.read'),

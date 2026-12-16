@@ -87,3 +87,24 @@ test('entity type can be selected when the node does not set it', async ({
 
     await expect(editor.locator('#node-config-input-entityType')).toBeVisible();
 });
+
+test('entity config shows the values changed at runtime', async ({
+    editor,
+}) => {
+    await editor.route('**/homeassistant/runtimeConfig/*', (route) =>
+        route.fulfill({
+            json: { name: 'select-options', icon: 'mdi:a/b', options: ['x'] },
+        }),
+    );
+    await openNode(editor, 'select-options-host');
+    await openEntityConfig(editor);
+
+    const values = editor.locator('.ha-config-runtime-value');
+    await expect(values).toHaveText([/mdi:a\/b$/, /: x$/]);
+    await editor.getByRole('button', { name: 'Update' }).click();
+    await done(editor);
+
+    expect(await exportNode(editor, 'select-options')).toMatchObject({
+        haConfig: expect.arrayContaining([{ property: 'icon', value: '' }]),
+    });
+});

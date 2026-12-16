@@ -2,7 +2,7 @@
 
 The Update Config node allows you to update the configuration of entities within Home Assistant. This node is used for dynamically adjusting the settings of entities, ensuring they stay in sync with your automation requirements.
 
-The settings in the [entity config](/node/entity-config.md) are the entity's defaults, and this node changes them while a flow is running. The editor always shows its own settings, not the changed ones. If Node-RED loses its connection, or Home Assistant restarts, the changes are sent again when it reconnects.
+The settings in the [entity config](/node/entity-config.md) are the entity's defaults, and this node changes them while a flow is running. The entity config shows the current value under each setting that was changed. If Node-RED loses its connection, or Home Assistant restarts, the changes are sent again when it reconnects.
 
 The entity goes back to the defaults when:
 
