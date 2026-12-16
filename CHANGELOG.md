@@ -2,6 +2,62 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.89.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.88.0...v0.89.0) (2026-12-16)
+
+
+### ⚠ BREAKING CHANGES
+
+* **trigger-state:** existing `is` / `is not` + Home Assistant State Boolean rows in trigger-state are migrated to `in` / `not in`, so `is not` rows that always matched now match only when the state isn't one of the configured boolean values. With State Type set to Boolean, rows that compare the state, including `in` / `not in` rows, are migrated to `is` / `is not` `true`, so rows that never or always matched now follow the state.
+* **events-state:** events-state's If State and State Type are converted to conditions. A condition's cast, which replaces State Type, is under its three-dot (⋮) menu as "Add cast". `is` with a Home Assistant State Boolean state type now works instead of always being false. A `boolean` state type now reads the state as text, so `on` is false, where any non-empty state was true. "Current state equals previous state" and "For" compare the states without conversion. A condition on a missing state fails, including `is not` and `not in`. `in` and `not in` against looked up text need the whole text to match, ordering operators only compare numbers, `is` against a looked up number compares as numbers, and the `number` cast no longer reads `12 W` as 12.
+* **update-config:** the update config node now gives an error for settings that don't fit the entity type, instead of ignoring them
+
+### Features
+
+* **editor:** list the nodes the Update HA Nodes button will migrate ([#2281](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2281)) ([@zachowj](https://github.com/zachowj)) ([eea7ed8](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/eea7ed8127205557720df2ab2ea055a2694beaa3))
+* **events-state:** delete all conditions from the top group's menu ([#2292](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2292)) ([@zachowj](https://github.com/zachowj)) ([93a16e0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/93a16e0ef4d289a47a5a7bb9acd25ebe179e5f7f))
+* **events-state:** replace If State with a condition tree ([#2270](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2270)) ([@zachowj](https://github.com/zachowj)) ([fb41391](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/fb413918746ee537a2ce35ee1af3dea5e4c43683))
+* **trigger-state:** mark as legacy in favour of events-state ([#2276](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2276)) ([@zachowj](https://github.com/zachowj)) ([e45997b](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/e45997b52a8e25941df3e24a41d62d34b838f063))
+* **update-config:** change number limits, step, mode and unit ([#2235](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2235)) (@Swamp-Ig) ([a42583d](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/a42583d73af9a4e47bc1a6941b5b7279636725c0))
+* **update-config:** keep changes over a reconnect ([#2274](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2274)) (@Swamp-Ig) ([232bad6](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/232bad6efa2a552370e8e7c0b76dc402abd70adc))
+* **wait-until:** add a timed out output property type ([#2291](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2291)) ([@zachowj](https://github.com/zachowj)) ([dd259b3](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/dd259b3f1afadfbb80af0aaa062f10b6c7be62c0))
+
+
+### Bug Fixes
+
+* **deps:** update dependency ws to ^8.23.2 ([#2264](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2264)) ([@renovate](https://github.com/renovate)[bot]) ([61ddb31](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/61ddb3195ad8398ace02027294ff980501ee2092))
+* **editor:** don't show "Invalid JSON" for templates or env variables ([#2284](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2284)) ([@zachowj](https://github.com/zachowj)) ([a906695](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/a9066955bc24e146c7073cd532a6ee0fccfebdab))
+* **editor:** keep a long type name inside the typed input, and fix three wrong version settings ([#2278](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2278)) ([@zachowj](https://github.com/zachowj)) ([93c11c9](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/93c11c9c1a32992afacb9241f651c8cc173a42a4))
+* **editor:** validate the data field of the action, API and fire-event nodes ([#2283](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2283)) ([@zachowj](https://github.com/zachowj)) ([07a030f](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/07a030f7420bc2c0af63a2fe3f8a7d7b5730913b)), refs [#2204](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2204)
+* **issues:** keep issues hidden after they resolve ([#2293](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2293)) ([@zachowj](https://github.com/zachowj)) ([a76b2f3](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/a76b2f37f30781b2dd48c304dd435dce79f0c7c1))
+* match HA booleans ignoring case in entity state casts ([#2267](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2267)) ([@zachowj](https://github.com/zachowj)) ([29a1ba1](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/29a1ba1a9bc392462d8d446fe09deca4dd444ba5))
+* **tag:** drop blank tags and show Required on empty required lists ([#2288](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2288)) ([@zachowj](https://github.com/zachowj)) ([8bdd183](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8bdd183f554b5d1bd3a6605b3f992c6e08e98a8a))
+* **trigger-state:** only offer the HA boolean type with in and not in ([#2282](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2282)) ([@zachowj](https://github.com/zachowj)) ([7377f97](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/7377f972a5741bf722551322bc768add6aa2a000))
+
+
+### Documentation
+
+* **adr:** match the editor ADRs to the code ([#2290](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2290)) ([@zachowj](https://github.com/zachowj)) ([bad8a16](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/bad8a1645c69bebe1b8ad9630a583b66061a3651))
+
+
+### Code Refactoring
+
+* add server-side condition evaluator ([#2268](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2268)) ([@zachowj](https://github.com/zachowj)) ([2a6a0d7](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/2a6a0d78d3040d553283b75cf1bff0866f834c95))
+* edit the events-state condition tree in the lib ([#2269](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2269)) ([@zachowj](https://github.com/zachowj)) ([a0df4e6](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/a0df4e6fd5936e800460ff31425f5a171b203565))
+* **trigger-state:** move the editor lists to the Lit components ([#2275](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2275)) ([@zachowj](https://github.com/zachowj)) ([0030f5c](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/0030f5c2ce5a357783b28e976bb958eb86d6ee0c))
+
+
+### Build System
+
+* resolve the tsconfig paths on Windows ([#2289](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2289)) ([@ifaizk5](https://github.com/ifaizk5)) ([f9e6c7c](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/f9e6c7c18e77ca2933f92266303363b2b52af5f5))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency @storybook/addon-a11y to ^11.0.5 ([#2271](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2271)) ([@renovate](https://github.com/renovate)[bot]) ([bf36b52](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/bf36b520cd9c2b1f849f0a8df62ab6573d8b7999))
+* **deps:** update dependency eslint-config-prettier to ^10.2.0 ([#2265](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2265)) ([@renovate](https://github.com/renovate)[bot]) ([9170d76](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/9170d76001855247bf658037d58919e086bd18c0))
+* **deps:** update dependency postcss to ^8.5.35 ([#2272](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2272)) ([@renovate](https://github.com/renovate)[bot]) ([c474f97](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/c474f973431c147b3a9d2874d315bf3933a616c9))
+* move agent docs and ADRs out of docs/ ([#2285](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2285)) ([@zachowj](https://github.com/zachowj)) ([b832758](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/b832758141141188640f378828a8dcea3e8e3aee))
+
 ## [0.88.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.87.0...v0.88.0) (2026-12-14)
 
 
