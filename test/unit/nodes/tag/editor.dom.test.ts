@@ -38,8 +38,7 @@ beforeAll(async () => {
     Object.assign(globalThis, {
         RED: { settings: { get: (_key: string, def: unknown) => def } },
     });
-    ({ default: TagEditor } =
-        await import('../../../../src/nodes/tag/editor'));
+    ({ default: TagEditor } = await import('../../../../src/nodes/tag/editor'));
 });
 
 describe('tag editor', () => {

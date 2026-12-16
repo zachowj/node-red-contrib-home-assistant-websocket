@@ -176,8 +176,7 @@ test('a tag node with only blank tags is invalid and saves none', async ({
         const [config] = RED.nodes.createExportableNodeSet([source]);
         RED.nodes.import([{ ...config, id, tags: [''] }]);
     }, id);
-    const isValid = () =>
-        editor.evaluate((id) => RED.nodes.node(id).valid, id);
+    const isValid = () => editor.evaluate((id) => RED.nodes.node(id).valid, id);
 
     expect(await isValid()).toBe(false);
     expect((await exportNode(editor, id)).tags).toEqual(['']);
