@@ -110,3 +110,26 @@ export const HeaderButton: Story = {
         ).toBeGreaterThan(0);
     },
 };
+
+export const Invalid: Story = {
+    args: { value: [''] },
+    render: (args) =>
+        html`<ha-ws-editable-list
+            .label=${args.label}
+            .renderItem=${renderItem}
+            .value=${args.value}
+            required
+            error="Required"
+        ></ha-ws-editable-list>`,
+    play: async ({ canvasElement }) => {
+        const el = list(canvasElement);
+        const rows = shadow(el, 'ol');
+
+        await expect(rows).toHaveAttribute('aria-invalid', 'true');
+        await expect(rows).toHaveAccessibleDescription('Required');
+        await expect(shadow(el, '#error')).toBeVisible();
+        await expect(getComputedStyle(shadow(el, '.box')).borderTopColor).toBe(
+            'rgb(214, 97, 95)',
+        );
+    },
+};

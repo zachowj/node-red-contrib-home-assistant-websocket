@@ -1,3 +1,6 @@
+import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+
+import { isNonBlank } from '../helpers/utils';
 import { i18n } from './i18n';
 
 /**
@@ -22,5 +25,21 @@ export function requireValue(
     row.required = true;
     if (control !== row) row.markedControl = control;
     control.addEventListener('change', validate);
+    validate();
+}
+
+/**
+ * Makes a lib list required: it says so under the list while it has no item
+ * that isn't blank, on open and after each change. Call it after the list's
+ * value is set.
+ */
+export function requireItems(list: NREditableList<string>): void {
+    const validate = () => {
+        list.error = list.value.some(isNonBlank)
+            ? ''
+            : i18n('home-assistant.error.required');
+    };
+    list.required = true;
+    list.addEventListener('change', validate);
     validate();
 }

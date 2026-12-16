@@ -182,6 +182,8 @@ test('a tag node with only blank tags is invalid and saves none', async ({
     expect((await exportNode(editor, id)).tags).toEqual(['']);
 
     await openNode(editor, id);
+    await expect(editor.locator('#tags #error')).toHaveText('Required');
+    await expect(editor.locator('#devices #error')).toHaveCount(0);
     await done(editor);
 
     expect((await exportNode(editor, id)).tags).toEqual([]);

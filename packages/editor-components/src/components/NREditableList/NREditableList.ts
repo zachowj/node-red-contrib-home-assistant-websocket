@@ -6,6 +6,7 @@ import Sortable from 'sortablejs';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
+import { errorBorderColor } from '../FormRow/form-row-styles.js';
 
 /** `update` replaces this row's item; it fires `change`. */
 export type RenderItem<T> = (
@@ -39,6 +40,9 @@ export interface AddButton<T> {
  * consumer's styles don't reach the rows: style row content inline (its
  * elements share the width equally by default).
  *
+ * An `error`, already translated, shows under the list and marks it invalid,
+ * only while the node editor sets it.
+ *
  * Fires `change` `{value}` with the new array, on user input only. The `change`
  * and `value-changed` events of a row's controls don't get out.
  *
@@ -53,6 +57,8 @@ export class NREditableList<T = string> extends ValueElementMixin<
     declare value: T[];
 
     @property() label = '';
+    @property() error = '';
+    @property({ type: Boolean }) required = false;
     @property({ type: Boolean }) sortable = false;
     @property({ attribute: false }) renderItem: RenderItem<T> = () => nothing;
     @property({ attribute: false }) createItem: () => T = () => '' as T;
@@ -109,6 +115,20 @@ export class NREditableList<T = string> extends ValueElementMixin<
         .box {
             border: 1px solid var(--nrwc-border-color, #ccc);
             border-radius: 4px;
+        }
+
+        .box.invalid {
+            border-color: ${errorBorderColor};
+        }
+
+        .error {
+            margin-top: 3px;
+            color: var(
+                --nrwc-text-color-error,
+                var(--red-ui-text-color-error, #ad1625)
+            );
+            font-size: 12px;
+            line-height: 16px;
         }
 
         ol {
@@ -414,9 +434,12 @@ export class NREditableList<T = string> extends ValueElementMixin<
                 }
                 <slot name="header"></slot>
             </div>
-            <div class="box">
+            <div class=${this.error ? 'box invalid' : 'box'}>
                 <ol
                     aria-labelledby=${this.label ? 'title' : nothing}
+                    aria-describedby=${this.error ? 'error' : nothing}
+                    aria-invalid=${this.error ? 'true' : nothing}
+                    aria-required=${this.required ? 'true' : nothing}
                     @change=${(e: Event) => e.stopPropagation()}
                     @value-changed=${(e: Event) => e.stopPropagation()}
                 >
@@ -449,6 +472,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
                         </button>`,
                 )}
             </div>
+            ${
+                this.error
+                    ? html`<div class="error" id="error">${this.error}</div>`
+                    : nothing
+            }
             <div class="announcement" role="status">
                 ${this._announcement}
             </div>`;
