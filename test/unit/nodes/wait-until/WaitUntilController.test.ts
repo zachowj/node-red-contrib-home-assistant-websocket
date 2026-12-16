@@ -545,6 +545,67 @@ describe('WaitUntilController', () => {
         });
     });
 
+    describe('timed out output property', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+            const red = mockDeep<NodeAPI>();
+            red.util.parseContextStore.mockImplementation((key) => ({
+                key,
+                store: undefined,
+            }));
+            red.util.setObjectProperty.mockImplementation(
+                (message: any, key: string, value: unknown) => {
+                    message[key] = value;
+                    return true;
+                },
+            );
+            setRED(red);
+        });
+
+        async function startWait() {
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockResolvedValue(true);
+            const context = createTestContext(comparatorService, {
+                outputProperties: [
+                    {
+                        property: 'timedOut',
+                        propertyType: 'msg',
+                        value: '',
+                        valueType: TypedInputTypes.TimedOut,
+                    },
+                ],
+            });
+            const send = vi.fn();
+            const message = { payload: { entity_id: 'light.kitchen' } };
+            await context.onInput({
+                message,
+                parsedMessage: context.parsedMessage('1'),
+                send,
+                done: vi.fn(),
+            });
+
+            return { ...context, message, send };
+        }
+
+        it('is false when the condition matches', async () => {
+            const { clientEvents, message, send } = await startWait();
+
+            await getStateChangeHandler(clientEvents)(matchingEvent);
+
+            expect(send).toHaveBeenCalledWith([message, null]);
+            expect(message).toHaveProperty('timedOut', false);
+        });
+
+        it('is true when the wait times out', async () => {
+            const { message, send } = await startWait();
+
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(send).toHaveBeenCalledWith([null, message]);
+            expect(message).toHaveProperty('timedOut', true);
+        });
+    });
+
     describe('when a new input replaces a waiting input', () => {
         beforeEach(() => {
             vi.useFakeTimers();
