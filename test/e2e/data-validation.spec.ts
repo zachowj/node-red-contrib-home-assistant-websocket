@@ -1,6 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
-import { test } from './helpers/editor';
+import { openNode, test } from './helpers/editor';
 
 declare const RED: any;
 
@@ -32,5 +32,26 @@ for (const id of ['action-default', 'api-default', 'fire-event-default']) {
                 'json',
             ),
         ).toBe(true);
+    });
+
+    test(`${id}: the edit dialog accepts what the node does`, async ({
+        editor,
+    }) => {
+        await openNode(editor, id);
+        const input = editor.locator('#node-input-data');
+        const error = input.locator('.error-tooltip');
+        const enter = (value: string) =>
+            input.evaluate((el: any, value) => {
+                el.type = 'json';
+                el.value = value;
+            }, value);
+
+        await enter('{"a": }');
+        await expect(error).toHaveCount(1);
+        // eslint-disable-next-line no-template-curly-in-string
+        for (const value of ['{"a": {{payload}}}', '${ENV}']) {
+            await enter(value);
+            await expect(error).toHaveCount(0);
+        }
     });
 }

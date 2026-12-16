@@ -1,3 +1,4 @@
+import { hasMustacheTags } from '@ha-websocket/editor-components/mustache-tags';
 import { EditorRED } from 'node-red';
 
 import { TypedInputTypes } from '../const';
@@ -16,12 +17,16 @@ export function dataValidator() {
         opt?: { label?: string },
     ): boolean {
         // the open dialog's type isn't on the node until Done is clicked
-        const type = $('#node-input-dataType').val() || this.dataType;
+        const input = document.querySelector<HTMLInputElement>(
+            '#node-input-dataType',
+        );
+        const type = input?.value || this.dataType;
 
         if (value === '') return true;
-        // The server renders Mustache before it parses the JSON. Either style
-        // of tag passes, whichever one the node renders.
-        if (type === TypedInputTypes.JSON && /{{|<%/.test(value)) return true;
+        // Either style of tag passes, whichever one the node renders
+        if (type === TypedInputTypes.JSON && hasMustacheTags(value)) {
+            return true;
+        }
 
         // @ts-expect-error - DefinitelyTyped is missing this function
         const result = RED.utils.validateTypedProperty(value, type, opt);

@@ -42,6 +42,10 @@ Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and d
 
 A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Controller.ts`, `editor.ts` or `editor/`, `editor.html`, `editor.scss`, `locale.json`, `migrations.ts`, and sometimes `issue-check.ts`. A new node must be wired into: `NodeType` (`src/const.ts`), the map in `src/index.ts`, `src/editor.ts`, `src/helpers/migrate.ts`, `nodeMap` in `build.mjs`, and `docs/node/`.
 
+### No jQuery in new editor code
+
+Use DOM APIs and the lib components, not jQuery. When you change code that uses jQuery, convert the function or block you're changing, not the whole file. jQuery stays for Node-RED's own widgets and plugins (`typedInput`, `editableList`, `RED.popover`), jQuery objects Node-RED hands us, and admin API requests (Node-RED adds auth through `$.ajaxSetup`). See `docs/adr/0003-new-editor-code-avoids-jquery.md`.
+
 ### Server-side node pattern
 
 `index.ts` follows the same steps every time (see `src/nodes/action/index.ts`):

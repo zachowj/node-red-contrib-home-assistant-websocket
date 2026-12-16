@@ -304,3 +304,37 @@ describe('the only type of a field', () => {
         expect(label.className).toBe('type-label');
     });
 });
+
+describe('JSON validation', () => {
+    beforeAll(load);
+
+    const valid = async (value: string, props: Partial<NRTypedInput> = {}) => {
+        const el = await mount({ type: 'json', value, ...props });
+        return el.validate();
+    };
+
+    // eslint-disable-next-line no-template-curly-in-string
+    it.each(['${ENV}', '$(ENV_2)', '${my-var.name}'])(
+        'accepts %s, which Node-RED fills in',
+        async (value) => {
+            expect(await valid(value)).toBe(true);
+        },
+    );
+
+    it('rejects an environment variable inside broken JSON', async () => {
+        // eslint-disable-next-line no-template-curly-in-string
+        expect(await valid('{"a": ${ENV}')).toBe(false);
+    });
+
+    it.each(['{"a": {{payload}}}', '{"a": <% payload %>}', '{{payload}}'])(
+        'accepts %s only with templates allowed',
+        async (value) => {
+            expect(await valid(value)).toBe(false);
+            expect(await valid(value, { allowTemplates: true })).toBe(true);
+        },
+    );
+
+    it('rejects broken JSON without tags with templates allowed', async () => {
+        expect(await valid('{"a": }', { allowTemplates: true })).toBe(false);
+    });
+});

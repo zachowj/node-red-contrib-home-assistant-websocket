@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import jQuery from 'jquery';
 import jsonata from 'jsonata';
 import { beforeEach, describe, expect, it } from 'vitest';
 
@@ -32,7 +31,6 @@ describe('data field validator', () => {
     beforeEach(() => {
         document.body.innerHTML = '';
         Object.assign(globalThis, {
-            $: jQuery,
             RED: { utils: { validateTypedProperty } },
         });
     });
