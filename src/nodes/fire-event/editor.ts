@@ -6,6 +6,7 @@ import type { NRTypedInput } from '@ha-websocket/editor-components/components/NR
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
+import { dataValidator } from '../../editor/data-validator';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -41,11 +42,7 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
         event: { value: '' },
         data: {
             value: '',
-            // @ts-expect-error - DefinitelyTyped is missing this property
-            validate: RED.validators.typedInput({
-                type: 'dateType',
-                allowBlank: true,
-            }),
+            validate: dataValidator(),
         },
         dataType: { value: TypedInputTypes.JSONata },
     },
