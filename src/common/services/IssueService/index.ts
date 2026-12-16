@@ -152,6 +152,7 @@ class IssueService {
         RED.events.on(NodeRedEvent.FlowsStarted, (event: FlowsStartedEvent) => {
             this.#getTabInfo();
             this.#handleFlowsStarted(event);
+            this.#queueHiddenUpdate(() => this.#pruneHiddenIssues());
         });
 
         // every hour, check all nodes for issues
@@ -218,29 +219,44 @@ class IssueService {
 
     #handlePeriodicCheck() {
         if (!storageService.isReady()) return;
-        const update = this.#hiddenUpdates.then(() => this.#runPeriodicCheck());
-        this.#hiddenUpdates = update.catch((error) => RED.log.error(error));
+        this.#queueHiddenUpdate(() => this.#runPeriodicCheck());
+    }
+
+    // Run one at a time so saves of the hidden issues don't overlap
+    #queueHiddenUpdate(task: () => Promise<void>) {
+        this.#hiddenUpdates = this.#hiddenUpdates
+            .then(task)
+            .catch((error) => RED.log.error(error));
+    }
+
+    // Forget hidden issues of nodes that no longer exist
+    async #pruneHiddenIssues() {
+        await storageService.whenReady();
+
+        const found = new Set<string>();
+        RED.nodes?.eachNode((node) => {
+            if (this.#hiddenIssues.has(node.id)) {
+                found.add(node.id);
+            }
+        });
+        if (found.size === this.#hiddenIssues.size) {
+            return;
+        }
+
+        this.#hiddenIssues = found;
+        await this.#saveHiddenIssues();
     }
 
     async #runPeriodicCheck() {
+        await this.#pruneHiddenIssues();
+
         const nodes: NodeDef[] = [];
-        const foundHiddenIssueNodes = new Set<string>();
-
         RED.nodes?.eachNode((node) => {
-            // build a list that still exists
-            if (this.#hiddenIssues.has(node.id)) {
-                foundHiddenIssueNodes.add(node.id);
-            }
-
             // only check nodes that are not disabled
             if (!isNodeDisabled(node, this.#tabs[node.z])) {
                 nodes.push(node);
             }
         });
-
-        // remove hidden issues that no longer exist
-        this.#hiddenIssues = foundHiddenIssueNodes;
-        await this.#saveHiddenIssues();
         this.#performChecks(nodes);
     }
 
@@ -407,7 +423,6 @@ class IssueService {
         });
 
         this.#issues.delete(nodeId);
-        this.#hiddenIssues.delete(nodeId);
         RED.log.debug(`[Home Assistant] Issue removed: ${nodeId}`);
         this.#issuesUpdated();
     }
