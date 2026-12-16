@@ -44,7 +44,7 @@ A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Contro
 
 ### No jQuery in new editor code
 
-Use DOM APIs and the lib components, not jQuery. When you change code that uses jQuery, convert the function or block you're changing, not the whole file. jQuery stays for Node-RED's own widgets and plugins (`typedInput`, `editableList`, `RED.popover`), jQuery objects Node-RED hands us, and admin API requests (Node-RED adds auth through `$.ajaxSetup`). See `docs/adr/0003-new-editor-code-avoids-jquery.md`.
+Use DOM APIs and the lib components, not jQuery. When you change code that uses jQuery, convert the function or block you're changing, not the whole file. jQuery stays for Node-RED's own widgets and plugins (`typedInput`, `editableList`, `RED.popover`), jQuery objects Node-RED hands us, and admin API requests (Node-RED adds auth through `$.ajaxSetup`). See `agents/adr/0003-new-editor-code-avoids-jquery.md`.
 
 ### Server-side node pattern
 
@@ -66,7 +66,7 @@ Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migr
 
 `createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/guide/development.md`).
 
-The editor never talks to Home Assistant directly: it gets Home Assistant data only through two server-controlled, read-only channels: allowlisted admin routes (pull) and `homeassistant/<type>/<serverId>` comms topics published by `src/nodes/config-server/Comms.ts` (push). It never uses a generic proxy. Follow `docs/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
+The editor never talks to Home Assistant directly: it gets Home Assistant data only through two server-controlled, read-only channels: allowlisted admin routes (pull) and `homeassistant/<type>/<serverId>` comms topics published by `src/nodes/config-server/Comms.ts` (push). It never uses a generic proxy. Follow `agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
 
 ### Custom integration (`src/common/integration/`)
 
@@ -98,12 +98,12 @@ A `@playwright/test` suite against a real Node-RED that loads this package from 
 
 ### Issue tracker
 
-Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. Large builds can use local markdown under `.scratch/<feature>/` (gitignored) instead, when asked. See `docs/agents/issue-tracker.md`.
+Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. Large builds can use local markdown under `.scratch/<feature>/` (gitignored) instead, when asked. See `agents/issue-tracker.md`.
 
 ### Triage labels
 
-Default roles mapped to this repo's existing labels (`needs-triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `docs/agents/triage-labels.md`.
+Default roles mapped to this repo's existing labels (`needs-triage`, `waiting-for-response`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+Single-context: one `GLOSSARY.md` at the repo root, and ADRs in `agents/adr/`. Read and write ADRs there even when a skill says `docs/adr/`; `docs/` is only the user-facing docs site. See `agents/domain.md`.
