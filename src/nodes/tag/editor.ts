@@ -61,9 +61,9 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         tags: {
             value: [''],
             required: true,
-            validate: function (v) {
-                return !!v.length;
-            },
+            // Node-RED types every value here as a string
+            validate: (v) =>
+                (v as unknown as string[]).some((tag) => tag.trim()),
         },
         devices: {
             value: [],
@@ -176,7 +176,11 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     },
     oneditsave: function () {
         this.tags = Array.from(
-            new Set(element<NREditableList<string>>('tags').value),
+            new Set(
+                element<NREditableList<string>>('tags').value.filter((tag) =>
+                    tag.trim(),
+                ),
+            ),
         );
         this.devices = Array.from(
             new Set(

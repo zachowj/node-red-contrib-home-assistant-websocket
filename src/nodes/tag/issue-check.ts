@@ -17,7 +17,7 @@ export default function issueCheck(config: TagNodeProperties): Issue[] {
         state.entity_id.startsWith('tag.'),
     );
     for (const tag of config.tags) {
-        if (tag === TAGS_ALL) {
+        if (tag === TAGS_ALL || !tag.trim()) {
             continue;
         }
 
