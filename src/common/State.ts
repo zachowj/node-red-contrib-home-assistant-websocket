@@ -1,10 +1,15 @@
 import { BaseNode, NodeDone } from '../types/nodes';
 import { NodeEvent } from './events/Events';
-import storageService, { LastPayloadData } from './services/StorageService';
+import storageService, {
+    LastPayloadData,
+    RuntimeConfig,
+} from './services/StorageService';
 
 export default class State {
     #enabled = false;
     #lastPayload?: LastPayloadData;
+    // Kept in memory, so a deploy or a Node-RED restart drops it
+    #runtimeConfig?: RuntimeConfig;
     #node: BaseNode;
     #closed = false;
     #loaded = false;
@@ -66,6 +71,14 @@ export default class State {
     getLastPayload(): LastPayloadData | undefined {
         this.#restore();
         return this.#lastPayload;
+    }
+
+    async setRuntimeConfig(config?: RuntimeConfig) {
+        this.#runtimeConfig = config;
+    }
+
+    getRuntimeConfig(): RuntimeConfig | undefined {
+        return this.#runtimeConfig;
     }
 
     #restore(): void {

@@ -6,6 +6,9 @@ export interface LastPayloadData {
     version?: number;
 }
 
+// Entity settings changed by update-config nodes
+export type RuntimeConfig = Record<string, any>;
+
 export interface NodeData {
     isEnabled: boolean;
     lastPayload: LastPayloadData;

@@ -58,9 +58,6 @@ export default class EntityIntegration extends Integration {
     protected readonly deviceConfigNode?: DeviceConfigNode;
     protected readonly entityConfigNode: EntityConfigNode;
     #entityRefHeld = false;
-    // Settings changed by update-config nodes. Kept in memory, so a deploy of
-    // the entity config or a Node-RED restart goes back to the editor's.
-    #runtimeHaConfig: Record<string, any> = {};
 
     constructor(props: EntityIntegrationConstructor) {
         super(props);
@@ -382,7 +379,7 @@ export default class EntityIntegration extends Integration {
 
     /** The settings changed by update-config nodes */
     public getRuntimeHaConfig(): Record<string, any> {
-        return this.#runtimeHaConfig;
+        return this.state.getRuntimeConfig() ?? {};
     }
 
     /**
@@ -394,13 +391,16 @@ export default class EntityIntegration extends Integration {
      *
      * @param haConfig - The settings that were sent to Home Assistant.
      */
-    public saveRuntimeHaConfig(haConfig: Record<string, any>) {
+    public async saveRuntimeHaConfig(haConfig: Record<string, any>) {
         const changes = removeEmptySettings(haConfig);
         if (!Object.keys(changes).length) return;
 
-        this.#runtimeHaConfig = { ...this.#runtimeHaConfig, ...changes };
         this.resetHaConfigInContext({
             ...this.getHaConfigFromContext(),
+            ...changes,
+        });
+        await this.state.setRuntimeConfig({
+            ...this.state.getRuntimeConfig(),
             ...changes,
         });
     }
@@ -424,11 +424,11 @@ export default class EntityIntegration extends Integration {
     }
 
     /** Forget the settings changed at runtime */
-    public clearRuntimeHaConfig() {
+    public async clearRuntimeHaConfig() {
         this.resetHaConfigInContext(
             createHaConfig(this.entityConfigNode.config.haConfig),
         );
-        this.#runtimeHaConfig = {};
+        await this.state.setRuntimeConfig(undefined);
     }
 
     /**

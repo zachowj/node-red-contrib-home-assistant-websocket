@@ -16,7 +16,13 @@ import {
 } from './ContextStores';
 import { LastPayloadData, NodeData, PACKAGE_NAME } from './types';
 
-export { LastPayloadData, NodeData, PACKAGE_NAME, StorageData } from './types';
+export {
+    LastPayloadData,
+    NodeData,
+    PACKAGE_NAME,
+    RuntimeConfig,
+    StorageData,
+} from './types';
 export const STORE_SETTING = `${PACKAGE_NAME}.contextStore`;
 export const PERSISTENT_STORES_SETTING = `${PACKAGE_NAME}.persistentContextStores`;
 export const MIGRATION_NOTIFICATION_SETTING = `${PACKAGE_NAME}.contextMigrationNotificationPending`;

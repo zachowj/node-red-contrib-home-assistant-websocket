@@ -6,6 +6,7 @@ import { mock } from 'vitest-mock-extended';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import InputService from '../../../../src/common/services/InputService';
+import { RuntimeConfig } from '../../../../src/common/services/StorageService';
 import State from '../../../../src/common/State';
 import Status from '../../../../src/common/status/Status';
 import { EntityType } from '../../../../src/const';
@@ -36,10 +37,16 @@ const homeAssistant = new HomeAssistant({
 });
 
 function createIntegration(entityConfigNode: EntityConfigNode) {
+    let runtimeConfig: RuntimeConfig | undefined;
+    const state = mock<State>();
+    state.getRuntimeConfig.mockImplementation(() => runtimeConfig);
+    state.setRuntimeConfig.mockImplementation(async (config) => {
+        runtimeConfig = config;
+    });
     return new InputEntityIntegration({
         clientEvents: mock(),
         homeAssistant,
-        state: mock<State>(),
+        state,
         entityConfigNode,
     });
 }
@@ -318,7 +325,7 @@ describe('UpdateConfigController', function () {
         const input = createUpdateConfigNode(own.integration);
         await input({ maxValue: 50, unitOfMeasurement: '%' });
 
-        // A deploy creates a new integration, with the same node context
+        // A deploy creates a new integration and state, with the same node context
         await register(createIntegration(own.node));
 
         const config = { min_value: 0, max_value: 10 };
