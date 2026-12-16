@@ -69,6 +69,7 @@ export enum IssueType {
     EntityId = 'entityId',
     FloorId = 'floorId',
     InvalidAction = 'invalidAction',
+    InvalidConfig = 'invalidConfig',
     LabelId = 'labelId',
     StateId = 'stateId',
     TagId = 'tagId',

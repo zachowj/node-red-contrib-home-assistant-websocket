@@ -38,6 +38,14 @@ otherwise, it will be sent to the "blocked" output.
 
 - [Conditionals](/guide/conditionals.md)
 
+#### Home Assistant State Boolean
+
+In this node, [Home Assistant State Boolean](/guide/conditionals.md#home-assistant-state-boolean) only works with `in` and `not in`.
+
+With [State Type](#state-type) set to Boolean the state is converted to `true` or `false` before it's compared, so compare it with `is` or `is not` and the boolean value `true` or `false` instead.
+
+Saved conditions and custom outputs are migrated automatically: those that used `is` or `is not` with this type, and with State Type set to Boolean, those that used `in` or `not in` as well. Rows that can't be migrated are listed with the Home Assistant issues.
+
 ### Custom Outputs
 
 All the above conditions need to be true for any custom outputs to be sent,

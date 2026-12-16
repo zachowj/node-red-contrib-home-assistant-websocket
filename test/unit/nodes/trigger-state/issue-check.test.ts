@@ -14,7 +14,10 @@ import { setRED } from '../../../../src/globals';
 import { homeAssistantConnections } from '../../../../src/homeAssistant';
 import { TriggerStateProperties } from '../../../../src/nodes/trigger-state';
 import {
+    ComparatorPropertyType,
     Constraint,
+    CustomOutput,
+    MessageType,
     PropertyType,
     TargetType,
 } from '../../../../src/nodes/trigger-state/const';
@@ -156,5 +159,111 @@ describe('trigger-state issueCheck', () => {
             'sensor.dup',
             'sensor.missing',
         ]);
+    });
+
+    describe('habool rows', () => {
+        const thisEntity = (overrides: Partial<Constraint> = {}) =>
+            makeConstraint({
+                targetType: TargetType.ThisEntity,
+                targetValue: '',
+                comparatorValueDatatype: 'habool' as TypedInputTypes,
+                comparatorValue: '',
+                ...overrides,
+            });
+        const output = (
+            overrides: Partial<CustomOutput> = {},
+        ): CustomOutput => ({
+            messageType: MessageType.Default,
+            messageValue: '',
+            messageValueType: TypedInputTypes.JSON,
+            comparatorPropertyType: ComparatorPropertyType.CurrentState,
+            comparatorPropertyValue: 'new_state.state',
+            comparatorType: ComparatorType.Includes,
+            comparatorValue: '',
+            comparatorValueDataType: 'habool' as TypedInputTypes,
+            ...overrides,
+        });
+        const issue = (key: string, identity: string, row: number) => ({
+            type: IssueType.InvalidConfig,
+            identity,
+            message: `trigger-state.issue.${key}:{"row":${row}}`,
+        });
+
+        it.each(['<', '<=', '>', '>='] as ComparatorType[])(
+            'reports %s in a condition and in an output',
+            (comparatorType) => {
+                const issues = issueCheck(
+                    makeConfig({
+                        constraints: [
+                            thisEntity({
+                                comparatorType: ComparatorType.Includes,
+                            }),
+                            thisEntity({ comparatorType }),
+                        ],
+                        customOutputs: [output({ comparatorType })],
+                    }),
+                );
+
+                expect(issues).toEqual([
+                    issue('habool_comparator_condition', 'condition-2', 2),
+                    issue('habool_comparator_output', 'output-1', 1),
+                ]);
+            },
+        );
+
+        it('reports nothing for includes or does not include', () => {
+            const issues = issueCheck(
+                makeConfig({
+                    constraints: [
+                        thisEntity({ comparatorType: ComparatorType.Includes }),
+                    ],
+                    customOutputs: [
+                        output({
+                            comparatorType: ComparatorType.DoesNotInclude,
+                        }),
+                    ],
+                }),
+            );
+
+            expect(issues).toEqual([]);
+        });
+
+        it('reports any comparator on a cast state', () => {
+            const issues = issueCheck(
+                makeConfig({
+                    stateType: TransformType.Home_Assistant_Boolean,
+                    constraints: [
+                        thisEntity({ comparatorType: ComparatorType.Includes }),
+                        thisEntity({
+                            targetType: TargetType.EntityId,
+                            targetValue: 'sensor.known',
+                            comparatorType: ComparatorType.Includes,
+                        }),
+                    ],
+                    customOutputs: [output()],
+                }),
+            );
+
+            expect(issues).toEqual([
+                issue('habool_cast_state_condition', 'condition-1', 1),
+                issue('habool_cast_state_output', 'output-1', 1),
+            ]);
+        });
+
+        it('reports nothing for an output that is always sent', () => {
+            const issues = issueCheck(
+                makeConfig({
+                    customOutputs: [
+                        output({
+                            comparatorPropertyType:
+                                ComparatorPropertyType.Always,
+                            comparatorType: ComparatorType.IsLessThan,
+                        }),
+                    ],
+                }),
+            );
+
+            expect(issues).toEqual([]);
+        });
     });
 });

@@ -195,8 +195,191 @@ describe('Migrations - Trigger State Node', function () {
         });
     });
 
+    describe('Version 6', function () {
+        const up = (schema: unknown) =>
+            migrations.find((m) => m.version === 6)?.up(schema) as any;
+
+        const constraint = (
+            comparatorType: string,
+            comparatorValueDatatype = 'habool',
+            overrides: Record<string, unknown> = {},
+        ) => ({
+            targetType: 'this_entity',
+            targetValue: '',
+            propertyType: 'current_state',
+            propertyValue: 'new_state.state',
+            comparatorType,
+            comparatorValueDatatype,
+            comparatorValue: '',
+            ...overrides,
+        });
+
+        const output = (
+            comparatorType: string,
+            comparatorValueDataType = 'habool',
+            overrides: Record<string, unknown> = {},
+        ) => ({
+            messageType: 'default',
+            messageValue: '',
+            messageValueType: 'json',
+            comparatorPropertyType: 'current_state',
+            comparatorPropertyValue: 'new_state.state',
+            comparatorType,
+            comparatorValue: '',
+            comparatorValueDataType,
+            ...overrides,
+        });
+
+        const config = (stateType: string, rows: any) => ({
+            ...VERSION_5,
+            stateType,
+            constraints: [],
+            customOutputs: [],
+            ...rows,
+        });
+
+        it.each([
+            ['is', 'includes'],
+            ['is_not', 'does_not_include'],
+        ])('should change %s + habool to %s', function (from, to) {
+            const migratedSchema = up(
+                config('str', {
+                    constraints: [constraint(from)],
+                    customOutputs: [output(from)],
+                }),
+            );
+
+            expect(migratedSchema.version).toBe(6);
+            expect(migratedSchema.constraints).toEqual([constraint(to)]);
+            expect(migratedSchema.customOutputs).toEqual([output(to)]);
+        });
+
+        it.each(['str', 'habool'])(
+            'should leave other rows unchanged with state type %s',
+            function (stateType) {
+                const rows = {
+                    constraints: [
+                        constraint('is', 'str'),
+                        constraint('includes', 'str'),
+                        constraint('<'),
+                        constraint('<='),
+                        constraint('>'),
+                        constraint('>='),
+                    ],
+                    customOutputs: [output('is_not', 'str'), output('<')],
+                };
+
+                const migratedSchema = up(config(stateType, rows));
+
+                expect(migratedSchema.constraints).toEqual(rows.constraints);
+                expect(migratedSchema.customOutputs).toEqual(
+                    rows.customOutputs,
+                );
+            },
+        );
+
+        it('should leave includes + habool unchanged when the state is not cast', function () {
+            const rows = {
+                constraints: [constraint('includes')],
+                customOutputs: [output('does_not_include')],
+            };
+
+            const migratedSchema = up(config('str', rows));
+
+            expect(migratedSchema.constraints).toEqual(rows.constraints);
+            expect(migratedSchema.customOutputs).toEqual(rows.customOutputs);
+        });
+
+        it.each([
+            ['is', 'is'],
+            ['includes', 'is'],
+            ['is_not', 'is_not'],
+            ['does_not_include', 'is_not'],
+        ])(
+            'should change %s + habool on a cast state to %s true',
+            function (from, to) {
+                const previous = {
+                    propertyType: 'previous_state',
+                    propertyValue: 'old_state.state',
+                };
+                const onProperty = {
+                    comparatorPropertyType: 'property',
+                    comparatorPropertyValue: 'old_state.state',
+                };
+                const migratedSchema = up(
+                    config('habool', {
+                        constraints: [
+                            constraint(from),
+                            constraint(from, 'habool', previous),
+                        ],
+                        customOutputs: [
+                            output(from),
+                            output(from, 'habool', onProperty),
+                        ],
+                    }),
+                );
+
+                const value = { comparatorValue: 'true' };
+                expect(migratedSchema.constraints).toEqual([
+                    constraint(to, 'bool', value),
+                    constraint(to, 'bool', { ...previous, ...value }),
+                ]);
+                expect(migratedSchema.customOutputs).toEqual([
+                    output(to, 'bool', value),
+                    output(to, 'bool', { ...onProperty, ...value }),
+                ]);
+            },
+        );
+
+        it('should use the not cast rules for rows that are not on a cast state', function () {
+            const otherEntity = {
+                targetType: 'entity_id',
+                targetValue: 'sensor.other',
+            };
+            const attribute = {
+                propertyType: 'property',
+                propertyValue: 'new_state.attributes.friendly_name',
+            };
+            const always = {
+                comparatorPropertyType: 'always',
+                comparatorPropertyValue: '',
+            };
+            const migratedSchema = up(
+                config('habool', {
+                    constraints: [
+                        constraint('is', 'habool', otherEntity),
+                        constraint('is', 'habool', attribute),
+                    ],
+                    customOutputs: [output('is_not', 'habool', always)],
+                }),
+            );
+
+            expect(migratedSchema.constraints).toEqual([
+                constraint('includes', 'habool', otherEntity),
+                constraint('includes', 'habool', attribute),
+            ]);
+            expect(migratedSchema.customOutputs).toEqual([
+                output('does_not_include', 'habool', always),
+            ]);
+        });
+
+        it.each(['str', 'habool'])(
+            'should not change a migrated config with state type %s',
+            function (stateType) {
+                const once = up(
+                    config(stateType, {
+                        constraints: [constraint('is')],
+                        customOutputs: [output('does_not_include')],
+                    }),
+                );
+
+                expect(up(once)).toEqual(once);
+            },
+        );
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_5);
+        expect(migratedSchema).toEqual({ ...VERSION_5, version: 6 });
     });
 });
