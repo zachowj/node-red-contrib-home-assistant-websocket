@@ -90,6 +90,7 @@ describe('entity config editor', () => {
 
     it('hides the type of an existing config', () => {
         vi.mocked(RED.nodes.node).mockReturnValue({ id: 'abc123' } as any);
+        vi.spyOn(jQuery, 'getJSON').mockReturnValue({ done: vi.fn() } as any);
 
         openEditor([], 'sensor');
 
@@ -306,6 +307,64 @@ describe('entity config editor', () => {
                 property: 'object_id',
                 value: 'lamp',
             });
+        });
+    });
+
+    describe('values changed at runtime', () => {
+        let respond: (config: unknown) => void;
+        const getJSON = vi.fn(() => ({
+            done: (callback: typeof respond) => {
+                respond = callback;
+            },
+        }));
+
+        const shownValue = (property: string) =>
+            jQuery(
+                `.ha-config-row[data-property="${property}"] .ha-config-runtime-value`,
+            ).text();
+
+        beforeEach(() => {
+            getJSON.mockClear();
+            vi.spyOn(jQuery, 'getJSON').mockImplementation(getJSON as any);
+            vi.mocked(RED.nodes.node).mockReturnValue({ id: 'abc123' } as any);
+        });
+
+        it('shows the current value only under a changed field', () => {
+            openEditor([
+                { property: 'name', value: 'Lamp' },
+                { property: 'icon', value: 'mdi:sun' },
+            ]);
+            respond({ name: 'Lamp', icon: 'mdi:moon' });
+
+            expect(shownValue('icon')).toContain('mdi:moon');
+            expect(jQuery('.ha-config-runtime-value')).toHaveLength(1);
+        });
+
+        it('shows the values again when the rows are rebuilt', () => {
+            openEditor([]);
+            respond({ name: '<b>New</b>' });
+            jQuery('#node-config-input-entityType').trigger('change');
+
+            expect(shownValue('name')).toContain('<b>New</b>');
+            expect(jQuery('.ha-config-runtime-value')).toHaveLength(1);
+        });
+
+        it('keeps the editor value when saving', () => {
+            const node = openEditor([{ property: 'icon', value: 'mdi:sun' }]);
+            respond({ icon: 'mdi:moon' });
+
+            expect(save(node)).toContainEqual({
+                property: 'icon',
+                value: 'mdi:sun',
+            });
+        });
+
+        it('does not ask for a config that is not in the flow yet', () => {
+            vi.mocked(RED.nodes.node).mockReturnValue(null as any);
+
+            openEditor([]);
+
+            expect(getJSON).not.toHaveBeenCalled();
         });
     });
 });
