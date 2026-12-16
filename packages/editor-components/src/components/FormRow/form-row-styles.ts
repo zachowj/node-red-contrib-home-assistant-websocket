@@ -1,5 +1,7 @@
 import { css } from 'lit';
 
+import { errorStyles, messageStyles } from './error-message.js';
+
 export const errorBorderColor = css`var(
     --red-ui-form-input-border-error-color,
     rgb(214, 97, 95)
@@ -120,18 +122,10 @@ export const formRowStyles = css`
         border-color: ${errorBorderColor};
     }
 
-    .error {
-        color: var(--red-ui-text-color-error, #ad1625);
-    }
-
-    .error,
-    .helper {
-        margin-top: 3px;
-        font-size: 12px;
-        line-height: 16px;
-    }
+    ${errorStyles}
 
     .helper {
+        ${messageStyles}
         color: var(--red-ui-secondary-text-color, #888);
     }
 `;

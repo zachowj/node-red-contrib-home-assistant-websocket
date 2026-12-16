@@ -6,6 +6,7 @@ import Sortable from 'sortablejs';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
+import { errorStyles, renderError } from '../FormRow/error-message.js';
 import { errorBorderColor } from '../FormRow/form-row-styles.js';
 
 /** `update` replaces this row's item; it fires `change`. */
@@ -121,15 +122,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
             border-color: ${errorBorderColor};
         }
 
-        .error {
-            margin-top: 3px;
-            color: var(
-                --nrwc-text-color-error,
-                var(--red-ui-text-color-error, #ad1625)
-            );
-            font-size: 12px;
-            line-height: 16px;
-        }
+        ${errorStyles}
 
         ol {
             margin: 0;
@@ -472,11 +465,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
                         </button>`,
                 )}
             </div>
-            ${
-                this.error
-                    ? html`<div class="error" id="error">${this.error}</div>`
-                    : nothing
-            }
+            ${renderError(this.error)}
             <div class="announcement" role="status">
                 ${this._announcement}
             </div>`;
