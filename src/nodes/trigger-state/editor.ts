@@ -1,9 +1,3 @@
-import {
-    cleanTargets,
-    type HaTargetList,
-    type Targets,
-    type TargetType as ListTargetType,
-} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
@@ -16,10 +10,14 @@ import {
     TypedInputTypes,
 } from '../../const';
 import { element } from '../../editor/element';
+import {
+    getEntityTargets,
+    setEntityTargets,
+    setEntityTargetsServer,
+} from '../../editor/entity-targets-row';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
-import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -165,17 +163,11 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const targetTypes: ListTargetType[] = [
-            IdSelectorType.Entity,
-            IdSelectorType.Substring,
-            IdSelectorType.Regex,
-        ];
-        const targets = element<HaTargetList>('entity-list');
         const conditions =
             element<NREditableList<Constraint>>('constraint-list');
         const outputs = element<NREditableList<OutputRow>>('output-list');
         haServer.init(this, '#node-input-server', (serverId) => {
-            targets.serverId = serverId;
+            setEntityTargetsServer('entity-list', serverId);
             conditions.requestUpdate();
             outputs.requestUpdate();
         });
@@ -184,10 +176,11 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             this.constraints,
             haServer.getSelectedServerId,
         );
-        targets.serverId = haServer.getSelectedServerId();
-        targets.label = i18n('server-state-changed.label.entities');
-        targets.types = targetTypes;
-        targets.value = this.entities as unknown as Targets;
+        setEntityTargets(
+            'entity-list',
+            this.entities,
+            haServer.getSelectedServerId(),
+        );
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         exposeNode.init(this);
@@ -213,11 +206,7 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             element<NREditableList<OutputRow>>('output-list'),
         );
 
-        const targets = element<HaTargetList>('entity-list');
-        this.entities = cleanTargets(
-            targets.value,
-            targets.types,
-        ) as unknown as EntitySelectorList;
+        this.entities = getEntityTargets('entity-list');
     },
 };
 

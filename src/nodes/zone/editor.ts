@@ -11,6 +11,7 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
@@ -29,7 +30,7 @@ interface ZoneEditorNodeProperties extends EditorNodeProperties {
     haConfig: undefined;
 }
 
-const listElement = (id: string) => element<NREditableList>(id);
+const listElement = (id: string) => element<NREditableList<string>>(id);
 
 /** The list's ids as they are stored: no whitespace, blanks or repeats. */
 function cleanIds(id: string): string[] {
@@ -102,6 +103,7 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
                         update(e.detail.value)}
                 ></ha-ws-entity-selector>`;
             rows.value = [...(values ?? [])];
+            requireItems(rows);
         };
 
         haServer.init(this, '#node-input-server', (id) => {

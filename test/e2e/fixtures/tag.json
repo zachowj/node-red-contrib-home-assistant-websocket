@@ -74,7 +74,7 @@
     "server": "e2e-server",
     "version": 2,
     "exposeAsEntityConfig": "",
-    "tags": [""],
+    "tags": [],
     "devices": [],
     "outputProperties": [
       {

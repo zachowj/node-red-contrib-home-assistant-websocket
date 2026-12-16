@@ -17,8 +17,10 @@ import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
+import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
+import { isNonBlank } from '../../helpers/utils';
 import { HassTag } from '../../types/home-assistant';
 import { saveEntityType } from '../entity-config/editor/helpers';
 
@@ -62,7 +64,8 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             value: [''],
             required: true,
             validate: function (v) {
-                return !!v.length;
+                // typed as one tag, but Node-RED passes the whole list
+                return (v as unknown as string[]).some(isNonBlank);
             },
         },
         devices: {
@@ -120,6 +123,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
                     update(event.detail.value)}
             ></ha-ws-select>`;
         tagList.value = [...this.tags];
+        requireItems(tagList);
 
         deviceList.label = i18n('ha-tag.label.devices');
         deviceList.createItem = () => '';
@@ -175,16 +179,16 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         insertSocialBar('tag');
     },
     oneditsave: function () {
-        this.tags = Array.from(
-            new Set(element<NREditableList<string>>('tags').value),
-        );
-        this.devices = Array.from(
-            new Set(
-                element<NREditableList<string>>('devices').value.filter(
-                    (value) => value.trim().replace(/\s/g, '').length,
+        const savedList = (id: string) =>
+            Array.from(
+                new Set(
+                    element<NREditableList<string>>(id).value.filter(
+                        isNonBlank,
+                    ),
                 ),
-            ),
-        );
+            );
+        this.tags = savedList('tags');
+        this.devices = savedList('devices');
         this.outputProperties = getOutputProperties('tag-outputs');
     },
 };

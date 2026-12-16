@@ -1,6 +1,7 @@
 import { CSSResultGroup, html, LitElement, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
 
+import { renderError } from './error-message.js';
 import { formRowStyles } from './form-row-styles.js';
 
 const FOCUSABLE = 'input, select, textarea, button, [tabindex]';
@@ -86,11 +87,7 @@ export abstract class FormRow extends LitElement {
 
     /** The error and helper texts that `describedBy` points at. */
     protected renderMessages() {
-        return html`${
-            this.error
-                ? html`<div class="error" id="error">${this.error}</div>`
-                : nothing
-        }${
+        return html`${renderError(this.error)}${
             this.helper
                 ? html`<div class="helper" id="helper">${this.helper}</div>`
                 : nothing

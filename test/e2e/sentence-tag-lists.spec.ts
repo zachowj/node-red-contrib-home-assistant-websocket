@@ -8,6 +8,8 @@ import {
     test,
 } from './helpers/editor';
 
+declare const RED: any;
+
 test('a fresh sentence tray opens at a usable width and can be resized', async ({
     editor,
 }) => {
@@ -162,4 +164,28 @@ test('tag lists keep refresh in the header and clean values on save', async ({
         tags: ['tag-evening'],
         devices: ['device-thermometer', 'device-custom'],
     });
+});
+
+test('a tag node with only blank tags is invalid and saves none', async ({
+    editor,
+}) => {
+    // as a flow saved before blanks were dropped, or a new node, holds them
+    const id = 'tag-blank';
+    await editor.evaluate((id) => {
+        const source = RED.nodes.node('tag-empty-lists');
+        const [config] = RED.nodes.createExportableNodeSet([source]);
+        RED.nodes.import([{ ...config, id, tags: [''] }]);
+    }, id);
+    const isValid = () => editor.evaluate((id) => RED.nodes.node(id).valid, id);
+
+    expect(await isValid()).toBe(false);
+    expect((await exportNode(editor, id)).tags).toEqual(['']);
+
+    await openNode(editor, id);
+    await expect(editor.locator('#tags #error')).toHaveText('Required');
+    await expect(editor.locator('#devices #error')).toHaveCount(0);
+    await done(editor);
+
+    expect((await exportNode(editor, id)).tags).toEqual([]);
+    expect(await isValid()).toBe(false);
 });

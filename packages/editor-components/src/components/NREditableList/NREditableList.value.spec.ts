@@ -172,4 +172,35 @@ describe('ha-ws-editable-list value contract', () => {
         await el.updateComplete;
         expect(empty()).toBeUndefined();
     });
+
+    it('marks the list and shows the error only while it has one', async () => {
+        const { el, events } = create();
+        document.body.append(el);
+        await el.updateComplete;
+        const list = el.shadowRoot!.querySelector('ol')!;
+        const state = () => ({
+            invalid: list.getAttribute('aria-invalid'),
+            describedBy: list.getAttribute('aria-describedby'),
+            error: el.shadowRoot!.querySelector('#error')?.textContent,
+        });
+        const none = { invalid: null, describedBy: null, error: undefined };
+
+        expect(state()).toEqual(none);
+        expect(list.getAttribute('aria-required')).toBeNull();
+
+        el.error = 'Required';
+        el.required = true;
+        await el.updateComplete;
+        expect(state()).toEqual({
+            invalid: 'true',
+            describedBy: 'error',
+            error: 'Required',
+        });
+        expect(list.getAttribute('aria-required')).toBe('true');
+
+        el.error = '';
+        await el.updateComplete;
+        expect(state()).toEqual(none);
+        expect(events).toEqual([]);
+    });
 });
