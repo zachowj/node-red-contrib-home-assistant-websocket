@@ -97,7 +97,7 @@ describe('ha-ws-conditions-editor menus', () => {
         await openMore(el, 1);
         await press(el, '{ArrowDown}{Enter}');
         await openMore(el, 0);
-        expect(itemLabels(el)).toEqual(['Copy', 'Paste']);
+        expect(itemLabels(el)).toEqual(['Copy', 'Paste', 'Delete all']);
     });
 
     it('expands only the trigger of the open menu, and returns focus on Escape', async () => {
@@ -168,6 +168,24 @@ describe('ha-ws-conditions-editor menus', () => {
             expect(focused(el)).toBe(moreButtons(el)[0]);
         },
     );
+
+    it('clears the tree with Delete all and focuses Add Condition', async () => {
+        const el = await mount();
+        el.setConditions({
+            condition: 'or',
+            conditions: [context('a'), context('b')],
+        });
+        await el.updateComplete;
+
+        await openMore(el, 0);
+        await press(el, '{End}{Enter}');
+
+        expect(el.getConditions()).toEqual({
+            condition: 'and',
+            conditions: [],
+        });
+        expect(focused(el)).toBe(addButton(el));
+    });
 
     it('adds a condition of the type picked from the Add Condition menu', async () => {
         const el = await mount();

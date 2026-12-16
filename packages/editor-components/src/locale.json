@@ -11,6 +11,7 @@
       "copy": "Copy",
       "cut": "Cut",
       "delete": "Delete",
+      "deleteAll": "Delete all",
       "duplicate": "Duplicate",
       "more": "More options",
       "paste": "Paste"

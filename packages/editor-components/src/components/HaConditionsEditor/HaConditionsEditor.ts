@@ -74,7 +74,8 @@ const EXPRESSION_TYPES = ['jsonata'];
 
 const GROUP_OPERATORS = ['and', 'or', 'not'] as const;
 
-type MenuAction = 'addCast' | 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete';
+type MenuAction =
+    'addCast' | 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete' | 'deleteAll';
 
 /** The one menu open in the editor: a ⋮ button's, or an Add Condition's. */
 interface OpenMenu {
@@ -941,6 +942,19 @@ export class HaConditionsEditor extends LitElement {
         this._emitChange();
     }
 
+    /**
+     * Empties the tree. The root's operator goes back to `and`, as its select
+     * is hidden while the tree is empty.
+     */
+    private _deleteAllConditions() {
+        this._internalConditions = {
+            ...this._internalConditions,
+            condition: 'and',
+            conditions: [],
+        };
+        this._emitChange();
+    }
+
     // ===== Value Management =====
 
     private _newValue(): ConditionValue {
@@ -1568,6 +1582,10 @@ export class HaConditionsEditor extends LitElement {
             ...(isRoot ? [] : [item('cut')]),
             ...(HaConditionsEditor._sharedClipboard ? [item('paste')] : []),
             ...(isRoot ? [] : [item('delete', { danger: true })]),
+            // An empty root still has a menu when there is something to paste
+            ...(isRoot && this._internalConditions.conditions.length
+                ? [item('deleteAll', { danger: true })]
+                : []),
         ];
     }
 
@@ -1601,6 +1619,10 @@ export class HaConditionsEditor extends LitElement {
             case 'delete':
                 this._deleteCondition(path);
                 this._focusMenuButton(path.slice(0, -1));
+                break;
+            case 'deleteAll':
+                this._deleteAllConditions();
+                this._focusMenuButton(path);
                 break;
         }
     }
