@@ -183,6 +183,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         setOutputProperties('wait-until-outputs', this.outputProperties, [
             'entity',
             'timeSinceChangedMs',
+            'timedOut',
         ]);
 
         insertSocialBar('wait-until');

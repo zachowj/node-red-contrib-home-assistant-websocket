@@ -102,6 +102,12 @@
         "valueType": "timeSinceChangedMs"
       },
       {
+        "property": "timedOut",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "timedOut"
+      },
+      {
         "property": "entity",
         "propertyType": "msg",
         "value": "sensor.kitchen_temperature",

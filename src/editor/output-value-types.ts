@@ -39,6 +39,7 @@ const customTypes: { [key: string]: EditorWidgetTypedInputTypeDefinition } = {
     receivedData: { value: 'data', label: 'received data', hasValue: false },
     sentData: { value: 'data', label: 'sent data', hasValue: false },
     tagId: { value: 'triggerId', label: 'tag id', hasValue: false },
+    timedOut: { value: 'timedOut', label: 'timed out', hasValue: false },
     timeSinceChangedMs: {
         value: 'timeSinceChangedMs',
         label: 'time since changed (ms)',

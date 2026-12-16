@@ -100,3 +100,4 @@ Value types:
 
 - `entity`: entity data of the triggered entity. Will be `undefined` if multiple entities are selected and the timeout occurs.
 - `config`: config properties of the node
+- `timed out`: `true` when the message is sent from the timed out output, `false` when the condition was met.

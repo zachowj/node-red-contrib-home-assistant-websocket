@@ -147,6 +147,7 @@ export enum TypedInputTypes {
     TimeSinceChangedMs = 'timeSinceChangedMs',
     CalendarItem = 'calendarItem',
     DeviceId = 'deviceId',
+    TimedOut = 'timedOut',
     Enviroment = 'env',
 }
 

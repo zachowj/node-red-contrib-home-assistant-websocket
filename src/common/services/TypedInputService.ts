@@ -27,6 +27,7 @@ export interface TypedInputProps {
     prevEntity?: TypedInputEntity | null;
     previousValue?: unknown;
     results?: unknown;
+    timedOut?: boolean;
     triggerId?: string;
     value?: unknown;
 }
@@ -51,6 +52,7 @@ type PropBackedTypes = {
     [TypedInputTypes.PrevEntity]: 'prevEntity';
     [TypedInputTypes.PreviousValue]: 'previousValue';
     [TypedInputTypes.Results]: 'results';
+    [TypedInputTypes.TimedOut]: 'timedOut';
     [TypedInputTypes.TimeSinceChangedMs]: 'entity';
     [TypedInputTypes.TriggerId]: 'triggerId';
     [TypedInputTypes.Value]: 'value';
@@ -68,6 +70,7 @@ const PROP_BACKED_TYPES: PropBackedTypes = {
     [TypedInputTypes.PrevEntity]: 'prevEntity',
     [TypedInputTypes.PreviousValue]: 'previousValue',
     [TypedInputTypes.Results]: 'results',
+    [TypedInputTypes.TimedOut]: 'timedOut',
     [TypedInputTypes.TimeSinceChangedMs]: 'entity',
     [TypedInputTypes.TriggerId]: 'triggerId',
     [TypedInputTypes.Value]: 'value',

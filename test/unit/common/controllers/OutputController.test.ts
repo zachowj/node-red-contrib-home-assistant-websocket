@@ -53,6 +53,7 @@ describe('OutputController.setCustomOutputs', function () {
         TypedInputTypes.EventData,
         TypedInputTypes.Value,
         TypedInputTypes.TriggerId,
+        TypedInputTypes.TimedOut,
     ])('warns when %s data is not provided', async function (valueType) {
         const { controller, node } = setup(undefined);
 

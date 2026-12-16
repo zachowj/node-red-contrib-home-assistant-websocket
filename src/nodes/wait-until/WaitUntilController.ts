@@ -70,7 +70,7 @@ export const resetSchema = Joi.object({
 export default class WaitUntil extends InputOutputController<
     WaitUntilNode,
     WaitUntilNodeProperties,
-    Provides<'entity'>
+    Provides<'entity' | 'timedOut'>
 > {
     #comparatorService: ComparatorService;
     #clientEvents: ClientEvents;
@@ -109,7 +109,7 @@ export default class WaitUntil extends InputOutputController<
             await this.setCustomOutputs(
                 this.node.config.outputProperties,
                 wait.message,
-                { entity },
+                { entity, timedOut: outcome === 'timeout' },
             );
         } catch (e) {
             // A reset already completed this input
