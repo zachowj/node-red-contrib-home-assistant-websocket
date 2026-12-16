@@ -17,7 +17,10 @@ export function dataValidator() {
         opt?: { label?: string },
     ): boolean {
         // the open dialog's type isn't on the node until Done is clicked
-        const type = $('#node-input-dataType').val() || this.dataType;
+        const input = document.querySelector<HTMLInputElement>(
+            '#node-input-dataType',
+        );
+        const type = input?.value || this.dataType;
 
         if (value === '') return true;
         // Either style of tag passes, whichever one the node renders
