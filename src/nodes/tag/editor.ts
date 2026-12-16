@@ -17,6 +17,7 @@ import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
+import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
@@ -122,6 +123,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
                     update(event.detail.value)}
             ></ha-ws-select>`;
         tagList.value = [...this.tags];
+        requireItems(tagList);
 
         deviceList.label = i18n('ha-tag.label.devices');
         deviceList.createItem = () => '';

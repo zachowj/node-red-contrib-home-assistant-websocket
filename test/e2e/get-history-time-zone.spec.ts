@@ -161,6 +161,34 @@ test('zone: saves picked and typed ids, cleaned up', async ({ editor }) => {
     });
 });
 
+test('zone: says that a list with no value is required', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'zone-default');
+    const list = editor.locator('#zone-entities');
+    const rows = list.getByRole('list');
+    const error = list.locator('#error');
+    const zonesError = editor.locator('#zone-zones #error');
+    await expect(list.locator('.field')).toContainText('Alex');
+    await expect(error).toHaveCount(0);
+    await expect(zonesError).toHaveCount(0);
+    await expect(rows).not.toHaveAttribute('aria-invalid');
+
+    // removing the last value brings it up, and a blank row keeps it
+    await list.getByRole('button', { name: 'Remove' }).click();
+    await expect(error).toHaveText('Required');
+    await list.getByRole('button', { name: 'Add' }).click();
+    await expect(error).toHaveText('Required');
+    await expect(rows).toHaveAttribute('aria-invalid', 'true');
+    await expect(rows).toHaveAttribute('aria-required', 'true');
+    await expect(rows).toHaveAccessibleDescription('Required');
+    await expect(zonesError).toHaveCount(0);
+
+    await list.locator('.field').click();
+    await list.locator('[role="option"]').filter({ hasText: 'Alex' }).click();
+    await expect(error).toHaveCount(0);
+    await expect(rows).not.toHaveAttribute('aria-invalid');
+});
+
 test('zone: each list offers its own domains', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'zone-default');
