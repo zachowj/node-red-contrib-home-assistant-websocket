@@ -8,12 +8,6 @@ import {
     type HaConditionsEditor,
     isValidConditions,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
-import {
-    cleanTargets,
-    type HaTargetList,
-    type Targets,
-    type TargetType,
-} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
@@ -28,6 +22,11 @@ import {
 } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
+import {
+    getEntityTargets,
+    setEntityTargets,
+    setEntityTargetsServer,
+} from '../../editor/entity-targets-row';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -244,23 +243,18 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const targetTypes: TargetType[] = [
-            IdSelectorType.Entity,
-            IdSelectorType.Substring,
-            IdSelectorType.Regex,
-        ];
-        const targets = element<HaTargetList>('entity-list');
         const conditions = element<HaConditionsEditor>(
             'events-state-conditions',
         );
         haServer.init(this, '#node-input-server', (serverId) => {
-            targets.serverId = serverId;
+            setEntityTargetsServer('entity-list', serverId);
             conditions.serverId = serverId;
         });
-        targets.serverId = haServer.getSelectedServerId();
-        targets.label = i18n('server-state-changed.label.entities');
-        targets.types = targetTypes;
-        targets.value = this.entities as unknown as Targets;
+        setEntityTargets(
+            'entity-list',
+            this.entities,
+            haServer.getSelectedServerId(),
+        );
 
         conditions.serverId = haServer.getSelectedServerId();
         conditions.conditionTypes = conditionTypes();
@@ -294,11 +288,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         this.conditions = element<HaConditionsEditor>('events-state-conditions')
             .value as ConditionGroup;
         $('#node-input-outputs').val(hasConditions(this.conditions) ? 2 : 1);
-        const targets = element<HaTargetList>('entity-list');
-        this.entities = cleanTargets(
-            targets.value,
-            targets.types,
-        ) as unknown as EntitySelectorList;
+        this.entities = getEntityTargets('entity-list');
 
         this.outputProperties = getOutputProperties('events-state-outputs');
     },
