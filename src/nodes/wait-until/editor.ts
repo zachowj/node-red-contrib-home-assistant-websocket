@@ -4,18 +4,17 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
-import {
-    cleanTargets,
-    type HaTargetList,
-    type Targets,
-    type TargetType,
-} from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
+import {
+    getEntityTargets,
+    setEntityTargets,
+    setEntityTargetsServer,
+} from '../../editor/entity-targets-row';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
@@ -92,23 +91,18 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const targetTypes: TargetType[] = [
-            IdSelectorType.Entity,
-            IdSelectorType.Substring,
-            IdSelectorType.Regex,
-        ];
-        const targets = element<HaTargetList>('entity-list');
         const property = element<HaPropertyCombobox>('node-input-property');
         haServer.init(this, '#node-input-server', (serverId) => {
-            targets.serverId = serverId;
+            setEntityTargetsServer('entity-list', serverId);
             property.serverId = serverId;
         });
-        targets.serverId = haServer.getSelectedServerId();
-        targets.label = i18n('server-state-changed.label.entities');
-        targets.types = targetTypes;
-        targets.value = this.entities as unknown as Targets;
+        setEntityTargets(
+            'entity-list',
+            this.entities,
+            haServer.getSelectedServerId(),
+        );
 
-        property.serverId = targets.serverId;
+        property.serverId = haServer.getSelectedServerId();
         property.label = i18n('ha-wait-until.label.wait_until');
         property.placeholder = i18n('ha-wait-until.placeholder.property');
 
@@ -194,11 +188,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         insertSocialBar('wait-until');
     },
     oneditsave: function () {
-        const targets = element<HaTargetList>('entity-list');
-        this.entities = cleanTargets(
-            targets.value,
-            targets.types,
-        ) as unknown as EntitySelectorList;
+        this.entities = getEntityTargets('entity-list');
 
         // timeout
         const timeoutType = $('#node-input-timeoutType').val() as string;
