@@ -29,7 +29,7 @@ Use a **route** when the editor needs the data occasionally, the server doesn't 
 
 Follow the shape of the translations and icons routes:
 
-1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. Once the server lookup has found the server, it returns 200 with `{}`, not an error status, when Home Assistant isn't connected or the command fails.
+1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. Once the server lookup has found the server, it returns 200 with `{}`, not an error status, when Home Assistant isn't connected or the command fails. The `mdi` route is an exception: it sends no command and serves icon paths from the bundled `@mdi/js`, which the cache loads once and never clears.
 2. **One cached method** on the server-side frontend resource cache (`src/homeAssistant/FrontendResources.ts`, one per Home Assistant client), cleared the same way as the rest of the cache: on connection open/close and on Home Assistant's `component_loaded` event.
 3. **One function** on the editor resource helper (`src/editor/haResources.ts`), so every node gets the same session caching, shared pending requests and quiet failure.
 
@@ -38,7 +38,7 @@ Follow the shape of the translations and icons routes:
 Follow the shape of `src/nodes/config-server/Comms.ts`:
 
 1. **Published by the server config node's `Comms`**, in response to a Home Assistant event or a connection event it already listens to, on `homeassistant/<type>/<serverId>`. The editor never sends anything Home Assistant-bound over comms.
-2. **Slimmed to the fields the editor uses.** Never forward whole Home Assistant objects: each field sent is a field every editor user can read.
+2. **Slimmed to the fields the editor uses.** A new topic never forwards whole Home Assistant objects: each field sent is a field every editor user can read. The `areas`, `floors`, `labels` and `services` topics predate this rule and still send them whole.
 3. **Retained** when it is a full snapshot (so a newly opened editor gets it), **not retained and throttled** when it is a stream of changes (as with `entity`).
 4. **Sized for the ingress proxy.** Home Assistant ingress caps a message at 4 MB, and the editor staggers its subscriptions in `src/editor.ts` so retained topics don't arrive together. Keep new snapshots small, and add new subscriptions to that staggered list.
 
