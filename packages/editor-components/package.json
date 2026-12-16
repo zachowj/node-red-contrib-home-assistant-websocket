@@ -11,6 +11,9 @@
       "ha-data-source": [
         "./src/data/ha-data-source.ts"
       ],
+      "mustache-tags": [
+        "./src/utils/mustache-tags.ts"
+      ],
       "template": [
         "./src/utils/template.ts"
       ],
@@ -25,6 +28,7 @@
     "./styles": "./src/styles/nrwc-variables.css",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",
+    "./mustache-tags": "./src/utils/mustache-tags.ts",
     "./ha-data-source": "./src/data/ha-data-source.ts"
   },
   "scripts": {

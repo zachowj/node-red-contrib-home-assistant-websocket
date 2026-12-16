@@ -15,6 +15,7 @@ import {
 import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { isSvgIcon } from '../../utils/icons.js';
+import { hasMustacheTags } from '../../utils/mustache-tags.js';
 import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
@@ -113,6 +114,9 @@ function validatePropertyExpression(expr: string): boolean | string {
     return true;
 }
 
+/** A whole value that Node-RED fills in from the environment. */
+const ENV_VARIABLE = /^\$(\{[^}]+\}|\([a-z_]\w*\))$/i;
+
 /** Like `CSS.escape`, which jsdom lacks. */
 function escapeId(id: string): string {
     return id.replace(/[^\w-]/g, '\\$&');
@@ -199,6 +203,10 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
     @property({ type: Boolean }) disabled = false;
     /** An empty value is valid, whatever the type. */
     @property({ type: Boolean, attribute: 'allow-blank' }) allowBlank = false;
+    /** JSON with Mustache tags isn't checked: the server renders them first. */
+    @property({ type: Boolean, attribute: 'allow-templates' })
+    allowTemplates = false;
+
     /** The stored key of the type, e.g. `valueType`. */
     @property({ attribute: 'type-field' }) typeField = '';
 
@@ -754,6 +762,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             label: 'typedInput.type.json',
             icon: NR_TYPE_ICONS.json,
             validate: (v: string) => {
+                if (ENV_VARIABLE.test(v)) return true;
                 try {
                     JSON.parse(v);
                     return true;
@@ -1130,6 +1139,13 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         if (!validate) return '';
         const value = String(this.value);
         if (this.allowBlank && value === '') return '';
+        if (
+            this.allowTemplates &&
+            this.type === 'json' &&
+            hasMustacheTags(value)
+        ) {
+            return '';
+        }
         if (typeof validate !== 'function') {
             return validate.test(value) ? '' : t('typedInput.error.format');
         }
