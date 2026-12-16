@@ -33,7 +33,7 @@
     "server": "e2e-server",
     "deviceConfig": "",
     "name": "switch-entity name",
-    "version": 6,
+    "version": 7,
     "entityType": "switch",
     "haConfig": [
       {
@@ -42,6 +42,7 @@
       }
     ],
     "resend": false,
+    "persistConfig": false,
     "debugEnabled": false
   },
   {

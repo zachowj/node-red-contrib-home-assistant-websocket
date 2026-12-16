@@ -33,7 +33,7 @@
     "server": "e2e-server",
     "deviceConfig": "",
     "name": "text-entity name",
-    "version": 6,
+    "version": 7,
     "entityType": "text",
     "haConfig": [
       {
@@ -42,6 +42,7 @@
       }
     ],
     "resend": false,
+    "persistConfig": false,
     "debugEnabled": false
   },
   {
@@ -50,7 +51,7 @@
     "server": "e2e-server",
     "deviceConfig": "",
     "name": "text-expose name",
-    "version": 6,
+    "version": 7,
     "entityType": "switch",
     "haConfig": [
       {
@@ -59,6 +60,7 @@
       }
     ],
     "resend": false,
+    "persistConfig": false,
     "debugEnabled": false
   },
   {
