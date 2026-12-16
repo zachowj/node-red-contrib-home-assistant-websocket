@@ -39,7 +39,7 @@
     );
 
     /* --- Text colors --- */
-    --nrwc-text-color: var(--red-ui-node-label-color, #555);
+    --nrwc-text-color: var(--red-ui-form-text-color, #555);
     --nrwc-text-color-secondary: var(--red-ui-secondary-text-color, #888);
     --nrwc-text-color-placeholder: var(
         --red-ui-secondary-text-color-focus,
