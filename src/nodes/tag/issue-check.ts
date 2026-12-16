@@ -2,6 +2,7 @@ import { Issue, IssueType } from '../../common/services/IssueService';
 import { getHomeAssistant } from '../../common/services/IssueService/utils';
 import { NodeType, TAGS_ALL } from '../../const';
 import { RED } from '../../globals';
+import { isNonBlank } from '../../helpers/utils';
 import { NodeProperties } from '../../types/nodes';
 import { TagNodeProperties } from '.';
 
@@ -17,7 +18,7 @@ export default function issueCheck(config: TagNodeProperties): Issue[] {
         state.entity_id.startsWith('tag.'),
     );
     for (const tag of config.tags) {
-        if (tag === TAGS_ALL) {
+        if (tag === TAGS_ALL || !isNonBlank(tag)) {
             continue;
         }
 

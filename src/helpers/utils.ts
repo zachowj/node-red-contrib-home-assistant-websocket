@@ -5,6 +5,11 @@ import { RED } from '../globals';
 import { DeviceNode } from '../nodes/device';
 import { BaseNode } from '../types/nodes';
 
+/** Whether a saved list entry holds something other than whitespace. */
+export function isNonBlank(value: string): boolean {
+    return value.trim().length > 0;
+}
+
 export function shouldInclude(
     targetString: string,
     includeRegex: RegExp | undefined,
