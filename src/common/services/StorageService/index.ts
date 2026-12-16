@@ -273,18 +273,16 @@ export class Storage {
         return nodeId.replace(/\./g, '_');
     }
 
-    public async saveNodeData(
+    public async saveNodeData<K extends keyof NodeData>(
         nodeId: string,
-        key: keyof NodeData,
-        value: boolean | LastPayloadData,
+        key: K,
+        value: NodeData[K],
     ): Promise<void> {
         await this.whenReady();
         await this.#backend!.update((data) => {
             const slug = this.#nodeSlug(nodeId);
             data.nodes[slug] ??= {} as NodeData;
-            if (key === 'isEnabled')
-                data.nodes[slug].isEnabled = value as boolean;
-            else data.nodes[slug].lastPayload = value as LastPayloadData;
+            data.nodes[slug][key] = value;
         });
     }
 
