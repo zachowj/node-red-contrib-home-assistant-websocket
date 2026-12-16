@@ -360,7 +360,7 @@ const processMarkdown = (markdown) => {
     return md.render(markdown);
 };
 
-const __dirname = path.dirname(new URL(import.meta.url).pathname);
+const __dirname = import.meta.dirname;
 
 const buildEditorFiles = async () => {
     const isDevMode = process.argv[2] === 'start';
