@@ -5,6 +5,12 @@
       "entity_id_not_found": "Entity \"__entity_id__\" not found",
       "entity_required": "An entity is required"
     },
+    "issue": {
+      "habool_cast_state_condition": "Condition __row__: Home Assistant State Boolean doesn't work when State Type is boolean. Use \"is\" or \"is not\" with the boolean value true or false.",
+      "habool_cast_state_output": "Custom output __row__: Home Assistant State Boolean doesn't work when State Type is boolean. Use \"is\" or \"is not\" with the boolean value true or false.",
+      "habool_comparator_condition": "Condition __row__: Home Assistant State Boolean only works with \"in\" and \"not in\". Switch the comparator to one of them.",
+      "habool_comparator_output": "Custom output __row__: Home Assistant State Boolean only works with \"in\" and \"not in\". Switch the comparator to one of them."
+    },
     "label": {
       "comparator": "Comparator",
       "comparator_option": {

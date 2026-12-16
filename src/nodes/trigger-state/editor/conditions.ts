@@ -15,7 +15,8 @@ import {
     selectItems,
     statePaths,
     thisEntityPrefixes,
-    valueTypes,
+    valueTypeFor,
+    valueTypesFor,
 } from './options';
 
 const targetTypes = [
@@ -127,11 +128,11 @@ export function setupConditions(
                 .label=${i18n('trigger-state.label.comparator')}
                 .items=${selectItems(comparators)}
                 .value=${constraint.comparatorType}
-                @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value })}
+                @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value, comparatorValueDatatype: valueTypeFor(e.detail.value, current().comparatorValueDatatype) })}
             ></ha-ws-select>
             <ha-ws-typed-input
                 .label=${i18n('trigger-state.label.value')}
-                .types=${valueTypes}
+                .types=${valueTypesFor(constraint.comparatorType)}
                 .type=${constraint.comparatorValueDatatype}
                 .value=${constraint.comparatorValue}
                 @value-changed=${(e: CustomEvent<{ type: TypedInputTypes; value: string }>) => change({ comparatorValueDatatype: e.detail.type, comparatorValue: e.detail.value })}

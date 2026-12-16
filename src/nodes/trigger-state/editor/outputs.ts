@@ -19,7 +19,8 @@ import {
     selectItems,
     statePaths,
     thisEntityPrefixes,
-    valueTypes,
+    valueTypeFor,
+    valueTypesFor,
 } from './options';
 
 /** The allowed and blocked ports, which come before the custom outputs. */
@@ -163,14 +164,14 @@ export function setupOutputs(
                 .items=${selectItems(comparators)}
                 .value=${output.comparatorType}
                 .disabled=${always}
-                @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value })}
+                @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value, comparatorValueDataType: valueTypeFor(e.detail.value, current().output.comparatorValueDataType) })}
             ></ha-ws-select>
             ${
                 always
                     ? html`<span></span>`
                     : html`<ha-ws-typed-input
                           .label=${i18n('trigger-state.label.value')}
-                          .types=${valueTypes}
+                          .types=${valueTypesFor(output.comparatorType)}
                           .type=${output.comparatorValueDataType}
                           .value=${output.comparatorValue}
                           @value-changed=${(e: CustomEvent<{ type: TypedInputTypes; value: string }>) => change({ comparatorValueDataType: e.detail.type, comparatorValue: e.detail.value })}

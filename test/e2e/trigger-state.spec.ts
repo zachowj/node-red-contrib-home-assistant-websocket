@@ -203,7 +203,6 @@ test('the value offers the condition types', async ({ editor }) => {
         'expression',
         'entity.',
         'prev entity.',
-        'Home Assistant State Boolean',
     ]);
     await row.getByRole('option', { name: 'entity.', exact: true }).click();
     await value(row).fill('attributes.friendly_name');
@@ -216,6 +215,29 @@ test('the value offers the condition types', async ({ editor }) => {
             comparatorValue: 'attributes.friendly_name',
         },
     ]);
+});
+
+test('the value types of a condition follow its comparator', async ({
+    editor,
+}) => {
+    await openNode(editor, 'trigger-state-default');
+    const row = rows(editor);
+    await pick(row, 'Comparator', 'in');
+    await pick(row, 'Value', 'Home Assistant State Boolean');
+
+    await pick(row, 'Comparator', '>');
+    await select(row, 'Value').click();
+    await expect(row.getByRole('option')).toHaveText([
+        'number',
+        'expression',
+        'entity.',
+        'prev entity.',
+    ]);
+    await editor.keyboard.press('Escape');
+
+    expect(
+        await savedConstraints(editor, 'trigger-state-default'),
+    ).toMatchObject([{ comparatorType: 'gt', comparatorValueDatatype: 'num' }]);
 });
 
 test('conditions can be edited with the keyboard only', async ({ editor }) => {
@@ -417,8 +439,24 @@ test('an output offers its value types', async ({ editor }) => {
         'expression',
         'entity.',
         'prev entity.',
-        'Home Assistant State Boolean',
     ]);
+});
+
+test('the value types of an output follow its comparator', async ({
+    editor,
+}) => {
+    await openNode(editor, 'trigger-state-wired');
+    const row = outputRows(editor).first();
+    await pick(row, 'Comparator', 'in');
+    await pick(row, 'Value', 'Home Assistant State Boolean');
+    await pick(row, 'Comparator', 'is not');
+
+    expect(
+        (await savedOutputs(editor, 'trigger-state-wired'))[0],
+    ).toMatchObject({
+        comparatorType: 'is_not',
+        comparatorValueDataType: 'str',
+    });
 });
 
 const wiredId = 'trigger-state-wired';

@@ -1,4 +1,37 @@
 import { IdSelectorType } from '../../common/const';
+import { isCastConstraint, isCastOutput } from './castState';
+
+// `is` can't match the list of boolean values that habool stands for
+const listComparators: Record<string, string> = {
+    is: 'includes',
+    is_not: 'does_not_include',
+};
+// and on a cast state, the list can't hold the true or false being compared
+const castComparators: Record<string, string> = {
+    is: 'is',
+    includes: 'is',
+    is_not: 'is_not',
+    does_not_include: 'is_not',
+};
+
+function migrateHaboolRow(
+    row: any,
+    typeField: 'comparatorValueDatatype' | 'comparatorValueDataType',
+    castState: boolean,
+) {
+    if (row[typeField] !== 'habool') return row;
+
+    const comparatorType = (castState ? castComparators : listComparators)[
+        row.comparatorType
+    ];
+    if (!comparatorType) return row;
+
+    return {
+        ...row,
+        comparatorType,
+        ...(castState && { [typeField]: 'bool', comparatorValue: 'true' }),
+    };
+}
 
 export default [
     {
@@ -127,5 +160,26 @@ export default [
 
             return newSchema;
         },
+    },
+    {
+        version: 6,
+        up: (schema: any) => ({
+            ...schema,
+            version: 6,
+            constraints: schema.constraints?.map((constraint: any) =>
+                migrateHaboolRow(
+                    constraint,
+                    'comparatorValueDatatype',
+                    isCastConstraint(schema.stateType, constraint),
+                ),
+            ),
+            customOutputs: schema.customOutputs?.map((output: any) =>
+                migrateHaboolRow(
+                    output,
+                    'comparatorValueDataType',
+                    isCastOutput(schema.stateType, output),
+                ),
+            ),
+        }),
     },
 ];
