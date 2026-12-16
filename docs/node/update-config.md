@@ -2,7 +2,12 @@
 
 The Update Config node allows you to update the configuration of entities within Home Assistant. This node is used for dynamically adjusting the settings of entities, ensuring they stay in sync with your automation requirements.
 
-Changes last until the [entity config](/node/entity-config.md) is deployed again or Node-RED restarts. The entity then goes back to the settings in the editor. The editor always shows its own settings, not the changed ones. If Node-RED loses its connection, or Home Assistant restarts, the changes are sent again when it reconnects.
+The settings in the [entity config](/node/entity-config.md) are the entity's defaults, and this node changes them while a flow is running. The editor always shows its own settings, not the changed ones. If Node-RED loses its connection, or Home Assistant restarts, the changes are sent again when it reconnects.
+
+The entity goes back to the defaults when:
+
+- this node gets a [reset](#reset)
+- the entity config is deployed or Node-RED restarts
 
 ## Configuration
 
@@ -48,6 +53,22 @@ Example of the `msg.payload` object.
 - Type: `string`
 
 The node id of an entity config.
+
+### reset
+
+- Type: `boolean`
+
+Set to `true` to drop all the changes made by this node, and go back to the settings in the entity config. Other properties in the same message are used instead of the defaults.
+
+```json
+{
+  "reset": true
+}
+```
+
+A name, icon, entity picture or unit of measurement that's blank in the entity config isn't cleared straight away. It's cleared the next time the entity is registered, such as when you deploy the entity config or Home Assistant restarts.
+
+If the value of a number or select entity doesn't fit the default limits or options, it changes the same way as when you deploy.
 
 ### icon
 

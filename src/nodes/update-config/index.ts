@@ -27,6 +27,9 @@ export const inputs: NodeInputs = {
         messageProp: 'payload.id',
         configProp: 'entityConfig',
     },
+    reset: {
+        messageProp: 'payload.reset',
+    },
     name: {
         messageProp: 'payload.name',
     },
@@ -58,6 +61,7 @@ export const inputs: NodeInputs = {
 
 export const inputSchema: Joi.ObjectSchema = Joi.object({
     id: Joi.string().required(),
+    reset: Joi.boolean().strict(),
     name: Joi.string().allow(''),
     icon: Joi.string().allow(''),
     entityPicture: Joi.string().allow(''),
