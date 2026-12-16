@@ -6,6 +6,7 @@ import './NRMenu/NRMenu.js';
 import './NRSelect/NRSelect.js';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 // A dark theme: the editor's form text turns light, while the labels of nodes
 // on the canvas stay dark because nodes keep their light fills.
@@ -50,6 +51,28 @@ describe('text colour in a dark theme', () => {
         expect(color(editor.shadowRoot!.querySelector('button.btn')!)).toBe(
             FORM_TEXT,
         );
+    });
+
+    it('keeps a dragged condition and its hovered handle readable', async () => {
+        root.style.setProperty(
+            '--red-ui-secondary-background-hover',
+            'rgb(30, 30, 39)',
+        );
+        const editor = document.createElement('ha-ws-conditions-editor');
+        editor.value = JSON.stringify({
+            condition: 'jsonata',
+            expression: 'true',
+        });
+        document.body.append(editor);
+        await editor.updateComplete;
+        const handle = editor.shadowRoot!.querySelector('.drag-handle')!;
+
+        await userEvent.hover(handle);
+        await expect.poll(() => color(handle)).toBe(FORM_TEXT);
+
+        const card = handle.closest('.condition-row')!;
+        card.classList.add('sortable-chosen');
+        expect(getComputedStyle(card).backgroundColor).toBe('rgb(30, 30, 39)');
     });
 
     it.each(['ha-ws-accordion-item', 'ha-ws-select', 'ha-ws-menu'] as const)(
