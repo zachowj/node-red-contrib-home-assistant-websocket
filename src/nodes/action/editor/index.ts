@@ -16,6 +16,7 @@ import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
 import * as haOutputs from '../../../editor/components/output-properties';
 import { changeEvent, changes, type StoreKind } from '../../../editor/data';
+import { dataValidator } from '../../../editor/data-validator';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haServer from '../../../editor/haserver';
@@ -110,11 +111,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         labelId: { value: [] },
         data: {
             value: '',
-            // @ts-expect-error - DefinitelyTyped is missing this property
-            validate: RED.validators.typedInput({
-                type: 'dateType',
-                allowBlank: true,
-            }),
+            validate: dataValidator(),
         },
         dataType: { value: TypedInputTypes.JSONata },
         mergeContext: { value: '' },
