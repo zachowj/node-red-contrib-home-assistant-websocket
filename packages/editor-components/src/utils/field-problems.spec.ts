@@ -110,6 +110,25 @@ describe('fieldProblems', () => {
         expect(problems).toMatchObject([{ name: 'r', kind: 'expression' }]);
     });
 
+    it('warns of a negative duration unless the selector allows it', () => {
+        const value = { d: { type: 'value', value: { minutes: -5 } } };
+        const plain = { name: 'd', label: 'D', selector: { duration: {} } };
+        const allowed = {
+            name: 'd',
+            label: 'D',
+            selector: { duration: { allow_negative: true } },
+        };
+        expect(fieldProblems(schema(plain), value)).toMatchObject([
+            { name: 'd', kind: 'value' },
+        ]);
+        expect(fieldProblems(schema(allowed), value)).toEqual([]);
+        expect(
+            fieldProblems(schema(plain), {
+                d: { type: 'value', value: { minutes: 5 } },
+            }),
+        ).toEqual([]);
+    });
+
     it('warns of a fixed number outside the range and an unknown option', () => {
         const n = {
             name: 'n',

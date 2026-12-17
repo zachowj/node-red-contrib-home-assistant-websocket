@@ -2,6 +2,7 @@
 // of them make a node invalid.
 
 import {
+    durationConfig,
     type FieldSection,
     type FieldValue,
     FIXED_VALUE,
@@ -117,6 +118,16 @@ export function fieldProblems(
                     (max !== undefined && entry.value > max)
                 ) {
                     add('value', t('fieldForm.problem.range'));
+                }
+            } else if (widget === 'duration') {
+                const { allowNegative } = durationConfig(field.selector);
+                if (
+                    !allowNegative &&
+                    Object.values(entry.value ?? {}).some(
+                        (n) => typeof n === 'number' && n < 0,
+                    )
+                ) {
+                    add('value', t('fieldForm.problem.negative'));
                 }
             } else if (widget === 'structured') {
                 // text that did not parse is kept as typed, as a string

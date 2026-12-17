@@ -60,6 +60,12 @@ export class HaDurationField extends FormRow {
 
     protected override readonly labelFor = 'control';
 
+    protected override willUpdate(changed: Map<PropertyKey, unknown>) {
+        super.willUpdate?.(changed as never);
+        // a value set from outside brings its own unit
+        if (changed.has('value')) this._unit = undefined;
+    }
+
     private get _units(): DurationUnit[] {
         return DURATION_UNITS.filter(
             (unit) =>

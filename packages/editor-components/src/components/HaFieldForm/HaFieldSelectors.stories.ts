@@ -140,7 +140,7 @@ const ready = (el: HaFieldForm) =>
 
 /* ----------------------------------------------------------------- basics */
 
-export const Boolean: Story = {
+export const BooleanField: Story = {
     args: {
         schema: fields(
             {
@@ -160,7 +160,7 @@ export const Boolean: Story = {
     },
 };
 
-export const Number: Story = {
+export const NumberField: Story = {
     args: {
         schema: fields(
             required({
@@ -638,6 +638,23 @@ export const Duration: Story = {
             negative: { type: 'value', value: { minutes: -5 } },
         },
     },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = form(canvasElement);
+        await ready(el);
+        const field = shadow(el, 'ha-ws-duration-field');
+        await pick(
+            userEvent,
+            shadow<SelectLike>(field, 'ha-ws-select'),
+            'hours',
+        );
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    plain: { type: 'value', value: { hours: 5 } },
+                }),
+            ),
+        );
+    },
 };
 
 /* ------------------------------------------------------------------ colour */
@@ -752,6 +769,12 @@ export const FieldStates: Story = {
                         selector: { number: { min: 0, max: 10 } },
                     },
                     {
+                        name: 'unshowable',
+                        label: 'Stored value the widget cannot show',
+                        description: 'Kept as stored, with a warning.',
+                        selector: { object: null },
+                    },
+                    {
                         name: 'missing_required',
                         label: 'Required and empty',
                         required: true,
@@ -763,6 +786,7 @@ export const FieldStates: Story = {
         value: {
             optional_on: { type: 'value', value: 'sent' },
             out_of_range: { type: 'value', value: 50 },
+            unshowable: { type: 'value', value: 'not: [valid' },
         },
     },
 };
