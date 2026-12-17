@@ -25,7 +25,8 @@
     "test:browser": "pnpm --filter @ha-websocket/editor-components test:browser && pnpm build && pnpm test:e2e",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "tray-shot": "bash scripts/tray-shot.sh"
   },
   "repository": {
     "type": "git",
@@ -127,7 +128,10 @@
     "yargs": "^18.2.1"
   },
   "lint-staged": {
-    "*.{js,ts}": "eslint --fix",
+    "*.{js,ts}": [
+      "eslint --fix",
+      "vitest related --run --passWithNoTests"
+    ],
     "*.{css,html,json,md,yaml,yml}": "prettier --write"
   },
   "standard-version": {
