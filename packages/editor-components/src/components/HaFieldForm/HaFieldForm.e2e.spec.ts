@@ -463,6 +463,55 @@ describe('filtering by targets', () => {
         expect(text()).not.toContain('Flash');
     });
 
+    it('does not report a hidden, unincluded required field as missing', async () => {
+        const events: { name: string; kind: string }[][] = [];
+        const fake = installFakeHaDataSource();
+        fake.set('srv', 'entities', {
+            'light.a': {
+                entity_id: 'light.a',
+                state: 'on',
+                attributes: { supported_features: 1 },
+            },
+        });
+        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
+        el.addEventListener('validity-change', (e) =>
+            events.push((e as CustomEvent).detail.problems),
+        );
+        el.schema = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'flash',
+                        label: 'Flash',
+                        required: true,
+                        selector: { text: null },
+                        filter: { supported_features: [4] },
+                    },
+                ],
+            },
+        ];
+        el.value = {};
+        el.serverId = 'srv';
+        el.entityIds = ['light.a'];
+        el.targetsFixed = true;
+        document.body.append(el);
+        await el.updateComplete;
+        expect(el.shadowRoot!.textContent).not.toContain('Flash');
+        expect(events.flat()).toEqual([]);
+    });
+
+    it('flags an included unsupported field and keeps it visible', async () => {
+        const { text, el } = await mountFiltered({
+            extra: { type: 'value', value: 'x' },
+        });
+        expect(text()).toContain('Extra');
+        expect(
+            el.shadowRoot!.querySelector('[data-control="extra"]'),
+        ).not.toBeNull();
+        expect(text()).toContain('Not supported by the current targets');
+    });
+
     it('shows a field once the data arrives', async () => {
         const { el, fake, text } = await mountFiltered({}, true, false);
         expect(text()).toContain('Flash');

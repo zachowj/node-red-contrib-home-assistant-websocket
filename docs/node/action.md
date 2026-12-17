@@ -148,6 +148,10 @@ The data sent with the action is built from these sources. All are optional, and
 
 Each source replaces whole top-level properties. Nothing is merged deeper, so a colour list in data replaces the field's list entirely. Field names with dots are kept as they are, never read as a path.
 
+**Required check.** After merging, and whenever Home Assistant knows the action, the node reports an input error if a required field of the action is missing from the merged data and the targets. A required field given by a target (such as `entity_id`), or by the deprecated `entity_id`-in-data form, counts as present. If Home Assistant doesn't know the action (a custom action, or one not loaded yet), the check is skipped and the call is sent as it is. The check doesn't depend on action fields: a node with no action fields, where `data` holds everything, is checked the same way.
+
+**Hidden fields.** A hidden field that isn't included is never reported as missing in the editor. A field you included that the targets don't support stays visible with a note. The runtime sends every included field, even one the editor would hide.
+
 Action fields are resolved when the message arrives, before the queue, so a queued call carries the values of its own message. Stored fields are always sent, also when the action is templated or Home Assistant isn't connected.
 
 ::: warning Older releases

@@ -392,6 +392,50 @@ describe('ActionController action fields', () => {
             expect(callService).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledWith(expect.any(Error));
         });
+
+        it('is satisfied by the deprecated entity_id target shim', async () => {
+            const { callService, done } = await run({
+                services: {
+                    light: {
+                        turn_on: { fields: { entity_id: { required: true } } },
+                    },
+                },
+                target: { entity_id: 'light.a' },
+            });
+            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
+            expect(sentData(callService)).toEqual({ entity_id: 'light.a' });
+        });
+
+        it('skips the check for an action Home Assistant does not know', async () => {
+            const { callService, done } = await run({
+                services: { switch: {} },
+            });
+            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
+            expect(callService).toHaveBeenCalled();
+        });
+
+        it('sends an included field the targets do not support', async () => {
+            const { callService } = await run({
+                services: {
+                    light: {
+                        turn_on: {
+                            fields: {
+                                flash: {
+                                    filter: { supported_features: [4] },
+                                },
+                            },
+                        },
+                    },
+                },
+                target: { entity_id: 'light.a' },
+                config: {
+                    actionFields: {
+                        flash: { type: 'value', value: 'short' },
+                    },
+                },
+            });
+            expect(sentData(callService)).toEqual({ flash: 'short' });
+        });
     });
 
     it('queues values resolved from their own message', async () => {
