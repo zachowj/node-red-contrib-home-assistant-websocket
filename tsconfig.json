@@ -1,7 +1,8 @@
 {
   "compilerOptions": {
     "lib": ["es2018"],
-    "module": "commonjs",
+    "module": "preserve",
+    "moduleResolution": "bundler",
     "target": "es2018",
     "outDir": "./dist",
 
@@ -10,10 +11,7 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": true,
     "strict": true,
-    "moduleResolution": "node",
-    "baseUrl": "./src",
     "skipLibCheck": true,
-    "ignoreDeprecations": "6.0",
     "sourceMap": true,
     "inlineSourceMap": false,
     "inlineSources": true
