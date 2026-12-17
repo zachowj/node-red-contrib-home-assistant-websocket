@@ -3,15 +3,21 @@ import '../HaTargetList/HaMatchPreview.js';
 import { css, type CSSResultGroup, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
-import type {
-    HaDataKind,
-    HaDataSource,
-    HaEntityRegistryEntry,
+import {
+    getHaDataSource,
+    type HaDataKind,
+    type HaDataSource,
+    type HaEntityRegistryEntry,
 } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { entityIconPath, svgIcon } from '../../utils/entity-icon.js';
-import { filterEntityIds } from '../../utils/field-schema.js';
+import {
+    type EntityFacts,
+    type EntityFilter,
+    entityMatchesFilters,
+    filterEntityIds,
+} from '../../utils/field-schema.js';
 import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
@@ -110,6 +116,12 @@ export class HaEntitySelector extends HaRegistrySelector {
     /** These entity ids are not offered. */
     @property({ attribute: false }) exclude: string[] = [];
 
+    /**
+     * Home Assistant's `filter` entries: an entity is offered when it matches
+     * every key of any one entry. Entries without these keys leave it be.
+     */
+    @property({ attribute: false }) filters: EntityFilter[] = [];
+
     /** The value is a regex matched against entity ids, not one of them. */
     @property({ type: Boolean }) regex = false;
 
@@ -154,6 +166,23 @@ export class HaEntitySelector extends HaRegistrySelector {
         return entityItems(source, serverId);
     }
 
+    /** What the source knows of an entity, read when the filters need it. */
+    private _factsLookup(): (entityId: string) => EntityFacts {
+        const source = this.filters.length ? getHaDataSource() : undefined;
+        const states = source?.get(this.serverId, 'entities');
+        const platforms = new Map(
+            (source?.get(this.serverId, 'entityRegistry') ?? []).map((r) => [
+                r.entity_id,
+                r.platform,
+            ]),
+        );
+        return (entityId) => ({
+            entityId,
+            attributes: states?.[entityId]?.attributes,
+            platform: platforms.get(entityId),
+        });
+    }
+
     protected override _visibleItems(
         items: HaSelectorItem[],
     ): HaSelectorItem[] {
@@ -164,11 +193,13 @@ export class HaEntitySelector extends HaRegistrySelector {
                 { include: this.include, exclude: this.exclude },
             ),
         );
+        const facts = this._factsLookup();
         return items.filter(
             (item) =>
                 allowed.has(item.value) &&
                 (domains.length === 0 ||
-                    domains.some((d) => item.value.startsWith(`${d}.`))),
+                    domains.some((d) => item.value.startsWith(`${d}.`))) &&
+                entityMatchesFilters(this.filters, facts(item.value)),
         );
     }
 }

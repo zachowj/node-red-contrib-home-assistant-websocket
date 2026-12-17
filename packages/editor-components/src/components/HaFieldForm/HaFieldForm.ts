@@ -488,9 +488,8 @@ export class HaFieldForm extends LitElement {
                 ></ha-ws-combobox>`;
             }
             case 'entity': {
-                const { multiple, domain, include, exclude } = entityConfig(
-                    field.selector,
-                );
+                const { multiple, domain, filters, include, exclude } =
+                    entityConfig(field.selector);
                 return html`<ha-ws-entity-selector
                     bare
                     data-control=${field.name}
@@ -498,6 +497,7 @@ export class HaFieldForm extends LitElement {
                     .serverId=${this.serverId}
                     .multiple=${multiple}
                     .domain=${domain}
+                    .filters=${filters}
                     .include=${include}
                     .exclude=${exclude}
                     .value=${(value ?? (multiple ? [] : '')) as string}

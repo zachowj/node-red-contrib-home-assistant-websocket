@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     durationConfig,
     entityConfig,
+    entityMatchesFilters,
     type FieldDef,
     fieldSupported,
     filterEntityIds,
@@ -479,5 +480,118 @@ describe('filterEntityIds', () => {
     });
     it('keeps all without a filter', () => {
         expect(filterEntityIds(ids, {})).toEqual(ids);
+    });
+});
+
+describe('entityConfig filters', () => {
+    const cfg = (entity: unknown) => entityConfig({ entity } as never);
+
+    it('reads integration, device_class and supported_features', () => {
+        expect(
+            cfg({
+                filter: [
+                    {
+                        integration: 'hue',
+                        device_class: ['motion', 'door'],
+                        supported_features: [1, [2, 4]],
+                    },
+                ],
+            }).filters,
+        ).toEqual([
+            {
+                domain: [],
+                integration: ['hue'],
+                device_class: ['motion', 'door'],
+                supported_features: [1, [2, 4]],
+            },
+        ]);
+    });
+
+    it('reads legacy top-level integration and device_class', () => {
+        expect(
+            cfg({
+                domain: 'sensor',
+                integration: 'hue',
+                device_class: 'motion',
+            }).filters,
+        ).toEqual([
+            {
+                domain: ['sensor'],
+                integration: ['hue'],
+                device_class: ['motion'],
+                supported_features: [],
+            },
+        ]);
+    });
+
+    it('has no filters for a bare selector', () => {
+        expect(cfg({}).filters).toEqual([]);
+    });
+});
+
+describe('entityMatchesFilters', () => {
+    const entry = (e: Record<string, unknown>) =>
+        entityConfig({ entity: { filter: [e] } } as never).filters;
+    const light = (attributes = {}, platform?: string) => ({
+        entityId: 'light.a',
+        attributes,
+        platform,
+    });
+
+    it('passes everything without filters', () => {
+        expect(entityMatchesFilters([], light())).toBe(true);
+    });
+
+    it('matches the integration to the registry platform', () => {
+        const f = entry({ integration: 'hue' });
+        expect(entityMatchesFilters(f, light({}, 'hue'))).toBe(true);
+        expect(entityMatchesFilters(f, light({}, 'zha'))).toBe(false);
+        expect(entityMatchesFilters(f, light())).toBe(false);
+    });
+
+    it('matches any listed device class', () => {
+        const f = entry({ device_class: ['motion', 'door'] });
+        expect(entityMatchesFilters(f, light({ device_class: 'door' }))).toBe(
+            true,
+        );
+        expect(entityMatchesFilters(f, light({ device_class: 'smoke' }))).toBe(
+            false,
+        );
+        expect(entityMatchesFilters(f, light())).toBe(false);
+    });
+
+    it('matches supported features: any entry, every bit of a nested one', () => {
+        const f = entry({ supported_features: [1, [2, 4]] });
+        const has = (n: number) =>
+            entityMatchesFilters(f, light({ supported_features: n }));
+        expect(has(1)).toBe(true);
+        expect(has(6)).toBe(true);
+        expect(has(2)).toBe(false);
+        expect(has(0)).toBe(false);
+    });
+
+    it('needs every key of one entry', () => {
+        const f = entry({ domain: 'light', integration: 'hue' });
+        expect(entityMatchesFilters(f, light({}, 'hue'))).toBe(true);
+        expect(
+            entityMatchesFilters(f, {
+                entityId: 'switch.a',
+                attributes: {},
+                platform: 'hue',
+            }),
+        ).toBe(false);
+    });
+
+    it('passes when any entry matches', () => {
+        const f = entityConfig({
+            entity: {
+                filter: [{ integration: 'hue' }, { device_class: 'motion' }],
+            },
+        } as never).filters;
+        expect(entityMatchesFilters(f, light({}, 'hue'))).toBe(true);
+        expect(
+            entityMatchesFilters(f, light({ device_class: 'motion' }, 'zha')),
+        ).toBe(true);
+        expect(entityMatchesFilters(f, light({}, 'zha'))).toBe(false);
     });
 });
