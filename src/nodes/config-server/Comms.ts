@@ -9,6 +9,7 @@ import { ClientEvent } from '../../homeAssistant/Websocket';
 import {
     HassArea,
     HassDevice,
+    HassEntity,
     HassEntityRegistryEntry,
     HassFloor,
     HassLabel,
@@ -17,6 +18,23 @@ import {
     SlimHassEntity,
     SlimHassEntityRegistryEntry,
 } from '../../types/home-assistant';
+
+/** The few entity fields the editor needs: it never gets full attributes. */
+const toSlimEntity = (
+    entityId: string,
+    state: HassEntity | null | undefined,
+): SlimHassEntity => ({
+    entity_id: entityId,
+    state: state?.state as string,
+    attributes: {
+        device_class: state?.attributes.device_class,
+        friendly_name: state?.attributes.friendly_name,
+        icon: state?.attributes.icon,
+        supported_features: state?.attributes.supported_features,
+        // what the `attribute` filter of light fields reads
+        supported_color_modes: state?.attributes.supported_color_modes,
+    },
+});
 
 export default class Comms {
     readonly #clientEvents: ClientEvents;
@@ -124,18 +142,7 @@ export default class Comms {
     }, 1000);
 
     onStateChanged(event: HassStateChangedEvent): void {
-        const entity: SlimHassEntity = {
-            entity_id: event.entity_id,
-            state: event.event.new_state?.state as string,
-            attributes: {
-                device_class: event.event.new_state?.attributes.device_class,
-                friendly_name: event.event.new_state?.attributes.friendly_name,
-                icon: event.event.new_state?.attributes.icon,
-                supported_features:
-                    event.event.new_state?.attributes.supported_features,
-            },
-        };
-        if (!entity) return;
+        const entity = toSlimEntity(event.entity_id, event.event.new_state);
         this.#stateChangedBatchedUpdates.set(event.entity_id, entity);
         this.#throttledStateChangedPublish();
     }
@@ -143,17 +150,7 @@ export default class Comms {
     onStatesLoaded(entities: HassEntityStates): void {
         const slimEntities: { [entity_id: string]: SlimHassEntity } = {};
         Object.keys(entities).forEach((entityId) => {
-            const entity = entities[entityId];
-            slimEntities[entityId] = {
-                entity_id: entityId,
-                state: entity.state,
-                attributes: {
-                    device_class: entity.attributes.device_class,
-                    friendly_name: entity.attributes.friendly_name,
-                    icon: entity.attributes.icon,
-                    supported_features: entity.attributes.supported_features,
-                },
-            };
+            slimEntities[entityId] = toSlimEntity(entityId, entities[entityId]);
         });
         this.publish('entities', slimEntities);
     }

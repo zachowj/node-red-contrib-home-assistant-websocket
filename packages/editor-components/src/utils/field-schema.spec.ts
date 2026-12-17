@@ -390,6 +390,40 @@ describe('fieldSupported', () => {
         expect(fieldSupported(h, ['light.a'], states)).toBe(false);
     });
 
+    it('shows the light.turn_on brightness fields for a dimmable light', () => {
+        // the filter Home Assistant gives light.turn_on's brightness fields
+        const brightness = field({
+            name: 'brightness_step',
+            filter: {
+                attribute: {
+                    supported_color_modes: [
+                        'brightness',
+                        'color_temp',
+                        'hs',
+                        'xy',
+                        'rgb',
+                        'rgbw',
+                        'rgbww',
+                        'white',
+                    ],
+                },
+            },
+        });
+        const lights = {
+            'light.night_light': {
+                attributes: { supported_color_modes: ['color_temp', 'xy'] },
+            },
+            'light.plug': { attributes: { supported_color_modes: ['onoff'] } },
+            // what the editor held before the attribute was sent
+            'light.bare': { attributes: { supported_features: 0 } },
+        };
+        expect(fieldSupported(brightness, ['light.night_light'], lights)).toBe(
+            true,
+        );
+        expect(fieldSupported(brightness, ['light.plug'], lights)).toBe(false);
+        expect(fieldSupported(brightness, ['light.bare'], lights)).toBe(false);
+    });
+
     it('needs both the feature and the attribute on one entity', () => {
         const f = field({
             filter: { supported_features: [4], attribute: { modes: ['xy'] } },

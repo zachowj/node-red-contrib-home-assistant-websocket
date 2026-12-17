@@ -201,5 +201,8 @@ export type SlimHassEntity = {
     attributes: Pick<
         HassEntityStateAttributeBase,
         'device_class' | 'friendly_name' | 'icon' | 'supported_features'
-    >;
+    > & {
+        /** What the `attribute` filter of light fields (brightness...) reads. */
+        supported_color_modes?: string[];
+    };
 };
