@@ -13,6 +13,7 @@
     "moduleResolution": "node",
     "baseUrl": "./src",
     "skipLibCheck": true,
+    "ignoreDeprecations": "6.0",
     "sourceMap": true,
     "inlineSourceMap": false,
     "inlineSources": true
