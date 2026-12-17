@@ -5,49 +5,101 @@ export interface DurationValue {
     hours?: number;
     minutes?: number;
     seconds?: number;
+    milliseconds?: number;
+}
+
+/** What a duration selector allows beyond `hh:mm:ss`. */
+export interface DurationOptions {
+    /** Shows and takes `.mmm` after the seconds. */
+    milliseconds?: boolean;
+    /** Takes a leading minus, which makes every part negative. */
+    negative?: boolean;
 }
 
 const two = (n: number) => String(n).padStart(2, '0');
 
-const isCount = (n: unknown): n is number =>
-    typeof n === 'number' && Number.isFinite(n) && n >= 0;
+const isNumber = (n: unknown): n is number =>
+    typeof n === 'number' && Number.isFinite(n);
+
+const isCount = (n: unknown): n is number => isNumber(n) && n >= 0;
 
 /** `hh:mm:ss` of a duration, or `undefined` when the value isn't one. */
-export function formatDuration(value: unknown): string | undefined {
+export function formatDuration(
+    value: unknown,
+    { milliseconds = false, negative = false }: DurationOptions = {},
+): string | undefined {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
         return undefined;
     }
-    const { hours = 0, minutes = 0, seconds = 0 } = value as DurationValue;
-    if (![hours, minutes, seconds].every(isCount)) return undefined;
-    return `${two(hours)}:${two(minutes)}:${two(seconds)}`;
+    const {
+        hours = 0,
+        minutes = 0,
+        seconds = 0,
+        milliseconds: ms = 0,
+    } = value as DurationValue;
+    const parts = milliseconds
+        ? [hours, minutes, seconds, ms]
+        : [hours, minutes, seconds];
+    if (!parts.every(isNumber)) return undefined;
+    const minus = negative && parts.some((n) => n < 0);
+    const abs = minus ? parts.map((n) => -n) : parts;
+    if (!abs.every(isCount)) return undefined;
+    if (milliseconds && ms !== 0 && Math.abs(ms) > 999) return undefined;
+    if (milliseconds && !Number.isInteger(abs[3])) return undefined;
+    const [h, m, s, f] = abs;
+    const text = `${two(h)}:${two(m)}:${two(s)}`;
+    return `${minus ? '-' : ''}${text}${
+        milliseconds ? `.${String(f).padStart(3, '0')}` : ''
+    }`;
 }
 
 /** The days of a duration (0 when it has none), `undefined` when not a count. */
-export function durationDays(value: unknown): number | undefined {
+export function durationDays(
+    value: unknown,
+    negative = false,
+): number | undefined {
     if (!value || typeof value !== 'object' || Array.isArray(value)) {
         return undefined;
     }
     const days = (value as DurationValue).days ?? 0;
-    return isCount(days) ? days : undefined;
+    return (negative ? isNumber(days) : isCount(days)) ? days : undefined;
 }
 
-/** Hours, minutes and seconds of `hh:mm:ss` text; `undefined` when invalid. */
+/** Hours, minutes, seconds (and milliseconds) of the text; `undefined` if invalid. */
 export function parseDuration(
     text: string,
-): Required<Omit<DurationValue, 'days'>> | undefined {
-    const match = /^\s*(\d+):(\d{1,2}):(\d{1,2})\s*$/.exec(text);
-    if (!match) return undefined;
-    const [hours, minutes, seconds] = match.slice(1).map(Number);
+    { milliseconds = false, negative = false }: DurationOptions = {},
+): Omit<DurationValue, 'days'> | undefined {
+    const pattern = milliseconds
+        ? /^\s*(-?)(\d+):(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\s*$/
+        : /^\s*(-?)(\d+):(\d{1,2}):(\d{1,2})\s*$/;
+    const match = pattern.exec(text);
+    if (!match || (match[1] && !negative)) return undefined;
+    const [hours, minutes, seconds] = match.slice(2, 5).map(Number);
     if (minutes > 59 || seconds > 59) return undefined;
-    return { hours, minutes, seconds };
+    const sign = match[1] ? -1 : 1;
+    // `|| 0` keeps -0 out of the value
+    const signed = (n: number) => sign * n || 0;
+    const parts = {
+        hours: signed(hours),
+        minutes: signed(minutes),
+        seconds: signed(seconds),
+    };
+    return milliseconds
+        ? {
+              ...parts,
+              milliseconds: signed(Number((match[5] ?? '').padEnd(3, '0'))),
+          }
+        : parts;
 }
 
 /** A duration value from the box's text and the days, or `undefined`. */
 export function buildDuration(
     text: string,
     days: number | undefined,
+    options?: DurationOptions,
 ): DurationValue | undefined {
-    const parts = parseDuration(text);
+    const parts = parseDuration(text, options);
     if (!parts) return undefined;
     return days === undefined ? parts : { days, ...parts };
 }

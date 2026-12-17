@@ -113,6 +113,183 @@ describe('duration', () => {
     });
 });
 
+describe('duration extras', () => {
+    it('takes milliseconds only when enabled', async () => {
+        const { input, type, changes } = await mount({
+            selector: { duration: { enable_millisecond: true } },
+        });
+        expect(input('ha-ws-duration-field').placeholder).toBe('hh:mm:ss.mmm');
+        await type(input('ha-ws-duration-field'), '00:00:02.5');
+        expect(last(changes)?.value).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 2,
+            milliseconds: 500,
+        });
+    });
+
+    it('rejects milliseconds when not enabled', async () => {
+        const { input, type, changes } = await mount({
+            selector: { duration: {} },
+        });
+        await type(input('ha-ws-duration-field'), '00:00:02.5');
+        expect(changes).toEqual([]);
+    });
+
+    it('takes a negative duration only when allowed', async () => {
+        const off = await mount({ selector: { duration: {} } });
+        await off.type(off.input('ha-ws-duration-field'), '-00:05:00');
+        expect(off.changes).toEqual([]);
+        document.body.innerHTML = '';
+
+        const on = await mount({
+            selector: { duration: { allow_negative: true } },
+        });
+        await on.type(on.input('ha-ws-duration-field'), '-00:05:00');
+        expect(last(on.changes)?.value).toEqual({
+            hours: 0,
+            minutes: -5,
+            seconds: 0,
+        });
+    });
+
+    it('shows a stored negative duration', async () => {
+        const { input } = await mount(
+            { selector: { duration: { allow_negative: true } } },
+            { f: { type: 'value', value: { minutes: -5 } } },
+        );
+        expect(input('ha-ws-duration-field').value).toBe('-00:05:00');
+    });
+
+    it('allows negative days only when allowed', async () => {
+        const { widget, type, changes, input } = await mount({
+            selector: { duration: { enable_day: true, allow_negative: true } },
+        });
+        await type(input('ha-ws-duration-field'), '01:00:00');
+        const days = widget('ha-ws-duration-field').shadowRoot!.querySelector(
+            'input.days',
+        ) as HTMLInputElement;
+        expect(days.min).toBe('');
+        await type(days, '-1');
+        expect(last(changes)?.value).toMatchObject({ days: -1 });
+    });
+});
+
+describe('text type, prefix and suffix', () => {
+    it('sets the input type, so a password is masked', async () => {
+        const { input } = await mount({
+            selector: { text: { type: 'password' } },
+        });
+        expect(input('ha-ws-text-field').type).toBe('password');
+    });
+
+    it('is a plain text input without a type', async () => {
+        const { input } = await mount({ selector: { text: {} } });
+        expect(input('ha-ws-text-field').type).toBe('text');
+    });
+
+    it('shows the prefix and suffix inside the box', async () => {
+        const { widget, input } = await mount({
+            selector: { text: { prefix: 'https://', suffix: '.local' } },
+        });
+        const root = widget('ha-ws-text-field').shadowRoot!;
+        const box = input('ha-ws-text-field').getBoundingClientRect();
+        const prefix = root.querySelector('.prefix')!;
+        const suffix = root.querySelector('.suffix')!;
+        expect(prefix.textContent).toBe('https://');
+        expect(suffix.textContent).toBe('.local');
+        const p = prefix.getBoundingClientRect();
+        const s = suffix.getBoundingClientRect();
+        expect(p.left).toBeGreaterThanOrEqual(box.left);
+        expect(s.right).toBeLessThanOrEqual(box.right);
+        expect(p.right).toBeLessThanOrEqual(s.left);
+    });
+
+    it('does not put the prefix in the value', async () => {
+        const { input, type, changes } = await mount({
+            selector: { text: { prefix: '$' } },
+        });
+        await type(input('ha-ws-text-field'), '5');
+        expect(last(changes)?.value).toBe('5');
+    });
+});
+
+describe('text multiple', () => {
+    const list = (widget: (tag: string) => HTMLElement) =>
+        widget('ha-ws-text-list').shadowRoot!.querySelector(
+            'ha-ws-editable-list',
+        ) as HTMLElement;
+    const boxes = (widget: (tag: string) => HTMLElement) =>
+        [...list(widget).shadowRoot!.querySelectorAll('ha-ws-text-field')].map(
+            (f) => f.shadowRoot!.querySelector('input')!,
+        );
+
+    it('adds, edits and removes strings and stores an array', async () => {
+        const { el, widget, changes } = await mount({
+            selector: { text: { multiple: true } },
+        });
+        expect(widget('ha-ws-text-list')).toBeTruthy();
+        const add = () =>
+            list(widget).shadowRoot!.querySelector<HTMLButtonElement>('.add')!;
+        add().click();
+        await el.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const first = boxes(widget)[0];
+        first.value = 'a';
+        first.dispatchEvent(new Event('input', { bubbles: true }));
+        add().click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        const second = boxes(widget)[1];
+        second.value = 'b';
+        second.dispatchEvent(new Event('input', { bubbles: true }));
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(last(changes)).toEqual({ type: 'value', value: ['a', 'b'] });
+
+        list(widget)
+            .shadowRoot!.querySelector<HTMLButtonElement>('.remove')!
+            .click();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(last(changes)?.value).toEqual(['b']);
+    });
+
+    it('shows a stored array and changes nothing', async () => {
+        const { widget, changes, el } = await mount(
+            { selector: { text: { multiple: true } } },
+            { f: { type: 'value', value: ['x', 'y'] } },
+        );
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(boxes(widget).map((b) => b.value)).toEqual(['x', 'y']);
+        expect(changes).toEqual([]);
+        expect(el.value.f.value).toEqual(['x', 'y']);
+    });
+
+    it('applies type and affixes to each box', async () => {
+        const { widget } = await mount(
+            {
+                selector: {
+                    text: { multiple: true, type: 'password', suffix: 'kg' },
+                },
+            },
+            { f: { type: 'value', value: ['x'] } },
+        );
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(boxes(widget)[0].type).toBe('password');
+        const field =
+            list(widget).shadowRoot!.querySelector('ha-ws-text-field')!;
+        expect(field.shadowRoot!.querySelector('.suffix')?.textContent).toBe(
+            'kg',
+        );
+    });
+
+    it('keeps a JSONata entry for a field already set to a source', async () => {
+        const { widget } = await mount(
+            { selector: { text: { multiple: true } } },
+            { f: { type: 'jsonata', value: '$x' } },
+        );
+        expect(widget('ha-ws-text-list')).toBeNull();
+    });
+});
+
 describe('colour and colour temperature', () => {
     it('stores [r, g, b] from the picker and the text box', async () => {
         const { widget, input, type, changes } = await mount({

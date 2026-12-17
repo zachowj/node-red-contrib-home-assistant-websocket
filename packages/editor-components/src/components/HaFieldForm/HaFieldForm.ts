@@ -12,6 +12,7 @@ import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
 import './HaTextArea.js';
+import './HaTextList.js';
 import '../NRSelect/NRSelect.js';
 import '../NRTypedInput/NRTypedInput.js';
 
@@ -48,6 +49,7 @@ import {
     startingEntry,
     stateSuggestions,
     suggestConfig,
+    textConfig,
     widgetFor,
     withEntry,
     withoutEntry,
@@ -503,6 +505,12 @@ export class HaFieldForm extends LitElement {
                     data-control=${field.name}
                     .label=${field.label}
                     .enableDay=${durationConfig(field.selector).enableDay}
+                    .enableMillisecond=${
+                        durationConfig(field.selector).enableMillisecond
+                    }
+                    .allowNegative=${
+                        durationConfig(field.selector).allowNegative
+                    }
                     .value=${value}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
@@ -595,16 +603,34 @@ export class HaFieldForm extends LitElement {
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-textarea-field>`;
+            case 'text_list': {
+                const { type, prefix, suffix } = textConfig(field.selector);
+                return html`<ha-ws-text-list
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .type=${type}
+                    .prefix=${prefix ?? ''}
+                    .suffix=${suffix ?? ''}
+                    .value=${Array.isArray(value) ? value : []}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-text-list>`;
+            }
             case 'text':
-            default:
+            default: {
+                const { type, prefix, suffix } = textConfig(field.selector);
                 return html`<ha-ws-text-field
                     bare
                     data-control=${field.name}
                     .label=${field.label}
+                    .type=${type}
+                    .prefix=${prefix ?? ''}
+                    .suffix=${suffix ?? ''}
                     .value=${String(value ?? '')}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-text-field>`;
+            }
         }
     }
 
@@ -690,7 +716,8 @@ export class HaFieldForm extends LitElement {
         const entry = this.value[field.name];
         if (entry && entry.type !== FIXED_VALUE) return false;
         return (
-            (kind === 'entity' ||
+            (kind === 'text_list' ||
+                kind === 'entity' ||
                 kind === 'area' ||
                 kind === 'device' ||
                 kind === 'floor' ||

@@ -142,6 +142,7 @@ export { HaDateTimeField } from './components/HaFieldForm/HaDateTimeField.js';
 export { HaDurationField } from './components/HaFieldForm/HaDurationField.js';
 export { HaFieldForm } from './components/HaFieldForm/HaFieldForm.js';
 export { HaTextArea } from './components/HaFieldForm/HaTextArea.js';
+export { HaTextList } from './components/HaFieldForm/HaTextList.js';
 export type {
     FieldDef,
     FieldEntry,
