@@ -275,17 +275,47 @@ export function numberConfig(selector?: FieldSelector) {
     };
 }
 
+function stringList(value: unknown): string[] {
+    if (Array.isArray(value)) return value.map(String);
+    return typeof value === 'string' && value ? [value] : [];
+}
+
+/**
+ * The domains an entity selector narrows to, space separated. A `filter`
+ * entry (or list of entries) wins over the legacy top-level `domain`. Entries
+ * are alternatives, so one without a domain leaves the picker unnarrowed.
+ */
+function entityDomains(config: Record<string, unknown>): string {
+    const filter = config.filter;
+    const entries = (
+        Array.isArray(filter) ? filter : filter ? [filter] : []
+    ).filter((e): e is Record<string, unknown> => !!e && typeof e === 'object');
+    if (entries.length === 0) return stringList(config.domain).join(' ');
+    const lists = entries.map((e) => stringList(e.domain));
+    if (lists.some((l) => l.length === 0)) return '';
+    return [...new Set(lists.flat())].join(' ');
+}
+
 export function entityConfig(selector?: FieldSelector) {
     const config = selectorConfig(selector);
-    const domain = config.domain;
     return {
         multiple: config.multiple === true,
-        domain: Array.isArray(domain)
-            ? domain.join(' ')
-            : typeof domain === 'string'
-              ? domain
-              : '',
+        domain: entityDomains(config),
+        include: stringList(config.include_entities),
+        exclude: stringList(config.exclude_entities),
     };
+}
+
+/** Limit entity ids to `include` (when given) and drop `exclude`. */
+export function filterEntityIds(
+    ids: string[],
+    { include, exclude }: { include?: string[]; exclude?: string[] },
+): string[] {
+    return ids.filter(
+        (id) =>
+            (!include?.length || include.includes(id)) &&
+            !exclude?.includes(id),
+    );
 }
 
 /** The unit and range a number box shows. */
