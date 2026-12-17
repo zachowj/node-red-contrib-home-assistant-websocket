@@ -10,6 +10,7 @@ import {
     initialValue,
     rangeText,
     sectionIsOpen,
+    selectOptions,
     startingEntry,
     startingValue,
     stateSuggestions,
@@ -68,6 +69,54 @@ describe('widgetFor', () => {
         expect(widgetFor({ media: {} })).toBeUndefined();
         expect(widgetFor({ location: {} })).toBeUndefined();
         expect(widgetFor({ text: { multiple: true } })).toBeUndefined();
+    });
+});
+
+describe('select options', () => {
+    it('renders button_toggle as a select with its options', () => {
+        const selector = { button_toggle: { options: ['a', 'b'] } };
+        expect(widgetFor(selector)).toBe('select');
+        expect(selectOptions(selector).map((o) => o.value)).toEqual(['a', 'b']);
+        expect(startingEntry(field({ selector }))).toEqual({
+            type: 'value',
+            value: 'a',
+        });
+    });
+
+    it('uses a combobox for custom_value and starts empty', () => {
+        const selector = { select: { custom_value: true, options: ['a'] } };
+        expect(widgetFor(selector)).toBe('combobox');
+        expect(startingValue(field({ selector }))).toBe('');
+        expect(initialValue(field({ selector }))).toBeUndefined();
+    });
+
+    it('keeps multiple as checkboxes even with custom_value', () => {
+        expect(
+            widgetFor({ select: { multiple: true, custom_value: true } }),
+        ).toBe('checkboxes');
+    });
+
+    it('sorts by label when sort is true', () => {
+        const selector = {
+            select: {
+                sort: true,
+                options: [
+                    { value: '1', label: 'Banana' },
+                    { value: '2', label: 'apple' },
+                    { value: '3', label: 'Cherry' },
+                ],
+            },
+        };
+        expect(selectOptions(selector).map((o) => o.label)).toEqual([
+            'apple',
+            'Banana',
+            'Cherry',
+        ]);
+        expect(
+            selectOptions({ select: { options: ['b', 'a'] } }).map(
+                (o) => o.label,
+            ),
+        ).toEqual(['b', 'a']);
     });
 });
 

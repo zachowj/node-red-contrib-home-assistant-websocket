@@ -190,4 +190,37 @@ describe('ha-ws-field-form', () => {
         await el.updateComplete;
         expect(el.value).toEqual({});
     });
+
+    it('emits free text from a select with custom_value', async () => {
+        const { el, changes } = await mount({
+            mode: { type: 'value', value: '' },
+        });
+        el.schema = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'mode',
+                        label: 'Mode',
+                        selector: {
+                            select: { custom_value: true, options: ['a'] },
+                        },
+                    },
+                ],
+            },
+        ];
+        await el.updateComplete;
+        const box = el.shadowRoot!.querySelector(
+            '.control:not(.off) ha-ws-combobox',
+        )!;
+        box.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: 'typed' },
+                bubbles: true,
+            }),
+        );
+        expect(changes.at(-1)).toEqual({
+            mode: { type: 'value', value: 'typed' },
+        });
+    });
 });

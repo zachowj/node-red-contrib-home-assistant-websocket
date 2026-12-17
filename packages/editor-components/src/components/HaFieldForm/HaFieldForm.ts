@@ -12,6 +12,7 @@ import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
 import './HaTextArea.js';
+import '../NRCombobox/NRCombobox.js';
 import '../NRSelect/NRSelect.js';
 import '../NRTypedInput/NRTypedInput.js';
 
@@ -467,6 +468,22 @@ export class HaFieldForm extends LitElement {
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-select>`;
+            }
+            case 'combobox': {
+                const items: NRSelectItem[] = selectOptions(field.selector);
+                return html`<ha-ws-combobox
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .search=${(query: string) =>
+                        items.filter((item) =>
+                            item.label
+                                .toLowerCase()
+                                .includes(query.toLowerCase()),
+                        )}
+                    .value=${String(value ?? '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-combobox>`;
             }
             case 'entity': {
                 const { multiple, domain, include, exclude } = entityConfig(
