@@ -587,6 +587,19 @@ describe('no fixed value', () => {
         box.dispatchEvent(new Event('change'));
         expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
     });
+
+    it('shows the field with a raw input holding its value', async () => {
+        const { el, changes } = await mount(
+            { selector: { something_new: {} } },
+            { f: { type: 'jsonata', value: '{"a":1}' } },
+        );
+        const input = el.shadowRoot!.querySelector('ha-ws-typed-input')!;
+        expect(input).toBeTruthy();
+        expect((input as HTMLElement & { value: string }).value).toBe(
+            '{"a":1}',
+        );
+        expect(changes).toEqual([]);
+    });
 });
 
 describe('checkbox group value types', () => {

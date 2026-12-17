@@ -37,6 +37,60 @@ describe('widgetFor', () => {
         expect(widgetFor({ entity: {} })).toBe('entity');
     });
 
+    it('never drops a Home Assistant selector from the form', () => {
+        // every selector name has a widget, or starts on the raw JSONata
+        // input; none of them leaves the field without a way to set it
+        const known = [
+            'action',
+            'addon',
+            'area',
+            'assist_pipeline',
+            'attribute',
+            'backup_location',
+            'boolean',
+            'button_toggle',
+            'choose',
+            'color_rgb',
+            'color_temp',
+            'condition',
+            'config_entry',
+            'constant',
+            'conversation_agent',
+            'country',
+            'date',
+            'datetime',
+            'device',
+            'duration',
+            'entity',
+            'file',
+            'floor',
+            'icon',
+            'label',
+            'language',
+            'location',
+            'media',
+            'number',
+            'object',
+            'qr_code',
+            'select',
+            'state',
+            'statistic',
+            'target',
+            'template',
+            'text',
+            'theme',
+            'time',
+            'trigger',
+            'a_selector_from_the_future',
+        ];
+        for (const kind of known) {
+            const entry = startingEntry(field({ selector: { [kind]: {} } }));
+            if (!['value', 'jsonata'].includes(entry.type))
+                throw new Error(kind);
+            expect(['value', 'jsonata']).toContain(entry.type);
+        }
+    });
+
     it('has none for unknown and missing selectors', () => {
         expect(widgetFor({ some_new: {} })).toBeUndefined();
         expect(widgetFor({ nonsense: null })).toBeUndefined();

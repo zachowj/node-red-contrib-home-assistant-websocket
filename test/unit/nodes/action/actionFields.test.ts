@@ -252,6 +252,26 @@ describe('ActionController action fields', () => {
         });
     });
 
+    it('sends a value set on an unknown selector field, and msg still wins', async () => {
+        const fields = {
+            mystery: { type: 'value', value: { a: 1 } },
+            other: { type: 'value', value: [1, 2] },
+        };
+        const sent = await run({ config: { actionFields: fields } });
+        expect(sentData(sent.callService)).toEqual({
+            mystery: { a: 1 },
+            other: [1, 2],
+        });
+        const overridden = await run({
+            message: { payload: { data: { mystery: 'msg' } } },
+            config: { actionFields: fields },
+        });
+        expect(sentData(overridden.callService)).toEqual({
+            mystery: 'msg',
+            other: [1, 2],
+        });
+    });
+
     it('overwrites whole top-level properties without deep merging', async () => {
         const { callService } = await run({
             config: {
