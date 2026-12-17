@@ -61,6 +61,7 @@ export type WidgetKind =
     | 'boolean'
     | 'number'
     | 'text'
+    | 'text_list'
     | 'select'
     | 'combobox'
     | 'entity'
@@ -121,7 +122,7 @@ export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
         case 'number':
             return kind;
         case 'text':
-            if (config.multiple) return undefined;
+            if (config.multiple) return 'text_list';
             return config.multiline ? 'template' : 'text';
         case 'select':
             if (config.multiple) return 'checkboxes';
@@ -173,6 +174,7 @@ export function startingValue(field: FieldDef): unknown {
                 hours: 0,
                 minutes: 0,
                 seconds: 0,
+                ...(config.enable_millisecond === true && { milliseconds: 0 }),
             };
         case 'color':
             return [255, 255, 255];
@@ -184,6 +186,7 @@ export function startingValue(field: FieldDef): unknown {
         case 'constant':
             return config.value;
         case 'checkboxes':
+        case 'text_list':
             return [];
         case 'select':
             return selectOptions(field.selector)[0]?.value ?? '';
@@ -418,7 +421,24 @@ export function rangeText({
 }
 
 export function durationConfig(selector?: FieldSelector) {
-    return { enableDay: selectorConfig(selector).enable_day === true };
+    const config = selectorConfig(selector);
+    return {
+        enableDay: config.enable_day === true,
+        enableMillisecond: config.enable_millisecond === true,
+        allowNegative: config.allow_negative === true,
+    };
+}
+
+/** The input `type`, `prefix` and `suffix` of a text selector. */
+export function textConfig(selector?: FieldSelector) {
+    const config = selectorConfig(selector);
+    const text = (value: unknown) =>
+        typeof value === 'string' ? value : undefined;
+    return {
+        type: text(config.type) ?? 'text',
+        prefix: text(config.prefix),
+        suffix: text(config.suffix),
+    };
 }
 
 export function constantConfig(selector?: FieldSelector) {

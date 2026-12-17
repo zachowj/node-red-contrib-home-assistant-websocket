@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    durationConfig,
     entityConfig,
     entityMatchesFilters,
     type FieldDef,
@@ -15,6 +16,7 @@ import {
     startingEntry,
     startingValue,
     stateSuggestions,
+    textConfig,
     widgetFor,
     withEntry,
     withoutEntry,
@@ -66,10 +68,16 @@ describe('widgetFor', () => {
         expect(widgetFor({ addon: {} })).toBe('suggest');
     });
 
-    it('has none for object, media, location and multiple text', () => {
+    it('has none for object, media and location', () => {
         expect(widgetFor({ media: {} })).toBeUndefined();
         expect(widgetFor({ location: {} })).toBeUndefined();
-        expect(widgetFor({ text: { multiple: true } })).toBeUndefined();
+    });
+
+    it('lists the strings of a multiple text, even a multiline one', () => {
+        expect(widgetFor({ text: { multiple: true } })).toBe('text_list');
+        expect(widgetFor({ text: { multiple: true, multiline: true } })).toBe(
+            'text_list',
+        );
     });
 });
 
@@ -223,6 +231,13 @@ describe('starting values of the remaining widgets', () => {
             minutes: 0,
             seconds: 0,
         });
+        expect(start({ duration: { enable_millisecond: true } })).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+            milliseconds: 0,
+        });
+        expect(start({ text: { multiple: true } })).toEqual([]);
         expect(start({ color_rgb: null })).toEqual([255, 255, 255]);
         expect(start({ color_temp: { min: 2200 } })).toBe(2200);
         expect(start({ color_temp: { unit: 'mired' } })).toBe(153);
@@ -364,6 +379,48 @@ describe('initialValue', () => {
                 }),
             ),
         ).toBe(undefined);
+    });
+});
+
+describe('textConfig', () => {
+    it('reads type, prefix and suffix', () => {
+        expect(
+            textConfig({
+                text: { type: 'password', prefix: '$', suffix: 'x' },
+            }),
+        ).toEqual({ type: 'password', prefix: '$', suffix: 'x' });
+    });
+    it('defaults to plain text and drops what is not a string', () => {
+        expect(textConfig({ text: {} })).toEqual({
+            type: 'text',
+            prefix: undefined,
+            suffix: undefined,
+        });
+        expect(textConfig({ text: { type: 3, prefix: 1 } }).type).toBe('text');
+        expect(textConfig({ text: { prefix: 1 } }).prefix).toBeUndefined();
+    });
+});
+
+describe('durationConfig', () => {
+    it('reads the flags', () => {
+        expect(durationConfig({ duration: {} })).toEqual({
+            enableDay: false,
+            enableMillisecond: false,
+            allowNegative: false,
+        });
+        expect(
+            durationConfig({
+                duration: {
+                    enable_day: true,
+                    enable_millisecond: true,
+                    allow_negative: true,
+                },
+            }),
+        ).toEqual({
+            enableDay: true,
+            enableMillisecond: true,
+            allowNegative: true,
+        });
     });
 });
 

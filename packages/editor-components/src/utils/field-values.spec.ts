@@ -45,6 +45,87 @@ describe('duration', () => {
     });
 });
 
+describe('duration milliseconds', () => {
+    const ms = { milliseconds: true };
+    it('shows and parses .mmm', () => {
+        expect(
+            formatDuration({ hours: 1, seconds: 2, milliseconds: 5 }, ms),
+        ).toBe('01:00:02.005');
+        expect(formatDuration({ minutes: 1 }, ms)).toBe('00:01:00.000');
+        expect(parseDuration('00:00:01.5', ms)).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 1,
+            milliseconds: 500,
+        });
+        expect(parseDuration('00:00:01.250', ms)?.milliseconds).toBe(250);
+    });
+    it('ignores milliseconds unless enabled', () => {
+        expect(parseDuration('00:00:01.5')).toBeUndefined();
+        expect(formatDuration({ seconds: 1, milliseconds: 5 })).toBe(
+            '00:00:01',
+        );
+    });
+    it('builds the value with milliseconds', () => {
+        expect(buildDuration('00:00:01.5', undefined, ms)).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 1,
+            milliseconds: 500,
+        });
+    });
+    it('cannot show milliseconds out of range', () => {
+        expect(formatDuration({ milliseconds: 1000 }, ms)).toBeUndefined();
+    });
+});
+
+describe('negative duration', () => {
+    const neg = { negative: true };
+    it('shows a leading minus when every part is negative', () => {
+        expect(
+            formatDuration({ hours: -1, minutes: -2, seconds: -3 }, neg),
+        ).toBe('-01:02:03');
+        expect(formatDuration({ minutes: -5 }, neg)).toBe('-00:05:00');
+    });
+    it('cannot show a negative duration unless allowed', () => {
+        expect(formatDuration({ minutes: -5 })).toBeUndefined();
+    });
+    it('cannot show parts of mixed sign', () => {
+        expect(formatDuration({ hours: 1, minutes: -5 }, neg)).toBeUndefined();
+    });
+    it('parses a leading minus into negative parts', () => {
+        expect(parseDuration('-01:02:03', neg)).toEqual({
+            hours: -1,
+            minutes: -2,
+            seconds: -3,
+        });
+        expect(parseDuration('-00:00:00', neg)).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+        });
+        expect(parseDuration('-01:00:00')).toBeUndefined();
+    });
+    it('negates milliseconds too', () => {
+        expect(
+            parseDuration('-00:00:01.5', {
+                negative: true,
+                milliseconds: true,
+            }),
+        ).toEqual({ hours: 0, minutes: 0, seconds: -1, milliseconds: -500 });
+        expect(
+            formatDuration(
+                { seconds: -1, milliseconds: -500 },
+                { negative: true, milliseconds: true },
+            ),
+        ).toBe('-00:00:01.500');
+    });
+    it('accepts negative days only when allowed', () => {
+        expect(durationDays({ days: -1 }, true)).toBe(-1);
+        expect(durationDays({ days: -1 })).toBeUndefined();
+    });
+});
+
 describe('colour', () => {
     it('converts rgb and hex both ways', () => {
         expect(rgbToHex([255, 0, 16])).toBe('#ff0010');

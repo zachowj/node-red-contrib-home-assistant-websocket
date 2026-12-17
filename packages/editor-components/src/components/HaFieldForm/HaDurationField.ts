@@ -12,8 +12,9 @@ import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
 
 /**
- * A duration row: one `hh:mm:ss` box, and a days box only with `enable-day`.
- * `value` is `{ hours, minutes, seconds }` (and `days`). A value it can't show
+ * A duration row: one `hh:mm:ss` box (`hh:mm:ss.mmm` with `enable-millisecond`, and
+ * a leading `-` with `allow-negative`), and a days box only with `enable-day`.
+ * `value` is `{ hours, minutes, seconds }` (and `days`, `milliseconds`). A value it can't show
  * is kept until the user types a valid one.
  *
  * Tag: `<ha-ws-duration-field>`
@@ -36,22 +37,44 @@ export class HaDurationField extends FormRow {
 
     @property() value: unknown = {};
     @property({ type: Boolean, attribute: 'enable-day' }) enableDay = false;
+    /** Shows and takes `.mmm` after the seconds. */
+    @property({ type: Boolean, attribute: 'enable-millisecond' })
+    enableMillisecond = false;
+
+    /** Takes a leading minus (and negative days). */
+    @property({ type: Boolean, attribute: 'allow-negative' })
+    allowNegative = false;
 
     /** What the user typed while it isn't a duration yet. */
     @state() private _draft?: string;
 
     protected override readonly labelFor = 'control';
 
+    private get _options() {
+        return {
+            milliseconds: this.enableMillisecond,
+            negative: this.allowNegative,
+        };
+    }
+
     private get _text(): string {
-        return this._draft ?? formatDuration(this.value) ?? '';
+        return this._draft ?? formatDuration(this.value, this._options) ?? '';
     }
 
     private get _days(): number {
-        return durationDays(this.value) ?? 0;
+        return durationDays(this.value, this.allowNegative) ?? 0;
+    }
+
+    private get _zero(): string {
+        return this.enableMillisecond ? '00:00:00.000' : '00:00:00';
     }
 
     private _commit(text: string, days: number) {
-        const next = buildDuration(text, this.enableDay ? days : undefined);
+        const next = buildDuration(
+            text,
+            this.enableDay ? days : undefined,
+            this._options,
+        );
         if (!next) {
             this._draft = text;
             return;
@@ -69,12 +92,12 @@ export class HaDurationField extends FormRow {
                     ? html`<input
                           class="days"
                           type="number"
-                          min="0"
+                          min=${this.allowNegative ? nothing : '0'}
                           aria-label=${t('fieldForm.days')}
                           .value=${String(this._days)}
                           @input=${(e: Event) =>
                               this._commit(
-                                  this._text || '00:00:00',
+                                  this._text || this._zero,
                                   Number((e.target as HTMLInputElement).value),
                               )}
                       />`
@@ -83,7 +106,7 @@ export class HaDurationField extends FormRow {
             <input
                 id="control"
                 type="text"
-                placeholder="hh:mm:ss"
+                placeholder=${this.enableMillisecond ? 'hh:mm:ss.mmm' : 'hh:mm:ss'}
                 .value=${this._text}
                 aria-invalid=${bad ? 'true' : nothing}
                 aria-describedby=${this.describedBy}
