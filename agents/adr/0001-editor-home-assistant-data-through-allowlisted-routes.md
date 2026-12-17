@@ -7,6 +7,12 @@ The Node-RED editor gets Home Assistant data **only** through two read-only chan
 
 There is no generic proxy, no pass-through route, no editor-to-Home Assistant command over comms and no connection from the browser to Home Assistant.
 
+## Scope
+
+What decides whether this applies is where the server reads the data when the request comes in. A route is covered when it answers by reading Home Assistant, either by sending a command or from the server's copy of Home Assistant data (states, registries, services, versions). A route that reads any Home Assistant data is covered, even if most of what it returns is other data, as with `diagnostics`.
+
+A route that answers only from Node-RED's own data is outside this decision, even when that data was later sent to Home Assistant. Examples are `runtimeConfig`, which returns the settings update-config nodes stored on an entity config node, and `storage`. Those routes follow the admin-route permission rule in `CODING_STANDARDS.md`.
+
 ## Why
 
 - **Token exposure:** a direct browser connection, or a proxy that forwards arbitrary commands, would put the Home Assistant token in the browser or let anyone with editor access use it. That token is normally an admin token, so an editor user could take over Home Assistant.

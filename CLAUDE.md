@@ -29,6 +29,10 @@ There is no separate type-check script; run `pnpm tsc --noEmit` (server config) 
 
 Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and double quotes in JSON/MD/YAML. Imports are sorted by `eslint-plugin-simple-import-sort`.
 
+## Coding standards
+
+Before writing or reviewing code, read `CODING_STANDARDS.md`: the rules for editor code (jQuery, Home Assistant data, escaping), server nodes, migrations, tests, docs and commits, and the patterns reviewers accept.
+
 ## Architecture
 
 ### Two runtimes, two tsconfigs
@@ -42,10 +46,6 @@ Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and d
 
 A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Controller.ts`, `editor.ts` or `editor/`, `editor.html`, `editor.scss`, `locale.json`, `migrations.ts`, and sometimes `issue-check.ts`. A new node must be wired into: `NodeType` (`src/const.ts`), the map in `src/index.ts`, `src/editor.ts`, `src/helpers/migrate.ts`, `nodeMap` in `build.mjs`, and `docs/node/`.
 
-### No jQuery in new editor code
-
-Use DOM APIs and the lib components, not jQuery. When you change code that uses jQuery, convert the function or block you're changing, not the whole file. jQuery stays for Node-RED's own widgets and plugins (`typedInput`, `editableList`, `RED.popover`), jQuery objects Node-RED hands us, and admin API requests (Node-RED adds auth through `$.ajaxSetup`). See `agents/adr/0003-new-editor-code-avoids-jquery.md`.
-
 ### Server-side node pattern
 
 `index.ts` follows the same steps every time (see `src/nodes/action/index.ts`):
@@ -56,11 +56,11 @@ Use DOM APIs and the lib components, not jQuery. When you change code that uses 
 4. Instantiate a controller from `src/common/controllers/` (`InputOutputController`, `OutputController`, `SensorBaseController`, with mixins such as `ExposeAsMixin`, `SendSplitMixin`). Input errors go through `inputErrorHandler` (`src/common/errors/`).
 5. Subscribe to connection/HA events with `ClientEvents` on `homeAssistant.eventBus` (`ClientEvent` in `homeAssistant/Websocket.ts`, `HaEvent` in `homeAssistant/index.ts`). `ClientEvents` removes listeners when the node closes.
 
-The legacy JS classes (`src/nodes/BaseNode.js`, `EntityNode.js`, `EventsHaNode.js`) are still used by a few nodes (e.g. `entity/`). New code uses the TS controller pattern.
+The legacy JS classes (`src/nodes/BaseNode.js`, `EntityNode.js`, `EventsHaNode.js`) are still used by a few nodes (e.g. `entity/`).
 
 ### Migrations
 
-Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migrate()` brings a stored config up to the latest version on the server; the editor runs the same migrations (`src/editor/version.ts`). When you change a node's config shape, add a new migration version and a test in `test/unit/migrations/<node>.test.ts`; don't edit old migrations.
+Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migrate()` brings a stored config up to the latest version on the server; the editor runs the same migrations (`src/editor/version.ts`).
 
 ### Home Assistant layer (`src/homeAssistant/`)
 
@@ -80,7 +80,7 @@ Entity nodes (sensor, switch, button, number, select, text, time-entity...), dev
 
 ## Tests
 
-Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `homeAssistant/`, `helpers/`, `migrations/`, `editor/`), `integration/` holds multi-component scenarios, and `performance/` holds the benchmarks. Reusable controller harnesses live in `test/helpers/` (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`); use them rather than building node mocks by hand. Mocks use `vitest-mock-extended` and `nock` for HTTP. CI runs the suite against several Node and Node-RED versions.
+Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `homeAssistant/`, `helpers/`, `migrations/`, `editor/`), `integration/` holds multi-component scenarios, and `performance/` holds the benchmarks. Reusable controller harnesses live in `test/helpers/` (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`). Mocks use `vitest-mock-extended` and `nock` for HTTP. CI runs the suite against several Node and Node-RED versions.
 
 ### Editor e2e (`test/e2e/`)
 
