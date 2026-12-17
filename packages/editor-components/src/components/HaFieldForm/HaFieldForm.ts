@@ -630,7 +630,7 @@ export class HaFieldForm extends LitElement {
                     bare
                     data-control=${field.name}
                     .label=${field.label}
-                    .value=${value ?? {}}
+                    .value=${value}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-structured-field>`;

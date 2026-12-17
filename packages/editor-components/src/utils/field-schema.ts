@@ -383,8 +383,11 @@ export function entityMatchesFilters(
     return filters.some(
         (f) =>
             (!f.domain.length || f.domain.includes(domain)) &&
+            // an unknown platform (registry not loaded, or no registry entry)
+            // must not empty the picker, so it is not held against the entity
             (!f.integration.length ||
-                (platform !== undefined && f.integration.includes(platform))) &&
+                platform === undefined ||
+                f.integration.includes(platform)) &&
             (!f.device_class.length ||
                 f.device_class.includes(String(attributes.device_class))) &&
             (!f.supported_features.length ||

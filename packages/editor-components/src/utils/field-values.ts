@@ -160,21 +160,14 @@ export function toDatetimeLocal(value: unknown): string {
 export type StructuredResult = { ok: true; value: unknown } | { ok: false };
 
 /**
- * The value a JSON or YAML text stands for (JSON is YAML). Empty text is an
- * empty object. Plain text and `null` are not a structure, so they fail.
+ * The value a JSON or YAML text stands for (JSON is YAML). Empty text is no
+ * value (`undefined`); plain text, numbers and `null` are scalars and stand for
+ * themselves. Text that is not valid YAML fails.
  */
 export function parseStructured(text: string): StructuredResult {
-    if (!text.trim()) return { ok: true, value: {} };
+    if (!text.trim()) return { ok: true, value: undefined };
     try {
-        const value: unknown = parseYaml(text);
-        if (
-            value === null ||
-            value === undefined ||
-            typeof value === 'string'
-        ) {
-            return { ok: false };
-        }
-        return { ok: true, value };
+        return { ok: true, value: parseYaml(text) as unknown };
     } catch {
         return { ok: false };
     }

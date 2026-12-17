@@ -83,4 +83,19 @@ describe('ha-ws-structured-field value contract', () => {
         expect(area().getAttribute('aria-invalid')).toBe('true');
         expect(events).toEqual([]);
     });
+
+    it('shows a stored scalar or null without marking it', async () => {
+        for (const stored of ['hello', 5, true, null]) {
+            const { area, events } = await mount(stored);
+            expect(area().hasAttribute('aria-invalid')).toBe(false);
+            expect(events).toEqual([]);
+            document.body.innerHTML = '';
+        }
+    });
+
+    it('fires undefined, not {}, when the box is cleared', async () => {
+        const { events, type } = await mount({ a: 1 });
+        await type('');
+        expect(events).toEqual([undefined]);
+    });
 });
