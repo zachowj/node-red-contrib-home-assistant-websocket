@@ -3,7 +3,7 @@ import {
     Connection,
     getCollection,
 } from 'home-assistant-js-websocket';
-import { Store } from 'home-assistant-js-websocket/dist/store';
+import { Store } from 'home-assistant-js-websocket/dist/store.js';
 import { throttle } from 'lodash';
 
 import {
