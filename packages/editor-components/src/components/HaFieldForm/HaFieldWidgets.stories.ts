@@ -3,6 +3,8 @@ import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
 import './HaTextArea.js';
+import './HaTextList.js';
+import '../FormRow/NRTextField.js';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
@@ -156,6 +158,84 @@ export const TextArea: StoryObj<Handlers> = {
         await userEvent.type(area, '!');
         await waitFor(() =>
             expect(args.onValueChanged).toHaveBeenLastCalledWith('line one!'),
+        );
+    },
+};
+
+export const TextList: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-text-list
+            label="Targets"
+            .value=${['one', 'two']}
+            @value-changed=${forward(args)}
+        ></ha-ws-text-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const list = host(canvasElement, 'ha-ws-text-list');
+        const editable = shadow(list, 'ha-ws-editable-list');
+        const fields = shadowAll(editable, 'ha-ws-text-field');
+        await expect(fields).toHaveLength(2);
+        const input = shadow<HTMLInputElement>(fields[0], 'input');
+        await expect(input.value).toBe('one');
+        await retype(userEvent, input, 'uno');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([
+                'uno',
+                'two',
+            ]),
+        );
+        await userEvent.click(shadow(editable, 'button.add'));
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([
+                'uno',
+                'two',
+                '',
+            ]),
+        );
+    },
+};
+
+export const PasswordWithSuffix: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-text-field
+            label="Secret"
+            type="password"
+            suffix="chars"
+            value="hunter2"
+            @value-changed=${forward(args)}
+        ></ha-ws-text-field>`,
+    play: async ({ canvasElement }) => {
+        const field = host(canvasElement, 'ha-ws-text-field');
+        await expect(shadow<HTMLInputElement>(field, 'input').type).toBe(
+            'password',
+        );
+        await expect(shadow(field, '.suffix').textContent).toBe('chars');
+    },
+};
+
+export const DurationWithMillisecondsAndNegative: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-duration-field
+            label="Offset"
+            enable-millisecond
+            allow-negative
+            .value=${{ seconds: -2, milliseconds: -500 }}
+            @value-changed=${forward(args)}
+        ></ha-ws-duration-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-duration-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(input.value).toBe('-00:00:02.500');
+        await retype(userEvent, input, '00:00:01.250');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({
+                hours: 0,
+                minutes: 0,
+                seconds: 1,
+                milliseconds: 250,
+            }),
         );
     },
 };
