@@ -237,21 +237,6 @@ export const haSelectorStyles = css`
         flex: none;
     }
 
-    .add {
-        align-self: flex-start;
-        min-height: 34px;
-        padding: 0 12px;
-        color: var(
-            --nrwc-link-color,
-            var(--red-ui-text-color-link, ${focusColor})
-        );
-    }
-
-    .add-plus {
-        margin-inline-end: 4px;
-        font-weight: bold;
-    }
-
     .search {
         padding: 4px;
         border-bottom: 1px solid var(--nrwc-border-color-subtle, #ddd);

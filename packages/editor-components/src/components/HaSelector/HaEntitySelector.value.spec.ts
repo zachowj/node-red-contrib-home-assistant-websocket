@@ -257,9 +257,9 @@ describe('ha-ws-entity-selector with a data source', () => {
             multiple: true,
             value: ['light.kitchen', 'sensor.gone'],
         });
-        const marked = [...el.shadowRoot!.querySelectorAll('.entry')].map(
-            (chip) => !!chip.querySelector('.not-found'),
-        );
+        const marked = [
+            ...el.shadowRoot!.querySelectorAll('.entry:has(.entry-remove)'),
+        ].map((chip) => !!chip.querySelector('.not-found'));
         expect(marked).toEqual([false, true]);
     });
 

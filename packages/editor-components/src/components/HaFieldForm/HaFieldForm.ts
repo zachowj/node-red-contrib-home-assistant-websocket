@@ -510,7 +510,6 @@ export class HaFieldForm extends LitElement {
                     .label=${field.label}
                     .serverId=${this.serverId}
                     .multiple=${multiple}
-                    growing
                     .domain=${domain}
                     .filters=${filters}
                     .include=${include}
@@ -614,7 +613,6 @@ export class HaFieldForm extends LitElement {
                     .label=${field.label}
                     .serverId=${this.serverId}
                     .multiple=${multiple}
-                    growing
                     .value=${value ?? (multiple ? [] : '')}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}

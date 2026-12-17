@@ -445,7 +445,12 @@ describe('picker multi-select', () => {
             'Remove Front Door',
         ]);
         expect(root(el).querySelector('.copy')).toBeNull();
-        expect(field(el).textContent).toContain('Add entity');
+        // one empty row below them, in place of an add button
+        const fields = rowFields(el);
+        expect(fields).toHaveLength(3);
+        expect(fields[2].ariaLabel).toBe('Add entity');
+        expect(fields[2].textContent?.trim()).toBe('');
+        expect(root(el).querySelector('button.add')).toBeNull();
     });
 
     it('adds a row below the others and closes after the pick', async () => {
@@ -458,17 +463,19 @@ describe('picker multi-select', () => {
         await shut(el);
         await expect.poll(() => rows(el).length).toBe(3);
         expect(changes).toEqual([[...two, 'light.living_room']]);
-        expect(root(el).querySelectorAll('.entry')).toHaveLength(3);
+        // filling the empty row adds the next empty one
+        expect(root(el).querySelectorAll('.entry')).toHaveLength(4);
     });
 
-    it('drops the new row when closed without a pick', async () => {
+    it('keeps the empty row when closed without a pick', async () => {
         const { el, changes } = await mount({ multiple: true, value: two });
         await open(el);
         await userEvent.keyboard('{Escape}');
         await shut(el);
         await expect
             .poll(() => root(el).querySelectorAll('.entry').length)
-            .toBe(2);
+            .toBe(3);
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
         expect(changes).toEqual([]);
     });
 

@@ -220,9 +220,9 @@ describe.each([
         const { el, changes } = await mount(tag, { multiple: true, value });
         expect(el.value).toBe(value);
         expect(
-            [...el.shadowRoot!.querySelectorAll('.entry')].map(
-                (chip) => !!chip.querySelector('.not-found'),
-            ),
+            [
+                ...el.shadowRoot!.querySelectorAll('.entry:has(.entry-remove)'),
+            ].map((chip) => !!chip.querySelector('.not-found')),
         ).toEqual([true, false]);
         expect(changes).toEqual([]);
     });

@@ -63,8 +63,8 @@ export interface HaSelectorItem {
  * `value` is the selected id. What is set is what reads back, until the user
  * changes it. With `multiple` it is an array of ids, shown as Home Assistant
  * shows them: a list with a row per id, each with its own picker to change it
- * and a button to remove it, and an "Add" button below that opens the picker
- * for a new row.
+ * and a button to remove it, and an empty row below them that opens the picker
+ * for a new one. Filling it adds the next empty row.
  *
  * With `freeform`, see that property for how the search behaves.
  *
@@ -108,12 +108,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** Shown when nothing is selected. */
     @property() placeholder = '';
-
-    /**
-     * With `multiple`: always an empty row below the chosen ones, in place of
-     * the add button. Filling it adds another empty row.
-     */
-    @property({ type: Boolean }) growing = false;
 
     @property({ type: Boolean, reflect: true }) disabled = false;
 
@@ -200,7 +194,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return items;
     }
 
-    /** The label of the button that adds a row when multiple. */
+    /** The accessible name of the empty row that adds one when multiple. */
     protected get _addLabel(): string {
         return t('picker.add');
     }
@@ -657,59 +651,39 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         </div>`;
     }
 
-    /** The row being added, or the button that adds one. */
+    /**
+     * The empty row below the chosen ones. Filling it adds another, so there
+     * is no add button.
+     */
     private _renderAdd() {
         const adding =
             this._opened && this._editIndex === this._selected.length;
-        return adding || this.growing
-            ? html`<div class="entry">
-                  <button
-                      id="control"
-                      type="button"
-                      class="entry-field"
-                      data-index=${this._selected.length}
-                      role="combobox"
-                      aria-haspopup="dialog"
-                      aria-expanded=${adding ? 'true' : 'false'}
-                      aria-controls="dialog"
-                      aria-label=${this._addLabel}
-                      aria-invalid=${this.invalid}
-                      aria-required=${this.requiredState}
-                      aria-describedby=${this.describedBy}
-                      ?disabled=${this.disabled}
-                      @click=${this._onFieldClick}
-                      @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
-                  >
-                      <span class="selection placeholder"
-                          >${
-                              this.placeholder ||
-                              (this.growing ? '' : this._addLabel)
-                          }</span
-                      >
-                  </button>
-                  <span class="entry-arrow" aria-hidden="true">
-                      <svg class="arrow" viewBox="0 0 8 8">
-                          <path d="M0 2h8L4 7z" />
-                      </svg>
-                  </span>
-              </div>`
-            : html`<button
-                  id="control"
-                  type="button"
-                  class="add"
-                  aria-haspopup="dialog"
-                  aria-expanded="false"
-                  aria-controls="dialog"
-                  aria-invalid=${this.invalid}
-                  aria-required=${this.requiredState}
-                  aria-describedby=${this.describedBy}
-                  ?disabled=${this.disabled}
-                  @click=${this._onFieldClick}
-                  @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
-              >
-                  <span class="add-plus" aria-hidden="true">+</span>
-                  ${this._addLabel}
-              </button>`;
+        return html`<div class="entry">
+            <button
+                id="control"
+                type="button"
+                class="entry-field"
+                data-index=${this._selected.length}
+                role="combobox"
+                aria-haspopup="dialog"
+                aria-expanded=${adding ? 'true' : 'false'}
+                aria-controls="dialog"
+                aria-label=${this._addLabel}
+                aria-invalid=${this.invalid}
+                aria-required=${this.requiredState}
+                aria-describedby=${this.describedBy}
+                ?disabled=${this.disabled}
+                @click=${this._onFieldClick}
+                @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
+            >
+                <span class="selection placeholder">${this.placeholder}</span>
+            </button>
+            <span class="entry-arrow" aria-hidden="true">
+                <svg class="arrow" viewBox="0 0 8 8">
+                    <path d="M0 2h8L4 7z" />
+                </svg>
+            </span>
+        </div>`;
     }
 
     private _renderRows() {
