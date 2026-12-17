@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [0.89.1](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.89.0...v0.89.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **editor:** make text readable in dark themes ([#2299](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2299)) ([@zachowj](https://github.com/zachowj)) ([7a9724d](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/7a9724d4dccfefef10d6684b8c15abb219a6ee4e))
+
+
+### Continuous Integration
+
+* run CI on every push to main ([#2300](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/2300)) ([@zachowj](https://github.com/zachowj)) ([8a92294](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/commit/8a922944458e57da97f6781c24e05a1987abd4e3))
+
 ## [0.89.0](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare/v0.88.0...v0.89.0) (2026-12-16)
 
 
