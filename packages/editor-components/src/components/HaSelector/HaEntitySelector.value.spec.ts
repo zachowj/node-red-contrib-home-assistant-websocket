@@ -290,7 +290,8 @@ describe('ha-ws-entity-selector with a data source', () => {
 
     it('says "no items", not "no data", for an empty static list', async () => {
         const { el } = await mount({ items: [] });
-        expect(shown(el, '.status')).toBe('picker.empty');
+        expect(shown(el, '.placeholder')).toBe('picker.empty');
+        expect(shown(el, '.status')).toBeUndefined();
     });
 
     it('takes a server id set before the element is defined', async () => {

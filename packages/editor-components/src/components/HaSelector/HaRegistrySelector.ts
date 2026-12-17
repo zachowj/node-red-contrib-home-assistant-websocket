@@ -279,6 +279,17 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return !this.items && !this._sourceItems;
     }
 
+    /**
+     * What an empty field shows: the "No items available" notice once the
+     * host has sent data and nothing is on offer, else the placeholder. The
+     * host warns separately when the server has sent nothing.
+     */
+    private get _emptyText(): string {
+        return !this._awaitingData && this._offered.length === 0
+            ? t('picker.empty')
+            : this.placeholder;
+    }
+
     /** Whether the server's data lacks a selected id. */
     private _isMissing(id: string): boolean {
         if (this.freeform || this.items || !this._sourceItems) return false;
@@ -592,7 +603,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     private _renderSelection() {
         const [id] = this._selected;
         if (id === undefined) {
-            return html`<span class="placeholder">${this.placeholder}</span>`;
+            return html`<span class="placeholder">${this._emptyText}</span>`;
         }
         const item = this._itemOf(id);
         const name = item?.label ?? id;
@@ -687,7 +698,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 @click=${this._onFieldClick}
                 @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
             >
-                <span class="selection placeholder">${this.placeholder}</span>
+                <span class="selection placeholder">${this._emptyText}</span>
             </button>
             <span class="entry-arrow" aria-hidden="true">
                 <svg class="arrow" viewBox="0 0 8 8">
@@ -818,13 +829,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 @mousedown=${this._onPopoverMousedown}
             >
                 ${this._opened ? this._renderPickerBody() : nothing}
-            </ha-ws-anchored-popover>
-            ${
-                // the host warns when the server has sent nothing
-                !this._awaitingData && this._offered.length === 0
-                    ? html`<div class="status">${t('picker.empty')}</div>`
-                    : nothing
-            }`;
+            </ha-ws-anchored-popover>`;
     }
 }
 

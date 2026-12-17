@@ -343,9 +343,10 @@ export const EmptyState: Story = {
     },
     play: async ({ canvasElement }) => {
         const el = selector(canvasElement);
-        await expect(shadow(el, '.status')).toHaveTextContent(
+        await expect(shadow(el, '#control .placeholder')).toHaveTextContent(
             'No items available.',
         );
+        await expect(el.shadowRoot!.querySelector('.status')).toBeNull();
         // Nothing selected, so there is nothing to copy.
         await expect(
             shadow<HTMLButtonElement>(el, 'button.copy'),
