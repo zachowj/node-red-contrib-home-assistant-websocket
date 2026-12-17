@@ -1,0 +1,333 @@
+// The schema the field form is built from, and the pure rules over its value.
+
+/** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
+export type FieldSelector = Record<string, unknown>;
+
+export interface FieldDef {
+    name: string;
+    label: string;
+    description?: string;
+    required?: boolean;
+    default?: unknown;
+    suffix?: string;
+    selector?: FieldSelector;
+}
+
+export interface FieldSection {
+    /** The section's key in Home Assistant, to look its translation up. */
+    key?: string;
+    label: string;
+    collapsed?: boolean;
+    fields: FieldDef[];
+}
+
+/** A fixed value (`value`) or the name of a dynamic source. */
+export type FieldSource =
+    'value' | 'msg' | 'flow' | 'global' | 'env' | 'jsonata';
+
+export interface FieldEntry {
+    type: string;
+    value: unknown;
+}
+
+/** Included fields only; an entry existing means the field is included. */
+export type FieldValue = Record<string, FieldEntry>;
+
+export const DYNAMIC_SOURCES: readonly FieldSource[] = [
+    'msg',
+    'flow',
+    'global',
+    'env',
+    'jsonata',
+];
+
+/** The widgets this form has a fixed-value control for. */
+export type WidgetKind =
+    | 'boolean'
+    | 'number'
+    | 'text'
+    | 'select'
+    | 'entity'
+    | 'date'
+    | 'time'
+    | 'datetime'
+    | 'duration'
+    | 'color'
+    | 'color_temp'
+    | 'constant'
+    | 'checkboxes'
+    | 'area'
+    | 'device'
+    | 'floor'
+    | 'label'
+    | 'suggest'
+    | 'template';
+
+/** Selectors whose value is a string id, offered as a box with suggestions. */
+const SUGGEST_SELECTORS = new Set([
+    'state',
+    'config_entry',
+    'theme',
+    'language',
+    'icon',
+    'addon',
+    'backup_location',
+    'conversation_agent',
+    'assist_pipeline',
+    'statistic',
+    'country',
+    'attribute',
+]);
+
+/** The selector's name: the single key of its object. */
+export function selectorKind(selector?: FieldSelector): string | undefined {
+    if (!selector || typeof selector !== 'object') return undefined;
+    return Object.keys(selector)[0];
+}
+
+function selectorConfig(selector?: FieldSelector): Record<string, unknown> {
+    const kind = selectorKind(selector);
+    const config = kind ? selector?.[kind] : undefined;
+    return config && typeof config === 'object'
+        ? (config as Record<string, unknown>)
+        : {};
+}
+
+/**
+ * The widget for a field's fixed value, or `undefined` when it has none and
+ * starts on JSONata (unknown, missing and not yet supported selectors).
+ */
+export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
+    const kind = selectorKind(selector);
+    const config = selectorConfig(selector);
+    switch (kind) {
+        case 'boolean':
+        case 'number':
+            return kind;
+        case 'text':
+            if (config.multiple) return undefined;
+            return config.multiline ? 'template' : 'text';
+        case 'select':
+            return config.multiple ? 'checkboxes' : 'select';
+        case 'entity':
+        case 'date':
+        case 'time':
+        case 'datetime':
+        case 'duration':
+        case 'constant':
+        case 'area':
+        case 'device':
+        case 'floor':
+        case 'label':
+            return kind;
+        case 'color_rgb':
+            return 'color';
+        case 'color_temp':
+            return 'color_temp';
+        case 'template':
+            return 'template';
+        default:
+            return kind && SUGGEST_SELECTORS.has(kind) ? 'suggest' : undefined;
+    }
+}
+
+/** Whether the field gets an include checkbox. */
+export function hasIncludeCheckbox(field: FieldDef): boolean {
+    if (field.required || !field.selector) return false;
+    return !(
+        selectorKind(field.selector) === 'boolean' && field.default === true
+    );
+}
+
+/** The fixed value a field starts with when ticked, or picked on a new action. */
+export function startingValue(field: FieldDef): unknown {
+    if (field.default !== undefined) return field.default;
+    const config = selectorConfig(field.selector);
+    switch (widgetFor(field.selector)) {
+        case 'boolean':
+            return false;
+        case 'number':
+            return typeof config.min === 'number' ? config.min : 0;
+        case 'duration':
+            return {
+                ...(config.enable_day === true && { days: 0 }),
+                hours: 0,
+                minutes: 0,
+                seconds: 0,
+            };
+        case 'color':
+            return [255, 255, 255];
+        case 'color_temp': {
+            const mired = config.unit === 'mired';
+            const min = mired ? (config.min ?? config.min_mireds) : config.min;
+            return typeof min === 'number' ? min : mired ? 153 : 2000;
+        }
+        case 'constant':
+            return config.value;
+        case 'checkboxes':
+            return [];
+        case 'entity':
+        case 'area':
+        case 'device':
+        case 'floor':
+        case 'label':
+            return config.multiple ? [] : '';
+        default:
+            return '';
+    }
+}
+
+/** The entry a ticked field starts with. */
+export function startingEntry(field: FieldDef): FieldEntry {
+    return widgetFor(field.selector)
+        ? { type: 'value', value: startingValue(field) }
+        : { type: 'jsonata', value: '' };
+}
+
+/** `entries` with `name` set; the others stay as they are. */
+export function withEntry(
+    entries: FieldValue,
+    name: string,
+    entry: FieldEntry,
+): FieldValue {
+    return { ...entries, [name]: entry };
+}
+
+/** `entries` without `name`. */
+export function withoutEntry(entries: FieldValue, name: string): FieldValue {
+    const { [name]: _removed, ...rest } = entries;
+    return rest;
+}
+
+/** Whether a collapsed section opens by itself. */
+export function sectionIsOpen(
+    section: FieldSection,
+    entries: FieldValue,
+): boolean {
+    if (section.collapsed !== true) return true;
+    return section.fields.some((field) => field.name in entries);
+}
+
+/** The `{ label, value }` items of a select selector's options. */
+export function selectOptions(
+    selector?: FieldSelector,
+): { value: string; label: string; raw: unknown }[] {
+    const options = selectorConfig(selector).options;
+    if (!Array.isArray(options)) return [];
+    return options.map((option) =>
+        typeof option === 'object' && option !== null
+            ? {
+                  raw: (option as { value: unknown }).value,
+                  value: String((option as { value: unknown }).value),
+                  label: String(
+                      (option as { label?: unknown }).label ??
+                          (option as { value: unknown }).value,
+                  ),
+              }
+            : { raw: option, value: String(option), label: String(option) },
+    );
+}
+
+export function numberConfig(selector?: FieldSelector) {
+    const config = selectorConfig(selector);
+    return {
+        min: config.min as number | undefined,
+        max: config.max as number | undefined,
+        step: config.step as number | 'any' | undefined,
+        unit: config.unit_of_measurement as string | undefined,
+    };
+}
+
+export function entityConfig(selector?: FieldSelector) {
+    const config = selectorConfig(selector);
+    const domain = config.domain;
+    return {
+        multiple: config.multiple === true,
+        domain: Array.isArray(domain)
+            ? domain.join(' ')
+            : typeof domain === 'string'
+              ? domain
+              : '',
+    };
+}
+
+/** The unit and range a number box shows. */
+export function rangeText({
+    min,
+    max,
+}: {
+    min?: number;
+    max?: number;
+}): string {
+    if (min !== undefined && max !== undefined) return `${min} – ${max}`;
+    if (min !== undefined) return `≥ ${min}`;
+    if (max !== undefined) return `≤ ${max}`;
+    return '';
+}
+
+export function durationConfig(selector?: FieldSelector) {
+    return { enableDay: selectorConfig(selector).enable_day === true };
+}
+
+export function constantConfig(selector?: FieldSelector) {
+    const config = selectorConfig(selector);
+    return { value: config.value, label: config.label as string | undefined };
+}
+
+/** The `multiple` flag of an area, device, floor, label or entity selector. */
+export function isMultiple(selector?: FieldSelector): boolean {
+    return selectorConfig(selector).multiple === true;
+}
+
+/** The entity ids a `state` selector names itself, as a list. */
+function listOf(value: unknown): string[] {
+    if (typeof value === 'string') return [value];
+    return Array.isArray(value)
+        ? value.filter((v): v is string => typeof v === 'string')
+        : [];
+}
+
+/**
+ * Suggestions for a string-id field. A `state` selector offers the states (or
+ * the values of its `attribute`) of the entities it names, else of `entityIds`;
+ * the other selectors have none.
+ */
+export function stateSuggestions(
+    config: Record<string, unknown>,
+    entityIds: readonly string[],
+    entities: Record<
+        string,
+        { state: string; attributes?: Record<string, unknown> } | undefined
+    >,
+): string[] {
+    const own = listOf(config.entity_id);
+    const ids = own.length ? own : entityIds;
+    const attribute =
+        typeof config.attribute === 'string' ? config.attribute : undefined;
+    const out = new Set<string>();
+    for (const id of ids) {
+        const entity = entities[id];
+        if (!entity) continue;
+        if (!attribute) {
+            out.add(entity.state);
+            continue;
+        }
+        const attrs = entity.attributes ?? {};
+        for (const key of [attribute, `${attribute}_list`, `${attribute}s`]) {
+            const value = attrs[key];
+            if (Array.isArray(value)) {
+                value.forEach((v) => typeof v === 'string' && out.add(v));
+                break;
+            }
+            if (typeof value === 'string' && key === attribute) {
+                out.add(value);
+            }
+        }
+    }
+    return [...out];
+}
+
+/** The suggestion config of a field: its selector kind's own config. */
+export function suggestConfig(selector?: FieldSelector) {
+    return { kind: selectorKind(selector), config: selectorConfig(selector) };
+}

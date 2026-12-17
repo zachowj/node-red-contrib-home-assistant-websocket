@@ -148,6 +148,20 @@
         "entity": "Entity State",
         "jsonata": "JSONata"
       }
+    },
+    "fieldForm": {
+      "include": "Include __name__",
+      "days": "Days",
+      "colorPicker": "Pick a colour",
+      "source": {
+        "label": "Source",
+        "value": "Fixed value",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global.",
+        "env": "env variable",
+        "jsonata": "JSONata"
+      }
     }
   }
 }

@@ -134,3 +134,19 @@ export { NRListbox } from './components/NRListbox/NRListbox.js';
 export type { EditorEditOptions, NRSettings, RedAdapter } from './utils/red.js';
 export { getRed } from './utils/red.js';
 export { t } from './utils/translate.js';
+
+// <ha-ws-field-form> and its widgets
+export { HaCheckboxGroup } from './components/HaFieldForm/HaCheckboxGroup.js';
+export { HaColorField } from './components/HaFieldForm/HaColorField.js';
+export { HaDateTimeField } from './components/HaFieldForm/HaDateTimeField.js';
+export { HaDurationField } from './components/HaFieldForm/HaDurationField.js';
+export { HaFieldForm } from './components/HaFieldForm/HaFieldForm.js';
+export { HaTextArea } from './components/HaFieldForm/HaTextArea.js';
+export type {
+    FieldDef,
+    FieldEntry,
+    FieldSection,
+    FieldSelector,
+    FieldSource,
+    FieldValue,
+} from './utils/field-schema.js';

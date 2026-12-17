@@ -124,18 +124,8 @@ test('action without targets hides them and saves none', async ({ editor }) => {
     });
 });
 
-test('action data follows its type and takes example data', async ({
-    editor,
-}) => {
+test('action data follows its type', async ({ editor }) => {
     await seedCommsStores(editor);
-    await publishServices(editor, {
-        light: {
-            turn_on: {
-                fields: { brightness: { example: 120 } },
-                target: {},
-            },
-        },
-    });
     await openNode(editor, 'action-default');
     const tags = editor.locator('#mustacheAltTags');
     await expect(tags).toBeHidden();
@@ -143,11 +133,38 @@ test('action data follows its type and takes example data', async ({
     await data.locator('.type-select button').click();
     await data.getByRole('option', { name: 'JSON', exact: true }).click();
     await expect(tags).toBeVisible();
-    await editor.locator('#example-data').click();
+});
+
+test('action shows the fields of its action and saves the ones included', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: {
+                    brightness: {
+                        name: 'Brightness',
+                        selector: { number: { min: 0, max: 255 } },
+                    },
+                    transition: {
+                        required: true,
+                        selector: { number: {} },
+                    },
+                },
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const form = editor.locator('#action-fields');
+    await expect(form.getByText('Brightness')).toBeVisible();
+    await expect(form.locator('#include-transition')).toHaveCount(0);
+    await form.locator('#include-brightness').check();
+    await form.locator('ha-ws-number-field input').first().fill('120');
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
-        data: '{"brightness":120}',
-        dataType: 'json',
+        actionFields: { brightness: { type: 'value', value: 120 } },
     });
 });
 

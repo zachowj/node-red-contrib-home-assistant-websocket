@@ -26,6 +26,8 @@
     ".": "./src/index.ts",
     "./components/*": "./src/components/*.ts",
     "./styles": "./src/styles/nrwc-variables.css",
+    "./field-schema": "./src/utils/field-schema.ts",
+    "./field-labels": "./src/utils/field-labels.ts",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",
     "./mustache-tags": "./src/utils/mustache-tags.ts",

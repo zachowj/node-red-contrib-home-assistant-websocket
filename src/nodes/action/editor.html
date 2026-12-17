@@ -14,6 +14,7 @@
 <div class="form-row">
     <ha-ws-target-list id="target-list"></ha-ws-target-list>
 </div>
+<ha-ws-field-form id="action-fields"></ha-ws-field-form>
 <ha-ws-compound-field id="action-data">
     <ha-ws-typed-input
         id="node-input-data"
@@ -85,34 +86,4 @@
         data-i18n="ha-action.label.block_input_overrides"
     >
     </label>
-</div>
-
-<div id="service-data-desc" class="form-row">
-    <button
-        id="example-data"
-        style="float: right"
-        class="red-ui-button red-ui-button-small"
-        data-i18n="ha-action.label.load_example_data"
-    ></button>
-    <h4>
-        <span data-i18n="ha-action.label.action"></span>:
-        <span class="title"></span>
-    </h4>
-    <div
-        class="unknown-service"
-        data-i18n="ha-action.label.unknown_action"
-    ></div>
-    <div class="known-service">
-        <p class="service-description"></p>
-        <table id="service-data-table" class="red-ui-info-table">
-            <thead>
-                <tr>
-                    <th>Property</th>
-                    <th>Desc</th>
-                    <th>Example</th>
-                </tr>
-            </thead>
-            <tbody></tbody>
-        </table>
-    </div>
 </div>

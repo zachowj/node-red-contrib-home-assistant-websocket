@@ -1,0 +1,228 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    type FieldDef,
+    hasIncludeCheckbox,
+    rangeText,
+    sectionIsOpen,
+    startingEntry,
+    startingValue,
+    stateSuggestions,
+    widgetFor,
+    withEntry,
+    withoutEntry,
+} from './field-schema.js';
+
+const field = (partial: Partial<FieldDef>): FieldDef => ({
+    name: 'f',
+    label: 'F',
+    ...partial,
+});
+
+describe('widgetFor', () => {
+    it('maps the basic selectors to a widget', () => {
+        expect(widgetFor({ boolean: {} })).toBe('boolean');
+        expect(widgetFor({ number: { min: 0 } })).toBe('number');
+        expect(widgetFor({ text: {} })).toBe('text');
+        expect(widgetFor({ select: { options: ['a'] } })).toBe('select');
+        expect(widgetFor({ entity: {} })).toBe('entity');
+    });
+
+    it('has none for object, unknown and missing selectors', () => {
+        expect(widgetFor({ object: {} })).toBeUndefined();
+        expect(widgetFor({ nonsense: null })).toBeUndefined();
+        expect(widgetFor(undefined)).toBeUndefined();
+    });
+
+    it('maps the remaining selectors to a widget', () => {
+        expect(widgetFor({ date: null })).toBe('date');
+        expect(widgetFor({ time: {} })).toBe('time');
+        expect(widgetFor({ datetime: {} })).toBe('datetime');
+        expect(widgetFor({ duration: {} })).toBe('duration');
+        expect(widgetFor({ color_rgb: null })).toBe('color');
+        expect(widgetFor({ color_temp: {} })).toBe('color_temp');
+        expect(widgetFor({ constant: { value: 1 } })).toBe('constant');
+        expect(widgetFor({ select: { multiple: true } })).toBe('checkboxes');
+        expect(widgetFor({ area: {} })).toBe('area');
+        expect(widgetFor({ device: {} })).toBe('device');
+        expect(widgetFor({ floor: {} })).toBe('floor');
+        expect(widgetFor({ label: {} })).toBe('label');
+        expect(widgetFor({ template: null })).toBe('template');
+        expect(widgetFor({ text: { multiline: true } })).toBe('template');
+    });
+
+    it('suggests for string-id selectors', () => {
+        for (const kind of ['state', 'config_entry', 'theme', 'language']) {
+            expect(widgetFor({ [kind]: {} })).toBe('suggest');
+        }
+        expect(widgetFor({ icon: {} })).toBe('suggest');
+        expect(widgetFor({ addon: {} })).toBe('suggest');
+    });
+
+    it('has none for object, media, location and multiple text', () => {
+        expect(widgetFor({ media: {} })).toBeUndefined();
+        expect(widgetFor({ location: {} })).toBeUndefined();
+        expect(widgetFor({ text: { multiple: true } })).toBeUndefined();
+    });
+});
+
+describe('hasIncludeCheckbox', () => {
+    it('is off for required fields and fields with no selector', () => {
+        expect(
+            hasIncludeCheckbox(
+                field({ required: true, selector: { text: {} } }),
+            ),
+        ).toBe(false);
+        expect(hasIncludeCheckbox(field({}))).toBe(false);
+    });
+
+    it('is off for a boolean that defaults to true', () => {
+        expect(
+            hasIncludeCheckbox(
+                field({ selector: { boolean: {} }, default: true }),
+            ),
+        ).toBe(false);
+        expect(hasIncludeCheckbox(field({ selector: { boolean: {} } }))).toBe(
+            true,
+        );
+    });
+});
+
+describe('startingValue', () => {
+    it('uses the default first', () => {
+        expect(
+            startingValue(field({ selector: { number: {} }, default: 5 })),
+        ).toBe(5);
+    });
+
+    it('falls back by widget', () => {
+        expect(startingValue(field({ selector: { boolean: {} } }))).toBe(false);
+        expect(startingValue(field({ selector: { number: { min: 2 } } }))).toBe(
+            2,
+        );
+        expect(startingValue(field({ selector: { number: {} } }))).toBe(0);
+        expect(startingValue(field({ selector: { text: {} } }))).toBe('');
+        expect(
+            startingValue(field({ selector: { entity: { multiple: true } } })),
+        ).toEqual([]);
+    });
+
+    it('starts a field with no widget on JSONata', () => {
+        expect(startingEntry(field({ selector: { object: {} } }))).toEqual({
+            type: 'jsonata',
+            value: '',
+        });
+    });
+});
+
+describe('entries', () => {
+    it('adds and removes without touching the others', () => {
+        const a = { x: { type: 'value', value: 1 } };
+        const b = withEntry(a, 'y', { type: 'msg', value: 'p' });
+        expect(b).toEqual({ ...a, y: { type: 'msg', value: 'p' } });
+        expect(withoutEntry(b, 'y')).toEqual(a);
+        expect(a).toEqual({ x: { type: 'value', value: 1 } });
+    });
+});
+
+describe('sectionIsOpen', () => {
+    const section = {
+        label: 's',
+        collapsed: true,
+        fields: [field({ name: 'a' })],
+    };
+
+    it('opens a collapsed section that holds an included field', () => {
+        expect(sectionIsOpen(section, {})).toBe(false);
+        expect(sectionIsOpen(section, { a: { type: 'value', value: 1 } })).toBe(
+            true,
+        );
+        expect(sectionIsOpen({ ...section, collapsed: false }, {})).toBe(true);
+    });
+});
+
+describe('starting values of the remaining widgets', () => {
+    const start = (selector: FieldDef['selector']) =>
+        startingValue(field({ selector }));
+
+    it('follows the spec', () => {
+        expect(start({ date: null })).toBe('');
+        expect(start({ duration: {} })).toEqual({
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+        });
+        expect(start({ duration: { enable_day: true } })).toEqual({
+            days: 0,
+            hours: 0,
+            minutes: 0,
+            seconds: 0,
+        });
+        expect(start({ color_rgb: null })).toEqual([255, 255, 255]);
+        expect(start({ color_temp: { min: 2200 } })).toBe(2200);
+        expect(start({ color_temp: { unit: 'mired' } })).toBe(153);
+        expect(start({ color_temp: {} })).toBe(2000);
+        expect(start({ constant: { value: 'x' } })).toBe('x');
+        expect(start({ select: { multiple: true } })).toEqual([]);
+        expect(start({ area: { multiple: true } })).toEqual([]);
+        expect(start({ floor: {} })).toBe('');
+        expect(start({ template: null })).toBe('');
+    });
+
+    it('prefers the default', () => {
+        expect(
+            startingValue(
+                field({
+                    default: ['a'],
+                    selector: { select: { multiple: true } },
+                }),
+            ),
+        ).toEqual(['a']);
+    });
+});
+
+describe('number range', () => {
+    it('describes min and max', () => {
+        expect(rangeText({ min: 0, max: 100 })).toBe('0 – 100');
+        expect(rangeText({ min: 1 })).toBe('≥ 1');
+        expect(rangeText({ max: 9 })).toBe('≤ 9');
+        expect(rangeText({})).toBe('');
+    });
+});
+
+describe('suggestions', () => {
+    const entities = {
+        'light.a': {
+            entity_id: 'light.a',
+            state: 'on',
+            attributes: { effect_list: ['rainbow', 'none'] },
+        },
+        'climate.b': {
+            entity_id: 'climate.b',
+            state: 'heat',
+            attributes: { hvac_modes: ['heat', 'off'] },
+        },
+    };
+    it('uses the states of the entities', () => {
+        expect(
+            stateSuggestions({}, ['light.a', 'climate.b', 'x.y'], entities),
+        ).toEqual(['on', 'heat']);
+    });
+    it('uses an attribute list or value', () => {
+        expect(
+            stateSuggestions({ attribute: 'effect' }, ['light.a'], entities),
+        ).toEqual(['rainbow', 'none']);
+        expect(
+            stateSuggestions(
+                { attribute: 'hvac_mode' },
+                ['climate.b'],
+                entities,
+            ),
+        ).toEqual(['heat', 'off']);
+    });
+    it('prefers the selector entity_id', () => {
+        expect(
+            stateSuggestions({ entity_id: 'light.a' }, ['climate.b'], entities),
+        ).toEqual(['on']);
+    });
+});

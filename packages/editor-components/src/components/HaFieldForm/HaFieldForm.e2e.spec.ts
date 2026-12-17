@@ -1,0 +1,385 @@
+import './HaFieldForm.js';
+
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import type { FieldDef, FieldValue } from '../../utils/field-schema.js';
+import type { HaFieldForm } from './HaFieldForm.js';
+
+afterEach(() => {
+    document.body.innerHTML = '';
+});
+
+async function mount(
+    field: Partial<FieldDef> & { selector: FieldDef['selector'] },
+    value: FieldValue = {},
+    entityIds: string[] = [],
+) {
+    const el = document.createElement('ha-ws-field-form') as HaFieldForm;
+    const changes: FieldValue[] = [];
+    el.addEventListener('change', (e) =>
+        changes.push((e as CustomEvent).detail.value),
+    );
+    el.schema = [
+        {
+            label: '',
+            fields: [{ name: 'f', label: 'F', required: true, ...field }],
+        },
+    ];
+    el.value = value;
+    el.serverId = 'srv';
+    el.entityIds = entityIds;
+    document.body.append(el);
+    await el.updateComplete;
+    const widget = (tag: string) =>
+        el.shadowRoot!.querySelector<HTMLElement>(tag)!;
+    const input = (tag: string, selector = 'input#control') =>
+        widget(tag).shadowRoot!.querySelector<HTMLInputElement>(selector)!;
+    const type = async (target: HTMLInputElement, text: string) => {
+        target.value = text;
+        target.dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+    };
+    return { el, changes, widget, input, type };
+}
+
+const last = (changes: FieldValue[]) => changes.at(-1)?.f;
+
+describe('date, time and datetime', () => {
+    it('stores Home Assistant text', async () => {
+        const date = await mount({ selector: { date: null } });
+        await date.type(date.input('ha-ws-datetime-field'), '2026-03-04');
+        expect(last(date.changes)).toEqual({
+            type: 'value',
+            value: '2026-03-04',
+        });
+        document.body.innerHTML = '';
+
+        const time = await mount({ selector: { time: null } });
+        await time.type(time.input('ha-ws-datetime-field'), '10:30');
+        expect(last(time.changes)?.value).toBe('10:30:00');
+        document.body.innerHTML = '';
+
+        const dt = await mount({ selector: { datetime: null } });
+        await dt.type(dt.input('ha-ws-datetime-field'), '2026-03-04T10:30');
+        expect(last(dt.changes)?.value).toBe('2026-03-04 10:30:00');
+    });
+
+    it('keeps a value it cannot show', async () => {
+        const { changes, input } = await mount(
+            { selector: { datetime: null } },
+            { f: { type: 'value', value: '{{ now() }}' } },
+        );
+        expect(input('ha-ws-datetime-field').value).toBe('');
+        expect(changes).toEqual([]);
+    });
+});
+
+describe('duration', () => {
+    it('is one hh:mm:ss box and stores an object', async () => {
+        const { widget, input, type, changes } = await mount({
+            selector: { duration: {} },
+        });
+        expect(
+            widget('ha-ws-duration-field').shadowRoot!.querySelectorAll(
+                'input',
+            ),
+        ).toHaveLength(1);
+        await type(input('ha-ws-duration-field'), '00:05:00');
+        expect(last(changes)).toEqual({
+            type: 'value',
+            value: { hours: 0, minutes: 5, seconds: 0 },
+        });
+    });
+
+    it('adds a days box only when allowed, and sends nothing for bad text', async () => {
+        const { widget, input, type, changes } = await mount({
+            selector: { duration: { enable_day: true } },
+        });
+        const boxes = widget(
+            'ha-ws-duration-field',
+        ).shadowRoot!.querySelectorAll('input');
+        expect(boxes).toHaveLength(2);
+        await type(input('ha-ws-duration-field'), '1:2');
+        expect(changes).toEqual([]);
+        await type(input('ha-ws-duration-field'), '01:02:03');
+        await type(boxes[0], '2');
+        expect(last(changes)?.value).toEqual({
+            days: 2,
+            hours: 1,
+            minutes: 2,
+            seconds: 3,
+        });
+    });
+});
+
+describe('colour and colour temperature', () => {
+    it('stores [r, g, b] from the picker and the text box', async () => {
+        const { widget, input, type, changes } = await mount({
+            selector: { color_rgb: null },
+        });
+        await type(input('ha-ws-color-field'), '10, 20, 30');
+        expect(last(changes)?.value).toEqual([10, 20, 30]);
+        const picker =
+            widget(
+                'ha-ws-color-field',
+            ).shadowRoot!.querySelector<HTMLInputElement>('input[type=color]')!;
+        picker.value = '#ff0000';
+        picker.dispatchEvent(new Event('input', { bubbles: true }));
+        expect(last(changes)?.value).toEqual([255, 0, 0]);
+    });
+
+    it('stores a number for colour temperature, with unit and range', async () => {
+        const { widget, input, type, changes } = await mount({
+            selector: { color_temp: { min: 2000, max: 6500 } },
+        });
+        await type(input('ha-ws-number-field'), '3000');
+        expect(last(changes)?.value).toBe(3000);
+        expect(input('ha-ws-number-field').placeholder).toBe('2000 – 6500');
+        expect(widget('ha-ws-number-field').getAttribute('type')).toBeNull();
+        expect(
+            widget('ha-ws-number-field').shadowRoot!.querySelector(
+                'input[type=range]',
+            ),
+        ).toBeNull();
+    });
+});
+
+describe('number', () => {
+    it('is never a slider and shows unit and range', async () => {
+        const { el, input } = await mount({
+            selector: {
+                number: {
+                    min: 0,
+                    max: 100,
+                    mode: 'slider',
+                    unit_of_measurement: '%',
+                },
+            },
+        });
+        expect(el.shadowRoot!.querySelector('input[type=range]')).toBeNull();
+        expect(input('ha-ws-number-field').placeholder).toBe('0 – 100');
+        expect(el.shadowRoot!.querySelector('.unit')?.textContent).toBe('%');
+    });
+});
+
+describe('constant', () => {
+    it('shows its value and starts with it when ticked', async () => {
+        const { el, changes } = await mount({
+            required: false,
+            selector: { constant: { value: true, label: 'Yes' } },
+        });
+        const box =
+            el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
+        box.checked = true;
+        box.dispatchEvent(new Event('change'));
+        expect(last(changes)).toEqual({ type: 'value', value: true });
+        await el.updateComplete;
+        expect(el.shadowRoot!.querySelector('.constant')?.textContent).toBe(
+            'Yes',
+        );
+    });
+});
+
+describe('checkbox group', () => {
+    it('stores the ticked options as an array in option order', async () => {
+        const { widget, el, changes } = await mount(
+            {
+                selector: {
+                    select: { multiple: true, options: ['a', 'b', 'c'] },
+                },
+            },
+            { f: { type: 'value', value: ['c'] } },
+        );
+        const boxes = widget(
+            'ha-ws-checkbox-group',
+        ).shadowRoot!.querySelectorAll<HTMLInputElement>('input');
+        expect([...boxes].map((b) => b.checked)).toEqual([false, false, true]);
+        boxes[0].checked = true;
+        boxes[0].dispatchEvent(new Event('change'));
+        await el.updateComplete;
+        expect(last(changes)?.value).toEqual(['a', 'c']);
+    });
+
+    it('keeps a stored value that is not an option', async () => {
+        const { widget, changes } = await mount(
+            { selector: { select: { multiple: true, options: ['a', 'b'] } } },
+            { f: { type: 'value', value: ['gone'] } },
+        );
+        const box = widget(
+            'ha-ws-checkbox-group',
+        ).shadowRoot!.querySelector<HTMLInputElement>('input')!;
+        box.checked = true;
+        box.dispatchEvent(new Event('change'));
+        expect(last(changes)?.value).toEqual(['a', 'gone']);
+    });
+});
+
+describe('area, device, floor and label pickers', () => {
+    it('use the registry selectors, single or multiple', async () => {
+        for (const [kind, multiple] of [
+            ['area', false],
+            ['device', true],
+            ['floor', false],
+            ['label', true],
+        ] as const) {
+            const { widget } = await mount({
+                selector: { [kind]: multiple ? { multiple: true } : {} },
+            });
+            const picker = widget(`ha-ws-${kind}-selector`) as HTMLElement & {
+                multiple: boolean;
+                value: unknown;
+            };
+            expect(picker.multiple).toBe(multiple);
+            expect(picker.value).toEqual(multiple ? [] : '');
+            document.body.innerHTML = '';
+        }
+    });
+
+    it('store the picked id in the real type', async () => {
+        const { widget, changes } = await mount({
+            selector: { area: { multiple: true } },
+        });
+        widget('ha-ws-area-selector').dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: ['kitchen'] },
+                bubbles: true,
+            }),
+        );
+        expect(last(changes)?.value).toEqual(['kitchen']);
+    });
+});
+
+describe('suggestions', () => {
+    it('offer the states of the targeted entities', async () => {
+        const fake = installFakeHaDataSource();
+        fake.set('srv', 'entities', {
+            'light.a': {
+                entity_id: 'light.a',
+                state: 'on',
+                attributes: { effect_list: ['rainbow'] },
+            },
+        });
+        const { widget } = await mount({ selector: { state: {} } }, {}, [
+            'light.a',
+        ]);
+        expect(
+            (
+                widget('ha-ws-property-combobox') as HTMLElement & {
+                    items: string[];
+                }
+            ).items,
+        ).toEqual(['on']);
+        document.body.innerHTML = '';
+        const attr = await mount(
+            { selector: { state: { attribute: 'effect' } } },
+            {},
+            ['light.a'],
+        );
+        expect(
+            (
+                attr.widget('ha-ws-property-combobox') as HTMLElement & {
+                    items: string[];
+                }
+            ).items,
+        ).toEqual(['rainbow']);
+    });
+
+    it('store any typed id as text', async () => {
+        const { widget, changes } = await mount({ selector: { theme: {} } });
+        widget('ha-ws-property-combobox').dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: 'midnight' },
+                bubbles: true,
+            }),
+        );
+        expect(last(changes)).toEqual({ type: 'value', value: 'midnight' });
+    });
+});
+
+describe('template', () => {
+    it('is stored exactly as written', async () => {
+        const { widget, el, changes } = await mount({
+            selector: { template: null },
+        });
+        const area = widget(
+            'ha-ws-textarea-field',
+        ).shadowRoot!.querySelector<HTMLTextAreaElement>('textarea')!;
+        const text = '{{ states("x") }}\n  {% if a %}b{% endif %} ';
+        area.value = text;
+        area.dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        expect(last(changes)).toEqual({ type: 'value', value: text });
+    });
+});
+
+describe('no fixed value', () => {
+    it('starts object, media, location and unknown selectors on JSONata', async () => {
+        for (const selector of [
+            { object: {} },
+            { media: {} },
+            { location: {} },
+            { something_new: {} },
+        ]) {
+            const { el, changes } = await mount({
+                required: false,
+                selector,
+            });
+            const box =
+                el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
+            box.checked = true;
+            box.dispatchEvent(new Event('change'));
+            expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
+            document.body.innerHTML = '';
+        }
+    });
+});
+
+describe('checkbox group value types', () => {
+    it('sends numeric options as numbers', async () => {
+        const { widget, changes } = await mount({
+            selector: { select: { multiple: true, options: [1, 2, 3] } },
+        });
+        const boxes = widget(
+            'ha-ws-checkbox-group',
+        ).shadowRoot!.querySelectorAll<HTMLInputElement>('input');
+        boxes[1].checked = true;
+        boxes[1].dispatchEvent(new Event('change'));
+        expect(last(changes)?.value).toEqual([2]);
+    });
+});
+
+describe('labels', () => {
+    it('swaps in late labels without losing input or focus', async () => {
+        const form = await mount({ selector: { text: {} } }, {});
+        const box = form.input('ha-ws-text-field');
+        box.focus();
+        await form.type(box, 'hello');
+        form.el.labels = {
+            fields: { f: { label: 'Translated', description: 'Desc' } },
+        };
+        await form.el.updateComplete;
+        expect(form.el.shadowRoot!.querySelector('label')?.textContent).toBe(
+            'Translated',
+        );
+        expect(
+            form.el.shadowRoot!.querySelector('.description')?.textContent,
+        ).toContain('Desc');
+        expect(last(form.changes)?.value).toBe('hello');
+        expect(form.input('ha-ws-text-field').value).toBe('hello');
+        expect(form.widget('ha-ws-text-field').matches(':focus-within')).toBe(
+            true,
+        );
+    });
+
+    it('shows a translated unit over the selector unit', async () => {
+        const form = await mount({
+            selector: { number: { unit_of_measurement: 'k' } },
+        });
+        form.el.labels = { units: { f: 'Kelvin' } };
+        await form.el.updateComplete;
+        expect(form.el.shadowRoot!.querySelector('.unit')?.textContent).toBe(
+            'Kelvin',
+        );
+    });
+});

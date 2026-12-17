@@ -1,0 +1,77 @@
+import { describe, expect, it } from 'vitest';
+
+import { buildFieldSchema } from '../../../src/nodes/action/editor/field-schema';
+
+describe('buildFieldSchema', () => {
+    it('has no schema for an unknown action or one without fields', () => {
+        expect(buildFieldSchema(undefined)).toBeUndefined();
+        expect(buildFieldSchema({ fields: {} })).toBeUndefined();
+    });
+
+    it('uses the key when Home Assistant sends no name', () => {
+        const schema = buildFieldSchema({
+            fields: { brightness: { selector: { number: {} } } },
+        });
+        expect(schema).toEqual([
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'brightness',
+                        label: 'brightness',
+                        selector: { number: {} },
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it('keeps required, default, description and a given name', () => {
+        const [section] = buildFieldSchema({
+            fields: {
+                effect: {
+                    name: 'Effect',
+                    description: 'Light effect',
+                    required: true,
+                    default: 'none',
+                    selector: { text: null },
+                },
+            },
+        })!;
+        expect(section.fields[0]).toEqual({
+            name: 'effect',
+            label: 'Effect',
+            description: 'Light effect',
+            required: true,
+            default: 'none',
+            selector: { text: null },
+        });
+    });
+
+    it('groups plain fields and gives each section its own group', () => {
+        const schema = buildFieldSchema({
+            fields: {
+                a: { selector: { boolean: {} } },
+                advanced_fields: {
+                    collapsed: true,
+                    fields: { b: { selector: { number: {} } } },
+                },
+                c: {},
+            },
+        })!;
+        expect(
+            schema.map((s) => [s.label, s.collapsed, s.fields.length]),
+        ).toEqual([
+            ['', undefined, 1],
+            ['advanced_fields', true, 1],
+            ['', undefined, 1],
+        ]);
+    });
+
+    it('leaves a field with no selector without one', () => {
+        const [section] = buildFieldSchema({
+            fields: { x: { selector: null } },
+        })!;
+        expect(section.fields[0]).not.toHaveProperty('selector');
+    });
+});

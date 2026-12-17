@@ -1,8 +1,10 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaFieldForm } from '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import type { HaActionSelector } from '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import {
     cleanTargets,
@@ -10,6 +12,7 @@ import {
     type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
@@ -19,6 +22,7 @@ import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { dataValidator } from '../../../editor/data-validator';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
+import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
 import { i18n } from '../../../editor/i18n';
 import {
@@ -27,9 +31,12 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
-import { loadExampleData, updateServiceSelection } from './service-table';
+import { buildFieldSchema } from './field-schema';
+import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
+import { loadActionLabels } from './translations';
+import { getNormalizedDomainServices } from './utils';
 
 declare const RED: EditorRED;
 
@@ -75,7 +82,7 @@ interface ActionEditorNodeProperties extends EditorNodeProperties {
     queue: string;
     outputProperties: OutputProperty[];
     blockInputOverrides: boolean;
-    actionFields: Record<string, { type: string; value: unknown }>;
+    actionFields: FieldValue;
 
     // deprecated
     domain?: string;
@@ -175,8 +182,56 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 targets.allowedIds = allowed;
             }
         };
+        const fields = element<HaFieldForm>('action-fields');
+        fields.value = this.actionFields ?? {};
+        // the form renders at once; translations swap in when they arrive
+        let labelRequest = 0;
+        let labelledFor = '';
+        const updateLabels = (
+            serverId: string,
+            domain: string,
+            service: string,
+        ) => {
+            const key = `${serverId}|${domain}.${service}`;
+            if (key === labelledFor) return;
+            labelledFor = key;
+            fields.labels = undefined;
+            const request = ++labelRequest;
+            loadActionLabels(
+                (category, domains) =>
+                    haResources.getTranslations(serverId, category, domains),
+                fields.schema,
+                domain,
+                service,
+            ).then((labels) => {
+                // a later pick or server has taken over
+                if (request === labelRequest) fields.labels = labels;
+            });
+        };
+        const updateFields = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            fields.schema =
+                buildFieldSchema(haServer.getServices()?.[domain]?.[service]) ??
+                [];
+            if (fields.serverId && fields.schema.length) {
+                updateLabels(fields.serverId, domain, service);
+            } else {
+                labelledFor = '';
+                labelRequest++;
+                fields.labels = undefined;
+            }
+            fields.style.display = fields.schema.length ? '' : 'none';
+        };
+        // the entities picked as targets; area, device and label targets are
+        // not expanded here yet
+        const updateEntityIds = () => {
+            const picked = cleanTargets(targets.value, types).entity ?? [];
+            fields.entityIds = picked;
+        };
+        targets.addEventListener('change', updateEntityIds);
         const refresh = () => {
-            updateServiceSelection();
+            updateFields();
+            updateEntityIds();
             filterTargets();
             // stored targets stay in view, to be seen and removed
             const held = Object.values(cleanTargets(targets.value, types)).some(
@@ -190,6 +245,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const setServer = (serverId: string) => {
             action.serverId = serverId;
             targets.serverId = serverId;
+            fields.serverId = serverId;
             stopWatching?.();
             const stops = [
                 watchServer(serverId, ['services'], refresh),
@@ -200,6 +256,12 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         };
         action.addEventListener('value-changed', () => {
             if (!takesTargets()) targets.value = {};
+            // only a user's pick prunes and fills; loading never emits this
+            const [domain, service] = getNormalizedDomainServices();
+            fields.value = entriesForPickedAction(
+                fields.value,
+                buildFieldSchema(haServer.getServices()?.[domain]?.[service]),
+            );
             refresh();
         });
         haServer.init(this, '#node-input-server', setServer);
@@ -223,9 +285,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             'msg',
         ]);
 
-        // Service data info
-        $('#example-data').on('click', loadExampleData);
-
         insertSocialBar('action');
     },
     oneditsave: function () {
@@ -244,6 +303,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         this.entityId = targets.entity;
         this.labelId = targets.label;
 
+        this.actionFields = element<HaFieldForm>('action-fields').value;
         this.outputProperties = getOutputProperties('action-outputs');
         stopWatching?.();
     },

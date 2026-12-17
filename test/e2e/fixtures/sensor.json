@@ -63,17 +63,50 @@
       { "property": "flag", "value": "true", "valueType": "bool" },
       { "property": "empty", "value": "", "valueType": "str" },
       { "property": "date", "value": "", "valueType": "date" },
-      { "property": "expr", "value": "$entity().state", "valueType": "jsonata" },
+      {
+        "property": "expr",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
       { "property": "from_flow", "value": "a.b", "valueType": "flow" },
-      { "property": "from_global", "value": "#:(default)::a", "valueType": "global" }
+      {
+        "property": "from_global",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
     ],
     "inputOverride": "merge",
     "outputProperties": [
-      { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
-      { "property": "empty", "propertyType": "msg", "value": "", "valueType": "str" },
-      { "property": "count", "propertyType": "flow", "value": "3", "valueType": "num" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
-      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "sent",
+        "propertyType": "msg",
+        "value": "payload.sent",
+        "valueType": "sentData"
+      }
     ],
     "z": "flow-sensor",
     "x": 100,
@@ -96,7 +129,12 @@
     ],
     "inputOverride": "allow",
     "outputProperties": [
-      { "property": "payload", "propertyType": "mystery", "value": "kept", "valueType": "mystery" }
+      {
+        "property": "payload",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
     ],
     "z": "flow-sensor",
     "x": 100,
@@ -234,14 +272,33 @@
       { "property": "flag", "value": "true", "valueType": "bool" },
       { "property": "empty", "value": "", "valueType": "str" },
       { "property": "date", "value": "", "valueType": "date" },
-      { "property": "expr", "value": "$entity().state", "valueType": "jsonata" },
+      {
+        "property": "expr",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
       { "property": "from_msg", "value": "payload.value", "valueType": "msg" }
     ],
     "inputOverride": "block",
     "outputProperties": [
-      { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
-      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "sent",
+        "propertyType": "msg",
+        "value": "payload.sent",
+        "valueType": "sentData"
+      }
     ],
     "z": "flow-sensor",
     "x": 300,
@@ -264,7 +321,12 @@
     ],
     "inputOverride": "allow",
     "outputProperties": [
-      { "property": "kept", "propertyType": "mystery", "value": "x", "valueType": "str" }
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
     ],
     "z": "flow-sensor",
     "x": 300,

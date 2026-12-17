@@ -1,0 +1,630 @@
+import '../FormRow/NRCheckbox.js';
+import '../FormRow/NRNumberField.js';
+import '../FormRow/NRTextField.js';
+import '../HaPropertyCombobox/HaPropertyCombobox.js';
+import '../HaSelector/HaAreaSelector.js';
+import '../HaSelector/HaDeviceSelector.js';
+import '../HaSelector/HaEntitySelector.js';
+import '../HaSelector/HaFloorSelector.js';
+import '../HaSelector/HaLabelSelector.js';
+import './HaCheckboxGroup.js';
+import './HaColorField.js';
+import './HaDateTimeField.js';
+import './HaDurationField.js';
+import './HaTextArea.js';
+import '../NRSelect/NRSelect.js';
+import '../NRTypedInput/NRTypedInput.js';
+
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
+import { property } from 'lit/decorators.js';
+import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
+
+import { getHaDataSource } from '../../data/ha-data-source.js';
+import { defineElement } from '../../utils/define-element.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
+import { applyLabels, type FieldLabels } from '../../utils/field-labels.js';
+import {
+    constantConfig,
+    durationConfig,
+    DYNAMIC_SOURCES,
+    entityConfig,
+    type FieldDef,
+    type FieldEntry,
+    type FieldSection,
+    type FieldValue,
+    hasIncludeCheckbox,
+    isMultiple,
+    numberConfig,
+    rangeText,
+    sectionIsOpen,
+    selectOptions,
+    startingEntry,
+    stateSuggestions,
+    suggestConfig,
+    widgetFor,
+    withEntry,
+    withoutEntry,
+} from '../../utils/field-schema.js';
+import { t } from '../../utils/translate.js';
+import type { NRSelectItem } from '../NRSelect/NRSelect.js';
+import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
+
+/** What the user last had in a field, to bring back on a way back. */
+interface Remembered {
+    /** The entry when the field was unticked. */
+    unticked?: FieldEntry;
+    /** The fixed value before a dynamic source took over. */
+    fixed?: FieldEntry;
+}
+
+/**
+ * A form of an action's fields, built from a schema: required fields always,
+ * optional fields behind an include checkbox. Each field is a fixed value in a
+ * widget for its selector or a typed dynamic source.
+ *
+ * `value` holds the included fields only (`{ [name]: { type, value } }`) and
+ * changes only in response to the user.
+ *
+ * @fires change - `{ value }` on user input only
+ *
+ * Tag: `<ha-ws-field-form>`
+ */
+export class HaFieldForm extends LitElement {
+    static override styles = css`
+        :host {
+            display: block;
+            color: var(--nrwc-text-color, var(--red-ui-form-text-color, #555));
+            font-family: var(--nrwc-font-family, inherit);
+        }
+
+        details {
+            margin-bottom: 8px;
+        }
+
+        summary {
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .line {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .name {
+            flex: 0 0 100px;
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+            overflow-wrap: anywhere;
+        }
+
+        .name input {
+            margin: 4px 0 0;
+        }
+
+        .control {
+            flex: 1 1 0;
+            min-width: 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .widget {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .widget > * {
+            margin-bottom: 0;
+        }
+
+        .unit {
+            align-self: center;
+        }
+
+        .constant {
+            align-self: center;
+            font-family: var(--red-ui-monospace-font, monospace);
+        }
+
+        .description {
+            margin: 2px 0 0 108px;
+            font-size: 0.85em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 480px) {
+            .line {
+                flex-direction: column;
+                gap: 2px;
+            }
+
+            .name {
+                flex-basis: auto;
+            }
+
+            .control {
+                width: 100%;
+            }
+
+            .description {
+                margin-left: 0;
+            }
+        }
+    `;
+
+    @property({ attribute: false }) schema: FieldSection[] = [];
+    /** Translated labels, which replace the schema's own when they arrive. */
+    @property({ attribute: false }) labels?: FieldLabels;
+    @property({ attribute: false }) value: FieldValue = {};
+    @property({ attribute: 'server-id' }) serverId = '';
+    /** The entities the targets name, for suggestions. */
+    @property({ attribute: false }) entityIds: readonly string[] = [];
+
+    private _unsubscribe?: () => void;
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        this._subscribe();
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this._unsubscribe?.();
+        this._unsubscribe = undefined;
+    }
+
+    private _subscribe(): void {
+        this._unsubscribe?.();
+        this._unsubscribe = this.serverId
+            ? getHaDataSource()?.subscribe(this.serverId, 'entities', () =>
+                  this.requestUpdate(),
+              )
+            : undefined;
+    }
+
+    private _labelled: FieldSection[] = [];
+
+    protected override willUpdate(changed: PropertyValues): void {
+        if (changed.has('schema') || changed.has('labels')) {
+            this._labelled = applyLabels(this.schema, this.labels);
+        }
+        if (changed.has('serverId') && this.isConnected) this._subscribe();
+    }
+
+    private _suggestions(field: FieldDef): string[] {
+        const { kind, config } = suggestConfig(field.selector);
+        const entities =
+            getHaDataSource()?.get(this.serverId, 'entities') ?? {};
+        if (kind === 'state') {
+            return stateSuggestions(config, this.entityIds, entities);
+        }
+        if (kind === 'attribute') {
+            const names = new Set<string>();
+            const own = config.entity_id;
+            const ids =
+                typeof own === 'string'
+                    ? [own]
+                    : Array.isArray(own) && own.length
+                      ? (own as string[])
+                      : this.entityIds;
+            for (const id of ids) {
+                Object.keys(entities[id]?.attributes ?? {}).forEach((k) =>
+                    names.add(k),
+                );
+            }
+            return [...names];
+        }
+        return [];
+    }
+
+    private _remembered = new Map<string, Remembered>();
+    private _focusName?: string;
+
+    protected override updated(_changed: PropertyValues): void {
+        if (!this._focusName) return;
+        const name = this._focusName;
+        this._focusName = undefined;
+        const control = Array.from(
+            this.renderRoot.querySelectorAll<HTMLElement>('[data-control]'),
+        ).find((el) => el.dataset.control === name);
+        control?.focus();
+    }
+
+    private _memory(name: string): Remembered {
+        let memory = this._remembered.get(name);
+        if (!memory) {
+            memory = {};
+            this._remembered.set(name, memory);
+        }
+        return memory;
+    }
+
+    /** Changes the value, which only the user does. */
+    private _emit(value: FieldValue): void {
+        this.value = value;
+        this.dispatchEvent(
+            new CustomEvent('change', {
+                detail: { value },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+    }
+
+    private _setEntry(name: string, entry: FieldEntry): void {
+        this._emit(withEntry(this.value, name, entry));
+    }
+
+    private _toggle(field: FieldDef, included: boolean): void {
+        const memory = this._memory(field.name);
+        if (included) {
+            this._setEntry(field.name, memory.unticked ?? startingEntry(field));
+        } else {
+            memory.unticked = this.value[field.name];
+            this._emit(withoutEntry(this.value, field.name));
+        }
+    }
+
+    private _toSource(field: FieldDef, source: string): void {
+        const current = this.value[field.name];
+        const memory = this._memory(field.name);
+        this._focusName = field.name;
+        if (source === 'value') {
+            this._setEntry(field.name, memory.fixed ?? startingEntry(field));
+            return;
+        }
+        if (current?.type === 'value' || !current) {
+            memory.fixed = current;
+        }
+        this._setEntry(field.name, { type: source, value: '' });
+    }
+
+    private _onFixed(field: FieldDef, value: unknown, number = false): void {
+        if (number || widgetFor(field.selector) === 'number') {
+            if (value === '' || value === undefined) {
+                // an empty number box is not a number to send
+                if (field.required) {
+                    this._emit(withoutEntry(this.value, field.name));
+                }
+                return;
+            }
+            value = Number(value);
+            if (Number.isNaN(value)) return;
+        }
+        this._setEntry(field.name, { type: 'value', value });
+    }
+
+    private _renderWidget(field: FieldDef, entry: FieldEntry | undefined) {
+        // a field with no entry shows what Home Assistant applies
+        const value = entry ? entry.value : field.default;
+        switch (widgetFor(field.selector)) {
+            case 'boolean':
+                return html`<ha-ws-checkbox
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .checked=${value === true}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-checkbox>`;
+            case 'number': {
+                const { min, max, step, unit } = numberConfig(field.selector);
+                return html`<ha-ws-number-field
+                        bare
+                        data-control=${field.name}
+                        .label=${field.label}
+                        .min=${min}
+                        .max=${max}
+                        .step=${step ?? 'any'}
+                        .placeholder=${rangeText({ min, max })}
+                        .value=${(value ?? '') as string | number}
+                        @value-changed=${(e: CustomEvent) =>
+                            this._onFixed(field, e.detail.value)}
+                    ></ha-ws-number-field
+                    >${
+                        unit || field.suffix
+                            ? html`<span class="unit"
+                                  >${field.suffix ?? unit}</span
+                              >`
+                            : nothing
+                    }`;
+            }
+            case 'select': {
+                const items: NRSelectItem[] = selectOptions(field.selector);
+                return html`<ha-ws-select
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .items=${items}
+                    .value=${String(value ?? '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-select>`;
+            }
+            case 'entity': {
+                const { multiple, domain } = entityConfig(field.selector);
+                return html`<ha-ws-entity-selector
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .serverId=${this.serverId}
+                    .multiple=${multiple}
+                    .domain=${domain}
+                    .value=${(value ?? (multiple ? [] : '')) as string}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-entity-selector>`;
+            }
+            case 'date':
+            case 'time':
+            case 'datetime':
+                return html`<ha-ws-datetime-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .kind=${
+                        widgetFor(field.selector) as
+                            'date' | 'time' | 'datetime'
+                    }
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-datetime-field>`;
+            case 'duration':
+                return html`<ha-ws-duration-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .enableDay=${durationConfig(field.selector).enableDay}
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-duration-field>`;
+            case 'color':
+                return html`<ha-ws-color-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-color-field>`;
+            case 'color_temp': {
+                const config = field.selector?.color_temp as
+                    Record<string, unknown> | undefined;
+                const mired = config?.unit === 'mired';
+                const min = (config?.min ?? config?.min_mireds) as
+                    number | undefined;
+                const max = (config?.max ?? config?.max_mireds) as
+                    number | undefined;
+                return html`<ha-ws-number-field
+                        bare
+                        data-control=${field.name}
+                        .label=${field.label}
+                        .min=${min}
+                        .max=${max}
+                        .step=${1}
+                        .placeholder=${rangeText({ min, max })}
+                        .value=${(value ?? '') as string | number}
+                        @value-changed=${(e: CustomEvent) =>
+                            this._onFixed(field, e.detail.value, true)}
+                    ></ha-ws-number-field
+                    ><span class="unit">${mired ? 'mired' : 'K'}</span>`;
+            }
+            case 'constant': {
+                const constant = constantConfig(field.selector);
+                return html`<span
+                    class="constant"
+                    data-control=${field.name}
+                    tabindex="0"
+                    >${constant.label ?? String(constant.value)}</span
+                >`;
+            }
+            case 'checkboxes':
+                return html`<ha-ws-checkbox-group
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .items=${selectOptions(field.selector)}
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-checkbox-group>`;
+            case 'area':
+            case 'device':
+            case 'floor':
+            case 'label': {
+                const kind = widgetFor(field.selector) as
+                    'area' | 'device' | 'floor' | 'label';
+                const multiple = isMultiple(field.selector);
+                const tag = unsafeStatic(`ha-ws-${kind}-selector`);
+                return staticHtml`<${tag}
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .serverId=${this.serverId}
+                    .multiple=${multiple}
+                    .value=${value ?? (multiple ? [] : '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></${tag}>`;
+            }
+            case 'suggest':
+                return html`<ha-ws-property-combobox
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .items=${this._suggestions(field)}
+                    .value=${String(value ?? '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-property-combobox>`;
+            case 'template':
+                return html`<ha-ws-textarea-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .value=${String(value ?? '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-textarea-field>`;
+            case 'text':
+            default:
+                return html`<ha-ws-text-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .value=${String(value ?? '')}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-text-field>`;
+        }
+    }
+
+    private _renderSourceButton(field: FieldDef) {
+        const items: NRSelectItem[] = [
+            {
+                value: 'value',
+                label: t('fieldForm.source.value'),
+                icon: FA_ICONS.pencil,
+            },
+            ...DYNAMIC_SOURCES.map((source) => ({
+                value: source,
+                label: t(`fieldForm.source.${source}`),
+            })),
+        ];
+        return html`<ha-ws-select
+            hide-arrow
+            .label=${`${field.label}: ${t('fieldForm.source.label')}`}
+            .items=${items}
+            .value=${'value'}
+            @value-changed=${(e: CustomEvent) =>
+                this._toSource(field, e.detail.value)}
+        ></ha-ws-select>`;
+    }
+
+    private _renderDynamic(field: FieldDef, entry: FieldEntry) {
+        const types: (string | TypedInputType)[] = [
+            ...(widgetFor(field.selector)
+                ? [
+                      {
+                          value: 'value',
+                          label: t('fieldForm.source.value'),
+                          hasValue: false,
+                      },
+                  ]
+                : []),
+            'msg',
+            'flow',
+            'global',
+            'env',
+            'jsonata',
+        ];
+        return html`<ha-ws-typed-input
+            data-control=${field.name}
+            style="flex: 1 1 0"
+            .label=${field.label}
+            .types=${types}
+            .type=${entry.type}
+            .value=${String(entry.value ?? '')}
+            @value-changed=${(e: CustomEvent) => {
+                const { type, value } = e.detail as {
+                    type: string;
+                    value: string;
+                };
+                if (type === 'value') {
+                    this._toSource(field, 'value');
+                    return;
+                }
+                if (entry.type !== type) this._focusName = field.name;
+                this._setEntry(field.name, { type, value });
+            }}
+        ></ha-ws-typed-input>`;
+    }
+
+    private _renderControl(field: FieldDef) {
+        const entry = this.value[field.name];
+        const fixed = widgetFor(field.selector);
+        if (entry && entry.type !== 'value') {
+            return this._renderDynamic(field, entry);
+        }
+        if (fixed) {
+            return html`<div class="widget">
+                    ${this._renderWidget(field, entry)}
+                </div>
+                ${this._renderSourceButton(field)}`;
+        }
+        // no fixed widget: a field with no entry starts on JSONata
+        return this._renderDynamic(field, entry ?? startingEntry(field));
+    }
+
+    private _renderField(field: FieldDef) {
+        const included = field.name in this.value;
+        const checkbox = hasIncludeCheckbox(field);
+        const showControl = !checkbox || included;
+        return html`<div class="field">
+            <div class="line">
+                <div class="name">
+                    ${
+                        checkbox
+                            ? html`<input
+                                  type="checkbox"
+                                  id=${`include-${field.name}`}
+                                  aria-label=${t('fieldForm.include', {
+                                      name: field.label,
+                                  })}
+                                  .checked=${included}
+                                  @change=${(e: Event) =>
+                                      this._toggle(
+                                          field,
+                                          (e.target as HTMLInputElement)
+                                              .checked,
+                                      )}
+                              />`
+                            : nothing
+                    }
+                    <label for=${checkbox ? `include-${field.name}` : nothing}
+                        >${field.label}</label
+                    >
+                </div>
+                ${
+                    showControl
+                        ? html`<div class="control">
+                              ${this._renderControl(field)}
+                          </div>`
+                        : nothing
+                }
+            </div>
+            ${
+                field.description
+                    ? html`<div class="description">${field.description}</div>`
+                    : nothing
+            }
+        </div>`;
+    }
+
+    private _renderSection(section: FieldSection) {
+        const fields = section.fields.map((field) => this._renderField(field));
+        if (!section.label) return fields;
+        return html`<details ?open=${sectionIsOpen(section, this.value)}>
+            <summary>${section.label}</summary>
+            ${fields}
+        </details>`;
+    }
+
+    override render() {
+        return html`${this._labelled.map((section) =>
+            this._renderSection(section),
+        )}`;
+    }
+}
+
+defineElement('ha-ws-field-form', HaFieldForm);

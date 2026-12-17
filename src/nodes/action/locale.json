@@ -14,7 +14,6 @@
       "alternate_tags": "Use alternate template tags for the data field",
       "block_input_overrides": "Block input overrides",
       "data": "Data",
-      "load_example_data": "Load example data",
       "merge_context": "Merge context",
       "name": "Name",
       "queue": "Queue",
@@ -26,8 +25,7 @@
       },
       "server": "Server",
       "show_debug": "Show debug information",
-      "targets": "Targets",
-      "unknown_action": "Unknown action"
+      "targets": "Targets"
     },
     "status": {
       "action_called": "__domain__.__service__ called"
