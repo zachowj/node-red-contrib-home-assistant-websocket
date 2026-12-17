@@ -1046,3 +1046,20 @@ describe('multiple selectors and checkbox rows', () => {
         }
     });
 });
+
+describe('boolean row alignment', () => {
+    it('centres the value box on the source button beside it', async () => {
+        const { el, widget } = await mount({
+            required: false,
+            selector: { boolean: null },
+        });
+        const middle = (e: Element) => {
+            const r = e.getBoundingClientRect();
+            return r.top + r.height / 2;
+        };
+        const box =
+            widget('ha-ws-checkbox').shadowRoot!.querySelector('input')!;
+        const source = el.shadowRoot!.querySelector('.control > ha-ws-select')!;
+        expect(Math.abs(middle(box) - middle(source))).toBeLessThan(1.5);
+    });
+});

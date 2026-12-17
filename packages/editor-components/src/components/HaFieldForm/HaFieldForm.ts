@@ -156,6 +156,12 @@ export class HaFieldForm extends LitElement {
             margin-bottom: 0;
         }
 
+        /* the checkbox row puts its box 4px down; centre it in the 34px line,
+           as the include box is */
+        .widget > ha-ws-checkbox {
+            padding-top: 6px;
+        }
+
         /* the source button looks like a typed input's type button */
         .control > ha-ws-select::part(button) {
             background: var(--nrwc-background-subtle, #f7f7f7);
