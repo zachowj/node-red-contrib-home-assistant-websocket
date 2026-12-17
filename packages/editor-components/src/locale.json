@@ -152,6 +152,12 @@
     "fieldForm": {
       "include": "Include __name__",
       "unsupported": "Not supported by the current targets",
+      "problem": {
+        "required": "Required: send it in data or the message, or the call fails",
+        "expression": "The expression has unbalanced brackets or quotes",
+        "range": "Home Assistant may reject a value outside the allowed range",
+        "option": "Home Assistant may reject a value that is not among the options"
+      },
       "days": "Days",
       "colorPicker": "Pick a colour",
       "source": {

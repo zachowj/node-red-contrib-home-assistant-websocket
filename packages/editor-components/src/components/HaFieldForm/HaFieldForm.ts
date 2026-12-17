@@ -24,6 +24,10 @@ import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { applyLabels, type FieldLabels } from '../../utils/field-labels.js';
 import {
+    type FieldProblem,
+    fieldProblems,
+} from '../../utils/field-problems.js';
+import {
     constantConfig,
     durationConfig,
     DYNAMIC_SOURCES,
@@ -67,6 +71,9 @@ interface Remembered {
  * changes only in response to the user.
  *
  * @fires change - `{ value }` on user input only
+ * @fires validity-change - `{ problems: [{ name, kind, message }] }` whenever
+ *   the problems found in the value change; `kind` is `required`, `value` or
+ *   `expression`
  *
  * Tag: `<ha-ws-field-form>`
  */
@@ -140,6 +147,29 @@ export class HaFieldForm extends LitElement {
             font-family: var(--red-ui-monospace-font, monospace);
         }
 
+        .problem {
+            margin: 2px 0 0 108px;
+            font-size: 0.85em;
+        }
+
+        .problem.required {
+            opacity: 0.8;
+        }
+
+        .problem.value {
+            color: var(
+                --nrwc-warning-color,
+                var(--red-ui-text-color-warning, #b36b00)
+            );
+        }
+
+        .problem.expression {
+            color: var(
+                --nrwc-error-color,
+                var(--red-ui-text-color-error, #c00)
+            );
+        }
+
         .description {
             margin: 2px 0 0 108px;
             font-size: 0.85em;
@@ -160,7 +190,8 @@ export class HaFieldForm extends LitElement {
                 width: 100%;
             }
 
-            .description {
+            .description,
+            .problem {
                 margin-left: 0;
             }
         }
@@ -180,7 +211,15 @@ export class HaFieldForm extends LitElement {
     @property({ type: Boolean, attribute: 'targets-fixed' })
     targetsFixed = false;
 
+    /**
+     * The node's data as JSON text. A required field it holds a key for
+     * counts as covered.
+     */
+    @property({ attribute: false }) data = '';
+
     private _unsubscribe?: () => void;
+    private _problems: FieldProblem[] = [];
+    private _reported = '[]';
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -209,6 +248,7 @@ export class HaFieldForm extends LitElement {
             this._labelled = applyLabels(this.schema, this.labels);
         }
         if (changed.has('serverId') && this.isConnected) this._subscribe();
+        this._problems = this._findProblems();
     }
 
     private _suggestions(field: FieldDef): string[] {
@@ -257,6 +297,7 @@ export class HaFieldForm extends LitElement {
     private _focusName?: string;
 
     protected override updated(_changed: PropertyValues): void {
+        this._reportProblems();
         if (!this._focusName) return;
         const name = this._focusName;
         this._focusName = undefined;
@@ -264,6 +305,29 @@ export class HaFieldForm extends LitElement {
             this.renderRoot.querySelectorAll<HTMLElement>('[data-control]'),
         ).find((el) => el.dataset.control === name);
         control?.focus();
+    }
+
+    private _findProblems(): FieldProblem[] {
+        const hidden = new Set(
+            [...this._unsupported()].filter((name) => !(name in this.value)),
+        );
+        return fieldProblems(this._labelled, this.value, {
+            data: this.data,
+            hidden,
+        });
+    }
+
+    private _reportProblems(): void {
+        const key = JSON.stringify(this._problems);
+        if (key === this._reported) return;
+        this._reported = key;
+        this.dispatchEvent(
+            new CustomEvent('validity-change', {
+                detail: { problems: this._problems },
+                bubbles: true,
+                composed: true,
+            }),
+        );
     }
 
     private _memory(name: string): Remembered {
@@ -637,6 +701,21 @@ export class HaFieldForm extends LitElement {
                       </div>`
                     : nothing
             }
+            ${this._problems
+                .filter((problem) => problem.name === field.name)
+                .map(
+                    (problem) =>
+                        html`<div
+                            class="problem ${problem.kind}"
+                            role=${
+                                problem.kind === 'expression'
+                                    ? 'alert'
+                                    : nothing
+                            }
+                        >
+                            ${problem.message}
+                        </div>`,
+                )}
             ${
                 field.description
                     ? html`<div class="description">${field.description}</div>`

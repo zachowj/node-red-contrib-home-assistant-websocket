@@ -12,6 +12,10 @@ import {
     type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import {
+    expressionIsBalanced,
+    type FieldProblem,
+} from '@ha-websocket/editor-components/field-problems';
 import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
@@ -118,7 +122,19 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         deviceId: { value: [] },
         entityId: { value: [] },
         labelId: { value: [] },
-        actionFields: { value: {} },
+        actionFields: {
+            value: {},
+            // only a broken expression makes the node invalid: a missing
+            // required field or a rejected fixed value may still be met by
+            // data or the message
+            validate: (value: unknown) =>
+                Object.values((value ?? {}) as FieldValue).every(
+                    (entry) =>
+                        entry.type !== 'jsonata' ||
+                        typeof entry.value !== 'string' ||
+                        expressionIsBalanced(entry.value),
+                ),
+        },
         data: {
             value: '',
             validate: dataValidator(),
@@ -185,6 +201,19 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         };
         const fields = element<HaFieldForm>('action-fields');
         fields.value = this.actionFields ?? {};
+        fields.data = this.data;
+        const data$ = $('#node-input-data');
+        data$.on('change', () => {
+            fields.data = String(data$.val() ?? '');
+        });
+        // a broken expression is flagged on the node as soon as it is typed
+        fields.addEventListener('validity-change', (e) => {
+            const { problems } = (
+                e as CustomEvent<{ problems: FieldProblem[] }>
+            ).detail;
+            const broken = problems.some((p) => p.kind === 'expression');
+            $(fields).toggleClass('input-error', broken);
+        });
         // the form renders at once; translations swap in when they arrive
         let labelRequest = 0;
         let labelledFor = '';

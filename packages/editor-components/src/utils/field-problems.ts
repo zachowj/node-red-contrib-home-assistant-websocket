@@ -1,0 +1,127 @@
+// The problems the field form finds in its own value. The host decides which
+// of them make a node invalid.
+
+import {
+    type FieldSection,
+    type FieldValue,
+    numberConfig,
+    selectOptions,
+    widgetFor,
+} from './field-schema.js';
+import { t } from './translate.js';
+
+export type FieldProblemKind = 'required' | 'value' | 'expression';
+
+export interface FieldProblem {
+    name: string;
+    kind: FieldProblemKind;
+    message: string;
+}
+
+export interface FieldProblemOptions {
+    /** The node's data, as JSON text; a required field it holds is covered. */
+    data?: string;
+    /** Fields not shown, which are not reported unless included. */
+    hidden?: ReadonlySet<string>;
+}
+
+const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+
+/** Whether the brackets pair up and the quotes close. It parses nothing. */
+export function expressionIsBalanced(expression: string): boolean {
+    const stack: string[] = [];
+    let quote = '';
+    for (let i = 0; i < expression.length; i++) {
+        const char = expression[i];
+        if (quote) {
+            if (char === '\\') i++;
+            else if (char === quote) quote = '';
+        } else if (char === '"' || char === "'" || char === '`') {
+            quote = char;
+        } else if ('([{'.includes(char)) {
+            stack.push(char);
+        } else if (char in CLOSERS) {
+            if (stack.pop() !== CLOSERS[char]) return false;
+        }
+    }
+    return !quote && stack.length === 0;
+}
+
+/** Whether `data` is a JSON object holding `name`. */
+export function dataHasKey(data: string | undefined, name: string): boolean {
+    if (!data) return false;
+    try {
+        const parsed: unknown = JSON.parse(data);
+        return (
+            typeof parsed === 'object' &&
+            parsed !== null &&
+            !Array.isArray(parsed) &&
+            name in parsed
+        );
+    } catch {
+        return false;
+    }
+}
+
+function isEmpty(value: unknown): boolean {
+    return (
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        (Array.isArray(value) && value.length === 0)
+    );
+}
+
+/** What is wrong with the form's value, field by field. */
+export function fieldProblems(
+    schema: readonly FieldSection[],
+    value: FieldValue,
+    { data, hidden }: FieldProblemOptions = {},
+): FieldProblem[] {
+    const problems: FieldProblem[] = [];
+    for (const section of schema) {
+        for (const field of section.fields) {
+            const entry = value[field.name];
+            if (!entry && hidden?.has(field.name)) continue;
+            const add = (kind: FieldProblemKind, message: string) =>
+                problems.push({ name: field.name, kind, message });
+
+            if (!entry || isEmpty(entry.value)) {
+                if (field.required && !dataHasKey(data, field.name)) {
+                    add('required', t('fieldForm.problem.required'));
+                }
+                continue;
+            }
+            if (entry.type === 'jsonata') {
+                if (
+                    typeof entry.value === 'string' &&
+                    !expressionIsBalanced(entry.value)
+                ) {
+                    add('expression', t('fieldForm.problem.expression'));
+                }
+                continue;
+            }
+            if (entry.type !== 'value') continue;
+
+            const widget = widgetFor(field.selector);
+            if (widget === 'number' && typeof entry.value === 'number') {
+                const { min, max } = numberConfig(field.selector);
+                if (
+                    (min !== undefined && entry.value < min) ||
+                    (max !== undefined && entry.value > max)
+                ) {
+                    add('value', t('fieldForm.problem.range'));
+                }
+            } else if (widget === 'select') {
+                const options = selectOptions(field.selector);
+                if (
+                    options.length &&
+                    !options.some((o) => o.value === String(entry.value))
+                ) {
+                    add('value', t('fieldForm.problem.option'));
+                }
+            }
+        }
+    }
+    return problems;
+}

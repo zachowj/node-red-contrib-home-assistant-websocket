@@ -477,3 +477,83 @@ describe('filtering by targets', () => {
         expect(text()).not.toContain('Flash');
     });
 });
+
+describe('validation', () => {
+    async function mountValidated(
+        fields: Partial<FieldDef>[],
+        value: FieldValue = {},
+        data = '',
+    ) {
+        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
+        const events: { name: string; kind: string }[][] = [];
+        el.addEventListener('validity-change', (e) =>
+            events.push((e as CustomEvent).detail.problems),
+        );
+        el.schema = [
+            {
+                label: '',
+                fields: fields.map((f, i) => ({
+                    name: `f${i}`,
+                    label: `F${i}`,
+                    ...f,
+                })),
+            },
+        ];
+        el.value = value;
+        el.data = data;
+        document.body.append(el);
+        await el.updateComplete;
+        const text = () => el.shadowRoot!.textContent ?? '';
+        return { el, events, text };
+    }
+
+    it('hints a required field with no value, quietly', async () => {
+        const { events, text, el } = await mountValidated([
+            { required: true, selector: { text: {} } },
+        ]);
+        expect(text()).toContain('send it in data or the message');
+        expect(events.at(-1)).toMatchObject([{ name: 'f0', kind: 'required' }]);
+        expect(el.shadowRoot!.querySelector('[role=alert]')).toBeNull();
+    });
+
+    it('counts a required field covered by data holding the key', async () => {
+        const { text, events } = await mountValidated(
+            [{ required: true, selector: { text: {} } }],
+            {},
+            '{"f0": 1}',
+        );
+        expect(text()).not.toContain('send it in data');
+        expect(events).toEqual([]);
+    });
+
+    it('warns of a rejected fixed value and keeps the stored value', async () => {
+        const { events, text, el } = await mountValidated(
+            [{ selector: { number: { min: 1, max: 5 } } }],
+            { f0: { type: 'value', value: 9 } },
+        );
+        expect(text()).toContain('outside the allowed range');
+        expect(events.at(-1)).toMatchObject([{ kind: 'value' }]);
+        expect(el.value).toEqual({ f0: { type: 'value', value: 9 } });
+    });
+
+    it('shows a red error for a broken JSONata expression', async () => {
+        const { events, el } = await mountValidated(
+            [{ selector: { text: {} } }],
+            { f0: { type: 'jsonata', value: 'foo(' } },
+        );
+        expect(events.at(-1)).toMatchObject([{ kind: 'expression' }]);
+        expect(
+            el.shadowRoot!.querySelector('.problem.expression'),
+        ).not.toBeNull();
+    });
+
+    it('emits again when the problems clear', async () => {
+        const { events, el } = await mountValidated(
+            [{ selector: { text: {} } }],
+            { f0: { type: 'jsonata', value: 'foo(' } },
+        );
+        el.value = { f0: { type: 'jsonata', value: 'foo()' } };
+        await el.updateComplete;
+        expect(events.at(-1)).toEqual([]);
+    });
+});
