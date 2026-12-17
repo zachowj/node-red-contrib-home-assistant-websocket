@@ -375,9 +375,22 @@ describe('ActionController action fields', () => {
             expect(sentData(callService)).toEqual({ color: 1 });
         });
 
-        it('does not check required fields with empty actionFields', async () => {
-            const { callService } = await run({ services });
+        it('is satisfied by a field the targets supply', async () => {
+            const { callService } = await run({
+                services: {
+                    light: {
+                        turn_on: { fields: { device_id: { required: true } } },
+                    },
+                },
+                target: { device_id: 'dev1' },
+            });
             expect(callService).toHaveBeenCalled();
+        });
+
+        it('checks required fields even with empty actionFields', async () => {
+            const { callService, done } = await run({ services });
+            expect(callService).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledWith(expect.any(Error));
         });
     });
 

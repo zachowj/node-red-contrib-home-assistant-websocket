@@ -103,9 +103,10 @@ export default class ActionController extends InputOutputController<
             }
         }
 
-        if (Object.keys(this.node.config.actionFields ?? {}).length) {
-            this.#assertRequiredFields(domain, service, mergedData);
-        }
+        this.#assertRequiredFields(domain, service, {
+            ...target,
+            ...mergedData,
+        });
 
         const queueItem: QueueItem = {
             domain,
@@ -215,7 +216,7 @@ export default class ActionController extends InputOutputController<
 
     /**
      * Throws when the action is known and a required field is absent from the
-     * merged data.
+     * merged data and the targets.
      */
     #assertRequiredFields(
         domain: string,
@@ -237,7 +238,7 @@ export default class ActionController extends InputOutputController<
             );
 
         for (const name of required(fields)) {
-            if (!Object.prototype.hasOwnProperty.call(data, name)) {
+            if (data[name] === undefined) {
                 throw new InputError([
                     'ha-action.error.required_field',
                     { field: name },
