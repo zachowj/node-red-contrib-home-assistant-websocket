@@ -999,3 +999,22 @@ describe('select with custom_value', () => {
         expect(widget('ha-ws-select')).not.toBeNull();
     });
 });
+
+describe('suggestion hints', () => {
+    const hint = (el: HTMLElement) =>
+        el
+            .shadowRoot!.querySelector('ha-ws-property-combobox')!
+            .shadowRoot!.querySelector('.status')?.textContent ?? '';
+
+    it('says nothing for a selector with no suggestion source', async () => {
+        const { el } = await mount({ selector: { theme: null } });
+        expect(hint(el)).toBe('');
+    });
+
+    it('says so when a state selector has no states to suggest', async () => {
+        const { el } = await mount({
+            selector: { state: { entity_id: 'light.none' } },
+        });
+        expect(hint(el)).toBe('No items available.');
+    });
+});

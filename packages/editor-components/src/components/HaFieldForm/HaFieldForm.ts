@@ -289,7 +289,8 @@ export class HaFieldForm extends LitElement {
         this._problems = this._findProblems();
     }
 
-    private _suggestions(field: FieldDef): string[] {
+    /** `undefined` for a selector with nothing to suggest from: a plain box. */
+    private _suggestions(field: FieldDef): string[] | undefined {
         const { kind, config } = suggestConfig(field.selector);
         const entities =
             getHaDataSource()?.get(this.serverId, 'entities') ?? {};
@@ -312,7 +313,7 @@ export class HaFieldForm extends LitElement {
             }
             return [...names];
         }
-        return [];
+        return undefined;
     }
 
     /** The fields no targeted entity supports; none until the data is in. */
