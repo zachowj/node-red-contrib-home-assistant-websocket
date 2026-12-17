@@ -543,7 +543,7 @@ describe('template', () => {
 });
 
 describe('structured selectors', () => {
-    const area = (widget: (tag: string) => HTMLElement) =>
+    const input = (widget: (tag: string) => HTMLElement) =>
         widget('ha-ws-structured-field')
             .shadowRoot!.querySelector('ha-ws-typed-input')!
             .shadowRoot!.querySelector<HTMLInputElement>('input')!;
@@ -570,10 +570,10 @@ describe('structured selectors', () => {
             { selector: { object: {} } },
             { f: { type: 'value', value: { a: [1], b: 'x' } } },
         );
-        expect(area(widget).value).toBe('{"a":[1],"b":"x"}');
+        expect(input(widget).value).toBe('{"a":[1],"b":"x"}');
         expect(changes).toEqual([]);
-        area(widget).value = '{"c": true}';
-        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
+        input(widget).value = '{"c": true}';
+        input(widget).dispatchEvent(new Event('input', { bubbles: true }));
         await el.updateComplete;
         expect(last(changes)).toEqual({ type: 'value', value: { c: true } });
     });
@@ -586,14 +586,14 @@ describe('structured selectors', () => {
         el.addEventListener('validity-change', (e) =>
             problems.push((e as CustomEvent).detail.problems),
         );
-        area(widget).value = '{"latitude": ';
-        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
+        input(widget).value = '{"latitude": ';
+        input(widget).dispatchEvent(new Event('input', { bubbles: true }));
         await el.updateComplete;
         expect(last(changes)).toEqual({
             type: 'value',
             value: '{"latitude": ',
         });
-        expect(area(widget).value).toBe('{"latitude": ');
+        expect(input(widget).value).toBe('{"latitude": ');
         expect(el.shadowRoot!.querySelector('.problem.value')).toBeTruthy();
         expect(problems.at(-1)).toMatchObject([{ name: 'f', kind: 'value' }]);
     });

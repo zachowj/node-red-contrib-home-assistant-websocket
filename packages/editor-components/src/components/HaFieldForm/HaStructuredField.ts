@@ -7,6 +7,8 @@ import { defineElement } from '../../utils/define-element.js';
 import { formatStructured, parseStructured } from '../../utils/field-values.js';
 import { FormRow } from '../FormRow/FormRow.js';
 
+const STRUCTURED_TYPES = ['json'];
+
 /**
  * A row for a structured value (an object, list or other JSON), edited as JSON
  * in a typed input, with its JSON editor. `value` is the parsed value; cleared
@@ -18,8 +20,6 @@ import { FormRow } from '../FormRow/FormRow.js';
  *
  * @fires value-changed - `{value}` on user input only
  */
-const TYPES = ['json'];
-
 export class HaStructuredField extends FormRow {
     @property() value: unknown = {};
 
@@ -41,8 +41,9 @@ export class HaStructuredField extends FormRow {
         return html`<ha-ws-typed-input
             id="control"
             .label=${this.label}
-            .types=${TYPES}
+            .types=${STRUCTURED_TYPES}
             type="json"
+            allow-blank
             .value=${this._text}
             aria-describedby=${this.describedBy}
             aria-invalid=${this.invalid}

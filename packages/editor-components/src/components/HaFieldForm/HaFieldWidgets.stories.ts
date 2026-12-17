@@ -296,16 +296,17 @@ export const StructuredField: StoryObj<Handlers> = {
     play: async ({ args, canvasElement, userEvent }) => {
         const field = host(canvasElement, 'ha-ws-structured-field');
         const typed = shadow(field, 'ha-ws-typed-input');
-        const area = shadow<HTMLInputElement>(typed, 'input');
-        await expect(area.value).toBe('{"entity_id":["light.kitchen"]}');
-        await retype(userEvent, area, '{{"a": 1}');
+        const input = shadow<HTMLInputElement>(typed, 'input');
+        await expect(input.value).toBe('{"entity_id":["light.kitchen"]}');
+        // `{{` types one `{`: user-event reads a single one as a key
+        await retype(userEvent, input, '{{"a": 1}');
         await waitFor(() =>
             expect(args.onValueChanged).toHaveBeenLastCalledWith({ a: 1 }),
         );
-        await retype(userEvent, area, '{{"a": ');
+        await retype(userEvent, input, '{{"a": ');
         await waitFor(() => {
             expect(args.onValueChanged).toHaveBeenLastCalledWith('{"a": ');
-            expect(area.getAttribute('aria-invalid')).toBe('true');
+            expect(input.getAttribute('aria-invalid')).toBe('true');
         });
     },
 };
