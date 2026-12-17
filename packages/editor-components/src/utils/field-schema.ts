@@ -1,6 +1,7 @@
 // The schema the field form is built from, and the pure rules over its value.
 
 import type { DescriptionPlaceholders } from './description-placeholders.js';
+import { DEFAULT_DURATION_UNIT } from './field-values.js';
 
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
@@ -181,7 +182,7 @@ export function startingValue(field: FieldDef): unknown {
         case 'number':
             return typeof config.min === 'number' ? config.min : 0;
         case 'duration':
-            return { seconds: 0 };
+            return { [DEFAULT_DURATION_UNIT]: 0 };
         case 'color':
             return [255, 255, 255];
         case 'color_temp': {

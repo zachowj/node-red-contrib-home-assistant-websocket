@@ -140,7 +140,7 @@ describe('duration', () => {
     });
 
     it('keeps a value with several units and shows it as the placeholder', async () => {
-        const { input, changes } = await mount(
+        const { widget, input, changes } = await mount(
             { selector: { duration: {} } },
             {
                 f: {
@@ -151,6 +151,8 @@ describe('duration', () => {
         );
         expect(input('ha-ws-duration-field').value).toBe('');
         expect(input('ha-ws-duration-field').placeholder).toBe('1h 5m 30s');
+        // no unit to show for it, so the select waits for an amount
+        expect(unitSelect(widget).disabled).toBe(true);
         expect(changes).toEqual([]);
     });
 });
@@ -169,6 +171,20 @@ describe('duration extras', () => {
         await type(input('ha-ws-duration-field'), '250');
         expect(input('ha-ws-duration-field').step).toBe('1');
         expect(last(changes)?.value).toEqual({ milliseconds: 250 });
+    });
+
+    it('rejects fractions of a millisecond', async () => {
+        const { widget, input, type, changes } = await mount({
+            selector: { duration: { enable_millisecond: true } },
+        });
+        chooseUnit(unitSelect(widget), 'milliseconds');
+        await (
+            widget('ha-ws-duration-field') as {
+                updateComplete: Promise<unknown>;
+            }
+        ).updateComplete;
+        await type(input('ha-ws-duration-field'), '1.5');
+        expect(changes).toEqual([]);
     });
 
     it('takes a negative amount only when allowed', async () => {

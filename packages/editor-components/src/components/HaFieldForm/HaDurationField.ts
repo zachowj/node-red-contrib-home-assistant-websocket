@@ -7,6 +7,7 @@ import { defineElement } from '../../utils/define-element.js';
 import {
     buildDuration,
     compactDuration,
+    DEFAULT_DURATION_UNIT,
     DURATION_UNITS,
     durationAmount,
     type DurationUnit,
@@ -72,7 +73,7 @@ export class HaDurationField extends FormRow {
     }
 
     private get _currentUnit(): DurationUnit {
-        return this._shown?.unit ?? this._unit ?? 'seconds';
+        return this._shown?.unit ?? this._unit ?? DEFAULT_DURATION_UNIT;
     }
 
     private _commit(unit: DurationUnit, text: string) {
@@ -81,6 +82,8 @@ export class HaDurationField extends FormRow {
         if (!Number.isFinite(amount) || (!this.allowNegative && amount < 0)) {
             return;
         }
+        // Home Assistant counts whole milliseconds
+        if (unit === 'milliseconds' && !Number.isInteger(amount)) return;
         const next = buildDuration(unit, amount);
         this.value = next;
         this.emitValueChanged(next);
@@ -128,6 +131,7 @@ export class HaDurationField extends FormRow {
             <ha-ws-select
                 label=${t('fieldForm.unit.label')}
                 style=${`flex: 0 0 calc(${longest}ch + 40px)`}
+                ?disabled=${mixed !== undefined}
                 .items=${items}
                 .value=${unit}
                 @value-changed=${this._onUnit}

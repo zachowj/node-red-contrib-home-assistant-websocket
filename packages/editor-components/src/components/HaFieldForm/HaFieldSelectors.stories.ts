@@ -5,7 +5,12 @@ import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
-import { host, shadow } from '../../test-helpers/play.js';
+import {
+    host,
+    pick,
+    type SelectLike,
+    shadow,
+} from '../../test-helpers/play.js';
 import type {
     FieldDef,
     FieldSection,
@@ -526,6 +531,26 @@ export const Suggestions: Story = {
                 selector: { country: null },
             }),
             required({
+                name: 'backup_location',
+                label: 'Backup location',
+                selector: { backup_location: null },
+            }),
+            required({
+                name: 'conversation_agent',
+                label: 'Conversation agent',
+                selector: { conversation_agent: null },
+            }),
+            required({
+                name: 'assist_pipeline',
+                label: 'Assist pipeline',
+                selector: { assist_pipeline: null },
+            }),
+            required({
+                name: 'statistic',
+                label: 'Statistic',
+                selector: { statistic: null },
+            }),
+            required({
                 name: 'attribute',
                 label: 'Attribute',
                 selector: { attribute: { entity_id: 'light.kitchen' } },
@@ -584,6 +609,8 @@ export const Duration: Story = {
                 type: 'value',
                 value: { hours: 1, minutes: 5, seconds: 30 },
             },
+            ms: { type: 'value', value: { milliseconds: 250 } },
+            negative: { type: 'value', value: { minutes: -5 } },
         },
     },
 };
@@ -804,6 +831,11 @@ export const IncludeFillsStartingValue: Story = {
                 default: 5,
                 selector: { number: null },
             },
+            {
+                name: 'delay',
+                label: 'Delay',
+                selector: { duration: null },
+            },
         ),
     },
     play: async ({ args, canvasElement, userEvent }) => {
@@ -828,6 +860,14 @@ export const IncludeFillsStartingValue: Story = {
             expect(args.onChange).toHaveBeenLastCalledWith(
                 expect.objectContaining({
                     transition: { type: 'value', value: 5 },
+                }),
+            ),
+        );
+        await userEvent.click(shadow(el, '#include-delay'));
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    delay: { type: 'value', value: { seconds: 0 } },
                 }),
             ),
         );
@@ -876,5 +916,41 @@ export const OpeningDoesNotRewrite: Story = {
         const el = form(canvasElement);
         await ready(el);
         await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};
+
+/** Going to a source and back gives the fixed value that was typed. */
+export const SourceRoundTrip: Story = {
+    args: {
+        schema: fields(
+            required({
+                name: 'message',
+                label: 'Message',
+                selector: { text: null },
+            }),
+        ),
+        value: { message: { type: 'value', value: 'hello' } },
+    },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = form(canvasElement);
+        await ready(el);
+        const source = shadow<SelectLike>(el, 'ha-ws-select');
+        await pick(userEvent, source, 'msg');
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith({
+                message: expect.objectContaining({ type: 'msg' }),
+            }),
+        );
+        const typed = shadow(el, 'ha-ws-typed-input');
+        await pick(
+            userEvent,
+            shadow<SelectLike>(typed, 'ha-ws-select'),
+            'value',
+        );
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith({
+                message: { type: 'value', value: 'hello' },
+            }),
+        );
     },
 };

@@ -22,6 +22,9 @@ export const DURATION_UNITS: readonly DurationUnit[] = [
     'milliseconds',
 ];
 
+/** The unit a duration starts in. */
+export const DEFAULT_DURATION_UNIT: DurationUnit = 'seconds';
+
 const isNumber = (n: unknown): n is number =>
     typeof n === 'number' && Number.isFinite(n);
 
