@@ -334,7 +334,11 @@ export function createRoutes(): void {
         getIntegrationVersion,
     );
 
-    RED.httpAdmin.get('/homeassistant/discover', findServers);
+    RED.httpAdmin.get(
+        '/homeassistant/discover',
+        RED.auth.needsPermission('flows.write'),
+        findServers,
+    );
     RED.httpAdmin.get(
         '/homeassistant/diagnostics',
         RED.auth.needsPermission('server.read'),
@@ -343,7 +347,11 @@ export function createRoutes(): void {
         },
     );
 
-    RED.httpAdmin.post('/homeassistant/issues/hidden', postHandleHiddenIssue);
+    RED.httpAdmin.post(
+        '/homeassistant/issues/hidden',
+        RED.auth.needsPermission('flows.write'),
+        postHandleHiddenIssue,
+    );
     RED.httpAdmin.get(
         '/homeassistant/runtimeConfig/:nodeId',
         RED.auth.needsPermission('flows.read'),
