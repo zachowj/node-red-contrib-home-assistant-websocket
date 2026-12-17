@@ -521,22 +521,21 @@ export class HaFieldForm extends LitElement {
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-datetime-field>`;
-            case 'duration':
+            case 'duration': {
+                const { enableDay, enableMillisecond, allowNegative } =
+                    durationConfig(field.selector);
                 return html`<ha-ws-duration-field
                     bare
                     data-control=${field.name}
                     .label=${field.label}
-                    .enableDay=${durationConfig(field.selector).enableDay}
-                    .enableMillisecond=${
-                        durationConfig(field.selector).enableMillisecond
-                    }
-                    .allowNegative=${
-                        durationConfig(field.selector).allowNegative
-                    }
+                    .enableDay=${enableDay}
+                    .enableMillisecond=${enableMillisecond}
+                    .allowNegative=${allowNegative}
                     .value=${value}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-duration-field>`;
+            }
             case 'color':
                 return html`<ha-ws-color-field
                     bare

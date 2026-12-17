@@ -1,7 +1,10 @@
 // Translated labels for the field form, built from the schema and a flat
 // Home Assistant translations object. The form never fetches; the host does.
 
-import { fillPlaceholders } from './description-placeholders.js';
+import {
+    type DescriptionPlaceholders,
+    fillPlaceholders,
+} from './description-placeholders.js';
 import {
     type FieldDef,
     type FieldSection,
@@ -123,9 +126,9 @@ export function resolveLabels(
     return labels;
 }
 
-const filled = (
+const withFilledDescription = (
     description: string | undefined,
-    placeholders: Record<string, unknown> | undefined,
+    placeholders: DescriptionPlaceholders | undefined,
 ): { description?: string } =>
     description
         ? { description: fillPlaceholders(description, placeholders) }
@@ -136,11 +139,12 @@ export function applyLabels(
     schema: readonly FieldSection[],
     labels: FieldLabels | undefined,
 ): FieldSection[] {
+    // `placeholders` only fills descriptions; it is not passed on in the result
     return schema.map(({ placeholders, ...section }) => ({
         ...section,
         label:
             (section.key && labels?.sections?.[section.key]) || section.label,
-        ...filled(
+        ...withFilledDescription(
             (section.key && labels?.sectionDescriptions?.[section.key]) ||
                 section.description,
             placeholders,
@@ -170,7 +174,10 @@ export function applyLabels(
             return {
                 ...field,
                 ...(own?.label && { label: own.label }),
-                ...filled(own?.description || field.description, placeholders),
+                ...withFilledDescription(
+                    own?.description || field.description,
+                    placeholders,
+                ),
                 ...(unit && { suffix: unit }),
                 ...(selector && { selector }),
             };

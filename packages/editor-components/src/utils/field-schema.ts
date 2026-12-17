@@ -1,5 +1,7 @@
 // The schema the field form is built from, and the pure rules over its value.
 
+import type { DescriptionPlaceholders } from './description-placeholders.js';
+
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
 
@@ -28,7 +30,7 @@ export interface FieldSection {
     label: string;
     description?: string;
     /** Fills the `{name}` tokens of the descriptions in this section. */
-    placeholders?: Record<string, unknown>;
+    placeholders?: DescriptionPlaceholders;
     collapsed?: boolean;
     fields: FieldDef[];
 }
@@ -298,9 +300,23 @@ export function numberConfig(selector?: FieldSelector) {
     };
 }
 
+/** A value Home Assistant allows as one or a list, as a list. */
+function toList(value: unknown): unknown[] {
+    if (Array.isArray(value)) return value;
+    return value === undefined || value === null || value === '' ? [] : [value];
+}
+
 function stringList(value: unknown): string[] {
-    if (Array.isArray(value)) return value.map(String);
-    return typeof value === 'string' && value ? [value] : [];
+    return toList(value).map(String);
+}
+
+/** The `filter` entries of an entity selector, one or several. */
+function filterEntries(
+    config: Record<string, unknown>,
+): Record<string, unknown>[] {
+    return toList(config.filter).filter(
+        (e): e is Record<string, unknown> => !!e && typeof e === 'object',
+    );
 }
 
 /**
@@ -309,10 +325,7 @@ function stringList(value: unknown): string[] {
  * are alternatives, so one without a domain leaves the picker unnarrowed.
  */
 function entityDomains(config: Record<string, unknown>): string {
-    const filter = config.filter;
-    const entries = (
-        Array.isArray(filter) ? filter : filter ? [filter] : []
-    ).filter((e): e is Record<string, unknown> => !!e && typeof e === 'object');
+    const entries = filterEntries(config);
     if (entries.length === 0) return stringList(config.domain).join(' ');
     const lists = entries.map((e) => stringList(e.domain));
     if (lists.some((l) => l.length === 0)) return '';
@@ -333,12 +346,7 @@ function entityFilterOf(source: Record<string, unknown>): EntityFilter {
         domain: stringList(source.domain),
         integration: stringList(source.integration),
         device_class: stringList(source.device_class),
-        supported_features: (Array.isArray(features)
-            ? features
-            : features === undefined
-              ? []
-              : [features]
-        ).filter(
+        supported_features: toList(features).filter(
             (f): f is number | number[] =>
                 typeof f === 'number' || Array.isArray(f),
         ),
@@ -351,10 +359,7 @@ function entityFilterOf(source: Record<string, unknown>): EntityFilter {
  * narrowed by integration, device class or features.
  */
 function entityFilters(config: Record<string, unknown>): EntityFilter[] {
-    const filter = config.filter;
-    const entries = (
-        Array.isArray(filter) ? filter : filter ? [filter] : []
-    ).filter((e): e is Record<string, unknown> => !!e && typeof e === 'object');
+    const entries = filterEntries(config);
     const list = (entries.length ? entries : [config]).map(entityFilterOf);
     const narrows = list.some(
         (f) =>
