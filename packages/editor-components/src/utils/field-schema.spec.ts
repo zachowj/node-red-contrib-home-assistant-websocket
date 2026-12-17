@@ -5,6 +5,7 @@ import {
     fieldSupported,
     fixedEntryFor,
     hasIncludeCheckbox,
+    initialValue,
     rangeText,
     sectionIsOpen,
     startingEntry,
@@ -107,6 +108,16 @@ describe('startingValue', () => {
         expect(
             startingValue(field({ selector: { entity: { multiple: true } } })),
         ).toEqual([]);
+    });
+
+    it('starts a ticked dropdown on its first option', () => {
+        const selector = {
+            select: { options: ['daily', { value: 'hourly' }] },
+        };
+        expect(startingValue(field({ selector }))).toBe('daily');
+        expect(startingValue(field({ selector, default: 'hourly' }))).toBe(
+            'hourly',
+        );
     });
 
     it('starts a field with no widget on JSONata', () => {
@@ -276,5 +287,30 @@ describe('fixedEntryFor', () => {
         expect(
             fixedEntryFor(field({ selector: { object: {} } }), { a: 1 }),
         ).toEqual({ type: 'jsonata', value: '{"a":1}' });
+    });
+});
+
+describe('initialValue', () => {
+    const selector = { select: { options: [{ value: 'a', label: 'A' }, 'b'] } };
+
+    it('prefers the default, else the first dropdown option', () => {
+        expect(initialValue(field({ selector, default: 'b' }))).toBe('b');
+        expect(initialValue(field({ selector }))).toBe('a');
+    });
+
+    it('is undefined for other fields without a default', () => {
+        expect(initialValue(field({ selector: { number: {} } }))).toBe(
+            undefined,
+        );
+        expect(initialValue(field({ selector: { select: {} } }))).toBe(
+            undefined,
+        );
+        expect(
+            initialValue(
+                field({
+                    selector: { select: { options: ['a'], multiple: true } },
+                }),
+            ),
+        ).toBe(undefined);
     });
 });

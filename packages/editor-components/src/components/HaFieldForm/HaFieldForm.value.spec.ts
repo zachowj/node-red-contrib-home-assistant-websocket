@@ -162,4 +162,32 @@ describe('ha-ws-field-form', () => {
         box.dispatchEvent(new Event('change'));
         expect(el.value).toMatchObject({ gone: { type: 'value', value: 1 } });
     });
+
+    it('ticks a dropdown on its first option and keeps it cleared after', async () => {
+        const { el, changes, includeBox } = await mount();
+        el.schema = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'type',
+                        label: 'Type',
+                        selector: { select: { options: ['daily', 'hourly'] } },
+                    },
+                ],
+            },
+        ];
+        await el.updateComplete;
+        const box = includeBox('type')!;
+        box.checked = true;
+        box.dispatchEvent(new Event('change'));
+        expect(changes.at(-1)).toEqual({
+            type: { type: 'value', value: 'daily' },
+        });
+        await el.updateComplete;
+        box.checked = false;
+        box.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+        expect(el.value).toEqual({});
+    });
 });

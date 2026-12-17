@@ -52,6 +52,35 @@ describe('entriesForPickedAction', () => {
         expect(result).not.toHaveProperty('brightness');
     });
 
+    it('fills a required dropdown with its first option, never optional ones', () => {
+        const dropdown: FieldSection[] = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'type',
+                        label: 'Type',
+                        required: true,
+                        selector: { select: { options: ['daily', 'hourly'] } },
+                    },
+                    {
+                        name: 'mode',
+                        label: 'Mode',
+                        selector: { select: { options: ['a'] } },
+                    },
+                ],
+            },
+        ];
+        const result = entriesForPickedAction({}, dropdown);
+        expect(result.type).toEqual({ type: 'value', value: 'daily' });
+        expect(result).not.toHaveProperty('mode');
+        const kept = entriesForPickedAction(
+            { type: { type: 'value', value: 'hourly' } },
+            dropdown,
+        );
+        expect(kept.type.value).toBe('hourly');
+    });
+
     it('does not overwrite a kept entry with the default', () => {
         const result = entriesForPickedAction(
             { transition: { type: 'value', value: 9 } },

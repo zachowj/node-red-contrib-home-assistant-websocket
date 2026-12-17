@@ -2,12 +2,13 @@ import {
     type FieldSection,
     type FieldValue,
     fixedEntryFor,
+    initialValue,
 } from '@ha-websocket/editor-components/field-schema';
 
 /**
  * The field entries for a newly picked action: entries whose name exists on
- * it are kept as they are, the rest are dropped, and required fields with a
- * default and no entry are filled. Without a schema nothing is known about the
+ * it are kept as they are, the rest are dropped, and required fields with no
+ * entry are filled with their default, or the first option of a dropdown. Without a schema nothing is known about the
  * action, so the entries stay as stored.
  */
 export function entriesForPickedAction(
@@ -22,8 +23,11 @@ export function entriesForPickedAction(
             : undefined;
         if (kept) {
             next[field.name] = kept;
-        } else if (field.required && field.default !== undefined) {
-            next[field.name] = fixedEntryFor(field, field.default);
+        } else if (field.required) {
+            const value = initialValue(field);
+            if (value !== undefined) {
+                next[field.name] = fixedEntryFor(field, value);
+            }
         }
     }
     return next;

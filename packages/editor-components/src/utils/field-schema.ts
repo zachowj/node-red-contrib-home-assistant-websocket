@@ -181,6 +181,8 @@ export function startingValue(field: FieldDef): unknown {
             return config.value;
         case 'checkboxes':
             return [];
+        case 'select':
+            return selectOptions(field.selector)[0]?.value ?? '';
         case 'entity':
         case 'area':
         case 'device':
@@ -190,6 +192,16 @@ export function startingValue(field: FieldDef): unknown {
         default:
             return '';
     }
+}
+
+/**
+ * What a new field is filled with before the user touches it: its `default`,
+ * else the first option of a dropdown. `undefined` when it starts empty.
+ */
+export function initialValue(field: FieldDef): unknown {
+    if (field.default !== undefined) return field.default;
+    if (widgetFor(field.selector) !== 'select') return undefined;
+    return selectOptions(field.selector)[0]?.value;
 }
 
 /** The entry a ticked field starts with. */
