@@ -6,7 +6,10 @@ import { mock } from 'vitest-mock-extended';
 import EntityIntegration from '../../../../src/common/integration/EntityIntegration';
 import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import SensorEntityIntegration from '../../../../src/common/integration/SensorEntityIntegration';
-import { LastPayloadData } from '../../../../src/common/services/StorageService';
+import {
+    LastPayloadData,
+    RuntimeConfig,
+} from '../../../../src/common/services/StorageService';
 import State from '../../../../src/common/State';
 import Status from '../../../../src/common/status/Status';
 import { EntityType } from '../../../../src/const';
@@ -27,6 +30,11 @@ function createSetup(
     state.getLastPayload.mockImplementation(() => stored);
     state.setLastPayload.mockImplementation(async (payload) => {
         stored = payload;
+    });
+    let runtimeConfig: RuntimeConfig | undefined;
+    state.getRuntimeConfig.mockImplementation(() => runtimeConfig);
+    state.setRuntimeConfig.mockImplementation(async (config) => {
+        runtimeConfig = config;
     });
     const entityConfigNode = mock<EntityConfigNode>();
     entityConfigNode.id = 'entity_config_node';
@@ -241,7 +249,10 @@ describe('registration after a runtime change', function () {
         setup.websocket.send.mockResolvedValue(undefined as never);
         const integration = createSensor(setup);
 
-        integration.saveRuntimeHaConfig({ icon: 'mdi:moon', name: undefined });
+        await integration.saveRuntimeHaConfig({
+            icon: 'mdi:moon',
+            name: undefined,
+        });
         await register(integration);
 
         expect(setup.websocket.send.mock.calls[0][0]).toMatchObject({

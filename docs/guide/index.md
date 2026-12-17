@@ -51,7 +51,7 @@ After deploying, you should see a green status box below the **Events: all** nod
 
 ### Context Storage
 
-The Home Assistant nodes use a Node-RED global context store for node enabled states, entity last values, and hidden issues. Open the Home Assistant sidebar and select the database icon to choose a store. The Node-RED default store is used until another store is selected.
+The Home Assistant nodes use a Node-RED global context store for node enabled states, entity last values, settings changed by Update Config nodes, and hidden issues. Open the Home Assistant sidebar and select the database icon to choose a store. The Node-RED default store is used until another store is selected.
 
 ::: warning
 The default Node-RED context store is normally memory-only. Unless the selected store persists its data, these values are lost when Node-RED restarts. The integration cannot determine whether every custom store is persistent. Filesystem stores can buffer writes, so a sudden shutdown may still lose recent changes.

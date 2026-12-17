@@ -70,4 +70,16 @@ export default [
             return newSchema;
         },
     },
+    {
+        // Option to keep changes made by update-config nodes over a deploy
+        version: 7,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 7,
+                persistConfig: false,
+            };
+            return newSchema;
+        },
+    },
 ];

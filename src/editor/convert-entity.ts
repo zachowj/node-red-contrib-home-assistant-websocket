@@ -64,6 +64,7 @@ const createEntityConfigNode = (node: EntityProperties) => {
         entityType: node.entityType,
         haConfig: node.config ?? [],
         resend: node.resend ?? false,
+        persistConfig: false,
     });
 };
 
@@ -215,6 +216,7 @@ export const convertEventNode = (node: any, haConfig: HassExposedConfig[]) => {
                 entityType: EntityType.Switch,
                 haConfig: haConfig ?? [],
                 resend: false,
+                persistConfig: false,
             },
         ],
         // @ts-expect-error - options are not defined in types

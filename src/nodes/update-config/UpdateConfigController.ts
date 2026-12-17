@@ -112,9 +112,9 @@ export default class UpdateConfig<
             );
         }
         if (reset) {
-            entityConfigNode?.integration.clearRuntimeHaConfig();
+            await entityConfigNode?.integration.clearRuntimeHaConfig();
         }
-        entityConfigNode?.integration?.saveRuntimeHaConfig(changes);
+        await entityConfigNode?.integration?.saveRuntimeHaConfig(changes);
         this.status.setSuccess('home-assistant.status.updated');
 
         await this.setCustomOutputs(

@@ -14,9 +14,20 @@ import {
     isKnownPersistentContextStore,
     validateContextStore,
 } from './ContextStores';
-import { LastPayloadData, NodeData, PACKAGE_NAME } from './types';
+import {
+    LastPayloadData,
+    NodeData,
+    PACKAGE_NAME,
+    RuntimeConfig,
+} from './types';
 
-export { LastPayloadData, NodeData, PACKAGE_NAME, StorageData } from './types';
+export {
+    LastPayloadData,
+    NodeData,
+    PACKAGE_NAME,
+    RuntimeConfig,
+    StorageData,
+} from './types';
 export const STORE_SETTING = `${PACKAGE_NAME}.contextStore`;
 export const PERSISTENT_STORES_SETTING = `${PACKAGE_NAME}.persistentContextStores`;
 export const MIGRATION_NOTIFICATION_SETTING = `${PACKAGE_NAME}.contextMigrationNotificationPending`;
@@ -273,18 +284,17 @@ export class Storage {
         return nodeId.replace(/\./g, '_');
     }
 
-    public async saveNodeData(
+    public async saveNodeData<K extends keyof NodeData>(
         nodeId: string,
-        key: keyof NodeData,
-        value: boolean | LastPayloadData,
+        key: K,
+        value: NodeData[K],
     ): Promise<void> {
         await this.whenReady();
         await this.#backend!.update((data) => {
             const slug = this.#nodeSlug(nodeId);
             data.nodes[slug] ??= {} as NodeData;
-            if (key === 'isEnabled')
-                data.nodes[slug].isEnabled = value as boolean;
-            else data.nodes[slug].lastPayload = value as LastPayloadData;
+            if (value === undefined) delete data.nodes[slug][key];
+            else data.nodes[slug][key] = value;
         });
     }
 
@@ -294,11 +304,16 @@ export class Storage {
         key: 'lastPayload',
     ): LastPayloadData | undefined;
 
+    public getNodeData(
+        nodeId: string,
+        key: 'runtimeConfig',
+    ): RuntimeConfig | undefined;
+
     public getNodeData(nodeId: string): NodeData | undefined;
     public getNodeData(
         nodeId: string,
         key?: keyof NodeData,
-    ): boolean | LastPayloadData | NodeData | undefined {
+    ): boolean | LastPayloadData | RuntimeConfig | NodeData | undefined {
         const node = this.#backend?.getNode(this.#nodeSlug(nodeId));
         return key ? node?.[key] : node;
     }

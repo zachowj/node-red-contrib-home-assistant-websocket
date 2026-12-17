@@ -62,6 +62,7 @@ const EXPECTED_CONFIG_NODE = {
         { property: 'last_reset', value: 'last34234' },
     ],
     resend: true,
+    persistConfig: false,
 };
 
 const EXPECTED_BASE_NODE = {

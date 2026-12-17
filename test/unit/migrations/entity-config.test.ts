@@ -21,11 +21,17 @@ const VERSION_6 = {
     version: 6,
 };
 
+const VERSION_7 = {
+    ...VERSION_6,
+    version: 7,
+    persistConfig: false,
+};
+
 describe('Migrations - Entity Config Node', function () {
-    it('leaves a config without an entity ID unchanged', function () {
+    it('updates version 6 to version 7 without keeping runtime changes', function () {
         const migratedSchema = migrate(VERSION_6);
 
-        expect(migratedSchema).toEqual(VERSION_6);
+        expect(migratedSchema).toEqual(VERSION_7);
         expect(migratedSchema.haConfig).not.toContainEqual(
             expect.objectContaining({ property: 'object_id' }),
         );
@@ -33,7 +39,7 @@ describe('Migrations - Entity Config Node', function () {
 
     it('keeps an entity ID when one is set', function () {
         const schema = {
-            ...VERSION_6,
+            ...VERSION_7,
             haConfig: [
                 ...VERSION_6.haConfig,
                 { property: 'object_id', value: 'kitchen_main' },

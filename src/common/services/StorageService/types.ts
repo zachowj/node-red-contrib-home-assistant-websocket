@@ -6,9 +6,19 @@ export interface LastPayloadData {
     version?: number;
 }
 
+export interface RuntimeSetting {
+    value: any;
+    // The editor's value when it was changed, to tell if it's edited later
+    editorValue?: any;
+}
+
+export type RuntimeConfig = Record<string, RuntimeSetting>;
+
 export interface NodeData {
     isEnabled: boolean;
     lastPayload: LastPayloadData;
+    // Entity settings changed by update-config nodes
+    runtimeConfig?: RuntimeConfig;
 }
 
 export interface StorageData {

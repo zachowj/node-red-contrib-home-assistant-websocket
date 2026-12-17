@@ -1,6 +1,7 @@
 import ClientEvents from '../../common/events/ClientEvents';
 import BidirectionalEntityIntegration from '../../common/integration/BidirectionalEntityIntegration';
 import EntityIntegration from '../../common/integration/EntityIntegration';
+import { keepRuntimeConfig } from '../../common/integration/helpers';
 import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
 import SensorEntityIntegration from '../../common/integration/SensorEntityIntegration';
 import State from '../../common/State';
@@ -18,6 +19,7 @@ export interface EntityConfigNodeProperties extends BaseNodeProperties {
     server: string;
     deviceConfig: string;
     resend: boolean;
+    persistConfig: boolean;
     haConfig: HassExposedConfig[];
 }
 
@@ -45,7 +47,11 @@ export default function entityConfigNode(
     const deviceConfigNode = getNode<DeviceConfigNode>(
         this.config.deviceConfig,
     );
-    this.state = new State(this);
+    this.state = new State(this, {
+        restoreRuntimeConfig: this.config.persistConfig
+            ? (stored) => keepRuntimeConfig(stored, this.config.haConfig)
+            : undefined,
+    });
 
     const props = {
         clientEvents,

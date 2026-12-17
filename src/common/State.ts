@@ -1,17 +1,37 @@
+import { isDeepStrictEqual } from 'util';
+
 import { BaseNode, NodeDone } from '../types/nodes';
 import { NodeEvent } from './events/Events';
-import storageService, { LastPayloadData } from './services/StorageService';
+import storageService, {
+    LastPayloadData,
+    RuntimeConfig,
+} from './services/StorageService';
 
 export default class State {
     #enabled = false;
     #lastPayload?: LastPayloadData;
+    #runtimeConfig?: RuntimeConfig;
+    readonly #restoreRuntimeConfig?: (stored: RuntimeConfig) => RuntimeConfig;
     #node: BaseNode;
     #closed = false;
     #loaded = false;
     readonly ready: Promise<void>;
 
-    constructor(node: BaseNode) {
+    /**
+     * @param options.restoreRuntimeConfig - Store the runtime config, and pick
+     * what to keep of it when it's restored. Without this it's only in memory,
+     * and any stored one is deleted.
+     */
+    constructor(
+        node: BaseNode,
+        {
+            restoreRuntimeConfig,
+        }: {
+            restoreRuntimeConfig?: (stored: RuntimeConfig) => RuntimeConfig;
+        } = {},
+    ) {
         this.#node = node;
+        this.#restoreRuntimeConfig = restoreRuntimeConfig;
         if (storageService.isReady()) {
             this.#restore();
             this.ready = Promise.resolve();
@@ -68,6 +88,25 @@ export default class State {
         return this.#lastPayload;
     }
 
+    async setRuntimeConfig(config?: RuntimeConfig) {
+        if (!this.#loaded) await this.ready;
+        this.#runtimeConfig = config;
+        if (this.#restoreRuntimeConfig) {
+            await this.#saveRuntimeConfig(config);
+        }
+    }
+
+    getRuntimeConfig(): RuntimeConfig | undefined {
+        this.#restore();
+        return this.#runtimeConfig;
+    }
+
+    #saveRuntimeConfig(config?: RuntimeConfig): Promise<void> {
+        return storageService
+            .saveNodeData(this.#node.id, 'runtimeConfig', config)
+            .catch((error) => this.#node.error(error));
+    }
+
     #restore(): void {
         if (this.#loaded || !storageService.isReady()) return;
         this.#enabled =
@@ -76,6 +115,16 @@ export default class State {
             this.#node.id,
             'lastPayload',
         );
+        const stored = storageService.getNodeData(
+            this.#node.id,
+            'runtimeConfig',
+        );
+        if (stored) {
+            this.#runtimeConfig = this.#restoreRuntimeConfig?.(stored);
+            if (!isDeepStrictEqual(this.#runtimeConfig, stored)) {
+                this.#saveRuntimeConfig(this.#runtimeConfig);
+            }
+        }
         this.#loaded = true;
     }
 

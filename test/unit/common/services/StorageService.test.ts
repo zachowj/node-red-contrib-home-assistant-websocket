@@ -9,6 +9,7 @@ import storageService, {
     MIGRATION_NOTIFICATION_SETTING,
     PACKAGE_NAME,
     PERSISTENT_STORES_SETTING,
+    RuntimeConfig,
     Storage,
     STORE_SETTING,
 } from '../../../../src/common/services/StorageService';
@@ -313,5 +314,79 @@ describe('storage service', () => {
         const save = state.setEnabled(true);
         expect(state.isEnabled()).toBe(true);
         await save;
+    });
+
+    it.each([
+        {
+            name: 'all of it',
+            restoreRuntimeConfig: (stored: RuntimeConfig) => stored,
+            restored: { icon: { value: 'a' }, max_value: { value: 200 } },
+        },
+        {
+            name: 'part of it',
+            restoreRuntimeConfig: ({ icon }: RuntimeConfig) => ({ icon }),
+            restored: { icon: { value: 'a' } },
+        },
+        {
+            name: 'none of it',
+            restoreRuntimeConfig: undefined,
+            restored: undefined,
+        },
+    ])(
+        'restores the runtime config after a deploy: $name',
+        async ({ restoreRuntimeConfig, restored }) => {
+            const { node } = createRuntime();
+            const before = new State(node, {
+                restoreRuntimeConfig: (stored) => stored,
+            });
+            await before.ready;
+            await before.setEnabled(false);
+            await before.setRuntimeConfig({
+                icon: { value: 'a' },
+                max_value: { value: 200 },
+            });
+
+            const after = new State(node, { restoreRuntimeConfig });
+            expect(after.getRuntimeConfig()).toEqual(restored);
+            // Saves are queued, so this one is done after the deletion
+            await after.setLastPayload({ state: 1 });
+
+            expect(storageService.getNodeData(node.id)).toEqual({
+                isEnabled: false,
+                lastPayload: { state: 1 },
+                ...(restored && { runtimeConfig: restored }),
+            });
+        },
+    );
+
+    it('keeps the runtime config in memory when it is not stored', async () => {
+        const { node } = createRuntime();
+        node.id = 'memory.only';
+        const state = new State(node);
+        await state.setEnabled(true);
+
+        await state.setRuntimeConfig({ max_value: { value: 200 } });
+
+        expect(state.getRuntimeConfig()).toEqual({ max_value: { value: 200 } });
+        expect(storageService.getNodeData(node.id)).toEqual({
+            isEnabled: true,
+        });
+        expect(new State(node).getRuntimeConfig()).toBeUndefined();
+    });
+
+    it('reports a runtime config that cannot be saved', async () => {
+        const { node } = createRuntime();
+        node.error = vi.fn();
+        const state = new State(node, {
+            restoreRuntimeConfig: (stored) => stored,
+        });
+        await state.ready;
+        vi.spyOn(storageService, 'saveNodeData').mockRejectedValueOnce(
+            new Error('disk full'),
+        );
+
+        await state.setRuntimeConfig({ max_value: { value: 200 } });
+
+        expect(node.error).toHaveBeenCalledWith(new Error('disk full'));
     });
 });
