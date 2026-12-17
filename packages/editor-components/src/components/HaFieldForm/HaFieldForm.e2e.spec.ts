@@ -544,11 +544,11 @@ describe('template', () => {
 
 describe('structured selectors', () => {
     const area = (widget: (tag: string) => HTMLElement) =>
-        widget(
-            'ha-ws-structured-field',
-        ).shadowRoot!.querySelector<HTMLTextAreaElement>('textarea')!;
+        widget('ha-ws-structured-field')
+            .shadowRoot!.querySelector('ha-ws-typed-input')!
+            .shadowRoot!.querySelector<HTMLInputElement>('input')!;
 
-    it('start on the JSON/YAML widget with an empty object', async () => {
+    it('start on the JSON widget with an empty object', async () => {
         for (const kind of ['object', 'target', 'location', 'media', 'file']) {
             const { el, changes, widget } = await mount({
                 required: false,
@@ -565,12 +565,12 @@ describe('structured selectors', () => {
         }
     });
 
-    it('stores parsed YAML and JSON, and shows a stored object unchanged', async () => {
+    it('stores parsed JSON, and shows a stored object unchanged', async () => {
         const { widget, el, changes } = await mount(
             { selector: { object: {} } },
             { f: { type: 'value', value: { a: [1], b: 'x' } } },
         );
-        expect(area(widget).value).toBe('a:\n  - 1\nb: x\n');
+        expect(area(widget).value).toBe('{"a":[1],"b":"x"}');
         expect(changes).toEqual([]);
         area(widget).value = '{"c": true}';
         area(widget).dispatchEvent(new Event('input', { bubbles: true }));

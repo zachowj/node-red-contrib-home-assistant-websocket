@@ -23,7 +23,10 @@ async function mount(value?: unknown) {
     if (value !== undefined) el.value = value;
     document.body.append(el);
     await el.updateComplete;
-    const area = () => el.shadowRoot!.querySelector('textarea')!;
+    const area = () =>
+        el
+            .shadowRoot!.querySelector('ha-ws-typed-input')!
+            .shadowRoot!.querySelector('input')!;
     const type = async (text: string) => {
         area().value = text;
         area().dispatchEvent(new Event('input'));
@@ -39,9 +42,9 @@ describe('ha-ws-structured-field value contract', () => {
         expect(events).toEqual([]);
     });
 
-    it('shows a stored object as YAML and fires nothing', async () => {
+    it('shows a stored object as JSON and fires nothing', async () => {
         const { area, events } = await mount({ a: [1, 2], b: 'x' });
-        expect(area().value).toBe('a:\n  - 1\n  - 2\nb: x\n');
+        expect(area().value).toBe('{"a":[1,2],"b":"x"}');
         expect(events).toEqual([]);
     });
 
@@ -50,14 +53,14 @@ describe('ha-ws-structured-field value contract', () => {
         el.value = { b: 2 };
         await el.updateComplete;
         expect(events).toEqual([]);
-        expect(area().value).toBe('b: 2\n');
+        expect(area().value).toBe('{"b":2}');
     });
 
-    it('fires the parsed value on user input, from JSON or YAML', async () => {
+    it('fires the parsed value on user input', async () => {
         const { events, type } = await mount({});
         await type('{"a": 1}');
-        await type('a: 2');
-        expect(events).toEqual([{ a: 1 }, { a: 2 }]);
+        await type('[1, 2]');
+        expect(events).toEqual([{ a: 1 }, [1, 2]]);
     });
 
     it('does not rewrite what the user typed', async () => {
@@ -85,7 +88,7 @@ describe('ha-ws-structured-field value contract', () => {
     });
 
     it('shows a stored scalar or null without marking it', async () => {
-        for (const stored of ['hello', 5, true, null]) {
+        for (const stored of [5, true, null]) {
             const { area, events } = await mount(stored);
             expect(area().hasAttribute('aria-invalid')).toBe(false);
             expect(events).toEqual([]);

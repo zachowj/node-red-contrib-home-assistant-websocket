@@ -1,7 +1,5 @@
 // Pure conversions between a field's fixed value and what its widget shows.
 
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
-
 export interface DurationValue {
     days?: number;
     hours?: number;
@@ -138,25 +136,25 @@ export function toDatetimeLocal(value: unknown): string {
 export type StructuredResult = { ok: true; value: unknown } | { ok: false };
 
 /**
- * The value a JSON or YAML text stands for (JSON is YAML). Empty text is no
- * value (`undefined`); plain text, numbers and `null` are scalars and stand for
- * themselves. Text that is not valid YAML fails.
+ * The value a JSON text stands for. Empty text is no value (`undefined`);
+ * numbers, `true`, `false` and `null` stand for themselves. Text that is not
+ * valid JSON fails.
  */
 export function parseStructured(text: string): StructuredResult {
     if (!text.trim()) return { ok: true, value: undefined };
     try {
-        return { ok: true, value: parseYaml(text) as unknown };
+        return { ok: true, value: JSON.parse(text) as unknown };
     } catch {
         return { ok: false };
     }
 }
 
 /**
- * The text a structured value shows as: YAML, or a string (text that did not
- * parse and is kept as typed) unchanged.
+ * The text a structured value shows as: compact JSON, or a string (text that
+ * did not parse and is kept as typed) unchanged.
  */
 export function formatStructured(value: unknown): string {
     if (typeof value === 'string') return value;
-    if (value === undefined || value === null) return '';
-    return stringifyYaml(value);
+    if (value === undefined) return '';
+    return JSON.stringify(value);
 }

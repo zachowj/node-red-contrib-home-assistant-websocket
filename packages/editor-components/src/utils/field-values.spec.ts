@@ -90,12 +90,8 @@ describe('date and time', () => {
 });
 
 describe('structured values', () => {
-    it('parses JSON and YAML to the same value', () => {
+    it('parses JSON', () => {
         expect(parseStructured('{"a": 1, "b": [1, 2]}')).toEqual({
-            ok: true,
-            value: { a: 1, b: [1, 2] },
-        });
-        expect(parseStructured('a: 1\nb:\n  - 1\n  - 2')).toEqual({
             ok: true,
             value: { a: 1, b: [1, 2] },
         });
@@ -106,24 +102,27 @@ describe('structured values', () => {
             value: undefined,
         });
     });
-    it('rejects broken text', () => {
+    it('rejects broken text, and YAML', () => {
         expect(parseStructured('{"a": ').ok).toBe(false);
-        expect(parseStructured('a: [1').ok).toBe(false);
+        expect(parseStructured('a: 1\nb: 2').ok).toBe(false);
     });
-    it('accepts scalars and null', () => {
-        expect(parseStructured('hello')).toEqual({ ok: true, value: 'hello' });
+    it('accepts JSON scalars and null', () => {
         expect(parseStructured('5')).toEqual({ ok: true, value: 5 });
+        expect(parseStructured('true')).toEqual({ ok: true, value: true });
         expect(parseStructured('null')).toEqual({ ok: true, value: null });
+        expect(parseStructured('hello').ok).toBe(false);
     });
-    it('shows a value as YAML that parses back to it', () => {
+    it('shows a value as compact JSON that parses back to it', () => {
         const value = { entity_id: ['light.a'], x: { y: [1, true, 'z'] } };
         expect(formatStructured(value)).toBe(
-            'entity_id:\n  - light.a\nx:\n  y:\n    - 1\n    - true\n    - z\n',
+            '{"entity_id":["light.a"],"x":{"y":[1,true,"z"]}}',
         );
         expect(parseStructured(formatStructured(value))).toEqual({
             ok: true,
             value,
         });
+        expect(formatStructured(null)).toBe('null');
+        expect(formatStructured(undefined)).toBe('');
     });
     it('shows text that failed to parse as it was typed', () => {
         expect(formatStructured('{"a": ')).toBe('{"a": ');
