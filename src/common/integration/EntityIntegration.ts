@@ -9,7 +9,11 @@ import { getErrorData } from '../errors/inputErrorHandler';
 import { NodeEvent } from '../events/Events';
 import State from '../State';
 import Status from '../status/Status';
-import { createHaConfig } from './helpers';
+import {
+    createHaConfig,
+    DEFAULT_NUMBER_CONFIG,
+    removeEmptySettings,
+} from './helpers';
 import Integration, {
     IntegrationConstructor,
     MessageBase,
@@ -353,12 +357,15 @@ export default class EntityIntegration extends Integration {
     public getEntityHomeAssistantConfigValue(
         key: string,
     ): string | number | string[] | undefined {
-        // Get the Home Assistant configuration from the context or the entity's config
-        const haConfig =
-            this.getHaConfigFromContext() ??
-            createHaConfig(this.entityConfigNode.config.haConfig);
+        return this.getCurrentHaConfig()[key];
+    }
 
-        return haConfig[key];
+    /** The configuration from the context, or the editor's if there is none */
+    public getCurrentHaConfig(): Record<string, any> {
+        return (
+            this.getHaConfigFromContext() ??
+            createHaConfig(this.entityConfigNode.config.haConfig)
+        );
     }
 
     /**
@@ -369,8 +376,13 @@ export default class EntityIntegration extends Integration {
     protected getRegistrationHaConfig(): Record<string, any> {
         return {
             ...createHaConfig(this.entityConfigNode.config.haConfig),
-            ...this.#runtimeHaConfig,
+            ...this.getRuntimeHaConfig(),
         };
+    }
+
+    /** The settings changed by update-config nodes */
+    public getRuntimeHaConfig(): Record<string, any> {
+        return this.#runtimeHaConfig;
     }
 
     /**
@@ -383,16 +395,40 @@ export default class EntityIntegration extends Integration {
      * @param haConfig - The settings that were sent to Home Assistant.
      */
     public saveRuntimeHaConfig(haConfig: Record<string, any>) {
-        const changes = Object.fromEntries(
-            Object.entries(haConfig).filter(
-                ([, value]) => value !== undefined && value?.length !== 0,
-            ),
-        );
+        const changes = removeEmptySettings(haConfig);
+        if (!Object.keys(changes).length) return;
+
         this.#runtimeHaConfig = { ...this.#runtimeHaConfig, ...changes };
         this.resetHaConfigInContext({
             ...this.getHaConfigFromContext(),
             ...changes,
         });
+    }
+
+    /**
+     * The update that takes the settings changed at runtime back to the
+     * editor's. One that's blank there is Home Assistant's default, or null if
+     * it has none.
+     */
+    public getResetHaConfig(): Record<string, any> {
+        const defaults = {
+            ...DEFAULT_NUMBER_CONFIG,
+            ...createHaConfig(this.entityConfigNode.config.haConfig),
+        };
+        return Object.fromEntries(
+            Object.keys(this.getRuntimeHaConfig()).map((key) => [
+                key,
+                defaults[key] ?? null,
+            ]),
+        );
+    }
+
+    /** Forget the settings changed at runtime */
+    public clearRuntimeHaConfig() {
+        this.resetHaConfigInContext(
+            createHaConfig(this.entityConfigNode.config.haConfig),
+        );
+        this.#runtimeHaConfig = {};
     }
 
     /**

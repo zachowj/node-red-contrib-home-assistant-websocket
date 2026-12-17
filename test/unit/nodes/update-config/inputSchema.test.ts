@@ -28,11 +28,13 @@ testSchema(
                 unitOfMeasurement: '°C',
             },
         ],
+        ['a reset', { id: 'entity', reset: true }],
         ['only a minimum', { id: 'entity', minValue: 0 }],
         ['only a maximum', { id: 'entity', maxValue: 0 }],
     ],
     [
         ['missing id', {}],
+        ['non-boolean reset', { id: 'entity', reset: 'true' }],
         ['empty id', { id: '' }],
         ['invalid name', { id: 'entity', name: null }],
         ['invalid icon', { id: 'entity', icon: 1 }],

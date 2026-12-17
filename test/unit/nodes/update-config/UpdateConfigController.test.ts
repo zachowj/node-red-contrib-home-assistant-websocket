@@ -267,6 +267,19 @@ describe('UpdateConfigController', function () {
         expect(done).toHaveBeenCalledExactlyOnceWith();
     });
 
+    it('should update a node that is not an entity config', async function () {
+        const legacy = { id: 'other', config: {} };
+        vi.mocked(RED as NodeAPI).nodes = {
+            getNode: () => legacy,
+        } as unknown as NodeAPI['nodes'];
+        const input = createUpdateConfigNode(own.integration);
+
+        const done = await input({ id: 'other', name: 'New' });
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(websocket.send).toHaveBeenCalledOnce();
+    });
+
     it('should send runtime settings again when the entity is registered again', async function () {
         const input = createUpdateConfigNode(own.integration);
         await input({ maxValue: 50, unitOfMeasurement: '%' });
@@ -317,5 +330,104 @@ describe('UpdateConfigController', function () {
             ).config,
         ).toEqual(config);
         expect(own.integration.getHaConfigFromContext()).toEqual(config);
+    });
+
+    describe('reset', function () {
+        const lastConfig = () =>
+            (
+                websocket.send.mock.lastCall?.[0] as unknown as {
+                    config: unknown;
+                }
+            ).config;
+
+        it('should send the editor settings of what was changed', async function () {
+            const input = createUpdateConfigNode(own.integration);
+            await input({ maxValue: 50, stepValue: 5, icon: 'mdi:fan' });
+            websocket.send.mockClear();
+
+            const done = await input({ reset: true });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(websocket.send).toHaveBeenCalledOnce();
+            // The step and icon are blank in the editor
+            expect(lastConfig()).toEqual({
+                max_value: 10,
+                step_value: 1,
+                icon: null,
+            });
+            expect(websocket.subscribeMessage).not.toHaveBeenCalled();
+            expect(own.integration.getRuntimeHaConfig()).toEqual({});
+            expect(own.integration.getHaConfigFromContext()).toEqual({
+                min_value: 0,
+                max_value: 10,
+            });
+        });
+
+        it('should use the settings sent with it', async function () {
+            const input = createUpdateConfigNode(own.integration);
+            await input({ minValue: 40, maxValue: 50, name: 'New' });
+            websocket.send.mockClear();
+
+            // 20 only fits with the minimum in the editor
+            const done = await input({ reset: true, maxValue: 20, name: '' });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(websocket.send).toHaveBeenCalledOnce();
+            expect(lastConfig()).toEqual({
+                min_value: 0,
+                max_value: 20,
+                name: null,
+            });
+            expect(own.integration.getRuntimeHaConfig()).toEqual({
+                max_value: 20,
+            });
+        });
+
+        it.each([
+            ['a limit sent with it crosses the default', { minValue: 30 }],
+            ['Home Assistant rejects the update', {}],
+        ])('should keep the changes when %s', async function (_, payload) {
+            const input = createUpdateConfigNode(own.integration);
+            await input({ maxValue: 50 });
+            websocket.send.mockRejectedValue(new Error('failed'));
+
+            const done = await input({ reset: true, ...payload });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+            expect(own.integration.getRuntimeHaConfig()).toEqual({
+                max_value: 50,
+            });
+        });
+
+        it('should send nothing when nothing was changed', async function () {
+            const input = createUpdateConfigNode(own.integration);
+
+            const done = await input({ reset: true });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
+
+        it('should update without a reset when it is false', async function () {
+            const input = createUpdateConfigNode(own.integration);
+            await input({ maxValue: 50 });
+
+            await input({ reset: false, icon: 'mdi:fan' });
+
+            expect(lastConfig()).toEqual({ icon: 'mdi:fan' });
+            expect(own.integration.getRuntimeHaConfig()).toEqual({
+                max_value: 50,
+                icon: 'mdi:fan',
+            });
+        });
+
+        it('should fail when there is no such entity config', async function () {
+            const input = createUpdateConfigNode(own.integration);
+
+            const done = await input({ id: 'missing', reset: true });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
     });
 });

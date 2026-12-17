@@ -5,6 +5,12 @@ import InputOutputController, {
 import InputError from '../../common/errors/InputError';
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import EntityIntegration from '../../common/integration/EntityIntegration';
+import {
+    createHaConfig,
+    DEFAULT_MAX_VALUE,
+    DEFAULT_MIN_VALUE,
+    removeEmptySettings,
+} from '../../common/integration/helpers';
 import { ParsedMessage } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
 import { EntityType } from '../../const';
@@ -22,10 +28,6 @@ const INPUT_ENTITY_TYPES: Record<string, EntityType> = {
     mode: EntityType.Number,
     unitOfMeasurement: EntityType.Number,
 };
-
-// Home Assistant's limits for a number entity that has none set
-const DEFAULT_MIN_VALUE = 0;
-const DEFAULT_MAX_VALUE = 100;
 
 export interface UpdateConfigControllerOptions<
     T extends UpdateConfigNode,
@@ -61,15 +63,28 @@ export default class UpdateConfig<
         // payload.id can point at another entity config than the node's own
         const entityId = parsedMessage.id.value ?? this.node.id;
         const entityConfigNode = getNode<EntityConfigNode>(entityId);
+        const reset = parsedMessage.reset.value === true;
+        if (reset && !entityConfigNode?.integration) {
+            throw new InputError(
+                ['ha-update-config.error.reset_not_found', { id: entityId }],
+                'home-assistant.status.error',
+            );
+        }
         if (entityConfigNode) {
             this.#validateEntityType(
                 parsedMessage,
                 entityConfigNode.config.entityType,
             );
-            this.#validateLimits(parsedMessage, entityConfigNode.integration);
+            // Limits sent with a reset are checked against the editor's
+            this.#validateLimits(
+                parsedMessage,
+                reset
+                    ? createHaConfig(entityConfigNode.config.haConfig)
+                    : entityConfigNode.integration?.getCurrentHaConfig(),
+            );
         }
 
-        const config = {
+        const changes = {
             entity_picture: parsedMessage.entityPicture.value,
             name: parsedMessage.name.value,
             icon: parsedMessage.icon.value,
@@ -80,14 +95,26 @@ export default class UpdateConfig<
             mode: parsedMessage.mode.value,
             unit_of_measurement: parsedMessage.unitOfMeasurement.value,
         };
+        // One update, so a value that fits the new limits isn't moved
+        const config = reset
+            ? {
+                  ...entityConfigNode?.integration.getResetHaConfig(),
+                  ...removeEmptySettings(changes),
+              }
+            : changes;
 
         this.status.setSending();
-        await this.integration?.sendUpdateConfig(
-            this.integration.getEntityConfigNode().config.server,
-            entityId,
-            config,
-        );
-        entityConfigNode?.integration?.saveRuntimeHaConfig(config);
+        if (!reset || Object.keys(config).length) {
+            await this.integration?.sendUpdateConfig(
+                this.integration.getEntityConfigNode().config.server,
+                entityId,
+                config,
+            );
+        }
+        if (reset) {
+            entityConfigNode?.integration.clearRuntimeHaConfig();
+        }
+        entityConfigNode?.integration?.saveRuntimeHaConfig(changes);
         this.status.setSuccess('home-assistant.status.updated');
 
         await this.setCustomOutputs(
@@ -120,21 +147,17 @@ export default class UpdateConfig<
     /** Throw if the limits would cross, using the current one if only one is sent */
     #validateLimits(
         parsedMessage: ParsedMessage,
-        integration: EntityIntegration,
+        haConfig: Record<string, any> = {},
     ) {
         const { minValue, maxValue } = parsedMessage;
         if (minValue.value === undefined && maxValue.value === undefined) {
             return;
         }
         const min = Number(
-            minValue.value ??
-                integration.getEntityHomeAssistantConfigValue('min_value') ??
-                DEFAULT_MIN_VALUE,
+            minValue.value ?? haConfig.min_value ?? DEFAULT_MIN_VALUE,
         );
         const max = Number(
-            maxValue.value ??
-                integration.getEntityHomeAssistantConfigValue('max_value') ??
-                DEFAULT_MAX_VALUE,
+            maxValue.value ?? haConfig.max_value ?? DEFAULT_MAX_VALUE,
         );
         if (min >= max) {
             throw new InputError(
