@@ -9,9 +9,23 @@ export interface ServiceDefinition {
     fields?: Record<string, ServiceField>;
 }
 
+/** `entity_id` -> `Entity ID`: the label when Home Assistant sends no name. */
+export const humanize = (key: string): string =>
+    key
+        .split('_')
+        .filter(Boolean)
+        .map((word, i) =>
+            word === 'id'
+                ? 'ID'
+                : i === 0
+                  ? word.charAt(0).toUpperCase() + word.slice(1)
+                  : word,
+        )
+        .join(' ') || key;
+
 const toField = (key: string, field: ServiceField): FieldDef => ({
     name: key,
-    label: field.name || key,
+    label: field.name || humanize(key),
     ...(field.description && { description: field.description }),
     ...(field.required && { required: true }),
     ...(field.default !== undefined && { default: field.default }),

@@ -143,6 +143,12 @@ export class HaFieldForm extends LitElement {
             user-select: none;
         }
 
+        /* a multiple picker stacks its chips above the input: the source button
+           stays level with the input, not the first chip */
+        .control.stacked > ha-ws-select {
+            align-self: flex-end;
+        }
+
         .widget {
             flex: 1 1 0;
             min-width: 0;
@@ -685,6 +691,20 @@ export class HaFieldForm extends LitElement {
         return this._renderDynamic(field, entry ?? startingEntry(field));
     }
 
+    private _isStacked(field: FieldDef): boolean {
+        const kind = widgetFor(field.selector);
+        const entry = this.value[field.name];
+        if (entry && entry.type !== FIXED_VALUE) return false;
+        return (
+            (kind === 'entity' ||
+                kind === 'area' ||
+                kind === 'device' ||
+                kind === 'floor' ||
+                kind === 'label') &&
+            isMultiple(field.selector)
+        );
+    }
+
     private _renderField(field: FieldDef, unsupported: boolean) {
         const included = field.name in this.value;
         const checkbox = hasIncludeCheckbox(field);
@@ -697,7 +717,9 @@ export class HaFieldForm extends LitElement {
                     >
                 </div>
                 <div
-                    class="control ${showControl ? '' : 'off'}"
+                    class="control ${showControl ? '' : 'off'} ${
+                        this._isStacked(field) ? 'stacked' : ''
+                    }"
                     ?inert=${!showControl}
                 >
                     ${this._renderControl(field)}

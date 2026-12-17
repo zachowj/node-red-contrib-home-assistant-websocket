@@ -3,6 +3,13 @@ import { describe, expect, it } from 'vitest';
 import { buildFieldSchema } from '../../../src/nodes/action/editor/field-schema';
 
 describe('buildFieldSchema', () => {
+    it('humanises a key Home Assistant sends no name for', () => {
+        const [section] = buildFieldSchema({
+            fields: { entity_id: { selector: { entity: {} } } },
+        })!;
+        expect(section.fields[0].label).toBe('Entity ID');
+    });
+
     it('has no schema for an unknown action or one without fields', () => {
         expect(buildFieldSchema(undefined)).toBeUndefined();
         expect(buildFieldSchema({ fields: {} })).toBeUndefined();
@@ -18,7 +25,7 @@ describe('buildFieldSchema', () => {
                 fields: [
                     {
                         name: 'brightness',
-                        label: 'brightness',
+                        label: 'Brightness',
                         selector: { number: {} },
                     },
                 ],

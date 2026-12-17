@@ -623,3 +623,47 @@ describe('validation', () => {
         expect(events.at(-1)).toEqual([]);
     });
 });
+
+describe('source button alignment', () => {
+    it('ends every row in the same place, with or without a checkbox', async () => {
+        const { el } = await mount({ selector: { text: null } });
+        el.schema = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'a',
+                        label: 'A',
+                        required: true,
+                        selector: { text: null },
+                    },
+                    { name: 'b', label: 'B', selector: { text: null } },
+                ],
+            },
+        ];
+        await el.updateComplete;
+        const buttons = [
+            ...el.shadowRoot!.querySelectorAll('.control > ha-ws-select'),
+        ].map((b) => b.getBoundingClientRect().right);
+        expect(buttons).toHaveLength(2);
+        expect(buttons[0]).toBeCloseTo(buttons[1], 1);
+    });
+
+    it('stays level with the input of a multiple picker, not the chips', async () => {
+        const { el, widget } = await mount(
+            { selector: { entity: { multiple: true } } },
+            {
+                f: {
+                    type: 'value',
+                    value: ['light.a', 'light.b', 'light.c'],
+                },
+            },
+        );
+        await el.updateComplete;
+        const button = el
+            .shadowRoot!.querySelector('.control > ha-ws-select')!
+            .getBoundingClientRect();
+        const picker = widget('ha-ws-entity-selector').getBoundingClientRect();
+        expect(button.bottom).toBeCloseTo(picker.bottom, 0);
+    });
+});
