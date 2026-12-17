@@ -671,3 +671,24 @@ describe('source button alignment', () => {
         expect(picker.height).toBeGreaterThan(first.height * 3);
     });
 });
+
+describe('select with custom_value', () => {
+    it('commits typed text that is not an option', async () => {
+        const { changes, input, type } = await mount({
+            selector: { select: { custom_value: true, options: ['a', 'b'] } },
+        });
+        const box = input('ha-ws-combobox', 'input');
+        await type(box, 'other');
+        box.dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+        );
+        expect(last(changes)).toEqual({ type: 'value', value: 'other' });
+    });
+
+    it('shows a button_toggle as a select', async () => {
+        const { widget } = await mount({
+            selector: { button_toggle: { options: ['x', 'y'] } },
+        });
+        expect(widget('ha-ws-select')).not.toBeNull();
+    });
+});

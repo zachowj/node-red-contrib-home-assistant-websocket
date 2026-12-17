@@ -62,6 +62,7 @@ export type WidgetKind =
     | 'number'
     | 'text'
     | 'select'
+    | 'combobox'
     | 'entity'
     | 'date'
     | 'time'
@@ -123,7 +124,10 @@ export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
             if (config.multiple) return undefined;
             return config.multiline ? 'template' : 'text';
         case 'select':
-            return config.multiple ? 'checkboxes' : 'select';
+            if (config.multiple) return 'checkboxes';
+            return config.custom_value ? 'combobox' : 'select';
+        case 'button_toggle':
+            return 'select';
         case 'entity':
         case 'date':
         case 'time':
@@ -251,7 +255,7 @@ export function selectOptions(
 ): { value: string; label: string; raw: unknown }[] {
     const options = selectorConfig(selector).options;
     if (!Array.isArray(options)) return [];
-    return options.map((option) =>
+    const items = options.map((option) =>
         typeof option === 'object' && option !== null
             ? {
                   raw: (option as { value: unknown }).value,
@@ -263,6 +267,10 @@ export function selectOptions(
               }
             : { raw: option, value: String(option), label: String(option) },
     );
+    if (selectorConfig(selector).sort === true) {
+        items.sort((a, b) => a.label.localeCompare(b.label));
+    }
+    return items;
 }
 
 export function numberConfig(selector?: FieldSelector) {
