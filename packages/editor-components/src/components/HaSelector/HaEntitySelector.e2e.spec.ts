@@ -7,6 +7,7 @@ import {
     entities,
     installFakeHaDataSource,
 } from '../../test-helpers/fake-ha-data-source.js';
+import type { EntityFilter } from '../../utils/field-schema.js';
 import type { HaEntitySelector } from './HaEntitySelector.js';
 
 const items = [
@@ -341,6 +342,70 @@ describe('picker values filled in at runtime', () => {
             expect(changes).toEqual([`${value}_2`]);
         },
     );
+});
+
+describe('picker filters', () => {
+    const filter = (f: Partial<EntityFilter>): EntityFilter => ({
+        domain: [],
+        integration: [],
+        device_class: [],
+        supported_features: [],
+        ...f,
+    });
+
+    async function mountFiltered(filters: EntityFilter[]) {
+        const fake = installFakeHaDataSource();
+        const entry = (id: string, attributes = {}) => [
+            id,
+            {
+                entity_id: id,
+                state: 'on',
+                attributes: { friendly_name: id.toUpperCase(), ...attributes },
+            },
+        ];
+        fake.set(
+            'server',
+            'entities',
+            Object.fromEntries([
+                entry('light.a', { supported_features: 4 }),
+                entry('binary_sensor.b', { device_class: 'motion' }),
+                entry('light.c'),
+            ]),
+        );
+        fake.set('server', 'entityRegistry', [
+            { id: '1', entity_id: 'light.c', platform: 'hue' },
+        ]);
+        const { el } = await mount({
+            items: undefined,
+            serverId: 'server',
+            filters,
+        });
+        await open(el);
+        return el;
+    }
+
+    it('narrows by integration', async () => {
+        const el = await mountFiltered([filter({ integration: ['hue'] })]);
+        expect(names(el)).toEqual(['LIGHT.C']);
+    });
+
+    it('narrows by device class', async () => {
+        const el = await mountFiltered([filter({ device_class: ['motion'] })]);
+        expect(names(el)).toEqual(['BINARY_SENSOR.B']);
+    });
+
+    it('narrows by supported features', async () => {
+        const el = await mountFiltered([filter({ supported_features: [4] })]);
+        expect(names(el)).toEqual(['LIGHT.A']);
+    });
+
+    it('offers what any entry matches', async () => {
+        const el = await mountFiltered([
+            filter({ integration: ['hue'] }),
+            filter({ device_class: ['motion'] }),
+        ]);
+        expect(names(el)).toEqual(['BINARY_SENSOR.B', 'LIGHT.C']);
+    });
 });
 
 describe('picker multi-select', () => {
