@@ -5,6 +5,8 @@ import {
 } from '@ha-websocket/editor-components/field-schema';
 import { parse } from 'yaml';
 
+import type { FixedTargets } from '../shared';
+
 /** The target kinds, by the key Home Assistant gives each. */
 const TARGET_KEYS = {
     entity_id: 'entity',
@@ -15,9 +17,8 @@ const TARGET_KEYS = {
 } as const;
 
 type TargetKey = keyof typeof TARGET_KEYS;
-type TargetKind = (typeof TARGET_KEYS)[TargetKey];
 
-export type ImportedTargets = Record<TargetKind, string[]>;
+export type ImportedTargets = Required<FixedTargets>;
 
 /** Why a paste was turned down; the dialog words each one. */
 export type ImportError =

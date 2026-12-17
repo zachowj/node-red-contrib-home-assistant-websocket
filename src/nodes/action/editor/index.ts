@@ -16,10 +16,7 @@ import {
     expressionIsBalanced,
     type FieldProblem,
 } from '@ha-websocket/editor-components/field-problems';
-import {
-    type FieldValue,
-    JSONATA,
-} from '@ha-websocket/editor-components/field-schema';
+import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
@@ -38,6 +35,7 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
+import { type ActionName, JSONATA } from '../shared';
 import { expandTargets } from './expand-targets';
 import { buildFieldSchema } from './field-schema';
 import { type ImportedCall } from './import-action';
@@ -45,7 +43,7 @@ import { openImportDialog } from './import-dialog';
 import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
-import { loadActionLabels } from './translations';
+import { createLabelLoader } from './translations';
 import { getNormalizedDomainServices } from './utils';
 
 declare const RED: EditorRED;
@@ -189,14 +187,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const takesTargets = () =>
             getValidTargets(action.value as string) === ValidTarget.All;
         const filterTargets = () => {
-            const allowed = allowedTargetIds(getTargetFilters(), {
-                entities: haServer.getEntities(),
-                entityRegistry: haServer.getEntityRegistry(),
-                devices: haServer.getDevices(),
-                areas: haServer.getAreas(),
-                floors: haServer.getFloors(),
-                labels: haServer.getLabels(),
-            });
+            const allowed = allowedTargetIds(
+                getTargetFilters(),
+                haServer.getRegistries(),
+            );
             // most pushes change states, which leave the same ids
             if (
                 JSON.stringify(allowed) !== JSON.stringify(targets.allowedIds)
@@ -222,28 +216,24 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             fields.classList.toggle('input-error', broken);
         });
         // the form renders at once; translations swap in when they arrive
-        let labelRequest = 0;
         let labelledFor = '';
-        const updateLabels = (
-            serverId: string,
-            domain: string,
-            service: string,
-        ) => {
-            const key = `${serverId}|${domain}.${service}`;
+        const labelLoader = createLabelLoader((category, domains) =>
+            haResources.getTranslations(
+                fields.serverId ?? '',
+                category,
+                domains,
+            ),
+        );
+        const updateLabels = (serverId: string, action: ActionName) => {
+            const key = `${serverId}|${action.domain}.${action.service}`;
             if (key === labelledFor) return;
             labelledFor = key;
             fields.labels = undefined;
-            const request = ++labelRequest;
-            loadActionLabels(
-                (category, domains) =>
-                    haResources.getTranslations(serverId, category, domains),
+            labelLoader.load(
                 fields.schema,
-                domain,
-                service,
-            ).then((labels) => {
-                // a later pick or server has taken over
-                if (request === labelRequest) fields.labels = labels;
-            });
+                action,
+                (labels) => (fields.labels = labels),
+            );
         };
         const updateFields = () => {
             const [domain, service] = getNormalizedDomainServices();
@@ -251,10 +241,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 buildFieldSchema(haServer.getServices()?.[domain]?.[service]) ??
                 [];
             if (fields.serverId && fields.schema.length) {
-                updateLabels(fields.serverId, domain, service);
+                updateLabels(fields.serverId, { domain, service });
             } else {
                 labelledFor = '';
-                labelRequest++;
+                labelLoader.cancel();
                 fields.labels = undefined;
             }
             fields.style.display = fields.schema.length ? '' : 'none';
@@ -263,14 +253,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         // with none picked every field shows
         const updateEntityIds = () => {
             const fixed = cleanTargets(targets.value, types);
-            const registries = {
-                entities: haServer.getEntities(),
-                entityRegistry: haServer.getEntityRegistry(),
-                devices: haServer.getDevices(),
-                areas: haServer.getAreas(),
-                floors: haServer.getFloors(),
-                labels: haServer.getLabels(),
-            };
+            const registries = haServer.getRegistries();
             const picked = expandTargets(fixed, registries);
             // a group target can't be expanded before the registries arrive
             const grouped = Object.entries(fixed).some(

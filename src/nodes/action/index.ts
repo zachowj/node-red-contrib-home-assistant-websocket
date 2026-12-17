@@ -22,9 +22,10 @@ import {
 } from '../../types/nodes';
 import ActionController from './ActionController';
 import { Queue } from './const';
+import type { FIXED_VALUE } from './shared';
 
 export interface ActionFieldEntry {
-    type: 'value' | TypedInputTypes;
+    type: typeof FIXED_VALUE | TypedInputTypes;
     value: unknown;
 }
 

@@ -1,21 +1,9 @@
 import type {
     FieldDef,
-    FieldFilter,
     FieldSection,
 } from '@ha-websocket/editor-components/field-schema';
 
-/** One field of Home Assistant's `get_services` output. */
-interface ServiceField {
-    name?: string;
-    description?: string;
-    required?: boolean;
-    default?: unknown;
-    selector?: Record<string, unknown> | null;
-    filter?: FieldFilter;
-    // a section holds more fields
-    fields?: Record<string, ServiceField>;
-    collapsed?: boolean;
-}
+import type { ServiceField } from '../shared';
 
 export interface ServiceDefinition {
     fields?: Record<string, ServiceField>;

@@ -16,14 +16,12 @@ import { isNodeRedEnvVar } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
 import { Queue, QueueItem } from './const';
-
-/** The stored entry type of a fixed value; any other type is a dynamic source. */
-const FIXED_VALUE = 'value';
-
-interface ServiceField {
-    required?: boolean;
-    fields?: Record<string, ServiceField>;
-}
+import {
+    ActionName,
+    FIXED_VALUE,
+    requiredFieldNames,
+    ServiceField,
+} from './shared';
 
 export default class ActionController extends InputOutputController<
     ActionNode,
@@ -104,10 +102,13 @@ export default class ActionController extends InputOutputController<
             }
         }
 
-        this.#assertRequiredFields(domain, service, {
-            ...target,
-            ...mergedData,
-        });
+        this.#assertRequiredFields(
+            { domain, service },
+            {
+                ...target,
+                ...mergedData,
+            },
+        );
 
         const queueItem: QueueItem = {
             domain,
@@ -231,8 +232,7 @@ export default class ActionController extends InputOutputController<
      * merged data and the targets.
      */
     #assertRequiredFields(
-        domain: string,
-        service: string,
+        { domain, service }: ActionName,
         data: Record<string, unknown>,
     ) {
         const fields = this.homeAssistant.websocket.getServices()[domain]?.[
@@ -240,16 +240,7 @@ export default class ActionController extends InputOutputController<
         ]?.fields as Record<string, ServiceField> | undefined;
         if (!fields) return;
 
-        const required = (entries: Record<string, ServiceField>): string[] =>
-            Object.entries(entries).flatMap(([name, field]) =>
-                field?.fields
-                    ? required(field.fields)
-                    : field?.required
-                      ? [name]
-                      : [],
-            );
-
-        for (const name of required(fields)) {
+        for (const name of requiredFieldNames(fields)) {
             if (data[name] === undefined) {
                 throw new InputError([
                     'ha-action.error.required_field',

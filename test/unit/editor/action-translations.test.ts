@@ -11,12 +11,10 @@ describe('loadActionLabels', () => {
         const fetch = vi.fn().mockResolvedValue({
             'component.light.services.turn_on.fields.brightness.name': 'B',
         });
-        const labels = await loadActionLabels(
-            fetch,
-            schema,
-            'light',
-            'turn_on',
-        );
+        const labels = await loadActionLabels(fetch, schema, {
+            domain: 'light',
+            service: 'turn_on',
+        });
         expect(fetch).toHaveBeenCalledTimes(2);
         expect(fetch).toHaveBeenCalledWith('services', ['light']);
         expect(fetch).toHaveBeenCalledWith('selector', ['light']);
@@ -26,7 +24,10 @@ describe('loadActionLabels', () => {
     it('makes no request for script actions', async () => {
         const fetch = vi.fn();
         expect(
-            await loadActionLabels(fetch, schema, 'script', 'my_script'),
+            await loadActionLabels(fetch, schema, {
+                domain: 'script',
+                service: 'my_script',
+            }),
         ).toBeUndefined();
         expect(fetch).not.toHaveBeenCalled();
     });
@@ -34,7 +35,10 @@ describe('loadActionLabels', () => {
     it('keeps the fallback labels when the requests fail', async () => {
         const fetch = vi.fn().mockRejectedValue(new Error('no'));
         expect(
-            await loadActionLabels(fetch, schema, 'light', 'turn_on'),
+            await loadActionLabels(fetch, schema, {
+                domain: 'light',
+                service: 'turn_on',
+            }),
         ).toEqual({});
     });
 
@@ -45,12 +49,10 @@ describe('loadActionLabels', () => {
                 'component.light.services.turn_on.fields.brightness.name': 'B',
             };
         });
-        const labels = await loadActionLabels(
-            fetch,
-            schema,
-            'light',
-            'turn_on',
-        );
+        const labels = await loadActionLabels(fetch, schema, {
+            domain: 'light',
+            service: 'turn_on',
+        });
         expect(labels?.fields?.brightness.label).toBe('B');
     });
 });

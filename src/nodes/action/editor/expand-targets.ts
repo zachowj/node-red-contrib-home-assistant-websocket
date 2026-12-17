@@ -1,9 +1,5 @@
+import type { FixedTargets } from '../shared';
 import type { TargetRegistries } from './target-filter';
-
-/** The fixed targets of an action, by kind. */
-export type FixedTargets = Partial<
-    Record<'entity' | 'device' | 'area' | 'floor' | 'label', string[]>
->;
 
 /**
  * The entity ids a set of fixed targets stands for: the entities themselves,

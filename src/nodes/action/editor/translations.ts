@@ -5,6 +5,8 @@ import {
 } from '@ha-websocket/editor-components/field-labels';
 import type { FieldSection } from '@ha-websocket/editor-components/field-schema';
 
+import type { ActionName } from '../shared';
+
 /** Script actions are the user's own; they have no translations. */
 const hasTranslations = (domain: string): boolean =>
     !!domain && domain !== 'script';
@@ -19,8 +21,7 @@ export async function loadActionLabels(
         domains: string[],
     ) => Promise<Translations>,
     schema: FieldSection[],
-    domain: string,
-    service: string,
+    { domain, service }: ActionName,
 ): Promise<FieldLabels | undefined> {
     if (!hasTranslations(domain) || !schema.length) return undefined;
     // one failed category keeps the other's labels
@@ -38,4 +39,34 @@ export async function loadActionLabels(
             service,
         },
     );
+}
+
+/**
+ * Loads the labels of the picked action and hands them to `apply`, unless a
+ * later request or `cancel()` has taken over by the time they arrive.
+ */
+export function createLabelLoader(
+    fetchTranslations: (
+        category: string,
+        domains: string[],
+    ) => Promise<Translations>,
+) {
+    let latest = 0;
+    return {
+        load(
+            schema: FieldSection[],
+            action: ActionName,
+            apply: (labels: FieldLabels | undefined) => void,
+        ) {
+            const request = ++latest;
+            loadActionLabels(fetchTranslations, schema, action).then(
+                (labels) => {
+                    if (request === latest) apply(labels);
+                },
+            );
+        },
+        cancel() {
+            latest++;
+        },
+    };
 }
