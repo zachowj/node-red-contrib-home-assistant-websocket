@@ -29,7 +29,7 @@
     },
     {
       "matchManagers": ["npm"],
-      "matchPackageNames": ["@types/node-red", "eslint"],
+      "matchPackageNames": ["@types/node-red"],
       "enabled": false
     },
     {

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A library of Lit 3 web components (TypeScript, decorators) meant to run inside Node-RED node editor panels, mainly for Home Assistant–style condition editing. It is the private workspace package `@ha-websocket/editor-components` (ADR 0002): never published, it exports its TypeScript source and the editor's esbuild bundle includes it. Package manager: **pnpm**. Lint and format run from the repo root (`pnpm lint`, `pnpm lint:fix`) with package-scoped overrides in `.eslintrc.cjs`.
+A library of Lit 3 web components (TypeScript, decorators) meant to run inside Node-RED node editor panels, mainly for Home Assistant–style condition editing. It is the private workspace package `@ha-websocket/editor-components` (ADR 0002): never published, it exports its TypeScript source and the editor's esbuild bundle includes it. Package manager: **pnpm**. Lint and format run from the repo root (`pnpm lint`, `pnpm lint:fix`) with package-scoped overrides in `eslint.config.mjs`.
 
 ## Commands
 

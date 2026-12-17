@@ -57,6 +57,7 @@ describe('storage startup notifications', () => {
                                 data.migrationNotificationPending &&
                                 !alreadyClaimed;
                             data.migrationNotificationPending = false;
+                            // eslint-disable-next-line n/no-callback-literal -- not an error-first callback
                             callback({ show });
                         }
                         return {
