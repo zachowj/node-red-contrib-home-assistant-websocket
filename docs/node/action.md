@@ -62,6 +62,8 @@ After you pick an action, the editor shows a form of that action's fields, built
 
 Each field takes a **fixed value** in a widget that fits the field (toggle, number box, entity picker, colour picker and so on), or a value from `msg`, `flow`, `global`, `env` or a JSONata expression. A fixed value is sent in the type you entered it, as a number, boolean, list, object or string. Fixed text is sent exactly as typed, without [Mustache Templates](/guide/mustache-templates.md).
 
+The `Data` property can override action fields. If data has a key with the same name as an action field, the value in data is sent instead of the field's value, so use data when you want to replace a field for a particular flow.
+
 A source that gives no value (a missing path, an empty expression, an unset environment variable) leaves the field out of the call. An empty string is sent.
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
