@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { loadActionLabels } from '../../../src/nodes/action/editor/translations';
+import {
+    loadActionDescription,
+    loadActionLabels,
+} from '../../../src/nodes/action/editor/translations';
 
 const schema = [
     { label: '', fields: [{ name: 'brightness', label: 'brightness' }] },
@@ -54,5 +57,54 @@ describe('loadActionLabels', () => {
             service: 'turn_on',
         });
         expect(labels?.fields?.brightness.label).toBe('B');
+    });
+});
+
+describe('loadActionDescription', () => {
+    const key = 'component.light.services.turn_on.description';
+
+    it('returns the translated description with its placeholders filled', async () => {
+        const fetch = vi
+            .fn()
+            .mockResolvedValue({ [key]: 'Turns on {thing}. {docs_url}' });
+        expect(
+            await loadActionDescription(
+                fetch,
+                { domain: 'light', service: 'turn_on' },
+                { thing: 'lights' },
+            ),
+        ).toBe('Turns on lights.');
+        expect(fetch).toHaveBeenCalledExactlyOnceWith('services', ['light']);
+    });
+
+    it('returns undefined when there is no translation', async () => {
+        const fetch = vi.fn().mockResolvedValue({});
+        expect(
+            await loadActionDescription(fetch, {
+                domain: 'light',
+                service: 'turn_on',
+            }),
+        ).toBeUndefined();
+    });
+
+    it('returns undefined for a script, without a request', async () => {
+        const fetch = vi.fn();
+        expect(
+            await loadActionDescription(fetch, {
+                domain: 'script',
+                service: 'x',
+            }),
+        ).toBeUndefined();
+        expect(fetch).not.toHaveBeenCalled();
+    });
+
+    it('returns undefined when the request fails', async () => {
+        const fetch = vi.fn().mockRejectedValue(new Error('no'));
+        expect(
+            await loadActionDescription(fetch, {
+                domain: 'light',
+                service: 'turn_on',
+            }),
+        ).toBeUndefined();
     });
 });

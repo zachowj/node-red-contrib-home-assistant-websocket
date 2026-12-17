@@ -43,6 +43,7 @@
       "alternate_tags": "Use alternate template tags for the data override",
       "block_input_overrides": "Block input overrides",
       "data": "Data override",
+      "documentation": "Documentation for __action__",
       "merge_context": "Merge context",
       "name": "Name",
       "queue": "Queue",

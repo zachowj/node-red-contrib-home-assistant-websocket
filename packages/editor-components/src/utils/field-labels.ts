@@ -46,6 +46,27 @@ const text = (translations: Translations, key: string): string | undefined => {
 };
 
 /**
+ * The translated description of one action, with its placeholders filled, or
+ * `undefined` when Home Assistant has none for it. Plain text.
+ */
+export function resolveActionDescription(
+    translations: Translations | undefined,
+    { domain, service }: { domain: string; service: string },
+    placeholders?: DescriptionPlaceholders,
+): string | undefined {
+    const description = translations
+        ? text(
+              translations,
+              `component.${domain}.services.${service}.description`,
+          )
+        : undefined;
+    return (
+        (description && fillPlaceholders(description, placeholders).trim()) ||
+        undefined
+    );
+}
+
+/**
  * Builds the labels for one action. Order: translation, then the schema's own
  * label (the `get_services` name, else the key), which the form keeps for
  * anything this leaves out.

@@ -43,7 +43,7 @@ import { openImportDialog } from './import-dialog';
 import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
-import { createLabelLoader } from './translations';
+import { createLabelLoader, loadActionDescription } from './translations';
 import { getNormalizedDomainServices } from './utils';
 
 declare const RED: EditorRED;
@@ -268,6 +268,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         targets.addEventListener('change', updateEntityIds);
         const refresh = () => {
             updateFields();
+            updateInfo();
             updateEntityIds();
             filterTargets();
             // stored targets stay in view, to be seen and removed
@@ -278,6 +279,57 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             $(targets)
                 .parent()
                 .toggle(takesTargets() || held);
+        };
+        // under the picker: what the action does, then a "?" to the
+        // integration's documentation
+        const info = element('ha-action-info');
+        const description = element('ha-action-description');
+        const docs = element<HTMLAnchorElement>('ha-action-docs');
+        let docsFor = '';
+        const updateInfo = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            const serverId = fields.serverId ?? '';
+            const known = haServer.getServices()?.[domain]?.[service];
+            const key = known ? `${serverId}|${domain}.${service}` : '';
+            if (key !== docsFor) {
+                docsFor = key;
+                docs.hidden = true;
+                // the untranslated text first; the translated one swaps in
+                description.textContent = known?.description ?? '';
+                if (key) {
+                    loadActionDescription(
+                        (category, domains) =>
+                            haResources.getTranslations(
+                                serverId,
+                                category,
+                                domains,
+                            ),
+                        { domain, service },
+                        known?.description_placeholders as
+                            Record<string, unknown> | undefined,
+                    ).then((translated) => {
+                        if (key !== docsFor || !translated) return;
+                        description.textContent = translated;
+                        info.hidden = false;
+                    });
+                    haResources
+                        .getDocumentationUrl(serverId, domain)
+                        .then((url) => {
+                            // the pick or the server changed while waiting
+                            if (key !== docsFor || !url) return;
+                            const label = i18n(
+                                'ha-action.label.documentation',
+                                { action: `${domain}.${service}` },
+                            );
+                            docs.href = url;
+                            docs.title = label;
+                            docs.setAttribute('aria-label', label);
+                            docs.hidden = false;
+                            info.hidden = false;
+                        });
+                }
+            }
+            info.hidden = !description.textContent && docs.hidden;
         };
         const setServer = (serverId: string) => {
             action.serverId = serverId;

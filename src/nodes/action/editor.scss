@@ -5,6 +5,60 @@
     margin-bottom: 4px;
 }
 
+// what the action does, under the picker and in line with its field; the
+// text wraps to the left of a boxed "?" link to the documentation, which
+// stays at the right edge like the picker's copy and clear buttons
+.ha-action-info {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 4px 0 12px 104px;
+
+    &[hidden] {
+        display: none;
+    }
+}
+
+#ha-action-description {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-top: 2px;
+    font-size: 0.85em;
+    opacity: 0.8;
+    overflow-wrap: anywhere;
+}
+
+.ha-action-docs {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 32px;
+    height: 34px;
+    margin-left: auto;
+    border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+    border-radius: 4px;
+    background: var(--red-ui-form-input-background, #fff);
+    color: var(--red-ui-secondary-text-color, #888);
+    font-size: 16px;
+    text-decoration: none;
+
+    &:hover {
+        background: var(--red-ui-secondary-background-hover, #e6e6e6);
+        color: var(--red-ui-primary-text-color, #333);
+    }
+
+    &:focus-visible {
+        outline: 1px solid var(--red-ui-form-input-focus-color, #5596e6);
+        outline-offset: -1px;
+    }
+
+    &[hidden] {
+        display: none;
+    }
+}
+
 dialog.ha-action-import {
     width: min(560px, 90vw);
     padding: 16px;

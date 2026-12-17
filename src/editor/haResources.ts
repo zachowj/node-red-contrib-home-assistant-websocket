@@ -9,7 +9,7 @@ declare const RED: EditorRED;
 const cache = new Map<string, Promise<Record<string, unknown>>>();
 
 function fetchResource<T extends Record<string, unknown>>(
-    type: 'translations' | 'icons' | 'mdi',
+    type: 'translations' | 'icons' | 'mdi' | 'manifest',
     serverId: string,
     params: Record<string, string>,
 ): Promise<T> {
@@ -67,6 +67,22 @@ export function getMdiPaths(
     names: string[],
 ): Promise<Record<string, string>> {
     return fetchResource('mdi', serverId, { names: names.join(',') });
+}
+
+/**
+ * The documentation page of an integration, or an empty string when Home
+ * Assistant has none to link.
+ */
+export async function getDocumentationUrl(
+    serverId: string,
+    integration: string,
+): Promise<string> {
+    const { url } = await fetchResource<{ url?: string }>(
+        'manifest',
+        serverId,
+        { integration },
+    );
+    return url ?? '';
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

@@ -82,6 +82,8 @@ The `Data Override` property can override action fields. If data has a key with 
 
 Field and section descriptions show `description_placeholders` filled in.
 
+Under the action picker, the node shows what the action does (translated when Home Assistant has a translation) and a **?** link to the integration's documentation page. The link appears only when Home Assistant gives an http(s) page for the integration.
+
 Not supported, by choice: the number slider mode, the `list` and `box` modes of select, a YAML mode for the whole form, and the `advanced` and `example` keys, which Home Assistant's own action form doesn't use either. Dedicated widgets for the generic JSON/YAML selectors, and context-aware options (a colour temperature range or device class taken from the targets), are not available yet.
 
 A source that gives no value (a missing path, an empty expression, an unset environment variable) leaves the field out of the call. An empty string is sent.

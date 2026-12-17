@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { applyLabels, resolveLabels } from './field-labels.js';
+import {
+    applyLabels,
+    resolveActionDescription,
+    resolveLabels,
+} from './field-labels.js';
 import type { FieldSection } from './field-schema.js';
 
 const schema: FieldSection[] = [
@@ -135,5 +139,30 @@ describe('descriptions', () => {
     it('never shows raw braces for an unknown placeholder', () => {
         const [out] = applyLabels(sec(), undefined);
         expect(out.description).toBe('Section ');
+    });
+});
+
+describe('resolveActionDescription', () => {
+    const action = { domain: 'light', service: 'turn_on' };
+    const key = 'component.light.services.turn_on.description';
+
+    it('returns the translated description', () => {
+        expect(resolveActionDescription({ [key]: 'Turns on' }, action)).toBe(
+            'Turns on',
+        );
+    });
+
+    it('fills placeholders and trims', () => {
+        expect(
+            resolveActionDescription({ [key]: ' See {docs_url} ' }, action, {
+                docs_url: 'U',
+            }),
+        ).toBe('See U');
+    });
+
+    it('is undefined without translations or a description', () => {
+        expect(resolveActionDescription(undefined, action)).toBeUndefined();
+        expect(resolveActionDescription({}, action)).toBeUndefined();
+        expect(resolveActionDescription({ [key]: '' }, action)).toBeUndefined();
     });
 });

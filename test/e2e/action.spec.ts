@@ -206,6 +206,76 @@ test('action shows the fields of its action and saves the ones included', async 
     });
 });
 
+test('action shows what the picked action does', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                description: 'Turn on one or more lights.',
+                fields: {},
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#ha-action-info')).toBeVisible();
+    await expect(editor.locator('#ha-action-description')).toHaveText(
+        'Turn on one or more lights.',
+    );
+    // no manifest from the test server: no "?" link
+    await expect(editor.locator('#ha-action-docs')).toBeHidden();
+});
+
+test('action links the integration documentation', async ({ editor }) => {
+    await editor.route('**/homeassistant/manifest/**', (route) =>
+        route.fulfill({
+            json: { url: 'https://www.home-assistant.io/integrations/light' },
+        }),
+    );
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    const docs = editor.locator('#ha-action-docs');
+    await expect(docs).toBeVisible();
+    await expect(docs).toHaveAttribute(
+        'href',
+        'https://www.home-assistant.io/integrations/light',
+    );
+    await expect(editor.locator('#ha-action-info')).toBeVisible();
+});
+
+test('action drops a documentation link that arrives after the pick changed', async ({
+    editor,
+}) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let requested = false;
+    await editor.route('**/homeassistant/manifest/**', async (route) => {
+        requested = true;
+        await gate;
+        await route.fulfill({ json: { url: 'https://example.com/light' } });
+    });
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect.poll(() => requested).toBe(true);
+    // the action goes away while the request is pending
+    await publishServices(editor, { switch: { toggle: { fields: {} } } });
+    release();
+    await editor.waitForTimeout(300);
+    await expect(editor.locator('#ha-action-docs')).toBeHidden();
+    await expect(editor.locator('#ha-action-info')).toBeHidden();
+});
+
+test('action hides the info line when the action has no description', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#ha-action-info')).toBeHidden();
+});
+
 test('action filters the targets once Home Assistant data arrives', async ({
     editor,
 }) => {

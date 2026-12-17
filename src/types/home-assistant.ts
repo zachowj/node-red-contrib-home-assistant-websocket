@@ -62,6 +62,11 @@ export type HassTranslationsResponse = {
     resources: HassTranslations;
 };
 
+// manifest/get: only what the editor links to
+export type HassManifestResponse = {
+    documentation?: string;
+};
+
 // frontend/get_icons returns icons per integration; once resolved for the
 // editor, every mdi: name in it is an SVG path
 export type HassIcons = Record<string, unknown>;
