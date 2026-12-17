@@ -78,7 +78,8 @@ export type WidgetKind =
     | 'floor'
     | 'label'
     | 'suggest'
-    | 'template';
+    | 'template'
+    | 'structured';
 
 /** Selectors whose value is a string id, offered as a box with suggestions. */
 const SUGGEST_SELECTORS = new Set([
@@ -146,6 +147,12 @@ export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
             return 'color_temp';
         case 'template':
             return 'template';
+        case 'object':
+        case 'target':
+        case 'location':
+        case 'media':
+        case 'file':
+            return 'structured';
         default:
             return kind && SUGGEST_SELECTORS.has(kind) ? 'suggest' : undefined;
     }
@@ -185,6 +192,8 @@ export function startingValue(field: FieldDef): unknown {
         }
         case 'constant':
             return config.value;
+        case 'structured':
+            return {};
         case 'checkboxes':
         case 'text_list':
             return [];

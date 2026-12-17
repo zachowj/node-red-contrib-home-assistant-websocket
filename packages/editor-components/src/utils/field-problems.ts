@@ -118,6 +118,11 @@ export function fieldProblems(
                 ) {
                     add('value', t('fieldForm.problem.range'));
                 }
+            } else if (widget === 'structured') {
+                // text that did not parse is kept as typed, as a string
+                if (typeof entry.value === 'string') {
+                    add('value', t('fieldForm.problem.structured'));
+                }
             } else if (widget === 'select') {
                 const options = selectOptions(field.selector);
                 if (

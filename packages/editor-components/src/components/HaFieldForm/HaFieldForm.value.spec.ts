@@ -34,7 +34,11 @@ const schema: FieldSection[] = [
                 required: true,
                 selector: { number: {} },
             },
-            { name: 'effect', label: 'Effect', selector: { object: {} } },
+            {
+                name: 'effect',
+                label: 'Effect',
+                selector: { something_new: {} },
+            },
         ],
     },
 ];
@@ -112,7 +116,7 @@ describe('ha-ws-field-form', () => {
     it('starts a field with no fixed widget on JSONata', async () => {
         const { changes, includeBox } = await mount();
         includeBox('effect')?.dispatchEvent(new Event('change'));
-        // no selector widget but an object selector still has a checkbox
+        // no selector widget but an unknown selector still has a checkbox
         const box = includeBox('effect')!;
         box.checked = true;
         box.dispatchEvent(new Event('change'));

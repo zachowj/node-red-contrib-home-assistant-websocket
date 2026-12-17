@@ -2,6 +2,7 @@ import './HaCheckboxGroup.js';
 import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
+import './HaStructuredField.js';
 import './HaTextArea.js';
 import './HaTextList.js';
 import '../FormRow/NRTextField.js';
@@ -237,5 +238,29 @@ export const DurationWithMillisecondsAndNegative: StoryObj<Handlers> = {
                 milliseconds: 250,
             }),
         );
+    },
+};
+
+export const StructuredField: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-structured-field
+            label="Data"
+            .value=${{ entity_id: ['light.kitchen'] }}
+            @value-changed=${forward(args)}
+        ></ha-ws-structured-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-structured-field');
+        const area = shadow<HTMLTextAreaElement>(field, 'textarea');
+        await expect(area.value).toBe('entity_id:\n  - light.kitchen\n');
+        await retype(userEvent, area, 'a: 1');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({ a: 1 }),
+        );
+        await retype(userEvent, area, 'a: b: c');
+        await waitFor(() => {
+            expect(args.onValueChanged).toHaveBeenLastCalledWith('a: b: c');
+            expect(area.getAttribute('aria-invalid')).toBe('true');
+        });
     },
 };

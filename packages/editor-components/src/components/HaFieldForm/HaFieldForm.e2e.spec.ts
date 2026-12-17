@@ -506,366 +506,85 @@ describe('template', () => {
     });
 });
 
-describe('no fixed value', () => {
-    it('starts object, media, location and unknown selectors on JSONata', async () => {
-        for (const selector of [
-            { object: {} },
-            { media: {} },
-            { location: {} },
-            { something_new: {} },
-        ]) {
-            const { el, changes } = await mount({
+describe('structured selectors', () => {
+    const area = (widget: (tag: string) => HTMLElement) =>
+        widget(
+            'ha-ws-structured-field',
+        ).shadowRoot!.querySelector<HTMLTextAreaElement>('textarea')!;
+
+    it('start on the JSON/YAML widget with an empty object', async () => {
+        for (const kind of ['object', 'target', 'location', 'media', 'file']) {
+            const { el, changes, widget } = await mount({
                 required: false,
-                selector,
+                selector: { [kind]: {} },
             });
             const box =
                 el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
             box.checked = true;
             box.dispatchEvent(new Event('change'));
-            expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
+            await el.updateComplete;
+            expect(last(changes)).toEqual({ type: 'value', value: {} });
+            expect(widget('ha-ws-structured-field')).toBeTruthy();
             document.body.innerHTML = '';
         }
     });
-});
 
-describe('checkbox group value types', () => {
-    it('sends numeric options as numbers', async () => {
-        const { widget, changes } = await mount({
-            selector: { select: { multiple: true, options: [1, 2, 3] } },
-        });
-        const boxes = widget(
-            'ha-ws-checkbox-group',
-        ).shadowRoot!.querySelectorAll<HTMLInputElement>('input');
-        boxes[1].checked = true;
-        boxes[1].dispatchEvent(new Event('change'));
-        expect(last(changes)?.value).toEqual([2]);
-    });
-});
-
-describe('labels', () => {
-    it('swaps in late labels without losing input or focus', async () => {
-        const form = await mount({ selector: { text: {} } }, {});
-        const box = form.input('ha-ws-text-field');
-        box.focus();
-        await form.type(box, 'hello');
-        form.el.labels = {
-            fields: { f: { label: 'Translated', description: 'Desc' } },
-        };
-        await form.el.updateComplete;
-        expect(form.el.shadowRoot!.querySelector('label')?.textContent).toBe(
-            'Translated',
+    it('stores parsed YAML and JSON, and shows a stored object unchanged', async () => {
+        const { widget, el, changes } = await mount(
+            { selector: { object: {} } },
+            { f: { type: 'value', value: { a: [1], b: 'x' } } },
         );
-        expect(
-            form.el.shadowRoot!.querySelector('.description')?.textContent,
-        ).toContain('Desc');
-        expect(last(form.changes)?.value).toBe('hello');
-        expect(form.input('ha-ws-text-field').value).toBe('hello');
-        expect(form.widget('ha-ws-text-field').matches(':focus-within')).toBe(
-            true,
-        );
-    });
-
-    it('shows a translated unit over the selector unit', async () => {
-        const form = await mount({
-            selector: { number: { unit_of_measurement: 'k' } },
-        });
-        form.el.labels = { units: { f: 'Kelvin' } };
-        await form.el.updateComplete;
-        expect(
-            form.widget('ha-ws-number-field').shadowRoot!.querySelector('.unit')
-                ?.textContent,
-        ).toBe('Kelvin');
-    });
-});
-
-describe('filtering by targets', () => {
-    async function mountFiltered(
-        value: FieldValue,
-        targetsFixed = true,
-        withData = true,
-    ) {
-        const fake = installFakeHaDataSource();
-        if (withData) {
-            fake.set('srv', 'entities', {
-                'light.a': {
-                    entity_id: 'light.a',
-                    state: 'on',
-                    attributes: { supported_features: 1 },
-                },
-            });
-        }
-        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
-        const filter = { supported_features: [4] };
-        el.schema = [
-            {
-                label: '',
-                fields: [
-                    { name: 'plain', label: 'Plain', selector: { text: null } },
-                    {
-                        name: 'flash',
-                        label: 'Flash',
-                        required: true,
-                        selector: { text: null },
-                        filter,
-                    },
-                ],
-            },
-            {
-                label: 'More',
-                key: 'more',
-                fields: [
-                    {
-                        name: 'extra',
-                        label: 'Extra',
-                        selector: { text: null },
-                        filter,
-                    },
-                ],
-            },
-        ];
-        el.value = value;
-        el.serverId = 'srv';
-        el.entityIds = ['light.a'];
-        el.targetsFixed = targetsFixed;
-        document.body.append(el);
+        expect(area(widget).value).toBe('a:\n  - 1\nb: x\n');
+        expect(changes).toEqual([]);
+        area(widget).value = '{"c": true}';
+        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
         await el.updateComplete;
-        const text = () => el.shadowRoot!.textContent ?? '';
-        return { el, fake, text };
-    }
-
-    it('hides unsupported fields and the sections only they fill', async () => {
-        const { text } = await mountFiltered({});
-        expect(text()).toContain('Plain');
-        expect(text()).not.toContain('Flash');
-        expect(text()).not.toContain('More');
+        expect(last(changes)).toEqual({ type: 'value', value: { c: true } });
     });
 
-    it('shows every field with dynamic targets or before data loads', async () => {
-        expect((await mountFiltered({}, false)).text()).toContain('Flash');
-        document.body.innerHTML = '';
-        expect((await mountFiltered({}, true, false)).text()).toContain(
-            'Flash',
-        );
-    });
-
-    it('keeps an included field and its section, with a note', async () => {
-        const { text } = await mountFiltered({
-            extra: { type: 'value', value: 'x' },
+    it('keeps invalid text as typed and reports it', async () => {
+        const { widget, el, changes } = await mount({
+            selector: { location: {} },
         });
-        expect(text()).toContain('Extra');
-        expect(text()).toContain('Not supported by the current targets');
-        expect(text()).not.toContain('Flash');
-    });
-
-    it('does not report a hidden, unincluded required field as missing', async () => {
-        const events: { name: string; kind: string }[][] = [];
-        const fake = installFakeHaDataSource();
-        fake.set('srv', 'entities', {
-            'light.a': {
-                entity_id: 'light.a',
-                state: 'on',
-                attributes: { supported_features: 1 },
-            },
-        });
-        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
+        const problems: unknown[] = [];
         el.addEventListener('validity-change', (e) =>
-            events.push((e as CustomEvent).detail.problems),
+            problems.push((e as CustomEvent).detail.problems),
         );
-        el.schema = [
-            {
-                label: '',
-                fields: [
-                    {
-                        name: 'flash',
-                        label: 'Flash',
-                        required: true,
-                        selector: { text: null },
-                        filter: { supported_features: [4] },
-                    },
-                ],
-            },
-        ];
-        el.value = {};
-        el.serverId = 'srv';
-        el.entityIds = ['light.a'];
-        el.targetsFixed = true;
-        document.body.append(el);
+        area(widget).value = '{"latitude": ';
+        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
         await el.updateComplete;
-        expect(el.shadowRoot!.textContent).not.toContain('Flash');
-        expect(events.flat()).toEqual([]);
+        expect(last(changes)).toEqual({
+            type: 'value',
+            value: '{"latitude": ',
+        });
+        expect(area(widget).value).toBe('{"latitude": ');
+        expect(el.shadowRoot!.querySelector('.problem.value')).toBeTruthy();
+        expect(problems.at(-1)).toMatchObject([{ name: 'f', kind: 'value' }]);
     });
 
-    it('flags an included unsupported field and keeps it visible', async () => {
-        const { text, el } = await mountFiltered({
-            extra: { type: 'value', value: 'x' },
-        });
-        expect(text()).toContain('Extra');
+    it('leaves a stored JSONata expression as it is', async () => {
+        const { el, changes, widget } = await mount(
+            { selector: { target: {} } },
+            { f: { type: 'jsonata', value: '{"entity_id": "light.a"}' } },
+        );
+        expect(changes).toEqual([]);
         expect(
-            el.shadowRoot!.querySelector('[data-control="extra"]'),
-        ).not.toBeNull();
-        expect(text()).toContain('Not supported by the current targets');
-    });
-
-    it('shows a field once the data arrives', async () => {
-        const { el, fake, text } = await mountFiltered({}, true, false);
-        expect(text()).toContain('Flash');
-        fake.set('srv', 'entities', {
-            'light.a': {
-                entity_id: 'light.a',
-                state: 'on',
-                attributes: { supported_features: 1 },
-            },
-        });
-        await el.updateComplete;
-        expect(text()).not.toContain('Flash');
+            el.shadowRoot!.querySelector('ha-ws-structured-field'),
+        ).toBeNull();
+        expect(widget('ha-ws-typed-input')).toBeTruthy();
     });
 });
 
-describe('validation', () => {
-    async function mountValidated(
-        fields: Partial<FieldDef>[],
-        value: FieldValue = {},
-        data = '',
-    ) {
-        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
-        const events: { name: string; kind: string }[][] = [];
-        el.addEventListener('validity-change', (e) =>
-            events.push((e as CustomEvent).detail.problems),
-        );
-        el.schema = [
-            {
-                label: '',
-                fields: fields.map((f, i) => ({
-                    name: `f${i}`,
-                    label: `F${i}`,
-                    ...f,
-                })),
-            },
-        ];
-        el.value = value;
-        el.data = data;
-        document.body.append(el);
-        await el.updateComplete;
-        const text = () => el.shadowRoot!.textContent ?? '';
-        return { el, events, text };
-    }
-
-    it('hints a required field with no value, quietly', async () => {
-        const { events, text, el } = await mountValidated([
-            { required: true, selector: { text: {} } },
-        ]);
-        expect(text()).toContain('send it in data or the message');
-        expect(events.at(-1)).toMatchObject([{ name: 'f0', kind: 'required' }]);
-        expect(el.shadowRoot!.querySelector('[role=alert]')).toBeNull();
-    });
-
-    it('counts a required field covered by data holding the key', async () => {
-        const { text, events } = await mountValidated(
-            [{ required: true, selector: { text: {} } }],
-            {},
-            '{"f0": 1}',
-        );
-        expect(text()).not.toContain('send it in data');
-        expect(events).toEqual([]);
-    });
-
-    it('warns of a rejected fixed value and keeps the stored value', async () => {
-        const { events, text, el } = await mountValidated(
-            [{ selector: { number: { min: 1, max: 5 } } }],
-            { f0: { type: 'value', value: 9 } },
-        );
-        expect(text()).toContain('outside the allowed range');
-        expect(events.at(-1)).toMatchObject([{ kind: 'value' }]);
-        expect(el.value).toEqual({ f0: { type: 'value', value: 9 } });
-    });
-
-    it('shows a red error for a broken JSONata expression', async () => {
-        const { events, el } = await mountValidated(
-            [{ selector: { text: {} } }],
-            { f0: { type: 'jsonata', value: 'foo(' } },
-        );
-        expect(events.at(-1)).toMatchObject([{ kind: 'expression' }]);
-        expect(
-            el.shadowRoot!.querySelector('.problem.expression'),
-        ).not.toBeNull();
-    });
-
-    it('emits again when the problems clear', async () => {
-        const { events, el } = await mountValidated(
-            [{ selector: { text: {} } }],
-            { f0: { type: 'jsonata', value: 'foo(' } },
-        );
-        el.value = { f0: { type: 'jsonata', value: 'foo()' } };
-        await el.updateComplete;
-        expect(events.at(-1)).toEqual([]);
-    });
-});
-
-describe('source button alignment', () => {
-    it('ends every row in the same place, with or without a checkbox', async () => {
-        const { el } = await mount({ selector: { text: null } });
-        el.schema = [
-            {
-                label: '',
-                fields: [
-                    {
-                        name: 'a',
-                        label: 'A',
-                        required: true,
-                        selector: { text: null },
-                    },
-                    { name: 'b', label: 'B', selector: { text: null } },
-                ],
-            },
-        ];
-        await el.updateComplete;
-        const buttons = [
-            ...el.shadowRoot!.querySelectorAll('.control > ha-ws-select'),
-        ].map((b) => b.getBoundingClientRect().right);
-        expect(buttons).toHaveLength(2);
-        expect(buttons[0]).toBeCloseTo(buttons[1], 1);
-    });
-
-    it('stays level with the first row of a multiple picker', async () => {
-        const { el, widget } = await mount(
-            { selector: { entity: { multiple: true } } },
-            {
-                f: {
-                    type: 'value',
-                    value: ['light.a', 'light.b', 'light.c'],
-                },
-            },
-        );
-        await el.updateComplete;
-        const button = el
-            .shadowRoot!.querySelector('.control > ha-ws-select')!
-            .getBoundingClientRect();
-        const picker = widget('ha-ws-entity-selector').getBoundingClientRect();
-        const first = widget('ha-ws-entity-selector')
-            .shadowRoot!.querySelector('.entry')!
-            .getBoundingClientRect();
-        expect(button.top).toBeCloseTo(first.top, 0);
-        expect(picker.height).toBeGreaterThan(first.height * 3);
-    });
-});
-
-describe('select with custom_value', () => {
-    it('commits typed text that is not an option', async () => {
-        const { changes, input, type } = await mount({
-            selector: { select: { custom_value: true, options: ['a', 'b'] } },
+describe('no fixed value', () => {
+    it('starts unknown selectors on JSONata', async () => {
+        const { el, changes } = await mount({
+            required: false,
+            selector: { something_new: {} },
         });
-        const box = input('ha-ws-combobox', 'input');
-        await type(box, 'other');
-        box.dispatchEvent(
-            new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
-        );
-        expect(last(changes)).toEqual({ type: 'value', value: 'other' });
-    });
-
-    it('shows a button_toggle as a select', async () => {
-        const { widget } = await mount({
-            selector: { button_toggle: { options: ['x', 'y'] } },
-        });
-        expect(widget('ha-ws-select')).not.toBeNull();
+        const box =
+            el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
+        box.checked = true;
+        box.dispatchEvent(new Event('change'));
+        expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
     });
 });

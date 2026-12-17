@@ -18,6 +18,7 @@ const schema: FieldSection[] = [
             { name: 'rgb_color', label: 'Colour', selector: { color_rgb: {} } },
             { name: 'flash', label: 'Flash', selector: { boolean: {} } },
             { name: 'extra', label: 'Extra', selector: { object: {} } },
+            { name: 'novel', label: 'Novel', selector: { something_new: {} } },
         ],
     },
     {
@@ -149,9 +150,14 @@ data:
         ]);
     });
 
-    it('keeps a matching field without a fixed-value widget as JSONata', () => {
+    it('imports an object-like field as a fixed value', () => {
         const call = ok('action: light.turn_on\ndata:\n  extra: {a: 1}');
-        expect(call.fields.extra).toEqual({
+        expect(call.fields.extra).toEqual({ type: 'value', value: { a: 1 } });
+    });
+
+    it('keeps a matching field without a fixed-value widget as JSONata', () => {
+        const call = ok('action: light.turn_on\ndata:\n  novel: {a: 1}');
+        expect(call.fields.novel).toEqual({
             type: 'jsonata',
             value: '{"a":1}',
         });

@@ -38,6 +38,16 @@ describe('dataHasKey', () => {
 });
 
 describe('fieldProblems', () => {
+    it('flags structured text that did not parse, and nothing else', () => {
+        const field = { name: 'o', label: 'O', selector: { object: {} } };
+        const problem = (value: unknown) =>
+            fieldProblems(schema(field), { o: { type: 'value', value } });
+        expect(problem('{"a": ')).toMatchObject([{ name: 'o', kind: 'value' }]);
+        expect(problem({ a: 1 })).toEqual([]);
+        expect(problem([1])).toEqual([]);
+        expect(problem({})).toEqual([]);
+    });
+
     const required = { name: 'r', label: 'R', required: true };
 
     it('hints a required field with no value', () => {
