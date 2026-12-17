@@ -294,6 +294,34 @@ export const createRow = (
     return $row;
 };
 
+/**
+ * Show the current value under each field that an update-config node has
+ * changed, as the field itself only has the editor's value
+ */
+export const showRuntimeValues = (
+    runtimeConfig: Record<string, unknown>,
+    getEditorValue: (id: string) => unknown,
+) => {
+    $('.ha-config-runtime-value').remove();
+    $('.ha-config-row').each(function () {
+        const $row = $(this);
+        const id = $row.data('property') as string;
+        const value = runtimeConfig[id];
+        if (
+            value === undefined ||
+            JSON.stringify(value) === JSON.stringify(getEditorValue(id))
+        ) {
+            return;
+        }
+        const text = Array.isArray(value) ? value.join(', ') : String(value);
+        $('<div />', {
+            class: 'form-tips ha-config-runtime-value',
+            style: 'margin-top: 6px;',
+            text: `${RED._(`${localePath}.current_value`)} ${text}`,
+        }).appendTo($row);
+    });
+};
+
 type EntityTypeSelector = 'entityConfig' | 'exposeAsEntityConfig';
 
 export const saveEntityType = (

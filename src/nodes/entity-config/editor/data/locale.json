@@ -2,6 +2,7 @@
   "ha-entity-config": {
     "data": {
       "label": {
+        "current_value": "Current value, changed at runtime:",
         "device_class": "Device class",
         "device_class_options": {
           "apparent_power": "apparent power",
