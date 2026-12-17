@@ -565,6 +565,26 @@ describe('labels', () => {
         );
     });
 
+    it('shows a section description as text, never as markup', async () => {
+        const form = await mount({ selector: { text: {} } }, {});
+        form.el.schema = [
+            {
+                label: 'Advanced',
+                description: 'See {docs} <img src=x onerror=alert(1)>',
+                placeholders: { docs: '<b>docs</b>' },
+                fields: [{ name: 'f', label: 'F', selector: { text: {} } }],
+            },
+        ];
+        await form.el.updateComplete;
+        const description = form.el.shadowRoot!.querySelector(
+            'details > .section-description',
+        )!;
+        expect(description.textContent).toContain(
+            'See <b>docs</b> <img src=x onerror=alert(1)>',
+        );
+        expect(description.querySelector('b, img')).toBeNull();
+    });
+
     it('shows a translated unit over the selector unit', async () => {
         const form = await mount({
             selector: { number: { unit_of_measurement: 'k' } },

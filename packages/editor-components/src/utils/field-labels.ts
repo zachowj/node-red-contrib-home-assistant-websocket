@@ -1,6 +1,7 @@
 // Translated labels for the field form, built from the schema and a flat
 // Home Assistant translations object. The form never fetches; the host does.
 
+import { fillPlaceholders } from './description-placeholders.js';
 import {
     type FieldDef,
     type FieldSection,
@@ -13,6 +14,8 @@ export interface FieldLabels {
     fields?: Record<string, { label?: string; description?: string }>;
     /** By section key. */
     sections?: Record<string, string>;
+    /** By section key. */
+    sectionDescriptions?: Record<string, string>;
     /** By field name, then option value. */
     options?: Record<string, Record<string, string>>;
     /** By field name. */
@@ -61,6 +64,13 @@ export function resolveLabels(
                 `${serviceBase}.sections.${section.key}.name`,
             );
             if (label) (labels.sections ??= {})[section.key] = label;
+            const description = text(
+                translations,
+                `${serviceBase}.sections.${section.key}.description`,
+            );
+            if (description) {
+                (labels.sectionDescriptions ??= {})[section.key] = description;
+            }
         }
         for (const field of section.fields) {
             const label = text(
@@ -113,19 +123,32 @@ export function resolveLabels(
     return labels;
 }
 
+const filled = (
+    description: string | undefined,
+    placeholders: Record<string, unknown> | undefined,
+): { description?: string } =>
+    description
+        ? { description: fillPlaceholders(description, placeholders) }
+        : {};
+
 /** The schema with the labels applied, for the form to render. */
 export function applyLabels(
     schema: readonly FieldSection[],
     labels: FieldLabels | undefined,
 ): FieldSection[] {
-    if (!labels) return schema as FieldSection[];
-    return schema.map((section) => ({
+    return schema.map(({ placeholders, ...section }) => ({
         ...section,
-        label: (section.key && labels.sections?.[section.key]) || section.label,
+        label:
+            (section.key && labels?.sections?.[section.key]) || section.label,
+        ...filled(
+            (section.key && labels?.sectionDescriptions?.[section.key]) ||
+                section.description,
+            placeholders,
+        ),
         fields: section.fields.map((field) => {
-            const own = labels.fields?.[field.name];
-            const unit = labels.units?.[field.name];
-            const options = labels.options?.[field.name];
+            const own = labels?.fields?.[field.name];
+            const unit = labels?.units?.[field.name];
+            const options = labels?.options?.[field.name];
             const kind = selectorKind(field.selector);
             let selector = field.selector;
             if (options && kind && selector) {
@@ -147,7 +170,7 @@ export function applyLabels(
             return {
                 ...field,
                 ...(own?.label && { label: own.label }),
-                ...(own?.description && { description: own.description }),
+                ...filled(own?.description || field.description, placeholders),
                 ...(unit && { suffix: unit }),
                 ...(selector && { selector }),
             };
