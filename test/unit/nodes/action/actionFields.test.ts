@@ -4,6 +4,7 @@ import selectn from 'selectn';
 import { describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
+import InputError from '../../../../src/common/errors/InputError';
 import { NodeEvent } from '../../../../src/common/events/Events';
 import InputService, {
     DataSource,
@@ -143,6 +144,7 @@ async function run({
 
     return {
         callService: homeAssistant.websocket.callService,
+        translate: nodeApi._,
         done,
         send,
     };
@@ -447,5 +449,59 @@ describe('ActionController action fields', () => {
             },
         });
         expect(callService).not.toHaveBeenCalled();
+    });
+
+    describe('read failures', () => {
+        it('turns a failing JSONata expression into an input error naming the field', async () => {
+            const { callService, done, translate } = await run({
+                config: {
+                    actionFields: {
+                        brightness: {
+                            type: TypedInputTypes.JSONata,
+                            value: '1 +',
+                        },
+                    },
+                },
+            });
+            expect(callService).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledWith(expect.any(InputError));
+            expect(translate).toHaveBeenCalledWith(
+                'ha-action.error.field_read_failed',
+                expect.objectContaining({ field: 'brightness' }),
+            );
+        });
+
+        it.each([
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+            TypedInputTypes.Enviroment,
+        ])(
+            'turns a failing %s read into an input error naming the field',
+            async (type) => {
+                const boom = {
+                    get f() {
+                        throw new Error('read failed');
+                    },
+                };
+                const { callService, done, translate } = await run({
+                    flow: boom,
+                    global: boom,
+                    env: boom,
+                    message: boom as unknown as NodeMessage,
+                    config: {
+                        actionFields: {
+                            level: { type, value: 'f' },
+                        },
+                    },
+                });
+                expect(callService).not.toHaveBeenCalled();
+                expect(done).toHaveBeenCalledWith(expect.any(InputError));
+                expect(translate).toHaveBeenCalledWith(
+                    'ha-action.error.field_read_failed',
+                    expect.objectContaining({ field: 'level' }),
+                );
+            },
+        );
     });
 });

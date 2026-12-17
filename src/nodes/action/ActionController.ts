@@ -200,14 +200,25 @@ export default class ActionController extends InputOutputController<
         const fields = this.node.config.actionFields ?? {};
 
         for (const [name, field] of Object.entries(fields)) {
-            const value =
-                field.type === FIXED_VALUE
-                    ? field.value
-                    : await this.typedInputService.getValue(
-                          String(field.value ?? ''),
-                          field.type,
-                          { message },
-                      );
+            let value: unknown;
+            try {
+                value =
+                    field.type === FIXED_VALUE
+                        ? field.value
+                        : await this.typedInputService.getValue(
+                              String(field.value ?? ''),
+                              field.type,
+                              { message },
+                          );
+            } catch (e) {
+                throw new InputError([
+                    'ha-action.error.field_read_failed',
+                    {
+                        field: name,
+                        error: e instanceof Error ? e.message : String(e),
+                    },
+                ]);
+            }
             if (value === undefined || value === null) continue;
             resolved[name] = value;
         }
