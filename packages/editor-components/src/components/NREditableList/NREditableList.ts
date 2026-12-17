@@ -376,14 +376,15 @@ export class NREditableList<T = string> extends ValueElementMixin<
         const content = this._row(
             this._keys[this._keys.length - 1],
         )?.querySelector<HTMLElement>(':scope > .content');
-        (content?.firstElementChild as HTMLElement | null)?.focus({
-            preventScroll: true,
-        });
+        // `focusVisible`: a click on the add control would otherwise leave the
+        // new field without its focus ring
+        const options = { preventScroll: true, focusVisible: true };
+        (content?.firstElementChild as HTMLElement | null)?.focus(options);
         // a row of plain controls: its container isn't focusable
         if (content && !content.matches(':focus-within')) {
             content
                 .querySelector<HTMLElement>('input, select, button')
-                ?.focus({ preventScroll: true });
+                ?.focus(options);
         }
     }
 

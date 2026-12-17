@@ -278,6 +278,25 @@ describe('ha-ws-editable-list add menu', () => {
         expect(fx.changes).toEqual([['b:']]);
     });
 
+    it('shows the focus ring on a new row whose control is a button, after a click', async () => {
+        const fx = await mountMenu();
+        // a picker's field is a button: only `:focus-visible` styles it
+        fx.list.renderItem = () => html`<button type="button">Pick</button>`;
+        await fx.list.updateComplete;
+
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+        await userEvent.click(menuItems(fx)[0]);
+
+        await vi.waitFor(() =>
+            expect(
+                fx.list
+                    .shadowRoot!.querySelector('.content button')!
+                    .matches(':focus-visible'),
+            ).toBe(true),
+        );
+    });
+
     it('adds from the keyboard and offers the same kind again', async () => {
         const fx = await mountMenu();
         trigger(fx).focus();
