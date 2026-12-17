@@ -8,7 +8,8 @@ import { FormRow } from '../FormRow/FormRow.js';
 
 /**
  * A row for a structured value (an object, list or other JSON), edited as
- * JSON or YAML text. `value` is the parsed value. Text that does not parse is
+ * JSON or YAML text. `value` is the parsed value; cleared text is `undefined`.
+ * Text that does not parse is
  * kept as typed, as a string, so nothing is dropped; the row marks it invalid
  * and the host shows the message through `error`.
  *
@@ -59,7 +60,12 @@ export class HaStructuredField extends FormRow {
     }
 
     private get _invalid(): boolean {
-        return typeof this.value === 'string' && this.value.trim() !== '';
+        // a string that is not YAML is text that did not parse
+        return (
+            typeof this.value === 'string' &&
+            this.value.trim() !== '' &&
+            !parseStructured(this.value).ok
+        );
     }
 
     protected renderControl() {

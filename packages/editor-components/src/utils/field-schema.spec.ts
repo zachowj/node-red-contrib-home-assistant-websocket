@@ -614,7 +614,12 @@ describe('entityMatchesFilters', () => {
         const f = entry({ integration: 'hue' });
         expect(entityMatchesFilters(f, light({}, 'hue'))).toBe(true);
         expect(entityMatchesFilters(f, light({}, 'zha'))).toBe(false);
-        expect(entityMatchesFilters(f, light())).toBe(false);
+    });
+
+    it('does not hide an entity whose platform is unknown', () => {
+        // registry not loaded, or the entity has no registry entry
+        const f = entry({ integration: 'hue' });
+        expect(entityMatchesFilters(f, light())).toBe(true);
     });
 
     it('matches any listed device class', () => {

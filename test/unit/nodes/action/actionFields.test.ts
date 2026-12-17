@@ -272,6 +272,35 @@ describe('ActionController action fields', () => {
         });
     });
 
+    it.each([
+        ['entity', 'entity_id', ['light.a'], ['light.msg']],
+        ['text list', 'names', ['a', 'b'], ['msg']],
+        ['select/combobox', 'effect', 'rainbow', 'msg-effect'],
+        ['duration', 'delay', { hours: 1, minutes: 2 }, { seconds: 5 }],
+        ['structured', 'extra', { a: { b: 1 } }, { c: [1] }],
+    ])(
+        'lets msg.payload.data win over a %s field',
+        async (_name, key, fieldValue, msgValue) => {
+            const fields = {
+                [key]: { type: 'value', value: fieldValue },
+                kept: { type: 'value', value: 'field' },
+            };
+            const fixed = await run({ config: { actionFields: fields } });
+            expect(sentData(fixed.callService)).toEqual({
+                [key]: fieldValue,
+                kept: 'field',
+            });
+            const overridden = await run({
+                message: { payload: { data: { [key]: msgValue } } },
+                config: { actionFields: fields },
+            });
+            expect(sentData(overridden.callService)).toEqual({
+                [key]: msgValue,
+                kept: 'field',
+            });
+        },
+    );
+
     it('overwrites whole top-level properties without deep merging', async () => {
         const { callService } = await run({
             config: {

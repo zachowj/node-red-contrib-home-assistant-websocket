@@ -173,14 +173,20 @@ describe('structured values', () => {
             value: { a: 1, b: [1, 2] },
         });
     });
-    it('reads empty text as an empty object', () => {
-        expect(parseStructured('  \n')).toEqual({ ok: true, value: {} });
+    it('reads empty text as no value', () => {
+        expect(parseStructured('  \n')).toEqual({
+            ok: true,
+            value: undefined,
+        });
     });
-    it('rejects broken text and plain text', () => {
+    it('rejects broken text', () => {
         expect(parseStructured('{"a": ').ok).toBe(false);
         expect(parseStructured('a: [1').ok).toBe(false);
-        expect(parseStructured('hello').ok).toBe(false);
-        expect(parseStructured('null').ok).toBe(false);
+    });
+    it('accepts scalars and null', () => {
+        expect(parseStructured('hello')).toEqual({ ok: true, value: 'hello' });
+        expect(parseStructured('5')).toEqual({ ok: true, value: 5 });
+        expect(parseStructured('null')).toEqual({ ok: true, value: null });
     });
     it('shows a value as YAML that parses back to it', () => {
         const value = { entity_id: ['light.a'], x: { y: [1, true, 'z'] } };

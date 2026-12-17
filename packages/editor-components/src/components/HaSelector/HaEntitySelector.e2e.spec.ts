@@ -353,7 +353,7 @@ describe('picker filters', () => {
         ...f,
     });
 
-    async function mountFiltered(filters: EntityFilter[]) {
+    async function mountFiltered(filters: EntityFilter[], registry = true) {
         const fake = installFakeHaDataSource();
         const entry = (id: string, attributes = {}) => [
             id,
@@ -372,9 +372,13 @@ describe('picker filters', () => {
                 entry('light.c'),
             ]),
         );
-        fake.set('server', 'entityRegistry', [
-            { id: '1', entity_id: 'light.c', platform: 'hue' },
-        ]);
+        if (registry) {
+            fake.set('server', 'entityRegistry', [
+                { id: '1', entity_id: 'light.a', platform: 'zha' },
+                { id: '2', entity_id: 'binary_sensor.b', platform: 'zha' },
+                { id: '3', entity_id: 'light.c', platform: 'hue' },
+            ]);
+        }
         const { el } = await mount({
             items: undefined,
             serverId: 'server',
@@ -387,6 +391,14 @@ describe('picker filters', () => {
     it('narrows by integration', async () => {
         const el = await mountFiltered([filter({ integration: ['hue'] })]);
         expect(names(el)).toEqual(['LIGHT.C']);
+    });
+
+    it('does not empty the picker when the registry is not loaded', async () => {
+        const el = await mountFiltered(
+            [filter({ integration: ['hue'] })],
+            false,
+        );
+        expect(names(el)).toEqual(['BINARY_SENSOR.B', 'LIGHT.A', 'LIGHT.C']);
     });
 
     it('narrows by device class', async () => {
