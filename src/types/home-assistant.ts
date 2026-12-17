@@ -198,6 +198,8 @@ export interface HassLabel {
 export type SlimHassEntity = {
     entity_id: HomeAssistantEntity['entity_id'];
     state: HomeAssistantEntity['state'];
+    /** Sorted top-level attribute keys of the entity, without values. */
+    attribute_names: string[];
     attributes: Pick<
         HassEntityStateAttributeBase,
         'device_class' | 'friendly_name' | 'icon' | 'supported_features'

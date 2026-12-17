@@ -514,6 +514,35 @@ export function stateSuggestions(
     return [...out];
 }
 
+/**
+ * The attribute names of the entities a field targets: the selector's own
+ * `entity_id`, else `entityIds`. Falls back to the sent attribute keys for
+ * entity data without `attribute_names`.
+ */
+export function attributeNameSuggestions(
+    config: Record<string, unknown>,
+    entityIds: readonly string[],
+    entities: Record<
+        string,
+        | {
+              attribute_names?: string[];
+              attributes?: Record<string, unknown>;
+          }
+        | undefined
+    >,
+): string[] {
+    const own = listOf(config.entity_id);
+    const names = new Set<string>();
+    for (const id of own.length ? own : entityIds) {
+        const entity = entities[id];
+        for (const name of entity?.attribute_names ??
+            Object.keys(entity?.attributes ?? {})) {
+            names.add(name);
+        }
+    }
+    return [...names];
+}
+
 /** The suggestion config of a field: its selector kind's own config. */
 export function suggestConfig(selector?: FieldSelector) {
     return { kind: selectorKind(selector), config: selectorConfig(selector) };

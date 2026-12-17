@@ -64,3 +64,36 @@ describe('getSortedPropertyPaths', () => {
         expect(paths).toEqual([...paths.slice(0, 2), ...paths.slice(2).sort()]);
     });
 });
+
+describe('property paths with attribute_names', () => {
+    const entity = {
+        entity_id: 'light.a',
+        state: 'on',
+        attribute_names: ['brightness', 'effect_list'],
+        attributes: { effect_list: ['a'] },
+    };
+    it('adds attributes.<name> for each name and keeps sent paths', () => {
+        expect(getSortedPropertyPaths([entity])).toEqual([
+            'entity_id',
+            'state',
+            'attributes.brightness',
+            'attributes.effect_list',
+            'attributes.effect_list.0',
+        ]);
+    });
+    it('does not list attribute_names itself', () => {
+        expect(getSortedPropertyPaths([entity]).join()).not.toContain(
+            'attribute_names',
+        );
+    });
+    it('lists the union across entities', () => {
+        const other = {
+            ...entity,
+            attribute_names: ['volume'],
+            attributes: {},
+        };
+        expect(getSortedPropertyPaths([entity, other])).toContain(
+            'attributes.volume',
+        );
+    });
+});

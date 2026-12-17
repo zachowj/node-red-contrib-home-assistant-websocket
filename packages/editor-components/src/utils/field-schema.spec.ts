@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    attributeNameSuggestions,
     durationConfig,
     entityConfig,
     entityMatchesFilters,
@@ -359,6 +360,43 @@ describe('suggestions', () => {
         expect(
             stateSuggestions({ entity_id: 'light.a' }, ['climate.b'], entities),
         ).toEqual(['on']);
+    });
+});
+
+describe('attributeNameSuggestions', () => {
+    const entities = {
+        'light.a': {
+            entity_id: 'light.a',
+            state: 'on',
+            attribute_names: ['brightness', 'effect'],
+            attributes: { friendly_name: 'A' },
+        },
+        'light.old': {
+            entity_id: 'light.old',
+            state: 'on',
+            attributes: { friendly_name: 'Old', icon: 'mdi:x' },
+        },
+    };
+    it('lists every attribute name of the targeted entities', () => {
+        expect(attributeNameSuggestions({}, ['light.a'], entities)).toEqual([
+            'brightness',
+            'effect',
+        ]);
+    });
+    it('falls back to the sent attribute keys without names', () => {
+        expect(attributeNameSuggestions({}, ['light.old'], entities)).toEqual([
+            'friendly_name',
+            'icon',
+        ]);
+    });
+    it('prefers the selector entity_id', () => {
+        expect(
+            attributeNameSuggestions(
+                { entity_id: 'light.old' },
+                ['light.a'],
+                entities,
+            ),
+        ).toEqual(['friendly_name', 'icon']);
     });
 });
 

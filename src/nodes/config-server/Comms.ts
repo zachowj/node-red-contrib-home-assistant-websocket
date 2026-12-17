@@ -26,6 +26,7 @@ const toSlimEntity = (
 ): SlimHassEntity => ({
     entity_id: entityId,
     state: state?.state as string,
+    attribute_names: Object.keys(state?.attributes ?? {}).sort(),
     attributes: {
         device_class: state?.attributes.device_class,
         friendly_name: state?.attributes.friendly_name,

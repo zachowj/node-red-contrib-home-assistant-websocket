@@ -28,6 +28,13 @@ function collectPaths(value: unknown, path: string, paths: Set<string>): void {
 export function getPropertyPaths(obj: object): string[] {
     const paths = new Set<string>();
     for (const [key, value] of Object.entries(obj)) {
+        // `attribute_names` is a list of names, not a property of the entity
+        if (key === 'attribute_names') {
+            if (Array.isArray(value)) {
+                value.forEach((name) => paths.add(`attributes.${name}`));
+            }
+            continue;
+        }
         collectPaths(value, key, paths);
     }
     return Array.from(paths);

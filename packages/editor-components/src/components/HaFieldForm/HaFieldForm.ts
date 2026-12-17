@@ -31,6 +31,7 @@ import {
     fieldProblems,
 } from '../../utils/field-problems.js';
 import {
+    attributeNameSuggestions,
     constantConfig,
     durationConfig,
     DYNAMIC_SOURCES,
@@ -316,20 +317,7 @@ export class HaFieldForm extends LitElement {
             return stateSuggestions(config, this.entityIds, entities);
         }
         if (kind === 'attribute') {
-            const names = new Set<string>();
-            const own = config.entity_id;
-            const ids =
-                typeof own === 'string'
-                    ? [own]
-                    : Array.isArray(own) && own.length
-                      ? (own as string[])
-                      : this.entityIds;
-            for (const id of ids) {
-                Object.keys(entities[id]?.attributes ?? {}).forEach((k) =>
-                    names.add(k),
-                );
-            }
-            return [...names];
+            return attributeNameSuggestions(config, this.entityIds, entities);
         }
         return undefined;
     }
