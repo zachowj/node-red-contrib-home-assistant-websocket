@@ -17,6 +17,13 @@ import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
 import { Queue, QueueItem } from './const';
 
+const ActionFieldValueType = 'value';
+
+interface ServiceField {
+    required?: boolean;
+    fields?: Record<string, ServiceField>;
+}
+
 export default class ActionController extends InputOutputController<
     ActionNode,
     ActionNodeProperties,
@@ -67,10 +74,12 @@ export default class ActionController extends InputOutputController<
         }
         const target = this.#getTargetData(parsedMessage.target.value, message);
 
+        const actionFields = await this.#resolveActionFields(message);
         const mergedData = await this.#mergeContextData(
             selectn('payload.data', message),
             message,
             render,
+            actionFields,
         );
 
         // TODO: Remove in version 1.0 - Check if entity_id should be in the data field not the target field
@@ -92,6 +101,10 @@ export default class ActionController extends InputOutputController<
                 mergedData.entity_id = target.entity_id;
                 target.entity_id = undefined;
             }
+        }
+
+        if (Object.keys(this.node.config.actionFields ?? {}).length) {
+            this.#assertRequiredFields(domain, service, mergedData);
         }
 
         const queueItem: QueueItem = {
@@ -176,6 +189,64 @@ export default class ActionController extends InputOutputController<
     }
 
     /**
+     * Resolves each stored action field with the incoming message. Fixed
+     * values are used as stored, other sources go through the typed input
+     * service. `undefined` and `null` results are omitted. Keys are literal.
+     */
+    async #resolveActionFields(message: NodeMessage) {
+        const resolved: Record<string, unknown> = {};
+        const fields = this.node.config.actionFields ?? {};
+
+        for (const [name, field] of Object.entries(fields)) {
+            const value =
+                field.type === ActionFieldValueType
+                    ? field.value
+                    : await this.typedInputService.getValue(
+                          String(field.value ?? ''),
+                          field.type,
+                          { message },
+                      );
+            if (value === undefined || value === null) continue;
+            resolved[name] = value;
+        }
+
+        return resolved;
+    }
+
+    /**
+     * Throws when the action is known and a required field is absent from the
+     * merged data.
+     */
+    #assertRequiredFields(
+        domain: string,
+        service: string,
+        data: Record<string, unknown>,
+    ) {
+        const fields = this.homeAssistant.websocket.getServices()[domain]?.[
+            service
+        ]?.fields as Record<string, ServiceField> | undefined;
+        if (!fields) return;
+
+        const required = (entries: Record<string, ServiceField>): string[] =>
+            Object.entries(entries).flatMap(([name, field]) =>
+                field?.fields
+                    ? required(field.fields)
+                    : field?.required
+                      ? [name]
+                      : [],
+            );
+
+        for (const name of required(fields)) {
+            if (!Object.prototype.hasOwnProperty.call(data, name)) {
+                throw new InputError([
+                    'ha-action.error.required_field',
+                    { field: name },
+                ]);
+            }
+        }
+    }
+
+    /**
      * Merges the payload, message context, and rendered template data to create a final data object.
      * The priority order for merging is 'Config, Global Ctx, Flow Ctx, Payload' with the rightmost value winning.
      *
@@ -188,6 +259,7 @@ export default class ActionController extends InputOutputController<
         payload: Record<string, string> = {},
         message: NodeMessage,
         render: (template: string, altTags?: boolean) => string,
+        actionFields: Record<string, unknown> = {},
     ) {
         let configData: Record<string, unknown> = {};
         if (this.node.config.data.length) {
@@ -229,10 +301,10 @@ export default class ActionController extends InputOutputController<
         }
 
         if (this.node.config.blockInputOverrides) {
-            return { ...configData, ...contextData };
+            return { ...actionFields, ...configData, ...contextData };
         }
 
-        return { ...configData, ...contextData, ...payload };
+        return { ...actionFields, ...configData, ...contextData, ...payload };
     }
 
     /**

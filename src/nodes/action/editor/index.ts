@@ -75,6 +75,7 @@ interface ActionEditorNodeProperties extends EditorNodeProperties {
     queue: string;
     outputProperties: OutputProperty[];
     blockInputOverrides: boolean;
+    actionFields: Record<string, { type: string; value: unknown }>;
 
     // deprecated
     domain?: string;
@@ -109,6 +110,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         deviceId: { value: [] },
         entityId: { value: [] },
         labelId: { value: [] },
+        actionFields: { value: {} },
         data: {
             value: '',
             validate: dataValidator(),

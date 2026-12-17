@@ -9,6 +9,7 @@ import InputService, {
     ParsedMessage,
 } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
+import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
 import { getServerConfigNode } from '../../helpers/node';
@@ -22,8 +23,14 @@ import {
 import ActionController from './ActionController';
 import { Queue } from './const';
 
+export interface ActionFieldEntry {
+    type: 'value' | TypedInputTypes;
+    value: unknown;
+}
+
 export interface ActionNodeProperties extends BaseNodeProperties {
     action: string;
+    actionFields: Record<string, ActionFieldEntry>;
     data: string;
     dataType: string;
     areaId?: string[];

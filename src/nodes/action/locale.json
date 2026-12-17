@@ -6,7 +6,8 @@
       "invalid_action_format": "Invalid action format: __action__",
       "invalid_entity_id": "Invalid entity ID format",
       "invalid_json": "Invalid JSON: __json__",
-      "invalid_merge_context": "Invalid merge context: __context__"
+      "invalid_merge_context": "Invalid merge context: __context__",
+      "required_field": "Required field is missing: __field__"
     },
     "label": {
       "action": "Action",

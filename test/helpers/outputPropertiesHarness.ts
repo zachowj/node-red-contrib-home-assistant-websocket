@@ -45,6 +45,8 @@ export class FakeOutputNode extends EventEmitter {
 export function setupOutputPropertiesRed() {
     const nodeApi = mock<NodeAPI>();
     (nodeApi as any).util = {
+        evaluateNodeProperty: (value: string, type: string) =>
+            type === 'env' ? { X: 'x-value' }[value] : value,
         getMessageProperty: (message: NodeMessage, property: string) =>
             selectn(property, message),
         setObjectProperty: (msg: NodeMessage, property: string, value: any) =>
@@ -166,7 +168,12 @@ const commonCases: OutputCase[] = [
     },
     { name: 'none', valueType: T.None, expected: undefined },
     { name: 're', valueType: T.Regex, value: '^a+$', expected: '^a+$' },
-    { name: 'env', valueType: T.Enviroment, value: 'X', expected: 'X' },
+    {
+        name: 'env',
+        valueType: T.Enviroment,
+        value: 'X',
+        expected: 'x-value',
+    },
     {
         name: 'jsonata',
         valueType: T.JSONata,
