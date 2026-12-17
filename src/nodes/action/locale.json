@@ -9,6 +9,32 @@
       "invalid_merge_context": "Invalid merge context: __context__",
       "required_field": "Required field is missing: __field__"
     },
+    "import": {
+      "button": "Import from Home Assistant",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Imported. Where each key went:",
+      "error": {
+        "empty": "Paste an action step first.",
+        "invalid": "The text is neither valid YAML nor valid JSON.",
+        "no_action": "The step has no action. Add an action: or service: key.",
+        "not_a_step": "Expected one action step, not a plain value.",
+        "not_one_step": "Paste exactly one action step. A list is accepted only with one step."
+      },
+      "help": "Paste one action step copied from a Home Assistant automation or script, as YAML or JSON.",
+      "import": "Import",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
+      "replace_button": "Replace",
+      "summary": {
+        "data": "Data",
+        "fields": "Action fields",
+        "moved": "Moved to targets",
+        "skipped": "Not imported",
+        "targets": "Targets"
+      },
+      "title": "Import from Home Assistant"
+    },
     "label": {
       "action": "Action",
       "alternate_tags": "Use alternate template tags for the data field",

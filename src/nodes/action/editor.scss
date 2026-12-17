@@ -1,0 +1,65 @@
+// the import button beside the action picker
+.ha-action-picker {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 12px;
+
+    ha-ws-action-selector {
+        flex: 1;
+        min-width: 0;
+        margin-bottom: 0;
+    }
+
+    button {
+        flex: none;
+        height: 34px;
+    }
+}
+
+dialog.ha-action-import {
+    width: min(560px, 90vw);
+    padding: 16px;
+    border: 1px solid var(--red-ui-secondary-border-color, #ccc);
+    border-radius: 4px;
+    background: var(--red-ui-secondary-background, #fff);
+    color: var(--red-ui-primary-text-color, #333);
+
+    h3 {
+        margin: 0 0 8px;
+    }
+
+    textarea {
+        width: 100%;
+        box-sizing: border-box;
+        font-family: monospace;
+        resize: vertical;
+    }
+
+    .ha-action-import-message {
+        margin: 8px 0;
+
+        &.error {
+            color: var(--red-ui-text-color-error, #a00);
+        }
+    }
+
+    .ha-action-import-summary {
+        margin: 0 0 8px;
+
+        dt {
+            font-weight: bold;
+        }
+
+        dd {
+            margin: 0 0 4px;
+            overflow-wrap: anywhere;
+        }
+    }
+
+    .ha-action-import-buttons {
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+    }
+}

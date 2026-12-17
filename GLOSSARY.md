@@ -35,3 +35,17 @@ _Avoid_: habool
 **Legacy node**:
 A node that is feature complete and gets bug fixes only, because a newer node covers what it does. It stays available and won't be removed.
 _Avoid_: deprecated, obsolete
+
+## Actions
+
+**Action field**:
+One named input of a Home Assistant action, as Home Assistant describes it, such as `brightness_pct` of `light.turn_on`.
+_Avoid_: service field, parameter, property
+
+**Data**:
+The free-form object an action node sends with its action, on top of its action fields. A key set in data overrides the action field of the same name.
+_Avoid_: service data, payload
+
+**Fixed value**:
+A value typed or picked for an action field, as opposed to one taken from a message, context, environment or expression.
+_Avoid_: static value, literal value

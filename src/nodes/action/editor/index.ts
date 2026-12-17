@@ -37,6 +37,8 @@ import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import { expandTargets } from './expand-targets';
 import { buildFieldSchema } from './field-schema';
+import { type ImportedCall } from './import-action';
+import { openImportDialog } from './import-dialog';
 import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
@@ -319,6 +321,35 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const dataRow = element<NRCompoundField>('action-data');
         dataRow.label = i18n('ha-action.label.data');
         const data = element<NRTypedInput>('node-input-data');
+        const applyImport = (call: ImportedCall) => {
+            action.value = call.action;
+            targets.value = { ...call.targets };
+            fields.value = call.fields;
+            // the call's data replaces the old, as JSON for one to read
+            data.type = TypedInputTypes.JSON;
+            data.value = Object.keys(call.data).length
+                ? JSON.stringify(call.data, null, 2)
+                : '';
+            fields.data = data.value;
+            refresh();
+        };
+        element('ha-action-import').addEventListener('click', () =>
+            openImportDialog({
+                schemaFor: (name) => {
+                    const [domain, service] = name.toLowerCase().split('.');
+                    return buildFieldSchema(
+                        haServer.getServices()?.[domain]?.[service],
+                    );
+                },
+                current: () => ({
+                    action: String(action.value ?? ''),
+                    targets: cleanTargets(targets.value, types),
+                    fields: fields.value,
+                    data: String(data.value ?? ''),
+                }),
+                apply: applyImport,
+            }),
+        );
         data.label = dataRow.label;
         data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
         const updateDataType = () =>

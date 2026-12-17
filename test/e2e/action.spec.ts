@@ -228,3 +228,89 @@ test('action can be cleared with the mouse', async ({ editor }) => {
         action: '',
     });
 });
+
+const LIGHT_SERVICES = {
+    light: {
+        turn_on: {
+            fields: {
+                brightness_pct: { selector: { number: {} } },
+            },
+            target: {},
+        },
+    },
+};
+const STEP = `action: light.turn_on
+entity_id: light.hall
+target:
+  area_id: kitchen
+alias: Hall
+data:
+  brightness_pct: 80
+  effect: "{{ x }}"
+`;
+
+test('action imports a pasted step into an empty node', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill('- action: a.b\n- action: c.d');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('exactly one');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    // nothing to replace, so no question; the summary shows where keys went
+    await expect(dialog).toContainText('Not imported');
+    await expect(dialog).toContainText('alias');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await done(editor);
+    expect(await exportNode(editor, 'action-empty')).toMatchObject({
+        action: 'light.turn_on',
+        entityId: ['light.hall'],
+        areaId: ['kitchen'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+        data: '{\n  "effect": "{{ x }}"\n}',
+        dataType: 'json',
+    });
+});
+
+test('action asks before an import replaces what is set', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('Replace');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        entityId: [],
+        actionFields: {},
+    });
+});
+
+test('action replaces its values once the import is confirmed', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        entityId: ['light.hall'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+    });
+});

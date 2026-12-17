@@ -10,7 +10,17 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
+<div class="ha-action-picker">
+    <ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
+    <button
+        type="button"
+        id="ha-action-import"
+        class="red-ui-button"
+        data-i18n="[title]ha-action.import.button;[aria-label]ha-action.import.button"
+    >
+        <i class="fa fa-clipboard" aria-hidden="true"></i>
+    </button>
+</div>
 <div class="form-row">
     <ha-ws-target-list id="target-list"></ha-ws-target-list>
 </div>

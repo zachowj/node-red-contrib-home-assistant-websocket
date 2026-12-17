@@ -54,12 +54,39 @@ A list of entity ids that will be used as targets for the action
 
 A list of label ids that will be used as targets for the action
 
+### Action Fields
+
+- Type: `object`, one entry per included field
+
+After you pick an action, the editor shows a form of that action's fields, built from Home Assistant's own description of the action. Required fields are always shown. An optional field has a checkbox, and a field that isn't ticked is never sent.
+
+Each field takes a **fixed value** in a widget that fits the field (toggle, number box, entity picker, colour picker and so on), or a value from `msg`, `flow`, `global`, `env` or a JSONata expression. A fixed value is sent in the type you entered it, as a number, boolean, list, object or string. Fixed text is sent exactly as typed, without [Mustache Templates](/guide/mustache-templates.md).
+
+A source that gives no value (a missing path, an empty expression, an unset environment variable) leaves the field out of the call. An empty string is sent.
+
+When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
+
+A required field without a value shows a hint but doesn't make the node invalid, because `data` or the message can still supply it. If the action's description is known when the message arrives and a required field is still missing after merging, the node reports an error. An invalid JSONata expression in a field marks the node invalid.
+
+### Import from Home Assistant
+
+The button beside the action picker opens a dialog. Paste one action step copied from an automation or script in Home Assistant, as YAML or JSON, with `action:` or the older `service:`. A list is accepted only when it holds exactly one step.
+
+The import sets the action, the targets (a top-level `entity_id` counts as a target), the action fields and the data:
+
+- Keys under `data:` that match a field of the action become fixed values, in their real type.
+- Other keys, and any value containing `{{` or `{%`, go to data so templates keep working.
+- Without the action's description (the server isn't connected or the action is unknown), all of `data:` goes to data.
+- Other step keys, such as `alias`, `enabled`, `continue_on_error`, `response_variable` and `metadata`, are skipped and listed as not imported.
+
+If the node already has values, the dialog asks before it replaces them. It then lists where each key went. Use Node-RED's undo to revert an import. The node never reads the clipboard by itself.
+
 ### Data
 
 - Type: `JSONata | JSON`
 - Accepts [Mustache Templates](/guide/mustache-templates.md) when data type is JSON
 
-JSON object to pass along.
+JSON object to pass along, on top of the action fields. A key set in data overrides the action field of the same name.
 
 ### Merge Context
 
@@ -112,15 +139,20 @@ Sample input
 
 If the incoming message has a `payload` property with `action` set it will override any config values if set.
 
-If the incoming message has a `payload.data` that is an object these properties will be <strong>merged</strong> with any config values set.
+The data sent with the action is built from these sources. All are optional, and a later one wins when a property exists in more than one:
 
-If the node has a property value in its config for `Merge Context` then the `flow` and `global` contexts will be checked for this property which should be an object that will also be merged into the data payload.
+1. Action fields
+2. Data
+3. Global and flow context from `Merge Context`
+4. `msg.payload.data` (not used when `Block Input Overrides` is on)
 
-#### Merge Resolution
+Each source replaces whole top-level properties. Nothing is merged deeper, so a colour list in data replaces the field's list entirely. Field names with dots are kept as they are, never read as a path.
 
-As seen above the `data` property has a lot going on in the way of data merging, in the end, all of these are optional and the rightmost will win if a property exists in multiple objects
+Action fields are resolved when the message arrives, before the queue, so a queued call carries the values of its own message. Stored fields are always sent, also when the action is templated or Home Assistant isn't connected.
 
-Config Data, Global Data, Flow Data, Payload Data ( payload data property always wins if provided )
+::: warning Older releases
+A flow with action fields imported into a release without this feature ignores the fields silently, and the action is sent without them. Use data when a flow has to run on older releases.
+:::
 
 ### action
 
