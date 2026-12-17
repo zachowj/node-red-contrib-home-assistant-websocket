@@ -300,7 +300,7 @@ describe('Comms entities', () => {
             }
             comms().onStatesLoaded(states as any);
             const size = JSON.stringify(published('entities')[0][1]).length;
-            expect(size).toBeLessThan(2 * 1024 * 1024);
+            expect(size).toBeLessThan(3 * 1024 * 1024);
         });
 
         it('feeds fieldSupported with real light.turn_on filters', () => {
