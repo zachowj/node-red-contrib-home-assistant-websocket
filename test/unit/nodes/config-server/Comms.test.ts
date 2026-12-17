@@ -275,6 +275,32 @@ describe('Comms entities', () => {
             expect(entities[1][1]['x.a'].attributes.custom_attr).toBe('x');
         });
 
+        it('publishes pending state changes with the new allowlist', () => {
+            vi.useFakeTimers();
+            try {
+                ws.getServices.mockReturnValue({} as any);
+                ws.getStates.mockReturnValue({} as any);
+                const c = comms();
+                const change = (id: string) =>
+                    c.onStateChanged({
+                        entity_id: id,
+                        event: {
+                            new_state: state(id, { custom_attr: 'x' }),
+                        },
+                    } as any);
+                // the first change publishes at once; the second waits
+                change('x.first');
+                change('x.a');
+                c.onServicesUpdated(services);
+                vi.advanceTimersByTime(2000);
+                const batch = published('entity').at(-1)![1];
+                expect(batch[0].entity_id).toBe('x.a');
+                expect(batch[0].attributes.custom_attr).toBe('x');
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
         it('does not republish the entities when the allowlist is unchanged', () => {
             ws.getStates.mockReturnValue({
                 'x.a': state('x.a', { custom_attr: 'x' }),

@@ -7,7 +7,6 @@ import { HaEvent } from '../../homeAssistant';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
 import {
-    DeepReadonly,
     HassArea,
     HassDevice,
     HassEntity,
@@ -19,44 +18,11 @@ import {
     SlimHassEntity,
     SlimHassEntityRegistryEntry,
 } from '../../types/home-assistant';
-
-/** Attributes the editor always reads, whatever the services say. */
-const STATIC_ATTRIBUTES = ['supported_color_modes', 'supported_features'];
-/** An allowlisted array longer than this is not sent. */
-const MAX_ARRAY_LENGTH = 200;
-
-const collectFields = (
-    fields: Record<string, any> | undefined,
-    names: Set<string>,
-): void => {
-    for (const field of Object.values(fields ?? {})) {
-        if (!field || typeof field !== 'object') continue;
-        // a collapsible section holds its own fields
-        collectFields(field.fields, names);
-        for (const key of Object.keys(field.filter?.attribute ?? {})) {
-            names.add(key);
-        }
-        const attribute = field.selector?.state?.attribute;
-        if (typeof attribute === 'string' && attribute) {
-            names.add(attribute);
-            names.add(`${attribute}_list`);
-            names.add(`${attribute}s`);
-        }
-    }
-};
-
-/** The attribute names the editor reads, derived from the services. */
-const deriveAllowlist = (
-    services: DeepReadonly<HassServices> | undefined,
-): Set<string> => {
-    const names = new Set<string>(STATIC_ATTRIBUTES);
-    for (const domain of Object.values(services ?? {})) {
-        for (const service of Object.values(domain ?? {})) {
-            collectFields((service as any)?.fields, names);
-        }
-    }
-    return names;
-};
+import {
+    deriveAllowlist,
+    MAX_ARRAY_LENGTH,
+    setsEqual,
+} from './attributeAllowlist';
 
 /** The entity fields the editor needs: it never gets full attributes. */
 const toSlimEntity = (
@@ -182,10 +148,7 @@ export default class Comms {
         this.publish('services', services);
 
         const allowlist = deriveAllowlist(services);
-        const changed =
-            allowlist.size !== this.#allowlist.size ||
-            [...allowlist].some((name) => !this.#allowlist.has(name));
-        if (!changed) return;
+        if (setsEqual(allowlist, this.#allowlist)) return;
         this.#allowlist = allowlist;
         const states = this.#homeAssistant.websocket?.getStates();
         if (states && Object.keys(states).length > 0) {
@@ -193,23 +156,27 @@ export default class Comms {
         }
     }
 
-    #stateChangedBatchedUpdates: Map<string, SlimHassEntity> = new Map();
+    // Raw states, slimmed when published, so an allowlist change in between
+    // applies to entries still waiting in the batch.
+    #stateChangedBatchedUpdates: Map<string, HassEntity | null | undefined> =
+        new Map();
+
     #throttledStateChangedPublish = throttle(() => {
         this.publish(
             'entity',
-            Array.from(this.#stateChangedBatchedUpdates.values()),
+            Array.from(this.#stateChangedBatchedUpdates, ([entityId, state]) =>
+                toSlimEntity(entityId, state, this.#allowlist),
+            ),
             false,
         );
         this.#stateChangedBatchedUpdates.clear();
     }, 1000);
 
     onStateChanged(event: HassStateChangedEvent): void {
-        const entity = toSlimEntity(
+        this.#stateChangedBatchedUpdates.set(
             event.entity_id,
             event.event.new_state,
-            this.#allowlist,
         );
-        this.#stateChangedBatchedUpdates.set(event.entity_id, entity);
         this.#throttledStateChangedPublish();
     }
 
