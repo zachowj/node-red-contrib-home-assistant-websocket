@@ -26,6 +26,9 @@ export interface FieldSection {
     /** The section's key in Home Assistant, to look its translation up. */
     key?: string;
     label: string;
+    description?: string;
+    /** Fills the `{name}` tokens of the descriptions in this section. */
+    placeholders?: Record<string, unknown>;
     collapsed?: boolean;
     fields: FieldDef[];
 }
@@ -316,11 +319,88 @@ function entityDomains(config: Record<string, unknown>): string {
     return [...new Set(lists.flat())].join(' ');
 }
 
+/** One `filter` entry of an entity selector: every listed key must match. */
+export interface EntityFilter {
+    domain: string[];
+    integration: string[];
+    device_class: string[];
+    supported_features: (number | number[])[];
+}
+
+function entityFilterOf(source: Record<string, unknown>): EntityFilter {
+    const features = source.supported_features;
+    return {
+        domain: stringList(source.domain),
+        integration: stringList(source.integration),
+        device_class: stringList(source.device_class),
+        supported_features: (Array.isArray(features)
+            ? features
+            : features === undefined
+              ? []
+              : [features]
+        ).filter(
+            (f): f is number | number[] =>
+                typeof f === 'number' || Array.isArray(f),
+        ),
+    };
+}
+
+/**
+ * The filter entries that narrow beyond the domain (see `entityDomains`). A
+ * `filter` wins over the legacy top-level keys. Empty when nothing is
+ * narrowed by integration, device class or features.
+ */
+function entityFilters(config: Record<string, unknown>): EntityFilter[] {
+    const filter = config.filter;
+    const entries = (
+        Array.isArray(filter) ? filter : filter ? [filter] : []
+    ).filter((e): e is Record<string, unknown> => !!e && typeof e === 'object');
+    const list = (entries.length ? entries : [config]).map(entityFilterOf);
+    const narrows = list.some(
+        (f) =>
+            f.integration.length ||
+            f.device_class.length ||
+            f.supported_features.length,
+    );
+    return narrows ? list : [];
+}
+
+/** What an entity is, to match against the filters of a selector. */
+export interface EntityFacts {
+    entityId: string;
+    attributes?: Record<string, unknown>;
+    /** The entity registry's `platform`: the integration it comes from. */
+    platform?: string;
+}
+
+/** Whether an entity passes the filters: any entry matching is enough. */
+export function entityMatchesFilters(
+    filters: readonly EntityFilter[],
+    { entityId, attributes = {}, platform }: EntityFacts,
+): boolean {
+    if (filters.length === 0) return true;
+    const domain = entityId.split('.')[0];
+    return filters.some(
+        (f) =>
+            (!f.domain.length || f.domain.includes(domain)) &&
+            (!f.integration.length ||
+                (platform !== undefined && f.integration.includes(platform))) &&
+            (!f.device_class.length ||
+                f.device_class.includes(String(attributes.device_class))) &&
+            (!f.supported_features.length ||
+                entityPasses(
+                    { supported_features: f.supported_features },
+                    attributes,
+                )),
+    );
+}
+
 export function entityConfig(selector?: FieldSelector) {
     const config = selectorConfig(selector);
     return {
         multiple: config.multiple === true,
         domain: entityDomains(config),
+        filters: entityFilters(config),
         include: stringList(config.include_entities),
         exclude: stringList(config.exclude_entities),
     };

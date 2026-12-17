@@ -7,6 +7,8 @@ import type { ServiceField } from '../shared';
 
 export interface ServiceDefinition {
     fields?: Record<string, ServiceField>;
+    /** Fills the `{name}` tokens of the descriptions. */
+    description_placeholders?: Record<string, unknown>;
 }
 
 /** `entity_id` -> `Entity ID`: the label when Home Assistant sends no name. */
@@ -48,6 +50,11 @@ export function buildFieldSchema(
     const entries = Object.entries(service?.fields ?? {});
     const sections: FieldSection[] = [];
     let loose: FieldSection | undefined;
+    const placeholders =
+        service?.description_placeholders &&
+        typeof service.description_placeholders === 'object'
+            ? { placeholders: service.description_placeholders }
+            : {};
     for (const [key, field] of entries) {
         if (!field || typeof field !== 'object') continue;
         if (field.fields && typeof field.fields === 'object') {
@@ -59,6 +66,8 @@ export function buildFieldSchema(
             sections.push({
                 key,
                 label: field.name || key,
+                ...(field.description && { description: field.description }),
+                ...placeholders,
                 ...(field.collapsed !== undefined && {
                     collapsed: field.collapsed,
                 }),
@@ -67,7 +76,7 @@ export function buildFieldSchema(
             continue;
         }
         if (!loose) {
-            loose = { label: '', fields: [] };
+            loose = { label: '', ...placeholders, fields: [] };
             sections.push(loose);
         }
         loose.fields.push(toField(key, field));
