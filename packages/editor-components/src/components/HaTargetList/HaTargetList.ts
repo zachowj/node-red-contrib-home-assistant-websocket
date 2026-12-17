@@ -13,6 +13,7 @@ import { html, literal } from 'lit/static-html.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
+import type { AddMenu } from '../NREditableList/NREditableList.js';
 import type { MatchType } from './HaMatchPreview.js';
 
 const PICKERS = {
@@ -83,6 +84,11 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     /** The server config whose data the rows offer and match. */
     @property({ attribute: 'server-id' }) serverId = '';
 
+    /**
+     * One Add button that opens a menu of the kinds still available, instead
+     * of one button per kind. A kind whose `allowedIds` is empty is left out.
+     */
+    @property({ type: Boolean, attribute: 'add-menu' }) addMenu = false;
     /** Optional allowed ids per kind, without changing selected values. */
     @property({ attribute: false }) allowedIds?: Partial<
         Record<TargetType, readonly string[]>
@@ -192,16 +198,35 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         </div>`;
     }
 
+    private _addMenu(): AddMenu<Row> {
+        return {
+            label: t('targets.addMenu'),
+            emptyTitle: t('targets.menuEmpty'),
+            items: this.types
+                .filter((type) => this.allowedIds?.[type]?.length !== 0)
+                .map((type) => ({
+                    value: type,
+                    label: t(`targets.kind.${type}`),
+                })),
+            createItem: (type) => ({ type: type as TargetType, text: '' }),
+        };
+    }
+
     override render() {
         // `renderItem` is a new function on each render so that the rows follow
         // the server and its data.
         return html`<ha-ws-editable-list
             label=${this.label}
             .value=${this._rows}
-            .addButtons=${this.types.map((type) => ({
-                label: t(`targets.add.${type}`),
-                createItem: (): Row => ({ type, text: '' }),
-            }))}
+            .addButtons=${
+                this.addMenu
+                    ? undefined
+                    : this.types.map((type) => ({
+                          label: t(`targets.add.${type}`),
+                          createItem: (): Row => ({ type, text: '' }),
+                      }))
+            }
+            .addMenu=${this.addMenu ? this._addMenu() : undefined}
             .renderItem=${(
                 row: Row,
                 _index: number,

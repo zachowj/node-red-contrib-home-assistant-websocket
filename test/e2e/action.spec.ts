@@ -38,7 +38,8 @@ test('action filters target choices and saves edits', async ({ editor }) => {
     await action.locator('.field').click();
     await action.getByRole('option', { name: /sensor.update/ }).click();
     const targets = editor.locator('#target-list');
-    await targets.getByRole('button', { name: /add entity/i }).click();
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
     const entity = targets.locator('ha-ws-entity-selector');
     await entity.locator('.field').click();
     await expect(
@@ -181,8 +182,10 @@ test('action filters the targets once Home Assistant data arrives', async ({
         },
     });
     const targets = editor.locator('#target-list');
-    await targets.getByRole('button', { name: /add entity/i }).click();
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
     const entity = targets.locator('ha-ws-entity-selector');
+    await expect(entity.locator('.field')).toBeFocused();
     await entity.locator('.field').click();
     await expect(
         entity.getByRole('option', { name: /Kitchen temperature/ }),

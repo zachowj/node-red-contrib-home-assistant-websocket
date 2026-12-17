@@ -82,6 +82,8 @@
       }
     },
     "targets": {
+      "addMenu": "Add target",
+      "menuEmpty": "No targets available for this action",
       "add": {
         "entity": "Add entity",
         "device": "Add device",

@@ -180,3 +180,74 @@ export const NoData: Story = {
 export const Empty: Story = {
     args: { value: {} },
 };
+
+export const AddMenu: Story = {
+    args: {
+        label: 'Targets',
+        types: ['entity', 'device', 'area', 'floor', 'label'],
+        value: {},
+    },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .label=${args.label}
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ area: [], floor: [] }}
+            @change=${(e: CustomEvent) => args.onChange?.(e.detail.value)}
+        ></ha-ws-target-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        const button = shadow<HTMLButtonElement>(rows, 'button.menu-add');
+        await expect(shadowAll(rows, 'button.add')).toHaveLength(1);
+
+        await userEvent.click(button);
+        const menu = shadow(rows, 'ha-ws-menu');
+        const labels = () =>
+            shadowAll(menu, '[role="menuitem"]').map((i) =>
+                i.textContent?.trim(),
+            );
+        // areas and floors have no allowed ids
+        await waitFor(() =>
+            expect(labels()).toEqual(['Entity', 'Device', 'Label']),
+        );
+
+        await userEvent.click(shadowAll(menu, '[role="menuitem"]')[1]);
+        await waitFor(() => expect(shadowAll(rows, 'li.row')).toHaveLength(1));
+        await expect(args.onChange).toHaveBeenLastCalledWith(
+            expect.objectContaining({ device: [''] }),
+        );
+        const picker = shadow(rows, 'li.row ha-ws-device-selector');
+        // focus sits in nested shadow roots
+        const deepActive = () => {
+            let el: Element | null = document.activeElement;
+            while (el?.shadowRoot?.activeElement)
+                el = el.shadowRoot.activeElement;
+            return el;
+        };
+        await waitFor(() =>
+            expect(deepActive()).toBe(shadow(picker, '.field')),
+        );
+    },
+};
+
+export const AddMenuNothingAllowed: Story = {
+    args: { types: ['entity', 'device'], value: {} },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ entity: [], device: [] }}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement }) => {
+        const button = shadow<HTMLButtonElement>(
+            list(canvasElement),
+            'button.menu-add',
+        );
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute('title');
+    },
+};

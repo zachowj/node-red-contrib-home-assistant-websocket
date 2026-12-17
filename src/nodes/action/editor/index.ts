@@ -177,6 +177,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         action.value = this.action;
         targets.label = i18n('ha-action.label.targets');
         targets.types = types;
+        targets.addMenu = true;
         targets.value = {
             floor: this.floorId,
             area: this.areaId,

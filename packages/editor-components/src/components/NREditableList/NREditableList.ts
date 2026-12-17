@@ -1,3 +1,5 @@
+import '../NRMenu/NRMenu.js';
+
 import { css, html, LitElement, nothing, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
@@ -8,6 +10,7 @@ import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
 import { errorStyles, renderError } from '../FormRow/error-message.js';
 import { errorBorderColor } from '../FormRow/form-row-styles.js';
+import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
 
 /** `update` replaces this row's item; it fires `change`. */
 export type RenderItem<T> = (
@@ -24,13 +27,28 @@ export interface AddButton<T> {
 }
 
 /**
+ * One add button that opens a menu of the kinds of item to add. With no
+ * `items` the button is disabled.
+ */
+export interface AddMenu<T> {
+    /** Already translated. */
+    label: string;
+    items: MenuItem[];
+    /** Makes the item for the chosen `MenuItem.value`. */
+    createItem: (value: string) => T;
+    /** Already translated: the tooltip of the disabled button. */
+    emptyTitle?: string;
+}
+
+/**
  * The generic add/remove/reorder list that other lists build on. `value` is the
  * array of items, read and written by the node editor; the list never trims,
  * dedupes or otherwise touches them.
  *
  * `renderItem` renders a row's controls into the list's shadow root and
  * `createItem` makes the item for a new row; for more than one kind of item, give
- * `addButtons` instead. Rows are told apart by internal
+ * `addButtons` instead, or `addMenu` for one button that opens a menu of the
+ * kinds (the new row's first control then takes focus). Rows are told apart by internal
  * keys, so a row keeps its DOM while others change. With `sortable`, rows move
  * by dragging the handle or with Alt+Up/Down on it.
  *
@@ -64,6 +82,9 @@ export class NREditableList<T = string> extends ValueElementMixin<
     @property({ attribute: false }) renderItem: RenderItem<T> = () => nothing;
     @property({ attribute: false }) createItem: () => T = () => '' as T;
     @property({ attribute: false }) addButtons?: AddButton<T>[];
+    @property({ attribute: false }) addMenu?: AddMenu<T>;
+
+    @state() private _menuOpen = false;
 
     @state() private _announcement = '';
 
@@ -216,6 +237,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
             font-size: 12px;
         }
 
+        .box > .add:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .box > .add {
             margin: 4px 6px;
             padding: 4px 8px;
@@ -320,6 +346,64 @@ export class NREditableList<T = string> extends ValueElementMixin<
             [...this._items, createItem()],
             [...this._keys, this._nextKey++],
         );
+    }
+
+    private async _addFromMenu(value: string) {
+        const menu = this.addMenu;
+        if (!menu) return;
+        this._menuOpen = false;
+        this._add(() => menu.createItem(value));
+        await this.updateComplete;
+        const row = this._row(this._keys[this._keys.length - 1]);
+        const first = row?.querySelector<HTMLElement>(':scope > .content > *');
+        first?.focus({ preventScroll: true });
+        // a row of plain controls: the host isn't focusable
+        if (!first || first.matches(':not(:focus-within)')) {
+            row?.querySelector<HTMLElement>(
+                ':scope > .content input, :scope > .content select',
+            )?.focus({ preventScroll: true });
+        }
+    }
+
+    private _renderAdd() {
+        const menu = this.addMenu;
+        if (!menu) {
+            return (
+                this.addButtons ?? [
+                    {
+                        label: t('common.add'),
+                        createItem: this.createItem,
+                    },
+                ]
+            ).map(
+                ({ label, createItem }) =>
+                    html`<button
+                        type="button"
+                        class="add"
+                        @click=${() => this._add(createItem)}
+                    >
+                        + ${label}
+                    </button>`,
+            );
+        }
+        const empty = menu.items.length === 0;
+        return html`<button
+                type="button"
+                class="add menu-add"
+                ?disabled=${empty}
+                title=${empty && menu.emptyTitle ? menu.emptyTitle : nothing}
+                @click=${() => (this._menuOpen = !this._menuOpen)}
+            >
+                + ${menu.label} <span aria-hidden="true">▾</span>
+            </button>
+            <ha-ws-menu
+                .anchor=${this.renderRoot.querySelector('.menu-add')}
+                .items=${menu.items}
+                .open=${this._menuOpen && !empty}
+                @menu-select=${(e: CustomEvent<MenuSelectDetail>) =>
+                    this._addFromMenu(e.detail.value)}
+                @popover-close=${() => (this._menuOpen = false)}
+            ></ha-ws-menu>`;
     }
 
     private async _remove(key: number) {
@@ -447,23 +531,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
                         ? html`<div class="empty">${t('list.empty')}</div>`
                         : nothing
                 }
-                ${(
-                    this.addButtons ?? [
-                        {
-                            label: t('common.add'),
-                            createItem: this.createItem,
-                        },
-                    ]
-                ).map(
-                    ({ label, createItem }) =>
-                        html`<button
-                            type="button"
-                            class="add"
-                            @click=${() => this._add(createItem)}
-                        >
-                            + ${label}
-                        </button>`,
-                )}
+                ${this._renderAdd()}
             </div>
             ${renderError(this.error)}
             <div class="announcement" role="status">
