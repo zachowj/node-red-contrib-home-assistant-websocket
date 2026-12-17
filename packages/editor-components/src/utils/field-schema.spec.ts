@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    entityConfig,
     type FieldDef,
     fieldSupported,
+    filterEntityIds,
     fixedEntryFor,
     hasIncludeCheckbox,
     initialValue,
@@ -312,5 +314,64 @@ describe('initialValue', () => {
                 }),
             ),
         ).toBe(undefined);
+    });
+});
+
+describe('entityConfig', () => {
+    const cfg = (entity: unknown) => entityConfig({ entity } as never);
+
+    it('reads the legacy top-level domain', () => {
+        expect(cfg({ domain: 'light' }).domain).toBe('light');
+        expect(cfg({ domain: ['light', 'switch'] }).domain).toBe(
+            'light switch',
+        );
+    });
+
+    it('reads filter.domain from a filter list entry', () => {
+        expect(cfg({ filter: [{ domain: 'light' }] }).domain).toBe('light');
+        expect(cfg({ filter: { domain: ['fan', 'light'] } }).domain).toBe(
+            'fan light',
+        );
+    });
+
+    it('joins domains of several filter entries', () => {
+        expect(
+            cfg({ filter: [{ domain: 'light' }, { domain: 'switch' }] }).domain,
+        ).toBe('light switch');
+    });
+
+    it('does not narrow by domain when an entry has no domain', () => {
+        expect(
+            cfg({ filter: [{ domain: 'light' }, { integration: 'hue' }] })
+                .domain,
+        ).toBe('');
+    });
+
+    it('reads include and exclude entities', () => {
+        const c = cfg({
+            include_entities: ['light.a'],
+            exclude_entities: ['light.b'],
+        });
+        expect(c.include).toEqual(['light.a']);
+        expect(c.exclude).toEqual(['light.b']);
+        expect(cfg({}).include).toEqual([]);
+    });
+});
+
+describe('filterEntityIds', () => {
+    const ids = ['light.a', 'light.b', 'switch.c'];
+    it('limits to the include list', () => {
+        expect(
+            filterEntityIds(ids, { include: ['light.a', 'switch.c'] }),
+        ).toEqual(['light.a', 'switch.c']);
+    });
+    it('removes the exclude list', () => {
+        expect(filterEntityIds(ids, { exclude: ['light.b'] })).toEqual([
+            'light.a',
+            'switch.c',
+        ]);
+    });
+    it('keeps all without a filter', () => {
+        expect(filterEntityIds(ids, {})).toEqual(ids);
     });
 });

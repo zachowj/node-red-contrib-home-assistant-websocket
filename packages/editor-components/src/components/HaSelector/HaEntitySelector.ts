@@ -11,6 +11,7 @@ import type {
 import { defineElement } from '../../utils/define-element.js';
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { entityIconPath, svgIcon } from '../../utils/entity-icon.js';
+import { filterEntityIds } from '../../utils/field-schema.js';
 import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
@@ -103,6 +104,12 @@ export class HaEntitySelector extends HaRegistrySelector {
      */
     @property({ type: String }) domain: string = '';
 
+    /** When not empty, only these entity ids are offered. */
+    @property({ attribute: false }) include: string[] = [];
+
+    /** These entity ids are not offered. */
+    @property({ attribute: false }) exclude: string[] = [];
+
     /** The value is a regex matched against entity ids, not one of them. */
     @property({ type: Boolean }) regex = false;
 
@@ -151,9 +158,17 @@ export class HaEntitySelector extends HaRegistrySelector {
         items: HaSelectorItem[],
     ): HaSelectorItem[] {
         const domains = this.domain.split(/\s+/).filter(Boolean);
-        if (domains.length === 0) return items;
-        return items.filter((item) =>
-            domains.some((d) => item.value.startsWith(`${d}.`)),
+        const allowed = new Set(
+            filterEntityIds(
+                items.map((item) => item.value),
+                { include: this.include, exclude: this.exclude },
+            ),
+        );
+        return items.filter(
+            (item) =>
+                allowed.has(item.value) &&
+                (domains.length === 0 ||
+                    domains.some((d) => item.value.startsWith(`${d}.`))),
         );
     }
 }
