@@ -39,9 +39,10 @@
     },
     "label": {
       "action": "Action",
-      "alternate_tags": "Use alternate template tags for the data field",
+      "advanced": "Advanced",
+      "alternate_tags": "Use alternate template tags for the data override",
       "block_input_overrides": "Block input overrides",
-      "data": "Data",
+      "data": "Data override",
       "merge_context": "Merge context",
       "name": "Name",
       "queue": "Queue",

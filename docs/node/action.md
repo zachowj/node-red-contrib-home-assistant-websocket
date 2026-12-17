@@ -62,7 +62,7 @@ After you pick an action, the editor shows a form of that action's fields, built
 
 Each field takes a **fixed value** in a widget that fits the field (toggle, number box, entity picker, colour picker and so on), or a value from `msg`, `flow`, `global`, `env` or a JSONata expression. A fixed value is sent in the type you entered it, as a number, boolean, list, object or string. Fields for object, target, location, media and file selectors take a fixed value as JSON, in a JSON input with the Node-RED JSON editor; it is sent as the parsed value, and text that doesn't parse is flagged and kept as typed. Fixed text is sent exactly as typed, without [Mustache Templates](/guide/mustache-templates.md).
 
-The `Data` property can override action fields. If data has a key with the same name as an action field, the value in data is sent instead of the field's value, so use data when you want to replace a field for a particular flow. A `msg.payload.data` value wins over both, for every selector, unless `Block Input Overrides` is on: then `msg.payload.data` is ignored.
+The `Data Override` property can override action fields. If data has a key with the same name as an action field, the value in data is sent instead of the field's value, so use data when you want to replace a field for a particular flow. A `msg.payload.data` value wins over both, for every selector, unless `Block Input Overrides` is on: then `msg.payload.data` is ignored.
 
 #### Supported selectors
 
@@ -105,7 +105,9 @@ The import sets the action, the targets (a top-level `entity_id` counts as a tar
 
 If the node already has values, the dialog asks before it replaces them. It then lists where each key went. Use Node-RED's undo to revert an import. The node never reads the clipboard by itself.
 
-### Data
+### Data Override
+
+This, Merge Context and the alternate template tags option sit under **Advanced**, which starts folded unless the node uses one of them.
 
 - Type: `JSONata | JSON`
 - Accepts [Mustache Templates](/guide/mustache-templates.md) when data type is JSON

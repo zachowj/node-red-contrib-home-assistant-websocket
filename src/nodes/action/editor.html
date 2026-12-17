@@ -25,37 +25,42 @@
     <ha-ws-target-list id="target-list"></ha-ws-target-list>
 </div>
 <ha-ws-field-form id="action-fields"></ha-ws-field-form>
-<ha-ws-compound-field id="action-data">
-    <ha-ws-typed-input
-        id="node-input-data"
-        type-field="dataType"
-        allow-templates
-        allow-blank
-        style="flex: 1 1 0%"
-    ></ha-ws-typed-input>
-</ha-ws-compound-field>
-<input type="hidden" id="node-input-dataType" />
+<details id="action-advanced" class="ha-action-advanced">
+    <summary data-i18n="ha-action.label.advanced"></summary>
+    <div>
+        <ha-ws-compound-field id="action-data">
+            <ha-ws-typed-input
+                id="node-input-data"
+                type-field="dataType"
+                allow-templates
+                allow-blank
+                style="flex: 1 1 0%"
+            ></ha-ws-typed-input>
+        </ha-ws-compound-field>
+        <input type="hidden" id="node-input-dataType" />
 
-<div class="form-row checkbox-option" id="mustacheAltTags">
-    <input type="checkbox" id="node-input-mustacheAltTags" />&nbsp;
-    <label
-        for="node-input-mustacheAltTags"
-        data-i18n="ha-action.label.alternate_tags"
-    >
-    </label>
-</div>
+        <div class="form-row checkbox-option" id="mustacheAltTags">
+            <input type="checkbox" id="node-input-mustacheAltTags" />&nbsp;
+            <label
+                for="node-input-mustacheAltTags"
+                data-i18n="ha-action.label.alternate_tags"
+            >
+            </label>
+        </div>
 
-<div class="form-row ha-full-width">
-    <label
-        for="node-input-mergeContext"
-        data-i18n="ha-action.label.merge_context"
-    ></label>
-    <input
-        type="text"
-        id="node-input-mergeContext"
-        placeholder="lightOptions"
-    />
-</div>
+        <div class="form-row ha-full-width">
+            <label
+                for="node-input-mergeContext"
+                data-i18n="ha-action.label.merge_context"
+            ></label>
+            <input
+                type="text"
+                id="node-input-mergeContext"
+                placeholder="lightOptions"
+            />
+        </div>
+    </div>
+</details>
 
 <div class="form-row ha-full-width">
     <label for="node-input-queue" data-i18n="ha-action.label.queue"> </label>

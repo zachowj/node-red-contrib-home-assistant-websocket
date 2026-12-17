@@ -51,3 +51,14 @@ dialog.ha-action-import {
         gap: 8px;
     }
 }
+
+// the data override, merge context and template tags, folded away
+.ha-action-advanced {
+    margin-bottom: 12px;
+
+    > summary {
+        margin-bottom: 8px;
+        cursor: pointer;
+        font-weight: 600;
+    }
+}

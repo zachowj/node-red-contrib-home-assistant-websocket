@@ -307,6 +307,11 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         haServer.init(this, '#node-input-server', setServer);
         setServer(haServer.getSelectedServerId());
 
+        // the overrides stay folded away until the node uses one
+        element<HTMLDetailsElement>('action-advanced').open = Boolean(
+            this.data || this.mergeContext || this.mustacheAltTags,
+        );
+
         const dataRow = element<NRCompoundField>('action-data');
         dataRow.label = i18n('ha-action.label.data');
         const data = element<NRTypedInput>('node-input-data');

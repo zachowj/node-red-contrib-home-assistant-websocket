@@ -26,6 +26,10 @@ const publishServices = (editor: Page, services: object) =>
         );
     }, services);
 
+async function openAdvanced(editor: Page) {
+    await editor.locator('#action-advanced > summary').click();
+}
+
 test('action filters target choices and saves edits', async ({ editor }) => {
     await seedCommsStores(editor);
     await publishServices(editor, {
@@ -49,6 +53,7 @@ test('action filters target choices and saves edits', async ({ editor }) => {
         entity.getByRole('option', { name: /Front door/ }),
     ).toHaveCount(0);
     await entity.getByRole('option', { name: /Kitchen temperature/ }).click();
+    await openAdvanced(editor);
     await editor.locator('#node-input-data input').fill('{"test": true}');
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
@@ -94,16 +99,22 @@ test('action: accepts blank JSON data', async ({ editor }) => {
 
 test('action controls align with the name row', async ({ editor }) => {
     await openNode(editor, 'action-default');
-    await expectAligned(editor, [
-        '#ha-action .field',
-        '#node-input-data .typed-input-container',
-    ]);
+    await expectAligned(editor, ['#ha-action .field']);
+});
+
+test('action data override sits folded under Advanced', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    const advanced = editor.locator('#action-advanced');
+    await expect(advanced).not.toHaveAttribute('open', '');
+    await expect(editor.locator('#node-input-data')).toBeHidden();
+    await openAdvanced(editor);
+    await expect(advanced).toHaveAttribute('open', '');
+    await expect(editor.locator('#node-input-data')).toBeVisible();
 });
 
 test('action plain rows widen with the lib rows', async ({ editor }) => {
     await expectFullWidth(editor, 'action-default', 'ha-ws-output-properties', [
         '#node-input-name',
-        '#node-input-mergeContext',
         '#node-input-queue',
     ]);
 });
@@ -151,6 +162,7 @@ test('action without targets hides them and saves none', async ({ editor }) => {
 test('action data follows its type', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'action-default');
+    await openAdvanced(editor);
     const tags = editor.locator('#mustacheAltTags');
     await expect(tags).toBeHidden();
     const data = editor.locator('#node-input-data');
