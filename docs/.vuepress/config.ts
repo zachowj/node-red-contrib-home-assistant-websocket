@@ -65,7 +65,7 @@ export default defineUserConfig({
     theme: defaultTheme({
         logo: '/logo-256.png',
         siteTitle: 'HA Nodes',
-        nav: [
+        navbar: [
             { text: 'Guides', link: '/guide/' },
             { text: 'Nodes', link: '/node/' },
             { text: 'FAQ', link: '/FAQ.md' },

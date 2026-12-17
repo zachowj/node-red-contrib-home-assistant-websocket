@@ -476,7 +476,7 @@ export class HaConditionsEditor extends LitElement {
             transition: color 0.15s ease;
         }
         .drag-handle:hover {
-            color: #000;
+            color: var(--nrwc-text-color, #333);
         }
         .drag-handle:active {
             cursor: grabbing;
@@ -489,7 +489,7 @@ export class HaConditionsEditor extends LitElement {
         }
 
         .sortable-chosen {
-            background: #e3f2fd;
+            background: var(--nrwc-background-hover, #e6e6e6);
         }
 
         .sortable-drag {
