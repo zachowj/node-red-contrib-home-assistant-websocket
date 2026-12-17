@@ -55,6 +55,7 @@ function validateCapabilities(capabilities: any) {
     for (const capability of capabilities) {
         switch (capability.type) {
             case 'float':
+            case 'number':
                 if (!Number.isFinite(Number(capability.value))) {
                     return false;
                 }
@@ -62,6 +63,17 @@ function validateCapabilities(capabilities: any) {
             case 'positive_time_period_dict': {
                 const sign = Math.sign(capability.value);
                 if (sign === -1) return false;
+                break;
+            }
+            case 'duration': {
+                if (!capability.value || typeof capability.value !== 'object') {
+                    return false;
+                }
+                const invalid = Object.values(capability.value).some(
+                    (v) =>
+                        typeof v !== 'number' || !Number.isFinite(v) || v < 0,
+                );
+                if (invalid) return false;
                 break;
             }
         }

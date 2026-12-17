@@ -52,11 +52,14 @@ export enum ComparatorType {
 
 export enum DeviceCapabilityType {
     Boolean = 'boolean',
+    Duration = 'duration',
     Float = 'float',
     Integer = 'integer',
+    Number = 'number',
     PositiveTimePeriod = 'positive_time_period_dict',
     Select = 'select',
     String = 'string',
+    Text = 'text',
 }
 
 export enum EntityType {

@@ -43,6 +43,7 @@ export default class DeviceIntegration extends BidirectionalIntegration<DeviceNo
                 return { [unit]: cap.value };
             }
             case DeviceCapabilityType.Float:
+            case DeviceCapabilityType.Number:
                 return Number(cap.value);
             case DeviceCapabilityType.String:
             default:
