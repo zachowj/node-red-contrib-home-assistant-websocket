@@ -43,14 +43,17 @@ const schema: FieldSection[] = [
     },
 ];
 
-async function mount(value: FieldValue = {}) {
+async function mount(
+    value: FieldValue = {},
+    fieldSchema: FieldSection[] = schema,
+) {
     await import('./HaFieldForm.js');
     const el = document.createElement('ha-ws-field-form') as HaFieldForm;
     const changes: FieldValue[] = [];
     el.addEventListener('change', (e) =>
         changes.push((e as CustomEvent).detail.value),
     );
-    el.schema = schema;
+    el.schema = fieldSchema;
     el.value = value;
     document.body.append(el);
     await el.updateComplete;
@@ -122,6 +125,66 @@ describe('ha-ws-field-form', () => {
         box.dispatchEvent(new Event('change'));
         expect(changes.at(-1)).toEqual({
             effect: { type: 'jsonata', value: '' },
+        });
+    });
+
+    it('shows the first option in an unticked select and keeps the entry out', async () => {
+        const modes: FieldSection[] = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'mode',
+                        label: 'Mode',
+                        selector: { select: { options: ['heat', 'cool'] } },
+                    },
+                ],
+            },
+        ];
+        const { el, changes, includeBox } = await mount({}, modes);
+        const select = () =>
+            el.shadowRoot!.querySelector('ha-ws-select') as HTMLElement & {
+                value: string;
+            };
+        expect(select().value).toBe('heat');
+        expect(changes).toEqual([]);
+        expect(el.value).toEqual({});
+
+        includeBox('mode')!.checked = true;
+        includeBox('mode')!.dispatchEvent(new Event('change'));
+        expect(changes.at(-1)).toEqual({
+            mode: { type: 'value', value: 'heat' },
+        });
+    });
+
+    it('shows the first option in an unticked select that was last on a source', async () => {
+        const modes: FieldSection[] = [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'mode',
+                        label: 'Mode',
+                        selector: { select: { options: ['heat', 'cool'] } },
+                    },
+                ],
+            },
+        ];
+        const { el, includeBox } = await mount(
+            { mode: { type: 'msg', value: 'payload.mode' } },
+            modes,
+        );
+        includeBox('mode')!.checked = false;
+        includeBox('mode')!.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+        const select = el.shadowRoot!.querySelector('ha-ws-select') as
+            (HTMLElement & { value: string }) | null;
+        expect(select?.value).toBe('heat');
+
+        includeBox('mode')!.checked = true;
+        includeBox('mode')!.dispatchEvent(new Event('change'));
+        expect(el.value).toEqual({
+            mode: { type: 'msg', value: 'payload.mode' },
         });
     });
 

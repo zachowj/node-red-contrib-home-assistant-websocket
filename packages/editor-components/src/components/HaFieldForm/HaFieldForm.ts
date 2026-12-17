@@ -50,6 +50,7 @@ import {
     sectionIsOpen,
     selectOptions,
     startingEntry,
+    startingValue,
     stateSuggestions,
     suggestConfig,
     textConfig,
@@ -402,10 +403,15 @@ export class HaFieldForm extends LitElement {
         this._emit(withEntry(this.value, name, entry));
     }
 
+    /** What ticking a field brings back: its last entry, else a fresh one. */
+    private _untickedEntry(field: FieldDef): FieldEntry {
+        return this._memory(field.name).unticked ?? startingEntry(field);
+    }
+
     private _toggle(field: FieldDef, included: boolean): void {
         const memory = this._memory(field.name);
         if (included) {
-            this._setEntry(field.name, memory.unticked ?? startingEntry(field));
+            this._setEntry(field.name, this._untickedEntry(field));
         } else {
             memory.unticked = this.value[field.name];
             this._emit(withoutEntry(this.value, field.name));
@@ -472,11 +478,18 @@ export class HaFieldForm extends LitElement {
             }
             case 'select': {
                 const items: NRSelectItem[] = selectOptions(field.selector);
+                // unticked, show the option ticking would pick; a source
+                // entry has no option to show
+                const shown = entry ?? this._untickedEntry(field);
+                const picked =
+                    shown.type === FIXED_VALUE
+                        ? shown.value
+                        : startingValue(field);
                 return html`<ha-ws-select
                     data-control=${field.name}
                     .label=${field.label}
                     .items=${items}
-                    .value=${String(value ?? '')}
+                    .value=${String(picked ?? '')}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-select>`;
