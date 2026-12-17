@@ -1,10 +1,8 @@
-import { fixupPluginRules } from '@eslint/compat';
 import vitest from '@vitest/eslint-plugin';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import { importX } from 'eslint-plugin-import-x';
 import prettier from 'eslint-plugin-prettier/recommended';
 import simpleImportSort from 'eslint-plugin-simple-import-sort';
-import sortRequires from 'eslint-plugin-sort-requires';
 import neostandard, { plugins } from 'neostandard';
 import tseslint from 'typescript-eslint';
 
@@ -93,10 +91,7 @@ export default defineConfig([
     },
     {
         files: ['**/*.js'],
-        // sort-requires predates ESLint 10's rule API.
-        plugins: { 'sort-requires': fixupPluginRules(sortRequires) },
         rules: {
-            'sort-requires/sort-requires': 'error',
             '@typescript-eslint/no-require-imports': 'off',
         },
     },

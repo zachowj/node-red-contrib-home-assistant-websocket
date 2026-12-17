@@ -64,7 +64,6 @@
     "ws": "^8.23.2"
   },
   "devDependencies": {
-    "@eslint/compat": "^2.1.1",
     "@ha-websocket/editor-components": "workspace:*",
     "@playwright/test": "^1.66.0",
     "@types/debug": "^4.1.13",
@@ -100,7 +99,6 @@
     "eslint-plugin-import-x": "^4.20.2",
     "eslint-plugin-prettier": "^5.5.7",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "eslint-plugin-sort-requires": "^2.1.0",
     "fast-glob": "^3.3.3",
     "globals": "^17.15.0",
     "handlebars": "^4.7.10",
