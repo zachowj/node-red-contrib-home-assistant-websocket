@@ -43,6 +43,32 @@ export class NRNumberField extends ValueElementMixin<
             :host(.input-error) input {
                 border-color: ${errorBorderColor};
             }
+
+            .box {
+                position: relative;
+            }
+
+            /* the unit sits inside the input, left of the native spinner */
+            .unit {
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                right: 26px;
+                display: flex;
+                align-items: center;
+                max-width: 40%;
+                overflow: hidden;
+                white-space: nowrap;
+                pointer-events: none;
+                color: var(
+                    --nrwc-text-color-placeholder,
+                    var(--red-ui-secondary-text-color, #888)
+                );
+            }
+
+            input.with-unit {
+                padding-right: calc(26px + var(--unit-width, 2ch) + 6px);
+            }
         `,
     ];
 
@@ -50,6 +76,8 @@ export class NRNumberField extends ValueElementMixin<
     @property() max?: number | string;
     @property() step?: number | string;
     @property() placeholder = '';
+    /** A unit of measurement, shown inside the input at its end. */
+    @property() unit = '';
     @property({ type: Boolean, reflect: true }) disabled = false;
 
     protected override readonly labelFor = 'control';
@@ -85,7 +113,17 @@ export class NRNumberField extends ValueElementMixin<
     }
 
     protected renderControl() {
+        const input = this._renderInput();
+        if (!this.unit) return input;
+        return html`<div class="box">
+            ${input}<span class="unit" part="unit">${this.unit}</span>
+        </div>`;
+    }
+
+    private _renderInput() {
         return html`<input
+            class=${this.unit ? 'with-unit' : nothing}
+            style=${this.unit ? `--unit-width: ${this.unit.length}ch` : nothing}
             id="control"
             type=${this._asText ? 'text' : 'number'}
             min=${this.min ?? nothing}

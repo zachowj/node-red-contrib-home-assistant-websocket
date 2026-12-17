@@ -147,7 +147,7 @@ describe('colour and colour temperature', () => {
 
 describe('number', () => {
     it('is never a slider and shows unit and range', async () => {
-        const { el, input } = await mount({
+        const { el, input, widget } = await mount({
             selector: {
                 number: {
                     min: 0,
@@ -159,7 +159,23 @@ describe('number', () => {
         });
         expect(el.shadowRoot!.querySelector('input[type=range]')).toBeNull();
         expect(input('ha-ws-number-field').placeholder).toBe('0 – 100');
-        expect(el.shadowRoot!.querySelector('.unit')?.textContent).toBe('%');
+        const field = widget('ha-ws-number-field') as HTMLElement;
+        const unit = field.shadowRoot!.querySelector('.unit') as HTMLElement;
+        expect(unit.textContent).toBe('%');
+        expect(el.shadowRoot!.querySelector('.unit')).toBeNull();
+        // inside the input box, right-aligned, clear of the native spinner
+        const box = input('ha-ws-number-field').getBoundingClientRect();
+        const text = unit.getBoundingClientRect();
+        expect(text.right).toBeLessThanOrEqual(box.right);
+        expect(text.left).toBeGreaterThan(box.left);
+        expect(text.top).toBeGreaterThanOrEqual(box.top);
+        expect(text.bottom).toBeLessThanOrEqual(box.bottom);
+        input('ha-ws-number-field').focus();
+        const pad = parseFloat(
+            getComputedStyle(input('ha-ws-number-field')).paddingRight,
+        );
+        expect(box.right - text.right).toBeLessThan(pad);
+        expect(text.left).toBeGreaterThanOrEqual(box.left + 6);
     });
 });
 
@@ -378,9 +394,10 @@ describe('labels', () => {
         });
         form.el.labels = { units: { f: 'Kelvin' } };
         await form.el.updateComplete;
-        expect(form.el.shadowRoot!.querySelector('.unit')?.textContent).toBe(
-            'Kelvin',
-        );
+        expect(
+            form.widget('ha-ws-number-field').shadowRoot!.querySelector('.unit')
+                ?.textContent,
+        ).toBe('Kelvin');
     });
 });
 

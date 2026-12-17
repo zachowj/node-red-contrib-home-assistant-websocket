@@ -165,10 +165,6 @@ export class HaFieldForm extends LitElement {
             font-style: italic;
         }
 
-        .unit {
-            align-self: center;
-        }
-
         .constant {
             align-self: center;
             font-family: var(--red-ui-monospace-font, monospace);
@@ -448,24 +444,18 @@ export class HaFieldForm extends LitElement {
             case 'number': {
                 const { min, max, step, unit } = numberConfig(field.selector);
                 return html`<ha-ws-number-field
-                        bare
-                        data-control=${field.name}
-                        .label=${field.label}
-                        .min=${min}
-                        .max=${max}
-                        .step=${step ?? 'any'}
-                        .placeholder=${rangeText({ min, max })}
-                        .value=${(value ?? '') as string | number}
-                        @value-changed=${(e: CustomEvent) =>
-                            this._onFixed(field, e.detail.value)}
-                    ></ha-ws-number-field
-                    >${
-                        unit || field.suffix
-                            ? html`<span class="unit"
-                                  >${field.suffix ?? unit}</span
-                              >`
-                            : nothing
-                    }`;
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .min=${min}
+                    .max=${max}
+                    .step=${step ?? 'any'}
+                    .placeholder=${rangeText({ min, max })}
+                    .unit=${field.suffix ?? unit ?? ''}
+                    .value=${(value ?? '') as string | number}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-number-field>`;
             }
             case 'select': {
                 const items: NRSelectItem[] = selectOptions(field.selector);
@@ -535,18 +525,18 @@ export class HaFieldForm extends LitElement {
                 const max = (config?.max ?? config?.max_mireds) as
                     number | undefined;
                 return html`<ha-ws-number-field
-                        bare
-                        data-control=${field.name}
-                        .label=${field.label}
-                        .min=${min}
-                        .max=${max}
-                        .step=${1}
-                        .placeholder=${rangeText({ min, max })}
-                        .value=${(value ?? '') as string | number}
-                        @value-changed=${(e: CustomEvent) =>
-                            this._onFixed(field, e.detail.value, true)}
-                    ></ha-ws-number-field
-                    ><span class="unit">${mired ? 'mired' : 'K'}</span>`;
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .min=${min}
+                    .max=${max}
+                    .step=${1}
+                    .placeholder=${rangeText({ min, max })}
+                    .unit=${mired ? 'mired' : 'K'}
+                    .value=${(value ?? '') as string | number}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value, true)}
+                ></ha-ws-number-field>`;
             }
             case 'constant': {
                 const constant = constantConfig(field.selector);
