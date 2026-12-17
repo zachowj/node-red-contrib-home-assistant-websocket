@@ -18,7 +18,7 @@ jobs:
     steps:
       - uses: actions/stale@v11
         with:
-          any-of-issue-labels: "waiting-for-response"
+          any-of-issue-labels: "needs-info"
           days-before-issue-stale: 30
           stale-issue-label: stale
           stale-issue-message: >
