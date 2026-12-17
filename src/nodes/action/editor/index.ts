@@ -31,6 +31,7 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
+import { expandTargets } from './expand-targets';
 import { buildFieldSchema } from './field-schema';
 import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
@@ -222,11 +223,27 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             }
             fields.style.display = fields.schema.length ? '' : 'none';
         };
-        // the entities picked as targets; area, device and label targets are
-        // not expanded here yet
+        // the targets as entity ids, which the form filters its fields by;
+        // with none picked every field shows
         const updateEntityIds = () => {
-            const picked = cleanTargets(targets.value, types).entity ?? [];
-            fields.entityIds = picked;
+            const fixed = cleanTargets(targets.value, types);
+            const registries = {
+                entities: haServer.getEntities(),
+                entityRegistry: haServer.getEntityRegistry(),
+                devices: haServer.getDevices(),
+                areas: haServer.getAreas(),
+                floors: haServer.getFloors(),
+                labels: haServer.getLabels(),
+            };
+            const picked = expandTargets(fixed, registries);
+            // a group target can't be expanded before the registries arrive
+            const grouped = Object.entries(fixed).some(
+                ([type, ids]) => type !== 'entity' && ids.length > 0,
+            );
+            const loaded = !grouped || registries.entityRegistry.length > 0;
+            fields.targetsFixed =
+                picked !== undefined && loaded && takesTargets();
+            fields.entityIds = picked ?? [];
         };
         targets.addEventListener('change', updateEntityIds);
         const refresh = () => {
@@ -249,7 +266,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             stopWatching?.();
             const stops = [
                 watchServer(serverId, ['services'], refresh),
-                watchServer(serverId, TARGET_DATA, filterTargets),
+                watchServer(serverId, TARGET_DATA, () => {
+                    filterTargets();
+                    updateEntityIds();
+                }),
             ];
             stopWatching = () => stops.forEach((stop) => stop());
             refresh();

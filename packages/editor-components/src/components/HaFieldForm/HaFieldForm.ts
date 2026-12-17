@@ -31,6 +31,7 @@ import {
     type FieldDef,
     type FieldEntry,
     type FieldSection,
+    fieldSupported,
     type FieldValue,
     hasIncludeCheckbox,
     isMultiple,
@@ -126,6 +127,10 @@ export class HaFieldForm extends LitElement {
             margin-bottom: 0;
         }
 
+        .unsupported {
+            font-style: italic;
+        }
+
         .unit {
             align-self: center;
         }
@@ -168,6 +173,12 @@ export class HaFieldForm extends LitElement {
     @property({ attribute: 'server-id' }) serverId = '';
     /** The entities the targets name, for suggestions. */
     @property({ attribute: false }) entityIds: readonly string[] = [];
+    /**
+     * Whether every target is fixed, so `entityIds` is all there is to filter
+     * the fields by. Left off, every field shows.
+     */
+    @property({ type: Boolean, attribute: 'targets-fixed' })
+    targetsFixed = false;
 
     private _unsubscribe?: () => void;
 
@@ -224,6 +235,22 @@ export class HaFieldForm extends LitElement {
             return [...names];
         }
         return [];
+    }
+
+    /** The fields no targeted entity supports; none until the data is in. */
+    private _unsupported(): ReadonlySet<string> {
+        const none = new Set<string>();
+        if (!this.targetsFixed) return none;
+        const entities = getHaDataSource()?.get(this.serverId, 'entities');
+        if (!entities) return none;
+        for (const section of this._labelled) {
+            for (const field of section.fields) {
+                if (!fieldSupported(field, this.entityIds, entities)) {
+                    none.add(field.name);
+                }
+            }
+        }
+        return none;
     }
 
     private _remembered = new Map<string, Remembered>();
@@ -566,7 +593,7 @@ export class HaFieldForm extends LitElement {
         return this._renderDynamic(field, entry ?? startingEntry(field));
     }
 
-    private _renderField(field: FieldDef) {
+    private _renderField(field: FieldDef, unsupported: boolean) {
         const included = field.name in this.value;
         const checkbox = hasIncludeCheckbox(field);
         const showControl = !checkbox || included;
@@ -604,6 +631,13 @@ export class HaFieldForm extends LitElement {
                 }
             </div>
             ${
+                unsupported
+                    ? html`<div class="description unsupported">
+                          ${t('fieldForm.unsupported')}
+                      </div>`
+                    : nothing
+            }
+            ${
                 field.description
                     ? html`<div class="description">${field.description}</div>`
                     : nothing
@@ -611,8 +645,18 @@ export class HaFieldForm extends LitElement {
         </div>`;
     }
 
-    private _renderSection(section: FieldSection) {
-        const fields = section.fields.map((field) => this._renderField(field));
+    private _renderSection(
+        section: FieldSection,
+        unsupported: ReadonlySet<string>,
+    ) {
+        // a field the targets don't support stays only while it is included
+        const shown = section.fields.filter(
+            (field) => !unsupported.has(field.name) || field.name in this.value,
+        );
+        if (!shown.length) return nothing;
+        const fields = shown.map((field) =>
+            this._renderField(field, unsupported.has(field.name)),
+        );
         if (!section.label) return fields;
         return html`<details ?open=${sectionIsOpen(section, this.value)}>
             <summary>${section.label}</summary>
@@ -621,8 +665,9 @@ export class HaFieldForm extends LitElement {
     }
 
     override render() {
+        const unsupported = this._unsupported();
         return html`${this._labelled.map((section) =>
-            this._renderSection(section),
+            this._renderSection(section, unsupported),
         )}`;
     }
 }

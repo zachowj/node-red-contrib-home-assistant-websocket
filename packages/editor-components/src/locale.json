@@ -151,6 +151,7 @@
     },
     "fieldForm": {
       "include": "Include __name__",
+      "unsupported": "Not supported by the current targets",
       "days": "Days",
       "colorPicker": "Pick a colour",
       "source": {

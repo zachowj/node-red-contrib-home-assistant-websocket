@@ -75,3 +75,17 @@ describe('buildFieldSchema', () => {
         expect(section.fields[0]).not.toHaveProperty('selector');
     });
 });
+
+describe('buildFieldSchema filter', () => {
+    it('passes a field filter on', () => {
+        const [section] = buildFieldSchema({
+            fields: {
+                flash: {
+                    selector: { text: null },
+                    filter: { supported_features: [8] },
+                },
+            },
+        })!;
+        expect(section.fields[0].filter).toEqual({ supported_features: [8] });
+    });
+});

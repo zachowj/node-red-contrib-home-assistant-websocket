@@ -1,5 +1,6 @@
 import type {
     FieldDef,
+    FieldFilter,
     FieldSection,
 } from '@ha-websocket/editor-components/field-schema';
 
@@ -10,6 +11,7 @@ interface ServiceField {
     required?: boolean;
     default?: unknown;
     selector?: Record<string, unknown> | null;
+    filter?: FieldFilter;
     // a section holds more fields
     fields?: Record<string, ServiceField>;
     collapsed?: boolean;
@@ -27,6 +29,10 @@ const toField = (key: string, field: ServiceField): FieldDef => ({
     ...(field.default !== undefined && { default: field.default }),
     ...(field.selector &&
         typeof field.selector === 'object' && { selector: field.selector }),
+    ...(field.filter &&
+        typeof field.filter === 'object' && {
+            filter: field.filter,
+        }),
 });
 
 /**

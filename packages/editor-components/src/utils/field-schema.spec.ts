@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
     type FieldDef,
+    fieldSupported,
     hasIncludeCheckbox,
     rangeText,
     sectionIsOpen,
@@ -224,5 +225,41 @@ describe('suggestions', () => {
         expect(
             stateSuggestions({ entity_id: 'light.a' }, ['climate.b'], entities),
         ).toEqual(['on']);
+    });
+});
+
+describe('fieldSupported', () => {
+    const states = {
+        'light.a': { attributes: { supported_features: 4, modes: ['hs'] } },
+        'light.b': { attributes: { supported_features: 0, modes: 'xy' } },
+    };
+
+    it('supports a field with no filter', () => {
+        expect(fieldSupported(field({}), [], states)).toBe(true);
+    });
+
+    it('passes when any entity has any listed feature', () => {
+        const f = field({ filter: { supported_features: [1, 4] } });
+        expect(fieldSupported(f, ['light.b', 'light.a'], states)).toBe(true);
+        expect(fieldSupported(f, ['light.b'], states)).toBe(false);
+        expect(fieldSupported(f, [], states)).toBe(false);
+        expect(fieldSupported(f, ['light.missing'], states)).toBe(false);
+    });
+
+    it('matches attribute values and elements of list values', () => {
+        const f = field({ filter: { attribute: { modes: ['hs', 'xy'] } } });
+        expect(fieldSupported(f, ['light.a'], states)).toBe(true);
+        expect(fieldSupported(f, ['light.b'], states)).toBe(true);
+        const g = field({ filter: { attribute: { modes: ['rgb'] } } });
+        expect(fieldSupported(g, ['light.a', 'light.b'], states)).toBe(false);
+        const h = field({ filter: { attribute: { absent: ['x'] } } });
+        expect(fieldSupported(h, ['light.a'], states)).toBe(false);
+    });
+
+    it('needs both the feature and the attribute on one entity', () => {
+        const f = field({
+            filter: { supported_features: [4], attribute: { modes: ['xy'] } },
+        });
+        expect(fieldSupported(f, ['light.a', 'light.b'], states)).toBe(false);
     });
 });

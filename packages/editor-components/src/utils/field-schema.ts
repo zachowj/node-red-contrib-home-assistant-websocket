@@ -3,6 +3,14 @@
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
 
+/** Home Assistant's `filter` of a field, as the editor receives it. */
+export interface FieldFilter {
+    /** Any listed flag set on the entity passes. */
+    supported_features?: (number | number[])[];
+    /** Every key needs one of its values among the entity's attribute. */
+    attribute?: Record<string, unknown[]>;
+}
+
 export interface FieldDef {
     name: string;
     label: string;
@@ -11,6 +19,7 @@ export interface FieldDef {
     default?: unknown;
     suffix?: string;
     selector?: FieldSelector;
+    filter?: FieldFilter;
 }
 
 export interface FieldSection {
@@ -330,4 +339,54 @@ export function stateSuggestions(
 /** The suggestion config of a field: its selector kind's own config. */
 export function suggestConfig(selector?: FieldSelector) {
     return { kind: selectorKind(selector), config: selectorConfig(selector) };
+}
+
+type EntityStates = Record<
+    string,
+    { attributes?: Record<string, unknown> } | undefined
+>;
+
+function entityPasses(
+    filter: FieldFilter,
+    attributes: Record<string, unknown>,
+): boolean {
+    const features = filter.supported_features;
+    if (features?.length) {
+        const bitmask = Number(attributes.supported_features ?? 0);
+        const any = features.some((feature) =>
+            [feature].flat().every((bit) => (bitmask & bit) !== 0),
+        );
+        if (!any) return false;
+    }
+    const wanted = filter.attribute;
+    if (wanted) {
+        return Object.entries(wanted).every(([key, allowed]) => {
+            const have = attributes[key];
+            if (have === undefined || !Array.isArray(allowed)) return false;
+            return Array.isArray(have)
+                ? have.some((v) => allowed.includes(v))
+                : allowed.includes(have);
+        });
+    }
+    return true;
+}
+
+/**
+ * Whether the targeted entities support a field, as in Home Assistant: any one
+ * of them passing the field's filter is enough, and an entity with no state
+ * doesn't pass. A field without a filter is always supported.
+ */
+export function fieldSupported(
+    field: FieldDef,
+    entityIds: readonly string[],
+    entities: EntityStates,
+): boolean {
+    const { filter } = field;
+    if (!filter || (!filter.supported_features?.length && !filter.attribute)) {
+        return true;
+    }
+    return entityIds.some((id) => {
+        const entity = entities[id];
+        return entity ? entityPasses(filter, entity.attributes ?? {}) : false;
+    });
 }

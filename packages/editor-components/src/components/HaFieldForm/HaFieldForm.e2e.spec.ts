@@ -383,3 +383,97 @@ describe('labels', () => {
         );
     });
 });
+
+describe('filtering by targets', () => {
+    async function mountFiltered(
+        value: FieldValue,
+        targetsFixed = true,
+        withData = true,
+    ) {
+        const fake = installFakeHaDataSource();
+        if (withData) {
+            fake.set('srv', 'entities', {
+                'light.a': {
+                    entity_id: 'light.a',
+                    state: 'on',
+                    attributes: { supported_features: 1 },
+                },
+            });
+        }
+        const el = document.createElement('ha-ws-field-form') as HaFieldForm;
+        const filter = { supported_features: [4] };
+        el.schema = [
+            {
+                label: '',
+                fields: [
+                    { name: 'plain', label: 'Plain', selector: { text: null } },
+                    {
+                        name: 'flash',
+                        label: 'Flash',
+                        required: true,
+                        selector: { text: null },
+                        filter,
+                    },
+                ],
+            },
+            {
+                label: 'More',
+                key: 'more',
+                fields: [
+                    {
+                        name: 'extra',
+                        label: 'Extra',
+                        selector: { text: null },
+                        filter,
+                    },
+                ],
+            },
+        ];
+        el.value = value;
+        el.serverId = 'srv';
+        el.entityIds = ['light.a'];
+        el.targetsFixed = targetsFixed;
+        document.body.append(el);
+        await el.updateComplete;
+        const text = () => el.shadowRoot!.textContent ?? '';
+        return { el, fake, text };
+    }
+
+    it('hides unsupported fields and the sections only they fill', async () => {
+        const { text } = await mountFiltered({});
+        expect(text()).toContain('Plain');
+        expect(text()).not.toContain('Flash');
+        expect(text()).not.toContain('More');
+    });
+
+    it('shows every field with dynamic targets or before data loads', async () => {
+        expect((await mountFiltered({}, false)).text()).toContain('Flash');
+        document.body.innerHTML = '';
+        expect((await mountFiltered({}, true, false)).text()).toContain(
+            'Flash',
+        );
+    });
+
+    it('keeps an included field and its section, with a note', async () => {
+        const { text } = await mountFiltered({
+            extra: { type: 'value', value: 'x' },
+        });
+        expect(text()).toContain('Extra');
+        expect(text()).toContain('Not supported by the current targets');
+        expect(text()).not.toContain('Flash');
+    });
+
+    it('shows a field once the data arrives', async () => {
+        const { el, fake, text } = await mountFiltered({}, true, false);
+        expect(text()).toContain('Flash');
+        fake.set('srv', 'entities', {
+            'light.a': {
+                entity_id: 'light.a',
+                state: 'on',
+                attributes: { supported_features: 1 },
+            },
+        });
+        await el.updateComplete;
+        expect(text()).not.toContain('Flash');
+    });
+});
