@@ -27,6 +27,10 @@ Please try to create bug reports that are:
 5. Push to the branch (`git push origin feat/amazing_feature`)
 6. [Open a Pull Request](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare?expand=1)
 
+## Coding standards
+
+Code follows [CODING_STANDARDS.md](CODING_STANDARDS.md).
+
 ## Development environment setup
 
 See [Development](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/development.html).
