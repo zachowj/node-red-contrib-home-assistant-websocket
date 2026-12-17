@@ -44,8 +44,13 @@ function generateId(length: number) {
 }
 
 // Check that at least one method is enabled
-function validateMethods(): boolean {
-    const methods = ['method_post', 'method_get', 'method_put', 'method_head'];
+function validateMethods(this: WebhookEditorNodeProperties): boolean {
+    const methods = [
+        'method_post',
+        'method_get',
+        'method_put',
+        'method_head',
+    ] as const;
     return methods.some((method) => this[method]);
 }
 

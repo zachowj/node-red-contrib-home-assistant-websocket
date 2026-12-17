@@ -100,7 +100,7 @@ export function createDeviceExtraFields(
             }
             default: {
                 const text = haI18n('ha-device.error.unknown_field_type', {
-                    type: kind,
+                    type: kind ?? '',
                 });
                 const element = createDeviceError(text, {
                     type: kind,

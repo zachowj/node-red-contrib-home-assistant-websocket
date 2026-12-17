@@ -31,7 +31,7 @@ function fetchResource<T extends Record<string, unknown>>(
     return request as Promise<T>;
 }
 
-function integrationParam(integrations?: string[]) {
+function integrationParam(integrations?: string[]): Record<string, string> {
     return integrations?.length ? { integration: integrations.join(',') } : {};
 }
 

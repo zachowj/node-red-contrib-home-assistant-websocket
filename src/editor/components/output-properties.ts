@@ -5,8 +5,6 @@ export function validate(value: string): boolean {
     return (
         value === undefined ||
         (Array.isArray(value) &&
-            !value.some(
-                (output: OutputProperty) => output.property.length === 0,
-            ))
+            !value.some((output: OutputProperty) => !output.property))
     );
 }

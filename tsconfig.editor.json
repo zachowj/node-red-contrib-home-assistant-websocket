@@ -9,8 +9,8 @@
     "baseUrl": ".",
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
+    "allowJs": true,
     "ignoreDeprecations": "6.0",
-    "strict": false,
     "types": ["jquery", "jqueryui", "node-red"],
     "experimentalDecorators": true,
     "useDefineForClassFields": false

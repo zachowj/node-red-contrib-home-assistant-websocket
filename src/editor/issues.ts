@@ -40,7 +40,7 @@ function initNotificationBar() {
     $notificationBar.prependTo('.red-ui-header-toolbar');
 }
 
-export function updateIssues(_, newIssues: Issue[]) {
+export function updateIssues(_: unknown, newIssues: Issue[]) {
     issues = newIssues;
     RED.events.emit(HomeAssistantEditorEvent.IssuesUpdated);
 

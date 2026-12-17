@@ -42,7 +42,7 @@ interface EntityConfigEditorNodeProperties extends EditorNodeProperties {
 const findProperty = (haConfig: HaConfig[], property: string) =>
     haConfig.find((c) => c.property === property)?.value;
 
-const rows = {
+const rows: Record<string, string[]> = {
     binary_sensor: ['resend'],
     sensor: ['resend'],
 };

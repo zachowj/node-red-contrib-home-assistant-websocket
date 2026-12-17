@@ -100,7 +100,7 @@ const createSelect = (
         'data-property': data.id,
     });
     const i18n = `${localePath}.${data.id}_options`;
-    data.values.forEach((value) => {
+    data.values.forEach((value: string) => {
         $('<option />', {
             value,
             text: value ? RED._(`${i18n}.${value}`) : '',
@@ -229,7 +229,7 @@ export const createUnitOfMeasurement = (
         'data-property': data.id,
     });
 
-    units.forEach((value) => {
+    units.forEach((value: string) => {
         $('<option />', {
             value,
             text: value,
