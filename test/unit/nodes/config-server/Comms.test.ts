@@ -1,18 +1,61 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import {
+    fieldSupported,
+    stateSuggestions,
+} from '../../../../packages/editor-components/src/utils/field-schema';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
 import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
+import Websocket from '../../../../src/homeAssistant/Websocket';
 import Comms from '../../../../src/nodes/config-server/Comms';
 
 describe('Comms entities', () => {
     const publish = vi.fn();
-    const comms = () =>
-        new Comms('srv', mock<HomeAssistant>(), mock<ClientEvents>());
+    let ws: ReturnType<typeof mock<Websocket>>;
+    let ha: ReturnType<typeof mock<HomeAssistant>>;
+    const comms = () => new Comms('srv', ha, mock<ClientEvents>());
+    const state = (entityId: string, attributes: Record<string, unknown>) => ({
+        entity_id: entityId,
+        state: 'on',
+        attributes,
+    });
+    const published = (topic: string) =>
+        publish.mock.calls.filter(([t]) => t === `homeassistant/${topic}/srv`);
+    const services = {
+        climate: {
+            set_hvac_mode: {
+                fields: {
+                    hvac_mode: {
+                        selector: { state: { attribute: 'hvac_mode' } },
+                    },
+                    fan: { selector: { state: { attribute: 'fan_mode' } } },
+                },
+            },
+        },
+        light: {
+            turn_on: {
+                fields: {
+                    advanced_fields: {
+                        fields: {
+                            brightness_step: {
+                                filter: {
+                                    attribute: { custom_attr: ['x'] },
+                                },
+                            },
+                        },
+                    },
+                },
+            },
+        },
+    } as any;
 
     beforeEach(() => {
         publish.mockReset();
+        ws = mock<Websocket>();
+        ha = mock<HomeAssistant>({ websocket: ws });
+        ws.getServices.mockReturnValue(services);
         setRED({ comms: { publish } } as any);
     });
 
@@ -129,5 +172,177 @@ describe('Comms entities', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+
+    describe('allowlisted values', () => {
+        const sentAttrs = (entityId: string) =>
+            published('entities')[0][1][entityId].attributes;
+
+        it('sends values named by filters and state selectors, and the static base', () => {
+            comms().onStatesLoaded({
+                'x.a': state('x.a', {
+                    custom_attr: 'x',
+                    hvac_modes: ['heat'],
+                    fan_modes: ['low'],
+                    fan_mode_list: ['hi'],
+                    supported_features: 3,
+                    supported_color_modes: ['xy'],
+                    entity_picture: '/api/image?token=secret',
+                    latitude: 1.5,
+                }),
+            } as any);
+            const attrs = sentAttrs('x.a');
+            expect(attrs).toMatchObject({
+                custom_attr: 'x',
+                hvac_modes: ['heat'],
+                fan_modes: ['low'],
+                fan_mode_list: ['hi'],
+                supported_features: 3,
+                supported_color_modes: ['xy'],
+            });
+            expect(attrs).not.toHaveProperty('entity_picture');
+            expect(attrs).not.toHaveProperty('latitude');
+        });
+
+        it('sends the same values in the state-change stream', () => {
+            vi.useFakeTimers();
+            try {
+                comms().onStateChanged({
+                    entity_id: 'x.a',
+                    event: {
+                        new_state: state('x.a', {
+                            hvac_modes: ['heat'],
+                            custom_attr: 'x',
+                            latitude: 1.5,
+                        }),
+                    },
+                } as any);
+                vi.advanceTimersByTime(1000);
+                const attrs = published('entity')[0][1][0].attributes;
+                expect(attrs).toMatchObject({
+                    hvac_modes: ['heat'],
+                    custom_attr: 'x',
+                });
+                expect(attrs).not.toHaveProperty('latitude');
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it('does not send an array of more than 200 items', () => {
+            const big = Array.from({ length: 201 }, (_, i) => `s${i}`);
+            const ok = Array.from({ length: 200 }, (_, i) => `s${i}`);
+            comms().onStatesLoaded({
+                'x.a': state('x.a', { hvac_modes: big, fan_modes: ok }),
+            } as any);
+            const attrs = sentAttrs('x.a');
+            expect(attrs).not.toHaveProperty('hvac_modes');
+            expect(attrs.fan_modes).toHaveLength(200);
+        });
+
+        it('fails to send nothing a service names: every filter and selector attribute is sent', () => {
+            const names = [
+                'custom_attr',
+                'hvac_modes',
+                'hvac_mode_list',
+                'hvac_mode',
+                'fan_mode',
+                'fan_mode_list',
+                'fan_modes',
+            ];
+            const attributes = Object.fromEntries(names.map((n) => [n, 'v']));
+            comms().onStatesLoaded({
+                'x.a': state('x.a', attributes),
+            } as any);
+            expect(Object.keys(sentAttrs('x.a'))).toEqual(
+                expect.arrayContaining(names),
+            );
+        });
+
+        it('republishes the entities when services change the allowlist', () => {
+            ws.getServices.mockReturnValue({} as any);
+            ws.getStates.mockReturnValue({
+                'x.a': state('x.a', { custom_attr: 'x' }),
+            } as any);
+            const c = comms();
+            c.onStatesLoaded(ws.getStates() as any);
+            expect(sentAttrs('x.a')).not.toHaveProperty('custom_attr');
+
+            ws.getServices.mockReturnValue(services);
+            c.onServicesUpdated(services);
+            const entities = published('entities');
+            expect(entities).toHaveLength(2);
+            expect(entities[1][1]['x.a'].attributes.custom_attr).toBe('x');
+        });
+
+        it('does not republish the entities when the allowlist is unchanged', () => {
+            ws.getStates.mockReturnValue({
+                'x.a': state('x.a', { custom_attr: 'x' }),
+            } as any);
+            const c = comms();
+            c.onStatesLoaded(ws.getStates() as any);
+            c.onServicesUpdated(services);
+            expect(published('entities')).toHaveLength(1);
+            expect(published('services')).toHaveLength(1);
+        });
+
+        it('keeps a few thousand entities well under 4 MB', () => {
+            const states: Record<string, unknown> = {};
+            for (let i = 0; i < 4000; i++) {
+                states[`media_player.p${i}`] = state(`media_player.p${i}`, {
+                    friendly_name: `Player ${i}`,
+                    hvac_modes: ['heat', 'cool', 'off'],
+                    source_list: Array.from({ length: 300 }, (_, n) => `s${n}`),
+                    fan_modes: Array.from({ length: 50 }, (_, n) => `m${n}`),
+                    entity_picture: `/api/media_player_proxy/p${i}?token=${'a'.repeat(64)}`,
+                    supported_features: 12345,
+                });
+            }
+            comms().onStatesLoaded(states as any);
+            const size = JSON.stringify(published('entities')[0][1]).length;
+            expect(size).toBeLessThan(2 * 1024 * 1024);
+        });
+
+        it('feeds fieldSupported with real light.turn_on filters', () => {
+            const filter = {
+                attribute: {
+                    supported_color_modes: [
+                        'brightness',
+                        'color_temp',
+                        'hs',
+                        'xy',
+                        'rgb',
+                    ],
+                },
+            };
+            comms().onStatesLoaded({
+                'light.a': state('light.a', {
+                    supported_color_modes: ['color_temp', 'xy'],
+                    brightness: 5,
+                }),
+                'light.b': state('light.b', {
+                    supported_color_modes: ['onoff'],
+                }),
+            } as any);
+            const sent = published('entities')[0][1];
+            const f = { name: 'brightness_pct', label: 'B', filter };
+            expect(fieldSupported(f, ['light.a'], sent)).toBe(true);
+            expect(fieldSupported(f, ['light.b'], sent)).toBe(false);
+        });
+
+        it('suggests state values for plain, _list and s attribute forms', () => {
+            comms().onStatesLoaded({
+                'x.plain': state('x.plain', { fan_mode: 'low' }),
+                'x.list': state('x.list', { fan_mode_list: ['a', 'b'] }),
+                'x.s': state('x.s', { hvac_modes: ['cool'] }),
+            } as any);
+            const sent = published('entities')[0][1];
+            const fan = { attribute: 'fan_mode' };
+            expect(stateSuggestions(fan, ['x.plain'], sent)).toEqual(['low']);
+            expect(stateSuggestions(fan, ['x.list'], sent)).toEqual(['a', 'b']);
+            expect(
+                stateSuggestions({ attribute: 'hvac_mode' }, ['x.s'], sent),
+            ).toEqual(['cool']);
+        });
     });
 });
