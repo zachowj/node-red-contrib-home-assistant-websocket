@@ -1,7 +1,7 @@
 import {
     type FieldSection,
     type FieldValue,
-    widgetFor,
+    fixedEntryFor,
 } from '@ha-websocket/editor-components/field-schema';
 
 /**
@@ -23,9 +23,7 @@ export function entriesForPickedAction(
         if (kept) {
             next[field.name] = kept;
         } else if (field.required && field.default !== undefined) {
-            next[field.name] = widgetFor(field.selector)
-                ? { type: 'value', value: field.default }
-                : { type: 'jsonata', value: JSON.stringify(field.default) };
+            next[field.name] = fixedEntryFor(field, field.default);
         }
     }
     return next;

@@ -1,20 +1,8 @@
-// the import button beside the action picker
-.ha-action-picker {
+// the import button on its own line above the action picker
+.ha-action-import-row {
     display: flex;
-    align-items: flex-start;
-    gap: 4px;
-    margin-bottom: 12px;
-
-    ha-ws-action-selector {
-        flex: 1;
-        min-width: 0;
-        margin-bottom: 0;
-    }
-
-    button {
-        flex: none;
-        height: 34px;
-    }
+    justify-content: flex-end;
+    margin-bottom: 4px;
 }
 
 dialog.ha-action-import {

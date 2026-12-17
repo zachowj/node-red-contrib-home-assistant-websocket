@@ -37,8 +37,10 @@ import {
     type FieldSection,
     fieldSupported,
     type FieldValue,
+    FIXED_VALUE,
     hasIncludeCheckbox,
     isMultiple,
+    JSONATA,
     numberConfig,
     rangeText,
     sectionIsOpen,
@@ -99,22 +101,31 @@ export class HaFieldForm extends LitElement {
             margin-bottom: 12px;
         }
 
+        /* the label column of Node-RED's own rows: 100px and a 4px gap */
         .line {
             display: flex;
             align-items: flex-start;
-            gap: 8px;
+            gap: 4px;
         }
 
         .name {
             flex: 0 0 100px;
-            display: flex;
-            align-items: flex-start;
-            gap: 4px;
+            padding: 7px 0;
+            line-height: 20px;
             overflow-wrap: anywhere;
         }
 
-        .name input {
-            margin: 4px 0 0;
+        /* the include checkbox: a column of its own after the control, empty on
+           a required field, so every row's input ends in the same place */
+        .tick {
+            flex: 0 0 20px;
+            display: flex;
+            justify-content: center;
+            padding-top: 10px;
+        }
+
+        .tick input {
+            margin: 0;
         }
 
         .control {
@@ -125,6 +136,13 @@ export class HaFieldForm extends LitElement {
             gap: 4px;
         }
 
+        /* an unticked field shows its input, unusable, so the row keeps its shape */
+        .control.off {
+            opacity: 0.5;
+            pointer-events: none;
+            user-select: none;
+        }
+
         .widget {
             flex: 1 1 0;
             min-width: 0;
@@ -132,6 +150,15 @@ export class HaFieldForm extends LitElement {
 
         .widget > * {
             margin-bottom: 0;
+        }
+
+        /* the source button looks like a typed input's type button */
+        .control > ha-ws-select::part(button) {
+            background: var(--nrwc-background-subtle, #f7f7f7);
+        }
+
+        .control > ha-ws-select::part(button):hover {
+            background: var(--nrwc-background-hover, #e6e6e6);
         }
 
         .unsupported {
@@ -148,7 +175,7 @@ export class HaFieldForm extends LitElement {
         }
 
         .problem {
-            margin: 2px 0 0 108px;
+            margin: 2px 0 0 104px;
             font-size: 0.85em;
         }
 
@@ -171,7 +198,7 @@ export class HaFieldForm extends LitElement {
         }
 
         .description {
-            margin: 2px 0 0 108px;
+            margin: 2px 0 0 104px;
             font-size: 0.85em;
             opacity: 0.8;
         }
@@ -184,6 +211,17 @@ export class HaFieldForm extends LitElement {
 
             .name {
                 flex-basis: auto;
+            }
+
+            /* beside the label, at the row's edge, instead of under the control */
+            .line {
+                position: relative;
+            }
+
+            .tick {
+                position: absolute;
+                top: 0;
+                right: 0;
             }
 
             .control {
@@ -369,11 +407,11 @@ export class HaFieldForm extends LitElement {
         const current = this.value[field.name];
         const memory = this._memory(field.name);
         this._focusName = field.name;
-        if (source === 'value') {
+        if (source === FIXED_VALUE) {
             this._setEntry(field.name, memory.fixed ?? startingEntry(field));
             return;
         }
-        if (current?.type === 'value' || !current) {
+        if (current?.type === FIXED_VALUE || !current) {
             memory.fixed = current;
         }
         this._setEntry(field.name, { type: source, value: '' });
@@ -391,7 +429,7 @@ export class HaFieldForm extends LitElement {
             value = Number(value);
             if (Number.isNaN(value)) return;
         }
-        this._setEntry(field.name, { type: 'value', value });
+        this._setEntry(field.name, { type: FIXED_VALUE, value });
     }
 
     private _renderWidget(field: FieldDef, entry: FieldEntry | undefined) {
@@ -583,9 +621,9 @@ export class HaFieldForm extends LitElement {
     private _renderSourceButton(field: FieldDef) {
         const items: NRSelectItem[] = [
             {
-                value: 'value',
+                value: FIXED_VALUE,
                 label: t('fieldForm.source.value'),
-                icon: FA_ICONS.pencil,
+                icon: FA_ICONS.exchange,
             },
             ...DYNAMIC_SOURCES.map((source) => ({
                 value: source,
@@ -596,7 +634,7 @@ export class HaFieldForm extends LitElement {
             hide-arrow
             .label=${`${field.label}: ${t('fieldForm.source.label')}`}
             .items=${items}
-            .value=${'value'}
+            .value=${FIXED_VALUE}
             @value-changed=${(e: CustomEvent) =>
                 this._toSource(field, e.detail.value)}
         ></ha-ws-select>`;
@@ -607,7 +645,7 @@ export class HaFieldForm extends LitElement {
             ...(widgetFor(field.selector)
                 ? [
                       {
-                          value: 'value',
+                          value: FIXED_VALUE,
                           label: t('fieldForm.source.value'),
                           hasValue: false,
                       },
@@ -617,7 +655,7 @@ export class HaFieldForm extends LitElement {
             'flow',
             'global',
             'env',
-            'jsonata',
+            JSONATA,
         ];
         return html`<ha-ws-typed-input
             data-control=${field.name}
@@ -631,8 +669,8 @@ export class HaFieldForm extends LitElement {
                     type: string;
                     value: string;
                 };
-                if (type === 'value') {
-                    this._toSource(field, 'value');
+                if (type === FIXED_VALUE) {
+                    this._toSource(field, FIXED_VALUE);
                     return;
                 }
                 if (entry.type !== type) this._focusName = field.name;
@@ -644,7 +682,7 @@ export class HaFieldForm extends LitElement {
     private _renderControl(field: FieldDef) {
         const entry = this.value[field.name];
         const fixed = widgetFor(field.selector);
-        if (entry && entry.type !== 'value') {
+        if (entry && entry.type !== FIXED_VALUE) {
             return this._renderDynamic(field, entry);
         }
         if (fixed) {
@@ -664,6 +702,17 @@ export class HaFieldForm extends LitElement {
         return html`<div class="field">
             <div class="line">
                 <div class="name">
+                    <label for=${checkbox ? `include-${field.name}` : nothing}
+                        >${field.label}</label
+                    >
+                </div>
+                <div
+                    class="control ${showControl ? '' : 'off'}"
+                    ?inert=${!showControl}
+                >
+                    ${this._renderControl(field)}
+                </div>
+                <div class="tick">
                     ${
                         checkbox
                             ? html`<input
@@ -682,17 +731,7 @@ export class HaFieldForm extends LitElement {
                               />`
                             : nothing
                     }
-                    <label for=${checkbox ? `include-${field.name}` : nothing}
-                        >${field.label}</label
-                    >
                 </div>
-                ${
-                    showControl
-                        ? html`<div class="control">
-                              ${this._renderControl(field)}
-                          </div>`
-                        : nothing
-                }
             </div>
             ${
                 unsupported

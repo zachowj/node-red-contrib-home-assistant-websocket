@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
     type FieldDef,
     fieldSupported,
+    fixedEntryFor,
     hasIncludeCheckbox,
     rangeText,
     sectionIsOpen,
@@ -261,5 +262,19 @@ describe('fieldSupported', () => {
             filter: { supported_features: [4], attribute: { modes: ['xy'] } },
         });
         expect(fieldSupported(f, ['light.a', 'light.b'], states)).toBe(false);
+    });
+});
+
+describe('fixedEntryFor', () => {
+    it('is a fixed value where the field has a widget', () => {
+        expect(
+            fixedEntryFor(field({ selector: { boolean: null } }), true),
+        ).toEqual({ type: 'value', value: true });
+    });
+
+    it('is a JSONata expression where it has none', () => {
+        expect(
+            fixedEntryFor(field({ selector: { object: {} } }), { a: 1 }),
+        ).toEqual({ type: 'jsonata', value: '{"a":1}' });
     });
 });

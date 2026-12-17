@@ -158,7 +158,9 @@ test('action shows the fields of its action and saves the ones included', async 
     });
     await openNode(editor, 'action-default');
     const form = editor.locator('#action-fields');
-    await expect(form.getByText('Brightness')).toBeVisible();
+    await expect(form.locator('label[for=include-brightness]')).toHaveText(
+        'Brightness',
+    );
     await expect(form.locator('#include-transition')).toHaveCount(0);
     await form.locator('#include-brightness').check();
     await form.locator('ha-ws-number-field input').first().fill('120');

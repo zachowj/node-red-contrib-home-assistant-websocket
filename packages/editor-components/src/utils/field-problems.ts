@@ -4,6 +4,8 @@
 import {
     type FieldSection,
     type FieldValue,
+    FIXED_VALUE,
+    JSONATA,
     numberConfig,
     selectOptions,
     widgetFor,
@@ -92,7 +94,7 @@ export function fieldProblems(
                 }
                 continue;
             }
-            if (entry.type === 'jsonata') {
+            if (entry.type === JSONATA) {
                 if (
                     typeof entry.value === 'string' &&
                     !expressionIsBalanced(entry.value)
@@ -101,7 +103,7 @@ export function fieldProblems(
                 }
                 continue;
             }
-            if (entry.type !== 'value') continue;
+            if (entry.type !== FIXED_VALUE) continue;
 
             const widget = widgetFor(field.selector);
             if (widget === 'number' && typeof entry.value === 'number') {

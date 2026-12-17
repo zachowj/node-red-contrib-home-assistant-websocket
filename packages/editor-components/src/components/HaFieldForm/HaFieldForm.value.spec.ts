@@ -53,16 +53,21 @@ async function mount(value: FieldValue = {}) {
     const includeBox = (name: string) =>
         el.shadowRoot!.querySelector<HTMLInputElement>(`#include-${name}`);
     const controls = () =>
-        Array.from(el.shadowRoot!.querySelectorAll('[data-control]')).map(
-            (c) => (c as HTMLElement).dataset.control,
-        );
+        Array.from(
+            el.shadowRoot!.querySelectorAll(
+                '.control:not(.off) [data-control]',
+            ),
+        ).map((c) => (c as HTMLElement).dataset.control);
     return { el, changes, includeBox, controls };
 }
 
 describe('ha-ws-field-form', () => {
-    it('shows required fields and hides unincluded optional ones', async () => {
-        const { controls, includeBox } = await mount();
+    it('shows required fields and disables unincluded optional ones', async () => {
+        const { el, controls, includeBox } = await mount();
         expect(controls()).toEqual(['transition']);
+        const off = el.shadowRoot!.querySelectorAll('.control.off');
+        expect(off.length).toBeGreaterThan(0);
+        off.forEach((c) => expect(c.hasAttribute('inert')).toBe(true));
         expect(includeBox('brightness')).not.toBeNull();
         expect(includeBox('transition')).toBeNull();
     });
@@ -120,7 +125,9 @@ describe('ha-ws-field-form', () => {
         const { el, changes } = await mount({
             transition: { type: 'value', value: 3 },
         });
-        const select = el.shadowRoot!.querySelector('ha-ws-select')!;
+        const select = el.shadowRoot!.querySelector(
+            '.control:not(.off) ha-ws-select',
+        )!;
         select.dispatchEvent(
             new CustomEvent('value-changed', {
                 detail: { value: 'msg' },
@@ -132,7 +139,9 @@ describe('ha-ws-field-form', () => {
         });
         await el.updateComplete;
 
-        const typed = el.shadowRoot!.querySelector('ha-ws-typed-input')!;
+        const typed = el.shadowRoot!.querySelector(
+            '.control:not(.off) ha-ws-typed-input',
+        )!;
         typed.dispatchEvent(
             new CustomEvent('value-changed', {
                 detail: { type: 'value', value: '' },

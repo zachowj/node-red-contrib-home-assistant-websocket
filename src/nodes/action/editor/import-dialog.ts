@@ -1,4 +1,4 @@
-import { i18n } from '../../../editor/i18n';
+import { i18n, i18nPlain } from '../../../editor/i18n';
 import {
     type CurrentValues,
     hasExistingValues,
@@ -56,7 +56,7 @@ export function openImportDialog(options: ImportDialogOptions): void {
     const text = element('textarea', {
         rows: 12,
         spellcheck: false,
-        placeholder: i18n('ha-action.import.placeholder'),
+        placeholder: i18nPlain('ha-action.import.placeholder'),
     });
     const message = element('p', { className: 'ha-action-import-message' });
     message.setAttribute('role', 'alert');

@@ -16,7 +16,10 @@ import {
     expressionIsBalanced,
     type FieldProblem,
 } from '@ha-websocket/editor-components/field-problems';
-import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
+import {
+    type FieldValue,
+    JSONATA,
+} from '@ha-websocket/editor-components/field-schema';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
@@ -132,7 +135,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             validate: (value: unknown) =>
                 Object.values((value ?? {}) as FieldValue).every(
                     (entry) =>
-                        entry.type !== 'jsonata' ||
+                        entry.type !== JSONATA ||
                         typeof entry.value !== 'string' ||
                         expressionIsBalanced(entry.value),
                 ),
@@ -204,6 +207,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const fields = element<HaFieldForm>('action-fields');
         fields.value = this.actionFields ?? {};
         fields.data = this.data;
+        // Node-RED's typed input announces changes through jQuery's trigger,
+        // which native listeners don't receive
         const data$ = $('#node-input-data');
         data$.on('change', () => {
             fields.data = String(data$.val() ?? '');
@@ -214,7 +219,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 e as CustomEvent<{ problems: FieldProblem[] }>
             ).detail;
             const broken = problems.some((p) => p.kind === 'expression');
-            $(fields).toggleClass('input-error', broken);
+            fields.classList.toggle('input-error', broken);
         });
         // the form renders at once; translations swap in when they arrive
         let labelRequest = 0;

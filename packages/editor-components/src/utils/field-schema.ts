@@ -30,9 +30,15 @@ export interface FieldSection {
     fields: FieldDef[];
 }
 
+/** The entry type of a fixed value. */
+export const FIXED_VALUE = 'value';
+
+/** The entry type of a JSONata expression. */
+export const JSONATA = 'jsonata';
+
 /** A fixed value (`value`) or the name of a dynamic source. */
 export type FieldSource =
-    'value' | 'msg' | 'flow' | 'global' | 'env' | 'jsonata';
+    typeof FIXED_VALUE | 'msg' | 'flow' | 'global' | 'env' | typeof JSONATA;
 
 export interface FieldEntry {
     type: string;
@@ -47,7 +53,7 @@ export const DYNAMIC_SOURCES: readonly FieldSource[] = [
     'flow',
     'global',
     'env',
-    'jsonata',
+    JSONATA,
 ];
 
 /** The widgets this form has a fixed-value control for. */
@@ -189,8 +195,18 @@ export function startingValue(field: FieldDef): unknown {
 /** The entry a ticked field starts with. */
 export function startingEntry(field: FieldDef): FieldEntry {
     return widgetFor(field.selector)
-        ? { type: 'value', value: startingValue(field) }
-        : { type: 'jsonata', value: '' };
+        ? { type: FIXED_VALUE, value: startingValue(field) }
+        : { type: JSONATA, value: '' };
+}
+
+/**
+ * The entry that holds a known `value` for a field: a fixed value where the
+ * field has a widget, otherwise a JSONata expression that yields it.
+ */
+export function fixedEntryFor(field: FieldDef, value: unknown): FieldEntry {
+    return widgetFor(field.selector)
+        ? { type: FIXED_VALUE, value }
+        : { type: JSONATA, value: JSON.stringify(value) };
 }
 
 /** `entries` with `name` set; the others stay as they are. */

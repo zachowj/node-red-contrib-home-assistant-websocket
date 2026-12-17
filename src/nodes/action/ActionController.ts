@@ -17,7 +17,8 @@ import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
 import { Queue, QueueItem } from './const';
 
-const ActionFieldValueType = 'value';
+/** The stored entry type of a fixed value; any other type is a dynamic source. */
+const FIXED_VALUE = 'value';
 
 interface ServiceField {
     required?: boolean;
@@ -200,7 +201,7 @@ export default class ActionController extends InputOutputController<
 
         for (const [name, field] of Object.entries(fields)) {
             const value =
-                field.type === ActionFieldValueType
+                field.type === FIXED_VALUE
                     ? field.value
                     : await this.typedInputService.getValue(
                           String(field.value ?? ''),

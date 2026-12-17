@@ -1,7 +1,7 @@
 import {
     type FieldSection,
     type FieldValue,
-    widgetFor,
+    fixedEntryFor,
 } from '@ha-websocket/editor-components/field-schema';
 import { parse } from 'yaml';
 
@@ -183,9 +183,7 @@ export function parseActionCall(
         for (const [key, value] of Object.entries(stepKeys.data)) {
             const field = known.get(key);
             if (field && !isTemplated(value)) {
-                fields[key] = widgetFor(field.selector)
-                    ? { type: 'value', value }
-                    : { type: 'jsonata', value: JSON.stringify(value) };
+                fields[key] = fixedEntryFor(field, value);
                 summary.fields.push(key);
             } else {
                 put(data, key, value);

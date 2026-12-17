@@ -1,0 +1,161 @@
+import './HaCheckboxGroup.js';
+import './HaColorField.js';
+import './HaDateTimeField.js';
+import './HaDurationField.js';
+import './HaTextArea.js';
+
+import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import { html } from 'lit';
+import { expect, fn, waitFor } from 'storybook/test';
+
+import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
+
+const meta: Meta = {
+    title: 'Extended Components/Field widgets',
+};
+export default meta;
+
+type Story = StoryObj;
+
+interface Handlers {
+    onValueChanged?: (value: unknown) => void;
+}
+const forward = (args: Handlers) => (e: CustomEvent) =>
+    args.onValueChanged?.(e.detail.value);
+
+export const CheckboxGroup: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-checkbox-group
+            label="Modes"
+            .items=${[
+                { value: '1', label: 'Low', raw: 1 },
+                { value: '2', label: 'Medium', raw: 2 },
+                { value: '3', label: 'High', raw: 3 },
+            ]}
+            .value=${[2]}
+            @value-changed=${forward(args)}
+        ></ha-ws-checkbox-group>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const group = host(canvasElement, 'ha-ws-checkbox-group');
+        const boxes = shadowAll<HTMLInputElement>(group, 'input');
+        await expect(boxes.map((b) => b.checked)).toEqual([false, true, false]);
+        await userEvent.click(boxes[2]);
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([2, 3]),
+        );
+    },
+};
+
+export const ColorField: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-color-field
+            label="Color"
+            .value=${[255, 0, 0]}
+            @value-changed=${forward(args)}
+        ></ha-ws-color-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-color-field');
+        const text = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(text.value).toBe('255, 0, 0');
+        await retype(userEvent, text, '0, 128, 255');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([0, 128, 255]),
+        );
+    },
+};
+
+export const DateField: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-datetime-field
+            label="Date"
+            kind="date"
+            .value=${'2026-03-04'}
+            @value-changed=${forward(args)}
+        ></ha-ws-datetime-field>`,
+    play: async ({ args, canvasElement }) => {
+        const field = host(canvasElement, 'ha-ws-datetime-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(input.value).toBe('2026-03-04');
+        input.value = '2026-05-06';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith('2026-05-06'),
+        );
+    },
+};
+
+export const TimeFieldWithExpression: Story = {
+    render: () =>
+        html`<ha-ws-datetime-field
+            label="Time"
+            kind="time"
+            .value=${'{{ now() }}'}
+        ></ha-ws-datetime-field>`,
+    play: async ({ canvasElement }) => {
+        const field = host(canvasElement, 'ha-ws-datetime-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        // a value the input cannot show is kept, not shown
+        await expect(input.value).toBe('');
+    },
+};
+
+export const DurationField: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-duration-field
+            label="Duration"
+            .value=${{ hours: 0, minutes: 1, seconds: 0 }}
+            @value-changed=${forward(args)}
+        ></ha-ws-duration-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-duration-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(input.value).toBe('00:01:00');
+        await retype(userEvent, input, '00:05:00');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith(
+                expect.objectContaining({ minutes: 5 }),
+            ),
+        );
+    },
+};
+
+export const DurationFieldInvalidDraft: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-duration-field
+            label="Duration"
+            @value-changed=${forward(args)}
+        ></ha-ws-duration-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-duration-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        await retype(userEvent, input, 'soon');
+        await waitFor(() =>
+            expect(input.getAttribute('aria-invalid')).toBe('true'),
+        );
+        await expect(args.onValueChanged).not.toHaveBeenCalled();
+    },
+};
+
+export const TextArea: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-textarea-field
+            label="Message"
+            .value=${'line one'}
+            @value-changed=${forward(args)}
+        ></ha-ws-textarea-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-textarea-field');
+        const area = shadow<HTMLTextAreaElement>(field, 'textarea');
+        await expect(area.value).toBe('line one');
+        await userEvent.type(area, '!');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith('line one!'),
+        );
+    },
+};
