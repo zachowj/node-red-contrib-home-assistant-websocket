@@ -27,6 +27,12 @@
       "value": "Value"
     },
     "picker": {
+      "add": "Add",
+      "addArea": "Add area",
+      "addDevice": "Add device",
+      "addEntity": "Add entity",
+      "addFloor": "Add floor",
+      "addLabel": "Add label",
       "clear": "Clear",
       "copy": "Copy ID",
       "empty": "No items available.",

@@ -1,5 +1,6 @@
 import type { HaDataKind, HaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
+import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
     type HaSelectorItem,
@@ -17,6 +18,10 @@ import {
  * @tag ha-ws-label-selector
  */
 export class HaLabelSelector extends HaRegistrySelector {
+    protected override get _addLabel() {
+        return t('picker.addLabel');
+    }
+
     protected override readonly _kinds: readonly HaDataKind[] = ['labels'];
 
     protected override _itemsFrom(

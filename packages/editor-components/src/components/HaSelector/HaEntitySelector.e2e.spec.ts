@@ -344,75 +344,93 @@ describe('picker values filled in at runtime', () => {
 });
 
 describe('picker multi-select', () => {
-    const chips = (el: HaEntitySelector) =>
-        [...root(el).querySelectorAll('.chip-label')].map((c) => c.textContent);
-    const removeButtons = (el: HaEntitySelector) => [
-        ...root(el).querySelectorAll<HTMLButtonElement>('.chip-remove'),
+    const rows = (el: HaEntitySelector) =>
+        [...root(el).querySelectorAll('.entry .name')].map(
+            (c) => c.textContent,
+        );
+    const rowFields = (el: HaEntitySelector) => [
+        ...root(el).querySelectorAll<HTMLButtonElement>('.entry-field'),
     ];
-    const selected = (el: HaEntitySelector) =>
-        options(el)
-            .filter((o) => o.getAttribute('aria-selected') === 'true')
-            .map((o) => o.getAttribute('data-value'));
+    const removeButtons = (el: HaEntitySelector) => [
+        ...root(el).querySelectorAll<HTMLButtonElement>('.entry-remove'),
+    ];
     const two = ['light.kitchen', 'lock.front_door'];
+    const shut = (el: HaEntitySelector) =>
+        expect.poll(() => dialog(el).matches(':popover-open')).toBe(false);
+    const shown = (el: HaEntitySelector) =>
+        expect.poll(() => dialog(el).matches(':popover-open')).toBe(true);
 
-    it('shows a chip per value and no copy button', async () => {
+    it('shows a row per value, each with a remove button, and no copy button', async () => {
         const { el } = await mount({ multiple: true, value: two });
-        expect(chips(el)).toEqual(['Kitchen Light', 'Front Door']);
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
         expect(removeButtons(el).map((b) => b.ariaLabel)).toEqual([
             'Remove Kitchen Light',
             'Remove Front Door',
         ]);
         expect(root(el).querySelector('.copy')).toBeNull();
+        expect(field(el).textContent).toContain('Add entity');
     });
 
-    it('stays open and toggles values in a multi-selectable list', async () => {
+    it('adds a row below the others and closes after the pick', async () => {
         const { el, changes } = await mount({ multiple: true, value: two });
         await open(el);
-        const list = root(el).querySelector('[role="listbox"]')!;
-        expect(list.getAttribute('aria-multiselectable')).toBe('true');
-        await expect.poll(() => selected(el)).toEqual(two);
-
+        // the new row is empty until picked
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
+        expect(root(el).querySelectorAll('.entry')).toHaveLength(3);
         await userEvent.keyboard('{ArrowDown}{Enter}');
-        await expect.poll(() => chips(el).length).toBe(3);
-        expect(isOpen(el)).toBe(true);
-        expect(focused(el)).toBe(search(el));
-        await expect.poll(() => active(el)).toBe('light.living_room');
-
-        await userEvent.keyboard('{Enter}');
-        await expect.poll(() => chips(el).length).toBe(2);
-        expect(changes).toEqual([[...two, 'light.living_room'], two]);
+        await shut(el);
+        await expect.poll(() => rows(el).length).toBe(3);
+        expect(changes).toEqual([[...two, 'light.living_room']]);
+        expect(root(el).querySelectorAll('.entry')).toHaveLength(3);
     });
 
-    it('removes the last chip with Backspace in an empty search only', async () => {
+    it('drops the new row when closed without a pick', async () => {
         const { el, changes } = await mount({ multiple: true, value: two });
         await open(el);
-        await userEvent.keyboard('k{Backspace}');
+        await userEvent.keyboard('{Escape}');
+        await shut(el);
+        await expect
+            .poll(() => root(el).querySelectorAll('.entry').length)
+            .toBe(2);
         expect(changes).toEqual([]);
-        await userEvent.keyboard('{Backspace}');
-        expect(el.value).toEqual(['light.kitchen']);
     });
 
-    it('moves between chips and the field with the arrows', async () => {
-        const { el } = await mount({ multiple: true, value: two });
-        field(el).focus();
-        await userEvent.keyboard('{ArrowLeft}');
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[1]);
-        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[0]);
-        expect(removeButtons(el).map((b) => b.tabIndex)).toEqual([0, -1]);
-        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
-        await expect.poll(() => focused(el)).toBe(field(el));
+    it('changes one row with its own picker', async () => {
+        const { el, changes } = await mount({ multiple: true, value: two });
+        rowFields(el)[1].click();
+        await shown(el);
+        await expect.poll(() => focused(el)).toBe(search(el));
+        await expect.poll(() => active(el)).toBe('lock.front_door');
+        await userEvent.keyboard('{ArrowUp}{Enter}');
+        await shut(el);
+        expect(changes).toEqual([['light.kitchen', 'light.living_room']]);
     });
 
-    it('removes a focused chip and keeps focus nearby', async () => {
+    it('keeps an id once', async () => {
+        const { el, changes } = await mount({ multiple: true, value: two });
+        rowFields(el)[0].click();
+        await shown(el);
+        await expect.poll(() => focused(el)).toBe(search(el));
+        await userEvent.keyboard('Front{Enter}');
+        await shut(el);
+        expect(changes).toEqual([]);
+    });
+
+    it('removes a row with its button, keeping focus nearby', async () => {
         const { el } = await mount({ multiple: true, value: two });
-        removeButtons(el)[0].focus();
-        await userEvent.keyboard('{Delete}');
+        removeButtons(el)[0].click();
         expect(el.value).toEqual(['lock.front_door']);
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[0]);
-        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => focused(el) === rowFields(el)[0]).toBe(true);
+        removeButtons(el)[0].click();
         expect(el.value).toEqual([]);
         await expect.poll(() => focused(el)).toBe(field(el));
+    });
+
+    it('removes a focused row with Delete', async () => {
+        const { el } = await mount({ multiple: true, value: two });
+        rowFields(el)[0].focus();
+        await userEvent.keyboard('{Delete}');
+        expect(el.value).toEqual(['lock.front_door']);
     });
 });
 
@@ -420,8 +438,8 @@ describe('picker edge cases', () => {
     it('never takes away a selected id through "Use …"', async () => {
         const { el, changes } = await mount({ multiple: true, value: [] });
         await open(el);
-        await userEvent.keyboard('zzz.custom{Enter}');
-        await expect.poll(() => names(el)).toEqual([]);
+        await userEvent.keyboard('zzz.custom');
+        await expect.poll(() => names(el)).toEqual(['Use “zzz.custom”']);
         await userEvent.keyboard('{Enter}');
         expect(el.value).toEqual(['zzz.custom']);
         expect(changes).toEqual([['zzz.custom']]);
@@ -438,7 +456,7 @@ describe('picker edge cases', () => {
         await expect.poll(() => active(el)).toBe('light.living_room');
     });
 
-    it('focuses the field, not a chip, on focus()', async () => {
+    it('focuses the add button, not a row, on focus()', async () => {
         const { el } = await mount({
             multiple: true,
             value: ['light.kitchen'],

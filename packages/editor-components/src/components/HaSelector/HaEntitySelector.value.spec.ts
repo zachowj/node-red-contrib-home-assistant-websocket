@@ -35,7 +35,7 @@ async function mount(props: Partial<HaEntitySelector> = {}) {
 const field = (el: HaEntitySelector) =>
     el.shadowRoot!.querySelector<HTMLElement>('#control')!;
 const chips = (el: HaEntitySelector) =>
-    [...el.shadowRoot!.querySelectorAll('.chip-label')].map(
+    [...el.shadowRoot!.querySelectorAll('.entry .name')].map(
         (chip) => chip.textContent,
     );
 
@@ -59,12 +59,12 @@ describe('ha-ws-entity-selector hover text', () => {
         expect(field(el).hasAttribute('title')).toBe(false);
     });
 
-    it('gives the name and id on each chip, and none on the field', async () => {
+    it('gives the name and id on each row, and none on the add button', async () => {
         const { el } = await mount({
             multiple: true,
             value: ['light.kitchen'],
         });
-        const chip = el.shadowRoot!.querySelector<HTMLElement>('.chip')!;
+        const chip = el.shadowRoot!.querySelector<HTMLElement>('.entry')!;
         expect(chip.title).toBe('Kitchen Light\nlight.kitchen');
         expect(field(el).hasAttribute('title')).toBe(false);
     });
@@ -252,12 +252,12 @@ describe('ha-ws-entity-selector with a data source', () => {
         expect(shown(el, '.not-found')).toBeUndefined();
     });
 
-    it('marks the unknown chips only', async () => {
+    it('marks the unknown rows only', async () => {
         const { el } = await mountOn('one', {
             multiple: true,
             value: ['light.kitchen', 'sensor.gone'],
         });
-        const marked = [...el.shadowRoot!.querySelectorAll('.chip')].map(
+        const marked = [...el.shadowRoot!.querySelectorAll('.entry')].map(
             (chip) => !!chip.querySelector('.not-found'),
         );
         expect(marked).toEqual([false, true]);

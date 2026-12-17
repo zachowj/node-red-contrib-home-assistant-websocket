@@ -143,12 +143,6 @@ export class HaFieldForm extends LitElement {
             user-select: none;
         }
 
-        /* a multiple picker stacks its chips above the input: the source button
-           stays level with the input, not the first chip */
-        .control.stacked > ha-ws-select {
-            align-self: flex-end;
-        }
-
         .widget {
             flex: 1 1 0;
             min-width: 0;

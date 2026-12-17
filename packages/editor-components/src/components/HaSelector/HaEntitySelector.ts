@@ -11,6 +11,7 @@ import type {
 import { defineElement } from '../../utils/define-element.js';
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { entityIconPath, svgIcon } from '../../utils/entity-icon.js';
+import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
     type HaSelectorItem,
@@ -83,6 +84,10 @@ export class HaEntitySelector extends HaRegistrySelector {
             }
         `,
     ];
+
+    protected override get _addLabel() {
+        return t('picker.addEntity');
+    }
 
     protected override readonly _kinds: readonly HaDataKind[] = [
         'entities',

@@ -258,7 +258,7 @@ export const Multiple: Story = {
     play: async ({ canvasElement, userEvent }) => {
         const el = selector(canvasElement);
         const chips = () =>
-            shadowAll(el, '.chip-label').map((c) => c.textContent);
+            shadowAll(el, '.entry .name').map((c) => c.textContent);
         await expect(chips()).toEqual(['Kitchen Light', 'sensor.gone']);
         await openPicker(userEvent, el);
         const option = await waitFor(() =>
@@ -271,6 +271,11 @@ export const Multiple: Story = {
                 'sensor.gone',
                 'Garage Door',
             ]),
+        );
+        // a row has its own picker and its own remove button
+        await userEvent.click(shadow(el, '.entry-remove')!);
+        await waitFor(() =>
+            expect(chips()).toEqual(['sensor.gone', 'Garage Door']),
         );
     },
 };

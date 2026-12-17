@@ -649,7 +649,7 @@ describe('source button alignment', () => {
         expect(buttons[0]).toBeCloseTo(buttons[1], 1);
     });
 
-    it('stays level with the input of a multiple picker, not the chips', async () => {
+    it('stays level with the first row of a multiple picker', async () => {
         const { el, widget } = await mount(
             { selector: { entity: { multiple: true } } },
             {
@@ -664,6 +664,10 @@ describe('source button alignment', () => {
             .shadowRoot!.querySelector('.control > ha-ws-select')!
             .getBoundingClientRect();
         const picker = widget('ha-ws-entity-selector').getBoundingClientRect();
-        expect(button.bottom).toBeCloseTo(picker.bottom, 0);
+        const first = widget('ha-ws-entity-selector')
+            .shadowRoot!.querySelector('.entry')!
+            .getBoundingClientRect();
+        expect(button.top).toBeCloseTo(first.top, 0);
+        expect(picker.height).toBeGreaterThan(first.height * 3);
     });
 });
