@@ -20,12 +20,13 @@ pnpm test:browser       # lib browser tests, then build, then the editor e2e sui
 pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
 pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 5 minutes)
 pnpm bench:states       # state-map benchmarks (test/performance)
+pnpm tray-shot [--seeded] <node id>...   # build, then save a PNG of each fixture node's edit tray (test-results/tray-shots/)
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
 pnpm docs:dev           # VuePress docs site in docs/
 ```
 
-There is no separate type-check script; run `pnpm tsc --noEmit` (server config) when you need one. Husky runs `pnpm test` before each commit and `pnpm run lint` plus `pnpm run test` before each push; lint-staged auto-fixes staged files. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
+There is no separate type-check script; run `pnpm tsc --noEmit` (server config) when you need one. Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
 
 Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and double quotes in JSON/MD/YAML. Imports are sorted by `eslint-plugin-simple-import-sort`.
 
@@ -89,6 +90,7 @@ A `@playwright/test` suite against a real Node-RED that loads this package from 
 - Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
 - `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.
 - `tray-check/` is a test-only node that hosts lib components in a real tray. Add each new component to it.
+- To see a layout you changed, run `pnpm tray-shot` and Read the PNG. The seed's `light.turn_on` has no fields, so to see an action field form add the fields you need to `seed.ts`.
 
 ### Editor components package
 
