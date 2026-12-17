@@ -38,6 +38,15 @@ export class HaCheckboxGroup extends FormRow {
                 width: auto;
                 padding: 0;
             }
+            /* a bare row hides its own label, not the options' */
+            :host([bare]) .options label {
+                position: static;
+                width: auto;
+                height: auto;
+                overflow: visible;
+                clip-path: none;
+                white-space: normal;
+            }
             input {
                 margin: 0;
             }

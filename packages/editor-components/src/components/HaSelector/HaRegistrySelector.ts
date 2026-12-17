@@ -109,6 +109,12 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** Shown when nothing is selected. */
     @property() placeholder = '';
 
+    /**
+     * With `multiple`: always an empty row below the chosen ones, in place of
+     * the add button. Filling it adds another empty row.
+     */
+    @property({ type: Boolean }) growing = false;
+
     @property({ type: Boolean, reflect: true }) disabled = false;
 
     /** The server config whose data the selector offers. */
@@ -655,23 +661,30 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     private _renderAdd() {
         const adding =
             this._opened && this._editIndex === this._selected.length;
-        return adding
+        return adding || this.growing
             ? html`<div class="entry">
                   <button
                       id="control"
                       type="button"
                       class="entry-field"
+                      data-index=${this._selected.length}
                       role="combobox"
                       aria-haspopup="dialog"
-                      aria-expanded="true"
+                      aria-expanded=${adding ? 'true' : 'false'}
                       aria-controls="dialog"
                       aria-label=${this._addLabel}
+                      aria-invalid=${this.invalid}
+                      aria-required=${this.requiredState}
                       aria-describedby=${this.describedBy}
+                      ?disabled=${this.disabled}
                       @click=${this._onFieldClick}
                       @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
                   >
                       <span class="selection placeholder"
-                          >${this.placeholder || this._addLabel}</span
+                          >${
+                              this.placeholder ||
+                              (this.growing ? '' : this._addLabel)
+                          }</span
                       >
                   </button>
                   <span class="entry-arrow" aria-hidden="true">

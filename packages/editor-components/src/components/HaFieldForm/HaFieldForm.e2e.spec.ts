@@ -1018,3 +1018,31 @@ describe('suggestion hints', () => {
         expect(hint(el)).toBe('No items available.');
     });
 });
+
+describe('multiple selectors and checkbox rows', () => {
+    it('always has one empty picker below the chosen entities', async () => {
+        const { el } = await mount(
+            { selector: { entity: { multiple: true } } },
+            { f: { type: 'value', value: ['light.a'] } },
+        );
+        const picker = el.shadowRoot!.querySelector('ha-ws-entity-selector')!;
+        await (picker as unknown as { updateComplete: Promise<unknown> })
+            .updateComplete;
+        const root = picker.shadowRoot!;
+        expect(root.querySelectorAll('.entry-field')).toHaveLength(2);
+        expect(root.querySelector('button.add')).toBeNull();
+    });
+
+    it('shows the options of a multi-select', async () => {
+        const { widget } = await mount({
+            selector: { select: { multiple: true, options: ['a', 'b'] } },
+        });
+        const labels = widget(
+            'ha-ws-checkbox-group',
+        ).shadowRoot!.querySelectorAll<HTMLElement>('.options label');
+        expect(labels).toHaveLength(2);
+        for (const label of labels) {
+            expect(label.getBoundingClientRect().height).toBeGreaterThan(8);
+        }
+    });
+});

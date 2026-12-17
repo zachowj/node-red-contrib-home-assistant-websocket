@@ -11,10 +11,11 @@ import {
     type SelectLike,
     shadow,
 } from '../../test-helpers/play.js';
-import type {
-    FieldDef,
-    FieldSection,
-    FieldValue,
+import {
+    type FieldDef,
+    type FieldSection,
+    type FieldValue,
+    initialValue,
 } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
 
@@ -79,6 +80,30 @@ function seed() {
     return fake;
 }
 
+/**
+ * What picking the action fills in: a dropdown starts on its first option, so
+ * the stories show it that way unless they store a value of their own.
+ */
+function withInitialValues(
+    schema: FieldSection[],
+    value: FieldValue,
+): FieldValue {
+    const filled: FieldValue = { ...value };
+    for (const { fields } of schema) {
+        for (const field of fields) {
+            const initial = initialValue(field);
+            if (
+                field.required &&
+                initial !== undefined &&
+                !filled[field.name]
+            ) {
+                filled[field.name] = { type: 'value', value: initial };
+            }
+        }
+    }
+    return filled;
+}
+
 const meta: Meta<Args> = {
     title: 'Home Assistant/Field form/Selectors',
     args: { value: {}, onChange: fn() },
@@ -89,7 +114,7 @@ const meta: Meta<Args> = {
         html`<ha-ws-field-form
             server-id="demo"
             .schema=${args.schema}
-            .value=${args.value}
+            .value=${withInitialValues(args.schema, args.value)}
             @change=${(e: CustomEvent) => args.onChange?.(e.detail.value)}
         ></ha-ws-field-form>`,
 };

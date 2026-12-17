@@ -169,8 +169,20 @@ export class HaFieldForm extends LitElement {
             font-style: italic;
         }
 
+        /* a lone combobox has no typed-input box around it to draw its border */
+        ha-ws-combobox {
+            box-sizing: border-box;
+            min-height: 34px;
+            border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+            border-radius: 4px;
+            background: var(--red-ui-form-input-background, #fff);
+        }
+
         .constant {
-            align-self: center;
+            /* on the label's line: the same 7px of padding */
+            display: block;
+            align-self: flex-start;
+            padding: 7px 0;
             font-family: var(--red-ui-monospace-font, monospace);
         }
 
@@ -498,6 +510,7 @@ export class HaFieldForm extends LitElement {
                     .label=${field.label}
                     .serverId=${this.serverId}
                     .multiple=${multiple}
+                    growing
                     .domain=${domain}
                     .filters=${filters}
                     .include=${include}
@@ -601,6 +614,7 @@ export class HaFieldForm extends LitElement {
                     .label=${field.label}
                     .serverId=${this.serverId}
                     .multiple=${multiple}
+                    growing
                     .value=${value ?? (multiple ? [] : '')}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
