@@ -880,11 +880,13 @@ describe('validation', () => {
         return { el, events, text };
     }
 
-    it('hints a required field with no value, quietly', async () => {
+    it('marks a required field with an asterisk, not a hint', async () => {
         const { events, text, el } = await mountValidated([
             { required: true, selector: { text: {} } },
         ]);
-        expect(text()).toContain('Required');
+        expect(el.shadowRoot!.querySelector('.star')?.textContent).toBe('*');
+        expect(el.shadowRoot!.querySelector('.problem')).toBeNull();
+        expect(text()).not.toContain('Required');
         expect(events.at(-1)).toMatchObject([{ name: 'f0', kind: 'required' }]);
         expect(el.shadowRoot!.querySelector('[role=alert]')).toBeNull();
     });

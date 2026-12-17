@@ -159,6 +159,7 @@
     },
     "fieldForm": {
       "include": "Include __name__",
+      "requiredMark": "(required)",
       "unsupported": "Not supported by the current targets",
       "problem": {
         "required": "Required",

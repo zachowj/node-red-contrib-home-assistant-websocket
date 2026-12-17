@@ -88,7 +88,7 @@ A source that gives no value (a missing path, an empty expression, an unset envi
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
 
-A required field without a value shows a hint but doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node reports an error. An invalid JSONata expression in a field marks the node invalid.
+A required field is marked with an asterisk on its label. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node reports an error. An invalid JSONata expression in a field marks the node invalid.
 
 ### Import from Home Assistant
 

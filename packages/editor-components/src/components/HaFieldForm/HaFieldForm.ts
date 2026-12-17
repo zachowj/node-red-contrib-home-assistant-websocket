@@ -121,8 +121,9 @@ export class HaFieldForm extends LitElement {
             overflow-wrap: anywhere;
         }
 
-        /* the include checkbox: a column of its own after the control, empty on
-           a required field, so every row's input ends in the same place */
+        /* the include checkbox: a column of its own after the control, only on
+           a field that can be left out, so a required field's input runs
+           to the row's edge */
         .tick {
             /* first in the DOM so it is first in tab order, last on screen */
             order: 3;
@@ -201,8 +202,21 @@ export class HaFieldForm extends LitElement {
             font-size: 0.85em;
         }
 
-        .problem.required {
-            opacity: 0.8;
+        .star {
+            margin-left: 2px;
+            color: var(
+                --nrwc-error-color,
+                var(--red-ui-text-color-error, #c00)
+            );
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip-path: inset(50%);
+            white-space: nowrap;
         }
 
         .problem.value {
@@ -787,12 +801,19 @@ export class HaFieldForm extends LitElement {
                 <div class="name">
                     <label for=${checkbox ? `include-${field.name}` : nothing}
                         >${field.label}</label
-                    >
+                    >${
+                        field.required
+                            ? html`<span class="star" aria-hidden="true">*</span
+                                  ><span class="sr-only"
+                                      >${t('fieldForm.requiredMark')}</span
+                                  >`
+                            : nothing
+                    }
                 </div>
-                <div class="tick">
-                    ${
-                        checkbox
-                            ? html`<input
+                ${
+                    checkbox
+                        ? html`<div class="tick">
+                              <input
                                   type="checkbox"
                                   id=${`include-${field.name}`}
                                   aria-label=${t('fieldForm.include', {
@@ -805,10 +826,10 @@ export class HaFieldForm extends LitElement {
                                           (e.target as HTMLInputElement)
                                               .checked,
                                       )}
-                              />`
-                            : nothing
-                    }
-                </div>
+                              />
+                          </div>`
+                        : nothing
+                }
                 <div
                     class="control ${showControl ? '' : 'off'} ${
                         this._isStacked(field) ? 'stacked' : ''
@@ -826,7 +847,12 @@ export class HaFieldForm extends LitElement {
                     : nothing
             }
             ${this._problems
-                .filter((problem) => problem.name === field.name)
+                // a missing required value is marked by the label's asterisk
+                .filter(
+                    (problem) =>
+                        problem.name === field.name &&
+                        problem.kind !== 'required',
+                )
                 .map(
                     (problem) =>
                         html`<div
