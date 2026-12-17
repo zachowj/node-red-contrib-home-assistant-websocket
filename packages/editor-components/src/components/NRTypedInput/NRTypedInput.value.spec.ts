@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* eslint-disable @vitest/expect-expect -- `unchanged()` asserts */
+/* eslint-disable vitest/expect-expect -- `unchanged()` asserts */
 import jQuery from 'jquery';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 

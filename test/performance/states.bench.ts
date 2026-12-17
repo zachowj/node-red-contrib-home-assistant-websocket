@@ -1,4 +1,4 @@
-/* eslint-disable @vitest/expect-expect, @vitest/valid-title */
+/* eslint-disable vitest/expect-expect, vitest/valid-title */
 /*
  * State-map benchmarks (`pnpm bench:states`).
  *

@@ -92,7 +92,7 @@ A `@playwright/test` suite against a real Node-RED that loads this package from 
 
 ### Editor components package
 
-`packages/editor-components/` (`@ha-websocket/editor-components`, private, ADR 0002) holds the Lit components. Root `pnpm test` runs only its Node unit tests (`*.spec.ts`); its Storybook and `*.e2e.spec.ts` browser projects run via `pnpm --filter @ha-websocket/editor-components test:browser`. `pnpm lint` covers it with package-scoped overrides in its `.eslintrc.cjs`. See the package's own `CLAUDE.md`.
+`packages/editor-components/` (`@ha-websocket/editor-components`, private, ADR 0002) holds the Lit components. Root `pnpm test` runs only its Node unit tests (`*.spec.ts`); its Storybook and `*.e2e.spec.ts` browser projects run via `pnpm --filter @ha-websocket/editor-components test:browser`. `pnpm lint` covers it with package-scoped overrides in its `eslint.config.mjs`. See the package's own `CLAUDE.md`.
 
 ## Agent skills
 
