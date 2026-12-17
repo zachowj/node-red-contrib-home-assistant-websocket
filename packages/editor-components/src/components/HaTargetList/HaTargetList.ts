@@ -13,7 +13,7 @@ import { html, literal } from 'lit/static-html.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
-import type { AddMenu } from '../NREditableList/NREditableList.js';
+import type { AddButton, AddMenu } from '../NREditableList/NREditableList.js';
 import type { MatchType } from './HaMatchPreview.js';
 
 const PICKERS = {
@@ -43,6 +43,8 @@ interface Row {
     type: TargetType;
     text: string;
 }
+
+const newRow = (type: TargetType): Row => ({ type, text: '' });
 
 /**
  * What a node saves of a target list's `value`: each of the `types` it offers,
@@ -198,35 +200,50 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         </div>`;
     }
 
-    private _addMenu(): AddMenu<Row> {
+    /** The kinds the node offers that the action leaves ids to pick. */
+    private _availableTypes(): TargetType[] {
+        return this.types.filter(
+            (type) => this.allowedIds?.[type]?.length !== 0,
+        );
+    }
+
+    private _addControls() {
+        const kinds = this.addMenu ? this._availableTypes() : this.types;
+        // one kind left is its own button; none, a disabled menu button
+        if (!this.addMenu || kinds.length === 1) {
+            return {
+                addButtons: kinds.map((type) => ({
+                    label: t(`targets.add.${type}`),
+                    createItem: (): Row => newRow(type),
+                })),
+            };
+        }
         return {
-            label: t('targets.addMenu'),
-            emptyTitle: t('targets.menuEmpty'),
-            items: this.types
-                .filter((type) => this.allowedIds?.[type]?.length !== 0)
-                .map((type) => ({
+            addMenu: {
+                label: t('targets.addMenu'),
+                emptyTitle: t('targets.menuEmpty'),
+                items: kinds.map((type) => ({
                     value: type,
                     label: t(`targets.kind.${type}`),
                 })),
-            createItem: (type) => ({ type: type as TargetType, text: '' }),
+                createItem: (type: string): Row => newRow(type as TargetType),
+            } satisfies AddMenu<Row>,
         };
     }
 
     override render() {
         // `renderItem` is a new function on each render so that the rows follow
         // the server and its data.
+        const controls = this._addControls() as {
+            addButtons?: AddButton<Row>[];
+            addMenu?: AddMenu<Row>;
+        };
         return html`<ha-ws-editable-list
             label=${this.label}
             .value=${this._rows}
-            .addButtons=${
-                this.addMenu
-                    ? undefined
-                    : this.types.map((type) => ({
-                          label: t(`targets.add.${type}`),
-                          createItem: (): Row => ({ type, text: '' }),
-                      }))
-            }
-            .addMenu=${this.addMenu ? this._addMenu() : undefined}
+            .addButtons=${controls.addButtons}
+            .addMenu=${controls.addMenu}
+            .focusNewRow=${this.addMenu}
             .renderItem=${(
                 row: Row,
                 _index: number,

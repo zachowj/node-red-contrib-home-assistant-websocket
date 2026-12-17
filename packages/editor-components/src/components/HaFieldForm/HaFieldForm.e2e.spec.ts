@@ -1063,3 +1063,26 @@ describe('boolean row alignment', () => {
         expect(Math.abs(middle(box) - middle(source))).toBeLessThan(1.5);
     });
 });
+
+describe('include checkbox', () => {
+    it('comes before the control in tab order and after it on screen', async () => {
+        const form = await mount({
+            selector: { text: null },
+            required: false,
+        });
+        const row =
+            form.el.shadowRoot!.querySelector<HTMLElement>(
+                '.tick',
+            )!.parentElement!;
+        const tick = row.querySelector<HTMLElement>('.tick')!;
+        const control = row.querySelector<HTMLElement>('.control')!;
+
+        expect(
+            tick.compareDocumentPosition(control) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(tick.getBoundingClientRect().left).toBeGreaterThan(
+            control.getBoundingClientRect().left,
+        );
+    });
+});

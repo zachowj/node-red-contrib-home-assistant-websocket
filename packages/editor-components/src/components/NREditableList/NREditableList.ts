@@ -83,6 +83,9 @@ export class NREditableList<T = string> extends ValueElementMixin<
     @property({ attribute: false }) createItem: () => T = () => '' as T;
     @property({ attribute: false }) addButtons?: AddButton<T>[];
     @property({ attribute: false }) addMenu?: AddMenu<T>;
+    /** Moves focus to a new row's first control when it is added. */
+    @property({ type: Boolean, attribute: 'focus-new-row' }) focusNewRow =
+        false;
 
     @state() private _menuOpen = false;
 
@@ -273,6 +276,12 @@ export class NREditableList<T = string> extends ValueElementMixin<
     }
 
     protected override updated() {
+        // the menu's trigger is rendered with it
+        const menu = this.renderRoot.querySelector('ha-ws-menu');
+        const trigger =
+            this.renderRoot.querySelector<HTMLElement>('.menu-add') ?? null;
+        if (menu && menu.anchor !== trigger) menu.anchor = trigger;
+
         if (!this.sortable) {
             this._destroySortable();
             return;
@@ -348,20 +357,29 @@ export class NREditableList<T = string> extends ValueElementMixin<
         );
     }
 
-    private async _addFromMenu(value: string) {
+    /** Adds a row for the menu's item, and focuses it like any other add. */
+    private _addFromMenu(value: string) {
         const menu = this.addMenu;
         if (!menu) return;
         this._menuOpen = false;
-        this._add(() => menu.createItem(value));
+        this._addRow(() => menu.createItem(value), true);
+    }
+
+    private async _addRow(createItem: () => T, focus = this.focusNewRow) {
+        this._add(createItem);
+        if (!focus) return;
         await this.updateComplete;
-        const row = this._row(this._keys[this._keys.length - 1]);
-        const first = row?.querySelector<HTMLElement>(':scope > .content > *');
-        first?.focus({ preventScroll: true });
-        // a row of plain controls: the host isn't focusable
-        if (!first || first.matches(':not(:focus-within)')) {
-            row?.querySelector<HTMLElement>(
-                ':scope > .content input, :scope > .content select',
-            )?.focus({ preventScroll: true });
+        const content = this._row(
+            this._keys[this._keys.length - 1],
+        )?.querySelector<HTMLElement>(':scope > .content');
+        (content?.firstElementChild as HTMLElement | null)?.focus({
+            preventScroll: true,
+        });
+        // a row of plain controls: its container isn't focusable
+        if (content && !content.matches(':focus-within')) {
+            content
+                .querySelector<HTMLElement>('input, select, button')
+                ?.focus({ preventScroll: true });
         }
     }
 
@@ -380,7 +398,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
                     html`<button
                         type="button"
                         class="add"
-                        @click=${() => this._add(createItem)}
+                        @click=${() => this._addRow(createItem)}
                     >
                         + ${label}
                     </button>`,
@@ -394,10 +412,9 @@ export class NREditableList<T = string> extends ValueElementMixin<
                 title=${empty && menu.emptyTitle ? menu.emptyTitle : nothing}
                 @click=${() => (this._menuOpen = !this._menuOpen)}
             >
-                + ${menu.label} <span aria-hidden="true">▾</span>
+                + ${menu.label}
             </button>
             <ha-ws-menu
-                .anchor=${this.renderRoot.querySelector('.menu-add')}
                 .items=${menu.items}
                 .open=${this._menuOpen && !empty}
                 @menu-select=${(e: CustomEvent<MenuSelectDetail>) =>

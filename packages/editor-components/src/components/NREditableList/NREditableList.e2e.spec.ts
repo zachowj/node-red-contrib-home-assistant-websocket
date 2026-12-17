@@ -240,3 +240,79 @@ describe('ha-ws-editable-list events and slot', () => {
         expect(b.bottom).toBeLessThanOrEqual(list.getBoundingClientRect().top);
     });
 });
+
+describe('ha-ws-editable-list add menu', () => {
+    async function mountMenu(items = [{ value: 'a', label: 'Kind A' }]) {
+        const fx = await mount([]);
+        fx.list.addMenu = {
+            label: 'Add thing',
+            emptyTitle: 'Nothing to add',
+            items: [...items, { value: 'b', label: 'Kind B' }],
+            createItem: (value) => `${value}:`,
+        };
+        fx.list.focusNewRow = false;
+        await fx.list.updateComplete;
+        return fx;
+    }
+
+    const trigger = (fx: Fixture) => all<HTMLButtonElement>(fx, '.menu-add')[0];
+    const menuItems = (fx: Fixture) =>
+        [...fx.list.shadowRoot!.querySelectorAll('ha-ws-menu')].flatMap((m) => [
+            ...m.shadowRoot!.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+        ]);
+
+    it('opens a menu from one button and adds the chosen kind, focusing its row', async () => {
+        const fx = await mountMenu();
+        expect(all(fx, 'button.add')).toHaveLength(1);
+
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+        expect(menuItems(fx).map((i) => i.textContent?.trim())).toEqual([
+            'Kind A',
+            'Kind B',
+        ]);
+
+        await userEvent.click(menuItems(fx)[1]);
+        await fx.list.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(fx.changes).toEqual([['b:']]);
+        expect(focused(fx)).toBe(all(fx, 'input')[0]);
+    });
+
+    it('adds from the keyboard and offers the same kind again', async () => {
+        const fx = await mountMenu();
+        trigger(fx).focus();
+
+        for (let i = 0; i < 2; i++) {
+            await press(fx, '{Enter}');
+            await fx.list.updateComplete;
+            await press(fx, '{Enter}');
+            await new Promise((resolve) => setTimeout(resolve, 50));
+            trigger(fx).focus();
+        }
+
+        expect(fx.changes.at(-1)).toEqual(['a:', 'a:']);
+    });
+
+    it('returns focus to the button on Escape without adding', async () => {
+        const fx = await mountMenu();
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+
+        await press(fx, '{Escape}');
+        await new Promise((resolve) => setTimeout(resolve, 50));
+
+        expect(fx.changes).toEqual([]);
+        expect(focused(fx)).toBe(trigger(fx));
+    });
+
+    it('disables the button, with its tooltip, when no kind is left', async () => {
+        const fx = await mountMenu();
+        fx.list.addMenu = { ...fx.list.addMenu!, items: [] };
+        await fx.list.updateComplete;
+
+        expect(trigger(fx).disabled).toBe(true);
+        expect(trigger(fx).title).toBe('Nothing to add');
+    });
+});

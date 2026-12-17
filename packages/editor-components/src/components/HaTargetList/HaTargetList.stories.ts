@@ -251,3 +251,25 @@ export const AddMenuNothingAllowed: Story = {
         await expect(button).toHaveAttribute('title');
     },
 };
+
+export const AddMenuOneKind: Story = {
+    args: { types: ['entity', 'floor'], value: {} },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ entity: [] }}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        // the one kind left is the button itself
+        await expect(shadowAll(rows, 'button.menu-add')).toHaveLength(0);
+        const buttons = shadowAll(rows, 'button.add');
+        await expect(buttons).toHaveLength(1);
+        await expect(buttons[0]).toHaveTextContent('Add floor');
+        await userEvent.click(buttons[0]);
+        await waitFor(() => expect(shadowAll(rows, 'li.row')).toHaveLength(1));
+    },
+};

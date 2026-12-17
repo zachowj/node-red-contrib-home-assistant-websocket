@@ -107,6 +107,7 @@ export { HaPropertyCombobox } from './components/HaPropertyCombobox/HaPropertyCo
 // <ha-ws-editable-list>
 export type {
     AddButton,
+    AddMenu,
     RenderItem,
 } from './components/NREditableList/NREditableList.js';
 export { NREditableList } from './components/NREditableList/NREditableList.js';
