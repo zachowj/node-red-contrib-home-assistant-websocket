@@ -884,7 +884,7 @@ describe('validation', () => {
         const { events, text, el } = await mountValidated([
             { required: true, selector: { text: {} } },
         ]);
-        expect(text()).toContain('send it in data or the message');
+        expect(text()).toContain('Required');
         expect(events.at(-1)).toMatchObject([{ name: 'f0', kind: 'required' }]);
         expect(el.shadowRoot!.querySelector('[role=alert]')).toBeNull();
     });
@@ -895,7 +895,7 @@ describe('validation', () => {
             {},
             '{"f0": 1}',
         );
-        expect(text()).not.toContain('send it in data');
+        expect(text()).not.toContain('Required');
         expect(events).toEqual([]);
     });
 

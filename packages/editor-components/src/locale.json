@@ -161,7 +161,7 @@
       "include": "Include __name__",
       "unsupported": "Not supported by the current targets",
       "problem": {
-        "required": "Required: send it in data or the message, or the call fails",
+        "required": "Required",
         "expression": "The expression has unbalanced brackets or quotes",
         "range": "Home Assistant may reject a value outside the allowed range",
         "negative": "Home Assistant may reject a negative duration here",
