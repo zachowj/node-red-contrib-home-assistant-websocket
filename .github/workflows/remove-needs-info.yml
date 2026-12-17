@@ -1,4 +1,4 @@
-name: Remove 'waiting-for-response' label on issue comment by author
+name: Remove 'needs-info' label on issue comment by author
 
 on:
   issue_comment:
@@ -16,7 +16,7 @@ jobs:
         with:
           script: |
             const commentAuthor = context.payload.comment.user.login;
-            const labelToRemove = 'waiting-for-response';
+            const labelToRemove = 'needs-info';
 
             const issueData = {
               owner: context.repo.owner,
