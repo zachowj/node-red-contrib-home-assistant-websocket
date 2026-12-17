@@ -58,6 +58,29 @@ test('action filters target choices and saves edits', async ({ editor }) => {
     });
 });
 
+test('action: typing on the new target picker starts the search', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        sensor: {
+            update: { fields: {}, target: { entity: { domain: 'sensor' } } },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const action = editor.locator('#ha-action');
+    await action.locator('.field').click();
+    await action.getByRole('option', { name: /sensor.update/ }).click();
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await expect(entity.locator('.field')).toBeFocused();
+    await editor.keyboard.type('kit');
+    await expect(entity.locator('.search input')).toBeFocused();
+    await expect(entity.locator('.search input')).toHaveValue('kit');
+});
+
 test('action: accepts blank JSON data', async ({ editor }) => {
     await openNode(editor, 'action-default');
     const valid = await editor.locator('#node-input-data').evaluate((el) => {

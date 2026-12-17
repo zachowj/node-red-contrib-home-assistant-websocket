@@ -361,14 +361,15 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     // ── Picker ──────────────────────────────────────────────────────────────────
 
-    private async _open(index?: number): Promise<void> {
+    private async _open(index?: number, seed?: string): Promise<void> {
         if (this._opened || this.disabled) return;
         this._editIndex = this.multiple
             ? (index ?? this._selected.length)
             : undefined;
         // text that is no item is edited where it is typed
         const [text = ''] = this.multiple ? [] : this._selected;
-        this._search = this.freeform || isDynamicValue(text) ? text : '';
+        this._search =
+            seed ?? (this.freeform || isDynamicValue(text) ? text : '');
         this._opened = true;
         await this.updateComplete;
         await this._popover.updateComplete;
@@ -381,8 +382,8 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         else list.activateFirst();
         this._linkSearchToList();
         this._searchInput?.focus({ preventScroll: true });
-        // so that typing replaces it
-        this._searchInput?.select();
+        // so that typing replaces it; a typed seed keeps the caret after it
+        if (seed === undefined) this._searchInput?.select();
     }
 
     /** The id the picker is for: what it marks as chosen. */
@@ -450,7 +451,17 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 }
                 break;
             default:
-                return;
+                // a printable key opens the picker and starts the search
+                if (
+                    e.isComposing ||
+                    e.key.length !== 1 ||
+                    e.key === ' ' ||
+                    this._opened ||
+                    this.disabled
+                ) {
+                    return;
+                }
+                this._open(index, e.key);
         }
         // Node-RED's shortcuts (delete selection, move) must not see these
         e.preventDefault();

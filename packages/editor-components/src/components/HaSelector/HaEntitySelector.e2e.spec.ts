@@ -132,6 +132,53 @@ describe('picker field', () => {
         },
     );
 
+    it('opens on a printable key and types it into the search', async () => {
+        const { el, changes } = await mount();
+        await open(el, 'ki');
+        expect(isOpen(el)).toBe(true);
+        expect(search(el).value).toBe('ki');
+        expect(changes).toEqual([]);
+    });
+
+    it('replaces a chosen value from a typed key', async () => {
+        const { el, changes } = await mount({ value: 'light.kitchen' });
+        await open(el, 'z');
+        expect(search(el).value).toBe('z');
+        expect(el.value).toBe('light.kitchen');
+        expect(changes).toEqual([]);
+    });
+
+    it('opens an uppercase character seeded as typed', async () => {
+        const { el } = await mount();
+        await open(el, 'K');
+        expect(search(el).value).toBe('K');
+    });
+
+    it('opens on Space with an empty search', async () => {
+        const { el } = await mount();
+        await open(el, ' ');
+        expect(search(el).value).toBe('');
+    });
+
+    it('leaves a typed key alone while the picker is open', async () => {
+        const { el } = await mount();
+        await open(el);
+        const event = new KeyboardEvent('keydown', {
+            key: 'k',
+            bubbles: true,
+            cancelable: true,
+        });
+        field(el).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('ignores a key held with a modifier', async () => {
+        const { el } = await mount();
+        field(el).focus();
+        await userEvent.keyboard('{Control>}k{/Control}');
+        expect(isOpen(el)).toBe(false);
+    });
+
     it.each(['{Delete}', '{Backspace}'])('clears with %j', async (key) => {
         const { el, changes } = await mount({ value: 'light.kitchen' });
         field(el).focus();
