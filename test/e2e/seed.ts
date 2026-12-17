@@ -78,6 +78,68 @@ export function seedData() {
         labels,
         services: {
             light: { turn_on: { name: 'Turn on', fields: {} } },
+            e2e: {
+                fields: {
+                    name: 'Selector fields',
+                    description: 'Covers the selectors of the action form.',
+                    fields: {
+                        entity: {
+                            name: 'Entity',
+                            selector: {
+                                entity: {
+                                    filter: [{ domain: 'sensor' }],
+                                    exclude_entities: [
+                                        'sensor.kitchen_temperature',
+                                    ],
+                                },
+                            },
+                        },
+                        names: {
+                            name: 'Names',
+                            selector: { text: { multiple: true } },
+                        },
+                        secret: {
+                            name: 'Secret',
+                            selector: {
+                                text: { type: 'password', suffix: 'sec' },
+                            },
+                        },
+                        mode: {
+                            name: 'Mode',
+                            selector: {
+                                select: {
+                                    options: ['b', 'a'],
+                                    custom_value: true,
+                                    sort: true,
+                                },
+                            },
+                        },
+                        toggle: {
+                            name: 'Toggle',
+                            selector: {
+                                button_toggle: { options: ['on', 'off'] },
+                            },
+                        },
+                        payload: {
+                            name: 'Payload',
+                            selector: { object: {} },
+                        },
+                        wait: {
+                            name: 'Wait',
+                            selector: {
+                                duration: {
+                                    enable_millisecond: true,
+                                    allow_negative: true,
+                                },
+                            },
+                        },
+                        unknown: {
+                            name: 'Unknown',
+                            selector: { made_up: {} },
+                        },
+                    },
+                },
+            },
         },
     };
 }

@@ -262,5 +262,74 @@
     "y": 420,
     "wires": [[]],
     "id": "action-jsonata"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "selector fields",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {
+      "entity": {
+        "type": "value",
+        "value": "binary_sensor.front_door"
+      },
+      "names": {
+        "type": "value",
+        "value": ["Alex", "Sam"]
+      },
+      "secret": {
+        "type": "value",
+        "value": "hunter2"
+      },
+      "mode": {
+        "type": "value",
+        "value": "custom"
+      },
+      "toggle": {
+        "type": "value",
+        "value": "on"
+      },
+      "payload": {
+        "type": "value",
+        "value": {
+          "a": 1,
+          "b": [true, "x"]
+        }
+      },
+      "wait": {
+        "type": "value",
+        "value": {
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 2,
+          "milliseconds": 500
+        }
+      },
+      "unknown": {
+        "type": "jsonata",
+        "value": "$foo"
+      }
+    },
+    "debugenabled": false,
+    "action": "e2e.fields",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "e2e",
+    "service": "fields",
+    "x": 200,
+    "y": 480,
+    "wires": [[]],
+    "id": "action-selector-fields"
   }
 ]
