@@ -37,8 +37,8 @@ describe('widgetFor', () => {
         expect(widgetFor({ entity: {} })).toBe('entity');
     });
 
-    it('has none for object, unknown and missing selectors', () => {
-        expect(widgetFor({ object: {} })).toBeUndefined();
+    it('has none for unknown and missing selectors', () => {
+        expect(widgetFor({ some_new: {} })).toBeUndefined();
         expect(widgetFor({ nonsense: null })).toBeUndefined();
         expect(widgetFor(undefined)).toBeUndefined();
     });
@@ -68,9 +68,23 @@ describe('widgetFor', () => {
         expect(widgetFor({ addon: {} })).toBe('suggest');
     });
 
-    it('has none for object, media and location', () => {
-        expect(widgetFor({ media: {} })).toBeUndefined();
-        expect(widgetFor({ location: {} })).toBeUndefined();
+    it('uses the structured widget for object-like selectors', () => {
+        for (const kind of ['object', 'target', 'location', 'media', 'file']) {
+            const selector = { [kind]: {} };
+            expect(widgetFor(selector)).toBe('structured');
+            expect(startingEntry(field({ selector }))).toEqual({
+                type: 'value',
+                value: {},
+            });
+            expect(fixedEntryFor(field({ selector }), { a: 1 })).toEqual({
+                type: 'value',
+                value: { a: 1 },
+            });
+        }
+    });
+
+    it('has none for a selector it does not know', () => {
+        expect(widgetFor({ something_new: {} })).toBeUndefined();
     });
 
     it('lists the strings of a multiple text, even a multiline one', () => {
@@ -181,7 +195,7 @@ describe('startingValue', () => {
     });
 
     it('starts a field with no widget on JSONata', () => {
-        expect(startingEntry(field({ selector: { object: {} } }))).toEqual({
+        expect(startingEntry(field({ selector: { some_new: {} } }))).toEqual({
             type: 'jsonata',
             value: '',
         });
@@ -352,7 +366,7 @@ describe('fixedEntryFor', () => {
 
     it('is a JSONata expression where it has none', () => {
         expect(
-            fixedEntryFor(field({ selector: { object: {} } }), { a: 1 }),
+            fixedEntryFor(field({ selector: { some_new: {} } }), { a: 1 }),
         ).toEqual({ type: 'jsonata', value: '{"a":1}' });
     });
 });

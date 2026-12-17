@@ -24,7 +24,7 @@ const schema: FieldSection[] = [
                 label: 'p',
                 required: true,
                 default: 'relax',
-                selector: { object: {} },
+                selector: { something_new: {} },
             },
             { name: 'flash', label: 'f', required: true },
         ],

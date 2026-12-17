@@ -506,25 +506,86 @@ describe('template', () => {
     });
 });
 
-describe('no fixed value', () => {
-    it('starts object, media, location and unknown selectors on JSONata', async () => {
-        for (const selector of [
-            { object: {} },
-            { media: {} },
-            { location: {} },
-            { something_new: {} },
-        ]) {
-            const { el, changes } = await mount({
+describe('structured selectors', () => {
+    const area = (widget: (tag: string) => HTMLElement) =>
+        widget(
+            'ha-ws-structured-field',
+        ).shadowRoot!.querySelector<HTMLTextAreaElement>('textarea')!;
+
+    it('start on the JSON/YAML widget with an empty object', async () => {
+        for (const kind of ['object', 'target', 'location', 'media', 'file']) {
+            const { el, changes, widget } = await mount({
                 required: false,
-                selector,
+                selector: { [kind]: {} },
             });
             const box =
                 el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
             box.checked = true;
             box.dispatchEvent(new Event('change'));
-            expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
+            await el.updateComplete;
+            expect(last(changes)).toEqual({ type: 'value', value: {} });
+            expect(widget('ha-ws-structured-field')).toBeTruthy();
             document.body.innerHTML = '';
         }
+    });
+
+    it('stores parsed YAML and JSON, and shows a stored object unchanged', async () => {
+        const { widget, el, changes } = await mount(
+            { selector: { object: {} } },
+            { f: { type: 'value', value: { a: [1], b: 'x' } } },
+        );
+        expect(area(widget).value).toBe('a:\n  - 1\nb: x\n');
+        expect(changes).toEqual([]);
+        area(widget).value = '{"c": true}';
+        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        expect(last(changes)).toEqual({ type: 'value', value: { c: true } });
+    });
+
+    it('keeps invalid text as typed and reports it', async () => {
+        const { widget, el, changes } = await mount({
+            selector: { location: {} },
+        });
+        const problems: unknown[] = [];
+        el.addEventListener('validity-change', (e) =>
+            problems.push((e as CustomEvent).detail.problems),
+        );
+        area(widget).value = '{"latitude": ';
+        area(widget).dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        expect(last(changes)).toEqual({
+            type: 'value',
+            value: '{"latitude": ',
+        });
+        expect(area(widget).value).toBe('{"latitude": ');
+        expect(el.shadowRoot!.querySelector('.problem.value')).toBeTruthy();
+        expect(problems.at(-1)).toMatchObject([{ name: 'f', kind: 'value' }]);
+    });
+
+    it('leaves a stored JSONata expression as it is', async () => {
+        const { el, changes, widget } = await mount(
+            { selector: { target: {} } },
+            { f: { type: 'jsonata', value: '{"entity_id": "light.a"}' } },
+        );
+        expect(changes).toEqual([]);
+        expect(
+            el.shadowRoot!.querySelector('ha-ws-structured-field'),
+        ).toBeNull();
+        expect(widget('ha-ws-typed-input')).toBeTruthy();
+    });
+});
+
+describe('no fixed value', () => {
+    it('starts unknown selectors on JSONata', async () => {
+        const { el, changes } = await mount({
+            required: false,
+            selector: { something_new: {} },
+        });
+        const box =
+            el.shadowRoot!.querySelector<HTMLInputElement>('#include-f')!;
+        box.checked = true;
+        box.dispatchEvent(new Event('change'));
+        expect(last(changes)).toEqual({ type: 'jsonata', value: '' });
     });
 });
 

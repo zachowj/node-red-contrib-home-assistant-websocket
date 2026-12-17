@@ -4,11 +4,13 @@ import {
     buildDuration,
     durationDays,
     formatDuration,
+    formatStructured,
     fromDatetimeLocal,
     hexToRgb,
     normalizeTime,
     parseDuration,
     parseRgbText,
+    parseStructured,
     rgbToHex,
     toDatetimeLocal,
 } from './field-values.js';
@@ -157,5 +159,40 @@ describe('date and time', () => {
             '2026-01-02T03:04:05',
         );
         expect(toDatetimeLocal('{{ now() }}')).toBe('');
+    });
+});
+
+describe('structured values', () => {
+    it('parses JSON and YAML to the same value', () => {
+        expect(parseStructured('{"a": 1, "b": [1, 2]}')).toEqual({
+            ok: true,
+            value: { a: 1, b: [1, 2] },
+        });
+        expect(parseStructured('a: 1\nb:\n  - 1\n  - 2')).toEqual({
+            ok: true,
+            value: { a: 1, b: [1, 2] },
+        });
+    });
+    it('reads empty text as an empty object', () => {
+        expect(parseStructured('  \n')).toEqual({ ok: true, value: {} });
+    });
+    it('rejects broken text and plain text', () => {
+        expect(parseStructured('{"a": ').ok).toBe(false);
+        expect(parseStructured('a: [1').ok).toBe(false);
+        expect(parseStructured('hello').ok).toBe(false);
+        expect(parseStructured('null').ok).toBe(false);
+    });
+    it('shows a value as YAML that parses back to it', () => {
+        const value = { entity_id: ['light.a'], x: { y: [1, true, 'z'] } };
+        expect(formatStructured(value)).toBe(
+            'entity_id:\n  - light.a\nx:\n  y:\n    - 1\n    - true\n    - z\n',
+        );
+        expect(parseStructured(formatStructured(value))).toEqual({
+            ok: true,
+            value,
+        });
+    });
+    it('shows text that failed to parse as it was typed', () => {
+        expect(formatStructured('{"a": ')).toBe('{"a": ');
     });
 });

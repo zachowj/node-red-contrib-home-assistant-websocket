@@ -45,7 +45,8 @@
   "dependencies": {
     "@lit-labs/virtualizer": "^2.1.1",
     "lit": "^3.3.3",
-    "sortablejs": "^1.15.7"
+    "sortablejs": "^1.15.7",
+    "yaml": "^2.9.1"
   },
   "devDependencies": {
     "@chromatic-com/storybook": "^5.6.1",
