@@ -31,8 +31,12 @@ const schema: FieldSection[] = [
 const known = (action: string) =>
     action === 'light.turn_on' ? schema : undefined;
 
-const ok = (text: string, schemaFor = known) => {
-    const result = parseActionCall(text, schemaFor);
+const ok = (
+    text: string,
+    schemaFor = known,
+    options?: Parameters<typeof parseActionCall>[2],
+) => {
+    const result = parseActionCall(text, schemaFor, options);
     if (!result.ok) throw new Error(`rejected: ${result.error}`);
     return result.call;
 };
@@ -74,6 +78,7 @@ data:
             data: [],
             moved: [],
             skipped: [],
+            jsonata: false,
         });
     });
 
@@ -192,7 +197,43 @@ target:
         expect(call.targets.device).toEqual(['d1']);
         expect(call.targets.entity).toEqual([]);
         expect(call.data).toEqual({ entity_id: 'all', area_id: '{{ area }}' });
+        expect(call.summary.data).toEqual([
+            'target.entity_id',
+            'target.area_id',
+        ]);
         expect(call.summary.skipped).toEqual(['target.other']);
+    });
+
+    it('keeps JSONata data and adds the matched fields as fields', () => {
+        const call = ok(
+            `
+action: light.turn_on
+target:
+  area_id: "{{ area }}"
+data:
+  transition: 2
+  unknown: 1
+`,
+            known,
+            { jsonata: true },
+        );
+        expect(call.summary.jsonata).toBe(true);
+        expect(call.fields).toEqual({
+            transition: { type: 'value', value: 2 },
+        });
+        expect(call.summary.data).toEqual([]);
+        expect(call.summary.skipped).toEqual(['target.area_id', 'unknown']);
+    });
+
+    it('keeps JSONata data even when the step has no data keys', () => {
+        const call = ok(
+            'action: light.turn_on\ndata:\n  transition: 2\n',
+            known,
+            { jsonata: true },
+        );
+        expect(call.summary.jsonata).toBe(true);
+        expect(call.summary.data).toEqual([]);
+        expect(call.summary.skipped).toEqual([]);
     });
 
     it('does not mutate keys such as __proto__', () => {

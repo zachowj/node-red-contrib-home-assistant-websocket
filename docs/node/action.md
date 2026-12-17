@@ -77,6 +77,8 @@ The import sets the action, the targets (a top-level `entity_id` counts as a tar
 - Keys under `data:` that match a field of the action become fixed values, in their real type.
 - Other keys, and any value containing `{{` or `{%`, go to data so templates keep working.
 - Without the action's description (the server isn't connected or the action is unknown), all of `data:` goes to data.
+- A templated `target:` value (for example `area_id: "{{ area }}"`) goes to data under its target key and is listed as `target.<key>` under data.
+- When the node's data is a JSONata expression, the import keeps it. Matched keys still become action fields; keys that would have gone to data are listed as not imported.
 - Other step keys, such as `alias`, `enabled`, `continue_on_error`, `response_variable` and `metadata`, are skipped and listed as not imported.
 
 If the node already has values, the dialog asks before it replaces them. It then lists where each key went. Use Node-RED's undo to revert an import. The node never reads the clipboard by itself.

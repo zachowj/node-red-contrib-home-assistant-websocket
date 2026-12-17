@@ -32,10 +32,15 @@ export interface ImportSummary {
     fields: string[];
     /** Keys that went to data. */
     data: string[];
-    /** Keys that were put somewhere other than where they were written. */
+    /**
+     * Keys put somewhere other than where they were written (the older
+     * `entity_id` becomes a target). Shown so the user sees what changed.
+     */
     moved: string[];
     /** Keys that were not imported. */
     skipped: string[];
+    /** True when the node's JSONata data stays and an import does not apply data. */
+    jsonata: boolean;
 }
 
 export interface ImportedCall {
@@ -44,6 +49,11 @@ export interface ImportedCall {
     fields: FieldValue;
     data: Record<string, unknown>;
     summary: ImportSummary;
+}
+
+export interface ParseOptions {
+    /** The node holds JSONata data that an import must not replace. */
+    jsonata?: boolean;
 }
 
 export type ImportResult =
@@ -112,6 +122,7 @@ function readStep(
 export function parseActionCall(
     text: string,
     schemaFor: (action: string) => FieldSection[] | undefined,
+    options: ParseOptions = {},
 ): ImportResult {
     const read = readStep(text);
     if ('error' in read) return { ok: false, error: read.error };
@@ -138,6 +149,7 @@ export function parseActionCall(
         data: [],
         moved: [],
         skipped: [],
+        jsonata: Boolean(options.jsonata),
     };
 
     const addTarget = (key: TargetKey, ids: string[]) => {
@@ -157,7 +169,7 @@ export function parseActionCall(
                 summary.targets.push(key);
             } else {
                 put(data, key, value);
-                summary.data.push(key);
+                summary.data.push(`target.${key}`);
             }
         }
     }
@@ -193,6 +205,12 @@ export function parseActionCall(
         }
     }
 
+    // JSONata data is an expression; it can't take keys, so it stays as is
+    if (summary.jsonata) {
+        summary.skipped.push(...summary.data);
+        summary.data = [];
+    }
+
     const handled = new Set([
         'action',
         'service',
@@ -208,7 +226,16 @@ export function parseActionCall(
         summary.skipped.push('service');
     }
 
-    return { ok: true, call: { action: name, targets, fields, data, summary } };
+    return {
+        ok: true,
+        call: {
+            action: name,
+            targets,
+            fields,
+            data,
+            summary,
+        },
+    };
 }
 
 /** What the node holds now, to know whether an import would replace work. */

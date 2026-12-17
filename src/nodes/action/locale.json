@@ -30,6 +30,7 @@
       "summary": {
         "data": "Data",
         "fields": "Action fields",
+        "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
         "moved": "Moved to targets",
         "skipped": "Not imported",
         "targets": "Targets"

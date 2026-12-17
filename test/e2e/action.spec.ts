@@ -316,3 +316,67 @@ test('action replaces its values once the import is confirmed', async ({
         actionFields: { brightness_pct: { type: 'value', value: 80 } },
     });
 });
+
+test('action keeps JSONata data on import and lists what it left out', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-jsonata');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
+    await expect(dialog).toContainText('Your JSONata data was kept');
+    await expect(dialog).toContainText('effect');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
+        action: 'light.turn_on',
+        entityId: ['light.hall'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+        data: '{"brightness": 10}',
+        dataType: 'jsonata',
+    });
+});
+
+test('action shows where a templated target went', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog
+        .getByRole('textbox')
+        .fill('action: light.turn_on\ntarget:\n  area_id: "{{ area }}"\n');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog).toContainText('target.area_id');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-empty')).toMatchObject({
+        areaId: [],
+        data: '{\n  "area_id": "{{ area }}"\n}',
+        dataType: 'json',
+    });
+});
+
+test('action leaves the node unchanged when the paste cannot be read', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-jsonata');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill('action: [unclosed');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).not.toBeEmpty();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
+        action: 'light.turn_on',
+        data: '{"brightness": 10}',
+        dataType: 'jsonata',
+    });
+});

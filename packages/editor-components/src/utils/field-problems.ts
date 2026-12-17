@@ -23,7 +23,11 @@ export interface FieldProblem {
 export interface FieldProblemOptions {
     /** The node's data, as JSON text; a required field it holds is covered. */
     data?: string;
-    /** Fields not shown, which are not reported unless included. */
+    /**
+     * Fields the editor hides (the targets do not support them), which are
+     * not reported unless included. HaFieldForm needs it, since a required
+     * field the user cannot see cannot be fixed.
+     */
     hidden?: ReadonlySet<string>;
 }
 

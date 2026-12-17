@@ -12,6 +12,8 @@ export interface ImportDialogOptions {
     /** What the node holds now, to confirm before replacing it. */
     current: () => CurrentValues;
     schemaFor: Parameters<typeof parseActionCall>[1];
+    /** True when the node's data is JSONata that holds an expression. */
+    hasJsonata: () => boolean;
     /** Puts the imported values on the node's form. */
     apply: (call: ImportedCall) => void;
 }
@@ -35,12 +37,19 @@ export function summaryLines(summary: ImportSummary): [string, string][] {
         ['moved', summary.moved],
         ['skipped', summary.skipped],
     ];
-    return groups
+    const lines = groups
         .filter(([, keys]) => keys.length > 0)
-        .map(([group, keys]) => [
+        .map(([group, keys]): [string, string] => [
             i18n(`ha-action.import.summary.${group}`),
             keys.join(', '),
         ]);
+    if (summary.jsonata) {
+        lines.push([
+            i18n('ha-action.import.summary.data'),
+            i18n('ha-action.import.summary.jsonata_kept'),
+        ]);
+    }
+    return lines;
 }
 
 const errorText = (error: ImportError) =>
@@ -121,7 +130,9 @@ export function openImportDialog(options: ImportDialogOptions): void {
     confirm.addEventListener('click', () => {
         if (finished) return close();
         if (pending) return applyAndFinish(pending);
-        const result = parseActionCall(text.value, options.schemaFor);
+        const result = parseActionCall(text.value, options.schemaFor, {
+            jsonata: options.hasJsonata(),
+        });
         if (!result.ok) {
             message.className = 'ha-action-import-message error';
             message.textContent = errorText(result.error);

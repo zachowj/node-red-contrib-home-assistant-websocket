@@ -313,6 +313,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             action.value = call.action;
             targets.value = { ...call.targets };
             fields.value = call.fields;
+            if (call.summary.jsonata) {
+                refresh();
+                return;
+            }
             // the call's data replaces the old, as JSON for one to read
             data.type = TypedInputTypes.JSON;
             data.value = Object.keys(call.data).length
@@ -329,6 +333,9 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                         haServer.getServices()?.[domain]?.[service],
                     );
                 },
+                hasJsonata: () =>
+                    data.type === TypedInputTypes.JSONata &&
+                    String(data.value ?? '').trim() !== '',
                 current: () => ({
                     action: String(action.value ?? ''),
                     targets: cleanTargets(targets.value, types),
