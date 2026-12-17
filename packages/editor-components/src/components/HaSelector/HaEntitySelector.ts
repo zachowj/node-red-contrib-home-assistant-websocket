@@ -92,7 +92,7 @@ export class HaEntitySelector extends HaRegistrySelector {
         `,
     ];
 
-    protected override get _addLabel() {
+    protected override get _emptyRowLabel() {
         return t('picker.addEntity');
     }
 

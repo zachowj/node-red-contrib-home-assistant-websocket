@@ -173,9 +173,9 @@ export class HaFieldForm extends LitElement {
         ha-ws-combobox {
             box-sizing: border-box;
             min-height: 34px;
-            border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+            border: 1px solid var(--nrwc-border-color, #ccc);
             border-radius: 4px;
-            background: var(--red-ui-form-input-background, #fff);
+            background: var(--nrwc-input-background, #fff);
         }
 
         .constant {

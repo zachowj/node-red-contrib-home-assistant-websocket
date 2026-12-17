@@ -18,7 +18,7 @@ import {
  * @tag ha-ws-floor-selector
  */
 export class HaFloorSelector extends HaRegistrySelector {
-    protected override get _addLabel() {
+    protected override get _emptyRowLabel() {
         return t('picker.addFloor');
     }
 

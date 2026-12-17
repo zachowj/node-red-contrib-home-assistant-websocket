@@ -195,7 +195,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     }
 
     /** The accessible name of the empty row that adds one when multiple. */
-    protected get _addLabel(): string {
+    protected get _emptyRowLabel(): string {
         return t('picker.add');
     }
 
@@ -394,7 +394,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     private _close(): void {
         this._opened = false;
         if (this.multiple) {
-            // a row that was being added is gone, and with it the field
+            // the empty row stays; focus goes back to the row that was open
             const index = this._editIndex;
             this._editIndex = undefined;
             this._focusRow(index ?? this._selected.length);
@@ -655,7 +655,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
      * The empty row below the chosen ones. Filling it adds another, so there
      * is no add button.
      */
-    private _renderAdd() {
+    private _renderEmptyRow() {
         const adding =
             this._opened && this._editIndex === this._selected.length;
         return html`<div class="entry">
@@ -668,7 +668,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 aria-haspopup="dialog"
                 aria-expanded=${adding ? 'true' : 'false'}
                 aria-controls="dialog"
-                aria-label=${this._addLabel}
+                aria-label=${this._emptyRowLabel}
                 aria-invalid=${this.invalid}
                 aria-required=${this.requiredState}
                 aria-describedby=${this.describedBy}
@@ -692,7 +692,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 this._selected,
                 (id, index) => `${index}:${id}`,
                 (id, index) => this._renderRow(id, index),
-            )}${this._renderAdd()}
+            )}${this._renderEmptyRow()}
         </div>`;
     }
 

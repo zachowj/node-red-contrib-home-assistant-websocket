@@ -164,7 +164,7 @@ export const haSelectorStyles = css`
         color: var(--nrwc-color-success, #3a3);
     }
 
-    /* Home Assistant's list: a row for each id, then the button that adds one */
+    /* Home Assistant's list: a row for each id, then an empty row that adds the next */
     .entries {
         display: flex;
         flex-direction: column;

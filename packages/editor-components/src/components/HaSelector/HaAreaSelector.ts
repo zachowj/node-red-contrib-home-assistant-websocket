@@ -19,7 +19,7 @@ import {
  * @tag ha-ws-area-selector
  */
 export class HaAreaSelector extends HaRegistrySelector {
-    protected override get _addLabel() {
+    protected override get _emptyRowLabel() {
         return t('picker.addArea');
     }
 

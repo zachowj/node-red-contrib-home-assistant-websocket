@@ -18,7 +18,7 @@ import {
  * @tag ha-ws-label-selector
  */
 export class HaLabelSelector extends HaRegistrySelector {
-    protected override get _addLabel() {
+    protected override get _emptyRowLabel() {
         return t('picker.addLabel');
     }
 

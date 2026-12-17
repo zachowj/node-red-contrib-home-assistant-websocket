@@ -19,7 +19,7 @@ import {
  * @tag ha-ws-device-selector
  */
 export class HaDeviceSelector extends HaRegistrySelector {
-    protected override get _addLabel() {
+    protected override get _emptyRowLabel() {
         return t('picker.addDevice');
     }
 
