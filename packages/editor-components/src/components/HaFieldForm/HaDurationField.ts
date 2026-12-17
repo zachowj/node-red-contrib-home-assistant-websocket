@@ -1,21 +1,27 @@
+import '../NRSelect/NRSelect.js';
+
 import { css, html, nothing } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import {
     buildDuration,
-    durationDays,
-    formatDuration,
+    compactDuration,
+    DURATION_UNITS,
+    durationAmount,
+    type DurationUnit,
 } from '../../utils/field-values.js';
 import { t } from '../../utils/translate.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
+import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 
 /**
- * A duration row: one `hh:mm:ss` box (`hh:mm:ss.mmm` with `enable-millisecond`, and
- * a leading `-` with `allow-negative`), and a days box only with `enable-day`.
- * `value` is `{ hours, minutes, seconds }` (and `days`, `milliseconds`). A value it can't show
- * is kept until the user types a valid one.
+ * A duration row: an amount box and a select of its unit (seconds, minutes,
+ * hours, plus days with `enable-day` and milliseconds with
+ * `enable-millisecond`). `value` is one unit, `{ minutes: 90 }`. A value it
+ * can't show as one amount (`{ hours: 1, minutes: 5 }`, a template) is kept,
+ * and its compact text is the box's placeholder, until the user types one.
  *
  * Tag: `<ha-ws-duration-field>`
  *
@@ -29,93 +35,103 @@ export class HaDurationField extends FormRow {
                 display: flex;
                 gap: 4px;
             }
-            .days {
-                flex: 0 0 90px;
+            .amount {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+            ha-ws-select {
+                flex: 0 0 auto;
             }
         `,
     ];
 
     @property() value: unknown = {};
     @property({ type: Boolean, attribute: 'enable-day' }) enableDay = false;
-    /** Shows and takes `.mmm` after the seconds. */
     @property({ type: Boolean, attribute: 'enable-millisecond' })
     enableMillisecond = false;
 
-    /** Takes a leading minus (and negative days). */
+    /** Takes a negative amount. */
     @property({ type: Boolean, attribute: 'allow-negative' })
     allowNegative = false;
 
-    /** What the user typed while it isn't a duration yet. */
-    @state() private _draft?: string;
+    /** The unit picked while the value holds no amount to carry it. */
+    @state() private _unit?: DurationUnit;
 
     protected override readonly labelFor = 'control';
 
-    private get _options() {
-        return {
-            milliseconds: this.enableMillisecond,
-            negative: this.allowNegative,
-        };
-    }
-
-    private get _text(): string {
-        return this._draft ?? formatDuration(this.value, this._options) ?? '';
-    }
-
-    private get _days(): number {
-        return durationDays(this.value, this.allowNegative) ?? 0;
-    }
-
-    private get _zero(): string {
-        return this.enableMillisecond ? '00:00:00.000' : '00:00:00';
-    }
-
-    private _commit(text: string, days: number) {
-        const next = buildDuration(
-            text,
-            this.enableDay ? days : undefined,
-            this._options,
+    private get _units(): DurationUnit[] {
+        return DURATION_UNITS.filter(
+            (unit) =>
+                (unit !== 'days' || this.enableDay) &&
+                (unit !== 'milliseconds' || this.enableMillisecond),
         );
-        if (!next) {
-            this._draft = text;
+    }
+
+    private get _shown() {
+        return durationAmount(this.value, this.allowNegative);
+    }
+
+    private get _currentUnit(): DurationUnit {
+        return this._shown?.unit ?? this._unit ?? 'seconds';
+    }
+
+    private _commit(unit: DurationUnit, text: string) {
+        // an empty or half-typed box sends nothing: the stored value stays
+        const amount = text.trim() === '' ? NaN : Number(text);
+        if (!Number.isFinite(amount) || (!this.allowNegative && amount < 0)) {
             return;
         }
-        this._draft = undefined;
+        const next = buildDuration(unit, amount);
         this.value = next;
         this.emitValueChanged(next);
     }
 
+    private _onUnit(e: CustomEvent<{ value: string }>) {
+        e.stopPropagation();
+        const unit = e.detail.value as DurationUnit;
+        const amount = this._shown?.amount;
+        this._unit = unit;
+        // no amount to carry over: only the unit changes
+        if (amount === undefined) return;
+        this._commit(unit, String(amount));
+    }
+
     protected renderControl() {
-        const bad = this._draft !== undefined;
+        const shown = this._shown;
+        const mixed = shown ? undefined : compactDuration(this.value);
+        const items: NRSelectItem[] = this._units.map((unit) => ({
+            value: unit,
+            label: t(`fieldForm.unit.${unit}`),
+        }));
+        const unit = this._currentUnit;
+        // as wide as the longest unit, so the box doesn't change with the pick
+        const longest = Math.max(...items.map((i) => i.label.length));
         return html`<div class="parts">
-            ${
-                this.enableDay
-                    ? html`<input
-                          class="days"
-                          type="number"
-                          min=${this.allowNegative ? nothing : '0'}
-                          aria-label=${t('fieldForm.days')}
-                          .value=${String(this._days)}
-                          @input=${(e: Event) =>
-                              this._commit(
-                                  this._text || this._zero,
-                                  Number((e.target as HTMLInputElement).value),
-                              )}
-                      />`
-                    : nothing
-            }
             <input
                 id="control"
-                type="text"
-                placeholder=${this.enableMillisecond ? 'hh:mm:ss.mmm' : 'hh:mm:ss'}
-                .value=${this._text}
-                aria-invalid=${bad ? 'true' : nothing}
+                class="amount"
+                type="number"
+                min=${this.allowNegative ? nothing : '0'}
+                step=${unit === 'milliseconds' ? '1' : 'any'}
+                placeholder=${mixed ?? ''}
+                title=${
+                    mixed
+                        ? t('fieldForm.durationMixed', { value: mixed })
+                        : nothing
+                }
+                aria-label=${this.label || t('fieldForm.durationAmount')}
                 aria-describedby=${this.describedBy}
+                .value=${shown?.amount === undefined ? '' : String(shown.amount)}
                 @input=${(e: Event) =>
-                    this._commit(
-                        (e.target as HTMLInputElement).value,
-                        this._days,
-                    )}
+                    this._commit(unit, (e.target as HTMLInputElement).value)}
             />
+            <ha-ws-select
+                label=${t('fieldForm.unit.label')}
+                style=${`flex: 0 0 calc(${longest}ch + 40px)`}
+                .items=${items}
+                .value=${unit}
+                @value-changed=${this._onUnit}
+            ></ha-ws-select>
         </div>`;
     }
 }

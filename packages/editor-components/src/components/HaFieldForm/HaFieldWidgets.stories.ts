@@ -11,7 +11,14 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
+import {
+    host,
+    pick,
+    retype,
+    type SelectLike,
+    shadow,
+    shadowAll,
+} from '../../test-helpers/play.js';
 
 const meta: Meta = {
     title: 'Extended Components/Field widgets',
@@ -110,23 +117,53 @@ export const DurationField: StoryObj<Handlers> = {
     render: (args) =>
         html`<ha-ws-duration-field
             label="Duration"
-            .value=${{ hours: 0, minutes: 1, seconds: 0 }}
+            .value=${{ minutes: 1 }}
             @value-changed=${forward(args)}
         ></ha-ws-duration-field>`,
     play: async ({ args, canvasElement, userEvent }) => {
         const field = host(canvasElement, 'ha-ws-duration-field');
         const input = shadow<HTMLInputElement>(field, 'input#control');
-        await expect(input.value).toBe('00:01:00');
-        await retype(userEvent, input, '00:05:00');
+        const unit = shadow<SelectLike>(field, 'ha-ws-select');
+        await expect(input.value).toBe('1');
+        await expect(unit.value).toBe('minutes');
+        await retype(userEvent, input, '5');
         await waitFor(() =>
-            expect(args.onValueChanged).toHaveBeenLastCalledWith(
-                expect.objectContaining({ minutes: 5 }),
-            ),
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({
+                minutes: 5,
+            }),
+        );
+        await pick(userEvent, unit, 'hours');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({ hours: 5 }),
         );
     },
 };
 
-export const DurationFieldInvalidDraft: StoryObj<Handlers> = {
+/** Several units can't be one amount: kept, and shown as the placeholder. */
+export const DurationFieldSeveralUnits: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-duration-field
+            label="Duration"
+            .value=${{ hours: 1, minutes: 5, seconds: 30 }}
+            @value-changed=${forward(args)}
+        ></ha-ws-duration-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-duration-field');
+        const input = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(input.value).toBe('');
+        await expect(input.placeholder).toBe('1h 5m 30s');
+        await expect(args.onValueChanged).not.toHaveBeenCalled();
+        await retype(userEvent, input, '90');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({
+                seconds: 90,
+            }),
+        );
+    },
+};
+
+export const DurationFieldEmpty: StoryObj<Handlers> = {
     args: { onValueChanged: fn() },
     render: (args) =>
         html`<ha-ws-duration-field
@@ -136,11 +173,17 @@ export const DurationFieldInvalidDraft: StoryObj<Handlers> = {
     play: async ({ args, canvasElement, userEvent }) => {
         const field = host(canvasElement, 'ha-ws-duration-field');
         const input = shadow<HTMLInputElement>(field, 'input#control');
-        await retype(userEvent, input, 'soon');
-        await waitFor(() =>
-            expect(input.getAttribute('aria-invalid')).toBe('true'),
+        // a unit picked before any amount changes nothing stored
+        await pick(
+            userEvent,
+            shadow<SelectLike>(field, 'ha-ws-select'),
+            'hours',
         );
         await expect(args.onValueChanged).not.toHaveBeenCalled();
+        await retype(userEvent, input, '2');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({ hours: 2 }),
+        );
     },
 };
 
@@ -220,22 +263,23 @@ export const DurationWithMillisecondsAndNegative: StoryObj<Handlers> = {
     render: (args) =>
         html`<ha-ws-duration-field
             label="Offset"
+            enable-day
             enable-millisecond
             allow-negative
-            .value=${{ seconds: -2, milliseconds: -500 }}
+            .value=${{ milliseconds: -500 }}
             @value-changed=${forward(args)}
         ></ha-ws-duration-field>`,
     play: async ({ args, canvasElement, userEvent }) => {
         const field = host(canvasElement, 'ha-ws-duration-field');
         const input = shadow<HTMLInputElement>(field, 'input#control');
-        await expect(input.value).toBe('-00:00:02.500');
-        await retype(userEvent, input, '00:00:01.250');
+        const unit = shadow<SelectLike>(field, 'ha-ws-select');
+        await expect(input.value).toBe('-500');
+        await expect(unit.value).toBe('milliseconds');
+        await expect(input.min).toBe('');
+        await pick(userEvent, unit, 'days');
         await waitFor(() =>
             expect(args.onValueChanged).toHaveBeenLastCalledWith({
-                hours: 0,
-                minutes: 0,
-                seconds: 1,
-                milliseconds: 250,
+                days: -500,
             }),
         );
     },

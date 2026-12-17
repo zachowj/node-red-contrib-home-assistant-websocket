@@ -559,29 +559,30 @@ export const Duration: Story = {
         schema: fields(
             required({
                 name: 'plain',
-                label: 'hh:mm:ss',
+                label: 'Amount and unit',
                 selector: { duration: null },
             }),
             required({
                 name: 'days',
-                label: 'enable_day',
+                label: 'enable_day (adds days)',
                 selector: { duration: { enable_day: true } },
             }),
             required({
                 name: 'ms',
-                label: 'enable_millisecond',
+                label: 'enable_millisecond (adds ms)',
                 selector: { duration: { enable_millisecond: true } },
             }),
             required({
                 name: 'negative',
-                label: 'allow_negative',
+                label: 'allow_negative (no minimum)',
                 selector: { duration: { allow_negative: true } },
             }),
         ),
         value: {
-            plain: {
+            plain: { type: 'value', value: { minutes: 5 } },
+            days: {
                 type: 'value',
-                value: { hours: 0, minutes: 5, seconds: 30 },
+                value: { hours: 1, minutes: 5, seconds: 30 },
             },
         },
     },

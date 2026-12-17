@@ -2,13 +2,12 @@ import { describe, expect, it } from 'vitest';
 
 import {
     buildDuration,
-    durationDays,
-    formatDuration,
+    compactDuration,
+    durationAmount,
     formatStructured,
     fromDatetimeLocal,
     hexToRgb,
     normalizeTime,
-    parseDuration,
     parseRgbText,
     parseStructured,
     rgbToHex,
@@ -16,115 +15,43 @@ import {
 } from './field-values.js';
 
 describe('duration', () => {
-    it('formats a partial duration as hh:mm:ss', () => {
-        expect(formatDuration({ minutes: 5 })).toBe('00:05:00');
-        expect(formatDuration({ hours: 100, seconds: 3 })).toBe('100:00:03');
-    });
-    it('cannot show what is not a duration', () => {
-        expect(formatDuration('5')).toBeUndefined();
-        expect(formatDuration([1])).toBeUndefined();
-        expect(formatDuration({ minutes: 'x' })).toBeUndefined();
-        expect(durationDays({ days: -1 })).toBeUndefined();
-        expect(durationDays({ minutes: 1 })).toBe(0);
-    });
-    it('parses hh:mm:ss only', () => {
-        expect(parseDuration('01:02:03')).toEqual({
-            hours: 1,
-            minutes: 2,
-            seconds: 3,
+    it('reads a one-unit value as an amount and its unit', () => {
+        expect(durationAmount({ minutes: 90 })).toEqual({
+            unit: 'minutes',
+            amount: 90,
         });
-        expect(parseDuration('1:60:00')).toBeUndefined();
-        expect(parseDuration('5')).toBeUndefined();
+        expect(durationAmount({})).toEqual({});
     });
-    it('adds days only when given', () => {
-        expect(buildDuration('00:01:00', undefined)).toEqual({
-            hours: 0,
-            minutes: 1,
-            seconds: 0,
+    it('cannot show several units, odd units or odd amounts', () => {
+        expect(durationAmount({ hours: 1, minutes: 5 })).toBeUndefined();
+        expect(durationAmount({ weeks: 1 })).toBeUndefined();
+        expect(durationAmount({ minutes: 'x' })).toBeUndefined();
+        expect(durationAmount('5')).toBeUndefined();
+        expect(durationAmount([1])).toBeUndefined();
+    });
+    it('takes a negative amount only when allowed', () => {
+        expect(durationAmount({ seconds: -5 })).toBeUndefined();
+        expect(durationAmount({ seconds: -5 }, true)).toEqual({
+            unit: 'seconds',
+            amount: -5,
         });
-        expect(buildDuration('00:01:00', 2)).toMatchObject({ days: 2 });
-        expect(buildDuration('nope', 2)).toBeUndefined();
     });
-});
-
-describe('duration milliseconds', () => {
-    const ms = { milliseconds: true };
-    it('shows and parses .mmm', () => {
-        expect(
-            formatDuration({ hours: 1, seconds: 2, milliseconds: 5 }, ms),
-        ).toBe('01:00:02.005');
-        expect(formatDuration({ minutes: 1 }, ms)).toBe('00:01:00.000');
-        expect(parseDuration('00:00:01.5', ms)).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 1,
-            milliseconds: 500,
-        });
-        expect(parseDuration('00:00:01.250', ms)?.milliseconds).toBe(250);
-    });
-    it('ignores milliseconds unless enabled', () => {
-        expect(parseDuration('00:00:01.5')).toBeUndefined();
-        expect(formatDuration({ seconds: 1, milliseconds: 5 })).toBe(
-            '00:00:01',
+    it('writes a compact text, leaving zero parts out', () => {
+        expect(compactDuration({ hours: 1, minutes: 5, seconds: 30 })).toBe(
+            '1h 5m 30s',
         );
+        expect(compactDuration({ hours: 0, minutes: 5, seconds: 0 })).toBe(
+            '5m',
+        );
+        expect(compactDuration({ days: 2, milliseconds: 250 })).toBe(
+            '2d 250ms',
+        );
+        expect(compactDuration({ seconds: 0 })).toBe('0s');
+        expect(compactDuration('5')).toBeUndefined();
+        expect(compactDuration({ minutes: 'x' })).toBeUndefined();
     });
-    it('builds the value with milliseconds', () => {
-        expect(buildDuration('00:00:01.5', undefined, ms)).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 1,
-            milliseconds: 500,
-        });
-    });
-    it('cannot show milliseconds out of range', () => {
-        expect(formatDuration({ milliseconds: 1000 }, ms)).toBeUndefined();
-    });
-});
-
-describe('negative duration', () => {
-    const neg = { negative: true };
-    it('shows a leading minus when every part is negative', () => {
-        expect(
-            formatDuration({ hours: -1, minutes: -2, seconds: -3 }, neg),
-        ).toBe('-01:02:03');
-        expect(formatDuration({ minutes: -5 }, neg)).toBe('-00:05:00');
-    });
-    it('cannot show a negative duration unless allowed', () => {
-        expect(formatDuration({ minutes: -5 })).toBeUndefined();
-    });
-    it('cannot show parts of mixed sign', () => {
-        expect(formatDuration({ hours: 1, minutes: -5 }, neg)).toBeUndefined();
-    });
-    it('parses a leading minus into negative parts', () => {
-        expect(parseDuration('-01:02:03', neg)).toEqual({
-            hours: -1,
-            minutes: -2,
-            seconds: -3,
-        });
-        expect(parseDuration('-00:00:00', neg)).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 0,
-        });
-        expect(parseDuration('-01:00:00')).toBeUndefined();
-    });
-    it('negates milliseconds too', () => {
-        expect(
-            parseDuration('-00:00:01.5', {
-                negative: true,
-                milliseconds: true,
-            }),
-        ).toEqual({ hours: 0, minutes: 0, seconds: -1, milliseconds: -500 });
-        expect(
-            formatDuration(
-                { seconds: -1, milliseconds: -500 },
-                { negative: true, milliseconds: true },
-            ),
-        ).toBe('-00:00:01.500');
-    });
-    it('accepts negative days only when allowed', () => {
-        expect(durationDays({ days: -1 }, true)).toBe(-1);
-        expect(durationDays({ days: -1 })).toBeUndefined();
+    it('builds a one-unit value', () => {
+        expect(buildDuration('hours', 2)).toEqual({ hours: 2 });
     });
 });
 

@@ -288,22 +288,9 @@ describe('starting values of the remaining widgets', () => {
 
     it('follows the spec', () => {
         expect(start({ date: null })).toBe('');
-        expect(start({ duration: {} })).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 0,
-        });
+        expect(start({ duration: {} })).toEqual({ seconds: 0 });
         expect(start({ duration: { enable_day: true } })).toEqual({
-            days: 0,
-            hours: 0,
-            minutes: 0,
             seconds: 0,
-        });
-        expect(start({ duration: { enable_millisecond: true } })).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 0,
-            milliseconds: 0,
         });
         expect(start({ text: { multiple: true } })).toEqual([]);
         expect(start({ color_rgb: null })).toEqual([255, 255, 255]);

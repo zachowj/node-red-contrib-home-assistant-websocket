@@ -75,82 +75,115 @@ describe('date, time and datetime', () => {
     });
 });
 
+const unitSelect = (widget: (tag: string) => HTMLElement) =>
+    widget('ha-ws-duration-field').shadowRoot!.querySelector('ha-ws-select')!;
+
+const unitOptions = (widget: (tag: string) => HTMLElement) =>
+    (unitSelect(widget) as unknown as { items: { value: string }[] }).items.map(
+        (i) => i.value,
+    );
+
+const chooseUnit = (select: Element, value: string) =>
+    select.dispatchEvent(
+        new CustomEvent('value-changed', {
+            detail: { value },
+            bubbles: true,
+            composed: true,
+        }),
+    );
+
 describe('duration', () => {
-    it('is one hh:mm:ss box and stores an object', async () => {
+    it('is an amount box and a unit select, and stores one unit', async () => {
         const { widget, input, type, changes } = await mount({
             selector: { duration: {} },
         });
-        expect(
-            widget('ha-ws-duration-field').shadowRoot!.querySelectorAll(
-                'input',
-            ),
-        ).toHaveLength(1);
-        await type(input('ha-ws-duration-field'), '00:05:00');
+        expect(unitOptions(widget)).toEqual(['hours', 'minutes', 'seconds']);
+        expect(unitSelect(widget).value).toBe('seconds');
+        await type(input('ha-ws-duration-field'), '90');
         expect(last(changes)).toEqual({
             type: 'value',
-            value: { hours: 0, minutes: 5, seconds: 0 },
+            value: { seconds: 90 },
         });
     });
 
-    it('adds a days box only when allowed, and sends nothing for bad text', async () => {
-        const { widget, input, type, changes } = await mount({
-            selector: { duration: { enable_day: true } },
+    it('carries the amount to a newly chosen unit', async () => {
+        const { widget, changes } = await mount(
+            { selector: { duration: {} } },
+            { f: { type: 'value', value: { minutes: 5 } } },
+        );
+        expect(unitSelect(widget).value).toBe('minutes');
+        chooseUnit(unitSelect(widget), 'hours');
+        expect(last(changes)?.value).toEqual({ hours: 5 });
+    });
+
+    it('offers days and milliseconds only when allowed', async () => {
+        const { widget } = await mount({
+            selector: {
+                duration: { enable_day: true, enable_millisecond: true },
+            },
         });
-        const boxes = widget(
-            'ha-ws-duration-field',
-        ).shadowRoot!.querySelectorAll('input');
-        expect(boxes).toHaveLength(2);
-        await type(input('ha-ws-duration-field'), '1:2');
+        expect(unitOptions(widget)).toEqual([
+            'days',
+            'hours',
+            'minutes',
+            'seconds',
+            'milliseconds',
+        ]);
+    });
+
+    it('sends nothing for an empty box', async () => {
+        const { input, type, changes } = await mount({
+            selector: { duration: {} },
+        });
+        await type(input('ha-ws-duration-field'), '');
         expect(changes).toEqual([]);
-        await type(input('ha-ws-duration-field'), '01:02:03');
-        await type(boxes[0], '2');
-        expect(last(changes)?.value).toEqual({
-            days: 2,
-            hours: 1,
-            minutes: 2,
-            seconds: 3,
-        });
+    });
+
+    it('keeps a value with several units and shows it as the placeholder', async () => {
+        const { input, changes } = await mount(
+            { selector: { duration: {} } },
+            {
+                f: {
+                    type: 'value',
+                    value: { hours: 1, minutes: 5, seconds: 30 },
+                },
+            },
+        );
+        expect(input('ha-ws-duration-field').value).toBe('');
+        expect(input('ha-ws-duration-field').placeholder).toBe('1h 5m 30s');
+        expect(changes).toEqual([]);
     });
 });
 
 describe('duration extras', () => {
-    it('takes milliseconds only when enabled', async () => {
-        const { input, type, changes } = await mount({
+    it('takes whole milliseconds', async () => {
+        const { widget, input, type, changes } = await mount({
             selector: { duration: { enable_millisecond: true } },
         });
-        expect(input('ha-ws-duration-field').placeholder).toBe('hh:mm:ss.mmm');
-        await type(input('ha-ws-duration-field'), '00:00:02.5');
-        expect(last(changes)?.value).toEqual({
-            hours: 0,
-            minutes: 0,
-            seconds: 2,
-            milliseconds: 500,
-        });
+        chooseUnit(unitSelect(widget), 'milliseconds');
+        await (
+            widget('ha-ws-duration-field') as {
+                updateComplete: Promise<unknown>;
+            }
+        ).updateComplete;
+        await type(input('ha-ws-duration-field'), '250');
+        expect(input('ha-ws-duration-field').step).toBe('1');
+        expect(last(changes)?.value).toEqual({ milliseconds: 250 });
     });
 
-    it('rejects milliseconds when not enabled', async () => {
-        const { input, type, changes } = await mount({
-            selector: { duration: {} },
-        });
-        await type(input('ha-ws-duration-field'), '00:00:02.5');
-        expect(changes).toEqual([]);
-    });
-
-    it('takes a negative duration only when allowed', async () => {
+    it('takes a negative amount only when allowed', async () => {
         const off = await mount({ selector: { duration: {} } });
-        await off.type(off.input('ha-ws-duration-field'), '-00:05:00');
+        expect(off.input('ha-ws-duration-field').min).toBe('0');
+        await off.type(off.input('ha-ws-duration-field'), '-5');
         expect(off.changes).toEqual([]);
         document.body.innerHTML = '';
 
         const on = await mount({
             selector: { duration: { allow_negative: true } },
         });
-        await on.type(on.input('ha-ws-duration-field'), '-00:05:00');
-        expect(last(on.changes)?.value).toEqual({
-            hours: 0,
-            minutes: -5,
-            seconds: 0,
-        });
+        expect(on.input('ha-ws-duration-field').min).toBe('');
+        await on.type(on.input('ha-ws-duration-field'), '-5');
+        expect(last(on.changes)?.value).toEqual({ seconds: -5 });
     });
 
     it('shows a stored negative duration', async () => {
@@ -158,20 +191,7 @@ describe('duration extras', () => {
             { selector: { duration: { allow_negative: true } } },
             { f: { type: 'value', value: { minutes: -5 } } },
         );
-        expect(input('ha-ws-duration-field').value).toBe('-00:05:00');
-    });
-
-    it('allows negative days only when allowed', async () => {
-        const { widget, type, changes, input } = await mount({
-            selector: { duration: { enable_day: true, allow_negative: true } },
-        });
-        await type(input('ha-ws-duration-field'), '01:00:00');
-        const days = widget('ha-ws-duration-field').shadowRoot!.querySelector(
-            'input.days',
-        ) as HTMLInputElement;
-        expect(days.min).toBe('');
-        await type(days, '-1');
-        expect(last(changes)?.value).toMatchObject({ days: -1 });
+        expect(input('ha-ws-duration-field').value).toBe('-5');
     });
 });
 

@@ -181,13 +181,7 @@ export function startingValue(field: FieldDef): unknown {
         case 'number':
             return typeof config.min === 'number' ? config.min : 0;
         case 'duration':
-            return {
-                ...(config.enable_day === true && { days: 0 }),
-                hours: 0,
-                minutes: 0,
-                seconds: 0,
-                ...(config.enable_millisecond === true && { milliseconds: 0 }),
-            };
+            return { seconds: 0 };
         case 'color':
             return [255, 255, 255];
         case 'color_temp': {

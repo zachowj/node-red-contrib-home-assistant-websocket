@@ -165,7 +165,16 @@
         "option": "Home Assistant may reject a value that is not among the options",
         "structured": "Not valid JSON or YAML: fix it, or Home Assistant gets this text as it is"
       },
-      "days": "Days",
+      "unit": {
+        "label": "Unit",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "milliseconds": "milliseconds"
+      },
+      "durationAmount": "Amount",
+      "durationMixed": "Stored as __value__. Type an amount to replace it.",
       "colorPicker": "Pick a colour",
       "source": {
         "label": "Source",

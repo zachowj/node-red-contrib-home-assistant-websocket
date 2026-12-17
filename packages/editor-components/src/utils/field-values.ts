@@ -10,100 +10,75 @@ export interface DurationValue {
     milliseconds?: number;
 }
 
-/** What a duration selector allows beyond `hh:mm:ss`. */
-export interface DurationOptions {
-    /** Shows and takes `.mmm` after the seconds. */
-    milliseconds?: boolean;
-    /** Takes a leading minus, which makes every part negative. */
-    negative?: boolean;
-}
+/** The units of a duration, largest first. */
+export type DurationUnit =
+    'days' | 'hours' | 'minutes' | 'seconds' | 'milliseconds';
 
-const two = (n: number) => String(n).padStart(2, '0');
+export const DURATION_UNITS: readonly DurationUnit[] = [
+    'days',
+    'hours',
+    'minutes',
+    'seconds',
+    'milliseconds',
+];
 
 const isNumber = (n: unknown): n is number =>
     typeof n === 'number' && Number.isFinite(n);
 
 const isCount = (n: unknown): n is number => isNumber(n) && n >= 0;
 
-/** `hh:mm:ss` of a duration, or `undefined` when the value isn't one. */
-export function formatDuration(
-    value: unknown,
-    { milliseconds = false, negative = false }: DurationOptions = {},
-): string | undefined {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        return undefined;
-    }
-    const {
-        hours = 0,
-        minutes = 0,
-        seconds = 0,
-        milliseconds: ms = 0,
-    } = value as DurationValue;
-    const parts = milliseconds
-        ? [hours, minutes, seconds, ms]
-        : [hours, minutes, seconds];
-    if (!parts.every(isNumber)) return undefined;
-    const minus = negative && parts.some((n) => n < 0);
-    const abs = minus ? parts.map((n) => -n) : parts;
-    if (!abs.every(isCount)) return undefined;
-    if (milliseconds && ms !== 0 && Math.abs(ms) > 999) return undefined;
-    if (milliseconds && !Number.isInteger(abs[3])) return undefined;
-    const [h, m, s, f] = abs;
-    const text = `${two(h)}:${two(m)}:${two(s)}`;
-    return `${minus ? '-' : ''}${text}${
-        milliseconds ? `.${String(f).padStart(3, '0')}` : ''
-    }`;
-}
+const isDuration = (value: unknown): value is DurationValue =>
+    !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** The days of a duration (0 when it has none), `undefined` when not a count. */
-export function durationDays(
+/**
+ * The one unit a duration is stored in, with its amount: `{ minutes: 90 }` is
+ * `minutes` and 90. An empty object is no amount yet (`amount` is
+ * `undefined`). `undefined` when the value has several units, a unit that
+ * isn't one, or isn't a number: the box can't show it as one amount.
+ */
+export function durationAmount(
     value: unknown,
     negative = false,
-): number | undefined {
-    if (!value || typeof value !== 'object' || Array.isArray(value)) {
-        return undefined;
+): { unit?: DurationUnit; amount?: number } | undefined {
+    if (!isDuration(value)) return undefined;
+    const keys = Object.keys(value);
+    if (keys.length === 0) return {};
+    if (keys.length > 1) return undefined;
+    const unit = keys[0] as DurationUnit;
+    if (!DURATION_UNITS.includes(unit)) return undefined;
+    const amount = value[unit];
+    return (negative ? isNumber(amount) : isCount(amount))
+        ? { unit, amount }
+        : undefined;
+}
+
+const SHORT: Record<DurationUnit, string> = {
+    days: 'd',
+    hours: 'h',
+    minutes: 'm',
+    seconds: 's',
+    milliseconds: 'ms',
+};
+
+/** A duration as `1h 5m 30s` (zero parts left out), `undefined` if not one. */
+export function compactDuration(value: unknown): string | undefined {
+    if (!isDuration(value)) return undefined;
+    const parts: string[] = [];
+    for (const unit of DURATION_UNITS) {
+        const amount = value[unit];
+        if (amount === undefined) continue;
+        if (!isNumber(amount)) return undefined;
+        if (amount !== 0) parts.push(`${amount}${SHORT[unit]}`);
     }
-    const days = (value as DurationValue).days ?? 0;
-    return (negative ? isNumber(days) : isCount(days)) ? days : undefined;
+    return parts.length ? parts.join(' ') : '0s';
 }
 
-/** Hours, minutes, seconds (and milliseconds) of the text; `undefined` if invalid. */
-export function parseDuration(
-    text: string,
-    { milliseconds = false, negative = false }: DurationOptions = {},
-): Omit<DurationValue, 'days'> | undefined {
-    const pattern = milliseconds
-        ? /^\s*(-?)(\d+):(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\s*$/
-        : /^\s*(-?)(\d+):(\d{1,2}):(\d{1,2})\s*$/;
-    const match = pattern.exec(text);
-    if (!match || (match[1] && !negative)) return undefined;
-    const [hours, minutes, seconds] = match.slice(2, 5).map(Number);
-    if (minutes > 59 || seconds > 59) return undefined;
-    const sign = match[1] ? -1 : 1;
-    // `|| 0` keeps -0 out of the value
-    const signed = (n: number) => sign * n || 0;
-    const parts = {
-        hours: signed(hours),
-        minutes: signed(minutes),
-        seconds: signed(seconds),
-    };
-    return milliseconds
-        ? {
-              ...parts,
-              milliseconds: signed(Number((match[5] ?? '').padEnd(3, '0'))),
-          }
-        : parts;
-}
-
-/** A duration value from the box's text and the days, or `undefined`. */
+/** The duration for one amount of one unit. */
 export function buildDuration(
-    text: string,
-    days: number | undefined,
-    options?: DurationOptions,
-): DurationValue | undefined {
-    const parts = parseDuration(text, options);
-    if (!parts) return undefined;
-    return days === undefined ? parts : { days, ...parts };
+    unit: DurationUnit,
+    amount: number,
+): DurationValue {
+    return { [unit]: amount };
 }
 
 const isByte = (n: unknown): n is number =>
