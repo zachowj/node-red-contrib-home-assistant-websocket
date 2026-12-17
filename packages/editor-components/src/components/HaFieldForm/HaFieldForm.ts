@@ -832,6 +832,13 @@ export class HaFieldForm extends LitElement {
         if (!section.label) return fields;
         return html`<details ?open=${sectionIsOpen(section, this.value)}>
             <summary>${section.label}</summary>
+            ${
+                section.description
+                    ? html`<div class="description section-description">
+                          ${section.description}
+                      </div>`
+                    : nothing
+            }
             ${fields}
         </details>`;
     }

@@ -86,6 +86,54 @@ describe('applyLabels', () => {
     });
 
     it('returns the schema as is without labels', () => {
-        expect(applyLabels(schema, undefined)).toBe(schema);
+        expect(applyLabels(schema, undefined)).toEqual(schema);
+    });
+});
+
+describe('descriptions', () => {
+    const sec = (placeholders?: Record<string, unknown>): FieldSection[] => [
+        {
+            key: 'advanced',
+            label: 'Advanced',
+            description: 'Section {docs_url}',
+            placeholders,
+            fields: [
+                {
+                    name: 'a',
+                    label: 'A',
+                    description: 'Field {docs_url} {gone}',
+                },
+            ],
+        },
+    ];
+
+    it('fills field and section descriptions from the placeholders', () => {
+        const [out] = applyLabels(
+            sec({ docs_url: 'https://x.test' }),
+            undefined,
+        );
+        expect(out.description).toBe('Section https://x.test');
+        expect(out.fields[0].description).toBe('Field https://x.test ');
+        expect(out).not.toHaveProperty('placeholders');
+    });
+
+    it('fills a translated description and a translated section description', () => {
+        const labels = resolveLabels(
+            sec(),
+            {
+                [`${base}.sections.advanced.description`]:
+                    'Abschnitt {docs_url}',
+                [`${base}.fields.a.description`]: 'Feld {docs_url}',
+            },
+            ctx,
+        );
+        const [out] = applyLabels(sec({ docs_url: 'U' }), labels);
+        expect(out.description).toBe('Abschnitt U');
+        expect(out.fields[0].description).toBe('Feld U');
+    });
+
+    it('never shows raw braces for an unknown placeholder', () => {
+        const [out] = applyLabels(sec(), undefined);
+        expect(out.description).toBe('Section ');
     });
 });

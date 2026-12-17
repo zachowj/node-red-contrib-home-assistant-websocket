@@ -96,3 +96,20 @@ describe('buildFieldSchema filter', () => {
         expect(section.fields[0].filter).toEqual({ supported_features: [8] });
     });
 });
+
+describe('buildFieldSchema descriptions', () => {
+    it('keeps a section description and the placeholders of the action', () => {
+        const [section] = buildFieldSchema({
+            description_placeholders: { docs_url: 'https://x.test' },
+            fields: {
+                adv: {
+                    name: 'Advanced',
+                    description: 'See {docs_url}',
+                    fields: { a: { selector: { text: {} } } },
+                },
+            },
+        })!;
+        expect(section.description).toBe('See {docs_url}');
+        expect(section.placeholders).toEqual({ docs_url: 'https://x.test' });
+    });
+});

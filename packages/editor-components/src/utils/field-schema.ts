@@ -26,6 +26,9 @@ export interface FieldSection {
     /** The section's key in Home Assistant, to look its translation up. */
     key?: string;
     label: string;
+    description?: string;
+    /** Fills the `{name}` tokens of the descriptions in this section. */
+    placeholders?: Record<string, unknown>;
     collapsed?: boolean;
     fields: FieldDef[];
 }
