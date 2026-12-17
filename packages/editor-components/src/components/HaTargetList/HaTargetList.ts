@@ -207,7 +207,10 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         );
     }
 
-    private _addControls() {
+    private _addControls(): {
+        addButtons?: AddButton<Row>[];
+        addMenu?: AddMenu<Row>;
+    } {
         const kinds = this.addMenu ? this._availableTypes() : this.types;
         // one kind left is its own button; none, a disabled menu button
         if (!this.addMenu || kinds.length === 1) {
@@ -227,17 +230,14 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                     label: t(`targets.kind.${type}`),
                 })),
                 createItem: (type: string): Row => newRow(type as TargetType),
-            } satisfies AddMenu<Row>,
+            },
         };
     }
 
     override render() {
         // `renderItem` is a new function on each render so that the rows follow
         // the server and its data.
-        const controls = this._addControls() as {
-            addButtons?: AddButton<Row>[];
-            addMenu?: AddMenu<Row>;
-        };
+        const controls = this._addControls();
         return html`<ha-ws-editable-list
             label=${this.label}
             .value=${this._rows}

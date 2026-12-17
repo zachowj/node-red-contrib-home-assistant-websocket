@@ -1,7 +1,7 @@
 import './NREditableList.js';
 
 import { html } from 'lit';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
 import type { NREditableList } from './NREditableList.js';
@@ -273,11 +273,9 @@ describe('ha-ws-editable-list add menu', () => {
         ]);
 
         await userEvent.click(menuItems(fx)[1]);
-        await fx.list.updateComplete;
-        await new Promise((resolve) => setTimeout(resolve, 50));
 
+        await vi.waitFor(() => expect(focused(fx)).toBe(all(fx, 'input')[0]));
         expect(fx.changes).toEqual([['b:']]);
-        expect(focused(fx)).toBe(all(fx, 'input')[0]);
     });
 
     it('adds from the keyboard and offers the same kind again', async () => {
@@ -288,7 +286,7 @@ describe('ha-ws-editable-list add menu', () => {
             await press(fx, '{Enter}');
             await fx.list.updateComplete;
             await press(fx, '{Enter}');
-            await new Promise((resolve) => setTimeout(resolve, 50));
+            await vi.waitFor(() => expect(fx.changes).toHaveLength(i + 1));
             trigger(fx).focus();
         }
 
@@ -301,10 +299,11 @@ describe('ha-ws-editable-list add menu', () => {
         await fx.list.updateComplete;
 
         await press(fx, '{Escape}');
-        await new Promise((resolve) => setTimeout(resolve, 50));
 
+        await vi.waitFor(() => expect(focused(fx)).toBe(trigger(fx)));
         expect(fx.changes).toEqual([]);
-        expect(focused(fx)).toBe(trigger(fx));
+        expect(menuItems(fx).some((i) => i.checkVisibility())).toBe(false);
+        expect(trigger(fx).getAttribute('aria-expanded')).toBe('false');
     });
 
     it('disables the button, with its tooltip, when no kind is left', async () => {
@@ -314,5 +313,23 @@ describe('ha-ws-editable-list add menu', () => {
 
         expect(trigger(fx).disabled).toBe(true);
         expect(trigger(fx).title).toBe('Nothing to add');
+    });
+
+    it('stays closed when the menu runs dry while open', async () => {
+        const fx = await mountMenu();
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+
+        fx.list.addMenu = { ...fx.list.addMenu!, items: [] };
+        await fx.list.updateComplete;
+        fx.list.addMenu = {
+            ...fx.list.addMenu,
+            items: [{ value: 'a', label: 'Kind A' }],
+        };
+        await fx.list.updateComplete;
+
+        expect(fx.list.shadowRoot!.querySelector('ha-ws-menu')!.open).toBe(
+            false,
+        );
     });
 });

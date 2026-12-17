@@ -273,6 +273,10 @@ export class NREditableList<T = string> extends ValueElementMixin<
 
     protected override willUpdate(_changed: PropertyValues) {
         this._syncKeys();
+        // a menu that went away or ran dry doesn't come back open
+        if (this._menuOpen && !this.addMenu?.items.length) {
+            this._menuOpen = false;
+        }
     }
 
     protected override updated() {
