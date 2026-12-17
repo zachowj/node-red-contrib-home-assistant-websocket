@@ -123,6 +123,8 @@ export class HaFieldForm extends LitElement {
         /* the include checkbox: a column of its own after the control, empty on
            a required field, so every row's input ends in the same place */
         .tick {
+            /* first in the DOM so it is first in tab order, last on screen */
+            order: 3;
             flex: 0 0 20px;
             display: flex;
             justify-content: center;
@@ -774,14 +776,6 @@ export class HaFieldForm extends LitElement {
                         >${field.label}</label
                     >
                 </div>
-                <div
-                    class="control ${showControl ? '' : 'off'} ${
-                        this._isStacked(field) ? 'stacked' : ''
-                    }"
-                    ?inert=${!showControl}
-                >
-                    ${this._renderControl(field)}
-                </div>
                 <div class="tick">
                     ${
                         checkbox
@@ -801,6 +795,14 @@ export class HaFieldForm extends LitElement {
                               />`
                             : nothing
                     }
+                </div>
+                <div
+                    class="control ${showControl ? '' : 'off'} ${
+                        this._isStacked(field) ? 'stacked' : ''
+                    }"
+                    ?inert=${!showControl}
+                >
+                    ${this._renderControl(field)}
                 </div>
             </div>
             ${
