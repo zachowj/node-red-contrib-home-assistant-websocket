@@ -70,7 +70,7 @@ describe('ha-ws-duration-field value contract', () => {
         expect(events).toEqual([]);
     });
 
-    it('takes the unit of a value set from outside', async () => {
+    it('drops a picked unit when a value is set from outside', async () => {
         const { el, unit } = await mount();
         unit()!.dispatchEvent(
             new CustomEvent('value-changed', {
@@ -81,6 +81,10 @@ describe('ha-ws-duration-field value contract', () => {
         );
         await el.updateComplete;
         expect(unit()!.value).toBe('hours');
+        // a value with no unit of its own starts over on the default
+        el.value = {};
+        await el.updateComplete;
+        expect(unit()!.value).toBe('seconds');
         el.value = { minutes: 5 };
         await el.updateComplete;
         expect(unit()!.value).toBe('minutes');
