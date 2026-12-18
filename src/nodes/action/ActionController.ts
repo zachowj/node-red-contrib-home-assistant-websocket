@@ -232,8 +232,9 @@ export default class ActionController extends InputOutputController<
      * Warns, once per field, when the action is known and a required field is
      * absent from the merged data and the targets. It never blocks the call:
      * Home Assistant validates it and answers with its own error. A required
-     * field can be a UI-only wrapper, such as `media` on `play_media`, which
-     * the service takes as `media_content_id` and `media_content_type`.
+     * field can have another accepted form: `play_media` takes `media` or,
+     * instead, `media_content_id` and `media_content_type`, which Home Assistant
+     * promotes to the same thing.
      */
     #assertRequiredFields(
         { domain, service }: ActionName,

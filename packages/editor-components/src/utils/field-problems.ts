@@ -75,7 +75,7 @@ export function dataHasKey(data: string | undefined, name: string): boolean {
 /**
  * Whether `data` covers a required field: it holds the field's key, or, for
  * a media selector, `media_content_id`. Home Assistant takes a media pick as
- * `media_content_id` and `media_content_type`, not as one `media` key.
+ * one `media` object or as `media_content_id` and `media_content_type`.
  */
 function dataCovers(
     data: string | undefined,

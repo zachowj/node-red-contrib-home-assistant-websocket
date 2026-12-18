@@ -402,7 +402,7 @@ describe('ActionController action fields', () => {
             expect(node.warn).toHaveBeenCalledTimes(2);
         });
 
-        it('sends play_media data that has no `media` key (a UI-only required field)', async () => {
+        it('sends play_media data given as media_content_id and type, with no `media` key', async () => {
             const { callService, done, node } = await run({
                 services: {
                     light: {
