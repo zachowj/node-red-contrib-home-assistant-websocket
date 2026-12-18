@@ -137,4 +137,16 @@ export default [
             return newSchema;
         },
     },
+    {
+        version: 8,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 8,
+                actionFields: {},
+            };
+
+            return newSchema;
+        },
+    },
 ];

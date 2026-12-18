@@ -91,6 +91,12 @@ const VERSION_7 = {
     blockInputOverrides: false,
 };
 
+const VERSION_8 = {
+    ...VERSION_7,
+    version: 8,
+    actionFields: {},
+};
+
 describe('Migrations - Call Service Node', function () {
     describe('Version 0', function () {
         it('should add version 0 to schema when no version is defined', function () {
@@ -304,8 +310,22 @@ describe('Migrations - Call Service Node', function () {
         });
     });
 
+    describe('Version 8', function () {
+        let migrate: Migration | undefined;
+
+        beforeAll(function () {
+            migrate = migrations.find((m) => m.version === 8);
+        });
+
+        it('should update version 7 to version 8', function () {
+            const migratedSchema = migrate?.up(VERSION_7);
+
+            expect(migratedSchema).toEqual(VERSION_8);
+        });
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_7);
+        expect(migratedSchema).toEqual(VERSION_8);
     });
 });
