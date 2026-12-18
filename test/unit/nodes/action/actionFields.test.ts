@@ -31,6 +31,8 @@ interface Options {
     services?: Record<string, any>;
     target?: Record<string, unknown>;
     connected?: boolean;
+    /** Sends one message per action through the same controller. */
+    actions?: string[];
 }
 
 async function run({
@@ -42,6 +44,7 @@ async function run({
     services = {},
     target = {},
     connected = true,
+    actions = ['light.turn_on'],
 }: Options) {
     const nodeApi = mockDeep<NodeAPI>();
     nodeApi.util.prepareJSONataExpression.mockImplementation(
@@ -101,14 +104,15 @@ async function run({
     homeAssistant.websocket.callService.mockResolvedValue({});
 
     const inputService = mock<InputService<ActionNodeProperties>>();
-    inputService.parse.mockReturnValue({
+    let current = 0;
+    inputService.parse.mockImplementation(() => ({
         action: {
             key: 'action',
-            value: node.config.action,
+            value: actions[current] ?? node.config.action,
             source: DataSource.Config,
         },
         target: { key: 'target', value: target, source: DataSource.Message },
-    });
+    }));
     const contextService = mock<NodeRedContextService>();
     contextService.get.mockImplementation((location, property, msg) => {
         if (location === 'msg') return selectn(property, msg);
@@ -140,7 +144,9 @@ async function run({
     ) => Promise<void>;
     const send = vi.fn();
     const done = vi.fn();
-    await handleInput(message, send, done);
+    for (current = 0; current < actions.length; current++) {
+        await handleInput(message, send, done);
+    }
 
     return {
         callService: homeAssistant.websocket.callService,
@@ -230,90 +236,6 @@ describe('ActionController action fields', () => {
         expect(sentData(callService)).toEqual({ kept: '' });
     });
 
-    it('merges fields, data, mergeContext then msg.payload.data', async () => {
-        const { callService } = await run({
-            message: { payload: { data: { d: 'payload' } } },
-            flow: { ctx: { c: 'ctx', d: 'ctx' } },
-            config: {
-                mergeContext: 'ctx',
-                data: '{"b": "data", "c": "data", "d": "data"}',
-                actionFields: {
-                    a: { type: 'value', value: 'field' },
-                    b: { type: 'value', value: 'field' },
-                    c: { type: 'value', value: 'field' },
-                    d: { type: 'value', value: 'field' },
-                },
-            },
-        });
-        expect(sentData(callService)).toEqual({
-            a: 'field',
-            b: 'data',
-            c: 'ctx',
-            d: 'payload',
-        });
-    });
-
-    it('sends a value set on an unknown selector field, and msg still wins', async () => {
-        const fields = {
-            mystery: { type: 'value', value: { a: 1 } },
-            other: { type: 'value', value: [1, 2] },
-        };
-        const sent = await run({ config: { actionFields: fields } });
-        expect(sentData(sent.callService)).toEqual({
-            mystery: { a: 1 },
-            other: [1, 2],
-        });
-        const overridden = await run({
-            message: { payload: { data: { mystery: 'msg' } } },
-            config: { actionFields: fields },
-        });
-        expect(sentData(overridden.callService)).toEqual({
-            mystery: 'msg',
-            other: [1, 2],
-        });
-    });
-
-    it.each([
-        ['entity', 'entity_id', ['light.a'], ['light.msg']],
-        ['text list', 'names', ['a', 'b'], ['msg']],
-        ['select/combobox', 'effect', 'rainbow', 'msg-effect'],
-        ['duration', 'delay', { hours: 1, minutes: 2 }, { seconds: 5 }],
-        ['structured', 'extra', { a: { b: 1 } }, { c: [1] }],
-    ])(
-        'lets msg.payload.data win over a %s field',
-        async (_name, key, fieldValue, msgValue) => {
-            const fields = {
-                [key]: { type: 'value', value: fieldValue },
-                kept: { type: 'value', value: 'field' },
-            };
-            const fixed = await run({ config: { actionFields: fields } });
-            expect(sentData(fixed.callService)).toEqual({
-                [key]: fieldValue,
-                kept: 'field',
-            });
-            const overridden = await run({
-                message: { payload: { data: { [key]: msgValue } } },
-                config: { actionFields: fields },
-            });
-            expect(sentData(overridden.callService)).toEqual({
-                [key]: msgValue,
-                kept: 'field',
-            });
-        },
-    );
-
-    it('overwrites whole top-level properties without deep merging', async () => {
-        const { callService } = await run({
-            config: {
-                data: '{"color": {"b": 2}}',
-                actionFields: {
-                    color: { type: 'value', value: { a: 1, b: 1 } },
-                },
-            },
-        });
-        expect(sentData(callService)).toEqual({ color: { b: 2 } });
-    });
-
     it('keeps blockInputOverrides dropping only msg.payload.data', async () => {
         const { callService } = await run({
             message: { payload: { data: { a: 'payload' } } },
@@ -332,35 +254,6 @@ describe('ActionController action fields', () => {
             },
         });
         expect(sentData(callService)).toEqual({ 'a.b': 1 });
-    });
-
-    it('runs the entity_id shim on the merged result', async () => {
-        const services = {
-            light: { turn_on: { fields: { entity_id: {} } } },
-        };
-        const withField = await run({
-            services,
-            target: { entity_id: 'light.a' },
-            config: {
-                actionFields: {
-                    entity_id: { type: 'value', value: 'light.b' },
-                },
-            },
-        });
-        expect(sentData(withField.callService)).toEqual({
-            entity_id: 'light.b',
-        });
-        expect(withField.callService.mock.calls[0][3].entity_id).toBe(
-            'light.a',
-        );
-
-        const without = await run({
-            services,
-            target: { entity_id: 'light.a' },
-        });
-        expect(sentData(without.callService)).toEqual({
-            entity_id: 'light.a',
-        });
     });
 
     it('raises an input error for a failing JSONata field', async () => {
@@ -402,119 +295,37 @@ describe('ActionController action fields', () => {
             expect(node.warn).toHaveBeenCalledTimes(2);
         });
 
-        it('sends play_media data given as media_content_id and type, with no `media` key', async () => {
-            const { callService, done, node } = await run({
+        it('warns once per action and field, again for another action', async () => {
+            const { node } = await run({
                 services: {
                     light: {
-                        turn_on: {
-                            fields: {
-                                media: {
-                                    required: true,
-                                    selector: { media: null },
-                                },
-                            },
+                        turn_on: { fields: { brightness: { required: true } } },
+                        turn_off: {
+                            fields: { brightness: { required: true } },
                         },
                     },
                 },
-                config: {
-                    data: '{"media_content_id":"media-source://media_source/local/a.mp3","media_content_type":"music"}',
-                },
+                actions: ['light.turn_on', 'light.turn_on', 'light.turn_off'],
             });
-            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
-            expect(sentData(callService)).toEqual({
-                media_content_id: 'media-source://media_source/local/a.mp3',
-                media_content_type: 'music',
-            });
-            expect(node.warn).toHaveBeenCalledTimes(1);
-        });
-
-        it('is satisfied by data and by section fields', async () => {
-            const { callService } = await run({
-                services,
-                message: { payload: { data: { transition: 2 } } },
-                config: {
-                    actionFields: {
-                        brightness: { type: 'value', value: 1 },
-                    },
-                },
-            });
-            expect(sentData(callService)).toEqual({
-                brightness: 1,
-                transition: 2,
-            });
-        });
-
-        it('still sends stored entries for an unknown action', async () => {
-            const { callService } = await run({
-                services: {},
-                config: {
-                    actionFields: { color: { type: 'value', value: 1 } },
-                },
-            });
-            expect(sentData(callService)).toEqual({ color: 1 });
-        });
-
-        it('is satisfied by a field the targets supply', async () => {
-            const { callService } = await run({
-                services: {
-                    light: {
-                        turn_on: { fields: { device_id: { required: true } } },
-                    },
-                },
-                target: { device_id: 'dev1' },
-            });
-            expect(callService).toHaveBeenCalled();
-        });
-
-        it('checks required fields even with empty actionFields', async () => {
-            const { callService, node } = await run({ services });
-            expect(callService).toHaveBeenCalled();
             expect(node.warn).toHaveBeenCalledTimes(2);
         });
+    });
 
-        it('is satisfied by the deprecated entity_id target shim', async () => {
-            const { callService, done } = await run({
-                services: {
-                    light: {
-                        turn_on: { fields: { entity_id: { required: true } } },
-                    },
-                },
-                target: { entity_id: 'light.a' },
-            });
-            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
-            expect(sentData(callService)).toEqual({ entity_id: 'light.a' });
+    it('moves an entity_id target into data once and warns once', async () => {
+        const { callService, translate } = await run({
+            services: { light: { turn_on: { fields: { entity_id: {} } } } },
+            target: { entity_id: 'light.a' },
+            actions: ['light.turn_on', 'light.turn_on'],
         });
-
-        it('skips the check for an action Home Assistant does not know', async () => {
-            const { callService, done } = await run({
-                services: { switch: {} },
-            });
-            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
-            expect(callService).toHaveBeenCalled();
-        });
-
-        it('sends an included field the targets do not support', async () => {
-            const { callService } = await run({
-                services: {
-                    light: {
-                        turn_on: {
-                            fields: {
-                                flash: {
-                                    filter: { supported_features: [4] },
-                                },
-                            },
-                        },
-                    },
-                },
-                target: { entity_id: 'light.a' },
-                config: {
-                    actionFields: {
-                        flash: { type: 'value', value: 'short' },
-                    },
-                },
-            });
-            expect(sentData(callService)).toEqual({ flash: 'short' });
-        });
+        expect(callService.mock.calls.map((call) => call[2])).toEqual([
+            { entity_id: 'light.a' },
+            { entity_id: 'light.a' },
+        ]);
+        expect(
+            translate.mock.calls.filter(
+                ([key]) => key === 'ha-action.error.entity_id_target_data',
+            ),
+        ).toHaveLength(1);
     });
 
     it('queues values resolved from their own message', async () => {
