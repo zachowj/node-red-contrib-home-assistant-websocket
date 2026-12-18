@@ -27,7 +27,7 @@ describe('frontend resource routes', () => {
     let respond: (message: Message) => unknown;
 
     const callRoute = async (
-        name: 'translations' | 'icons' | 'mdi',
+        name: 'translations' | 'icons' | 'mdi' | 'manifest',
         query: Record<string, string>,
     ) => {
         const res = { json: vi.fn() };
@@ -501,6 +501,67 @@ describe('frontend resource routes', () => {
 
         it('returns {} without names', async () => {
             expect(await callRoute('mdi', {})).toEqual({});
+        });
+    });
+
+    describe('manifest', () => {
+        const docs = 'https://www.home-assistant.io/integrations/light';
+
+        beforeEach(() => {
+            respond = () => ({ documentation: docs, domain: 'light' });
+        });
+
+        it('returns the documentation url of one integration', async () => {
+            expect(
+                await callRoute('manifest', { integration: 'light' }),
+            ).toEqual({ url: docs });
+            expect(sent()).toEqual([
+                { type: 'manifest/get', integration: 'light' },
+            ]);
+        });
+
+        it('asks once per integration until the cache is cleared', async () => {
+            await callRoute('manifest', { integration: 'light' });
+            await callRoute('manifest', { integration: 'light' });
+            expect(websocket.send).toHaveBeenCalledTimes(1);
+
+            eventBus.emit(ClientEvent.Connected);
+            await vi.waitFor(() => expect(componentLoaded).toBeDefined());
+            componentLoaded!();
+            await callRoute('manifest', { integration: 'light' });
+            expect(websocket.send).toHaveBeenCalledTimes(2);
+        });
+
+        it.each(['javascript:alert(1)', 'not a url', '', undefined, 42])(
+            'returns {} for the documentation %s',
+            async (documentation) => {
+                respond = () => ({ documentation });
+                expect(
+                    await callRoute('manifest', { integration: 'light' }),
+                ).toEqual({});
+            },
+        );
+
+        it('returns {} without an integration', async () => {
+            expect(await callRoute('manifest', {})).toEqual({});
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
+
+        it('returns {} and caches nothing while disconnected', async () => {
+            connected = false;
+            expect(
+                await callRoute('manifest', { integration: 'light' }),
+            ).toEqual({});
+            expect(websocket.send).not.toHaveBeenCalled();
+        });
+
+        it('returns {} when the command fails', async () => {
+            respond = () => {
+                throw new Error('unknown integration');
+            };
+            expect(
+                await callRoute('manifest', { integration: 'light' }),
+            ).toEqual({});
         });
     });
 });

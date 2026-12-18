@@ -62,6 +62,11 @@ export type HassTranslationsResponse = {
     resources: HassTranslations;
 };
 
+// manifest/get: only what the editor links to
+export type HassManifestResponse = {
+    documentation?: string;
+};
+
 // frontend/get_icons returns icons per integration; once resolved for the
 // editor, every mdi: name in it is an SVG path
 export type HassIcons = Record<string, unknown>;
@@ -198,8 +203,13 @@ export interface HassLabel {
 export type SlimHassEntity = {
     entity_id: HomeAssistantEntity['entity_id'];
     state: HomeAssistantEntity['state'];
+    /** Sorted top-level attribute keys of the entity, without values. */
+    attribute_names: string[];
     attributes: Pick<
         HassEntityStateAttributeBase,
         'device_class' | 'friendly_name' | 'icon' | 'supported_features'
-    >;
+    > & {
+        /** What the `attribute` filter of light fields (brightness...) reads. */
+        supported_color_modes?: string[];
+    };
 };

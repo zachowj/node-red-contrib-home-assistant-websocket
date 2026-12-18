@@ -14,3 +14,7 @@ export const i18n = (id: string, args?: Record<string, string | number>) => {
 
     return text;
 };
+
+/** A translation as plain text: newlines stay, for a textarea's placeholder. */
+export const i18nPlain = (id: string, args?: Record<string, string | number>) =>
+    RED._(`node-red-contrib-home-assistant-websocket/all:${id}`, args);

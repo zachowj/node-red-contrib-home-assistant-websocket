@@ -5,6 +5,7 @@ import { HA_EVENT_COMPONENT_LOADED } from '../const';
 import {
     HassIcons,
     HassIconsResponse,
+    HassManifestResponse,
     HassTranslations,
     HassTranslationsResponse,
 } from '../types/home-assistant';
@@ -48,6 +49,7 @@ export default class FrontendResources {
     readonly #websocket: Websocket;
     #translations = new Map<string, HassTranslations>();
     #icons = new Map<string, HassIcons>();
+    #documentation = new Map<string, string>();
     #mdi?: Promise<MdiIcons>;
     #componentLoadedSubscribed = false;
     // Bumped on every clear, so a fetch that overlaps a clear isn't cached
@@ -71,6 +73,7 @@ export default class FrontendResources {
         this.#generation += 1;
         this.#translations.clear();
         this.#icons.clear();
+        this.#documentation.clear();
     }
 
     async #subscribeComponentLoaded(): Promise<void> {
@@ -190,6 +193,28 @@ export default class FrontendResources {
     }
 
     /**
+     * The documentation page of an integration, from its manifest: the
+     * home-assistant.io page for a built-in one, the author's for a custom
+     * one. Empty when there is none, the page isn't http(s), or Home
+     * Assistant isn't connected. Nothing is cached while disconnected.
+     */
+    async getDocumentation(integration: string): Promise<string> {
+        const cached = this.#documentation.get(integration);
+        if (cached !== undefined) return cached;
+        if (!this.#websocket.isConnected) return '';
+        const generation = this.#generation;
+        const manifest = await this.#websocket.send<HassManifestResponse>({
+            type: 'manifest/get',
+            integration,
+        });
+        const url = httpUrl(manifest?.documentation);
+        if (generation === this.#generation && this.#websocket.isConnected) {
+            this.#documentation.set(integration, url);
+        }
+        return url;
+    }
+
+    /**
      * The SVG paths of `mdi:` names, such as the icons entities set
      * themselves. Names that aren't `mdi:` ones are left out.
      */
@@ -265,6 +290,17 @@ function splitTranslations(
         if (entry) entry[key] = value;
     }
     return byIntegration;
+}
+
+// A manifest is third-party data, and the editor links to it: http(s) only
+function httpUrl(value: unknown): string {
+    if (typeof value !== 'string') return '';
+    try {
+        const { protocol } = new URL(value);
+        return protocol === 'https:' || protocol === 'http:' ? value : '';
+    } catch {
+        return '';
+    }
 }
 
 function mergeEntries<T extends Record<string, unknown>>(

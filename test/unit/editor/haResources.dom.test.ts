@@ -149,4 +149,25 @@ describe('editor Home Assistant resources', () => {
 
         expect(svg.getAttribute('width')).toBe('18');
     });
+
+    describe('getDocumentationUrl', () => {
+        it('asks the manifest route for the integration', async () => {
+            const request = haResources.getDocumentationUrl('server1', 'light');
+            respond(0, { url: 'https://example.com/light' });
+
+            expect(await request).toBe('https://example.com/light');
+            const url = requestedUrl(0);
+            expect(url.pathname).toBe('/homeassistant/manifest/server1');
+            expect(Object.fromEntries(url.searchParams)).toEqual({
+                integration: 'light',
+            });
+        });
+
+        it('is an empty string when there is no page', async () => {
+            const request = haResources.getDocumentationUrl('server1', 'x');
+            respond(0, {});
+
+            expect(await request).toBe('');
+        });
+    });
 });
