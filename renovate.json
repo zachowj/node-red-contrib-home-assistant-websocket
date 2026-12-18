@@ -12,17 +12,6 @@
     },
     {
       "matchManagers": ["npm"],
-      "matchPackageNames": ["flat"],
-      "matchUpdateTypes": ["major"],
-      "enabled": false
-    },
-    {
-      "matchManagers": ["npm"],
-      "matchPackageNames": ["lowdb"],
-      "enabled": false
-    },
-    {
-      "matchManagers": ["npm"],
       "matchPackageNames": ["@types/express", "@types/node"],
       "matchUpdateTypes": ["major"],
       "enabled": false
