@@ -514,6 +514,7 @@ export class HaFieldForm extends LitElement {
                 return html`<ha-ws-combobox
                     data-control=${field.name}
                     .label=${field.label}
+                    .chevron=${items.length > 0}
                     .search=${(query: string) =>
                         items.filter((item) =>
                             item.label

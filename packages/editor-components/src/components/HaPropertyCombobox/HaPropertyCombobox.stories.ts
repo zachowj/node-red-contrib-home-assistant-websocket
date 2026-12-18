@@ -101,9 +101,10 @@ export const NothingToSuggest: Story = {
     play: async ({ canvasElement }) => {
         const el = host(canvasElement, 'ha-ws-property-combobox');
 
-        await expect(shadow(el, '.status').textContent).toContain(
-            'No items available',
-        );
+        const combobox = shadow(el, 'ha-ws-combobox') as HTMLElement;
+        await expect(
+            shadow(combobox, 'input').getAttribute('placeholder'),
+        ).toContain('No items available');
     },
 };
 

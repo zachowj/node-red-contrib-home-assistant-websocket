@@ -1026,7 +1026,8 @@ describe('suggestion hints', () => {
     const hint = (el: HTMLElement) =>
         el
             .shadowRoot!.querySelector('ha-ws-property-combobox')!
-            .shadowRoot!.querySelector('.status')?.textContent ?? '';
+            .shadowRoot!.querySelector('ha-ws-combobox')!
+            .shadowRoot!.querySelector('input')!.placeholder;
 
     it('says nothing for a selector with no suggestion source', async () => {
         const { el } = await mount({ selector: { theme: null } });
