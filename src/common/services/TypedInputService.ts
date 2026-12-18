@@ -118,6 +118,9 @@ export default class TypedInputService {
             case TypedInputTypes.Global:
                 val = this.#context.get(valueType, value, props.message);
                 break;
+            case TypedInputTypes.Enviroment:
+                val = this.#context.getEnv(value, props.message);
+                break;
             case TypedInputTypes.Boolean:
                 val = value === 'true';
                 break;

@@ -3,17 +3,47 @@
     "error": {
       "domain_service_deprecated": "The domain and service input properties are deprecated and will be removed in version 1.0. Please use the action property instead.",
       "entity_id_target_data": "Entity ID is required to be in the data property for this action. Please add the entity ID to the data property. This will stop working in version 1.0.",
+      "field_read_failed": "Could not read action field __field__: __error__",
       "invalid_action_format": "Invalid action format: __action__",
       "invalid_entity_id": "Invalid entity ID format",
       "invalid_json": "Invalid JSON: __json__",
-      "invalid_merge_context": "Invalid merge context: __context__"
+      "invalid_merge_context": "Invalid merge context: __context__",
+      "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
+    },
+    "import": {
+      "button": "Import from Home Assistant",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Imported. Where each key went:",
+      "error": {
+        "empty": "Paste an action step first.",
+        "invalid": "The text is neither valid YAML nor valid JSON.",
+        "no_action": "The step has no action. Add an action: or service: key.",
+        "not_a_step": "Expected one action step, not a plain value.",
+        "not_one_step": "Paste exactly one action step. A list is accepted only with one step."
+      },
+      "help": "Paste one action step copied from a Home Assistant automation or script, as YAML or JSON.",
+      "import": "Import",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
+      "replace_button": "Replace",
+      "summary": {
+        "data": "Data",
+        "fields": "Action fields",
+        "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
+        "moved": "Moved to targets",
+        "skipped": "Not imported",
+        "targets": "Targets"
+      },
+      "title": "Import from Home Assistant"
     },
     "label": {
       "action": "Action",
-      "alternate_tags": "Use alternate template tags for the data field",
+      "advanced": "Advanced",
+      "alternate_tags": "Use alternate template tags for the data override",
       "block_input_overrides": "Block input overrides",
-      "data": "Data",
-      "load_example_data": "Load example data",
+      "data": "Data override",
+      "documentation": "Documentation for __action__",
       "merge_context": "Merge context",
       "name": "Name",
       "queue": "Queue",
@@ -25,8 +55,7 @@
       },
       "server": "Server",
       "show_debug": "Show debug information",
-      "targets": "Targets",
-      "unknown_action": "Unknown action"
+      "targets": "Targets"
     },
     "status": {
       "action_called": "__domain__.__service__ called"

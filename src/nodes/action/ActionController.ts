@@ -17,6 +17,12 @@ import { isNodeRedEnvVar } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
 import { Queue, QueueItem } from './const';
+import {
+    ActionName,
+    FIXED_VALUE,
+    requiredFieldNames,
+    ServiceField,
+} from './shared';
 
 export default class ActionController extends InputOutputController<
     ActionNode,
@@ -26,6 +32,7 @@ export default class ActionController extends InputOutputController<
     #queue: QueueItem[] = [];
     #hasDeprecatedWarned = false;
     #hasDeprecatedWarnedTargetEntityId = false;
+    #warnedMissingFields = new Set<string>();
 
     protected async onInput({
         message,
@@ -68,10 +75,12 @@ export default class ActionController extends InputOutputController<
         }
         const target = this.#getTargetData(parsedMessage.target.value, message);
 
+        const actionFields = await this.#resolveActionFields(message);
         const mergedData = await this.#mergeContextData(
             selectn('payload.data', message),
             message,
             render,
+            actionFields,
         );
 
         // TODO: Remove in version 1.0 - Check if entity_id should be in the data field not the target field
@@ -94,6 +103,14 @@ export default class ActionController extends InputOutputController<
                 target.entity_id = undefined;
             }
         }
+
+        this.#assertRequiredFields(
+            { domain, service },
+            {
+                ...target,
+                ...mergedData,
+            },
+        );
 
         const queueItem: QueueItem = {
             domain,
@@ -185,6 +202,72 @@ export default class ActionController extends InputOutputController<
     }
 
     /**
+     * Resolves each stored action field with the incoming message. Fixed
+     * values are used as stored, other sources go through the typed input
+     * service. `undefined` and `null` results are omitted. Keys are literal.
+     */
+    async #resolveActionFields(message: NodeMessage) {
+        const resolved: Record<string, unknown> = {};
+        const fields = this.node.config.actionFields ?? {};
+
+        for (const [name, field] of Object.entries(fields)) {
+            let value: unknown;
+            try {
+                value =
+                    field.type === FIXED_VALUE
+                        ? field.value
+                        : await this.typedInputService.getValue(
+                              String(field.value ?? ''),
+                              field.type,
+                              { message },
+                          );
+            } catch (e) {
+                throw new InputError([
+                    'ha-action.error.field_read_failed',
+                    {
+                        field: name,
+                        error: e instanceof Error ? e.message : String(e),
+                    },
+                ]);
+            }
+            if (value === undefined || value === null) continue;
+            resolved[name] = value;
+        }
+
+        return resolved;
+    }
+
+    /**
+     * Warns, once per field, when the action is known and a required field is
+     * absent from the merged data and the targets. It never blocks the call:
+     * Home Assistant validates it and answers with its own error. A required
+     * field can have another accepted form: `play_media` takes `media` or,
+     * instead, `media_content_id` and `media_content_type`, which Home Assistant
+     * promotes to the same thing.
+     */
+    #assertRequiredFields(
+        { domain, service }: ActionName,
+        data: Record<string, unknown>,
+    ) {
+        const fields = this.homeAssistant.websocket.getServices()[domain]?.[
+            service
+        ]?.fields as Record<string, ServiceField> | undefined;
+        if (!fields) return;
+
+        for (const name of requiredFieldNames(fields)) {
+            if (
+                data[name] === undefined &&
+                !this.#warnedMissingFields.has(name)
+            ) {
+                this.#warnedMissingFields.add(name);
+                this.node.warn(
+                    RED._('ha-action.error.required_field', { field: name }),
+                );
+            }
+        }
+    }
+
+    /**
      * Merges the payload, message context, and rendered template data to create a final data object.
      * The priority order for merging is 'Config, Global Ctx, Flow Ctx, Payload' with the rightmost value winning.
      *
@@ -197,6 +280,7 @@ export default class ActionController extends InputOutputController<
         payload: Record<string, string> = {},
         message: NodeMessage,
         render: (template: string, altTags?: boolean) => string,
+        actionFields: Record<string, unknown> = {},
     ) {
         let configData: Record<string, unknown> = {};
         if (this.node.config.data.length) {
@@ -238,10 +322,10 @@ export default class ActionController extends InputOutputController<
         }
 
         if (this.node.config.blockInputOverrides) {
-            return { ...configData, ...contextData };
+            return { ...actionFields, ...configData, ...contextData };
         }
 
-        return { ...configData, ...contextData, ...payload };
+        return { ...actionFields, ...configData, ...contextData, ...payload };
     }
 
     /**
