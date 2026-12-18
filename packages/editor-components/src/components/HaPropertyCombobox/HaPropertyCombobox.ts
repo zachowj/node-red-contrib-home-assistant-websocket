@@ -1,6 +1,6 @@
 import '../NRCombobox/NRCombobox.js';
 
-import { css, html, nothing, type PropertyValues } from 'lit';
+import { css, html, type PropertyValues } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { getHaDataSource } from '../../data/ha-data-source.js';
@@ -57,10 +57,6 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
 
             ha-ws-combobox[disabled] {
                 opacity: 0.6;
-            }
-
-            .status {
-                font-style: italic;
             }
         `,
     ];
@@ -144,6 +140,14 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
         return this.items?.length === 0 ? t('picker.empty') : '';
     }
 
+    /**
+     * Whether there is a list to open. A server's list is not built until it
+     * is opened, so it counts as there; only an empty static list does not.
+     */
+    private get _hasSuggestions(): boolean {
+        return this.items ? this.items.length > 0 : true;
+    }
+
     private _onValueChanged(e: CustomEvent<{ value: string }>): void {
         e.stopPropagation();
         this.value = e.detail.value;
@@ -153,24 +157,25 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
 
     protected renderControl() {
         const empty = this._emptyText;
-        // ids can't reach into the combobox, so it is told the texts
+        // ids can't reach into the combobox, so it is told the texts.
+        // The empty notice replaces the placeholder.
         const description = [this.error, this.helper, empty]
             .filter(Boolean)
             .join(' ');
         return html`<ha-ws-combobox
-                id="control"
-                .label=${this.label}
-                .description=${description}
-                .value=${this.value}
-                .search=${this._search}
-                .invalid=${!!this.error}
-                .required=${this.required}
-                placeholder=${this.placeholder}
-                aria-invalid=${this.invalid}
-                ?disabled=${this.disabled}
-                @value-changed=${this._onValueChanged}
-            ></ha-ws-combobox>
-            ${empty ? html`<div class="helper status">${empty}</div>` : nothing}`;
+            id="control"
+            .label=${this.label}
+            .description=${description}
+            .value=${this.value}
+            .search=${this._search}
+            .invalid=${!!this.error}
+            .required=${this.required}
+            .chevron=${this._hasSuggestions}
+            placeholder=${empty || this.placeholder}
+            aria-invalid=${this.invalid}
+            ?disabled=${this.disabled}
+            @value-changed=${this._onValueChanged}
+        ></ha-ws-combobox>`;
     }
 }
 

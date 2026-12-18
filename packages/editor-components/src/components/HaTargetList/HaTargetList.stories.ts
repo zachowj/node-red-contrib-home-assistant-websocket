@@ -59,6 +59,13 @@ export default meta;
 
 type Story = StoryObj<Args>;
 
+/** The focused element, through nested shadow roots. */
+function deepActive() {
+    let el: Element | null = document.activeElement;
+    while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+    return el;
+}
+
 const target = (canvasElement: HTMLElement) =>
     host<HaTargetList>(canvasElement, 'ha-ws-target-list');
 
@@ -179,4 +186,135 @@ export const NoData: Story = {
 
 export const Empty: Story = {
     args: { value: {} },
+};
+
+export const AddMenu: Story = {
+    args: {
+        label: 'Targets',
+        types: ['entity', 'device', 'area', 'floor', 'label'],
+        value: {},
+    },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .label=${args.label}
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ area: [], floor: [] }}
+            @change=${(e: CustomEvent) => args.onChange?.(e.detail.value)}
+        ></ha-ws-target-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        const button = shadow<HTMLButtonElement>(rows, 'button.menu-add');
+        await expect(shadowAll(rows, 'button.add')).toHaveLength(1);
+
+        await userEvent.click(button);
+        const menu = shadow(rows, 'ha-ws-menu');
+        const labels = () =>
+            shadowAll(menu, '[role="menuitem"]').map((i) =>
+                i.textContent?.trim(),
+            );
+        // areas and floors have no allowed ids
+        await waitFor(() =>
+            expect(labels()).toEqual(['Entity', 'Device', 'Label']),
+        );
+
+        await userEvent.click(shadowAll(menu, '[role="menuitem"]')[1]);
+        await waitFor(() => expect(shadowAll(rows, 'li.row')).toHaveLength(1));
+        await expect(args.onChange).toHaveBeenLastCalledWith(
+            expect.objectContaining({ device: [''] }),
+        );
+        const picker = shadow(rows, 'li.row ha-ws-device-selector');
+        await waitFor(() =>
+            expect(deepActive()).toBe(shadow(picker, '.field')),
+        );
+        // focused, not opened
+        await expect(shadow(picker, '.field')).toHaveAttribute(
+            'aria-expanded',
+            'false',
+        );
+    },
+};
+
+export const AddMenuNothingAllowed: Story = {
+    args: { types: ['entity', 'device'], value: {} },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ entity: [], device: [] }}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement }) => {
+        const button = shadow<HTMLButtonElement>(
+            list(canvasElement),
+            'button.menu-add',
+        );
+        await expect(button).toBeDisabled();
+        await expect(button).toHaveAttribute('title');
+    },
+};
+
+export const AddMenuOneKind: Story = {
+    args: { types: ['entity', 'floor'], value: {} },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .types=${args.types}
+            .value=${args.value}
+            .allowedIds=${{ entity: [] }}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const rows = list(canvasElement);
+        // the one kind left is the button itself
+        await expect(shadowAll(rows, 'button.menu-add')).toHaveLength(0);
+        const buttons = shadowAll(rows, 'button.add');
+        await expect(buttons).toHaveLength(1);
+        await expect(buttons[0]).toHaveTextContent('Add floor');
+        await userEvent.click(buttons[0]);
+        await waitFor(() => expect(shadowAll(rows, 'li.row')).toHaveLength(1));
+        const picker = shadow(rows, 'li.row ha-ws-floor-selector');
+        await waitFor(() =>
+            expect(deepActive()).toBe(shadow(picker, '.field')),
+        );
+    },
+};
+
+export const AddMenuFollowsAllowedIds: Story = {
+    args: { types: ['entity', 'device', 'floor'], value: {} },
+    render: (args) =>
+        html`<ha-ws-target-list
+            server-id="demo"
+            add-menu
+            .types=${args.types}
+            .value=${args.value}
+        ></ha-ws-target-list>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const targets = target(canvasElement);
+        const rows = list(canvasElement);
+        const menu = () =>
+            shadow<HTMLElement & { open: boolean }>(rows, 'ha-ws-menu');
+
+        await userEvent.click(shadow(rows, 'button.menu-add'));
+        await waitFor(() => expect(menu().open).toBe(true));
+
+        // down to one kind: its own button, and the menu is gone
+        targets.allowedIds = { entity: [], device: [] };
+        await waitFor(() =>
+            expect(shadowAll(rows, 'button.menu-add')).toHaveLength(0),
+        );
+        await expect(shadowAll(rows, 'button.add')[0]).toHaveTextContent(
+            'Add floor',
+        );
+
+        // back to several: the menu is there again, closed
+        targets.allowedIds = undefined;
+        await waitFor(() =>
+            expect(shadowAll(rows, 'button.menu-add')).toHaveLength(1),
+        );
+        await expect(menu().open).toBe(false);
+    },
 };

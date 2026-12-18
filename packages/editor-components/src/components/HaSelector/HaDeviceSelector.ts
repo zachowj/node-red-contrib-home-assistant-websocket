@@ -1,5 +1,6 @@
 import type { HaDataKind, HaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
+import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
     type HaSelectorItem,
@@ -18,6 +19,10 @@ import {
  * @tag ha-ws-device-selector
  */
 export class HaDeviceSelector extends HaRegistrySelector {
+    protected override get _emptyRowLabel() {
+        return t('picker.addDevice');
+    }
+
     protected override readonly _kinds: readonly HaDataKind[] = [
         'devices',
         'areas',

@@ -1,7 +1,7 @@
 import './NREditableList.js';
 
 import { html } from 'lit';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
 import type { NREditableList } from './NREditableList.js';
@@ -238,5 +238,117 @@ describe('ha-ws-editable-list events and slot', () => {
         const b = button.getBoundingClientRect();
         expect(b.width).toBeGreaterThan(0);
         expect(b.bottom).toBeLessThanOrEqual(list.getBoundingClientRect().top);
+    });
+});
+
+describe('ha-ws-editable-list add menu', () => {
+    async function mountMenu(items = [{ value: 'a', label: 'Kind A' }]) {
+        const fx = await mount([]);
+        fx.list.addMenu = {
+            label: 'Add thing',
+            emptyTitle: 'Nothing to add',
+            items: [...items, { value: 'b', label: 'Kind B' }],
+            createItem: (value) => `${value}:`,
+        };
+        fx.list.focusNewRow = false;
+        await fx.list.updateComplete;
+        return fx;
+    }
+
+    const trigger = (fx: Fixture) => all<HTMLButtonElement>(fx, '.menu-add')[0];
+    const menuItems = (fx: Fixture) =>
+        [...fx.list.shadowRoot!.querySelectorAll('ha-ws-menu')].flatMap((m) => [
+            ...m.shadowRoot!.querySelectorAll<HTMLElement>('[role="menuitem"]'),
+        ]);
+
+    it('opens a menu from one button and adds the chosen kind, focusing its row', async () => {
+        const fx = await mountMenu();
+        expect(all(fx, 'button.add')).toHaveLength(1);
+
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+        expect(menuItems(fx).map((i) => i.textContent?.trim())).toEqual([
+            'Kind A',
+            'Kind B',
+        ]);
+
+        await userEvent.click(menuItems(fx)[1]);
+
+        await vi.waitFor(() => expect(focused(fx)).toBe(all(fx, 'input')[0]));
+        expect(fx.changes).toEqual([['b:']]);
+    });
+
+    it('shows the focus ring on a new row whose control is a button, after a click', async () => {
+        const fx = await mountMenu();
+        // a picker's field is a button: only `:focus-visible` styles it
+        fx.list.renderItem = () => html`<button type="button">Pick</button>`;
+        await fx.list.updateComplete;
+
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+        await userEvent.click(menuItems(fx)[0]);
+
+        await vi.waitFor(() =>
+            expect(
+                fx.list
+                    .shadowRoot!.querySelector('.content button')!
+                    .matches(':focus-visible'),
+            ).toBe(true),
+        );
+    });
+
+    it('adds from the keyboard and offers the same kind again', async () => {
+        const fx = await mountMenu();
+        trigger(fx).focus();
+
+        for (let i = 0; i < 2; i++) {
+            await press(fx, '{Enter}');
+            await fx.list.updateComplete;
+            await press(fx, '{Enter}');
+            await vi.waitFor(() => expect(fx.changes).toHaveLength(i + 1));
+            trigger(fx).focus();
+        }
+
+        expect(fx.changes.at(-1)).toEqual(['a:', 'a:']);
+    });
+
+    it('returns focus to the button on Escape without adding', async () => {
+        const fx = await mountMenu();
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+
+        await press(fx, '{Escape}');
+
+        await vi.waitFor(() => expect(focused(fx)).toBe(trigger(fx)));
+        expect(fx.changes).toEqual([]);
+        expect(menuItems(fx).some((i) => i.checkVisibility())).toBe(false);
+        expect(trigger(fx).getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('disables the button, with its tooltip, when no kind is left', async () => {
+        const fx = await mountMenu();
+        fx.list.addMenu = { ...fx.list.addMenu!, items: [] };
+        await fx.list.updateComplete;
+
+        expect(trigger(fx).disabled).toBe(true);
+        expect(trigger(fx).title).toBe('Nothing to add');
+    });
+
+    it('stays closed when the menu runs dry while open', async () => {
+        const fx = await mountMenu();
+        await userEvent.click(trigger(fx));
+        await fx.list.updateComplete;
+
+        fx.list.addMenu = { ...fx.list.addMenu!, items: [] };
+        await fx.list.updateComplete;
+        fx.list.addMenu = {
+            ...fx.list.addMenu,
+            items: [{ value: 'a', label: 'Kind A' }],
+        };
+        await fx.list.updateComplete;
+
+        expect(fx.list.shadowRoot!.querySelector('ha-ws-menu')!.open).toBe(
+            false,
+        );
     });
 });

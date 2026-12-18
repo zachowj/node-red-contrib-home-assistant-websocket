@@ -137,7 +137,7 @@ export const Areas: Story = {
             'bedroom',
         ]);
         await expect(
-            shadowAll(el, '.chip-label').map((chip) => chip.textContent),
+            shadowAll(el, '.entry .name').map((chip) => chip.textContent),
         ).toEqual(['Kitchen', 'garage', 'Bedroom']);
     },
 };
