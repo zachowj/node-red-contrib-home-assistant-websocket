@@ -90,7 +90,7 @@ A source that gives no value (a missing path, an empty expression, an unset envi
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
 
-A required field is marked with an asterisk on its label. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node reports an error. An invalid JSONata expression in a field marks the node invalid.
+A required field is marked with an asterisk on its label. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node warns, once per action and field, and still sends the call. Home Assistant has the final say and answers with its own error. An invalid JSONata expression in a field marks the node invalid.
 
 ### Import from Home Assistant
 
@@ -174,9 +174,9 @@ The data sent with the action is built from these sources. All are optional, and
 3. Global and flow context from `Merge Context`
 4. `msg.payload.data` (not used when `Block Input Overrides` is on)
 
-Each source replaces whole top-level properties. Nothing is merged deeper, so a colour list in data replaces the field's list entirely. Field names with dots are kept as they are, never read as a path.
+Data and `msg.payload.data` must be objects (or empty), otherwise the node reports an input error naming the source. A `Merge Context` value that isn't an object is ignored. A `null` value is sent as `null`. Each source replaces whole top-level properties. Nothing is merged deeper, so a colour list in data replaces the field's list entirely. Field names with dots are kept as they are, never read as a path.
 
-**Required check.** After merging, and whenever Home Assistant knows the action, the node reports an input error if a required field of the action is missing from the merged data and the targets. A required field given by a target (such as `entity_id`), or by the deprecated `entity_id`-in-data form, counts as present. If Home Assistant doesn't know the action (a custom action, or one not loaded yet), the check is skipped and the call is sent as it is. The check doesn't depend on action fields: a node with no action fields, where `data` holds everything, is checked the same way.
+**Required check.** After merging, and whenever Home Assistant knows the action, the node warns, once per action and field, if a required field of the action is missing from the merged data and the targets. The call is still sent. A required field given by a target (such as `entity_id`), or by the deprecated `entity_id`-in-data form, counts as present. If Home Assistant doesn't know the action (a custom action, or one not loaded yet), the check is skipped and the call is sent as it is. The check doesn't depend on action fields: a node with no action fields, where `data` holds everything, is checked the same way.
 
 **Hidden fields.** A hidden field that isn't included is never reported as missing in the editor. A field you included that the targets don't support stays visible with a note. The runtime sends every included field, even one the editor would hide.
 
