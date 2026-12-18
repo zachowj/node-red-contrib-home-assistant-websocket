@@ -4,11 +4,13 @@
 import {
     durationConfig,
     type FieldSection,
+    type FieldSelector,
     type FieldValue,
     FIXED_VALUE,
     JSONATA,
     numberConfig,
     selectOptions,
+    selectorKind,
     widgetFor,
 } from './field-schema.js';
 import { t } from './translate.js';
@@ -70,6 +72,22 @@ export function dataHasKey(data: string | undefined, name: string): boolean {
     }
 }
 
+/**
+ * Whether `data` covers a required field: it holds the field's key, or, for
+ * a media selector, `media_content_id`. Home Assistant takes a media pick as
+ * `media_content_id` and `media_content_type`, not as one `media` key.
+ */
+function dataCovers(
+    data: string | undefined,
+    field: { name: string; selector?: FieldSelector },
+): boolean {
+    return (
+        dataHasKey(data, field.name) ||
+        (selectorKind(field.selector) === 'media' &&
+            dataHasKey(data, 'media_content_id'))
+    );
+}
+
 function isEmpty(value: unknown): boolean {
     return (
         value === undefined ||
@@ -94,7 +112,7 @@ export function fieldProblems(
                 problems.push({ name: field.name, kind, message });
 
             if (!entry || isEmpty(entry.value)) {
-                if (field.required && !dataHasKey(data, field.name)) {
+                if (field.required && !dataCovers(data, field)) {
                     add('required', t('fieldForm.problem.required'));
                 }
                 continue;

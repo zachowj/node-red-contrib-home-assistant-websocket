@@ -61,6 +61,19 @@ describe('fieldProblems', () => {
         ).toMatchObject([{ kind: 'required' }]);
     });
 
+    it('covers a required media field with media_content_id in data', () => {
+        const media = { ...required, name: 'media', selector: { media: {} } };
+        const data = '{"media_content_id":"x","media_content_type":"music"}';
+        expect(fieldProblems(schema(media), {}, { data })).toEqual([]);
+        expect(fieldProblems(schema(media), {})).toMatchObject([
+            { name: 'media', kind: 'required' },
+        ]);
+        // only a media selector is covered this way
+        expect(fieldProblems(schema(required), {}, { data })).toMatchObject([
+            { kind: 'required' },
+        ]);
+    });
+
     it('counts false and 0 as values', () => {
         expect(
             fieldProblems(schema(required), {

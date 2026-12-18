@@ -8,7 +8,7 @@
       "invalid_entity_id": "Invalid entity ID format",
       "invalid_json": "Invalid JSON: __json__",
       "invalid_merge_context": "Invalid merge context: __context__",
-      "required_field": "Required field is missing: __field__"
+      "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
     },
     "import": {
       "button": "Import from Home Assistant",

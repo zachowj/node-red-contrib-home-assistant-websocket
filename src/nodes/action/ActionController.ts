@@ -31,6 +31,7 @@ export default class ActionController extends InputOutputController<
     #queue: QueueItem[] = [];
     #hasDeprecatedWarned = false;
     #hasDeprecatedWarnedTargetEntityId = false;
+    #warnedMissingFields = new Set<string>();
 
     protected async onInput({
         message,
@@ -228,8 +229,11 @@ export default class ActionController extends InputOutputController<
     }
 
     /**
-     * Throws when the action is known and a required field is absent from the
-     * merged data and the targets.
+     * Warns, once per field, when the action is known and a required field is
+     * absent from the merged data and the targets. It never blocks the call:
+     * Home Assistant validates it and answers with its own error. A required
+     * field can be a UI-only wrapper, such as `media` on `play_media`, which
+     * the service takes as `media_content_id` and `media_content_type`.
      */
     #assertRequiredFields(
         { domain, service }: ActionName,
@@ -241,11 +245,14 @@ export default class ActionController extends InputOutputController<
         if (!fields) return;
 
         for (const name of requiredFieldNames(fields)) {
-            if (data[name] === undefined) {
-                throw new InputError([
-                    'ha-action.error.required_field',
-                    { field: name },
-                ]);
+            if (
+                data[name] === undefined &&
+                !this.#warnedMissingFields.has(name)
+            ) {
+                this.#warnedMissingFields.add(name);
+                this.node.warn(
+                    RED._('ha-action.error.required_field', { field: name }),
+                );
             }
         }
     }

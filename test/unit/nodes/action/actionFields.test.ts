@@ -145,6 +145,7 @@ async function run({
     return {
         callService: homeAssistant.websocket.callService,
         translate: nodeApi._,
+        node,
         done,
         send,
     };
@@ -389,15 +390,42 @@ describe('ActionController action fields', () => {
             },
         };
 
-        it('errors when a required field is absent after the merge', async () => {
-            const { callService, done } = await run({
+        it('warns, and still calls, when a required field is absent after the merge', async () => {
+            const { callService, done, node } = await run({
                 services,
                 config: {
                     actionFields: { color: { type: 'value', value: 1 } },
                 },
             });
-            expect(callService).not.toHaveBeenCalled();
-            expect(done).toHaveBeenCalledWith(expect.any(Error));
+            expect(callService).toHaveBeenCalled();
+            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
+            expect(node.warn).toHaveBeenCalledTimes(2);
+        });
+
+        it('sends play_media data that has no `media` key (a UI-only required field)', async () => {
+            const { callService, done, node } = await run({
+                services: {
+                    light: {
+                        turn_on: {
+                            fields: {
+                                media: {
+                                    required: true,
+                                    selector: { media: null },
+                                },
+                            },
+                        },
+                    },
+                },
+                config: {
+                    data: '{"media_content_id":"media-source://media_source/local/a.mp3","media_content_type":"music"}',
+                },
+            });
+            expect(done).not.toHaveBeenCalledWith(expect.any(Error));
+            expect(sentData(callService)).toEqual({
+                media_content_id: 'media-source://media_source/local/a.mp3',
+                media_content_type: 'music',
+            });
+            expect(node.warn).toHaveBeenCalledTimes(1);
         });
 
         it('is satisfied by data and by section fields', async () => {
@@ -439,9 +467,9 @@ describe('ActionController action fields', () => {
         });
 
         it('checks required fields even with empty actionFields', async () => {
-            const { callService, done } = await run({ services });
-            expect(callService).not.toHaveBeenCalled();
-            expect(done).toHaveBeenCalledWith(expect.any(Error));
+            const { callService, node } = await run({ services });
+            expect(callService).toHaveBeenCalled();
+            expect(node.warn).toHaveBeenCalledTimes(2);
         });
 
         it('is satisfied by the deprecated entity_id target shim', async () => {
