@@ -123,8 +123,16 @@ describe('widgetFor', () => {
         expect(widgetFor({ addon: {} })).toBe('suggest');
     });
 
+    it('uses the media widget for the media selector', () => {
+        expect(widgetFor({ media: {} })).toBe('media');
+        expect(startingEntry(field({ selector: { media: {} } }))).toEqual({
+            type: 'value',
+            value: {},
+        });
+    });
+
     it('uses the structured widget for object-like selectors', () => {
-        for (const kind of ['object', 'target', 'location', 'media', 'file']) {
+        for (const kind of ['object', 'target', 'location', 'file']) {
             const selector = { [kind]: {} };
             expect(widgetFor(selector)).toBe('structured');
             expect(startingEntry(field({ selector }))).toEqual({

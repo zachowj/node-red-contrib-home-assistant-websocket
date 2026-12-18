@@ -177,6 +177,8 @@
         "seconds": "seconds",
         "milliseconds": "milliseconds"
       },
+      "mediaContentId": "Media content ID",
+      "mediaContentType": "Media content type",
       "durationAmount": "Amount",
       "durationMixed": "Stored as __value__. Type an amount to replace it.",
       "colorPicker": "Pick a colour",

@@ -88,6 +88,18 @@ function dataCovers(
     );
 }
 
+/** A fixed media value that holds no content ID is as empty as no value. */
+function noMediaId(
+    field: { selector?: FieldSelector },
+    entry: { type: string; value?: unknown },
+): boolean {
+    if (entry.type !== FIXED_VALUE || widgetFor(field.selector) !== 'media') {
+        return false;
+    }
+    const value = entry.value as Record<string, unknown> | null | undefined;
+    return isEmpty(value?.media_content_id);
+}
+
 function isEmpty(value: unknown): boolean {
     return (
         value === undefined ||
@@ -111,7 +123,7 @@ export function fieldProblems(
             const add = (kind: FieldProblemKind, message: string) =>
                 problems.push({ name: field.name, kind, message });
 
-            if (!entry || isEmpty(entry.value)) {
+            if (!entry || isEmpty(entry.value) || noMediaId(field, entry)) {
                 if (field.required && !dataCovers(data, field)) {
                     add('required', t('fieldForm.problem.required'));
                 }

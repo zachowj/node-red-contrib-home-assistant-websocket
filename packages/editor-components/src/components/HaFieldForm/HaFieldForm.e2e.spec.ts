@@ -549,7 +549,7 @@ describe('structured selectors', () => {
             .shadowRoot!.querySelector<HTMLInputElement>('input')!;
 
     it('start on the JSON widget with an empty object', async () => {
-        for (const kind of ['object', 'target', 'location', 'media', 'file']) {
+        for (const kind of ['object', 'target', 'location', 'file']) {
             const { el, changes, widget } = await mount({
                 required: false,
                 selector: { [kind]: {} },
@@ -563,6 +563,26 @@ describe('structured selectors', () => {
             expect(widget('ha-ws-structured-field')).toBeTruthy();
             document.body.innerHTML = '';
         }
+    });
+
+    it('edits a media selector as a content ID and type', async () => {
+        const { el, changes, widget } = await mount(
+            { required: true, selector: { media: {} } },
+            { f: { type: 'value', value: { media_content_type: 'music' } } },
+        );
+        const media = widget('ha-ws-media-field');
+        const id =
+            media.shadowRoot!.querySelector<HTMLInputElement>('input#control')!;
+        id.value = 'media-source://a.mp3';
+        id.dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        expect(last(changes)).toEqual({
+            type: 'value',
+            value: {
+                media_content_type: 'music',
+                media_content_id: 'media-source://a.mp3',
+            },
+        });
     });
 
     it('stores parsed JSON, and shows a stored object unchanged', async () => {

@@ -2,6 +2,7 @@ import './HaCheckboxGroup.js';
 import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
+import './HaMediaField.js';
 import './HaStructuredField.js';
 import './HaTextArea.js';
 import './HaTextList.js';
@@ -280,6 +281,34 @@ export const DurationWithMillisecondsAndNegative: StoryObj<Handlers> = {
         await waitFor(() =>
             expect(args.onValueChanged).toHaveBeenLastCalledWith({
                 days: -500,
+            }),
+        );
+    },
+};
+
+export const MediaField: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-media-field
+            label="Media"
+            .value=${{
+                media_content_type: 'music',
+                metadata: { browse_entity_id: 'media_player.ryzen' },
+            }}
+            @value-changed=${forward(args)}
+        ></ha-ws-media-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const field = host(canvasElement, 'ha-ws-media-field');
+        const id = shadow<HTMLInputElement>(field, 'input#control');
+        await expect(
+            shadow<HTMLInputElement>(field, 'input#media_content_type').value,
+        ).toBe('music');
+        await retype(userEvent, id, 'media-source://local/a.mp3');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith({
+                media_content_type: 'music',
+                metadata: { browse_entity_id: 'media_player.ryzen' },
+                media_content_id: 'media-source://local/a.mp3',
             }),
         );
     },

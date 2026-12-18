@@ -85,6 +85,7 @@ export type WidgetKind =
     | 'label'
     | 'suggest'
     | 'template'
+    | 'media'
     | 'structured';
 
 /** Selectors whose value is a string id, offered as a box with suggestions. */
@@ -153,10 +154,11 @@ export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
             return 'color_temp';
         case 'template':
             return 'template';
+        case 'media':
+            return 'media';
         case 'object':
         case 'target':
         case 'location':
-        case 'media':
         case 'file':
             return 'structured';
         default:
@@ -192,6 +194,7 @@ export function startingValue(field: FieldDef): unknown {
         }
         case 'constant':
             return config.value;
+        case 'media':
         case 'structured':
             return {};
         case 'checkboxes':

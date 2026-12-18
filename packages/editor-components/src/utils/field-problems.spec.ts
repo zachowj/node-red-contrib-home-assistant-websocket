@@ -74,6 +74,20 @@ describe('fieldProblems', () => {
         ]);
     });
 
+    it('hints a required media field that holds no content ID', () => {
+        const media = { ...required, name: 'media', selector: { media: {} } };
+        const value = (v: unknown) => ({ media: { type: 'value', value: v } });
+        expect(fieldProblems(schema(media), value({}))).toMatchObject([
+            { kind: 'required' },
+        ]);
+        expect(
+            fieldProblems(schema(media), value({ media_content_type: 'x' })),
+        ).toMatchObject([{ kind: 'required' }]);
+        expect(
+            fieldProblems(schema(media), value({ media_content_id: 'a' })),
+        ).toEqual([]);
+    });
+
     it('counts false and 0 as values', () => {
         expect(
             fieldProblems(schema(required), {

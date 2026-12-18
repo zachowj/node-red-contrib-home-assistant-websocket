@@ -11,6 +11,7 @@ import './HaCheckboxGroup.js';
 import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
+import './HaMediaField.js';
 import './HaStructuredField.js';
 import './HaTextArea.js';
 import '../NRCombobox/NRCombobox.js';
@@ -660,6 +661,15 @@ export class HaFieldForm extends LitElement {
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-textarea-field>`;
+            case 'media':
+                return html`<ha-ws-media-field
+                    bare
+                    data-control=${field.name}
+                    .label=${field.label}
+                    .value=${value}
+                    @value-changed=${(e: CustomEvent) =>
+                        this._onFixed(field, e.detail.value)}
+                ></ha-ws-media-field>`;
             case 'structured':
                 return html`<ha-ws-structured-field
                     bare
