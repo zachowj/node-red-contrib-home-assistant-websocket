@@ -67,6 +67,26 @@ describe('ha-ws-combobox', () => {
         await expect.poll(activeText).toBe('beta');
     });
 
+    it('shows a chevron only when asked, and it opens and closes the list', async () => {
+        const { el, input } = await mount();
+        const chevron = () =>
+            el.shadowRoot!.querySelector<HTMLButtonElement>('.chevron');
+        expect(chevron()).toBeNull();
+
+        el.chevron = true;
+        await el.updateComplete;
+        await userEvent.click(chevron()!);
+        await expect
+            .poll(() => input.getAttribute('aria-expanded'))
+            .toBe('true');
+        expect(el.shadowRoot!.activeElement).toBe(input);
+
+        await userEvent.click(chevron()!);
+        await expect
+            .poll(() => input.getAttribute('aria-expanded'))
+            .toBe('false');
+    });
+
     it('describes the input with the description it is given', async () => {
         const { el, input } = await mount();
         expect(input.hasAttribute('aria-describedby')).toBe(false);

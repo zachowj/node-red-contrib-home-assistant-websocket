@@ -9,6 +9,8 @@
 export interface HaEntity {
     entity_id: string;
     state: string;
+    /** Sorted top-level attribute keys, without values. */
+    attribute_names?: string[];
     attributes?: {
         friendly_name?: string;
         device_class?: string;

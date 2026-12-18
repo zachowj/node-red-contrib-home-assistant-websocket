@@ -27,6 +27,12 @@
       "value": "Value"
     },
     "picker": {
+      "add": "Add",
+      "addArea": "Add area",
+      "addDevice": "Add device",
+      "addEntity": "Add entity",
+      "addFloor": "Add floor",
+      "addLabel": "Add label",
       "clear": "Clear",
       "copy": "Copy ID",
       "empty": "No items available.",
@@ -76,6 +82,8 @@
       }
     },
     "targets": {
+      "addMenu": "Add target",
+      "menuEmpty": "No targets available for this action",
       "add": {
         "entity": "Add entity",
         "device": "Add device",
@@ -146,6 +154,41 @@
       "type": {
         "context": "Context",
         "entity": "Entity State",
+        "jsonata": "JSONata"
+      }
+    },
+    "fieldForm": {
+      "include": "Include __name__",
+      "requiredMark": "(required)",
+      "unsupported": "Not supported by the current targets",
+      "problem": {
+        "required": "Required",
+        "expression": "The expression has unbalanced brackets or quotes",
+        "range": "Home Assistant may reject a value outside the allowed range",
+        "negative": "Home Assistant may reject a negative duration here",
+        "option": "Home Assistant may reject a value that is not among the options",
+        "structured": "Not valid JSON: fix it, or Home Assistant gets this text as it is"
+      },
+      "unit": {
+        "label": "Unit",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "milliseconds": "milliseconds"
+      },
+      "mediaContentId": "Media content ID",
+      "mediaContentType": "Media content type",
+      "durationAmount": "Amount",
+      "durationMixed": "Stored as __value__. Type an amount to replace it.",
+      "colorPicker": "Pick a colour",
+      "source": {
+        "label": "Source",
+        "value": "Fixed value",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global.",
+        "env": "env variable",
         "jsonata": "JSONata"
       }
     }

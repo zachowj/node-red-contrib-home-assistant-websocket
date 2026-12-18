@@ -1,0 +1,129 @@
+import './HaFieldForm.js';
+
+import type { Meta, StoryObj } from '@storybook/web-components-vite';
+import { html } from 'lit';
+import { expect, fn, waitFor } from 'storybook/test';
+
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import { host, retype, shadow } from '../../test-helpers/play.js';
+import type { FieldSection, FieldValue } from '../../utils/field-schema.js';
+import type { HaFieldForm } from './HaFieldForm.js';
+
+const schema: FieldSection[] = [
+    {
+        label: '',
+        fields: [
+            {
+                name: 'message',
+                label: 'Message',
+                required: true,
+                selector: { text: null },
+            },
+            {
+                name: 'brightness',
+                label: 'Brightness',
+                selector: { number: { min: 0, max: 255 } },
+            },
+            {
+                name: 'flash',
+                label: 'Flash',
+                selector: { boolean: null },
+            },
+        ],
+    },
+];
+
+interface Args {
+    schema: FieldSection[];
+    value: FieldValue;
+    onChange?: (value: FieldValue) => void;
+}
+
+const meta: Meta<Args> = {
+    title: 'Home Assistant/Field form',
+    args: { schema, value: {}, onChange: fn() },
+    beforeEach: () => {
+        installFakeHaDataSource();
+    },
+    render: (args) =>
+        html`<ha-ws-field-form
+            server-id="demo"
+            .schema=${args.schema}
+            .value=${args.value}
+            @change=${(e: CustomEvent) => args.onChange?.(e.detail.value)}
+        ></ha-ws-field-form>`,
+};
+export default meta;
+
+type Story = StoryObj<Args>;
+
+const form = (canvasElement: HTMLElement) =>
+    host<HaFieldForm>(canvasElement, 'ha-ws-field-form');
+
+/** A required field is live; an unticked optional one shows its input, inert. */
+export const Empty: Story = {
+    play: async ({ canvasElement }) => {
+        const el = form(canvasElement);
+        await waitFor(() => expect(el.shadowRoot).not.toBeNull());
+        await expect(
+            el.shadowRoot!.querySelector('#include-brightness'),
+        ).not.toBeNull();
+        await expect(
+            el.shadowRoot!.querySelector('#include-message'),
+        ).toBeNull();
+        await expect(
+            el.shadowRoot!.querySelectorAll('.control.off[inert]').length,
+        ).toBeGreaterThan(0);
+    },
+};
+
+/** Ticking an optional field shows its widget and stores a starting entry. */
+export const IncludeOptionalField: Story = {
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = form(canvasElement);
+        await userEvent.click(shadow(el, '#include-flash'));
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    flash: expect.objectContaining({ type: 'value' }),
+                }),
+            ),
+        );
+    },
+};
+
+/** Typing in a text field stores a fixed value. */
+export const TypeFixedValue: Story = {
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = form(canvasElement);
+        const field = shadow(el, 'ha-ws-text-field');
+        const input = shadow<HTMLInputElement>(field, 'input');
+        await retype(userEvent, input, 'hello');
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    message: { type: 'value', value: 'hello' },
+                }),
+            ),
+        );
+    },
+};
+
+/** A stored value comes back into the form and the form emits nothing. */
+export const StoredValues: Story = {
+    args: {
+        value: {
+            message: { type: 'value', value: 'Door open' },
+            brightness: { type: 'value', value: 120 },
+        },
+    },
+    play: async ({ args, canvasElement }) => {
+        const el = form(canvasElement);
+        const input = shadow<HTMLInputElement>(
+            shadow(el, 'ha-ws-text-field'),
+            'input',
+        );
+        await waitFor(() => expect(input.value).toBe('Door open'));
+        await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};

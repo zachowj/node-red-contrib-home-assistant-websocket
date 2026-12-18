@@ -153,6 +153,16 @@ export const getLabels = (): HassLabel[] => {
     return haData.getLabels(serverId);
 };
 
+/** The data the targets are expanded and filtered from. */
+export const getRegistries = () => ({
+    entities: getEntities(),
+    entityRegistry: getEntityRegistry(),
+    devices: getDevices(),
+    areas: getAreas(),
+    floors: getFloors(),
+    labels: getLabels(),
+});
+
 export const getServices = (): HassServices => {
     return haData.getServices(serverId);
 };

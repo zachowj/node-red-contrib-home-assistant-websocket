@@ -28,8 +28,8 @@ async function mount(props: Partial<HaPropertyCombobox> = {}) {
         [...combobox.shadowRoot!.querySelectorAll('[role="option"]')].map(
             (option) => option.textContent!.trim(),
         );
-    const hint = () =>
-        el.shadowRoot!.querySelector('.status')?.textContent?.trim() ?? '';
+    // the empty notice shows in place of the placeholder
+    const hint = () => input.placeholder;
     const open = async () => {
         input.focus();
         await userEvent.keyboard('{ArrowDown}');
@@ -129,10 +129,17 @@ describe('ha-ws-property-combobox', () => {
         expect(fake.listenerCount('s1', 'entities')).toBe(0);
     });
 
+    it('shows a chevron when there is a list to open', async () => {
+        const { combobox } = await mount({ items: PATHS });
+
+        expect(combobox.shadowRoot!.querySelector('.chevron')).not.toBeNull();
+    });
+
     it('says when a supplied list has nothing to suggest', async () => {
-        const { hint } = await mount({ items: [] });
+        const { hint, combobox } = await mount({ items: [] });
 
         expect(hint()).toBe('No items available.');
+        expect(combobox.shadowRoot!.querySelector('.chevron')).toBeNull();
     });
 
     it('takes its name from the row label and describes its errors', async () => {

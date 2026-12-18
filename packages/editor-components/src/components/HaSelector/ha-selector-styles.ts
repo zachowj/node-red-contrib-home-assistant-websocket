@@ -112,10 +112,6 @@ export const haSelectorStyles = css`
         );
     }
 
-    .chip .not-found {
-        flex: none;
-    }
-
     .placeholder {
         flex: 1;
     }
@@ -168,48 +164,77 @@ export const haSelectorStyles = css`
         color: var(--nrwc-color-success, #3a3);
     }
 
-    .chips {
+    /* Home Assistant's list: a row for each id, then an empty row that adds the next */
+    .entries {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         gap: 4px;
-        margin-bottom: 4px;
     }
 
-    .chips:empty {
-        display: none;
-    }
-
-    .chip {
-        display: inline-flex;
+    .entry {
+        display: flex;
         align-items: center;
-        gap: 2px;
-        max-width: 100%;
-        padding: 0 2px 0 8px;
+        min-width: 0;
+        min-height: 34px;
         border: 1px solid ${borderColor};
-        border-radius: 12px;
-        background: var(
-            --nrwc-background-subtle,
-            var(--red-ui-secondary-background, #f3f3f3)
-        );
-        font-size: 12px;
-        line-height: 20px;
+        border-radius: 4px;
+        background: ${inputBackground};
     }
 
-    .chip-label {
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+    .entry:focus-within {
+        outline: 1px solid ${focusColor};
+        outline-offset: -1px;
     }
 
-    .chip-remove {
-        flex: none;
-        width: 18px;
-        height: 18px;
-        padding: 0;
+    .entry button {
         border: 0;
-        border-radius: 50%;
         background: transparent;
-        line-height: 1;
+    }
+
+    .entry button:hover:not(:disabled) {
+        background: ${hoverBackground};
+    }
+
+    .entry-field {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        gap: 6px;
+        align-self: stretch;
+        min-width: 0;
+        padding: 0 8px;
+        text-align: start;
+    }
+
+    .entry-field .nrwc-icon {
+        width: 20px;
+        margin-inline-end: 4px;
+        color: ${mutedColor};
+    }
+
+    .entry-field .nrwc-icon svg.ha-icon {
+        width: 20px;
+        height: 20px;
+    }
+
+    .entry-remove,
+    .entry-arrow {
+        flex: none;
+        align-self: stretch;
+        width: 28px;
+        padding: 0;
+        color: ${mutedColor};
+    }
+
+    .entry-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+    }
+
+    .entry .not-found {
+        flex: none;
     }
 
     .search {

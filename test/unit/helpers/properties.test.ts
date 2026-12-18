@@ -64,3 +64,57 @@ describe('getSortedPropertyPaths', () => {
         expect(paths).toEqual([...paths.slice(0, 2), ...paths.slice(2).sort()]);
     });
 });
+
+describe('property paths with attribute_names', () => {
+    const entity = {
+        entity_id: 'light.a',
+        state: 'on',
+        attribute_names: ['brightness', 'effect_list'],
+        attributes: { effect_list: ['a'] },
+    };
+    it('adds attributes.<name> for each name and keeps sent paths', () => {
+        expect(getSortedPropertyPaths([entity])).toEqual([
+            'entity_id',
+            'state',
+            'attributes.brightness',
+            'attributes.effect_list',
+            'attributes.effect_list.0',
+        ]);
+    });
+    it('does not list attribute_names itself', () => {
+        expect(getSortedPropertyPaths([entity]).join()).not.toContain(
+            'attribute_names',
+        );
+    });
+    it('lists the union across entities', () => {
+        const other = {
+            ...entity,
+            attribute_names: ['volume'],
+            attributes: {},
+        };
+        expect(getSortedPropertyPaths([entity, other])).toContain(
+            'attributes.volume',
+        );
+    });
+});
+
+describe('attribute_names outside a slim entity', () => {
+    it('treats a nested attribute_names as an ordinary property', () => {
+        const paths = getSortedPropertyPaths([
+            {
+                entity_id: 'x.a',
+                state: 'on',
+                attributes: { attribute_names: ['a'] },
+            },
+        ]);
+        expect(paths).toContain('attributes.attribute_names');
+        expect(paths).toContain('attributes.attribute_names.0');
+        expect(paths).not.toContain('attributes.a');
+    });
+    it('treats a top-level attribute_names without entity shape as ordinary', () => {
+        expect(getSortedPropertyPaths([{ attribute_names: ['a'] }])).toEqual([
+            'attribute_names',
+            'attribute_names.0',
+        ]);
+    });
+});

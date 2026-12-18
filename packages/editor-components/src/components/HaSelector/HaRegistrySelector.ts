@@ -61,17 +61,18 @@ export interface HaSelectorItem {
  * the search opens with it.
  *
  * `value` is the selected id. What is set is what reads back, until the user
- * changes it. With `multiple` it is an array of ids, shown as chips; the list stays
- * open to add or take away more.
+ * changes it. With `multiple` it is an array of ids, shown as Home Assistant
+ * shows them: a list with a row per id, each with its own picker to change it
+ * and a button to remove it, and an empty row below them that opens the picker
+ * for a new one. Filling it adds the next empty row.
  *
  * With `freeform`, see that property for how the search behaves.
  *
  * Field: Enter, Space, ArrowUp/ArrowDown or a click open the picker;
- * Delete/Backspace clears (when multiple, removes the last chip); with
+ * Delete/Backspace clears (when multiple, removes that row); with
  * `clearable` a button does too. Search:
  * arrows, PageUp/PageDown and Ctrl+Home/End move, Enter picks, Escape and Tab
- * close and return focus to the field, Backspace in an empty search removes the
- * last chip. Chips: ArrowLeft/ArrowRight move, Delete/Backspace removes.
+ * close and return focus to the field.
  *
  * Items come from the registered `HaDataSource` for `server-id`, sorted by
  * label, and change with it. A selected id the server's data doesn't have is marked "not found";
@@ -135,10 +136,26 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     @state() private _opened = false;
     @state() private _search = '';
     @state() private _copied = false;
-    /** The chip that is the tab stop. */
-    @state() private _tabStopChip = 0;
+    /**
+     * When multiple, the row the picker is open for: the number of rows is a
+     * new one.
+     */
+    @state() private _editIndex?: number;
 
     @query('#control') private _field!: HTMLButtonElement;
+
+    /** What the popover opens from: the row being edited, or the field. */
+    private get _anchor(): HTMLElement {
+        const index = this._editIndex;
+        const row =
+            this.multiple && index !== undefined
+                ? this.renderRoot.querySelector<HTMLElement>(
+                      `.entry-field[data-index="${index}"]`,
+                  )
+                : null;
+        return row ?? this._field;
+    }
+
     @query('ha-ws-anchored-popover') private _popover!: AnchoredPopover;
     @query('.search input') private _searchInput?: HTMLInputElement;
     @query('ha-ws-listbox') private _list?: NRListbox;
@@ -177,7 +194,12 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return items;
     }
 
-    /** The field, where `delegatesFocus` would pick the first chip. */
+    /** The accessible name of the empty row that adds one when multiple. */
+    protected get _emptyRowLabel(): string {
+        return t('picker.add');
+    }
+
+    /** The field, where `delegatesFocus` would pick the first row. */
     override focus(options?: FocusOptions) {
         if (this._field) this._field.focus(options);
         else super.focus(options);
@@ -200,17 +222,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     protected override willUpdate(changed: PropertyValues) {
         if (changed.has('serverId') && this.isConnected) this._subscribe();
         if (this.disabled) this._opened = false;
-        this._tabStopChip = Math.max(
-            0,
-            Math.min(this._tabStopChip, this._selected.length - 1),
-        );
         if (this._opened) this._rows = this._buildRows();
     }
 
     protected override updated() {
         // the popover is anchored to the field, which exists only now; a
         // subclass may render another control instead of them
-        if (this._popover) this._popover.anchor = this._field;
+        if (this._popover) this._popover.anchor = this._anchor;
         const list = this._list;
         if (!list) return;
         // new items can take the active row away
@@ -259,6 +277,17 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     /** Whether the items should come from the server but it has sent none. */
     private get _awaitingData(): boolean {
         return !this.items && !this._sourceItems;
+    }
+
+    /**
+     * What an empty field shows: the "No items available" notice once the
+     * host has sent data and nothing is on offer, else the placeholder. The
+     * host warns separately when the server has sent nothing.
+     */
+    private get _emptyText(): string {
+        return !this._awaitingData && this._offered.length === 0
+            ? t('picker.empty')
+            : this.placeholder;
     }
 
     /** Whether the server's data lacks a selected id. */
@@ -341,37 +370,47 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         this.commit(this._selected.filter((_, i) => i !== index));
     }
 
-    private _removeLast() {
-        const count = this._selected.length;
-        if (count > 0) this._removeAt(count - 1);
-    }
-
     // ── Picker ──────────────────────────────────────────────────────────────────
 
-    private async _open(): Promise<void> {
+    private async _open(index?: number, seed?: string): Promise<void> {
         if (this._opened || this.disabled) return;
+        this._editIndex = this.multiple
+            ? (index ?? this._selected.length)
+            : undefined;
         // text that is no item is edited where it is typed
         const [text = ''] = this.multiple ? [] : this._selected;
-        this._search = this.freeform || isDynamicValue(text) ? text : '';
+        this._search =
+            seed ?? (this.freeform || isDynamicValue(text) ? text : '');
         this._opened = true;
         await this.updateComplete;
         await this._popover.updateComplete;
         const list = this._list;
         if (!this._opened || !list) return;
-        const current = this.multiple
-            ? -1
-            : this._rows.findIndex((row) => row.value === this._selected[0]);
+        const current = this._rows.findIndex(
+            (row) => row.value === this._pickedId,
+        );
         if (current >= 0) list.activeIndex = current;
         else list.activateFirst();
         this._linkSearchToList();
         this._searchInput?.focus({ preventScroll: true });
-        // so that typing replaces it
-        this._searchInput?.select();
+        // so that typing replaces it; a typed seed keeps the caret after it
+        if (seed === undefined) this._searchInput?.select();
+    }
+
+    /** The id the picker is for: what it marks as chosen. */
+    private get _pickedId(): string | undefined {
+        const index = this.multiple ? this._editIndex : 0;
+        return index === undefined ? undefined : this._selected[index];
     }
 
     private _close(): void {
         this._opened = false;
-        this._field.focus({ preventScroll: true });
+        if (this.multiple) {
+            // the empty row stays; focus goes back to the row that was open
+            const index = this._editIndex;
+            this._editIndex = undefined;
+            this._focusRow(index ?? this._selected.length);
+        } else this._field.focus({ preventScroll: true });
     }
 
     // The list and its options are in this shadow root, so the input can point
@@ -395,7 +434,14 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         else this._open();
     }
 
-    private _onFieldKeydown(e: KeyboardEvent) {
+    /** A click on one of the rows, to change it. */
+    private _onRowClick(index: number) {
+        const again = this._opened && this._editIndex === index;
+        if (this._opened) this._close();
+        if (!again) this._open(index);
+    }
+
+    private _onFieldKeydown(e: KeyboardEvent, index?: number) {
         // Ctrl+Enter belongs to the Node-RED editor, not to this button
         if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault();
@@ -405,19 +451,28 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         switch (e.key) {
             case 'ArrowDown':
             case 'ArrowUp':
-                this._open();
+                if (this._opened) this._close();
+                this._open(index);
                 break;
             case 'Delete':
             case 'Backspace':
-                if (this.multiple) this._removeLast();
-                else if (this._selected.length > 0) this.commit('');
-                break;
-            case 'ArrowLeft':
-                if (!this.multiple || this._selected.length === 0) return;
-                this._focusChip(this._selected.length - 1);
+                if (index !== undefined) this._removeRow(index);
+                else if (!this.multiple && this._selected.length > 0) {
+                    this.commit('');
+                }
                 break;
             default:
-                return;
+                // a printable key opens the picker and starts the search
+                if (
+                    e.isComposing ||
+                    e.key.length !== 1 ||
+                    e.key === ' ' ||
+                    this._opened ||
+                    this.disabled
+                ) {
+                    return;
+                }
+                this._open(index, e.key);
         }
         // Node-RED's shortcuts (delete selection, move) must not see these
         e.preventDefault();
@@ -468,10 +523,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             case 'Tab':
                 this._close();
                 break;
-            case 'Backspace':
-                if (!this.multiple || this._search !== '') return;
-                this._removeLast();
-                break;
             default:
                 return;
         }
@@ -487,11 +538,14 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             return;
         }
         const selected = this._selected;
-        this.commit(
-            selected.includes(value)
-                ? selected.filter((id) => id !== value)
-                : [...selected, value],
-        );
+        const index = this._editIndex ?? selected.length;
+        // an id is listed once
+        if (!selected.includes(value)) {
+            const next = [...selected];
+            next[index] = value;
+            this.commit(next);
+        }
+        this._close();
     }
 
     private _onPopoverClose(e: Event) {
@@ -505,43 +559,19 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         if (e.composedPath()[0] !== this._searchInput) e.preventDefault();
     }
 
-    // ── Chips ───────────────────────────────────────────────────────────────────
+    // ── Rows ────────────────────────────────────────────────────────────────────
 
-    private async _focusChip(index: number) {
-        this._tabStopChip = index;
+    private async _focusRow(index: number) {
         await this.updateComplete;
-        const chips =
-            this.renderRoot.querySelectorAll<HTMLButtonElement>('.chip-remove');
-        if (chips.length === 0) this._field.focus();
-        else chips[Math.min(index, chips.length - 1)].focus();
+        const row = this.renderRoot.querySelector<HTMLButtonElement>(
+            `.entry-field[data-index="${index}"]`,
+        );
+        (row ?? this._field)?.focus({ preventScroll: true });
     }
 
-    private _onChipKeydown(e: KeyboardEvent, index: number) {
-        if (e.ctrlKey || e.metaKey || e.altKey) return;
-        switch (e.key) {
-            case 'ArrowLeft':
-                this._focusChip(Math.max(0, index - 1));
-                break;
-            case 'ArrowRight':
-                if (index < this._selected.length - 1) {
-                    this._focusChip(index + 1);
-                } else this._field.focus();
-                break;
-            case 'Delete':
-            case 'Backspace':
-                this._removeAt(index);
-                this._focusChip(index);
-                break;
-            default:
-                return;
-        }
-        e.preventDefault();
-        e.stopPropagation();
-    }
-
-    private _onChipClick(index: number) {
+    private _removeRow(index: number) {
         this._removeAt(index);
-        this._focusChip(index);
+        this._focusRow(index);
     }
 
     private _clear() {
@@ -571,12 +601,9 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     }
 
     private _renderSelection() {
-        const [id] = this.multiple ? [] : this._selected;
+        const [id] = this._selected;
         if (id === undefined) {
-            const empty = this.multiple ? t('common.add') : '';
-            return html`<span class="placeholder"
-                >${this.placeholder || empty}</span
-            >`;
+            return html`<span class="placeholder">${this._emptyText}</span>`;
         }
         const item = this._itemOf(id);
         const name = item?.label ?? id;
@@ -596,31 +623,98 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             : nothing;
     }
 
-    private _renderChips() {
-        return html`<div class="chips" role="group" aria-label=${this._name}>
+    private _renderRow(id: string, index: number) {
+        const item = this._itemOf(id);
+        const name = item?.label ?? id;
+        const detail = this._detailOf(id, item);
+        const editing = this._opened && this._editIndex === index;
+        return html`<div class="entry" title=${this._titleOf(id)}>
+            <button
+                type="button"
+                class="entry-field"
+                data-index=${index}
+                aria-haspopup="dialog"
+                aria-expanded=${editing ? 'true' : 'false'}
+                aria-controls="dialog"
+                ?disabled=${this.disabled}
+                @click=${() => this._onRowClick(index)}
+                @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e, index)}
+            >
+                ${renderIcon(item?.icon)}<span class="selection"
+                    ><span class="name">${name}</span>${
+                        !detail || detail === name
+                            ? nothing
+                            : html`<span class="detail">${detail}</span>`
+                    }${this._renderMissing(id)}</span
+                >
+            </button>
+            <button
+                type="button"
+                class="entry-remove"
+                aria-label=${t('picker.remove', { name })}
+                title=${t('picker.remove', { name })}
+                ?disabled=${this.disabled}
+                @click=${() => this._removeRow(index)}
+            >
+                ${unsafeHTML(FA_ICONS.times)}
+            </button>
+            <button
+                type="button"
+                class="entry-arrow"
+                tabindex="-1"
+                aria-hidden="true"
+                ?disabled=${this.disabled}
+                @click=${() => this._onRowClick(index)}
+            >
+                <svg class="arrow" viewBox="0 0 8 8" aria-hidden="true">
+                    <path d="M0 2h8L4 7z" />
+                </svg>
+            </button>
+        </div>`;
+    }
+
+    /**
+     * The empty row below the chosen ones. Filling it adds another, so there
+     * is no add button.
+     */
+    private _renderEmptyRow() {
+        const adding =
+            this._opened && this._editIndex === this._selected.length;
+        return html`<div class="entry">
+            <button
+                id="control"
+                type="button"
+                class="entry-field"
+                data-index=${this._selected.length}
+                role="combobox"
+                aria-haspopup="dialog"
+                aria-expanded=${adding ? 'true' : 'false'}
+                aria-controls="dialog"
+                aria-label=${this._emptyRowLabel}
+                aria-invalid=${this.invalid}
+                aria-required=${this.requiredState}
+                aria-describedby=${this.describedBy}
+                ?disabled=${this.disabled}
+                @click=${this._onFieldClick}
+                @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e)}
+            >
+                <span class="selection placeholder">${this._emptyText}</span>
+            </button>
+            <span class="entry-arrow" aria-hidden="true">
+                <svg class="arrow" viewBox="0 0 8 8">
+                    <path d="M0 2h8L4 7z" />
+                </svg>
+            </span>
+        </div>`;
+    }
+
+    private _renderRows() {
+        return html`<div class="entries" role="group" aria-label=${this._name}>
             ${repeat(
                 this._selected,
-                (id) => id,
-                (id, index) => {
-                    const name = this._nameOf(id);
-                    return html`<span class="chip" title=${this._titleOf(id)}
-                        ><span class="chip-label">${name}</span
-                        >${this._renderMissing(id)}<button
-                            type="button"
-                            class="chip-remove"
-                            tabindex=${index === this._tabStopChip ? '0' : '-1'}
-                            aria-label=${t('picker.remove', { name })}
-                            ?disabled=${this.disabled}
-                            @click=${() => this._onChipClick(index)}
-                            @focus=${() => (this._tabStopChip = index)}
-                            @keydown=${(e: KeyboardEvent) =>
-                                this._onChipKeydown(e, index)}
-                        >
-                            ×
-                        </button></span
-                    >`;
-                },
-            )}
+                (id, index) => `${index}:${id}`,
+                (id, index) => this._renderRow(id, index),
+            )}${this._renderEmptyRow()}
         </div>`;
     }
 
@@ -673,8 +767,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 two-line
                 row-height=${ROW_HEIGHT}
                 label=${this._name}
-                value=${this.multiple ? '' : (this._selected[0] ?? '')}
-                .selectedValues=${this.multiple ? this._selected : undefined}
+                value=${this._pickedId ?? ''}
                 .items=${this._rows}
                 @option-select=${this._onOptionSelect}
             ></ha-ws-listbox>
@@ -688,46 +781,45 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             </div>`;
     }
 
-    protected renderControl() {
-        return html`${this.multiple ? this._renderChips() : nothing}
-            <div class="input-row">
-                <button
-                    id="control"
-                    type="button"
-                    class="field"
-                    role="combobox"
-                    title=${
-                        !this.multiple && this._selected.length
-                            ? this._titleOf(this._selected[0])
-                            : nothing
-                    }
-                    aria-haspopup="dialog"
-                    aria-expanded=${this._opened ? 'true' : 'false'}
-                    aria-controls="dialog"
-                    aria-labelledby=${this.label ? 'label' : nothing}
-                    aria-label=${this.label ? nothing : this._name}
-                    aria-describedby=${this.describedBy}
-                    aria-invalid=${this.invalid}
-                    aria-required=${this.requiredState}
-                    ?disabled=${this.disabled}
-                    @click=${this._onFieldClick}
-                    @keydown=${this._onFieldKeydown}
-                >
-                    ${this._renderSelection()}<svg
-                        class="arrow"
-                        viewBox="0 0 8 8"
-                        aria-hidden="true"
-                    >
-                        <path d="M0 2h8L4 7z" />
-                    </svg>
-                </button>
-                ${
-                    this.clearable && !this.multiple
-                        ? this._renderClearButton()
+    private _renderField() {
+        return html`<div class="input-row">
+            <button
+                id="control"
+                type="button"
+                class="field"
+                role="combobox"
+                title=${
+                    this._selected.length
+                        ? this._titleOf(this._selected[0])
                         : nothing
                 }
-                ${this.multiple ? nothing : this._renderCopyButton()}
-            </div>
+                aria-haspopup="dialog"
+                aria-expanded=${this._opened ? 'true' : 'false'}
+                aria-controls="dialog"
+                aria-labelledby=${this.label ? 'label' : nothing}
+                aria-label=${this.label ? nothing : this._name}
+                aria-describedby=${this.describedBy}
+                aria-invalid=${this.invalid}
+                aria-required=${this.requiredState}
+                ?disabled=${this.disabled}
+                @click=${this._onFieldClick}
+                @keydown=${this._onFieldKeydown}
+            >
+                ${this._renderSelection()}<svg
+                    class="arrow"
+                    viewBox="0 0 8 8"
+                    aria-hidden="true"
+                >
+                    <path d="M0 2h8L4 7z" />
+                </svg>
+            </button>
+            ${this.clearable ? this._renderClearButton() : nothing}
+            ${this._renderCopyButton()}
+        </div>`;
+    }
+
+    protected renderControl() {
+        return html`${this.multiple ? this._renderRows() : this._renderField()}
             <ha-ws-anchored-popover
                 id="dialog"
                 role="dialog"
@@ -737,13 +829,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 @mousedown=${this._onPopoverMousedown}
             >
                 ${this._opened ? this._renderPickerBody() : nothing}
-            </ha-ws-anchored-popover>
-            ${
-                // the host warns when the server has sent nothing
-                !this._awaitingData && this._offered.length === 0
-                    ? html`<div class="status">${t('picker.empty')}</div>`
-                    : nothing
-            }`;
+            </ha-ws-anchored-popover>`;
     }
 }
 

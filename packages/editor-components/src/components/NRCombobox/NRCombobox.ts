@@ -34,7 +34,7 @@ export type ComboboxSearch = (
  * ten. Escape closes the list, then puts the committed text back. Focus stays
  * in the input throughout.
  *
- * Parts: `input`.
+ * Parts: `input`, and `chevron` when shown.
  *
  * @fires value-changed - `{value}` when the user commits another value
  */
@@ -67,6 +67,30 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
             cursor: not-allowed;
         }
 
+        .chevron {
+            display: flex;
+            flex: none;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            padding: 0;
+            border: none;
+            background: transparent;
+            color: inherit;
+            opacity: 0.7;
+            cursor: pointer;
+        }
+
+        .chevron svg {
+            width: 8px;
+            height: 8px;
+            fill: currentcolor;
+        }
+
+        :host([disabled]) .chevron {
+            cursor: not-allowed;
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -90,6 +114,8 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
     @property({ type: Boolean, reflect: true }) disabled = false;
     @property({ type: Boolean }) invalid = false;
     @property({ type: Boolean }) required = false;
+    /** Shows a chevron that opens the list; set it when there is a list. */
+    @property({ type: Boolean }) chevron = false;
 
     /** What the user has typed and not yet committed. */
     @state() private _draft: string | null = null;
@@ -128,7 +154,8 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
     }
 
     protected override firstUpdated(): void {
-        this._popover.anchor = this._input;
+        // the host, so a press on the chevron is not outside the list
+        this._popover.anchor = this;
     }
 
     protected override updated(): void {
@@ -189,6 +216,24 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
     private _move(delta: 1 | -1, steps = 1): void {
         for (let i = 0; i < steps; i++) this._list.moveActive(delta);
         this._syncActive();
+    }
+
+    // pressing outside the list closes it before the click lands, so what the
+    // press found is what the click toggles
+    private _listWasOpen = false;
+
+    private _onChevronMousedown(e: Event): void {
+        e.preventDefault();
+        this._listWasOpen = this._expanded;
+    }
+
+    private _onChevronClick(): void {
+        if (this._listWasOpen) {
+            this._close();
+        } else {
+            this._input.focus();
+            this._show();
+        }
     }
 
     private _onInput(): void {
@@ -297,6 +342,21 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                 @click=${() => this._show()}
                 @blur=${() => this._commit()}
             />
+            ${
+                this.chevron
+                    ? html`<span
+                          class="chevron"
+                          part="chevron"
+                          aria-hidden="true"
+                          @mousedown=${this._onChevronMousedown}
+                          @click=${this._onChevronClick}
+                      >
+                          <svg viewBox="0 0 8 8">
+                              <path d="M0 2h8L4 7z" />
+                          </svg>
+                      </span>`
+                    : nothing
+            }
             ${
                 this.description
                     ? html`<span class="sr-only" id="description"

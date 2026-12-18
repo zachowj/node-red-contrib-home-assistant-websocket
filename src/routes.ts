@@ -234,6 +234,26 @@ async function getIcons(req: CustomRequest, res: Response): Promise<void> {
     );
 }
 
+// One integration's documentation link: `{ url }`, or `{}` when there is
+// none, Home Assistant isn't connected or the command fails
+async function getManifest(req: CustomRequest, res: Response): Promise<void> {
+    const [integration] = getIntegrations(req);
+    if (!integration || !req.homeAssistant) {
+        res.json({});
+        return;
+    }
+    try {
+        const url =
+            await req.homeAssistant.frontendResources.getDocumentation(
+                integration,
+            );
+        res.json(url ? { url } : {});
+    } catch (err) {
+        debug('home-assistant:routes')(`Manifest error: ${err}`);
+        res.json({});
+    }
+}
+
 // Comma-separated mdi: names, e.g. ?names=mdi:sofa,mdi:lamp
 async function getMdiPaths(req: CustomRequest, res: Response): Promise<void> {
     const names = (req.query.names?.toString() ?? '')
@@ -311,6 +331,7 @@ export function createRoutes(): void {
         deviceTriggerCapabilities: getDeviceTriggerCapabilities,
         entities: getEntities,
         icons: getIcons,
+        manifest: getManifest,
         mdi: getMdiPaths,
         services: getServices,
         states: getStates,

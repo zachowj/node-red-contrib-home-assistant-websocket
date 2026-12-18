@@ -7,6 +7,7 @@ import {
     entities,
     installFakeHaDataSource,
 } from '../../test-helpers/fake-ha-data-source.js';
+import type { EntityFilter } from '../../utils/field-schema.js';
 import type { HaEntitySelector } from './HaEntitySelector.js';
 
 const items = [
@@ -130,6 +131,53 @@ describe('picker field', () => {
             expect(changes).toEqual([]);
         },
     );
+
+    it('opens on a printable key and types it into the search', async () => {
+        const { el, changes } = await mount();
+        await open(el, 'ki');
+        expect(isOpen(el)).toBe(true);
+        expect(search(el).value).toBe('ki');
+        expect(changes).toEqual([]);
+    });
+
+    it('replaces a chosen value from a typed key', async () => {
+        const { el, changes } = await mount({ value: 'light.kitchen' });
+        await open(el, 'z');
+        expect(search(el).value).toBe('z');
+        expect(el.value).toBe('light.kitchen');
+        expect(changes).toEqual([]);
+    });
+
+    it('opens an uppercase character seeded as typed', async () => {
+        const { el } = await mount();
+        await open(el, 'K');
+        expect(search(el).value).toBe('K');
+    });
+
+    it('opens on Space with an empty search', async () => {
+        const { el } = await mount();
+        await open(el, ' ');
+        expect(search(el).value).toBe('');
+    });
+
+    it('leaves a typed key alone while the picker is open', async () => {
+        const { el } = await mount();
+        await open(el);
+        const event = new KeyboardEvent('keydown', {
+            key: 'k',
+            bubbles: true,
+            cancelable: true,
+        });
+        field(el).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(false);
+    });
+
+    it('ignores a key held with a modifier', async () => {
+        const { el } = await mount();
+        field(el).focus();
+        await userEvent.keyboard('{Control>}k{/Control}');
+        expect(isOpen(el)).toBe(false);
+    });
 
     it.each(['{Delete}', '{Backspace}'])('clears with %j', async (key) => {
         const { el, changes } = await mount({ value: 'light.kitchen' });
@@ -343,76 +391,177 @@ describe('picker values filled in at runtime', () => {
     );
 });
 
-describe('picker multi-select', () => {
-    const chips = (el: HaEntitySelector) =>
-        [...root(el).querySelectorAll('.chip-label')].map((c) => c.textContent);
-    const removeButtons = (el: HaEntitySelector) => [
-        ...root(el).querySelectorAll<HTMLButtonElement>('.chip-remove'),
-    ];
-    const selected = (el: HaEntitySelector) =>
-        options(el)
-            .filter((o) => o.getAttribute('aria-selected') === 'true')
-            .map((o) => o.getAttribute('data-value'));
-    const two = ['light.kitchen', 'lock.front_door'];
+describe('picker filters', () => {
+    const filter = (f: Partial<EntityFilter>): EntityFilter => ({
+        domain: [],
+        integration: [],
+        device_class: [],
+        supported_features: [],
+        ...f,
+    });
 
-    it('shows a chip per value and no copy button', async () => {
+    async function mountFiltered(filters: EntityFilter[], registry = true) {
+        const fake = installFakeHaDataSource();
+        const entry = (id: string, attributes = {}) => [
+            id,
+            {
+                entity_id: id,
+                state: 'on',
+                attributes: { friendly_name: id.toUpperCase(), ...attributes },
+            },
+        ];
+        fake.set(
+            'server',
+            'entities',
+            Object.fromEntries([
+                entry('light.a', { supported_features: 4 }),
+                entry('binary_sensor.b', { device_class: 'motion' }),
+                entry('light.c'),
+            ]),
+        );
+        if (registry) {
+            fake.set('server', 'entityRegistry', [
+                { id: '1', entity_id: 'light.a', platform: 'zha' },
+                { id: '2', entity_id: 'binary_sensor.b', platform: 'zha' },
+                { id: '3', entity_id: 'light.c', platform: 'hue' },
+            ]);
+        }
+        const { el } = await mount({
+            items: undefined,
+            serverId: 'server',
+            filters,
+        });
+        await open(el);
+        return el;
+    }
+
+    it('narrows by integration', async () => {
+        const el = await mountFiltered([filter({ integration: ['hue'] })]);
+        expect(names(el)).toEqual(['LIGHT.C']);
+    });
+
+    it('does not empty the picker when the registry is not loaded', async () => {
+        const el = await mountFiltered(
+            [filter({ integration: ['hue'] })],
+            false,
+        );
+        expect(names(el)).toEqual(['BINARY_SENSOR.B', 'LIGHT.A', 'LIGHT.C']);
+    });
+
+    it('narrows by device class', async () => {
+        const el = await mountFiltered([filter({ device_class: ['motion'] })]);
+        expect(names(el)).toEqual(['BINARY_SENSOR.B']);
+    });
+
+    it('narrows by supported features', async () => {
+        const el = await mountFiltered([filter({ supported_features: [4] })]);
+        expect(names(el)).toEqual(['LIGHT.A']);
+    });
+
+    it('offers what any entry matches', async () => {
+        const el = await mountFiltered([
+            filter({ integration: ['hue'] }),
+            filter({ device_class: ['motion'] }),
+        ]);
+        expect(names(el)).toEqual(['BINARY_SENSOR.B', 'LIGHT.C']);
+    });
+});
+
+describe('picker multi-select', () => {
+    const rows = (el: HaEntitySelector) =>
+        [...root(el).querySelectorAll('.entry .name')].map(
+            (c) => c.textContent,
+        );
+    const rowFields = (el: HaEntitySelector) => [
+        ...root(el).querySelectorAll<HTMLButtonElement>('.entry-field'),
+    ];
+    const removeButtons = (el: HaEntitySelector) => [
+        ...root(el).querySelectorAll<HTMLButtonElement>('.entry-remove'),
+    ];
+    const two = ['light.kitchen', 'lock.front_door'];
+    const shut = (el: HaEntitySelector) =>
+        expect.poll(() => dialog(el).matches(':popover-open')).toBe(false);
+    const shown = (el: HaEntitySelector) =>
+        expect.poll(() => dialog(el).matches(':popover-open')).toBe(true);
+
+    it('shows a row per value, each with a remove button, and no copy button', async () => {
         const { el } = await mount({ multiple: true, value: two });
-        expect(chips(el)).toEqual(['Kitchen Light', 'Front Door']);
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
         expect(removeButtons(el).map((b) => b.ariaLabel)).toEqual([
             'Remove Kitchen Light',
             'Remove Front Door',
         ]);
         expect(root(el).querySelector('.copy')).toBeNull();
+        // one empty row below them, in place of an add button
+        const fields = rowFields(el);
+        expect(fields).toHaveLength(3);
+        expect(fields[2].ariaLabel).toBe('Add entity');
+        expect(fields[2].textContent?.trim()).toBe('');
+        expect(root(el).querySelector('button.add')).toBeNull();
     });
 
-    it('stays open and toggles values in a multi-selectable list', async () => {
+    it('adds a row below the others and closes after the pick', async () => {
         const { el, changes } = await mount({ multiple: true, value: two });
         await open(el);
-        const list = root(el).querySelector('[role="listbox"]')!;
-        expect(list.getAttribute('aria-multiselectable')).toBe('true');
-        await expect.poll(() => selected(el)).toEqual(two);
-
+        // the new row is empty until picked
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
+        expect(root(el).querySelectorAll('.entry')).toHaveLength(3);
         await userEvent.keyboard('{ArrowDown}{Enter}');
-        await expect.poll(() => chips(el).length).toBe(3);
-        expect(isOpen(el)).toBe(true);
-        expect(focused(el)).toBe(search(el));
-        await expect.poll(() => active(el)).toBe('light.living_room');
-
-        await userEvent.keyboard('{Enter}');
-        await expect.poll(() => chips(el).length).toBe(2);
-        expect(changes).toEqual([[...two, 'light.living_room'], two]);
+        await shut(el);
+        await expect.poll(() => rows(el).length).toBe(3);
+        expect(changes).toEqual([[...two, 'light.living_room']]);
+        // filling the empty row adds the next empty one
+        expect(root(el).querySelectorAll('.entry')).toHaveLength(4);
     });
 
-    it('removes the last chip with Backspace in an empty search only', async () => {
+    it('keeps the empty row when closed without a pick', async () => {
         const { el, changes } = await mount({ multiple: true, value: two });
         await open(el);
-        await userEvent.keyboard('k{Backspace}');
+        await userEvent.keyboard('{Escape}');
+        await shut(el);
+        await expect
+            .poll(() => root(el).querySelectorAll('.entry').length)
+            .toBe(3);
+        expect(rows(el)).toEqual(['Kitchen Light', 'Front Door']);
         expect(changes).toEqual([]);
-        await userEvent.keyboard('{Backspace}');
-        expect(el.value).toEqual(['light.kitchen']);
     });
 
-    it('moves between chips and the field with the arrows', async () => {
-        const { el } = await mount({ multiple: true, value: two });
-        field(el).focus();
-        await userEvent.keyboard('{ArrowLeft}');
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[1]);
-        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[0]);
-        expect(removeButtons(el).map((b) => b.tabIndex)).toEqual([0, -1]);
-        await userEvent.keyboard('{ArrowRight}{ArrowRight}');
-        await expect.poll(() => focused(el)).toBe(field(el));
+    it('changes one row with its own picker', async () => {
+        const { el, changes } = await mount({ multiple: true, value: two });
+        rowFields(el)[1].click();
+        await shown(el);
+        await expect.poll(() => focused(el)).toBe(search(el));
+        await expect.poll(() => active(el)).toBe('lock.front_door');
+        await userEvent.keyboard('{ArrowUp}{Enter}');
+        await shut(el);
+        expect(changes).toEqual([['light.kitchen', 'light.living_room']]);
     });
 
-    it('removes a focused chip and keeps focus nearby', async () => {
+    it('keeps an id once', async () => {
+        const { el, changes } = await mount({ multiple: true, value: two });
+        rowFields(el)[0].click();
+        await shown(el);
+        await expect.poll(() => focused(el)).toBe(search(el));
+        await userEvent.keyboard('Front{Enter}');
+        await shut(el);
+        expect(changes).toEqual([]);
+    });
+
+    it('removes a row with its button, keeping focus nearby', async () => {
         const { el } = await mount({ multiple: true, value: two });
-        removeButtons(el)[0].focus();
-        await userEvent.keyboard('{Delete}');
+        removeButtons(el)[0].click();
         expect(el.value).toEqual(['lock.front_door']);
-        await expect.poll(() => focused(el)).toBe(removeButtons(el)[0]);
-        await userEvent.keyboard('{Enter}');
+        await expect.poll(() => focused(el) === rowFields(el)[0]).toBe(true);
+        removeButtons(el)[0].click();
         expect(el.value).toEqual([]);
         await expect.poll(() => focused(el)).toBe(field(el));
+    });
+
+    it('removes a focused row with Delete', async () => {
+        const { el } = await mount({ multiple: true, value: two });
+        rowFields(el)[0].focus();
+        await userEvent.keyboard('{Delete}');
+        expect(el.value).toEqual(['lock.front_door']);
     });
 });
 
@@ -420,8 +569,8 @@ describe('picker edge cases', () => {
     it('never takes away a selected id through "Use …"', async () => {
         const { el, changes } = await mount({ multiple: true, value: [] });
         await open(el);
-        await userEvent.keyboard('zzz.custom{Enter}');
-        await expect.poll(() => names(el)).toEqual([]);
+        await userEvent.keyboard('zzz.custom');
+        await expect.poll(() => names(el)).toEqual(['Use “zzz.custom”']);
         await userEvent.keyboard('{Enter}');
         expect(el.value).toEqual(['zzz.custom']);
         expect(changes).toEqual([['zzz.custom']]);
@@ -438,7 +587,7 @@ describe('picker edge cases', () => {
         await expect.poll(() => active(el)).toBe('light.living_room');
     });
 
-    it('focuses the field, not a chip, on focus()', async () => {
+    it('focuses the add button, not a row, on focus()', async () => {
         const { el } = await mount({
             multiple: true,
             value: ['light.kitchen'],
