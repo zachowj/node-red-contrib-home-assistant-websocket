@@ -1,5 +1,4 @@
 import { HassServiceTarget } from 'home-assistant-js-websocket';
-import { merge } from 'lodash';
 import selectn from 'selectn';
 
 import InputOutputController, {
@@ -15,7 +14,9 @@ import { entityLookup, generateRenderTemplate } from '../../helpers/mustache';
 import { isNodeRedEnvVar } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
+import { ActionCallSources, buildActionCall } from './buildActionCall';
 import { Queue, QueueItem } from './const';
+import { FIXED_VALUE, ServiceField } from './shared';
 
 export default class ActionController extends InputOutputController<
     ActionNode,
@@ -25,6 +26,7 @@ export default class ActionController extends InputOutputController<
     #queue: QueueItem[] = [];
     #hasDeprecatedWarned = false;
     #hasDeprecatedWarnedTargetEntityId = false;
+    #warnedMissingFields = new Set<string>();
 
     protected async onInput({
         message,
@@ -65,34 +67,26 @@ export default class ActionController extends InputOutputController<
                 { action },
             ]);
         }
-        const target = this.#getTargetData(parsedMessage.target.value, message);
-
-        const mergedData = await this.#mergeContextData(
-            selectn('payload.data', message),
+        const sources = await this.#collectSources(
             message,
             render,
+            parsedMessage.target.value,
         );
+        const serviceDefinition = this.homeAssistant.websocket.getServices()[
+            domain
+        ]?.[service] as { fields?: Record<string, ServiceField> } | undefined;
+        const call = buildActionCall(sources, serviceDefinition);
+        const { target } = call;
+        const mergedData = call.data;
 
-        // TODO: Remove in version 1.0 - Check if entity_id should be in the data field not the target field
         if (
-            parsedMessage.action?.value &&
-            typeof target.entity_id === 'string'
+            call.movedEntityIdToData &&
+            !this.#hasDeprecatedWarnedTargetEntityId
         ) {
-            const services = this.homeAssistant.websocket.getServices();
-            if (
-                services[domain]?.[service]?.fields?.entity_id !== undefined &&
-                !mergedData.entity_id
-            ) {
-                if (!this.#hasDeprecatedWarnedTargetEntityId) {
-                    this.#hasDeprecatedWarnedTargetEntityId = true;
-                    this.node.warn(
-                        RED._('ha-action.error.entity_id_target_data'),
-                    );
-                }
-                mergedData.entity_id = target.entity_id;
-                target.entity_id = undefined;
-            }
+            this.#hasDeprecatedWarnedTargetEntityId = true;
+            this.node.warn(RED._('ha-action.error.entity_id_target_data'));
         }
+        this.#warnMissingFields(`${domain}.${service}`, call.missingRequired);
 
         const queueItem: QueueItem = {
             domain,
@@ -161,87 +155,112 @@ export default class ActionController extends InputOutputController<
     }
 
     /**
-     * Checks if the provided data is a valid context data.
-     *
-     * @param data - The data to be checked.
-     * @returns A boolean indicating whether the data is valid or not.
+     * Resolves each stored action field with the incoming message. Fixed
+     * values are used as stored, other sources go through the typed input
+     * service. `undefined` and `null` results are omitted. Keys are literal.
      */
-    #isValidContextData(data: unknown): data is Record<string, string> {
-        return (
-            typeof data === 'object' &&
-            !Array.isArray(data) &&
-            data !== undefined &&
-            data !== null
-        );
+    async #resolveActionFields(message: NodeMessage) {
+        const resolved: Record<string, unknown> = {};
+        const fields = this.node.config.actionFields ?? {};
+
+        for (const [name, field] of Object.entries(fields)) {
+            let value: unknown;
+            try {
+                value =
+                    field.type === FIXED_VALUE
+                        ? field.value
+                        : await this.typedInputService.getValue(
+                              String(field.value ?? ''),
+                              field.type,
+                              { message },
+                          );
+            } catch (e) {
+                throw new InputError([
+                    'ha-action.error.field_read_failed',
+                    {
+                        field: name,
+                        error: e instanceof Error ? e.message : String(e),
+                    },
+                ]);
+            }
+            if (value === undefined || value === null) continue;
+            resolved[name] = value;
+        }
+
+        return resolved;
     }
 
     /**
-     * Merges the payload, message context, and rendered template data to create a final data object.
-     * The priority order for merging is 'Config, Global Ctx, Flow Ctx, Payload' with the rightmost value winning.
-     *
-     * @param payload - The payload data to merge (default: {}).
-     * @param message - The NodeMessage object containing the message context.
-     * @param render - The function used to render the template.
-     * @returns The merged data object.
+     * Warns, once per action and field, about each required field the call
+     * lacks. It never blocks the call: Home Assistant validates it and answers
+     * with its own error.
      */
-    async #mergeContextData(
-        payload: Record<string, string> = {},
+    #warnMissingFields(action: string, fields: string[]) {
+        for (const field of fields) {
+            const key = `${action}.${field}`;
+            if (this.#warnedMissingFields.has(key)) continue;
+            this.#warnedMissingFields.add(key);
+            this.node.warn(RED._('ha-action.error.required_field', { field }));
+        }
+    }
+
+    /**
+     * Resolves everything the call is built from: action fields, the data
+     * property (JSONata or JSON), the merge context, `msg.payload.data` and
+     * the targets. Only this reads the message and the services; the merging
+     * is `buildActionCall`.
+     */
+    async #collectSources(
         message: NodeMessage,
         render: (template: string, altTags?: boolean) => string,
-    ) {
-        let configData: Record<string, unknown> = {};
+        payloadTarget: HassServiceTarget,
+    ): Promise<ActionCallSources> {
+        let data: unknown;
         if (this.node.config.data.length) {
             switch (this.node.config.dataType) {
                 case TypedInputTypes.JSONata:
-                    configData = await this.jsonataService.evaluate(
+                    data = await this.jsonataService.evaluate(
                         this.node.config.data,
-                        {
-                            message,
-                        },
+                        { message },
                     );
                     break;
                 case TypedInputTypes.JSON:
-                    configData = this.#parseJSON(
+                    data = this.#parseJSON(
                         render(
                             this.node.config.data,
                             this.node.config.mustacheAltTags,
                         ),
                     );
-
                     break;
             }
         }
 
-        // Calculate payload to send end priority ends up being 'Config, Global Ctx, Flow Ctx, Payload' with right most winning
-        let contextData: Record<string, string> = {};
+        let globalContext: unknown;
+        let flowContext: unknown;
         if (this.node.config.mergeContext) {
             const ctx = this.node.context();
-            const flowVal = ctx.flow.get(this.node.config.mergeContext);
-            const globalVal = ctx.global.get(this.node.config.mergeContext);
-
-            if (this.#isValidContextData(globalVal)) {
-                contextData = globalVal;
-            }
-
-            if (this.#isValidContextData(flowVal)) {
-                contextData = { ...contextData, ...flowVal };
-            }
+            flowContext = ctx.flow.get(this.node.config.mergeContext);
+            globalContext = ctx.global.get(this.node.config.mergeContext);
         }
 
-        if (this.node.config.blockInputOverrides) {
-            return { ...configData, ...contextData };
-        }
-
-        return { ...configData, ...contextData, ...payload };
+        return {
+            fields: await this.#resolveActionFields(message),
+            data,
+            globalContext,
+            flowContext,
+            payloadData: this.node.config.blockInputOverrides
+                ? undefined
+                : selectn('payload.data', message),
+            configTarget: this.#getConfigTarget(message),
+            payloadTarget: payloadTarget as Record<string, unknown>,
+        };
     }
 
     /**
-     * Retrieves the target data for the service call.
-     * @param payload The payload containing the target data.
-     * @param message The NodeMessage object.
-     * @returns The processed target data.
+     * The targets set in the node, with templates and env vars rendered.
+     * An empty list is left out so the message can still set that target.
      */
-    #getTargetData(payload: HassServiceTarget, message: NodeMessage) {
+    #getConfigTarget(message: NodeMessage) {
         const render = generateRenderTemplate(
             message,
             this.node.context(),
@@ -302,13 +321,7 @@ export default class ActionController extends InputOutputController<
                 }
             }
         }
-        const targets = merge(configTarget, payload);
-        // remove undefined values
-        Object.keys(targets).forEach(
-            (key) => targets[key] === undefined && delete targets[key],
-        );
-
-        return targets;
+        return configTarget;
     }
 
     async #processInput(queueItem: QueueItem) {

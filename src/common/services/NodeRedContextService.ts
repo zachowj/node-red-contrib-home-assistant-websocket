@@ -42,6 +42,15 @@ export default class NodeRedContextService {
         }
     }
 
+    getEnv(property: string, message?: NodeMessage) {
+        return RED.util.evaluateNodeProperty(
+            property,
+            'env',
+            this.#node,
+            message as NodeMessage,
+        );
+    }
+
     set(
         val: any,
         location: ContextLocation,
