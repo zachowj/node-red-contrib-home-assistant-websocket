@@ -1,64 +1,146 @@
-name: Manual Prerelease
+name: Beta Release
+
+# Packs a branch or PR into a .tgz on a GitHub pre-release, for testers to
+# upload in Node-RED. Nothing is published to npm and nothing is committed.
+# This runs the ref's code: review a PR from a fork before building it.
 
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        description: "Branch to cut the release from (e.g. main, develop, feature/x)"
+      ref:
+        description: "Branch name or PR number"
         required: true
         default: main
-      prerelease:
-        description: "Select prerelease label"
-        required: true
-        default: beta
-        type: choice
-        options:
-          - beta
-          - alpha
-          - rc
+
+permissions:
+  contents: read
 
 jobs:
-  prerelease:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
+
+    steps:
+      - name: Resolve ref
+        id: ref
+        env:
+          INPUT: ${{ inputs.ref }}
+        run: |
+          if [[ "$INPUT" =~ ^[0-9]+$ ]]; then
+            echo "ref=refs/pull/$INPUT/head" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=$INPUT" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ steps.ref.outputs.ref }}
+          persist-credentials: false
+          fetch-depth: 0 # the changelog needs the tags and history
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24.24.0"
+          package-manager-cache: false
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: pnpm lint
+        run: pnpm run lint
+      - name: pnpm test
+        run: pnpm test
+      # Next patch version, so the stable release that follows sorts above it
+      - name: Set beta version
+        id: version
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          const [major, minor, patch] = pkg.version.split('-')[0].split('.').map(Number);
+          const version = `${major}.${minor}.${patch + 1}-beta.${process.env.GITHUB_RUN_NUMBER}`;
+          pkg.version = version;
+          fs.writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+          fs.writeFileSync('src/version.ts', `export default '${version}';\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+          NODE
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # Commits since the last stable release, in release-please's sections
+      - name: Write changelog
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const { execFileSync } = require('node:child_process');
+          const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+
+          const tag = git('describe', '--tags', '--match', 'v*', '--abbrev=0');
+          const commits = git('log', '--no-merges', '--format=%s', `${tag}..HEAD`)
+              .split('\n')
+              .map((subject) => subject.match(/^(\w+)(?:\(([^)]*)\))?(!)?: (.+)$/))
+              .filter(Boolean);
+          const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+          const sections = new Map();
+          for (const { type, section } of config.packages['.']['changelog-sections']) {
+              for (const [, commitType, scope, breaking, text] of commits) {
+                  if (commitType !== type) continue;
+                  const prefix = `${breaking ? '**BREAKING** ' : ''}${scope ? `**${scope}:** ` : ''}`;
+                  sections.set(section, [...(sections.get(section) ?? []), `* ${prefix}${text}`]);
+              }
+          }
+
+          const body = [...sections].map(([name, lines]) => `### ${name}\n\n${lines.join('\n')}\n`);
+          fs.writeFileSync('changelog.md', `\n## Changes since ${tag}\n\n${body.join('\n')}`);
+          NODE
+      # prepack builds dist/
+      - name: Pack
+        run: pnpm pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: |
+            *.tgz
+            changelog.md
+          if-no-files-found: error
+
+  # A separate job, so the code being built never runs with a write token
+  release:
+    needs: build
     runs-on: ubuntu-latest
     permissions:
       contents: write
-      pull-requests: write
 
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
-          ref: ${{ inputs.branch }}
-      - name: Calculate prerelease version
-        id: version
+          name: package
+      - name: Create pre-release
         env:
-          prerelease: ${{ inputs.prerelease }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          INPUT: ${{ inputs.ref }}
+          VERSION: ${{ needs.build.outputs.version }}
+          SHA: ${{ needs.build.outputs.sha }}
         run: |
-          node <<'NODE' >> "$GITHUB_OUTPUT"
-          const fs = require('node:fs');
-          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
-          const match = version.match(/^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?$/);
-          if (!match) {
-            throw new Error(`Unsupported package version: ${version}`);
-          }
+          source="$INPUT"
+          if [[ "$INPUT" =~ ^[0-9]+$ ]]; then source="#$INPUT"; fi
 
-          let [, major, minor, patch, currentPrerelease] = match;
-          const label = process.env.prerelease;
-          if (currentPrerelease) {
-            const [currentLabel, currentNumber] = currentPrerelease.split('.');
-            const nextNumber = currentLabel === label && /^\d+$/.test(currentNumber ?? '')
-              ? Number(currentNumber) + 1
-              : 0;
-            currentPrerelease = `${label}.${nextNumber}`;
-          } else {
-            patch = String(Number(patch) + 1);
-            currentPrerelease = `${label}.0`;
-          }
+          cat > notes.md <<NOTES
+          Beta build of $source at $SHA. For testing only.
 
-          console.log(`release_as=${major}.${minor}.${patch}-${currentPrerelease}`);
-          NODE
-      - name: Run release-please
-        uses: googleapis/release-please-action@v5
-        with:
-          config-file: .github/release-please-prerelease-config.json
-          target-branch: ${{ inputs.branch }}
-          release-as: ${{ steps.version.outputs.release_as }}
+          **Install**
+
+          1. Download the \`.tgz\` file below.
+          2. In Node-RED, open **Manage palette** > **Install**, then use the upload button.
+          3. Restart Node-RED.
+
+          **Go back:** install the next stable release from the palette manager once it is out.
+          NOTES
+          cat changelog.md >> notes.md
+
+          # The tag is not a version number, so release-please ignores it
+          gh release create "beta-$GITHUB_RUN_NUMBER" ./*.tgz \
+            --prerelease \
+            --latest=false \
+            --target "$SHA" \
+            --title "$VERSION ($source)" \
+            --notes-file notes.md
