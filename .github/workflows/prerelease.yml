@@ -15,6 +15,10 @@ on:
 permissions:
   contents: read
 
+# One at a time, so two runs can't take the same beta number
+concurrency:
+  group: beta-release
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -50,47 +54,62 @@ jobs:
         run: pnpm run lint
       - name: pnpm test
         run: pnpm test
-      # Next patch version, so the stable release that follows sorts above it
-      - name: Set beta version
+      # Version and changelog come from the commits since the last stable
+      # release, following release-please's rules and config
+      - name: Set beta version and write changelog
         id: version
-        run: |
-          node <<'NODE'
-          const fs = require('node:fs');
-          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const [major, minor, patch] = pkg.version.split('-')[0].split('.').map(Number);
-          const version = `${major}.${minor}.${patch + 1}-beta.${process.env.GITHUB_RUN_NUMBER}`;
-          pkg.version = version;
-          fs.writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
-          fs.writeFileSync('src/version.ts', `export default '${version}';\n`);
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
-          NODE
-          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      # Commits since the last stable release, in release-please's sections
-      - name: Write changelog
         run: |
           node <<'NODE'
           const fs = require('node:fs');
           const { execFileSync } = require('node:child_process');
           const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim();
 
-          const tag = git('describe', '--tags', '--match', 'v*', '--abbrev=0');
-          const commits = git('log', '--no-merges', '--format=%s', `${tag}..HEAD`)
+          const tag = git('describe', '--tags', '--match', 'v*', '--exclude', '*-*', '--abbrev=0');
+          const commits = git('log', '--no-merges', '--format=%s%x00%b%x01', `${tag}..HEAD`)
+              .split('\x01')
+              .flatMap((commit) => {
+                  const [subject, body = ''] = commit.trim().split('\0');
+                  const match = subject.match(/^(\w+)(?:\(([^)]*)\))?(!)?: (.+)$/);
+                  if (!match) return [];
+                  const [, type, scope, bang, text] = match;
+                  const breaking = Boolean(bang) || /^BREAKING[ -]CHANGE:/m.test(body);
+                  return [{ type, scope, breaking, text }];
+              });
+          const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8')).packages['.'];
+
+          let [major, minor, patch] = tag.slice(1).split('.').map(Number);
+          if (commits.some((c) => c.breaking) && !(major === 0 && config['bump-minor-pre-major'])) {
+              [major, minor, patch] = [major + 1, 0, 0];
+          } else if (commits.some((c) => c.breaking || c.type === 'feat' || c.type === 'feature')) {
+              [minor, patch] = [minor + 1, 0];
+          } else {
+              patch += 1;
+          }
+          // One past the highest beta tag of this version, starting at 0
+          const prefix = `${major}.${minor}.${patch}-beta.`;
+          const taken = git('tag', '--list', `v${prefix}*`)
               .split('\n')
-              .map((subject) => subject.match(/^(\w+)(?:\(([^)]*)\))?(!)?: (.+)$/))
-              .filter(Boolean);
-          const config = JSON.parse(fs.readFileSync('release-please-config.json', 'utf8'));
+              .filter(Boolean)
+              .map((name) => Number(name.slice(prefix.length + 1)));
+          const version = `${prefix}${Math.max(-1, ...taken) + 1}`;
+
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          pkg.version = version;
+          fs.writeFileSync('package.json', `${JSON.stringify(pkg, null, 2)}\n`);
+          fs.writeFileSync('src/version.ts', `export default '${version}';\n`);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`);
+
           const sections = new Map();
-          for (const { type, section } of config.packages['.']['changelog-sections']) {
-              for (const [, commitType, scope, breaking, text] of commits) {
-                  if (commitType !== type) continue;
-                  const prefix = `${breaking ? '**BREAKING** ' : ''}${scope ? `**${scope}:** ` : ''}`;
-                  sections.set(section, [...(sections.get(section) ?? []), `* ${prefix}${text}`]);
+          for (const { type, section } of config['changelog-sections']) {
+              for (const c of commits.filter((commit) => commit.type === type)) {
+                  const prefix = `${c.breaking ? '**BREAKING** ' : ''}${c.scope ? `**${c.scope}:** ` : ''}`;
+                  sections.set(section, [...(sections.get(section) ?? []), `* ${prefix}${c.text}`]);
               }
           }
-
           const body = [...sections].map(([name, lines]) => `### ${name}\n\n${lines.join('\n')}\n`);
           fs.writeFileSync('changelog.md', `\n## Changes since ${tag}\n\n${body.join('\n')}`);
           NODE
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # prepack builds dist/
       - name: Pack
         run: pnpm pack
@@ -127,18 +146,31 @@ jobs:
           cat > notes.md <<NOTES
           Beta build of $source at $SHA. For testing only.
 
+          > [!WARNING]
+          > **Back up your flows before you install.** A beta can change how node settings are stored. Once you deploy, a stable release may not be able to read them, and you will need your backup to go back.
+
+          **Back up**
+
+          Copy \`flows.json\` and \`flows_cred.json\` from your Node-RED user directory (your file names may differ). With the Home Assistant add-on, take a backup of the add-on instead.
+
+          If you use Node-RED Projects, you can back up with Git instead: commit your changes in the history sidebar before you install.
+
           **Install**
 
           1. Download the \`.tgz\` file below.
           2. In Node-RED, open **Manage palette** > **Install**, then use the upload button.
           3. Restart Node-RED.
 
-          **Go back:** install the next stable release from the palette manager once it is out.
+          **Go back to a stable release**
+
+          1. Install the stable release: update from the palette manager if a newer one is out. Otherwise run \`npm install node-red-contrib-home-assistant-websocket@<version>\` in your Node-RED user directory.
+          2. Stop Node-RED, restore your backup, then start it again. With Projects, restore the flow and credential files from the commit you made.
           NOTES
           cat changelog.md >> notes.md
 
-          # The tag is not a version number, so release-please ignores it
-          gh release create "beta-$GITHUB_RUN_NUMBER" ./*.tgz \
+          # release-please only looks for the version in its manifest, so it
+          # passes over this tag
+          gh release create "v$VERSION" ./*.tgz \
             --prerelease \
             --latest=false \
             --target "$SHA" \
