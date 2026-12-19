@@ -119,11 +119,8 @@ class Sensor extends EntityNode {
         if (this.nodeConfig.inputOverride === 'block') {
             state = this.nodeConfig.state;
             stateType = this.nodeConfig.stateType;
-        } else if (
-            parsedMessage.state.source === 'message' &&
-            stateType !== 'message'
-        ) {
-            // Set default for state from input to string
+        } else if (parsedMessage.state.source === 'message') {
+            // A sent value is used as is, whatever type is sent with it
             stateType = 'str';
         }
 

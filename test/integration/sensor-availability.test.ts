@@ -284,6 +284,22 @@ describe('sensor availability integration', function () {
         );
     });
 
+    it('ignores types sent alongside state and available', async function () {
+        const harness = createControllerHarness({ kind: 'sensor' });
+        await harness.asyncInput({
+            payload: {
+                state: '5',
+                stateType: TypedInputTypes.Number,
+                available: true,
+                availableType: TypedInputTypes.Boolean,
+            },
+        });
+
+        expect(harness.websocket.send).toHaveBeenCalledWith(
+            expect.objectContaining({ state: '5', available: true }),
+        );
+    });
+
     it('O2 blocks message available override', async function () {
         const harness = createControllerHarness({
             kind: 'sensor',

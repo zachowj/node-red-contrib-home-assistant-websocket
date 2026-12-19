@@ -128,11 +128,8 @@ export default abstract class SensorBase<
         if (this.node.config.inputOverride === 'block') {
             state = this.node.config.state;
             stateType = this.node.config.stateType;
-        } else if (
-            parsedMessage.state.source === DataSource.Message &&
-            stateType !== 'message'
-        ) {
-            // Set default for state from input to string
+        } else if (parsedMessage.state.source === DataSource.Message) {
+            // A sent value is used as is, whatever type is sent with it
             stateType = 'str';
         }
 
