@@ -86,11 +86,8 @@ export async function resolveAvailable(
     if (blocked) {
         available = blocked.available;
         availableType = blocked.availableType;
-    } else if (
-        parsedMessage.available?.source === DataSource.Message &&
-        availableType !== 'message'
-    ) {
-        // Message already carries the raw value; pass through like state
+    } else if (parsedMessage.available?.source === DataSource.Message) {
+        // A sent value is used as is, whatever type is sent with it
         availableType = 'str';
     }
 

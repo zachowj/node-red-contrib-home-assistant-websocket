@@ -60,6 +60,8 @@ properties of `msg.payload`
 
 Input Override must be `allow` or `merge` for these properties to be read. It can't be `block`.
 
+A `state` or `available` sent in the message is used as is: `stateType` and `availableType` are ignored alongside it. To send a number or boolean, send it as one.
+
 ### state
 
 - Type: `string | number | boolean`
