@@ -35,9 +35,18 @@ Key/Value pair of attributes to update. The key should be a string and the value
 ### Input Override
 
 - Type: `string`
-- Values: `accept | merge | block`
+- Values: `allow | merge | block`
+- Default: `block` for new nodes. Nodes added before this default keep their saved value.
 
-Determine how input values will be handled. When merge is selected the message object values will override the configuration values.
+Controls whether an incoming message can replace the values set in the node.
+
+- `allow`: `msg.payload.state`, `stateType`, `available` and `availableType` replace the values set in the node, and `msg.payload.attributes` replaces all the attributes set in the node, even when none are set.
+- `merge`: `msg.payload.state`, `stateType`, `available` and `availableType` replace the values set in the node, and `msg.payload.attributes` is merged with the attributes set in the node. The message wins when both have the same key.
+- `block`: these message properties are ignored, and only the node's configuration is used. A field set to read from a message, such as a State of `msg.payload`, still does.
+
+::: warning
+With `allow` or `merge`, anything left in `msg.payload.attributes` by an earlier node becomes attributes of this entity. For example, a message that still holds another entity's data copies that entity's attributes.
+:::
 
 ## Partial updates
 
@@ -48,6 +57,8 @@ For example, you can send a new state without changing attributes, flip availabi
 ## Inputs
 
 properties of `msg.payload`
+
+Input Override must be `allow` or `merge` for these properties to be read. It can't be `block`.
 
 ### state
 

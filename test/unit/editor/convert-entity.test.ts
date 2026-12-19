@@ -204,6 +204,14 @@ describe('convert-entity', function () {
             expect(RED.nodes.import).toHaveBeenCalledWith(expected);
         });
 
+        it('should fall back to allow when inputOverride is not saved', function () {
+            const data = { ...NODE_DATA, inputOverride: undefined };
+            convertEntityNode(data as unknown as EntityProperties);
+            expect(RED.nodes.import).toHaveBeenCalledWith(
+                expect.objectContaining({ inputOverride: 'allow' }),
+            );
+        });
+
         it('should convert sensor output properties', function () {
             const data = {
                 ...NODE_DATA,
