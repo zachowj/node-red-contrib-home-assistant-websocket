@@ -40,8 +40,8 @@ Key/Value pair of attributes to update. The key should be a string and the value
 
 Controls whether an incoming message can replace the values set in the node.
 
-- `allow`: `msg.payload.state`, `stateType`, `available` and `availableType` replace the values set in the node, and `msg.payload.attributes` replaces all the attributes set in the node, even when none are set.
-- `merge`: `msg.payload.state`, `stateType`, `available` and `availableType` replace the values set in the node, and `msg.payload.attributes` is merged with the attributes set in the node. The message wins when both have the same key.
+- `allow`: `msg.payload.state` and `available` replace the values set in the node, and `msg.payload.attributes` replaces all the attributes set in the node, even when none are set.
+- `merge`: `msg.payload.state` and `available` replace the values set in the node, and `msg.payload.attributes` is merged with the attributes set in the node. The message wins when both have the same key.
 - `block`: these message properties are ignored, and only the node's configuration is used. A field set to read from a message, such as a State of `msg.payload`, still does.
 
 ::: warning
@@ -52,7 +52,7 @@ With `allow` or `merge`, anything left in `msg.payload.attributes` by an earlier
 
 State, available, and the attribute map are updated independently. Home Assistant keeps the last value for anything omitted.
 
-For example, you can send a new state without changing attributes, flip availability without a state, or update the attribute map alone. A message that resolves nothing for all three parts is ignored (no update is sent).
+For example, with Input Override set to `allow` or `merge`, you can send a new state without changing attributes, flip availability without a state, or update the attribute map alone. A message that resolves nothing for all three parts is ignored (no update is sent).
 
 ## Inputs
 

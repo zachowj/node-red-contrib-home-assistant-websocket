@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 describe.each(['sensor', 'binary-sensor'])('%s editor', function (node) {
     beforeAll(function () {
@@ -7,6 +7,10 @@ describe.each(['sensor', 'binary-sensor'])('%s editor', function (node) {
             _: (key: string) => key,
             settings: { get: () => 0 },
         });
+    });
+
+    afterAll(function () {
+        vi.unstubAllGlobals();
     });
 
     it('blocks input overrides on a new node', async function () {

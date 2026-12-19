@@ -57,8 +57,8 @@ Key/Value pair of attributes to update. The key should be a string and the value
 
 Controls whether an incoming message can replace the values set in the node.
 
-- `allow`: `msg.payload.state` and `stateType` replace the values set in the node, and `msg.payload.attributes` replaces all the attributes set in the node, even when none are set.
-- `merge`: `msg.payload.state` and `stateType` replace the values set in the node, and `msg.payload.attributes` is merged with the attributes set in the node. The message wins when both have the same key.
+- `allow`: `msg.payload.state` replaces the value set in the node, and `msg.payload.attributes` replaces all the attributes set in the node, even when none are set.
+- `merge`: `msg.payload.state` replaces the value set in the node, and `msg.payload.attributes` is merged with the attributes set in the node. The message wins when both have the same key.
 - `block`: these message properties are ignored, and only the node's configuration is used. A field set to read from a message, such as a State of `msg.payload`, still does.
 
 ::: warning
