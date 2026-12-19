@@ -1,0 +1,15 @@
+name: Issue commands
+
+# /take, /assign-me and /sub, shared with zachowj/hass-node-red. See the workflow
+# there. /sub needs the SUB_ISSUE_USERS variable set on this repository.
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  issues: write
+
+jobs:
+  commands:
+    uses: zachowj/hass-node-red/.github/workflows/issue-commands.yml@main

@@ -15,6 +15,15 @@ Please try to create bug reports that are:
 
 **Even better: Submit a pull request with a fix or new feature!**
 
+## Issue commands
+
+Comment one of these on an issue. The command must be the whole comment.
+
+| Command                 | Effect                                              | Who can use it |
+| ----------------------- | --------------------------------------------------- | -------------- |
+| `/take` or `/assign-me` | Assigns the issue to you, if nobody is assigned yet | Anyone         |
+| `/sub #12 #15`          | Adds those issues as sub-issues of this one         | Maintainers    |
+
 ## How to submit a Pull Request
 
 1. Search our repository for open or closed
