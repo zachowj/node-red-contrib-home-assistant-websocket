@@ -124,7 +124,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
         },
         availableType: { value: 'bool' },
         attributes: { value: [] },
-        inputOverride: { value: 'allow' },
+        inputOverride: { value: 'block' },
         outputProperties: {
             value: [],
             validate: haOutputs.validate,
