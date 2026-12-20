@@ -22,6 +22,10 @@ export function startListeners(
 
     if (config.eventType === '' || config.eventType === HA_CLIENT) {
         const list: EventsList = [
+            [ClientEvent.Connecting, controller.onHaEventsConnecting],
+            [ClientEvent.Open, controller.onHaEventsOpen],
+            [ClientEvent.Close, controller.onHaEventsClose],
+            [ClientEvent.Error, controller.onHaEventsError],
             [ClientEvent.StatesLoaded, controller.onClientStatesLoaded],
             [ClientEvent.ServicesLoaded, controller.onClientServicesLoaded],
             [ClientEvent.Running, controller.onHaEventsRunning],
