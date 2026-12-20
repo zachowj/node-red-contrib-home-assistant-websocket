@@ -6,6 +6,7 @@ import InputOutputController, {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
+import { inputErrorHandler } from '../../common/errors/inputErrorHandler';
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
@@ -104,7 +105,8 @@ export default class ActionController extends InputOutputController<
             send,
         };
 
-        if (!this.homeAssistant.isConnected) {
+        // While older messages are queued, new ones queue too so they can't overtake
+        if (!this.homeAssistant.isConnected || this.#queue.length) {
             switch (this.node.config.queue) {
                 case Queue.First:
                     if (this.#queue.length === 0) {
@@ -134,10 +136,17 @@ export default class ActionController extends InputOutputController<
     }
 
     public async onClientReady() {
-        while (this.#queue.length) {
-            const item = this.#queue.pop();
-            if (item) {
+        // Stop if the connection drops again, the rest wait for the next reconnect
+        while (this.homeAssistant.isConnected) {
+            // Removed before sending so a call is never sent twice. If the
+            // connection drops before the reply, it may already have run.
+            const item = this.#queue.shift();
+            if (!item) return;
+
+            try {
                 await this.#processInput(item);
+            } catch (e) {
+                inputErrorHandler(e, { done: item.done, status: this.status });
             }
         }
     }
