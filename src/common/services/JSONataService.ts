@@ -139,6 +139,7 @@ export default class JSONataService {
      * It first retrieves the area using the provided area ID.
      * If the area exists, it retrieves all entities and devices.
      * It then iterates over each entity, checking if it is associated with the area either directly or through a device.
+     * The area of the device is only used if the entity doesn't have its own.
      * If the entity is associated with the area, it is added to the list of entities in the area.
      * If the area does not exist, or if there are no entities associated with the area, it returns an empty array.
      *
@@ -157,7 +158,7 @@ export default class JSONataService {
                 if (entity) {
                     if (entry.area_id === areaId) {
                         entitiesInArea.push(entity);
-                    } else {
+                    } else if (!entry.area_id) {
                         const device = devices?.find(
                             (device) => device.id === entry.device_id,
                         );
