@@ -8,7 +8,7 @@ export default class ClientEvents extends Events {
     constructor({ node, emitter }: { node: Node; emitter: EventEmitter }) {
         super({ node, emitter });
 
-        this.emitter.on(ClientEvent.Error, this.onHaEventsError.bind(this));
+        this.addListener(ClientEvent.Error, this.onHaEventsError.bind(this));
     }
 
     onHaEventsError(err: Error) {
