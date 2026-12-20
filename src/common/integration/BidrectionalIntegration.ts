@@ -27,9 +27,17 @@ interface BidirectionalIntegrationConstructor<
     node: T;
 }
 
+enum Registration {
+    Idle,
+    InProgress,
+    // The integration was loaded again while in progress
+    Outdated,
+}
+
 export default abstract class BidirectionalIntegration<
     T extends BaseNode,
 > extends Integration {
+    #registration = Registration.Idle;
     #unsubscribe?: SubscriptionUnsubscribe;
 
     protected readonly node: T;
@@ -51,19 +59,41 @@ export default abstract class BidirectionalIntegration<
         }
 
         if (this.isRegistered) return;
+        if (this.#registration !== Registration.Idle) {
+            this.#registration = Registration.Outdated;
+            return;
+        }
 
+        try {
+            do {
+                this.#registration = Registration.InProgress;
+                await this.#subscribe();
+            } while (
+                this.#isOutdated &&
+                !this.state.isClosed() &&
+                this.isIntegrationLoaded
+            );
+        } finally {
+            this.#registration = Registration.Idle;
+        }
+    }
+
+    async #subscribe(): Promise<void> {
         const payload = this.getDiscoveryPayload();
 
         this.debugToClient('register', payload);
 
+        this.#unsubscribe = undefined;
+        let unsubscribe: SubscriptionUnsubscribe;
         try {
-            this.#unsubscribe =
-                await this.homeAssistant.websocket.subscribeMessage(
-                    this.onReceivedMessage.bind(this),
-                    payload,
-                    { resubscribe: false },
-                );
+            unsubscribe = await this.homeAssistant.websocket.subscribeMessage(
+                this.onReceivedMessage.bind(this),
+                payload,
+                { resubscribe: false },
+            );
         } catch (err) {
+            if (this.#isOutdated || this.state.isClosed()) return;
+
             this.status.forEach((status) =>
                 status.setFailed('home-assistant.status.error_registering'),
             );
@@ -79,10 +109,25 @@ export default abstract class BidirectionalIntegration<
             return;
         }
 
+        if (
+            this.#isOutdated ||
+            this.state.isClosed() ||
+            !this.isIntegrationLoaded
+        ) {
+            // Home Assistant may have ended it already, which is an error here
+            await unsubscribe().catch(() => {});
+            return;
+        }
+
+        this.#unsubscribe = unsubscribe;
         this.status.forEach((status) =>
             status?.setSuccess('home-assistant.status.registered'),
         );
         this.registered = true;
+    }
+
+    get #isOutdated(): boolean {
+        return this.#registration === Registration.Outdated;
     }
 
     protected async unregister(): Promise<void> {
