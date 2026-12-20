@@ -268,6 +268,29 @@ describe('EventsStateController "for" timer', () => {
         expect(node.send.mock.calls).toEqual([onNoMatchOutput('on')]);
     });
 
+    it('does not output after the node closes while a timer is running', async () => {
+        const { controller, node } = createTestContext();
+
+        controller.onHaEventsStateChanged(stateChanged('on', 'off'));
+        await vi.advanceTimersByTimeAsync(0);
+        node.emit('close', false, vi.fn());
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('does not output after the node closes while a timed output is queued', async () => {
+        const { controller, node } = createTestContext();
+
+        controller.onHaEventsStateChanged(stateChanged('on', 'off'));
+        await vi.advanceTimersByTimeAsync(0);
+        vi.advanceTimersByTime(4000);
+        node.emit('close', false, vi.fn());
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
     it('ignores a change that keeps the same state', async () => {
         const { controller, node } = createTestContext();
 
