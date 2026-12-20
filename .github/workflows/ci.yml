@@ -47,9 +47,16 @@ jobs:
       - name: pnpm lint
         run: pnpm run lint
       - name: pnpm test
-        run: pnpm test
+        run: pnpm test:coverage
         env:
           CI: true
+      - name: Upload coverage to Codecov
+        if: matrix.node-version == 24 && matrix.node-red-version == '^5'
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: coverage/lcov.info
+          fail_ci_if_error: false
 
   # The editor e2e suite against a real Node-RED. round-trip.spec.ts is about
   # half its run time, so it gets a job of its own: Playwright's --shard splits

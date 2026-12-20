@@ -12,7 +12,7 @@ export default defineConfig({
         ],
         coverage: {
             provider: 'v8',
-            reporter: ['html'],
+            reporter: ['html', 'lcov'],
         },
     },
 });
