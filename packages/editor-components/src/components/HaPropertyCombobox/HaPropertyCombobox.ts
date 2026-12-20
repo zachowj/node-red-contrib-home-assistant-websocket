@@ -131,6 +131,7 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
             return filterItems(
                 offered.map((path) => ({ value: path, label: path })),
                 query,
+                { byId: false },
             );
         };
     }
