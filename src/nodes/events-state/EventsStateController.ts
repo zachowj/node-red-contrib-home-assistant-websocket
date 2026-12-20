@@ -202,6 +202,14 @@ export default class EventsStateController extends ExposeAsController {
         this.#topics[entityId] = topic;
     }
 
+    protected onClose() {
+        for (const topic of Object.values(this.#topics)) {
+            clearTimeout(topic.timeoutId);
+            topic.timeoutId = undefined;
+            topic.active = false;
+        }
+    }
+
     async output(
         eventMessage: DeepReadonly<HassStateChangedEvent>,
         condition: boolean,
