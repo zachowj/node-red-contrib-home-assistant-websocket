@@ -51,7 +51,7 @@ Websocket client.
 
 Events sent from the client:
 
-- **connecting** - when trying to connect to HA
+- **connecting** - each time it tries to connect to HA, so it repeats while HA is unreachable
 - **connected** - after the authorization has been accepted
 - **disconnected** - when the socket stops attempting to connect or disconnected after having been connected
 - **error** - when a disconnect happens of the WebSocket with an error
