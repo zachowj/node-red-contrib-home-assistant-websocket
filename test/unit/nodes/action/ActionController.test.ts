@@ -175,3 +175,227 @@ describe('ActionController output properties', () => {
         },
     );
 });
+
+describe('ActionController queue', () => {
+    function setup(queue: Queue) {
+        const node = mock<ActionNode>();
+        const on = vi.fn().mockReturnValue(node);
+        Object.assign(node, { on });
+        node.config = {
+            id: 'action',
+            name: '',
+            z: 'flow',
+            type: 'api-call-service',
+            version: 7,
+            action: '',
+            data: '',
+            dataType: TypedInputTypes.JSON,
+            mergeContext: '',
+            mustacheAltTags: false,
+            queue,
+            blockInputOverrides: false,
+            outputProperties: [],
+        };
+        node.context.mockReturnValue(mockDeep<NodeContext>());
+
+        setRED(mockDeep<NodeAPI>());
+        const connection = { isConnected: false };
+        const homeAssistant = mockDeep<HomeAssistant>();
+        Object.defineProperty(homeAssistant, 'isConnected', {
+            get: () => connection.isConnected,
+        });
+        homeAssistant.websocket.getStates.mockReturnValue({});
+
+        const inputService = mock<InputService<ActionNodeProperties>>();
+        inputService.parse.mockImplementation((message) => ({
+            action: {
+                key: 'action',
+                value: message.payload,
+                source: DataSource.Message,
+            },
+            target: {
+                key: 'target',
+                value: {},
+                source: DataSource.Message,
+            },
+        }));
+        const controller = new ActionController({
+            node,
+            homeAssistant,
+            inputService,
+            jsonataService: mock<JSONataService>(),
+            nodeRedContextService: mock<NodeRedContextService>(),
+            typedInputService: mock<TypedInputService>(),
+            status: mock<Status>(),
+        });
+        const handleInput = on.mock.calls.find(
+            ([event]) => event === NodeEvent.Input,
+        )?.[1] as (
+            message: NodeMessage,
+            send: NodeSend,
+            done: NodeDone,
+        ) => Promise<void>;
+
+        return { connection, controller, handleInput, homeAssistant };
+    }
+
+    it.each([
+        {
+            queue: Queue.All,
+            expected: ['light.turn_on', 'light.turn_off', 'light.toggle'],
+        },
+        { queue: Queue.First, expected: ['light.turn_on'] },
+        { queue: Queue.Last, expected: ['light.toggle'] },
+    ])(
+        'sends stored messages in order with queue set to $queue',
+        async ({ queue, expected }) => {
+            const { connection, controller, handleInput, homeAssistant } =
+                setup(queue);
+            const { callService } = homeAssistant.websocket;
+            const send = vi.fn();
+            const done = vi.fn();
+
+            for (const payload of [
+                'light.turn_on',
+                'light.turn_off',
+                'light.toggle',
+            ]) {
+                await handleInput({ payload }, send, done);
+            }
+            expect(callService).not.toHaveBeenCalled();
+            expect(send).not.toHaveBeenCalled();
+
+            connection.isConnected = true;
+            await controller.onClientReady();
+
+            expect(
+                callService.mock.calls.map(
+                    ([domain, service]) => `${domain}.${service}`,
+                ),
+            ).toEqual(expected);
+            expect(send.mock.calls.map(([message]) => message.payload)).toEqual(
+                expected,
+            );
+            expect(done).toHaveBeenCalledTimes(expected.length);
+
+            // The queue is empty, so another reconnect sends nothing
+            await controller.onClientReady();
+            expect(callService).toHaveBeenCalledTimes(expected.length);
+        },
+    );
+
+    it('reports a failed call on its own message and sends the rest', async () => {
+        const { connection, controller, handleInput, homeAssistant } = setup(
+            Queue.All,
+        );
+        const { callService } = homeAssistant.websocket;
+        callService.mockRejectedValueOnce({
+            code: 'not_found',
+            message: 'Service light.missing not found.',
+        });
+        const send = vi.fn();
+        const failedDone = vi.fn();
+        const done = vi.fn();
+        await handleInput({ payload: 'light.missing' }, send, failedDone);
+        await handleInput({ payload: 'light.turn_off' }, send, done);
+
+        connection.isConnected = true;
+        await controller.onClientReady();
+
+        expect(failedDone).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+        expect(send).toHaveBeenCalledExactlyOnceWith({
+            payload: 'light.turn_off',
+        });
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    it('keeps unsent messages when the connection drops again', async () => {
+        const { connection, controller, handleInput, homeAssistant } = setup(
+            Queue.All,
+        );
+        const { callService } = homeAssistant.websocket;
+        callService.mockImplementationOnce(async () => {
+            connection.isConnected = false;
+            throw Object.assign(new Error('Connection lost'), { code: 3 });
+        });
+        const send = vi.fn();
+        const lostDone = vi.fn();
+        const done = vi.fn();
+        await handleInput({ payload: 'light.toggle' }, send, lostDone);
+        await handleInput({ payload: 'light.turn_on' }, send, done);
+        await handleInput({ payload: 'light.turn_off' }, send, done);
+
+        connection.isConnected = true;
+        await controller.onClientReady();
+
+        expect(callService).toHaveBeenCalledOnce();
+        expect(lostDone).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+        expect(done).not.toHaveBeenCalled();
+
+        connection.isConnected = true;
+        await controller.onClientReady();
+
+        // The interrupted call may have run, so it isn't sent again
+        expect(callService.mock.calls.map(([, service]) => service)).toEqual([
+            'toggle',
+            'turn_on',
+            'turn_off',
+        ]);
+        expect(done).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends a message that arrives during the replay after the queued ones', async () => {
+        const { connection, controller, handleInput, homeAssistant } = setup(
+            Queue.All,
+        );
+        const { callService } = homeAssistant.websocket;
+        const send = vi.fn();
+        const done = vi.fn();
+        callService.mockImplementationOnce(async () => {
+            await handleInput({ payload: 'light.toggle' }, send, done);
+            return {};
+        });
+        await handleInput({ payload: 'light.turn_on' }, send, done);
+        await handleInput({ payload: 'light.turn_off' }, send, done);
+
+        connection.isConnected = true;
+        await controller.onClientReady();
+
+        expect(callService.mock.calls.map(([, service]) => service)).toEqual([
+            'turn_on',
+            'turn_off',
+            'toggle',
+        ]);
+        expect(done).toHaveBeenCalledTimes(3);
+    });
+
+    it.each([
+        { queue: Queue.All, expected: ['turn_on', 'turn_off'] },
+        { queue: Queue.First, expected: ['turn_on'] },
+        { queue: Queue.Last, expected: ['turn_off'] },
+    ])(
+        'holds a message that arrives before the replay starts with queue set to $queue',
+        async ({ queue, expected }) => {
+            const { connection, controller, handleInput, homeAssistant } =
+                setup(queue);
+            const { callService } = homeAssistant.websocket;
+            const send = vi.fn();
+            const done = vi.fn();
+            await handleInput({ payload: 'light.turn_on' }, send, done);
+
+            // Connected, but Home Assistant is still starting
+            connection.isConnected = true;
+            await handleInput({ payload: 'light.turn_off' }, send, done);
+            expect(callService).not.toHaveBeenCalled();
+
+            await controller.onClientReady();
+            expect(
+                callService.mock.calls.map(([, service]) => service),
+            ).toEqual(expected);
+
+            // Nothing is queued now, so messages are sent straight away
+            await handleInput({ payload: 'light.toggle' }, send, done);
+            expect(callService).toHaveBeenCalledTimes(expected.length + 1);
+        },
+    );
+});
