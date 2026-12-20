@@ -1,5 +1,5 @@
 import { HassServiceTarget } from 'home-assistant-js-websocket';
-import { merge } from 'lodash';
+import { isUndefined, omitBy } from 'lodash';
 import selectn from 'selectn';
 
 import InputOutputController, {
@@ -311,13 +311,12 @@ export default class ActionController extends InputOutputController<
                 }
             }
         }
-        const targets = merge(configTarget, payload);
-        // remove undefined values
-        Object.keys(targets).forEach(
-            (key) => targets[key] === undefined && delete targets[key],
+        // A target type set in the message replaces the configured one. Lists
+        // are not combined, and undefined leaves the configured one in place
+        return omitBy<any>(
+            { ...configTarget, ...omitBy(payload, isUndefined) },
+            isUndefined,
         );
-
-        return targets;
     }
 
     async #processInput(queueItem: QueueItem) {
