@@ -1,5 +1,13 @@
 // @vitest-environment jsdom
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import {
+    afterEach,
+    beforeAll,
+    beforeEach,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import {
     entities,
@@ -38,6 +46,22 @@ const chips = (el: HaEntitySelector) =>
     [...el.shadowRoot!.querySelectorAll('.entry .name')].map(
         (chip) => chip.textContent,
     );
+
+// jsdom lacks what an open picker needs
+beforeAll(() => {
+    vi.stubGlobal('CSS', { supports: () => false });
+    for (const name of ['ResizeObserver', 'IntersectionObserver']) {
+        vi.stubGlobal(
+            name,
+            class {
+                observe() {}
+                disconnect() {}
+            },
+        );
+    }
+    HTMLElement.prototype.showPopover = () => {};
+    HTMLElement.prototype.hidePopover = () => {};
+});
 
 afterEach(() => {
     document.body.innerHTML = '';
@@ -313,5 +337,132 @@ describe('ha-ws-entity-selector with a data source', () => {
 
         el.remove();
         expect(fake.listenerCount('two', 'entities')).toBe(0);
+    });
+});
+
+describe('ha-ws-entity-selector area and device', () => {
+    let fake: ReturnType<typeof installFakeHaDataSource>;
+
+    beforeEach(() => {
+        fake = installFakeHaDataSource();
+        fake.set(
+            'one',
+            'entities',
+            entities(
+                ['switch.kitchen_tablet', 'Tablet'],
+                ['switch.office_tablet', 'Tablet'],
+                ['switch.moved', 'Moved'],
+                ['switch.no_device', 'No device'],
+                ['switch.no_area', 'No area'],
+                ['switch.neither', 'Neither'],
+                ['switch.unregistered', 'Unregistered'],
+            ),
+        );
+        fake.set('one', 'areas', [
+            { area_id: 'kitchen', name: 'Kitchen' },
+            { area_id: 'office', name: 'Office' },
+        ]);
+        fake.set('one', 'devices', [
+            {
+                id: 'd1',
+                name: 'SM-T500',
+                name_by_user: 'Wall',
+                area_id: 'kitchen',
+            },
+            { id: 'd2', name: 'Desk', area_id: 'office' },
+            { id: 'd3', name: 'Spare', area_id: null },
+        ]);
+        const entry = (
+            id: string,
+            deviceId: string | null,
+            areaId: string | null = null,
+        ) => ({
+            id,
+            entity_id: `switch.${id}`,
+            device_id: deviceId,
+            area_id: areaId,
+        });
+        fake.set('one', 'entityRegistry', [
+            entry('kitchen_tablet', 'd1'),
+            entry('office_tablet', 'd2'),
+            entry('moved', 'd1', 'office'),
+            entry('no_device', null, 'kitchen'),
+            entry('no_area', 'd3'),
+            entry('neither', null),
+        ]);
+    });
+
+    const mountOn = (value: string) =>
+        mount({ items: undefined, serverId: 'one', value });
+    const line = (el: HaEntitySelector) =>
+        el
+            .shadowRoot!.querySelector('#control .details, #control .detail')
+            ?.textContent?.trim();
+
+    it.each([
+        ['kitchen_tablet', 'Kitchen › Wall · switch.kitchen_tablet'],
+        ['office_tablet', 'Office › Desk · switch.office_tablet'],
+        ['moved', 'Office › Wall · switch.moved'],
+        ['no_device', 'Kitchen · switch.no_device'],
+        ['no_area', 'Spare · switch.no_area'],
+        ['neither', 'switch.neither'],
+        ['unregistered', 'switch.unregistered'],
+    ])('shows what there is for %s', async (id, expected) => {
+        const { el } = await mountOn(`switch.${id}`);
+        expect(line(el)).toBe(expected);
+    });
+
+    it('keeps the id as the name when the server is set to show ids', async () => {
+        fake.setDisplayMode('one', 'entity', 'id');
+        const { el } = await mountOn('switch.kitchen_tablet');
+        expect(el.shadowRoot!.querySelector('.name')!.textContent).toBe(
+            'switch.kitchen_tablet',
+        );
+        expect(line(el)).toBe('Kitchen › Wall');
+        field(el).click();
+        await el.updateComplete;
+        const rows = el.shadowRoot!.querySelector('ha-ws-listbox')!.items;
+        expect(
+            rows.find((row) => row.value === 'switch.kitchen_tablet'),
+        ).toMatchObject({
+            label: 'switch.kitchen_tablet',
+            context: 'Kitchen › Wall',
+            description: 'Tablet',
+        });
+    });
+
+    it('gives the area and device on hover', async () => {
+        const { el } = await mountOn('switch.kitchen_tablet');
+        expect(field(el).title).toBe(
+            'Tablet\nKitchen › Wall\nswitch.kitchen_tablet',
+        );
+    });
+
+    it('finds entities by area or device', async () => {
+        const { el } = await mountOn('');
+        field(el).click();
+        await el.updateComplete;
+        const search =
+            el.shadowRoot!.querySelector<HTMLInputElement>('.search input')!;
+        const found = async (text: string) => {
+            search.value = text;
+            search.dispatchEvent(new Event('input', { bubbles: true }));
+            await el.updateComplete;
+            return el
+                .shadowRoot!.querySelector('ha-ws-listbox')!
+                .items.map((item) => item.value);
+        };
+        expect(await found('desk')).toContain('switch.office_tablet');
+        expect(await found('desk')).not.toContain('switch.kitchen_tablet');
+        expect((await found('tablet kitchen'))[0]).toBe(
+            'switch.kitchen_tablet',
+        );
+    });
+
+    it('follows a renamed area', async () => {
+        const { el } = await mountOn('switch.office_tablet');
+        fake.set('one', 'areas', [{ area_id: 'office', name: 'Study' }]);
+        await el.updateComplete;
+        expect(line(el)).toBe('Study › Desk · switch.office_tablet');
     });
 });

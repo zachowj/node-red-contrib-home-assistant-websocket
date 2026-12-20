@@ -14,6 +14,8 @@ export interface ListboxItem {
     icon?: string;
     /** Secondary text, shown after the label, or under it with `twoLine`. */
     description?: string;
+    /** Where the item belongs, before the description. Only with `twoLine`. */
+    context?: string;
 }
 
 export interface OptionSelectDetail {
@@ -64,7 +66,10 @@ ha-ws-listbox .nrwc-description {
 }
 ha-ws-listbox .nrwc-text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 ha-ws-listbox .nrwc-text .nrwc-label,
+ha-ws-listbox .nrwc-text .nrwc-details,
 ha-ws-listbox .nrwc-text .nrwc-description { overflow: hidden; text-overflow: ellipsis; }
+ha-ws-listbox .nrwc-text .nrwc-details { font-size: 11px; }
+ha-ws-listbox .nrwc-text .nrwc-details,
 ha-ws-listbox .nrwc-text .nrwc-description {
     margin: 0;
     padding: 0;
@@ -506,21 +511,31 @@ export class NRListbox extends LitElement {
             : item.value === this.value;
     }
 
-    /** Both lines in full, for hover: either may be cut off with an ellipsis. */
-    private _titleOf({ label, description }: ListboxItem): string {
-        return description ? `${label}\n${description}` : label;
+    /** All of the row's text, for hover: it may be cut off with an ellipsis. */
+    private _titleOf({ label, context, description }: ListboxItem): string {
+        return [label, context, description].filter(Boolean).join('\n');
     }
 
-    private _renderText({ label, description }: ListboxItem) {
-        if (!description) return label;
+    private _renderText({ label, context, description }: ListboxItem) {
         if (!this.twoLine) {
+            if (!description) return label;
             return html`${label}<span class="nrwc-description"
                     >${description}</span
                 >`;
         }
+        if (!description && !context) return label;
+        const details = description
+            ? html`<span class="nrwc-description">${description}</span>`
+            : nothing;
         return html`<span class="nrwc-text"
-            ><span class="nrwc-label">${label}</span
-            ><span class="nrwc-description">${description}</span></span
+            ><span class="nrwc-label">${label}</span>${
+                context
+                    ? html`<span class="nrwc-details"
+                          ><span class="nrwc-context">${context}</span
+                          >${description ? ' · ' : nothing}${details}</span
+                      >`
+                    : details
+            }</span
         >`;
     }
 

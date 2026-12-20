@@ -24,10 +24,43 @@ import {
     type HaSelectorItem,
 } from './HaRegistrySelector.js';
 
+/** The kinds of data `entityItems` reads. */
+export const ENTITY_KINDS: readonly HaDataKind[] = [
+    'entities',
+    'entityRegistry',
+    'devices',
+    'areas',
+    'icons',
+];
+
+/**
+ * Where an entity is, as `Area › Device` with the parts it has. Its own area
+ * goes before its device's, as in Home Assistant.
+ */
+function contextLookup(
+    source: HaDataSource,
+    serverId: string,
+): (entry?: HaEntityRegistryEntry) => string | undefined {
+    const devices = new Map(
+        source.get(serverId, 'devices')?.map((device) => [device.id, device]),
+    );
+    const areas = new Map(
+        source
+            .get(serverId, 'areas')
+            ?.map(({ area_id: areaId, name }) => [areaId, name]),
+    );
+    return (entry) => {
+        const device = devices.get(entry?.device_id ?? '');
+        const area = areas.get(entry?.area_id || device?.area_id || '');
+        const parts = [area, device?.name_by_user || device?.name];
+        return parts.filter(Boolean).join(' › ') || undefined;
+    };
+}
+
 /**
  * The server's entities as picker items: named by friendly name or id as the
- * server config says, with Home Assistant's icon once the source has sent
- * `icons`. Unsorted; `undefined` until the entities arrive.
+ * server config says, with their area and device, and Home Assistant's icon
+ * once the source has sent `icons`. Unsorted; `undefined` until the entities arrive.
  */
 export function entityItems(
     source: HaDataSource,
@@ -37,22 +70,24 @@ export function entityItems(
     if (!entities) return undefined;
     const byId = source.displayMode(serverId, 'entity') === 'id';
     const icons = source.get(serverId, 'icons');
-    const registry = new Map<string, HaEntityRegistryEntry>();
-    if (icons) {
-        for (const entry of source.get(serverId, 'entityRegistry') ?? []) {
-            registry.set(entry.entity_id, entry);
-        }
-    }
+    const registry = new Map(
+        source
+            .get(serverId, 'entityRegistry')
+            ?.map((entry) => [entry.entity_id, entry]),
+    );
+    const contextOf = contextLookup(source, serverId);
 
     return Object.values(entities).map((entity) => {
         const { entity_id: id, attributes } = entity;
         const name = attributes?.friendly_name;
+        const entry = registry.get(id);
+        const context = contextOf(entry);
         const icon = icons
-            ? svgIcon(entityIconPath(entity, icons, registry.get(id)))
+            ? svgIcon(entityIconPath(entity, icons, entry))
             : undefined;
         return byId
-            ? { value: id, label: id, description: name, icon }
-            : { value: id, label: name || id, description: id, icon };
+            ? { value: id, label: id, context, description: name, icon }
+            : { value: id, label: name || id, context, description: id, icon };
     });
 }
 
@@ -96,11 +131,7 @@ export class HaEntitySelector extends HaRegistrySelector {
         return t('picker.addEntity');
     }
 
-    protected override readonly _kinds: readonly HaDataKind[] = [
-        'entities',
-        'entityRegistry',
-        'icons',
-    ];
+    protected override readonly _kinds = ENTITY_KINDS;
 
     /**
      * Optional domain filter, e.g. `"light"`, `"switch"`, `"sensor"`.

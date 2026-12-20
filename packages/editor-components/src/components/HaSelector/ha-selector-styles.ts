@@ -96,11 +96,13 @@ export const haSelectorStyles = css`
     }
 
     .detail,
+    .details,
     .placeholder {
         color: ${mutedColor};
     }
 
     .detail,
+    .details,
     .not-found {
         font-size: 11px;
     }

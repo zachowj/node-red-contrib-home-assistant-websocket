@@ -529,3 +529,61 @@ export const MarkedInvalidByNodeRed: Story = {
         await waitFor(() => expect(changes).toBe(1));
     },
 };
+
+/** Entities that share a name are told apart by their area and device. */
+export const SameNames: Story = {
+    render: () => {
+        const fake = installFakeHaDataSource();
+        fake.set(
+            'demo',
+            'entities',
+            entities(
+                ['switch.kitchen_tablet', 'Tablet'],
+                ['switch.office_tablet', 'Tablet'],
+                ['switch.heating', 'Heating'],
+            ),
+        );
+        fake.set('demo', 'areas', [
+            { area_id: 'kitchen', name: 'Kitchen' },
+            { area_id: 'office', name: 'Office' },
+        ]);
+        fake.set('demo', 'devices', [
+            { id: 'd1', name: 'Wall tablet', area_id: 'kitchen' },
+            { id: 'd2', name: 'Desk tablet', area_id: 'office' },
+        ]);
+        fake.set('demo', 'entityRegistry', [
+            { id: 'r1', entity_id: 'switch.kitchen_tablet', device_id: 'd1' },
+            { id: 'r2', entity_id: 'switch.office_tablet', device_id: 'd2' },
+        ]);
+        return html`<ha-ws-entity-selector
+            label="Entity"
+            server-id="demo"
+            value="switch.kitchen_tablet"
+            style="max-width: 450px"
+        ></ha-ws-entity-selector>`;
+    },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = selector(canvasElement);
+        await el.updateComplete;
+        await expect(shadow(el, '#control .context')).toHaveTextContent(
+            'Kitchen › Wall tablet',
+        );
+        await openPicker(userEvent, el);
+        await waitFor(() =>
+            expect(
+                shadowAll(el, '[role="option"] .nrwc-label ~ *').map((line) =>
+                    line.textContent?.trim(),
+                ),
+            ).toEqual([
+                'switch.heating',
+                'Kitchen › Wall tablet · switch.kitchen_tablet',
+                'Office › Desk tablet · switch.office_tablet',
+            ]),
+        );
+        await userEvent.keyboard('office');
+        await waitFor(() =>
+            // the last row uses the typed text
+            expect(offered(el)).toEqual(['switch.office_tablet', 'office']),
+        );
+    },
+};

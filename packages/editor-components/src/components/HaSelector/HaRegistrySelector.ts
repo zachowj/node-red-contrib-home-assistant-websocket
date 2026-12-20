@@ -47,6 +47,8 @@ export interface HaSelectorItem {
     value: string;
     /** Optional secondary line shown below the label (e.g. entity domain or area). */
     description?: string;
+    /** Where the item belongs, e.g. its area and device, before `description`. */
+    context?: string;
     /** An inline SVG string, shown before the label in the list and field. */
     icon?: string;
 }
@@ -304,9 +306,10 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
             ? this._offered.filter((item) => allowed.has(item.value))
             : this._offered;
         const matches = filterItems(offered, this._search).map(
-            ({ value, label, description, icon }) => ({
+            ({ value, label, context, description, icon }) => ({
                 value,
                 label,
+                context,
                 description: description === label ? undefined : description,
                 icon,
             }),
@@ -343,10 +346,13 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         return this._itemOf(id)?.label ?? id;
     }
 
-    /** The name and id in full, for hover: either may be cut off. */
+    /** The field's text in full, for hover: any of it may be cut off. */
     private _titleOf(id: string): string {
         const name = this._nameOf(id);
-        return name === id ? id : `${name}\n${id}`;
+        const context = this._itemOf(id)?.context;
+        return [name, context, name === id ? '' : id]
+            .filter(Boolean)
+            .join('\n');
     }
 
     /** Closes the picker without moving focus. */
@@ -607,14 +613,24 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         }
         const item = this._itemOf(id);
         const name = item?.label ?? id;
-        const detail = this._detailOf(id, item);
         return html`${renderIcon(item?.icon)}<span class="selection"
-                ><span class="name">${name}</span>${
-                    !detail || detail === name
-                        ? nothing
-                        : html`<span class="detail">${detail}</span>`
-                }${this._renderMissing(id)}</span
+                ><span class="name">${name}</span
+                >${this._renderDetail(id, item)}${this._renderMissing(id)}</span
             >`;
+    }
+
+    /** The line under the name: where the item belongs, then its detail. */
+    private _renderDetail(id: string, item?: HaSelectorItem) {
+        const text = this._detailOf(id, item);
+        const detail =
+            text && text !== (item?.label ?? id)
+                ? html`<span class="detail">${text}</span>`
+                : undefined;
+        if (!item?.context) return detail ?? nothing;
+        return html`<span class="details"
+            ><span class="context">${item.context}</span
+            >${detail ? html` · ${detail}` : nothing}</span
+        >`;
     }
 
     private _renderMissing(id: string) {
@@ -626,7 +642,6 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
     private _renderRow(id: string, index: number) {
         const item = this._itemOf(id);
         const name = item?.label ?? id;
-        const detail = this._detailOf(id, item);
         const editing = this._opened && this._editIndex === index;
         return html`<div class="entry" title=${this._titleOf(id)}>
             <button
@@ -641,11 +656,8 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                 @keydown=${(e: KeyboardEvent) => this._onFieldKeydown(e, index)}
             >
                 ${renderIcon(item?.icon)}<span class="selection"
-                    ><span class="name">${name}</span>${
-                        !detail || detail === name
-                            ? nothing
-                            : html`<span class="detail">${detail}</span>`
-                    }${this._renderMissing(id)}</span
+                    ><span class="name">${name}</span
+                    >${this._renderDetail(id, item)}${this._renderMissing(id)}</span
                 >
             </button>
             <button
@@ -841,6 +853,7 @@ export function sameItems(a?: HaSelectorItem[], b?: HaSelectorItem[]): boolean {
             (item, i) =>
                 item.value === b[i].value &&
                 item.label === b[i].label &&
+                item.context === b[i].context &&
                 item.description === b[i].description &&
                 item.icon === b[i].icon,
         )
