@@ -3,16 +3,14 @@ import '../NRListbox/NRListbox.js';
 import { css, html, LitElement, PropertyValues } from 'lit';
 import { property, state } from 'lit/decorators.js';
 
-import { getHaDataSource, type HaDataKind } from '../../data/ha-data-source.js';
+import { getHaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { t } from '../../utils/translate.js';
-import { entityItems } from '../HaSelector/HaEntitySelector.js';
+import { ENTITY_KINDS, entityItems } from '../HaSelector/HaEntitySelector.js';
 import {
     type HaSelectorItem,
     sameItems,
 } from '../HaSelector/HaRegistrySelector.js';
-
-const KINDS: readonly HaDataKind[] = ['entities', 'entityRegistry', 'icons'];
 
 /**
  * The entities in `ids`, listed as the entity picker lists its results, to look
@@ -82,7 +80,7 @@ export class HaEntityMatches extends LitElement {
         this._unsubscribe();
         const source = getHaDataSource();
         if (source && this.serverId) {
-            this._unsubscribers = KINDS.map((kind) =>
+            this._unsubscribers = ENTITY_KINDS.map((kind) =>
                 source.subscribe(this.serverId, kind, this._load),
             );
         }
