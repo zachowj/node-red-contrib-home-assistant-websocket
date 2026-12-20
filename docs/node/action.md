@@ -114,6 +114,8 @@ If the incoming message has a `payload` property with `action` set it will overr
 
 If the incoming message has a `payload.data` that is an object these properties will be <strong>merged</strong> with any config values set.
 
+If the incoming message has a `payload.target`, each target type in it (`floor_id`, `area_id`, `device_id`, `entity_id` or `label_id`) <strong>replaces</strong> the config value for that type. An empty list clears it. Types that aren't in the message keep their config value.
+
 If the node has a property value in its config for `Merge Context` then the `flow` and `global` contexts will be checked for this property which should be an object that will also be merged into the data payload.
 
 #### Merge Resolution
