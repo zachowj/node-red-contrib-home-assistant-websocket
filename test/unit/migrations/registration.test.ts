@@ -2,7 +2,7 @@ import { Migration, migrationsByType } from '@ha-websocket/migrations';
 import { describe, expect, it } from 'vitest';
 
 const migrationFiles = import.meta.glob<Migration[]>(
-    '../../../packages/migrations/src/nodes/*/migrations.ts',
+    '../../../packages/migrations/src/nodes/*.ts',
     { eager: true, import: 'default' },
 );
 

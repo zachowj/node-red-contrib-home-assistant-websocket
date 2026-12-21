@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 
 import { upgradeFlow } from '@ha-websocket/migrations';
 import { describe, expect, it } from 'vitest';
@@ -31,7 +31,12 @@ describe('upgradeFlow', function () {
             },
         ]);
         expect(report).toEqual([
-            { kind: 'migrated', id: 'a1', name: 'Alarm', from: 0, to: 1 },
+            {
+                kind: 'migrated',
+                id: 'a1',
+                name: 'Alarm',
+                version: { from: 0, to: 1 },
+            },
         ]);
     });
 
@@ -65,8 +70,8 @@ describe('upgradeFlow', function () {
                 kind: 'skipped',
                 id: 'a1',
                 name: 'Alarm',
-                from: 99,
-                warning: 'From a newer release, left unchanged',
+                version: { from: 99 },
+                warning: 'newer-release',
             },
         ]);
     });
@@ -78,7 +83,7 @@ describe('upgradeFlow', function () {
 
         expect(flow[0]).toMatchObject({ version: 1, availableType: 'bool' });
         expect(report).toEqual([
-            { kind: 'migrated', id: 'a1', name: '', to: 1 },
+            { kind: 'migrated', id: 'a1', name: '', version: { to: 1 } },
         ]);
     });
 
@@ -114,8 +119,8 @@ describe('upgradeFlow', function () {
                 kind: 'failed',
                 id: 'x1',
                 name: 'Lights',
-                from: 3,
-                warning: expect.stringContaining('split'),
+                version: { from: 3 },
+                error: expect.stringContaining('split'),
             },
             expect.objectContaining({ kind: 'migrated', id: 'a1' }),
         ]);
@@ -210,14 +215,14 @@ describe('upgradeFlow ha-entity conversion', function () {
                 kind: 'converted',
                 id: node.id,
                 name: 'Temp',
-                from: 'ha-entity',
-                to: 'ha-sensor',
+                type: { from: 'ha-entity', to: 'ha-sensor' },
+                warning: 'maybe-shared-entity',
             },
             {
                 kind: 'added',
                 id: 'e1',
                 name: 'sensor config for Temp',
-                to: 'ha-entity-config',
+                type: { to: 'ha-entity-config' },
             },
         ]);
     });
@@ -390,9 +395,23 @@ describe('upgradeFlow converted nodes', function () {
         expect(flow[2]).not.toHaveProperty('z');
         expect(report[0]).toMatchObject({
             kind: 'converted',
-            warning:
-                'Inside a subflow: Home Assistant gets a new entity, shared by all instances of the subflow',
+            warning: 'shared-entity',
         });
+    });
+
+    it('should warn when a node may be inside a subflow that was not pasted', function () {
+        const { report } = upgrade([haEntity({ z: 'sf1' })]);
+
+        expect(report[0]).toMatchObject({ warning: 'maybe-shared-entity' });
+    });
+
+    it('should not warn about a node whose tab was pasted', function () {
+        const { report } = upgrade([
+            { id: 'tab1', type: 'tab' },
+            haEntity({ z: 'tab1' }),
+        ]);
+
+        expect(report[0]).not.toHaveProperty('warning');
     });
 
     it.each([
@@ -419,35 +438,58 @@ describe('upgradeFlow converted nodes', function () {
                 expect.objectContaining({
                     kind: 'failed',
                     id: 'e1',
-                    warning: expect.stringContaining(message),
+                    error: expect.stringContaining(message),
                 }),
             ]);
         },
     );
 
-    it.each([
-        'guides/custom_integration/switch_01',
-        'cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v0',
-        'cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v1',
-    ])('should convert every `ha-entity` in %s', function (name) {
-        const input = JSON.parse(
-            readFileSync(`examples/${name}.json`, 'utf8'),
-        ) as { id: string; type: string }[];
-        const entities = input.filter((node) => node.type === 'ha-entity');
+    it.each(['entity-switch', 'entity-wled-v0', 'entity-wled-v1'])(
+        'should convert every `ha-entity` in %s',
+        function (name) {
+            const input = JSON.parse(
+                readFileSync(
+                    `test/unit/migrations/fixtures/${name}.json`,
+                    'utf8',
+                ),
+            ) as { id: string; type: string }[];
+            const entities = input.filter((node) => node.type === 'ha-entity');
 
-        const { flow, report } = upgrade(input);
+            const { flow, report } = upgrade(input);
 
-        expect(entities.length).toBeGreaterThan(0);
-        expect(report.filter((entry) => entry.kind === 'failed')).toEqual([]);
-        expect(flow.filter((node) => node.type === 'ha-entity')).toEqual([]);
-        expect(flow).toHaveLength(input.length + entities.length);
-        for (const { id } of entities) {
-            const config = flow.find((node) => node.id === id);
-            expect(config?.type).toBe('ha-entity-config');
-            expect(
-                flow.filter((node) => node.entityConfig === id),
-            ).toHaveLength(1);
-        }
+            expect(entities.length).toBeGreaterThan(0);
+            expect(report.filter((entry) => entry.kind === 'failed')).toEqual(
+                [],
+            );
+            expect(flow.filter((node) => node.type === 'ha-entity')).toEqual(
+                [],
+            );
+            expect(flow).toHaveLength(input.length + entities.length);
+            for (const { id } of entities) {
+                const config = flow.find((node) => node.id === id);
+                expect(config?.type).toBe('ha-entity-config');
+                expect(
+                    flow.filter((node) => node.entityConfig === id),
+                ).toHaveLength(1);
+            }
+        },
+    );
+});
+
+describe('published examples', function () {
+    it('should not use the retired Entity node', function () {
+        const retired = readdirSync('examples', {
+            recursive: true,
+            encoding: 'utf8',
+        }).filter(
+            (file) =>
+                file.endsWith('.json') &&
+                /"type":\s*"ha-entity"/.test(
+                    readFileSync(`examples/${file}`, 'utf8'),
+                ),
+        );
+
+        expect(retired).toEqual([]);
     });
 });
 
@@ -501,14 +543,14 @@ describe('upgradeFlow exposed event node conversion', function () {
                 kind: 'converted',
                 id: node.id,
                 name: 'Door',
-                from: 4,
-                to: node.version,
+                version: { from: 4, to: node.version },
+                warning: 'maybe-shared-entity',
             },
             {
                 kind: 'added',
                 id: 'c1',
                 name: 'exposed as for Door',
-                to: 'ha-entity-config',
+                type: { to: 'ha-entity-config' },
             },
         ]);
     });
@@ -569,6 +611,21 @@ describe('upgradeFlow exposed event node conversion', function () {
         expect(report.filter((entry) => entry.kind !== 'migrated')).toEqual([]);
     });
 
+    it('should leave a current node with leftover expose settings unchanged', function () {
+        const current = upgrade([exposed()]).flow[0];
+        const node = {
+            ...current,
+            exposeAsEntityConfig: 'other',
+            exposeToHomeAssistant: true,
+            haConfig: [],
+        };
+
+        const { flow, report } = upgrade([node]);
+
+        expect(flow).toStrictEqual([node]);
+        expect(report).toEqual([]);
+    });
+
     it('should change nothing when run again', function () {
         const first = upgrade([exposed()]).flow;
 
@@ -586,8 +643,7 @@ describe('upgradeFlow exposed event node conversion', function () {
 
         expect(report[0]).toMatchObject({
             kind: 'converted',
-            warning:
-                'Inside a subflow: Home Assistant gets a new entity, shared by all instances of the subflow',
+            warning: 'shared-entity',
         });
     });
 });

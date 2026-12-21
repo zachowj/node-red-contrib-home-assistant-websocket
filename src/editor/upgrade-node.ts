@@ -1,10 +1,11 @@
 import {
     type FlowNode,
-    getCurrentVersion,
+    repointScope,
     upgradeNode,
 } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
+import { i18n } from './i18n';
 import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
@@ -22,12 +23,16 @@ export interface EditorUpgrade {
     node: EditorNode;
     /** Why the node was left unchanged. */
     warning?: string;
+    /**
+     * The node was converted inside a subflow, so Home Assistant gets a new
+     * entity, shared by all instances of the subflow.
+     */
+    sharedEntity?: boolean;
 }
 
 const editorIds = {
     has: (id: string) =>
         Boolean(RED.nodes.node(id)) || Boolean(RED.nodes.group(id)),
-    add: () => undefined,
 };
 
 /**
@@ -36,13 +41,23 @@ const editorIds = {
  */
 export function upgradeEditorNode(node: EditorNode): EditorUpgrade {
     const data = RED.nodes.convertNode(node, false) as unknown as FlowNode;
+    const inSubflow = Boolean(RED.nodes.subflow(data.z));
     const result = upgradeNode(data, editorIds);
 
-    if (result.entry?.kind === 'failed' || result.entry?.kind === 'skipped') {
-        return { node, warning: result.entry.warning };
+    if (result.entry?.kind === 'failed') {
+        return { node, warning: result.entry.error };
+    }
+    if (result.entry?.kind === 'skipped') {
+        return {
+            node,
+            warning: i18n('home-assistant.ui.migrations.newer_release'),
+        };
     }
     if (result.entityConfig) {
-        return { node: replaceNode(node, result.node, result.entityConfig) };
+        return {
+            node: replaceNode(node, result.node, result.entityConfig),
+            ...(inSubflow && { sharedEntity: true }),
+        };
     }
 
     update(node, data, result.node);
@@ -63,18 +78,23 @@ function update(node: EditorNode, before: FlowNode, after: FlowNode) {
     RED.editor.updateNodeProperties(node);
 }
 
+const replaced = new WeakSet<object>();
+
+/** Whether a conversion has put another node in the place of `node`. */
+export const wasReplaced = (node: object) => replaced.has(node);
+
 /**
- * Brings the removed node up to date: version checks and an open edit dialog can
- * still hold it, and must neither convert it again nor read its old schema.
+ * Deals with the removed node: version checks and an open edit dialog can still
+ * hold it, and must neither convert it again nor read its old schema.
  */
-function retire(oldNode: FlowNode, data: FlowNode) {
+function retireOldNode(oldNode: FlowNode, data: FlowNode) {
     if (data.type === oldNode.type) {
         const properties = { ...data };
         delete properties.id;
         delete properties.wires;
         Object.assign(oldNode, properties);
     } else {
-        oldNode.version = getCurrentVersion(oldNode.type as any);
+        replaced.add(oldNode);
     }
 }
 
@@ -100,7 +120,7 @@ function replaceNode(
     // Or Node-RED takes the entity config to be in the group
     if (group) RED.group.removeFromGroup(group, oldNode as any);
     RED.nodes.remove(oldId);
-    retire(oldNode as unknown as FlowNode, data);
+    retireOldNode(oldNode as unknown as FlowNode, data);
     RED.nodes.import([entityConfig, { ...data, wires: [] }] as any);
 
     const node = RED.nodes.node(data.id) as unknown as EditorNode;
@@ -121,8 +141,9 @@ function replaceNode(
     // Status, catch and complete nodes
     RED.nodes.eachNode(((other: FlowNode) => {
         if (other.scope?.includes(oldId)) {
-            other.scope = other.scope.map((id: string) =>
-                id === oldId ? data.id : id,
+            other.scope = repointScope(
+                other.scope,
+                new Map([[oldId, data.id]]),
             );
             Object.assign(other, { changed: true, dirty: true });
         }

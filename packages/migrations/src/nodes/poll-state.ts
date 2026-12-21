@@ -1,4 +1,4 @@
-import { TypedInputTypes } from '../../const';
+import { TypedInputTypes } from '../const';
 
 export default [
     {

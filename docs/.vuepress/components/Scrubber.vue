@@ -36,7 +36,7 @@
             placeholder="paste exported Node-RED flow here"
         ></textarea>
 
-        <button v-on:click="scrub">Scrub</button>
+        <button v-on:click="run">Run</button>
         <transition name="fade">
             <span v-if="showError" class="popup error">{{ error }}</span>
         </transition>
@@ -80,9 +80,9 @@
                         <td>{{ entry.kind }}</td>
                         <td>{{ entry.id }}</td>
                         <td>{{ entry.name }}</td>
-                        <td>{{ entry.from }}</td>
-                        <td>{{ entry.to }}</td>
-                        <td>{{ entry.warning }}</td>
+                        <td>{{ entry.type?.from ?? entry.version?.from }}</td>
+                        <td>{{ entry.type?.to ?? entry.version?.to }}</td>
+                        <td>{{ warnings[entry.warning] ?? entry.error }}</td>
                     </tr>
                 </tbody>
             </table>
@@ -91,12 +91,19 @@
 </template>
 
 <script>
-import { NodeType, upgradeFlow } from '@ha-websocket/migrations';
+import { NodeType, reportKinds, upgradeFlow } from '@ha-websocket/migrations';
 
 import { version } from '../../../package.json';
 
 const haNodes = Object.values(NodeType);
-const kinds = ['migrated', 'converted', 'added', 'skipped', 'failed'];
+
+const warnings = {
+    'newer-release': 'From a newer release, left unchanged',
+    'shared-entity':
+        'Inside a subflow: Home Assistant gets a new entity, shared by all instances of the subflow',
+    'maybe-shared-entity':
+        'Its tab or subflow was not pasted. If it is inside a subflow, Home Assistant gets a new entity, shared by all instances',
+};
 
 export default {
     data: function () {
@@ -105,10 +112,11 @@ export default {
             before: '',
             replaceServerId: '',
             serverId: '',
-            upgrade: false,
+            upgrade: true,
             removeData: true,
             report: null,
             version,
+            warnings,
             error: '',
             showCopied: false,
             showError: false,
@@ -116,7 +124,7 @@ export default {
     },
     computed: {
         counts() {
-            return kinds.map((kind) => ({
+            return reportKinds.map((kind) => ({
                 kind,
                 count: this.report.filter((entry) => entry.kind === kind)
                     .length,
@@ -132,7 +140,7 @@ export default {
                 this.showError = false;
             }, 1500);
         },
-        scrub: function (event) {
+        run: function () {
             this.report = null;
             let json;
             try {
@@ -152,24 +160,28 @@ export default {
                 json = result.flow;
                 this.report = result.report;
             }
-            let i = this.removeData ? json.length : 0;
+            // A single node can be pasted too
+            const isFlow = Array.isArray(json);
+            const nodes = isFlow ? json : [json];
+            let i = this.removeData ? nodes.length : 0;
             while (i--) {
-                const type = json[i].type;
+                const type = nodes[i].type;
                 if (type === 'server') {
-                    json.splice(i, 1);
+                    nodes.splice(i, 1);
                     continue;
                 }
                 if (haNodes.includes(type)) {
-                    json[i]['server'] = this.replaceServerId
+                    nodes[i]['server'] = this.replaceServerId
                         ? this.serverId
                         : '';
                 }
 
                 ['lat', 'lon', 'latitude', 'longitude'].forEach((ele) => {
-                    if (json[i][ele]) json[i][ele] = '';
+                    if (nodes[i][ele]) nodes[i][ele] = '';
                 });
             }
-            this.after = JSON.stringify(json);
+            // Nothing is left of a single server node
+            this.after = JSON.stringify(isFlow ? nodes : (nodes[0] ?? []));
         },
         copy: function () {
             const copyText = this.$refs.copyme;
@@ -198,11 +210,17 @@ export default {
 <style scoped lang="scss">
 $accentColor: var(--vp-c-accent);
 
+textarea,
+input[type='text'] {
+    box-sizing: border-box;
+    border: 2px solid $accentColor;
+    border-radius: 4px;
+    padding: 6px 8px;
+}
+
 textarea {
     width: 100%;
     height: 10em;
-    border-color: $accentColor;
-    border-style: solid;
 }
 
 button {

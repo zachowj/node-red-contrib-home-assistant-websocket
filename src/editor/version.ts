@@ -4,12 +4,12 @@ import { EditorNodeInstance, EditorRED } from 'node-red';
 import { NodeType } from '../const';
 import { i18n } from './i18n';
 import { HassNodeProperties } from './types';
-import { upgradeEditorNode } from './upgrade-node';
+import { upgradeEditorNode, wasReplaced } from './upgrade-node';
 import {
     Conversion,
     getConversion,
     groupUpgradeNodes,
-    UpgradeNode,
+    UpgradeListEntry,
 } from './upgradeList';
 
 type NodeCallback = (n: object) => boolean;
@@ -22,11 +22,12 @@ export function versionCheck() {
     const node = selection
         ?.nodes?.[0] as EditorNodeInstance<HassNodeProperties>;
     if (node && isHomeAssistantNode(node) && !isCurrentVersion(node)) {
-        const { warning } = migrateNode(node);
+        const { node: upgraded, warning, sharedEntity } = migrateNode(node);
         if (warning) {
             notifyNotUpdated([{ node, warning }]);
             return;
         }
+        if (sharedEntity) notifySharedEntity([upgraded]);
         RED.nodes.dirty(true);
         RED.notify(i18n('home-assistant.ui.migrations.node_schema_updated'));
     }
@@ -37,6 +38,11 @@ export function versionCheck() {
 export function versionCheckOnEditPrepare(
     node: EditorNodeInstance<HassNodeProperties>,
 ) {
+    // `versionCheck` replaced the node as this tray was opening
+    if (wasReplaced(node)) {
+        RED.tray.close();
+        return;
+    }
     if (!isHomeAssistantNode(node) || isCurrentVersion(node)) return;
 
     const upgrade = migrateNode(node);
@@ -46,6 +52,7 @@ export function versionCheckOnEditPrepare(
         return;
     }
     node = upgrade.node;
+    if (upgrade.sharedEntity) notifySharedEntity([node]);
 
     // the close event will not fire if the editor was already opened
     if (!isHomeAssistantConfigNode(node)) {
@@ -73,13 +80,29 @@ function notifyNotUpdated(
         warning: string;
     }[],
 ) {
+    notifyList(
+        i18n('home-assistant.ui.migrations.not_updated'),
+        failures.map(
+            ({ node, warning }) =>
+                `${RED.utils.getNodeLabel(node, node.id)}: ${warning}`,
+        ),
+    );
+}
+
+function notifySharedEntity(nodes: EditorNodeInstance<HassNodeProperties>[]) {
+    notifyList(
+        i18n('home-assistant.ui.migrations.shared_entity'),
+        nodes.map((node) => RED.utils.getNodeLabel(node, node.id)),
+    );
+}
+
+function notifyList(headingText: string, lines: string[]) {
     const message = document.createElement('div');
     const heading = message.appendChild(document.createElement('p'));
-    heading.textContent = i18n('home-assistant.ui.migrations.not_updated');
+    heading.textContent = headingText;
     const list = message.appendChild(document.createElement('ul'));
-    for (const { node, warning } of failures) {
-        const item = list.appendChild(document.createElement('li'));
-        item.textContent = `${RED.utils.getNodeLabel(node, node.id)}: ${warning}`;
+    for (const line of lines) {
+        list.appendChild(document.createElement('li')).textContent = line;
     }
     RED.notify(message as any, 'warning');
 }
@@ -100,11 +123,14 @@ function getOldNodes() {
 function migrateAllNodes() {
     // Get all nodes then iterate over them to avoid stopping if one is removed
     const nodes = getOldNodes();
-    const failures = nodes.flatMap((node) => {
-        const { warning } = migrateNode(node);
-
-        return warning ? [{ node, warning }] : [];
-    });
+    const upgrades = nodes.map((node) => ({ old: node, ...migrateNode(node) }));
+    const failures = upgrades.flatMap(({ old, warning }) =>
+        warning ? [{ node: old, warning }] : [],
+    );
+    const shared = upgrades.flatMap(({ node, sharedEntity }) =>
+        sharedEntity ? [node] : [],
+    );
+    if (shared.length) notifySharedEntity(shared);
     RED.nodes.dirty(true);
     if (failures.length) {
         notifyNotUpdated(failures);
@@ -145,6 +171,11 @@ export function migrateAllNodesConfirm() {
 }
 
 export function isCurrentVersion(node: EditorNodeInstance<HassNodeProperties>) {
+    // A conversion removed it, so there is nothing left to upgrade
+    if (wasReplaced(node)) return true;
+    // `ha-entity` is retired: at any version it has yet to be converted
+    if ((node.type as unknown as NodeType) === NodeType.Entity) return false;
+
     const currentVersion = getCurrentVersion(node.type as unknown as NodeType);
 
     // coonfig nodes don't have default vaules set yet at this point
@@ -213,9 +244,9 @@ function refreshUpgradeButton() {
     });
 }
 
-function toUpgradeNode(
+function toUpgradeListEntry(
     node: EditorNodeInstance<HassNodeProperties>,
-): UpgradeNode {
+): UpgradeListEntry {
     const type = node.type as unknown as string;
     const { paletteLabel } = getDefinition(node);
 
@@ -269,7 +300,7 @@ const conversionText = (conversion: Conversion) =>
 function renderUpgradeList($list: JQuery<HTMLElement>) {
     $list.empty();
     const groups = groupUpgradeNodes(
-        getOldNodes().map(toUpgradeNode),
+        getOldNodes().map(toUpgradeListEntry),
         getFlows(),
     );
     for (const group of groups) {

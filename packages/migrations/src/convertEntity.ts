@@ -1,5 +1,5 @@
 import { NodeType } from './const';
-import { getCurrentVersion, migrate } from './migrate';
+import { migrate } from './migrate';
 import type { FlowNode } from './upgradeFlow';
 
 // Editor properties every flow node can have. `d` is disabled, `l` show label.
@@ -85,7 +85,8 @@ function createEntityConfig(
     return migrate({
         id: node.id,
         type: NodeType.EntityConfig,
-        version: getCurrentVersion(NodeType.EntityConfig),
+        // The version this shape was written for, so that later migrations run
+        version: 7,
         server: node.server,
         deviceConfig: '',
         name,

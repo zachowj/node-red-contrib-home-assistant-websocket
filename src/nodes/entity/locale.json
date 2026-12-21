@@ -10,6 +10,11 @@
       "server": "Server",
       "state": "State",
       "type": "Type"
+    },
+    "retired": {
+      "editor": "The Entity node is retired and does nothing. Convert it with <b>Update HA Nodes</b> in the toolbar, then deploy.",
+      "log": "The Entity node is retired and does nothing. Convert it with \"Update HA Nodes\" in the editor and deploy, or with the Scrubber: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "retired: convert this node"
     }
   }
 }

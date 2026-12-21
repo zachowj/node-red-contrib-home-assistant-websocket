@@ -35,7 +35,7 @@ The holiday lights turn on each day at sunset and then off at midnight. It uses 
 
 The season integration is used to determine the current season and set a [WLED](https://github.com/Aircoookie/WLED) preset if no other holiday range is defined.
 
-The two entity nodes will require the Node-RED custom integration but the flow will function fine without it. The UI just won't have the updated current preset and demo effect displayed.
+The two sensor nodes will require the Node-RED custom integration but the flow will function fine without it. The UI just won't have the updated current preset and demo effect displayed.
 
 ### Nodes
 

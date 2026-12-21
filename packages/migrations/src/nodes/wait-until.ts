@@ -1,5 +1,5 @@
-import { IdSelectorType } from '../../common/const';
-import { TypedInputTypes } from '../../const';
+import { IdSelectorType } from '../common/const';
+import { TypedInputTypes } from '../const';
 
 export default [
     {

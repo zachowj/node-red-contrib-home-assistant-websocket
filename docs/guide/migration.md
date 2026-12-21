@@ -1,5 +1,9 @@
 # Migration
 
+## Retired Entity Node
+
+The Entity node (`ha-entity`) no longer does anything: it only shows an error status and logs how to convert it. Convert each one to a sensor, binary sensor or switch node, either with **Update HA Nodes** in the editor, or, before importing a flow, with the [Scrubber](/scrubber/#upgrading-a-flow). See [Entity](/node/entity.md#converting) for what changes, especially inside a subflow.
+
 ## Current-State Node Output
 
 Unchecking 'Override Topic' and 'Override Payload' doesn't work in node-red-contrib-home-assistant v0.3.2. It always overwrites `msg.topic` and `msg.payload`. If you have current-state nodes where you have unchecked the 'Override Payload' with node-red-contrib-home-assistant-websocket it will stop overriding payload and put the state object into `msg.data`

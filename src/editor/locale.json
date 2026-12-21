@@ -20,7 +20,9 @@
         "config_nodes": "Configuration nodes",
         "message": "This will update all Home Assistant nodes to the current schema. Updating is not required for the nodes to function.\nNodes with yellow labels need to be updated before they can be edited.",
         "not_updated": "Home Assistant nodes left unchanged:",
+        "newer_release": "From a newer release, left unchanged",
         "node_schema_updated": "Node schema has been updated.",
+        "shared_entity": "These nodes were converted inside a subflow. Home Assistant gets a new entity for each, shared by all instances of the subflow:",
         "title": "Update Home Assistant Nodes",
         "warning": "It is recommended to back up your flows before updating all Home Assistant nodes."
       },

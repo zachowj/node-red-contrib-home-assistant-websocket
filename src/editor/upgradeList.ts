@@ -16,15 +16,15 @@ export type Conversion =
  * another node type, or it gets an entity config.
  */
 export function getConversion(node: FlowNode): Conversion | undefined {
-    const { node: upgraded, entityConfig } = upgradeNode(node);
-    if (!entityConfig) return;
+    const { node: upgraded, conversion } = upgradeNode(node);
+    if (!conversion) return;
 
-    return upgraded.type === node.type
+    return conversion === 'expose'
         ? NodeType.EntityConfig
         : (upgraded.type as Conversion);
 }
 
-export interface UpgradeNode {
+export interface UpgradeListEntry {
     id: string;
     label: string;
     typeLabel: string;
@@ -36,12 +36,12 @@ export interface UpgradeNode {
 export interface UpgradeGroup {
     /** Unset for the config nodes. */
     heading?: string;
-    nodes: UpgradeNode[];
+    nodes: UpgradeListEntry[];
 }
 
 /** Groups nodes by flow, in the order of `flows`, with the config nodes last. */
 export function groupUpgradeNodes(
-    nodes: UpgradeNode[],
+    nodes: UpgradeListEntry[],
     flows: { id: string; label: string }[],
 ): UpgradeGroup[] {
     const groups: UpgradeGroup[] = flows.map(({ id, label }) => ({

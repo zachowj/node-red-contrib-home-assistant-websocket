@@ -4,6 +4,10 @@
 
 (Upcoming release)
 
+### Retired the Entity node
+
+The Entity node (`ha-entity`) no longer does anything, and 1.0.0 removes it. [Convert your Entity nodes](/guide/migration.md#retired-entity-node) before then: once the node type is gone, one Entity node left in a flow stops every flow.
+
 ### Dropped Node.js 20 and Node-RED 3
 
 Node.js 22 or newer and Node-RED 4.0.0 or newer are now required.
