@@ -41,3 +41,5 @@ Importing does not replace nodes that are already in your editor. To put the upg
 2. Delete every tab and subflow that is in the upgraded flow, but don't deploy yet. Deleting a tab doesn't delete its subflows, and Node-RED needs at least one tab, so add an empty one if necessary.
 3. Import the upgraded flow. If Node-RED says some nodes already exist, such as your server, choose **View nodes...**, keep the defaults and import the selected nodes. Don't use **Import copy**: it gives the nodes new ids. If an entity config is offered as a **replace** of an existing node, its original is still there: cancel, and delete the original first.
 4. Deploy. If a node reports **Invalid entity config** or `DataCloneError`, restart Node-RED.
+
+The first deploy after a conversion, whether you converted with the Scrubber or with **Update HA Nodes**, can log `TypeError: Cannot read properties of undefined` from Node-RED. It happens once, your nodes still start, and you can ignore it.

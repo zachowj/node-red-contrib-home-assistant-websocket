@@ -40,6 +40,16 @@ This error occurs if your flow runs before Node-RED connects to Home Assistant a
 
 For Home Assistant Add-on users, there is a 5-second delay between connection attempts due to the supervisor proxy, which can cause high CPU usage. This delay can be turned off in the server config ([Issue #76](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues/76#issuecomment-453877333)).
 
+## My Flow Isn't Importing or Working Correctly
+
+For a flow that was shared with you or exported some time ago:
+
+1. Update `node-red-contrib-home-assistant-websocket` to the latest version. A flow made with a newer version may not work on an older one.
+2. Run the flow through the [Scrubber](scrubber/index.md#upgrading-a-flow) with **Upgrade to current schema** ticked, then import the result. This also converts the retired Entity (`ha-entity`) node. To keep your server and location settings, untick **Remove server and location data (for sharing)**.
+3. If the nodes already exist in your editor, importing won't replace them. See [Upgrading a flow](scrubber/index.md#upgrading-a-flow) for the steps.
+
+If it still fails, [open an issue](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues) with the scrubbed flow and the error.
+
 ## Why Do Some of My Nodes Have a Yellow Font?
 
 Starting with version 0.12.0, individual nodes in the workspace will have a version number associated with them, allowing structural changes without affecting all nodes of that type until edited. Nodes with legacy versions will display yellow font until upgraded.
