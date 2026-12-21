@@ -29,7 +29,7 @@ export interface GetEntitiesNode extends BaseNode {
     config: GetEntitiesNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     outputType: {
         messageProp: 'payload.outputType',
         configProp: 'outputType',
