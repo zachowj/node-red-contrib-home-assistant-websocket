@@ -178,7 +178,7 @@ overrides:
   proxy-addr@>=2 <2.0.8: ^2.0.8
   qs@>=6 <6.16.1: ^6.17.2
   rollup@>=4 <4.59.0: ^4.71.1
-  socket.io-parser@>=4 <4.2.7: ^4.2.7
+  socket.io-parser@>=4 <4.2.7: ^4.2.8
   source-map-js@>=1 <1.2.2: ^1.2.2
   tar@>=7 <7.5.24: ^8.1.9
   terser@>=5 <5.51.3: ^5.51.4
@@ -5282,8 +5282,8 @@ packages:
     resolution: {integrity: sha512-hJVXfu3E28NmzGk8o1sHhN3om52tRvwYeidbj7xKy2eIIse5IoKX3USlS6Tqt3BHAtflLIkCQBkzVrEEfWUyYQ==}
     engines: {node: '>=10.0.0'}
 
-  socket.io-parser@4.2.7:
-    resolution: {integrity: sha512-IH/iSeO9T6gz1KkFleGDWkG9N3dl4jXVYUtMhIqH10Md0ttMer8nUNWiP1DKuNrybD2xBrixLJdCC9J6ECoYkg==}
+  socket.io-parser@4.2.8:
+    resolution: {integrity: sha512-MaEK2iu9n/P98lbHyfUbP5nOHpHjH263/awehFrMBuWGFtyc9p+UkdNDZ0/lk+YAJQQC10832Kn3KG2DXyGvwg==}
     engines: {node: '>=10.0.0'}
 
   socket.io@4.8.1:
@@ -11294,13 +11294,13 @@ snapshots:
       '@socket.io/component-emitter': 3.1.2
       debug: 4.3.7(supports-color@7.2.0)
       engine.io-client: 6.6.3(supports-color@7.2.0)
-      socket.io-parser: 4.2.7(supports-color@7.2.0)
+      socket.io-parser: 4.2.8(supports-color@7.2.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - utf-8-validate
 
-  socket.io-parser@4.2.7(supports-color@7.2.0):
+  socket.io-parser@4.2.8(supports-color@7.2.0):
     dependencies:
       '@socket.io/component-emitter': 3.1.2
       debug: 4.4.3(supports-color@7.2.0)
@@ -11315,7 +11315,7 @@ snapshots:
       debug: 4.3.7(supports-color@7.2.0)
       engine.io: 6.6.13(supports-color@7.2.0)
       socket.io-adapter: 2.5.5(supports-color@7.2.0)
-      socket.io-parser: 4.2.7(supports-color@7.2.0)
+      socket.io-parser: 4.2.8(supports-color@7.2.0)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
