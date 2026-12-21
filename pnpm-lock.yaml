@@ -180,7 +180,7 @@ overrides:
   rollup@>=4 <4.59.0: ^4.59.0
   socket.io-parser@>=4 <4.2.7: ^4.2.7
   source-map-js@>=1 <1.2.2: ^1.2.2
-  tar@>=7 <7.5.24: ^8.1.7
+  tar@>=7 <7.5.24: ^8.1.9
   terser@>=5 <5.51.3: ^5.51.4
   undici@>=7 <7.30.1: ^7.30.5
   ws@>=8 <8.21.0: ^8.21.0
@@ -5470,8 +5470,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.1.7:
-    resolution: {integrity: sha512-3UV/00hTZUoslA2syKZQlFlQwxNwy40Qcy3YCKBV3dOCkhbseSsF3GtTRXoFAoJXFtfm7QrBM0nkfj0CQED+AQ==}
+  tar@8.1.10:
+    resolution: {integrity: sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==}
     engines: {node: '>=22'}
 
   thunky@1.1.0:
@@ -6693,7 +6693,7 @@ snapshots:
       fs-extra: 11.4.1
       npm: 11.21.2
       semver: 7.8.5
-      tar: 8.1.7
+      tar: 8.1.10
       uglify-js: 3.19.3
       validate-npm-package-name: 7.0.2
     transitivePeerDependencies:
@@ -11568,7 +11568,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.1.7: {}
+  tar@8.1.10: {}
 
   thunky@1.1.0: {}
 
