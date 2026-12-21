@@ -1,8 +1,13 @@
+// @vitest-environment jsdom
 import { type FlowNode, upgradeFlow } from '@ha-websocket/migrations';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { upgradeEditorNode } from '../../../src/editor/upgrade-node';
-import { isCurrentVersion } from '../../../src/editor/version';
+import {
+    isCurrentVersion,
+    versionCheck,
+    versionCheckOnEditPrepare,
+} from '../../../src/editor/version';
 
 interface Port {
     id: string;
@@ -18,7 +23,11 @@ interface Link {
 // Enough of the editor's node store: like it, wires are links between objects,
 // an imported node lands on the active tab outside any group, and groups hold
 // their nodes
-function fakeEditor(flow: FlowNode[], ports: Port[] = []) {
+function fakeEditor(
+    flow: FlowNode[],
+    ports: Port[] = [],
+    subflows: string[] = [],
+) {
     const nodes = new Map<string, any>();
     const groups = new Map<string, any>();
     let links: Link[] = [];
@@ -57,8 +66,21 @@ function fakeEditor(flow: FlowNode[], ports: Port[] = []) {
     });
 
     vi.stubGlobal('RED', {
+        // Translations read as their keys
+        _: (key: string) => key.split(':')[1],
+        notify: vi.fn(),
+        events: { on: vi.fn(), off: vi.fn() },
+        utils: { getNodeLabel: (node: any) => node.name ?? node.id },
         nodes: {
             convertNode,
+            subflow: (id: string) =>
+                subflows.includes(id) ? { id } : undefined,
+            dirty: vi.fn(),
+            registry: {
+                getNodeSetForType: () => ({
+                    module: 'node-red-contrib-home-assistant-websocket',
+                }),
+            },
             node: (id: string) => nodes.get(id) ?? null,
             group: (id: string) => groups.get(id) ?? null,
             eachNode: (callback: (node: any) => void) =>
@@ -102,7 +124,11 @@ function fakeEditor(flow: FlowNode[], ports: Port[] = []) {
             },
         },
         editor: { updateNodeProperties: vi.fn() },
-        view: { redraw: vi.fn() },
+        view: {
+            redraw: vi.fn(),
+            selection: () => ({ nodes: [nodes.get('e1')] }),
+        },
+        tray: { close: vi.fn() },
     });
 
     return {
@@ -159,6 +185,7 @@ const debug = (id: string, rest: Record<string, unknown> = {}) => ({
 
 afterEach(() => {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
 });
 
 describe('upgradeEditorNode', () => {
@@ -217,15 +244,34 @@ describe('upgradeEditorNode', () => {
         expect(result.node.changed).toBe(true);
     });
 
+    // `ha-entity` is retired
+    it('should count an `ha-entity` at its latest version as outdated', () => {
+        const editor = fakeEditor([haEntity(), debug('d1')]);
+
+        expect(isCurrentVersion(editor.node('e1'))).toBe(false);
+    });
+
     // Opening a selected node checks its version twice, the second time with the
     // node that the first check replaced
     it('should leave the replaced node with nothing to upgrade', () => {
-        const editor = fakeEditor([haEntity({ version: 2 }), debug('d1')]);
+        const editor = fakeEditor([haEntity(), debug('d1')]);
         const oldNode = editor.node('e1');
 
         upgradeEditorNode(oldNode);
 
         expect(isCurrentVersion(oldNode)).toBe(true);
+    });
+
+    it('should close a tray that opens on the replaced node', () => {
+        const editor = fakeEditor([haEntity(), debug('d1')]);
+        const oldNode = editor.node('e1');
+        upgradeEditorNode(oldNode);
+        const flow = editor.flow();
+
+        versionCheckOnEditPrepare(oldNode);
+
+        expect(RED.tray.close).toHaveBeenCalledOnce();
+        expect(editor.flow()).toStrictEqual(flow);
     });
 
     it('should leave a replaced event node on the schema its dialog reads', () => {
@@ -319,7 +365,7 @@ describe('upgradeEditorNode', () => {
         [
             'from a newer release',
             haEntity({ version: 99 }),
-            'From a newer release, left unchanged',
+            'home-assistant.ui.migrations.newer_release',
         ],
         [
             'whose upgrade fails',
@@ -335,5 +381,42 @@ describe('upgradeEditorNode', () => {
 
         expect(result).toEqual({ node: editor.node('e1'), warning });
         expect(editor.flow()).toStrictEqual(before);
+    });
+});
+
+describe('a node converted inside a subflow', () => {
+    const sharedEntityWarnings = () =>
+        vi
+            .mocked(RED.notify)
+            .mock.calls.filter(([, type]) => type === 'warning')
+            .map(([message]) => (message as unknown as HTMLElement).textContent)
+            .filter((text) => text?.includes('migrations.shared_entity'));
+
+    it.each([
+        ['selected', () => versionCheck()],
+        ['opened', (node: any) => versionCheckOnEditPrepare(node)],
+    ])('should warn about its new entity when %s', (_, check) => {
+        // Leaves the update button's deferred refresh unrun: it needs a page
+        vi.useFakeTimers();
+        const editor = fakeEditor(
+            [haEntity({ z: 'sf1', name: '<b>Temp</b>', wires: [[]] })],
+            [],
+            ['sf1'],
+        );
+
+        check(editor.node('e1'));
+
+        expect(sharedEntityWarnings()).toEqual([
+            'home-assistant.ui.migrations.shared_entity<b>Temp</b>',
+        ]);
+    });
+
+    it('should not warn about a node on a flow tab', () => {
+        vi.useFakeTimers();
+        fakeEditor([haEntity({ wires: [[]] })]);
+
+        versionCheck();
+
+        expect(sharedEntityWarnings()).toEqual([]);
     });
 });

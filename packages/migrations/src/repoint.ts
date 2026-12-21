@@ -2,6 +2,12 @@ import type { FlowNode } from './upgradeFlow';
 
 type Port = { wires?: { id: string }[] };
 
+/** The scope of a status, catch or complete node, with the new ids. */
+export const repointScope = (
+    scope: string[],
+    newIds: Map<string, string>,
+): string[] => scope.map((id) => newIds.get(id) ?? id);
+
 /**
  * Makes everything in the flow that refers to a flow node by id use its new
  * one. Changes the nodes it is given.
@@ -24,7 +30,9 @@ export function repoint(flow: FlowNode[], newIds: Map<string, string>): void {
             node.nodes = node.nodes.map(to);
         }
         // status, catch and complete nodes
-        if (Array.isArray(node.scope)) node.scope = node.scope.map(to);
+        if (Array.isArray(node.scope)) {
+            node.scope = repointScope(node.scope, newIds);
+        }
         if (node.type === 'subflow') {
             repointPorts(node.in);
             repointPorts(node.out);

@@ -4,8 +4,8 @@ import type {
     ConditionGroup,
     ConditionValue,
     Operator,
-} from '../../common/conditions/types';
-import { IdSelectorType } from '../../common/const';
+} from '../common/conditions/types';
+import { IdSelectorType } from '../common/const';
 
 const casts: Record<string, Comparison['cast']> = {
     num: 'number',

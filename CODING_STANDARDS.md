@@ -13,14 +13,14 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 ## Server (Node.js) code
 
-- **Write new nodes, and nodes you rework, with the TypeScript controller pattern** described under "Server-side node pattern" in [AGENTS.md](AGENTS.md): `InputService` with a Joi schema, a controller from `src/common/controllers/`, `inputErrorHandler`, and `ClientEvents` for subscriptions. The legacy JS classes (`BaseNode.js`, `EntityNode.js`, `EventsHaNode.js`) get fixes only.
+- **Write new nodes, and nodes you rework, with the TypeScript controller pattern** described under "Server-side node pattern" in [AGENTS.md](AGENTS.md): `InputService` with a Joi schema, a controller from `src/common/controllers/`, `inputErrorHandler`, and `ClientEvents` for subscriptions.
 - **Give every admin route a Node-RED permission check.** Routes covered by ADR 0001 check `server.read`. Routes that serve Node-RED's own data check `flows.read` to read and `flows.write` to change state, as the `runtimeConfig` and `storage` routes do.
 - **Read entity states without copying the whole state map** on paths that run per message or per event. Check a change to state access with `pnpm bench:states`.
 - **Name domain concepts with the terms in [GLOSSARY.md](GLOSSARY.md).** A concept that isn't there yet uses one name throughout the change.
 
 ## Config changes and migrations
 
-- **Change a node's stored config shape only through a new migration version** in its `packages/migrations/src/nodes/<node>/migrations.ts`, with a test in `test/unit/migrations/<node>.test.ts`. Released migrations stay as they are. Adding an optional field with an editor default is still a new version.
+- **Change a node's stored config shape only through a new migration version** in `packages/migrations/src/nodes/<node>.ts`, with a test in `test/unit/migrations/<node>.test.ts`. Released migrations stay as they are. Adding an optional field with an editor default is still a new version.
 - **Move the node's e2e fixtures in `test/e2e/fixtures/` to the new version**, with every editor default filled in.
 
 ## Tests

@@ -1,6 +1,8 @@
 # Scrubber Tool
 
-The Scrubber tool cleans up your exported flow by removing specific references and properties, making it more shareable and user-friendly. It can also upgrade the flow to the current schema.
+The Scrubber tool upgrades an exported flow to the current schema and can clean it up for sharing. Server and location data are removed unless you say otherwise, so to upgrade your own flow, untick **Remove server and location data (for sharing)** first. See [Upgrading a flow](#upgrading-a-flow) for the import steps.
+
+<scrubber />
 
 ## Key Features
 
@@ -13,7 +15,9 @@ Server references and location data are removed only while **Remove server and l
 
 ## Upgrading a flow
 
-Tick **Upgrade to current schema**, paste an exported flow or a single node, and press **Scrub**. To upgrade your own flow, also untick **Remove server and location data (for sharing)**, so your server and location settings are kept.
+The [Entity node](/node/entity.md) is retired and does nothing until it is converted. To convert one that is already in your editor, **Update HA Nodes** there is simpler. To convert a flow you are about to import, use the Scrubber.
+
+Leave **Upgrade to current schema** ticked, which it is by default, paste an exported flow or a single node, and press **Run**. To upgrade your own flow, untick **Remove server and location data (for sharing)**, so your server and location settings are kept.
 
 The summary lists each node that was:
 
@@ -37,5 +41,3 @@ Importing does not replace nodes that are already in your editor. To put the upg
 2. Delete every tab and subflow that is in the upgraded flow, but don't deploy yet. Deleting a tab doesn't delete its subflows, and Node-RED needs at least one tab, so add an empty one if necessary.
 3. Import the upgraded flow. If Node-RED says some nodes already exist, such as your server, choose **View nodes...**, keep the defaults and import the selected nodes. Don't use **Import copy**: it gives the nodes new ids. If an entity config is offered as a **replace** of an existing node, its original is still there: cancel, and delete the original first.
 4. Deploy. If a node reports **Invalid entity config** or `DataCloneError`, restart Node-RED.
-
-<scrubber />

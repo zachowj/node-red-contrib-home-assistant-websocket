@@ -8,17 +8,12 @@ import {
 } from '../../homeAssistant';
 import { NodeDone, ServerNode, ServerNodeConfig } from '../../types/nodes';
 
-export interface ExposedNodes {
-    [nodeId: string]: boolean;
-}
-
 export default function configServerNode(
     this: ServerNode<Credentials>,
     config: ServerNodeConfig,
 ) {
     createNode(this, config);
     this.config = migrate(config);
-    this.exposedNodes = {};
 
     createHomeAssistantClient(this);
 

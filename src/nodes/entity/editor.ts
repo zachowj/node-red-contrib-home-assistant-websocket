@@ -1,11 +1,9 @@
 import { getCurrentVersion } from '@ha-websocket/migrations';
-import { EditorNodeDef, EditorRED, EditorWidgetTypedInputType } from 'node-red';
+import { EditorNodeDef, EditorWidgetTypedInputType } from 'node-red';
 
 import { NodeType } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { HassExposedConfig, HassNodeProperties } from '../../editor/types';
-
-declare const RED: EditorRED;
 
 interface EntityAttribute {
     property: string;
@@ -82,11 +80,10 @@ const EntityEditor: EditorNodeDef<EntityEditorNodeProperties> = {
         outputPayload: { value: null },
         outputPayloadType: { value: null },
     },
+    // `ha.setup` converts the node. All these `defaults` have to stay:
+    // Node-RED drops undeclared properties, which the conversion reads
     oneditprepare: function () {
         ha.setup(this);
-        if (this.server) {
-            RED.tray.close();
-        }
     },
 };
 

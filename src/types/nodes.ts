@@ -3,7 +3,6 @@ import { Node, NodeDef, NodeMessage as NodeMessageBase } from 'node-red';
 import { SelectorType } from '../common/const';
 import { ContextLocation } from '../common/services/NodeRedContextService';
 import { TypedInputTypes } from '../const';
-import { ExposedNodes } from '../nodes/config-server';
 import { DateTimeFormatOptions } from '../types/DateTimeFormatOptions';
 
 export interface NodeMessage extends NodeMessageBase {
@@ -60,7 +59,6 @@ export type OutputProperty = {
 // eslint-disable-next-line @typescript-eslint/no-empty-object-type
 export interface ServerNode<T extends {}> extends Node<T> {
     config: ServerNodeConfig;
-    exposedNodes: ExposedNodes;
 }
 
 export interface BaseNodeConfig extends NodeProperties {

@@ -4,7 +4,7 @@ import { NodeType } from '../../../src/const';
 import {
     getConversion,
     groupUpgradeNodes,
-    UpgradeNode,
+    UpgradeListEntry,
 } from '../../../src/editor/upgradeList';
 
 describe('getConversion', () => {
@@ -45,7 +45,7 @@ describe('getConversion', () => {
 });
 
 describe('groupUpgradeNodes', () => {
-    const node = (id: string, flowId?: string): UpgradeNode => ({
+    const node = (id: string, flowId?: string): UpgradeListEntry => ({
         id,
         label: id,
         typeLabel: 'action',

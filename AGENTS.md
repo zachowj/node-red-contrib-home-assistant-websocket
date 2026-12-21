@@ -43,7 +43,7 @@ Before writing or reviewing code, read `CODING_STANDARDS.md`: the rules for edit
 - **Server (Node.js)**: `src/index.ts` is the Node-RED entry point (`dist/index.js`). It registers every node type from a `Record<NodeType, ...>` map and creates HTTP admin routes (`src/routes.ts`). Compiled with `tsconfig.json`, which excludes all editor code.
 - **Editor (browser)**: `src/editor.ts` imports each node's `editor.ts` / `editor/index.ts` plus shared editor code in `src/editor/`. Compiled with `tsconfig.editor.json`; no Node APIs.
 
-`build.mjs` (esbuild, Sass, cheerio, markdown-it) bundles the editor JS, compiles each node's `editor.scss`, merges each node's `editor.html` and `locale.json`, and **renders `docs/node/<doc>.md` into the node's in-editor help panel**. The `nodeMap` in `build.mjs` maps each node directory to its doc file and Node-RED type string (e.g. `action` -> `api-call-service`, `events-state` -> `server-state-changed`). Directory names and Node-RED type names often differ; the source of truth is `NodeType` in `src/const.ts`.
+`build.mjs` (esbuild, Sass, cheerio, markdown-it) bundles the editor JS, compiles each node's `editor.scss`, merges each node's `editor.html` and `locale.json`, and **renders `docs/node/<doc>.md` into the node's in-editor help panel**. The `nodeMap` in `build.mjs` maps each node directory to its doc file and Node-RED type string (e.g. `action` -> `api-call-service`, `events-state` -> `server-state-changed`). Directory names and Node-RED type names often differ; the source of truth is `NodeType` in `packages/migrations/src/const.ts`.
 
 ### Adding or changing a node
 
@@ -59,13 +59,13 @@ A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Contro
 4. Instantiate a controller from `src/common/controllers/` (`InputOutputController`, `OutputController`, `SensorBaseController`, with mixins such as `ExposeAsMixin`, `SendSplitMixin`). Input errors go through `inputErrorHandler` (`src/common/errors/`).
 5. Subscribe to connection/HA events with `ClientEvents` on `homeAssistant.eventBus` (`ClientEvent` in `homeAssistant/Websocket.ts`, `HaEvent` in `homeAssistant/index.ts`). `ClientEvents` removes listeners when the node closes.
 
-The legacy JS classes (`src/nodes/BaseNode.js`, `EntityNode.js`, `EventsHaNode.js`) are still used by a few nodes (e.g. `entity/`).
+`ha-entity` (`src/nodes/entity/`) is a retired node: a stub that only reports an error.
 
 ### Migrations
 
-`packages/migrations/` (`@ha-websocket/migrations`, private, ADR 0004) holds every node's migrations (`packages/migrations/src/nodes/<name>/migrations.ts`), `migrate()`, `getCurrentVersion()` and the definitions they need, which `src/` re-exports. Server code takes runtime values from it only through `src/helpers/migrate.ts`, the one bundled server file (lint enforces this; `import type` is fine anywhere). It has no DOM, Node or `RED` access; `pnpm lint` type-checks it.
+`packages/migrations/` (`@ha-websocket/migrations`, private, ADR 0004) holds every node's migrations (`packages/migrations/src/nodes/<name>.ts`), `migrate()`, `getCurrentVersion()` and the definitions they need, which `src/` re-exports. Server code takes runtime values from it only through `src/helpers/migrate.ts`, the one bundled server file (lint enforces this; `import type` is fine anywhere). It has no DOM, Node or `RED` access; `pnpm lint` type-checks it.
 
-Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migrate()` brings a stored config up to the latest version on the server; the editor runs the same migrations (`src/editor/version.ts`).
+Each of those files exports an ordered array of `{ version, up }`. `migrate()` brings a stored config up to the latest version on the server; the editor runs the same migrations (`src/editor/version.ts`).
 
 ### Home Assistant layer (`src/homeAssistant/`)
 

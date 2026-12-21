@@ -1,5 +1,63 @@
-import { IdSelectorType } from '../../common/const';
-import { isCastConstraint, isCastOutput } from './castState';
+import { IdSelectorType } from '../common/const';
+import { ComparatorType, TypedInputTypes } from '../const';
+
+export enum TargetType {
+    ThisEntity = 'this_entity',
+    EntityId = 'entity_id',
+}
+
+export enum PropertyType {
+    CurrentState = 'current_state',
+    PreviousState = 'previous_state',
+    Property = 'property',
+}
+
+export interface Constraint {
+    targetType: TargetType;
+    targetValue: string;
+    propertyType: PropertyType;
+    propertyValue: string;
+    comparatorType: ComparatorType;
+    comparatorValueDatatype: TypedInputTypes;
+    comparatorValue: string;
+}
+
+export enum MessageType {
+    Default = 'default',
+    Custom = 'custom',
+    Payload = 'payload',
+}
+
+export enum ComparatorPropertyType {
+    Always = 'always',
+    CurrentState = 'current_state',
+    PreviousState = 'previous_state',
+    Property = 'property',
+}
+
+export interface CustomOutput {
+    messageType: MessageType;
+    messageValue: string;
+    messageValueType: TypedInputTypes;
+    comparatorPropertyType: ComparatorPropertyType;
+    comparatorPropertyValue: string;
+    comparatorType: ComparatorType;
+    comparatorValue: string;
+    comparatorValueDataType: TypedInputTypes;
+}
+
+// State Type Boolean casts the state to true or false before it's compared
+const statePaths = ['new_state.state', 'old_state.state'];
+
+export const isCastConstraint = (stateType: string, constraint: Constraint) =>
+    stateType === 'habool' &&
+    constraint.targetType === TargetType.ThisEntity &&
+    statePaths.includes(constraint.propertyValue);
+
+export const isCastOutput = (stateType: string, output: CustomOutput) =>
+    stateType === 'habool' &&
+    output.comparatorPropertyType !== ComparatorPropertyType.Always &&
+    statePaths.includes(output.comparatorPropertyValue);
 
 // `is` can't match the list of boolean values that habool stands for
 const listComparators: Record<string, string> = {

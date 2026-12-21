@@ -36,6 +36,10 @@ _Avoid_: habool
 A node that is feature complete and gets bug fixes only, because a newer node covers what it does. It stays available and won't be removed.
 _Avoid_: deprecated, obsolete
 
+**Retired node**:
+A node type that no longer does anything: a stub that only reports an error until 1.0, then not registered. A flow upgrade converts it to a current node.
+_Avoid_: legacy node, deprecated, removed node
+
 ## Upgrading flows
 
 **Migration**:

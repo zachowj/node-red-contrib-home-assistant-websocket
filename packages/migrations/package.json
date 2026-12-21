@@ -7,6 +7,6 @@
   "types": "src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./nodes/*": "./src/nodes/*/migrations.ts"
+    "./nodes/*": "./src/nodes/*.ts"
   }
 }
