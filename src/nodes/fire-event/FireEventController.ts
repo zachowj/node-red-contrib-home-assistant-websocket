@@ -61,24 +61,17 @@ export default class FireEventController extends InputOutputController<
             }
         }
 
-        this.node.debug(`Fire Event: ${eventType} -- ${JSON.stringify({})}`);
+        this.node.debug(
+            `Fire Event: ${eventType} -- ${JSON.stringify(eventData)}`,
+        );
 
         this.status.setSending();
 
-        try {
-            await this.homeAssistant.websocket.send({
-                type: 'fire_event',
-                event_type: eventType,
-                event_data: eventData,
-            });
-        } catch (e: unknown) {
-            if (e instanceof Error) {
-                this.status.setError(e.message);
-                done(e);
-            }
-            this.node.error(e);
-            return;
-        }
+        await this.homeAssistant.websocket.send({
+            type: 'fire_event',
+            event_type: eventType,
+            event_data: eventData,
+        });
 
         this.status.setSuccess(eventType);
         send(message);

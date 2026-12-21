@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
+import HomeAssistantError from '../../../../src/common/errors/HomeAssistantError';
 import NoConnectionError from '../../../../src/common/errors/NoConnectionError';
 import InputService from '../../../../src/common/services/InputService';
 import Status from '../../../../src/common/status/Status';
@@ -177,18 +178,33 @@ describe('FireEventController', function () {
             expect(firedEvent(websocket).event_data).toEqual({ double: 4 });
         });
 
-        it('uses an object in msg.payload.data as it is', async function () {
+        it('sends configured data that is not valid JSON as a string', async function () {
             const { node, websocket } = createFireEvent({
-                data: '{"from": "config"}',
-            });
-            const data = { text: '{{payload}}' };
-
-            await sendInput(node, {
-                payload: { data, dataType: TypedInputTypes.JSONata },
+                data: 'just {{payload}}',
             });
 
-            expect(firedEvent(websocket).event_data).toEqual(data);
+            await sendInput(node, { payload: 'text' });
+
+            expect(firedEvent(websocket).event_data).toBe('just text');
         });
+
+        it.each([
+            ['an object', { text: '{{payload}}' }],
+            ['a string', '{{payload}}'],
+        ])(
+            'uses msg.payload.data as it is when it is %s',
+            async function (_name, data) {
+                const { node, websocket } = createFireEvent({
+                    data: '{"from": "config"}',
+                });
+
+                await sendInput(node, {
+                    payload: { data, dataType: TypedInputTypes.JSONata },
+                });
+
+                expect(firedEvent(websocket).event_data).toEqual(data);
+            },
+        );
     });
 
     describe('failures', function () {
@@ -241,8 +257,25 @@ describe('FireEventController', function () {
             const { send, done } = await sendInput(node, {});
 
             expect(send).not.toHaveBeenCalled();
-            expect(status.setError).toHaveBeenCalledWith('send failed');
+            expect(status.setFailed).toHaveBeenCalledOnce();
             expect(done).toHaveBeenCalledExactlyOnceWith(error);
+        });
+
+        it('passes a Home Assistant error to done', async function () {
+            const { node, status, websocket } = createFireEvent();
+            websocket.send.mockRejectedValue({
+                code: 'unauthorized',
+                message: 'Unauthorized',
+            });
+
+            const { send, done } = await sendInput(node, {});
+
+            expect(send).not.toHaveBeenCalled();
+            expect(status.setSending).toHaveBeenCalledOnce();
+            expect(status.setFailed).toHaveBeenCalledOnce();
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.any(HomeAssistantError),
+            );
         });
     });
 });
