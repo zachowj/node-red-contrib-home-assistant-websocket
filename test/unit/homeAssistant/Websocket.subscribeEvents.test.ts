@@ -151,4 +151,77 @@ describe('Websocket subscribeEvents', function () {
             'tag_scanned',
         ]);
     });
+
+    // A partial deploy starts several events: all nodes while connected, and
+    // each calls subscribeEvents() without awaiting
+    describe('overlapping calls', function () {
+        it('two all events nodes starting together subscribe once', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: '__ALL__' }),
+                websocket.subscribeEvents({ a: '__ALL__', b: '__ALL__' }),
+            ]);
+
+            expect(activeTypes()).toEqual([ALL]);
+        });
+
+        it('all events overlapping a single type ends with one subscription', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: '__ALL__' }),
+                websocket.subscribeEvents({ a: '__ALL__', b: 'my_event' }),
+            ]);
+
+            expect(activeTypes()).toEqual([ALL]);
+        });
+
+        it('all events removed while its subscription is pending', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: '__ALL__' }),
+                websocket.subscribeEvents({ b: 'my_event' }),
+            ]);
+
+            expect(activeTypes()).toEqual([
+                'my_event',
+                'state_changed',
+                'tag_scanned',
+            ]);
+        });
+
+        it('a type removed while its subscription is pending', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: 'my_event' }),
+                websocket.subscribeEvents({}),
+            ]);
+
+            expect(activeTypes()).toEqual(['state_changed', 'tag_scanned']);
+        });
+
+        it('two all events nodes removed after starting together', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: '__ALL__' }),
+                websocket.subscribeEvents({ a: '__ALL__', b: '__ALL__' }),
+            ]);
+
+            await websocket.subscribeEvents({});
+
+            expect(activeTypes()).toEqual(['state_changed', 'tag_scanned']);
+        });
+
+        it('applies only the latest list once the running update ends', async function () {
+            await Promise.all([
+                websocket.subscribeEvents({ a: 'call_service' }),
+                websocket.subscribeEvents({ b: 'my_event' }),
+                websocket.subscribeEvents({ c: 'other' }),
+            ]);
+
+            expect(websocket.client.subscribeEvents).not.toHaveBeenCalledWith(
+                expect.any(Function),
+                'my_event',
+            );
+            expect(activeTypes()).toEqual([
+                'other',
+                'state_changed',
+                'tag_scanned',
+            ]);
+        });
+    });
 });
