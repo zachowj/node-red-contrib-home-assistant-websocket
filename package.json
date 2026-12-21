@@ -121,7 +121,7 @@
     "typescript-eslint": "^8.76.0",
     "vitest": "^5.0.3",
     "vitest-mock-extended": "^5.1.1",
-    "vue": "^3.5.47",
+    "vue": "^3.5.48",
     "vuepress": "^2.0.0-rc.33"
   },
   "lint-staged": {
