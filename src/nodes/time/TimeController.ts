@@ -24,6 +24,8 @@ export default class TimeController extends ExposeAsController {
     #cronjob: CronosTask | null = null;
     #isProcessing = false;
     #shouldRunAgain = false;
+    // The second the timer last fired in
+    #lastFiredAt: number | undefined;
 
     #createCronjob(crontab: string) {
         this.node.debug(`Creating cronjob: ${crontab}`);
@@ -136,9 +138,14 @@ export default class TimeController extends ExposeAsController {
     }
 
     async #onTimer() {
+        // A one-off time is done once it fires
+        if (!this.node.config.repeatDaily) {
+            this.#destoryCronjob();
+        }
         if (this.isEnabled === false) return;
 
         const now = new Date();
+        this.#lastFiredAt = Math.floor(now.getTime() / 1000) * 1000;
         const entity = this.#getEntity();
 
         const msg = {};
@@ -217,16 +224,26 @@ export default class TimeController extends ExposeAsController {
                     const timestamp = date.getTime() + offset;
                     date.setTime(timestamp);
                 }
+                // The cron only has seconds
+                date.setMilliseconds(0);
 
                 let crontab = `${date.getSeconds()} ${date.getMinutes()} ${date.getHours()} ${date.getDate()} ${
                     date.getMonth() + 1
-                } *`;
+                } * ${date.getFullYear()}`;
+                const thisSecond = Math.floor(Date.now() / 1000) * 1000;
 
                 // Create repeating crontab string
                 if (this.node.config.repeatDaily) {
                     const days = this.#getDays();
                     crontab = `${date.getSeconds()} ${date.getMinutes()} ${date.getHours()} * * ${days}`;
-                } else if (date.getTime() < Date.now()) {
+                } else if (date.getTime() === thisSecond) {
+                    // Too late to schedule, but not past. Don't send again if
+                    // the timer has just fired for it.
+                    if (this.#lastFiredAt !== thisSecond) {
+                        await this.#onTimer();
+                    }
+                    return;
+                } else if (date.getTime() < thisSecond) {
                     if (!this.node.config.ignorePastDate) {
                         this.node.warn(
                             RED._('ha-time.error.in_the_past', {

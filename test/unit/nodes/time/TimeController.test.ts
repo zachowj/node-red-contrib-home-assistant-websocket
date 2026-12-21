@@ -373,6 +373,54 @@ describe('TimeController', function () {
         });
     });
 
+    describe('one-off times', function () {
+        it('a one-off date fires only once', async function () {
+            const { controller, node } = createTime(localIso(at(13)));
+            await schedule(controller);
+
+            await advanceTo(at(13, 0, 0, 366));
+
+            expect(node.send).toHaveBeenCalledOnce();
+        });
+
+        it('a date more than a year ahead does not fire this year', async function () {
+            const { controller, node } = createTime(
+                localIso(at(13, 0, 0, 380)),
+            );
+            await schedule(controller);
+
+            await advanceTo(at(13, 0, 0, 30));
+
+            expect(node.send).not.toHaveBeenCalled();
+            expect(await firesAt(node, at(13, 0, 0, 380))).toBe(true);
+        });
+
+        // #1789
+        it('a time in the current second sends straight away, not next year', async function () {
+            vi.setSystemTime(new Date(at(13, 40).getTime() + 500));
+            const { controller, node } = createTime('13:40');
+
+            await schedule(controller);
+
+            expect(node.send).toHaveBeenCalledOnce();
+            expect(node.warn).not.toHaveBeenCalled();
+            await advanceTo(at(13, 0, 0, 366));
+            expect(node.send).toHaveBeenCalledOnce();
+        });
+
+        it('does not send again when rescheduled in the second it fired', async function () {
+            const { controller, node } = createTime('13:40');
+            await schedule(controller);
+            await advanceTo(at(13, 40));
+
+            await vi.advanceTimersByTimeAsync(500);
+            await schedule(controller);
+            await advanceTo(at(13, 0, 0, 366));
+
+            expect(node.send).toHaveBeenCalledOnce();
+        });
+    });
+
     describe('invalid values', function () {
         it.each([
             { state: 'unavailable', error: 'ha-time.status.unavailable' },
