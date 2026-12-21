@@ -314,6 +314,31 @@ describe('GetEntitiesController', function () {
         });
     });
 
+    describe('null and number registry values', function () {
+        it('"is null" matches a device that was never renamed', async function () {
+            expect(
+                await find(rule(P.Device, 'name_by_user', C.IsNull)),
+            ).toEqual(['light.bedroom', 'light.kitchen']);
+        });
+        it('"!=" matches a device with a null property', async function () {
+            expect(
+                await find(
+                    rule(P.Device, 'name_by_user', C.IsNot, 'Fridge sensor'),
+                ),
+            ).toEqual(['light.bedroom', 'light.kitchen']);
+        });
+        it('floor level 0 matches the ground floor', async function () {
+            expect(
+                await find(rule(P.Floor, 'level', C.Is, '0', T.JSONata)),
+            ).toEqual(['light.kitchen', 'sensor.fridge']);
+        });
+        it('floor level matches a string value, the only literal the editor offers', async function () {
+            expect(await find(rule(P.Floor, 'level', C.Is, '1'))).toEqual([
+                'light.bedroom',
+            ]);
+        });
+    });
+
     describe('label rules', function () {
         it("matches the entity's, its device's or its area's labels", async function () {
             expect(await find(rule(P.Label, 'name', C.Is, 'Night'))).toEqual([

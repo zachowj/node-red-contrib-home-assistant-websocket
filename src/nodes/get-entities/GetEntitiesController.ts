@@ -35,6 +35,13 @@ interface GetEntitiesControllerConstructor extends InputOutputControllerOptions<
     homeAssistant: HomeAssistant;
 }
 
+/**
+ * A number as its text, so a numeric registry property such as a floor's
+ * level matches the String value the editor offers.
+ */
+const asText = (value: unknown) =>
+    typeof value === 'number' ? String(value) : value;
+
 const SendSplitController = SendSplitMixin(
     InputOutputController<GetEntitiesNode, GetEntitiesNodeProperties>,
 );
@@ -233,18 +240,23 @@ export default class GetEntitiesController extends SendSplitController {
                     rule.property,
                     entity,
                 );
-                if (!propertyValue) return false;
+                // A missing device, area or floor skips the entity; a null
+                // property, such as an unrenamed device's name_by_user, is
+                // compared like any other value
+                if (propertyValue === undefined) return false;
 
                 const result = simpleComparison(
                     rule.logic as ComparatorType,
-                    propertyValue,
-                    await this.typedInputService.getValue(
-                        rule.value,
-                        rule.valueType as TypedInputTypes,
-                        {
-                            message,
-                            entity: entityState,
-                        },
+                    asText(propertyValue),
+                    asText(
+                        await this.typedInputService.getValue(
+                            rule.value,
+                            rule.valueType as TypedInputTypes,
+                            {
+                                message,
+                                entity: entityState,
+                            },
+                        ),
                     ),
                 );
 
