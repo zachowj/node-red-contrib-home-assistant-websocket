@@ -1,7 +1,7 @@
+import { migrate } from '@ha-websocket/migrations';
 import { describe, expect, it } from 'vitest';
 
 import { NodeType } from '../../../src/const';
-import { migrate } from '../../../src/helpers/migrate';
 
 describe('Migrations - Update Config Node', function () {
     it('should migrate a node without a version to version 0', function () {

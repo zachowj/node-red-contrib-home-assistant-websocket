@@ -1,5 +1,4 @@
 import Joi from 'joi';
-import { NodeDef } from 'node-red';
 
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import {
@@ -107,7 +106,10 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
     ),
 });
 
-export default function BinarySensor(this: BinarySensorNode, config: NodeDef) {
+export default function BinarySensor(
+    this: BinarySensorNode,
+    config: BinarySensorNodeProperties,
+) {
     createNode(this, config);
 
     this.config = migrate(config);

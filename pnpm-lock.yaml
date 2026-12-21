@@ -241,6 +241,9 @@ importers:
       '@ha-websocket/editor-components':
         specifier: workspace:*
         version: link:packages/editor-components
+      '@ha-websocket/migrations':
+        specifier: workspace:*
+        version: link:packages/migrations
       '@playwright/test':
         specifier: ^1.66.1
         version: 1.66.1
@@ -482,6 +485,8 @@ importers:
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.105.1)(yaml@2.9.1))
+
+  packages/migrations: {}
 
 packages:
 

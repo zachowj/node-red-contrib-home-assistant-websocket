@@ -36,7 +36,7 @@ export const inputSchema: Joi.ObjectSchema = Joi.object();
 
 export default function switchNode(
     this: SwitchNode,
-    config: EntityBaseNodeProperties,
+    config: SwitchNodeProperties,
 ) {
     createNode(this, config);
     this.config = migrate(config);

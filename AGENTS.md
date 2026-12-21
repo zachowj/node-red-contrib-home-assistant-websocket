@@ -47,7 +47,7 @@ Before writing or reviewing code, read `CODING_STANDARDS.md`: the rules for edit
 
 ### Adding or changing a node
 
-A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Controller.ts`, `editor.ts` or `editor/`, `editor.html`, `editor.scss`, `locale.json`, `migrations.ts`, and sometimes `issue-check.ts`. A new node must be wired into: `NodeType` (`src/const.ts`), the map in `src/index.ts`, `src/editor.ts`, `src/helpers/migrate.ts`, `nodeMap` in `build.mjs`, and `docs/node/`.
+A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Controller.ts`, `editor.ts` or `editor/`, `editor.html`, `editor.scss`, `locale.json`, and sometimes `issue-check.ts`. Its migrations live in the migrations package (below). A new node must be wired into: `NodeType` (`packages/migrations/src/const.ts`), the map in `src/index.ts`, `src/editor.ts`, `packages/migrations/src/migrate.ts`, `nodeMap` in `build.mjs`, and `docs/node/`.
 
 ### Server-side node pattern
 
@@ -62,6 +62,8 @@ A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Contro
 The legacy JS classes (`src/nodes/BaseNode.js`, `EntityNode.js`, `EventsHaNode.js`) are still used by a few nodes (e.g. `entity/`).
 
 ### Migrations
+
+`packages/migrations/` (`@ha-websocket/migrations`, private, ADR 0004) holds every node's migrations (`packages/migrations/src/nodes/<name>/migrations.ts`), `migrate()`, `getCurrentVersion()` and the definitions they need, which `src/` re-exports. Server code takes runtime values from it only through `src/helpers/migrate.ts`, the one bundled server file (lint enforces this; `import type` is fine anywhere). It has no DOM, Node or `RED` access; `pnpm lint` type-checks it.
 
 Each node's `migrations.ts` exports an ordered array of `{ version, up }`. `migrate()` brings a stored config up to the latest version on the server; the editor runs the same migrations (`src/editor/version.ts`).
 

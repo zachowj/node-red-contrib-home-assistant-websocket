@@ -1,7 +1,6 @@
+import { isMigrationArray, migrate } from '@ha-websocket/migrations';
+import migrations from '@ha-websocket/migrations/nodes/webhook';
 import { describe, expect, it } from 'vitest';
-
-import { isMigrationArray, migrate } from '../../../src/helpers/migrate';
-import migrations from '../../../src/nodes/webhook/migrations';
 
 isMigrationArray(migrations);
 

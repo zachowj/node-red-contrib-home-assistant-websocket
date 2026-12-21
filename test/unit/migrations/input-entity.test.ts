@@ -1,10 +1,9 @@
+import { isMigrationArray } from '@ha-websocket/migrations';
+import numberMigrations from '@ha-websocket/migrations/nodes/number';
+import selectMigrations from '@ha-websocket/migrations/nodes/select';
+import textMigrations from '@ha-websocket/migrations/nodes/text';
+import timeEntityMigrations from '@ha-websocket/migrations/nodes/time-entity';
 import { describe, expect, it } from 'vitest';
-
-import { isMigrationArray } from '../../../src/helpers/migrate';
-import numberMigrations from '../../../src/nodes/number/migrations';
-import selectMigrations from '../../../src/nodes/select/migrations';
-import textMigrations from '../../../src/nodes/text/migrations';
-import timeEntityMigrations from '../../../src/nodes/time-entity/migrations';
 
 describe.each([
     { name: 'number', migrations: numberMigrations, version: 2 },

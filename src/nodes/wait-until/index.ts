@@ -1,5 +1,4 @@
 import Joi from 'joi';
-import { NodeDef } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
@@ -195,7 +194,10 @@ export const defaultInputSchema = Joi.object({
     entityIdFilterType: Joi.string().valid(...Object.values(EntityFilterType)),
 }).unknown(true);
 
-export default function waitUntilNode(this: WaitUntilNode, config: NodeDef) {
+export default function waitUntilNode(
+    this: WaitUntilNode,
+    config: WaitUntilNodeProperties,
+) {
     createNode(this, config);
 
     this.config = migrate(config);

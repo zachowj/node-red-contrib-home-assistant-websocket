@@ -1,0 +1,12 @@
+{
+  "name": "@ha-websocket/migrations",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Migrations of the Home Assistant nodes' stored config",
+  "type": "module",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./nodes/*": "./src/nodes/*/migrations.ts"
+  }
+}

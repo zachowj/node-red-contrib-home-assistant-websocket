@@ -20,7 +20,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 ## Config changes and migrations
 
-- **Change a node's stored config shape only through a new migration version** in its `migrations.ts`, with a test in `test/unit/migrations/<node>.test.ts`. Released migrations stay as they are. Adding an optional field with an editor default is still a new version.
+- **Change a node's stored config shape only through a new migration version** in its `packages/migrations/src/nodes/<node>/migrations.ts`, with a test in `test/unit/migrations/<node>.test.ts`. Released migrations stay as they are. Adding an optional field with an editor default is still a new version.
 - **Move the node's e2e fixtures in `test/e2e/fixtures/` to the new version**, with every editor default filled in.
 
 ## Tests

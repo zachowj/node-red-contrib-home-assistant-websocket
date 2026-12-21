@@ -35,3 +35,9 @@ _Avoid_: habool
 **Legacy node**:
 A node that is feature complete and gets bug fixes only, because a newer node covers what it does. It stays available and won't be removed.
 _Avoid_: deprecated, obsolete
+
+## Upgrading flows
+
+**Migration**:
+One versioned step that brings a single node's stored config from one schema version to the next. A node's migrations run in order until it reaches its current version.
+_Avoid_: schema update, upgrade (for a single step)

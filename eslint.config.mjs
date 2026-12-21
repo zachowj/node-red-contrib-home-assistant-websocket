@@ -6,6 +6,12 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import neostandard, { plugins } from 'neostandard';
 import tseslint from 'typescript-eslint';
 
+// Server files are transpiled one by one and the migrations package is never
+// published, so only src/helpers/migrate.ts, which is bundled, may load it
+// (agents/adr/0004)
+const migrationsPackageMessage =
+    'Take runtime values of the migrations package from src/helpers/migrate, or use `import type`.';
+
 export default defineConfig([
     globalIgnores([
         '**/.*',
@@ -87,6 +93,39 @@ export default defineConfig([
                 { 'ts-ignore': 'allow-with-description' },
             ],
             'no-prototype-builtins': 'off',
+        },
+    },
+    {
+        files: ['src/**/*.{js,ts}'],
+        ignores: [
+            'src/helpers/migrate.ts',
+            // Editor code, which esbuild bundles
+            'src/editor.ts',
+            'src/editor/**',
+            'src/nodes/**/editor/**',
+            'src/nodes/**/editor.*',
+        ],
+        rules: {
+            '@typescript-eslint/no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            regex: '(^@ha-websocket/|/packages/)migrations($|/)',
+                            allowTypeImports: true,
+                            message: migrationsPackageMessage,
+                        },
+                    ],
+                },
+            ],
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        ':matches(ImportExpression > Literal.source, CallExpression[callee.name="require"] > Literal)[value=/migrations($|\\u002F(src|nodes))/][value=/^@ha-websocket|packages/]',
+                    message: migrationsPackageMessage,
+                },
+            ],
         },
     },
     {
