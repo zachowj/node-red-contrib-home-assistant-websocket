@@ -37,8 +37,7 @@ export default class TimeEntityController extends InputOutputController<
     async #onInputModeGet({ done, message, send }: InputProperties) {
         const value = this.#entityConfigNode?.state?.getLastPayload()
             ?.state as string;
-        // inject value so colons are not removed
-        this.status.setSuccess(['__value__', { value }]);
+        this.status.setSuccess(value);
         await this.setCustomOutputs(
             this.node.config.outputProperties,
             message,
@@ -121,11 +120,10 @@ export default class TimeEntityController extends InputOutputController<
                 previousValue,
             },
         );
-        // inject value so colons are not removed
         if (available === false) {
             this.status.setUnavailable();
         } else {
-            this.status.setSuccess(['__value__', { value }]);
+            this.status.setSuccess(value);
         }
         send(message);
         done();
