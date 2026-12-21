@@ -117,6 +117,7 @@ export default class Websocket {
     #subscribedEvents = new Set<string>();
     #unsubCallback: { [id: string]: () => void } = {};
     #integrationWaiters = new Set<IntegrationWaiter>();
+    #pendingReadyCleanups = new Map<ClientEvent, () => void>();
     #homeAssistantRunningAt?: number;
     #isAreaRegistryLoaded = false;
     #isDeviceRegistryLoaded = false;
@@ -543,13 +544,40 @@ export default class Websocket {
     }
 
     onStatesLoadedAndRunning(event: ClientEvent = ClientEvent.Ready): void {
-        const statesLoaded = new Promise((resolve) => {
-            this.#eventBus.once(ClientEvent.ServicesLoaded, resolve);
-        });
-        const homeAssinstantRunning = new Promise((resolve) => {
-            this.#eventBus.once(ClientEvent.Running, resolve);
-        });
+        this.#pendingReadyCleanups.get(event)?.();
+
+        const pendingListeners = new Set<() => void>();
+        const waitFor = (eventName: ClientEvent): Promise<unknown> =>
+            new Promise((resolve) => {
+                const cleanup = () => {
+                    this.#eventBus.removeListener(eventName, listener);
+                    pendingListeners.delete(cleanup);
+                };
+                const listener = (value: unknown) => {
+                    cleanup();
+                    resolve(value);
+                };
+                pendingListeners.add(cleanup);
+                this.#eventBus.once(eventName, listener);
+            });
+
+        const cancel = () => {
+            for (const cleanup of [...pendingListeners]) {
+                cleanup();
+            }
+            if (this.#pendingReadyCleanups.get(event) === cancel) {
+                this.#pendingReadyCleanups.delete(event);
+            }
+        };
+        this.#pendingReadyCleanups.set(event, cancel);
+
+        const statesLoaded = waitFor(ClientEvent.ServicesLoaded);
+        const homeAssinstantRunning = waitFor(ClientEvent.Running);
         Promise.all([statesLoaded, homeAssinstantRunning]).then(([states]) => {
+            if (this.#pendingReadyCleanups.get(event) !== cancel) {
+                return;
+            }
+            this.#pendingReadyCleanups.delete(event);
             this.#eventBus.emit(event, states);
         });
     }
@@ -724,6 +752,10 @@ export default class Websocket {
         this.#homeAssistantRunningAt = undefined;
         this.connectionState = ClientState.Disconnected;
         this.#settleIntegrationWaiters(false);
+        // Drop Ready listeners from a connection that closed before it became
+        // ready. Keep the one-time InitialConnectionReady waiter so nodes can
+        // still initialize on the first connection that does become ready.
+        this.#pendingReadyCleanups.get(ClientEvent.Ready)?.();
         this.#emitEvent(ClientEvent.Close);
     }
 
