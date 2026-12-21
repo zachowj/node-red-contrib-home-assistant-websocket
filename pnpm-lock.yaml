@@ -211,8 +211,8 @@ importers:
         specifier: ^4.0.2
         version: 4.0.2
       home-assistant-js-websocket:
-        specifier: ^9.9.0
-        version: 9.9.0
+        specifier: ^9.11.0
+        version: 9.11.0
       joi:
         specifier: ^18.3.2
         version: 18.3.2
@@ -3804,8 +3804,8 @@ packages:
   help-me@5.0.0:
     resolution: {integrity: sha512-7xgomUX6ADmcYzFik0HzAxh/73YlKR9bmFzf51CZwR+b6YtzU2m0u49hQCqV6SvlqIqsaxovfwdvbnsw3b/zpg==}
 
-  home-assistant-js-websocket@9.9.0:
-    resolution: {integrity: sha512-HCWHJcaLoB+nnXFb67PHOCJ5Uc0+7NwjpJbM4fqoVYfiI3Ea9HRPl5QRChGUuuN7wzfPfCBed6xtIVC+HxPANA==}
+  home-assistant-js-websocket@9.11.0:
+    resolution: {integrity: sha512-LgLG7F44z16VNIjKR83aBcOnOwuCAHI1GXWRjyJRXdM7ZLP0UUtL9iOxx2wiVYFxLEma6FxRGqUvKMGqCsylbw==}
 
   hookable@5.5.3:
     resolution: {integrity: sha512-Yc+BQe8SvoXH1643Qez1zqLRmbA5rCL+sSmk6TVos0LWVfNIB7PGncdlId77WzLGSIB5KaWgTaNTs2lNVEI6VQ==}
@@ -9774,7 +9774,7 @@ snapshots:
 
   help-me@5.0.0: {}
 
-  home-assistant-js-websocket@9.9.0: {}
+  home-assistant-js-websocket@9.11.0: {}
 
   hookable@5.5.3: {}
 
