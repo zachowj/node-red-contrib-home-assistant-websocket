@@ -1,18 +1,9 @@
 // Works out what the "Update HA Nodes" button will do, without touching RED, so
 // that it can be tested.
 
-import { NodeType } from '../const';
+import { type FlowNode, upgradeNode } from '@ha-websocket/migrations';
 
-// TODO: Remove the conversions for version 1.0
-const exposedEventNodes: string[] = [
-    NodeType.Device,
-    NodeType.EventsAll,
-    NodeType.EventsState,
-    NodeType.PollState,
-    NodeType.Tag,
-    NodeType.Time,
-    NodeType.Zone,
-];
+import { NodeType } from '../const';
 
 export type Conversion =
     | NodeType.Sensor
@@ -21,36 +12,16 @@ export type Conversion =
     | NodeType.EntityConfig;
 
 /**
- * What updating a node does beyond bumping its version: a legacy entity node is
- * replaced by another node type, and an exposed event node gets an entity
- * config.
+ * What updating a node does beyond bumping its version: it is replaced by
+ * another node type, or it gets an entity config.
  */
-export function getConversion(node: {
-    type: string;
-    version?: number;
-    entityType?: string;
-    exposeToHomeAssistant?: boolean;
-    haConfig?: unknown;
-}): Conversion | undefined {
-    if (node.type === NodeType.Entity) {
-        switch (node.entityType) {
-            case 'sensor':
-                return NodeType.Sensor;
-            case 'binary_sensor':
-                return NodeType.BinarySensor;
-            default:
-                return NodeType.Switch;
-        }
-    }
+export function getConversion(node: FlowNode): Conversion | undefined {
+    const { node: upgraded, entityConfig } = upgradeNode(node);
+    if (!entityConfig) return;
 
-    if (
-        exposedEventNodes.includes(node.type) &&
-        node.haConfig !== undefined &&
-        (node.exposeToHomeAssistant === true ||
-            (node.type === NodeType.Device && (node.version as number) < 1))
-    ) {
-        return NodeType.EntityConfig;
-    }
+    return upgraded.type === node.type
+        ? NodeType.EntityConfig
+        : (upgraded.type as Conversion);
 }
 
 export interface UpgradeNode {

@@ -62,16 +62,28 @@ function copy<T>(value: T): T {
     return JSON.parse(JSON.stringify(value));
 }
 
-function upgradeNode(
-    original: FlowNode,
-    takenIds: Set<string>,
-    subflowIds: Set<string>,
-): {
+export interface UpgradedNode {
     node: FlowNode;
     entry?: ReportEntry;
     // Set by a conversion, which also gives `node` a new id
     entityConfig?: FlowNode;
-} {
+}
+
+// The ids a converted node must not get, and where to record the one it gets
+type TakenIds = {
+    has: (id: string) => boolean;
+    add: (id: string) => unknown;
+};
+
+/**
+ * Upgrades one node, without repointing what refers to it.
+ * Does not change its input.
+ */
+export function upgradeNode(
+    original: FlowNode,
+    takenIds: TakenIds = new Set([original.id]),
+    subflowIds: Set<string> = new Set(),
+): UpgradedNode {
     const { id, type, version: from } = original;
     if (!nodeTypes.has(type)) return { node: copy(original) };
 
