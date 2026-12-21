@@ -129,11 +129,13 @@ export default class EventsCalendarController extends ExposeAsController {
     }
 
     /**
-     * Fetches events from the API and converts them into QueuedCalendarEvents with trigger times.
-     * Applies the configured offset relative to the event's start or end.
+     * Fetches the calendar items in a time window.
      * @param timespan - Time window to fetch events for
+     * @returns The items, or undefined if the fetch failed
      */
-    async #fetchEvents(timespan: Timespan): Promise<ICalendarItem[]> {
+    async #fetchEvents(
+        timespan: Timespan,
+    ): Promise<ICalendarItem[] | undefined> {
         let calendarItems: ICalendarItem[] = [];
 
         try {
@@ -172,7 +174,7 @@ export default class EventsCalendarController extends ExposeAsController {
             );
         } catch {
             // Give up for this poll cycle
-            return [];
+            return;
         }
         if (!Array.isArray(calendarItems)) return [];
 
@@ -181,17 +183,14 @@ export default class EventsCalendarController extends ExposeAsController {
 
     /**
      * Evaluate a single calendar event and determines if it should be added to the queue.
-     * @param event - The raw calendar event to process.
-     * @param eventType - The type of event (start or end).
-     * @param offsetMs - The offset in milliseconds to apply.
-     * @param filterText - Optional filter text to match against the event summary.
-     * @param now - The current time in milliseconds.
+     * @param item - The calendar event to process.
+     * @param allowPast - Keep the event even if its trigger time has passed.
      * @returns A QueuedCalendarEvent if the event is valid, or undefined otherwise.
      */
     async #evaluateEvent(
-        event: ICalendarItem,
+        item: CalendarItem,
+        allowPast: boolean,
     ): Promise<QueuedCalendarEvent | undefined> {
-        const item = createCalendarItem(event);
         let baseTime = item.date(this.node.config.eventType);
 
         // Skip if already sent
@@ -208,7 +207,9 @@ export default class EventsCalendarController extends ExposeAsController {
         const triggerTime = new Date(baseTime.getTime() + offsetMs);
 
         // Skip if the event's trigger time has already passed
-        if (isTriggerTimeInPast(triggerTime, Date.now())) return;
+        if (!allowPast && isTriggerTimeInPast(triggerTime, Date.now())) {
+            return;
+        }
 
         const filterText = this.node.config.filter
             ? await this.typedInputService.getValue(
@@ -246,11 +247,9 @@ export default class EventsCalendarController extends ExposeAsController {
             this.#eventQueue.nextEvent!.triggerTime.getTime();
         const delay = Math.max(nextTriggerTime - now, 0);
 
+        // Poll when an event is due, so it is checked before it is sent
         this.#scheduledTimer = setTimeoutWithErrorHandling(
-            async () => {
-                await this.#flushEvents();
-                this.#scheduleNextEvent();
-            },
+            () => this.#poll(),
             delay,
             { status: this.status },
         );
@@ -284,6 +283,16 @@ export default class EventsCalendarController extends ExposeAsController {
                 continue;
             }
 
+            // Drop it if the exposed switch is off
+            if (!this.isEnabled) continue;
+
+            // Mark as sent before awaiting, so an overlapping poll can't queue it again
+            this.#sentCache.mark(
+                nextEvent.event,
+                offsetMs,
+                EventsCalendarController.OVERLAP_MS,
+            );
+
             // Dispatch event
             const message = {};
             await this.setCustomOutputs(
@@ -297,41 +306,29 @@ export default class EventsCalendarController extends ExposeAsController {
                     summary: shortenString(nextEvent.event.summary, 32),
                 }),
             );
-
-            // Mark as sent
-            this.#sentCache.mark(
-                nextEvent.event,
-                offsetMs,
-                EventsCalendarController.OVERLAP_MS,
-            );
         }
     }
 
     /**
-     * Polls for new events, processes them, and schedules the next event.
+     * Polls for events, refreshes the queue, sends the events that are due
+     * and schedules the next one.
      *
-     * This method performs the following steps:
-     * 1. Retrieves the next time window for fetching events.
-     * 2. Fetches new events within the specified time window.
-     * 3. Merges the new events into the event queue, ensuring no duplicates by comparing unique IDs.
-     * 4. Sorts the event queue by the trigger time of each event.
-     * 5. Dispatches events that are already eligible for processing (catch-up).
-     * 6. Schedules the next upcoming event based on the updated event queue.
-     *
-     * This method is asynchronous and ensures that the event queue is kept up-to-date
-     * and that events are processed in a timely manner.
+     * Runs on the poll interval and whenever a queued event is due, so every
+     * event is checked against the calendar before it is sent. If the fetch
+     * fails, the queue is kept as it is and due events are sent anyway.
      */
     async #poll() {
         // Prune before polling/merging
         this.#sentCache.prune();
 
         const span = await this.#getNextWindow();
-        const newEvents = await this.#fetchEvents(span);
+        const items = await this.#fetchEvents(span);
 
-        await this.#processFetchedEvents(newEvents);
-
-        // Update status based on queue length
-        this.#updateQueueStatus();
+        // Keep the error status if the fetch gave up
+        if (items) {
+            await this.#refreshQueue(items);
+            this.#updateQueueStatus();
+        }
 
         // Dispatch and schedule
         await this.#flushEvents();
@@ -339,23 +336,29 @@ export default class EventsCalendarController extends ExposeAsController {
     }
 
     /**
-     * Processes the fetched events by attempting to add each to the internal queue
-     * if it hasn't been queued or processed already, and returns the count of
-     * successfully added events.
-     * @param events - An array of QueuedCalendarEvent objects to process.
-     * @returns The number of events that were successfully added to the queue.
+     * Rebuilds the queue from the events fetched for the current window.
+     *
+     * Every queued event falls in the window, so a queued event that isn't
+     * fetched was cancelled or moved out of the window, and is dropped. A
+     * queued event that moved gets its new trigger time, and is kept even if
+     * that time has passed, so it is sent now. A new event is only added if
+     * its trigger time is still to come.
+     * @param items - The calendar items fetched for the current window.
      */
-    async #processFetchedEvents(events: ICalendarItem[]): Promise<number> {
-        let addedCount = 0;
+    async #refreshQueue(items: ICalendarItem[]) {
+        const events: QueuedCalendarEvent[] = [];
 
-        for (const event of events) {
-            const validatedEvent = await this.#evaluateEvent(event);
-            if (validatedEvent && this.#eventQueue.add(validatedEvent)) {
-                addedCount++;
-            }
+        for (const raw of items) {
+            const item = createCalendarItem(raw);
+            const queued = this.#eventQueue.hasEvent(item.uniqueId);
+            const event = await this.#evaluateEvent(item, queued);
+            if (event) events.push(event);
         }
 
-        return addedCount;
+        this.#eventQueue.clear();
+        for (const event of events) {
+            this.#eventQueue.add(event);
+        }
     }
 
     /**
