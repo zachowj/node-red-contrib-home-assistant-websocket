@@ -1,4 +1,5 @@
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef } from 'node-red';
 
 import { NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -10,8 +11,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-
-declare const RED: EditorRED;
 
 interface UpdateConfigEditorNodeProperties extends HassNodeProperties {
     entityConfig: any;
@@ -38,7 +37,7 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
             type: NodeType.EntityConfig,
             required: false,
         },
-        version: { value: RED.settings.get('haUpdateConfigVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.UpdateConfig) },
         outputProperties: {
             value: [],
             validate: haOutputs.validate,

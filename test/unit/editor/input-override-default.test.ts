@@ -5,7 +5,6 @@ describe.each(['sensor', 'binary-sensor'])('%s editor', function (node) {
     beforeAll(function () {
         vi.stubGlobal('RED', {
             _: (key: string) => key,
-            settings: { get: () => 0 },
         });
     });
 

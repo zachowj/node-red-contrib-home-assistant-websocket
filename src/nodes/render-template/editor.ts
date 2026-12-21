@@ -3,6 +3,7 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
@@ -42,7 +43,7 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
         defaults: {
             name: { value: '' },
             server: { value: '', type: NodeType.Server, required: true },
-            version: { value: RED.settings.get('apiRenderTemplateVersion', 0) },
+            version: { value: getCurrentVersion(NodeType.RenderTemplate) },
             template: { value: '' },
             resultsLocation: { value: 'payload' },
             resultsLocationType: { value: TypedInputTypes.Message },

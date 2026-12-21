@@ -1,4 +1,5 @@
 // TODO: Remove for version 1.0
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../const';
@@ -60,7 +61,7 @@ const createEntityConfigNode = (node: EntityProperties) => {
         name: `${node.entityType.replace('_', ' ')} config for ${
             node.name || node.id
         }`,
-        version: RED.settings.get('haEntityConfigVersion', 0),
+        version: getCurrentVersion(NodeType.EntityConfig),
         entityType: node.entityType,
         haConfig: node.config ?? [],
         resend: node.resend ?? false,
@@ -212,7 +213,7 @@ export const convertEventNode = (node: any, haConfig: HassExposedConfig[]) => {
                 server: node.server,
                 deviceConfig: '',
                 name: `exposed as for ${node.name || node.id}`,
-                version: RED.settings.get('haEntityConfigVersion', 0),
+                version: getCurrentVersion(NodeType.EntityConfig),
                 entityType: EntityType.Switch,
                 haConfig: haConfig ?? [],
                 resend: false,

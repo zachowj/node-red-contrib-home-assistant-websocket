@@ -6,7 +6,8 @@ import type { NRCompoundField } from '@ha-websocket/editor-components/components
 import type { NRNumberField } from '@ha-websocket/editor-components/components/FormRow/NRNumberField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { PropertySelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
@@ -18,8 +19,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
 import { setupRules } from './editor/rules';
 import { Rule } from './types';
-
-declare const RED: EditorRED;
 
 interface GetEntitiesEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -53,7 +52,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haGetEntitiesVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.GetEntities) },
         rules: {
             value: [
                 {

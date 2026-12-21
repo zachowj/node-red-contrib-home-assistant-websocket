@@ -1,8 +1,7 @@
-import { migrate } from '@ha-websocket/migrations';
+import { getCurrentVersion, migrate } from '@ha-websocket/migrations';
 import { describe, expect, it } from 'vitest';
 
 import { NodeType } from '../../../src/const';
-import { getExposedSettings } from '../../../src/helpers/exposed-settings';
 
 describe('Migrations - Time Entity Node', function () {
     it('should add the availability settings to a version 0 node', function () {
@@ -21,9 +20,7 @@ describe('Migrations - Time Entity Node', function () {
         });
     });
 
-    it('should give the editor version 1 as the current version', function () {
-        const { settings } = getExposedSettings(NodeType.TimeEntity);
-
-        expect(settings?.haTimeEntityVersion.value).toBe(1);
+    it('should have version 1 as the current version', function () {
+        expect(getCurrentVersion(NodeType.TimeEntity)).toBe(1);
     });
 });

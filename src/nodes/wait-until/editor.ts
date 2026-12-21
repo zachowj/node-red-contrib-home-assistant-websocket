@@ -5,7 +5,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
@@ -25,8 +26,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { EntitySelectorList } from '../events-state';
-
-declare const RED: EditorRED;
 
 interface WaitUntilEditorNodeProperties extends HassNodeProperties {
     entities: EntitySelectorList;
@@ -63,7 +62,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haWaitUntilVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.WaitUntil) },
         outputs: { value: 1 },
         entities: {
             value: {

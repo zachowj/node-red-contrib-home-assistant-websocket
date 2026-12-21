@@ -5,7 +5,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef } from 'node-red';
 
 import {
     ComparatorType,
@@ -29,8 +30,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-
-declare const RED: EditorRED;
 
 interface CurrentStateEditorNodeProperties extends HassNodeProperties {
     halt_if: string;
@@ -72,7 +71,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('apiCurrentStateVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.CurrentState) },
         outputs: { value: 1 },
         halt_if: { value: '' },
         halt_if_type: { value: TypedInputTypes.String },

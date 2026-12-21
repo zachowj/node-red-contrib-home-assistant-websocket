@@ -1,6 +1,7 @@
 import '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
 
 import type { HaDeviceSelector } from '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
@@ -139,7 +140,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haDeviceVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Device) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

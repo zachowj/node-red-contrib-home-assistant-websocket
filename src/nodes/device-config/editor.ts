@@ -1,8 +1,8 @@
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
+import { NodeType } from '../../const';
 import ha, { NodeCategory } from '../../editor/ha';
-
-declare const RED: EditorRED;
 
 export interface DeviceConfigEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -15,7 +15,7 @@ export interface DeviceConfigEditorNodeProperties extends EditorNodeProperties {
 const DeviceConfigEditor: EditorNodeDef<DeviceConfigEditorNodeProperties> = {
     category: NodeCategory.Config,
     defaults: {
-        version: { value: RED.settings.get('haDeviceConfigVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.DeviceConfig) },
         name: { value: '', required: false },
         hwVersion: { value: '', required: false },
         manufacturer: { value: 'Node-RED', required: false },

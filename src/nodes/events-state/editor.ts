@@ -9,7 +9,8 @@ import {
     isValidConditions,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { hasConditions } from '../../common/conditions/hasConditions';
 import type { ConditionGroup } from '../../common/conditions/types';
@@ -39,8 +40,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { EntitySelectorList } from './index';
-
-declare const RED: EditorRED;
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -152,7 +151,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('serverStateChangedVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.EventsState) },
         outputs: { value: 1 },
         exposeAsEntityConfig: {
             value: '',

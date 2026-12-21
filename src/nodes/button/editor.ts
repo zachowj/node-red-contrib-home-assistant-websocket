@@ -1,4 +1,5 @@
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -11,8 +12,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface ButtonEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -35,7 +34,7 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     defaults: {
         name: { value: '' },
-        version: { value: RED.settings.get('haButtonVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Button) },
         debugenabled: { value: false },
         outputs: { value: 1 },
         entityConfig: {

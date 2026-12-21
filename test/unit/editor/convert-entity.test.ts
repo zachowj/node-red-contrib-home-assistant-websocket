@@ -51,7 +51,7 @@ const EXPECTED_CONFIG_NODE = {
     server: 'serverId',
     deviceConfig: '',
     name: 'sensor config for i am name',
-    version: 0,
+    version: 7,
     entityType: 'sensor',
     haConfig: [
         { property: 'name', value: 'name1' },
@@ -120,8 +120,6 @@ describe('convert-entity', function () {
             id: newId,
         });
         RED.nodes.remove = vi.fn();
-
-        RED.settings.get = vi.fn().mockReturnValue(0);
 
         RED.view.redraw = vi.fn();
 

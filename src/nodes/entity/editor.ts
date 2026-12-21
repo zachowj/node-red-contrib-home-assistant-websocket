@@ -1,3 +1,4 @@
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED, EditorWidgetTypedInputType } from 'node-red';
 
 import { NodeType } from '../../const';
@@ -54,7 +55,7 @@ const EntityEditor: EditorNodeDef<EntityEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haEntityVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Entity) },
         debugenabled: { value: false },
         outputs: { value: 1 },
         entityType: { value: 'sensor' },

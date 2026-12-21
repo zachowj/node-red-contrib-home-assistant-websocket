@@ -3,7 +3,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeInstance } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -19,8 +20,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
-
-declare const RED: EditorRED;
 
 interface ApiEditorNodeProperties extends HassNodeProperties {
     server: any;
@@ -51,7 +50,7 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haApiVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.API) },
         debugenabled: { value: false },
         protocol: { value: ApiProtocol.Websocket },
         method: { value: ApiMethod.Get },

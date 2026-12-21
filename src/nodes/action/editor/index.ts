@@ -10,7 +10,8 @@ import {
     type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
@@ -30,8 +31,6 @@ import { OutputProperty } from '../../../editor/types';
 import { loadExampleData, updateServiceSelection } from './service-table';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
-
-declare const RED: EditorRED;
 
 /** The data the offered targets are filtered from. */
 const TARGET_DATA: StoreKind[] = [
@@ -101,7 +100,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('apiCallServiceVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Action) },
         debugenabled: { value: false },
         action: { value: '' },
         floorId: { value: [] },

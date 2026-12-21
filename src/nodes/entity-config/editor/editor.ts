@@ -2,6 +2,7 @@ import '@ha-websocket/editor-components/components/NREditableList/NREditableList
 
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { html } from '@ha-websocket/editor-components/template';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../../const';
@@ -61,7 +62,7 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
             required: false,
         },
         name: { value: '' },
-        version: { value: RED.settings.get('haEntityConfigVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.EntityConfig) },
         entityType: {
             value: 'binary_sensor',
             required: true,

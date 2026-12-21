@@ -1,5 +1,6 @@
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
 import { TransformType } from '../../common/TransformState';
@@ -31,8 +32,6 @@ import {
 } from './const';
 import { getConditions, setupConditions } from './editor/conditions';
 import { getOutputs, type OutputRow, setupOutputs } from './editor/outputs';
-
-declare const RED: EditorRED;
 
 interface TriggerStateEditorNodeProperties extends HassNodeProperties {
     entities: EntitySelectorList;
@@ -97,7 +96,7 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('triggerStateVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.TriggerState) },
         inputs: { value: 0 },
         outputs: { value: 2 },
         exposeAsEntityConfig: {
