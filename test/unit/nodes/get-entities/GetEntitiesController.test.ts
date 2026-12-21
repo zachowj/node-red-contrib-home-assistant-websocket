@@ -1,0 +1,566 @@
+import { cloneDeep } from 'lodash';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { mock } from 'vitest-mock-extended';
+
+import { PropertySelectorType } from '../../../../src/common/const';
+import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
+import ComparatorService from '../../../../src/common/services/ComparatorService';
+import InputService from '../../../../src/common/services/InputService';
+import Status from '../../../../src/common/status/Status';
+import TransformState from '../../../../src/common/TransformState';
+import { ComparatorType, TypedInputTypes } from '../../../../src/const';
+import { RED } from '../../../../src/globals';
+import {
+    GetEntitiesNode,
+    inputs,
+    inputSchema,
+} from '../../../../src/nodes/get-entities';
+import GetEntitiesController from '../../../../src/nodes/get-entities/GetEntitiesController';
+import { Rule } from '../../../../src/nodes/get-entities/types';
+import { NodeMessage } from '../../../../src/types/nodes';
+import { entity, seed } from '../../../helpers/controllerTestUtils';
+import {
+    FakeOutputNode,
+    setupOutputPropertiesRed,
+} from '../../../helpers/outputPropertiesHarness';
+
+const T = TypedInputTypes;
+const C = ComparatorType;
+const P = PropertySelectorType;
+
+const rule = (
+    condition: PropertySelectorType | undefined,
+    property: string,
+    logic: ComparatorType,
+    value = '',
+    valueType: TypedInputTypes = T.String,
+): Rule => ({ condition, property, logic, value, valueType });
+
+// Two floors, an area on each, and entities that find their area in
+// different ways
+function seedHouse() {
+    const { homeAssistant, websocket } = seed({
+        // Area from its device: bedroom, upstairs
+        'light.bedroom': entity('light.bedroom', 'on'),
+        // Its own area overrides the device's: kitchen, ground
+        'light.kitchen': entity('light.kitchen', 'off'),
+        // Area from its device: kitchen, ground
+        'sensor.fridge': entity('sensor.fridge', '4', {
+            unit_of_measurement: '°C',
+        }),
+        // Registry entry with no device or area
+        'switch.loose': entity('switch.loose', 'on'),
+        // No registry entry
+        'sun.sun': entity('sun.sun', 'above_horizon'),
+    });
+    websocket.floors = [
+        { floor_id: 'ground', name: 'Ground', level: 0 },
+        { floor_id: 'upstairs', name: 'Upstairs', level: 1 },
+    ] as never;
+    websocket.areas = [
+        {
+            area_id: 'kitchen',
+            name: 'Kitchen',
+            floor_id: 'ground',
+            aliases: ['cooking'],
+            labels: ['food'],
+        },
+        {
+            area_id: 'bedroom',
+            name: 'Bedroom',
+            floor_id: 'upstairs',
+            aliases: [],
+            labels: [],
+        },
+    ] as never;
+    websocket.devices = [
+        {
+            id: 'lamp',
+            name: 'Lamp',
+            name_by_user: null,
+            manufacturer: 'Ikea',
+            area_id: 'bedroom',
+            labels: ['lighting'],
+        },
+        {
+            id: 'fridge',
+            name: 'Fridge',
+            name_by_user: 'Fridge sensor',
+            manufacturer: 'Aqara',
+            area_id: 'kitchen',
+            labels: [],
+        },
+    ] as never;
+    websocket.labels = [
+        { label_id: 'lighting', name: 'Lighting' },
+        { label_id: 'food', name: 'Food' },
+        { label_id: 'night', name: 'Night' },
+    ] as never;
+    const registry: Record<string, Record<string, unknown>> = {
+        'light.bedroom': { device_id: 'lamp', labels: ['night'] },
+        'light.kitchen': { device_id: 'lamp', area_id: 'kitchen', labels: [] },
+        'sensor.fridge': { device_id: 'fridge', labels: [] },
+        'switch.loose': { labels: [] },
+    };
+    websocket.entities = new Map(
+        Object.entries(registry).map(([entityId, entry]) => [
+            entityId,
+            { entity_id: entityId, ...entry } as never,
+        ]),
+    );
+
+    return { homeAssistant, websocket };
+}
+
+function createGetEntities(config: Record<string, unknown> = {}) {
+    const node = new FakeOutputNode({
+        name: 'get entities',
+        server: 'server_1',
+        version: 1,
+        rules: [],
+        outputType: 'array',
+        outputEmptyResults: false,
+        outputLocationType: T.Message,
+        outputLocation: 'payload',
+        outputResultsCount: 1,
+        ...config,
+    });
+    const { homeAssistant, websocket } = seedHouse();
+    const deps = createControllerDependencies(node as any, homeAssistant);
+    const status = mock<Status>();
+    // eslint-disable-next-line no-new
+    new GetEntitiesController({
+        ...deps,
+        comparatorService: new ComparatorService({
+            homeAssistant,
+            jsonataService: deps.jsonataService,
+            nodeRedContextService: deps.nodeRedContextService,
+            transformState: new TransformState(['on', 'yes']),
+        }),
+        inputService: new InputService({
+            inputs,
+            nodeConfig: node.config as any,
+            schema: inputSchema,
+        }),
+        node: node as unknown as GetEntitiesNode,
+        status,
+    });
+
+    return { node, status, websocket };
+}
+
+async function sendInput(node: FakeOutputNode, message: NodeMessage = {}) {
+    const send = vi.fn();
+    const done = vi.fn();
+    const [handler] = node.listeners('input') as ((
+        ...args: unknown[]
+    ) => Promise<void>)[];
+    await handler(message, send, done);
+    return { send, done };
+}
+
+// The entity IDs a rule set finds, as an array output
+async function find(...rules: Rule[]) {
+    const { node } = createGetEntities({
+        rules,
+        outputEmptyResults: true,
+    });
+    const { send, done } = await sendInput(node, { topic: 'on' });
+    expect(done).toHaveBeenCalledExactlyOnceWith();
+    return send.mock.calls[0][0].payload.map(
+        (state: { entity_id: string }) => state.entity_id,
+    );
+}
+
+describe('GetEntitiesController', function () {
+    beforeAll(function () {
+        setupOutputPropertiesRed();
+        vi.mocked(RED._).mockImplementation((key: string) => key);
+        const util = RED.util as any;
+        util.generateId = () => 'parts_id';
+        util.cloneMessage = cloneDeep;
+    });
+
+    describe('state rules', function () {
+        it('finds every entity with no rules', async function () {
+            expect(await find()).toEqual([
+                'light.bedroom',
+                'light.kitchen',
+                'sensor.fridge',
+                'switch.loose',
+                'sun.sun',
+            ]);
+        });
+
+        it('matches the state', async function () {
+            expect(await find(rule(P.State, 'state', C.Is, 'on'))).toEqual([
+                'light.bedroom',
+                'switch.loose',
+            ]);
+        });
+
+        it('treats a rule with no condition as a state rule', async function () {
+            expect(
+                await find(
+                    rule(undefined, 'entity_id', C.StartsWith, 'light.'),
+                ),
+            ).toEqual(['light.bedroom', 'light.kitchen']);
+        });
+
+        it('matches an attribute and skips entities without it', async function () {
+            expect(
+                await find(
+                    rule(P.State, 'attributes.unit_of_measurement', C.Is, '°C'),
+                ),
+            ).toEqual(['sensor.fridge']);
+            expect(
+                await find(
+                    rule(
+                        P.State,
+                        'attributes.unit_of_measurement',
+                        C.IsNot,
+                        '°C',
+                    ),
+                ),
+            ).toEqual([]);
+        });
+
+        it('compares numbers', async function () {
+            expect(
+                await find(rule(P.State, 'state', C.IsLessThan, '5', T.Number)),
+            ).toEqual(['sensor.fridge']);
+        });
+
+        it('reads the value from the message or JSONata', async function () {
+            expect(
+                await find(rule(P.State, 'state', C.Is, 'topic', T.Message)),
+            ).toEqual(['light.bedroom', 'switch.loose']);
+            expect(
+                await find(
+                    rule(P.State, 'state', C.Is, '$string(4)', T.JSONata),
+                ),
+            ).toEqual(['sensor.fridge']);
+        });
+
+        it('needs every rule to match', async function () {
+            expect(
+                await find(
+                    rule(P.State, 'state', C.Is, 'on'),
+                    rule(P.State, 'entity_id', C.StartsWith, 'light.'),
+                ),
+            ).toEqual(['light.bedroom']);
+        });
+    });
+
+    describe('device rules', function () {
+        it('matches a device property', async function () {
+            expect(
+                await find(rule(P.Device, 'manufacturer', C.Is, 'Ikea')),
+            ).toEqual(['light.bedroom', 'light.kitchen']);
+            expect(
+                await find(
+                    rule(P.Device, 'name_by_user', C.Is, 'Fridge sensor'),
+                ),
+            ).toEqual(['sensor.fridge']);
+        });
+
+        it('skips entities without a device', async function () {
+            expect(
+                await find(rule(P.Device, 'manufacturer', C.IsNot, 'Ikea')),
+            ).toEqual(['sensor.fridge']);
+        });
+    });
+
+    describe('area rules', function () {
+        it("uses the entity's own area, then its device's", async function () {
+            expect(await find(rule(P.Area, 'name', C.Is, 'Kitchen'))).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+            ]);
+            expect(await find(rule(P.Area, 'name', C.Is, 'Bedroom'))).toEqual([
+                'light.bedroom',
+            ]);
+        });
+
+        it('matches an alias', async function () {
+            expect(
+                await find(rule(P.Area, 'aliases', C.Contains, 'cooking')),
+            ).toEqual(['light.kitchen', 'sensor.fridge']);
+        });
+
+        it('matches a list of areas', async function () {
+            expect(
+                await find(
+                    rule(P.Area, 'area_id', C.Includes, 'kitchen, bedroom'),
+                ),
+            ).toEqual(['light.bedroom', 'light.kitchen', 'sensor.fridge']);
+        });
+    });
+
+    describe('floor rules', function () {
+        it("uses the floor of the entity's area", async function () {
+            expect(await find(rule(P.Floor, 'name', C.Is, 'Upstairs'))).toEqual(
+                ['light.bedroom'],
+            );
+            expect(
+                await find(rule(P.Floor, 'floor_id', C.Is, 'ground')),
+            ).toEqual(['light.kitchen', 'sensor.fridge']);
+        });
+
+        it('matches a level above 0 from JSONata', async function () {
+            expect(
+                await find(rule(P.Floor, 'level', C.Is, '1', T.JSONata)),
+            ).toEqual(['light.bedroom']);
+        });
+    });
+
+    describe('label rules', function () {
+        it("matches the entity's, its device's or its area's labels", async function () {
+            expect(await find(rule(P.Label, 'name', C.Is, 'Night'))).toEqual([
+                'light.bedroom',
+            ]);
+            expect(
+                await find(rule(P.Label, 'label_id', C.Is, 'lighting')),
+            ).toEqual(['light.bedroom', 'light.kitchen']);
+            expect(await find(rule(P.Label, 'name', C.Is, 'Food'))).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+            ]);
+        });
+
+        it('"not in" leaves out entities with any of the labels', async function () {
+            expect(
+                await find(
+                    rule(P.Label, 'label_id', C.DoesNotInclude, 'night, food'),
+                ),
+            ).toEqual(['switch.loose']);
+        });
+
+        it('skips entities without a registry entry', async function () {
+            expect(
+                await find(rule(P.Label, 'name', C.IsNot, 'Night')),
+            ).not.toContain('sun.sun');
+        });
+    });
+
+    describe('rules from the message', function () {
+        it('msg.payload.rules replaces the configured rules', async function () {
+            const { node } = createGetEntities({
+                rules: [rule(P.State, 'state', C.Is, 'on')],
+            });
+
+            const { send } = await sendInput(node, {
+                payload: {
+                    rules: [rule(P.Area, 'name', C.Is, 'Bedroom')],
+                },
+            });
+
+            expect(send.mock.calls[0][0].payload).toEqual([
+                expect.objectContaining({ entity_id: 'light.bedroom' }),
+            ]);
+        });
+
+        it('fails invalid rules without sending', async function () {
+            const { node } = createGetEntities();
+
+            const { send, done } = await sendInput(node, {
+                payload: { rules: [{ condition: 'nope' }] },
+            });
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+        });
+    });
+
+    describe('output', function () {
+        const onRule = [rule(P.State, 'state', C.Is, 'on')];
+        const noneRule = [rule(P.State, 'state', C.Is, 'missing')];
+
+        it('sends an array of states to the output location', async function () {
+            const { node, status } = createGetEntities({
+                rules: onRule,
+                outputLocation: 'found.lights',
+            });
+
+            const { send, done } = await sendInput(node, { payload: 'kept' });
+
+            const sent = send.mock.calls[0][0];
+            expect(sent.payload).toBe('kept');
+            expect(sent.found.lights).toEqual([
+                expect.objectContaining({ entity_id: 'light.bedroom' }),
+                expect.objectContaining({ entity_id: 'switch.loose' }),
+            ]);
+            expect(status.setSuccess).toHaveBeenCalledWith([
+                'ha-get-entities.status.number_of_results',
+                { count: 2 },
+            ]);
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        });
+
+        it('can write to flow context', async function () {
+            const { node } = createGetEntities({
+                rules: onRule,
+                outputType: 'count',
+                outputLocationType: T.Flow,
+                outputLocation: 'lightsOn',
+            });
+
+            const { send } = await sendInput(node);
+
+            expect(node.flowStore.get('lightsOn')).toBe(2);
+            expect(send).toHaveBeenCalledExactlyOnceWith({});
+        });
+
+        it('sends a copy of the states', async function () {
+            const { node, websocket } = createGetEntities({ rules: onRule });
+
+            const { send } = await sendInput(node);
+            send.mock.calls[0][0].payload[0].state = 'changed';
+
+            expect(websocket.getState('light.bedroom')?.state).toBe('on');
+        });
+
+        it('sends an empty array with output empty results on', async function () {
+            const { node } = createGetEntities({
+                rules: noneRule,
+                outputEmptyResults: true,
+            });
+
+            const { send, done } = await sendInput(node);
+
+            expect(send).toHaveBeenCalledExactlyOnceWith({ payload: [] });
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        });
+
+        it('sends nothing for no results with output empty results off', async function () {
+            const { node, status } = createGetEntities({ rules: noneRule });
+
+            const { send, done } = await sendInput(node);
+
+            expect(send).not.toHaveBeenCalled();
+            expect(status.setFailed).toHaveBeenCalledWith(
+                'ha-get-entities.status.no_results',
+            );
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        });
+
+        it.each([
+            { rules: onRule, count: 2 },
+            { rules: noneRule, count: 0 },
+        ])('count sends $count', async function ({ rules, count }) {
+            const { node } = createGetEntities({
+                rules,
+                outputType: 'count',
+            });
+
+            const { send } = await sendInput(node);
+
+            expect(send).toHaveBeenCalledExactlyOnceWith({ payload: count });
+        });
+
+        it('split sends a message for each entity', async function () {
+            const { node, status } = createGetEntities({
+                rules: onRule,
+                outputType: 'split',
+            });
+
+            const { send, done } = await sendInput(node, {
+                _msgid: 'original',
+                topic: 't',
+            });
+
+            expect(send.mock.calls.map(([msg]) => msg)).toEqual([
+                {
+                    topic: 't',
+                    payload: expect.objectContaining({
+                        entity_id: 'light.bedroom',
+                    }),
+                    parts: { id: 'parts_id', count: 2, index: 0 },
+                },
+                {
+                    topic: 't',
+                    payload: expect.objectContaining({
+                        entity_id: 'switch.loose',
+                    }),
+                    parts: { id: 'parts_id', count: 2, index: 1 },
+                },
+            ]);
+            expect(status.setSuccess).toHaveBeenCalledWith([
+                'ha-get-entities.status.number_of_results',
+                { count: 2 },
+            ]);
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        });
+
+        it.each(['split', 'random'])(
+            '%s with no results sends nothing',
+            async function (outputType) {
+                const { node, status } = createGetEntities({
+                    rules: noneRule,
+                    outputType,
+                    outputEmptyResults: true,
+                });
+
+                const { send, done } = await sendInput(node);
+
+                expect(send).not.toHaveBeenCalled();
+                expect(status.setFailed).toHaveBeenCalledWith(
+                    'ha-get-entities.status.no_results',
+                );
+                expect(done).toHaveBeenCalledExactlyOnceWith();
+            },
+        );
+
+        it('random with a count of 1 sends one state, not an array', async function () {
+            const { node } = createGetEntities({
+                rules: onRule,
+                outputType: 'random',
+            });
+
+            const { send } = await sendInput(node);
+
+            expect(send.mock.calls[0][0].payload).toEqual(
+                expect.objectContaining({
+                    entity_id: expect.stringMatching(
+                        /^(light\.bedroom|switch\.loose)$/,
+                    ),
+                }),
+            );
+        });
+
+        it.each([
+            { count: 2, expected: 2 },
+            { count: 10, expected: 3 },
+        ])(
+            'random with a count of $count sends $expected different states',
+            async function ({ count, expected }) {
+                const { node, status } = createGetEntities({
+                    rules: [rule(P.State, 'entity_id', C.StartsWith, 's')],
+                    outputType: 'random',
+                    outputResultsCount: count,
+                });
+
+                const { send } = await sendInput(node);
+
+                const ids = send.mock.calls[0][0].payload.map(
+                    (state: { entity_id: string }) => state.entity_id,
+                );
+                expect(new Set(ids).size).toBe(expected);
+                expect(status.setSuccess).toHaveBeenCalledWith([
+                    'ha-get-entities.status.number_of_random_resuls',
+                    { count: expected },
+                ]);
+            },
+        );
+
+        it('msg.payload.outputType overrides the configured one', async function () {
+            const { node } = createGetEntities({ rules: onRule });
+
+            const { send } = await sendInput(node, {
+                payload: { outputType: 'count' },
+            });
+
+            expect(send).toHaveBeenCalledExactlyOnceWith({ payload: 2 });
+        });
+    });
+});
