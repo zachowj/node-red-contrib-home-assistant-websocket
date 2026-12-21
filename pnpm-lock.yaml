@@ -386,7 +386,7 @@ importers:
         specifier: ^14.0.17
         version: 14.0.17
       node-red:
-        specifier: ^5.0.11
+        specifier: ^5.0.12
         version: 5.0.12(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       postcss:
         specifier: ^8.5.35
