@@ -149,7 +149,9 @@ export default defineUserConfig({
                     text: 'Custom Integration',
                     items: sidebarLinks([
                         '/guide/custom_integration/',
+                        '/guide/custom_integration/entities',
                         '/guide/custom_integration/exposed-nodes',
+                        '/guide/custom_integration/troubleshooting',
                     ]),
                 },
                 {
