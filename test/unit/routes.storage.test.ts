@@ -61,6 +61,54 @@ describe('storage routes', () => {
         expect(storageService.setStore).not.toHaveBeenCalled();
     });
 
+    it.each([
+        { name: 'no body', body: undefined },
+        { name: 'no store', body: {} },
+        { name: 'a store that is not a string', body: { store: 1 } },
+        {
+            name: 'a confirmation that is not a boolean',
+            body: { store: 'disk', persistentAcknowledged: 'yes' },
+        },
+        {
+            name: 'a null confirmation',
+            body: { store: 'disk', persistentAcknowledged: null },
+        },
+    ])('rejects $name without changing storage', async ({ body }) => {
+        const response = { status: vi.fn().mockReturnThis(), json: vi.fn() };
+        await routes.get('POST /homeassistant/storage')!({ body }, response);
+        expect(response.status).toHaveBeenCalledWith(400);
+        expect(response.json).toHaveBeenCalledWith({
+            error: 'Invalid context store',
+        });
+        expect(storageService.setStore).not.toHaveBeenCalled();
+    });
+
+    it.each([undefined, false])(
+        'changes the store and returns the store info, confirmation %s',
+        async (persistentAcknowledged) => {
+            const response = { json: vi.fn() };
+            await routes.get('POST /homeassistant/storage')!(
+                { body: { store: 'disk', persistentAcknowledged } },
+                response,
+            );
+            expect(storageService.setStore).toHaveBeenCalledWith(
+                'disk',
+                persistentAcknowledged,
+            );
+            expect(response.json).toHaveBeenCalledWith(
+                expect.objectContaining({ stores: ['memory', 'disk'] }),
+            );
+        },
+    );
+
+    it('returns the store info', () => {
+        const response = { json: vi.fn() };
+        routes.get('GET /homeassistant/storage')!({}, response);
+        expect(response.json).toHaveBeenCalledWith(
+            expect.objectContaining({ selectedStore: 'memory' }),
+        );
+    });
+
     it('returns an error when the store cannot be changed', async () => {
         vi.mocked(storageService.setStore).mockRejectedValueOnce(
             new Error('failed'),
@@ -71,6 +119,9 @@ describe('storage routes', () => {
             response,
         );
         expect(response.status).toHaveBeenCalledWith(500);
+        expect(response.json).toHaveBeenCalledWith({
+            error: 'Unable to change context store',
+        });
     });
 
     it('forwards persistence confirmation for a custom store', async () => {
