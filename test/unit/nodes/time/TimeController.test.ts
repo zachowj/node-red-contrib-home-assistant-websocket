@@ -426,6 +426,10 @@ describe('TimeController', function () {
             { state: 'unavailable', error: 'ha-time.status.unavailable' },
             { state: 'tomorrow', error: 'ha-time.error.invalid_date' },
             { state: '25:00', error: 'ha-time.error.invalid_date' },
+            {
+                state: '1609382842709',
+                error: 'ha-time.error.invalid_date',
+            },
         ])('"$state" fails with $error', async function ({ state, error }) {
             const { controller, node, status } = createTime(state);
 
@@ -435,6 +439,21 @@ describe('TimeController', function () {
             expect(node.error).toHaveBeenCalledOnce();
             expect(status.setError).toHaveBeenCalledWith(
                 expect.stringContaining(error),
+            );
+            expect(node.send).not.toHaveBeenCalled();
+        });
+
+        it('fails a number attribute', async function () {
+            const { controller, node, status } = createTime(
+                'on',
+                { property: 'attributes.ts' },
+                { ts: 1609382842709 },
+            );
+
+            await schedule(controller);
+
+            expect(status.setError).toHaveBeenCalledWith(
+                expect.stringContaining('ha-time.error.invalid_date'),
             );
             expect(node.send).not.toHaveBeenCalled();
         });

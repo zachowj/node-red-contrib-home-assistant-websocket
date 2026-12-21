@@ -195,11 +195,18 @@ export default class TimeController extends ExposeAsController {
                 // Validate inputs
                 this.#checkValidDateString(dateString);
                 offset = await this.#getOffset();
-                const digits = parseTime(dateString);
+                const digits =
+                    typeof dateString === 'string'
+                        ? parseTime(dateString)
+                        : undefined;
 
                 // Doesn't match time format 00:00:00
                 if (!digits) {
-                    if (!isValidDate(dateString)) {
+                    // A number has no clear unit or epoch
+                    if (
+                        typeof dateString !== 'string' ||
+                        !isValidDate(dateString)
+                    ) {
                         throw new ConfigError(
                             [
                                 'ha-time.error.invalid_date',
