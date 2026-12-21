@@ -383,8 +383,8 @@ importers:
         specifier: ^14.0.17
         version: 14.0.17
       node-red:
-        specifier: ^5.0.10
-        version: 5.0.10(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+        specifier: ^5.0.11
+        version: 5.0.12(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       postcss:
         specifier: ^8.5.35
         version: 8.5.35
@@ -626,23 +626,14 @@ packages:
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
 
-  '@emnapi/core@1.8.1':
-    resolution: {integrity: sha512-AvT9QFpxK0Zd8J0jopedNm+w/2fIzvtPKPjqyw9jwvBaReTTqPBk9Hixaz7KbjimP+QNz605/XnjFcDAL2pqBg==}
-
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
 
   '@emnapi/runtime@1.11.0':
     resolution: {integrity: sha512-55coeOFKHv1ywEcUXJtWU5f+Jr/W5tZDvZig8DLKSwUN1JpROQ4rk/SNOQiFWmaR/VKF4zuFyW1B8JduOSv6Pg==}
 
-  '@emnapi/runtime@1.8.1':
-    resolution: {integrity: sha512-mehfKSMWjjNol8659Z8KxEMrdSJDDot5SXMq00dM8BN4o+CLNXQ0xH2V7EchNHV4RmbZLmmPdEaXZc5H2FXmDg==}
-
   '@emnapi/runtime@2.0.0-beta.2':
     resolution: {integrity: sha512-JcrSPzPvZuNZvJqPTF9Fw25LbOJ8avzFVlaf2grmH4Cku0oGP47tRgqPZadcfj3YoZMHkFVnCYFbQM8I+i5QEw==}
-
-  '@emnapi/wasi-threads@1.1.0':
-    resolution: {integrity: sha512-WI0DdZ8xFSbgMjR1sFsKABJ/C5OnRrjT06JXbZKexJGrDuPTzZdDYfFlsgcCXCyf+suG5QU2e/y1Wo2V/OapLQ==}
 
   '@emnapi/wasi-threads@1.2.2':
     resolution: {integrity: sha512-c95qOXkHdydNKhscBTebqEC1CVAZpyqOfVfBzQ1qgzyl3gfeldUjIggDbIZgDKsHLgnsM+igH7TJ/eAasaVuMA==}
@@ -1086,23 +1077,23 @@ packages:
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@node-red/editor-api@5.0.10':
-    resolution: {integrity: sha512-MJNCxfdPLLX9O8YwDyJ+KbbJo2P78l6ZuYUf2nRnGsPkSJICWRMVm+4lnEQ18dLdb3LQdGFqbkfrDU6B2OOuMQ==}
+  '@node-red/editor-api@5.0.12':
+    resolution: {integrity: sha512-V374ZSZV/HNzxVveTTVkyTGVPuD6qT2HcMGyZdGyaDYD+uDS1oUtUA2oGxOQmmG10qGPrVLxF/75K5JlZN1drQ==}
 
-  '@node-red/editor-client@5.0.10':
-    resolution: {integrity: sha512-0biuFY6IA2LRtW1qR31stb+BdJgV/AdNJo55AA+cv5lKaoaRjyXiYBMUhJ4BDg71OJHjfKWs0JMk1IMlq4n5fw==}
+  '@node-red/editor-client@5.0.12':
+    resolution: {integrity: sha512-lOSSkP86WQSpjyt5nS6xWAES521KdGaA5lMT5nMbHc9FT0UIKt56V06K2l19ZSRrr15UIZyrV/3F2FiFX3gjdg==}
 
-  '@node-red/nodes@5.0.10':
-    resolution: {integrity: sha512-gPNWXdEn5gFdeb+ahaa+Ern0UGnvxt08ngWmBvb0dlpx3X13HYg8A15QQCgochCRlLcnhojjpApYk9O/fkuk/w==}
+  '@node-red/nodes@5.0.12':
+    resolution: {integrity: sha512-xygCcHzY02dP8lZsSJ4potBmcfar3mtwIv/ioE4rT+s9V+CRwF9893D9a3S/vKPSs4Ynlsp+R/Y0YZeuWb+7Kg==}
 
-  '@node-red/registry@5.0.10':
-    resolution: {integrity: sha512-jfcvqPuXjMcUA/YzR+FQ3UK6OtstlyeDnchmalH+8PGGahCKTQpuZHqgESgqpV16dsueJaS+FQ8mXVA0/kOoUw==}
+  '@node-red/registry@5.0.12':
+    resolution: {integrity: sha512-WNOfdru6A4j9XCnu3QpJK7qaiu2Hx5waCTyFYqJxIyrqn3NpdE2Dr2oE+KEuSWaaBBt7AMf68agIWadkYBtheg==}
 
-  '@node-red/runtime@5.0.10':
-    resolution: {integrity: sha512-x65zzoOZtbYV+xXnH74+v88QKmgARViopiWnXrcp4ZX6sEf9bx7+IrbrianxHgu2LI/FlnJT0bcsar4LEKFCkQ==}
+  '@node-red/runtime@5.0.12':
+    resolution: {integrity: sha512-+ZdKYJx3B9SZ8RqLo+yWE3dHr9C3HaQXevXZgZ6yethT5KSDDXNroMe0fV6tpL7QbCTn2Tlf3klHAyY6Ykg62g==}
 
-  '@node-red/util@5.0.10':
-    resolution: {integrity: sha512-MzuufrPT0NrwL3zJVCotzS9qkrirYA6zS9uo0VjdK7VkZCNK0QtNb6tn20ic7Z5lkJXNdh/nNHq7/8dJyKyt2Q==}
+  '@node-red/util@5.0.12':
+    resolution: {integrity: sha512-wO+7+gzrtip0oStwlTEeaZuPNKBFPDcimMNYBpyIEZgSzhDxLgslgziOZypBEqJZVPtO5tcDOZZZL7cngmxvsQ==}
 
   '@node-rs/bcrypt-android-arm-eabi@1.10.7':
     resolution: {integrity: sha512-8dO6/PcbeMZXS3VXGEtct9pDYdShp2WBOWlDvSbcRwVqyB580aCBh0BEFmKYtXLzLvUK8Wf+CG3U6sCdILW1lA==}
@@ -2802,10 +2793,6 @@ packages:
   bl@6.1.6:
     resolution: {integrity: sha512-jLsPgN/YSvPUg9UX0Kd73CXpm2Psg9FxMeCSXnk3WBO3CMT10JMwijubhGfHCnFu6TPn1ei3b975dxv7K2pWVg==}
 
-  body-parser@1.20.8:
-    resolution: {integrity: sha512-JNcyFQ64OiijEkPzUBTCe+hyPXUD/3LEldGQ6iF5LR1w00mx9o7xtDWHXBY2iItjdCFGoilOLNQbH943ut7pHA==}
-    engines: {node: '>= 0.8', npm: 1.2.8000 || >= 1.4.16}
-
   body-parser@1.20.9:
     resolution: {integrity: sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==}
     engines: {node: '>= 0.8', npm: 1.2.8000 || >= 1.4.16}
@@ -2936,15 +2923,8 @@ packages:
   character-entities-legacy@3.0.0:
     resolution: {integrity: sha512-RpPp0asT/6ufRm//AJVwpViZbGM/MkjQFxJccQRHmISF/22NBtsHqAWmL+/pmkPWoIUJdWyeVleTl1wydHATVQ==}
 
-  cheerio-select@1.6.0:
-    resolution: {integrity: sha512-eq0GdBvxVFbqWgmCm7M3XGs1I8oLy/nExUnh6oLqmBditPO9AqQJrkslDpMun/hZ0yyTs8L0m85OHp4ho6Qm9g==}
-
   cheerio-select@2.1.0:
     resolution: {integrity: sha512-9v9kG0LvzrlcungtnJtpGNxY+fzECQKhK4EGJX2vByejiMX84MFNQw4UxPJl3bFbTMw+Dfs37XaIkCwTZfLh4g==}
-
-  cheerio@1.0.0-rc.10:
-    resolution: {integrity: sha512-g0J0q/O6mW8z5zxQ3A8E8J1hUgp4SMOvEoW/x84OwyHKe/Zccz83PVT4y5Crcr530FV6NgmKI1qvGTKVl9XXVw==}
-    engines: {node: '>= 6'}
 
   cheerio@1.2.0:
     resolution: {integrity: sha512-WDrybc/gKFpTYQutKIK6UvfcuxijIZfMfXaYm8NMsPQxSYvf+13fXUJ4rztGGbJcBQ/GF55gvrZ0Bc0bj/mqvg==}
@@ -3108,9 +3088,6 @@ packages:
     resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
-  css-select@4.3.0:
-    resolution: {integrity: sha512-wPpOYtnsVontu2mODhA19JrqWxNsfdatRKd64kmpRbQgh1KtItko5sTnEpPdpSaJszTOhEMlF/RPz28qj4HqhQ==}
-
   css-select@5.2.2:
     resolution: {integrity: sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==}
 
@@ -3253,9 +3230,6 @@ packages:
     resolution: {integrity: sha512-l4gcSouhcgIKRvyy99RNVOgxXiicE+2jZoNmaNmZ6JXiGajBOJAesk1OBlJuM5k2c+eudGdLxDqXuPCKIj6kpw==}
     engines: {node: '>=6'}
 
-  dom-serializer@1.4.1:
-    resolution: {integrity: sha512-VHwB3KfrcOOkelEG2ZOfxqLZdfkil8PtJi4P8N2MMXucZq2yLp75ClViUlOVwyoHEDjYU433Aq+5zWP61+RGag==}
-
   dom-serializer@2.0.0:
     resolution: {integrity: sha512-wIkAryiqt/nV5EQKqQpo3SToSOV9J0DnbJqwK7Wv/Trc92zIAYZ4FlMu+JPFW1DfGFt81ZTCGgDEabffXeLyJg==}
 
@@ -3266,10 +3240,6 @@ packages:
     resolution: {integrity: sha512-umCQid3jKbDmVjx8jGaW7uUykm4DEUeyV21hPxNMo2nV955DhUThwqyOIDtreepP31hl84X7G5U9ZfsWvIB3Pg==}
     engines: {node: '>=20.19.0'}
 
-  domhandler@4.3.1:
-    resolution: {integrity: sha512-GrwoxYN+uWlzO8uhUXRl0P+kHE4GtVPfYzVLcUxPL7KNdHKj66vvlhiweIHqYYXWlw+T8iLMp42Lm67ghw4WMQ==}
-    engines: {node: '>= 4'}
-
   domhandler@5.0.3:
     resolution: {integrity: sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w==}
     engines: {node: '>= 4'}
@@ -3277,9 +3247,6 @@ packages:
   domhandler@6.0.1:
     resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}
     engines: {node: '>=20.19.0'}
-
-  domutils@2.8.0:
-    resolution: {integrity: sha512-w96Cjofp72M5IIhpjgobBimYEfoPjx1Vx0BSX9P30WBdZW2WIKU0T1Bd0kz2eNZ9ikjKgHbEyKx8BB6H1L3h3A==}
 
   domutils@3.2.2:
     resolution: {integrity: sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw==}
@@ -3340,9 +3307,6 @@ packages:
   enquirer@2.4.1:
     resolution: {integrity: sha512-rRqJg/6gd538VHvR3PSrdRBb/1Vy2YfzHqzvbhGIQpDRKIa4FgV/54b5Q1xYSxOOwKvjXweS26E0Q+nAMwp2pQ==}
     engines: {node: '>=8.6'}
-
-  entities@2.2.0:
-    resolution: {integrity: sha512-p92if5Nz619I0w+akJrLZH0MX0Pb5DX39XOwQTtXSdQQOaYH03S1uIQp4mhOZtAXrxq4ViO67YTiLBo2638o9A==}
 
   entities@4.5.0:
     resolution: {integrity: sha512-V0hjH4dGPh9Ao5p0MoRY6BVqtwCjhz6vI5LT8AJ55H+4g9/4vbHx1I54fS0XuclLhDHArPQCiMjDxjaL8fPxhw==}
@@ -3867,9 +3831,6 @@ packages:
 
   htmlparser2@10.1.0:
     resolution: {integrity: sha512-VTZkM9GWRAtEpveh7MSF6SjjrpNVNNVJfFup7xTY3UpFtm67foy9HDVXneLtFVt4pMz5kZtgNcvCniNFb1hlEQ==}
-
-  htmlparser2@6.1.0:
-    resolution: {integrity: sha512-gyyPk6rgonLFEDGoeRgQNaEUvdJ4ktTmmUh/h2t7s+M8oPpIPxgNACWa+6ESR57kXstwqPiCut0V8NRpcwgU7A==}
 
   http-cache-semantics@4.2.0:
     resolution: {integrity: sha512-dTxcvPXqPvXBQpq5dUr6mEMJX4oIEFv6bwom3FDwKRDsuIjjJGANqhBuoAn9c1RQJIdAKav33ED65E2ys+87QQ==}
@@ -4486,8 +4447,8 @@ packages:
     engines: {node: '>=18'}
     hasBin: true
 
-  node-red@5.0.10:
-    resolution: {integrity: sha512-KK+WemMU3bI1Z+A1OfIObYwd6NvSQ9S+whm0YEBo0FOYLQoox6LIA3x6yk/53/VdNmUTSguMdrQXiqoGlN5zPw==}
+  node-red@5.0.12:
+    resolution: {integrity: sha512-bz352KK5nJ3NcQ1XmWdk54vzpz8LfsNXSXEn2gRzkZ92wXAUBXZk7rF3I+Yuvo7JP8nL0fl2jx9M7B3fFhQLSA==}
     engines: {node: '>=22.9'}
     hasBin: true
 
@@ -4522,8 +4483,8 @@ packages:
   nostics@1.4.0:
     resolution: {integrity: sha512-WjXHOuNuzY3MPKOoCT2zL1Sa3cS2mOUe4o8F94JvBOH2cGfyNItbQmCb2pNHIxoodd5O+vtmmHq7PoSZVGgCHA==}
 
-  npm@11.21.2:
-    resolution: {integrity: sha512-7HPApk+AflMUavSseL1Pm6CnYqMIHk53x+KmuhqmTDqPkjPMgxIpTPcTqsE91EKNw4gFBJV9fnXiSdGm1DXq9A==}
+  npm@11.21.3:
+    resolution: {integrity: sha512-5Cf+jE+XctbhH/zjOOqXC+ity7eec/Tkk4Ql38tf6w+1htp2wYPHmE4c1R1Es3DY227Ac14+SLrlYJwkBicbTg==}
     engines: {node: ^20.17.0 || >=22.9.0}
     hasBin: true
     bundledDependencies:
@@ -4693,9 +4654,6 @@ packages:
   param-case@2.1.1:
     resolution: {integrity: sha512-eQE845L6ot89sk2N8liD8HAuH4ca6Vvr7VWAWwt7+kvvG5aBcPmmphQ68JsEG2qa9n1TykS2DLeMt363AAH8/w==}
 
-  parse5-htmlparser2-tree-adapter@6.0.1:
-    resolution: {integrity: sha512-qPuWvbLgvDGilKc5BoicRovlT4MtYT6JfJyBOMDsKoiT+GiuP5qyrPCnR9HcPECIJJmZh5jRndyNThnhhb/vlA==}
-
   parse5-htmlparser2-tree-adapter@7.1.0:
     resolution: {integrity: sha512-ruw5xyKs6lrpo9x9rCZqZZnIUntICjQAd0Wsmp396Ul9lN/h+ifgVV1x1gZHi8euej6wTfpqX8j+BFQxF0NS/g==}
 
@@ -4704,9 +4662,6 @@ packages:
 
   parse5-parser-stream@7.1.2:
     resolution: {integrity: sha512-JyeQc9iwFLn5TbvvqACIF/VXG6abODeB3Fwmv/TGdLk2LfbWkaySGY72at4+Ty7EkPZj854u4CrICqNk2qIbow==}
-
-  parse5@6.0.1:
-    resolution: {integrity: sha512-Ofn/CTFzRGTTxwpNEs9PP93gXShHcTq255nzRYSKe8AkVpZY7e1fpmTfOyoIvjP5HG7Z2ZM7VS9PPhQGW2pOpw==}
 
   parse5@7.3.0:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
@@ -5470,8 +5425,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.1.10:
-    resolution: {integrity: sha512-2IlAw0dLp0+kNuJYBrd8mqvIWu7TBJUY3+C0iJW2FvjIKGlzxwVVGN37xrdjvMzCmwxBgDSSYUjJa5LvAvw5Cg==}
+  tar@8.1.4:
+    resolution: {integrity: sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==}
     engines: {node: '>=22'}
 
   thunky@1.1.0:
@@ -6021,8 +5976,8 @@ packages:
     resolution: {integrity: sha512-YVGIj2kamLSTxw6NsZjoBxfSwsn0ycdesmc4p+Q21c5zPuZ1pl+NfxVdxPtdHvmNVOQ6XSYG4AUtyt/Fi7D16Q==}
     engines: {node: '>=10'}
 
-  ws@7.5.13:
-    resolution: {integrity: sha512-rsKI6xDBFVf4r/x8XyChGK04QR/XHroxs/jUcoWvtEZM8TPU/X/uIY9B1CsSzYws9ZJb/6bbBu7dPhFW00CAoA==}
+  ws@7.5.14:
+    resolution: {integrity: sha512-u9Oi2nQ8SZnTUAf6spLLKF5TyqoG3Nbbrd4ai6Sjo4P24bycDewhQqtNMIg4bFpnpH/TD4qk4IuAVhT0HIIqug==}
     engines: {node: '>=8.3.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -6233,12 +6188,6 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/core@1.8.1':
-    dependencies:
-      '@emnapi/wasi-threads': 1.1.0
-      tslib: 2.8.1
-    optional: true
-
   '@emnapi/core@2.0.0-beta.2':
     dependencies:
       '@emnapi/wasi-threads': 2.2.0
@@ -6250,17 +6199,7 @@ snapshots:
       tslib: 2.8.1
     optional: true
 
-  '@emnapi/runtime@1.8.1':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
   '@emnapi/runtime@2.0.0-beta.2':
-    dependencies:
-      tslib: 2.8.1
-    optional: true
-
-  '@emnapi/wasi-threads@1.1.0':
     dependencies:
       tslib: 2.8.1
     optional: true
@@ -6596,8 +6535,8 @@ snapshots:
 
   '@napi-rs/wasm-runtime@0.2.12':
     dependencies:
-      '@emnapi/core': 1.8.1
-      '@emnapi/runtime': 1.8.1
+      '@emnapi/core': 1.11.0
+      '@emnapi/runtime': 1.11.0
       '@tybys/wasm-util': 0.10.4
     optional: true
 
@@ -6620,10 +6559,10 @@ snapshots:
   '@noble/hashes@1.8.0':
     optional: true
 
-  '@node-red/editor-api@5.0.10(supports-color@7.2.0)(typescript@6.0.3)':
+  '@node-red/editor-api@5.0.12(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
-      '@node-red/editor-client': 5.0.10
-      '@node-red/util': 5.0.10(typescript@6.0.3)
+      '@node-red/editor-client': 5.0.12
+      '@node-red/util': 5.0.12(typescript@6.0.3)
       bcryptjs: 3.0.3
       body-parser: 1.20.9(supports-color@7.2.0)
       clone: 2.1.2
@@ -6638,7 +6577,7 @@ snapshots:
       passport: 0.7.0
       passport-http-bearer: 1.0.1
       passport-oauth2-client-password: 0.1.2
-      ws: 7.5.13
+      ws: 7.5.14
     optionalDependencies:
       '@node-rs/bcrypt': 1.10.7
     transitivePeerDependencies:
@@ -6647,15 +6586,15 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@node-red/editor-client@5.0.10': {}
+  '@node-red/editor-client@5.0.12': {}
 
-  '@node-red/nodes@5.0.10(supports-color@7.2.0)':
+  '@node-red/nodes@5.0.12(supports-color@7.2.0)':
     dependencies:
       acorn: 8.19.0
       acorn-walk: 8.3.5
       ajv: 8.20.0
       body-parser: 1.20.9(supports-color@7.2.0)
-      cheerio: 1.0.0-rc.10
+      cheerio: 1.2.0
       content-type: 1.0.5
       cookie: 0.7.2
       cookie-parser: 1.4.7
@@ -6679,30 +6618,30 @@ snapshots:
       on-headers: 1.1.0
       raw-body: 3.0.0
       tough-cookie: 5.1.2
-      ws: 7.5.13
+      ws: 7.5.14
       xml2js: 0.6.2
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - utf-8-validate
 
-  '@node-red/registry@5.0.10(typescript@6.0.3)':
+  '@node-red/registry@5.0.12(typescript@6.0.3)':
     dependencies:
-      '@node-red/util': 5.0.10(typescript@6.0.3)
+      '@node-red/util': 5.0.12(typescript@6.0.3)
       clone: 2.1.2
       fs-extra: 11.4.1
-      npm: 11.21.2
+      npm: 11.21.3
       semver: 7.8.5
-      tar: 8.1.10
+      tar: 8.1.4
       uglify-js: 3.19.3
       validate-npm-package-name: 7.0.2
     transitivePeerDependencies:
       - typescript
 
-  '@node-red/runtime@5.0.10(supports-color@7.2.0)(typescript@6.0.3)':
+  '@node-red/runtime@5.0.12(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
-      '@node-red/registry': 5.0.10(typescript@6.0.3)
-      '@node-red/util': 5.0.10(typescript@6.0.3)
+      '@node-red/registry': 5.0.12(typescript@6.0.3)
+      '@node-red/util': 5.0.12(typescript@6.0.3)
       async-mutex: 0.5.0
       clone: 2.1.2
       cronosjs: 1.7.1
@@ -6716,7 +6655,7 @@ snapshots:
       - supports-color
       - typescript
 
-  '@node-red/util@5.0.10(typescript@6.0.3)':
+  '@node-red/util@5.0.12(typescript@6.0.3)':
     dependencies:
       chalk: 4.1.2
       fs-extra: 11.4.1
@@ -8624,23 +8563,6 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 4.7.0
 
-  body-parser@1.20.8(supports-color@7.2.0):
-    dependencies:
-      bytes: 3.1.2
-      content-type: 1.0.5
-      debug: 2.6.9(supports-color@7.2.0)
-      depd: 2.0.0
-      destroy: 1.2.0
-      http-errors: 2.0.1
-      iconv-lite: 0.4.24
-      on-finished: 2.4.1
-      qs: 6.17.2
-      raw-body: 2.5.3
-      type-is: 1.6.18
-      unpipe: 1.0.0
-    transitivePeerDependencies:
-      - supports-color
-
   body-parser@1.20.9(supports-color@7.2.0):
     dependencies:
       bytes: 3.1.2
@@ -8839,14 +8761,6 @@ snapshots:
 
   character-entities-legacy@3.0.0: {}
 
-  cheerio-select@1.6.0:
-    dependencies:
-      css-select: 4.3.0
-      css-what: 6.2.2
-      domelementtype: 2.3.0
-      domhandler: 4.3.1
-      domutils: 2.8.0
-
   cheerio-select@2.1.0:
     dependencies:
       boolbase: 1.0.0
@@ -8855,16 +8769,6 @@ snapshots:
       domelementtype: 2.3.0
       domhandler: 5.0.3
       domutils: 3.2.2
-
-  cheerio@1.0.0-rc.10:
-    dependencies:
-      cheerio-select: 1.6.0
-      dom-serializer: 1.4.1
-      domhandler: 4.3.1
-      htmlparser2: 6.1.0
-      parse5: 6.0.1
-      parse5-htmlparser2-tree-adapter: 6.0.1
-      tslib: 2.8.1
 
   cheerio@1.2.0:
     dependencies:
@@ -9016,14 +8920,6 @@ snapshots:
       path-key: 3.1.1
       shebang-command: 2.0.0
       which: 2.0.2
-
-  css-select@4.3.0:
-    dependencies:
-      boolbase: 1.0.0
-      css-what: 6.2.2
-      domhandler: 4.3.1
-      domutils: 2.8.0
-      nth-check: 2.1.1
 
   css-select@5.2.2:
     dependencies:
@@ -9179,12 +9075,6 @@ snapshots:
     dependencies:
       '@leichtgewicht/ip-codec': 2.0.5
 
-  dom-serializer@1.4.1:
-    dependencies:
-      domelementtype: 2.3.0
-      domhandler: 4.3.1
-      entities: 2.2.0
-
   dom-serializer@2.0.0:
     dependencies:
       domelementtype: 2.3.0
@@ -9195,10 +9085,6 @@ snapshots:
 
   domelementtype@3.0.0: {}
 
-  domhandler@4.3.1:
-    dependencies:
-      domelementtype: 2.3.0
-
   domhandler@5.0.3:
     dependencies:
       domelementtype: 2.3.0
@@ -9206,12 +9092,6 @@ snapshots:
   domhandler@6.0.1:
     dependencies:
       domelementtype: 3.0.0
-
-  domutils@2.8.0:
-    dependencies:
-      dom-serializer: 1.4.1
-      domelementtype: 2.3.0
-      domhandler: 4.3.1
 
   domutils@3.2.2:
     dependencies:
@@ -9291,8 +9171,6 @@ snapshots:
     dependencies:
       ansi-colors: 4.1.3
       strip-ansi: 6.0.1
-
-  entities@2.2.0: {}
 
   entities@4.5.0: {}
 
@@ -9554,7 +9432,7 @@ snapshots:
     dependencies:
       accepts: 1.3.8
       array-flatten: 1.1.1
-      body-parser: 1.20.8(supports-color@7.2.0)
+      body-parser: 1.20.9(supports-color@7.2.0)
       content-disposition: 0.5.4
       content-type: 1.0.5
       cookie: 0.7.2
@@ -9925,13 +9803,6 @@ snapshots:
       domhandler: 5.0.3
       domutils: 3.2.2
       entities: 7.0.1
-
-  htmlparser2@6.1.0:
-    dependencies:
-      domelementtype: 2.3.0
-      domhandler: 4.3.1
-      domutils: 2.8.0
-      entities: 2.2.0
 
   http-cache-semantics@4.2.0: {}
 
@@ -10546,12 +10417,12 @@ snapshots:
       - debug
       - supports-color
 
-  node-red@5.0.10(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3):
+  node-red@5.0.12(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3):
     dependencies:
-      '@node-red/editor-api': 5.0.10(supports-color@7.2.0)(typescript@6.0.3)
-      '@node-red/nodes': 5.0.10(supports-color@7.2.0)
-      '@node-red/runtime': 5.0.10(supports-color@7.2.0)(typescript@6.0.3)
-      '@node-red/util': 5.0.10(typescript@6.0.3)
+      '@node-red/editor-api': 5.0.12(supports-color@7.2.0)(typescript@6.0.3)
+      '@node-red/nodes': 5.0.12(supports-color@7.2.0)
+      '@node-red/runtime': 5.0.12(supports-color@7.2.0)(typescript@6.0.3)
+      '@node-red/util': 5.0.12(typescript@6.0.3)
       basic-auth: 2.0.1
       bcryptjs: 3.0.3
       cors: 2.8.6
@@ -10587,7 +10458,7 @@ snapshots:
 
   nostics@1.4.0: {}
 
-  npm@11.21.2: {}
+  npm@11.21.3: {}
 
   nth-check@2.1.1:
     dependencies:
@@ -10736,10 +10607,6 @@ snapshots:
     dependencies:
       no-case: 2.3.2
 
-  parse5-htmlparser2-tree-adapter@6.0.1:
-    dependencies:
-      parse5: 6.0.1
-
   parse5-htmlparser2-tree-adapter@7.1.0:
     dependencies:
       domhandler: 5.0.3
@@ -10753,8 +10620,6 @@ snapshots:
   parse5-parser-stream@7.1.2:
     dependencies:
       parse5: 7.3.0
-
-  parse5@6.0.1: {}
 
   parse5@7.3.0:
     dependencies:
@@ -11570,7 +11435,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.1.10: {}
+  tar@8.1.4: {}
 
   thunky@1.1.0: {}
 
@@ -12081,7 +11946,7 @@ snapshots:
       string-width: 4.2.3
       strip-ansi: 6.0.1
 
-  ws@7.5.13: {}
+  ws@7.5.14: {}
 
   ws@8.23.2: {}
 
