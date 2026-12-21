@@ -332,8 +332,8 @@ importers:
         specifier: ^10.2.0
         version: 10.2.0(eslint@10.17.0(supports-color@7.2.0))
       eslint-plugin-import-x:
-        specifier: ^4.20.2
-        version: 4.20.2(@typescript-eslint/parser@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)
+        specifier: ^4.20.3
+        version: 4.20.4(@typescript-eslint/parser@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)
       eslint-plugin-prettier:
         specifier: ^5.5.7
         version: 5.5.7(eslint-config-prettier@10.2.0(eslint@10.17.0(supports-color@7.2.0)))(eslint@10.17.0(supports-color@7.2.0))(prettier@3.9.10)
@@ -3437,8 +3437,8 @@ packages:
     peerDependencies:
       eslint: '>=8'
 
-  eslint-plugin-import-x@4.20.2:
-    resolution: {integrity: sha512-l0GUt3ZsTJTl+/hyjLDgvqTUbdGhVg2TYfjUvqXEIItxQAh7bF4/2359Y14XLGnV+Hno47VwWXEZ/QSbvj9+VA==}
+  eslint-plugin-import-x@4.20.4:
+    resolution: {integrity: sha512-yQKYwPDIe4S/F59sqE2x3nsQVEbOC3WcSH1rVnkgWs0M8cIRyBIbW9VgOwu2LtrXAvFZ7F3Cdk34gZYdkvN5DQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
     peerDependencies:
       '@typescript-eslint/parser': '*'
@@ -9384,7 +9384,7 @@ snapshots:
       eslint: 10.17.0(supports-color@7.2.0)
       eslint-compat-utils: 0.5.1(eslint@10.17.0(supports-color@7.2.0))
 
-  eslint-plugin-import-x@4.20.2(@typescript-eslint/parser@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0):
+  eslint-plugin-import-x@4.20.4(@typescript-eslint/parser@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       cjs-module-lexer: 2.3.0
       comment-parser: 1.4.11
@@ -9393,7 +9393,7 @@ snapshots:
       eslint: 10.17.0(supports-color@7.2.0)
       eslint-import-context: 0.2.2(@typescript-eslint/utils@8.76.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(unrs-resolver@1.13.0)
       is-glob: 4.0.3
-      minimatch: 10.2.6
+      minimatch: 11.0.13
       semver: 7.8.5
       stable-hash-x: 0.2.0
       unrs-resolver: 1.13.0
