@@ -116,6 +116,8 @@ export default class Websocket {
     #stopHeartbeat?: StopHeartbeat;
     #subscribedEvents = new Set<string>();
     #unsubCallback: { [id: string]: () => void } = {};
+    #nextEvents?: { [nodeId: string]: string };
+    #eventsUpdate?: Promise<void>;
     #integrationWaiters = new Set<IntegrationWaiter>();
     #pendingReadyCleanups = new Map<ClientEvent, () => void>();
     #homeAssistantRunningAt?: number;
@@ -432,7 +434,28 @@ export default class Websocket {
         );
     }
 
-    async subscribeEvents(events: { [nodeId: string]: string }): Promise<void> {
+    // Nodes call this unawaited as they start or are removed, so calls can
+    // overlap. Run one update at a time, each with the latest events list,
+    // so a change never acts on subscriptions another one is still making.
+    subscribeEvents(events: { [nodeId: string]: string }): Promise<void> {
+        this.#nextEvents = events;
+        this.#eventsUpdate ??= this.#runEventsUpdates().finally(() => {
+            this.#eventsUpdate = undefined;
+        });
+        return this.#eventsUpdate;
+    }
+
+    async #runEventsUpdates(): Promise<void> {
+        while (this.#nextEvents) {
+            const events = this.#nextEvents;
+            this.#nextEvents = undefined;
+            await this.#updateEventSubscriptions(events);
+        }
+    }
+
+    async #updateEventSubscriptions(events: {
+        [nodeId: string]: string;
+    }): Promise<void> {
         const currentEvents = new Set(Object.values(events));
 
         // If events contains '__ALL__' register all events and skip individual ones
