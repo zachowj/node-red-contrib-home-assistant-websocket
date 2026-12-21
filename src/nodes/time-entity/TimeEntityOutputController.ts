@@ -24,8 +24,7 @@ export default class TimeEntityOutputController extends ExposeAsController {
             },
         );
 
-        // inject value so colons are not removed
-        this.status.setSuccess(['__value__', { value }]);
+        this.status.setSuccess(value);
         this.node.send(message);
     }
 }
