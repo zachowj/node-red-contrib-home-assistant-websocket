@@ -113,7 +113,7 @@
     "merge-json": "0.1.0-b.3",
     "neostandard": "^0.14.2",
     "nock": "^14.0.17",
-    "node-red": "^5.0.10",
+    "node-red": "^5.0.11",
     "postcss": "^8.5.35",
     "prettier": "^3.9.10",
     "sass": "^1.105.1",
