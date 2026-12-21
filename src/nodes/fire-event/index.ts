@@ -23,7 +23,7 @@ export interface FireEventNode extends BaseNode {
     config: FireEventNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     event: {
         messageProp: 'payload.event',
         configProp: 'event',
