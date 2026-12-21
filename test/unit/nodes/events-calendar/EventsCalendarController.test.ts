@@ -1,3 +1,4 @@
+import { EventEmitter } from 'events';
 import {
     afterEach,
     beforeAll,
@@ -90,6 +91,17 @@ async function advanceTo(date: Date) {
 // Summaries of everything sent so far
 const sent = (node: FakeOutputNode) =>
     node.send.mock.calls.map(([msg]) => msg.payload.summary);
+
+// Records each send as "summary hh:mm"
+function sendTimes(node: FakeOutputNode) {
+    const times: string[] = [];
+    node.send.mockImplementation((msg) => {
+        const d = new Date();
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        times.push(`${msg.payload.summary} ${d.getHours()}:${minutes}`);
+    });
+    return times;
+}
 
 describe('EventsCalendarController', function () {
     beforeAll(function () {
@@ -190,6 +202,19 @@ describe('EventsCalendarController', function () {
             expect(http.get).toHaveBeenCalledTimes(2);
             await advanceTo(at(12, 20));
             expect(sent(node)).toEqual(['Later']);
+        });
+
+        it('keeps the error status when a fetch gives up', async function () {
+            const { controller, http, status } = createCalendar();
+            http.get.mockRejectedValue({
+                response: { status: 404 },
+                message: 'Not found',
+            });
+
+            await controller.startPolling();
+
+            expect(status.setError).toHaveBeenCalledOnce();
+            expect(status.setSending).not.toHaveBeenCalled();
         });
 
         it('closing the node stops polling and queued events', async function () {
@@ -353,6 +378,104 @@ describe('EventsCalendarController', function () {
             await advanceTo(at(13));
 
             expect(sent(node)).toEqual(['Put the Bins out']);
+        });
+
+        it('sends nothing while the exposed switch is off', async function () {
+            const { calendar, controller, node } = createCalendar();
+            controller.setExposeAsConfigNode(
+                Object.assign(new EventEmitter(), {
+                    state: { isEnabled: () => false },
+                }) as never,
+            );
+            calendar.push(timed('Soon', at(12, 5), at(13)));
+
+            await controller.startPolling();
+            await advanceTo(at(13));
+
+            expect(node.send).not.toHaveBeenCalled();
+        });
+    });
+
+    describe('calendar changes', function () {
+        it('a cancelled event is not sent', async function () {
+            const { calendar, controller, node } = createCalendar();
+            calendar.push(timed('Cancelled', at(12, 14), at(13)));
+
+            await controller.startPolling();
+            await advanceTo(at(12, 5));
+            calendar.length = 0;
+            await advanceTo(at(13));
+
+            expect(node.send).not.toHaveBeenCalled();
+        });
+
+        it.each([{ uid: 'u1' }, {}])(
+            'an event moved later is sent once, at its new time (%o)',
+            async function (extra) {
+                const { calendar, controller, node } = createCalendar();
+                const times = sendTimes(node);
+                calendar.push(timed('Moved', at(12, 10), at(13), extra));
+
+                await controller.startPolling();
+                await advanceTo(at(12, 5));
+                calendar[0] = timed('Moved', at(12, 40), at(13, 30), extra);
+                await advanceTo(at(13, 30));
+
+                expect(times).toEqual(['Moved 12:40']);
+            },
+        );
+
+        it('an event moved later within the window is sent at its new time', async function () {
+            const { calendar, controller, node } = createCalendar();
+            const times = sendTimes(node);
+            calendar.push(timed('Moved', at(12, 10), at(13), { uid: 'u1' }));
+
+            await controller.startPolling();
+            await advanceTo(at(12, 5));
+            calendar[0] = timed('Moved', at(12, 12), at(13), { uid: 'u1' });
+            await advanceTo(at(13));
+
+            expect(times).toEqual(['Moved 12:12']);
+        });
+
+        it('an event moved earlier is sent at its new time once a fetch sees it', async function () {
+            const { calendar, controller, node } = createCalendar();
+            const times = sendTimes(node);
+            calendar.push(
+                timed('Other', at(12, 5), at(13)),
+                timed('Moved', at(12, 14), at(13), { uid: 'u1' }),
+            );
+
+            await controller.startPolling();
+            await advanceTo(at(12, 2));
+            calendar[1] = timed('Moved', at(12, 10), at(13), { uid: 'u1' });
+            await advanceTo(at(13));
+
+            expect(times).toEqual(['Other 12:05', 'Moved 12:10']);
+        });
+
+        it('an event moved to a time that has passed is sent when noticed', async function () {
+            const { calendar, controller, node } = createCalendar();
+            const times = sendTimes(node);
+            calendar.push(timed('Moved', at(12, 14), at(13), { uid: 'u1' }));
+
+            await controller.startPolling();
+            await advanceTo(at(12, 10));
+            calendar[0] = timed('Moved', at(12, 8), at(13), { uid: 'u1' });
+            await advanceTo(at(13));
+
+            expect(times).toEqual(['Moved 12:14']);
+        });
+
+        it('sends a due event anyway if the check fails', async function () {
+            const { calendar, controller, http, node } = createCalendar();
+            calendar.push(timed('Soon', at(12, 5), at(13)));
+
+            await controller.startPolling();
+            http.get.mockRejectedValue({ response: { status: 404 } });
+            await advanceTo(at(12, 5));
+
+            expect(sent(node)).toEqual(['Soon']);
         });
     });
 });
