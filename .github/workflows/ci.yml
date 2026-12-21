@@ -160,6 +160,41 @@ jobs:
       release_version: ${{ steps.release.outputs.major }}.${{ steps.release.outputs.minor }}.${{ steps.release.outputs.patch }}
       release_tag: ${{ steps.release.outputs.tag_name }}
 
+  # release-please's notes have no "New Contributors" section, so take the one
+  # GitHub generates and append it to the release.
+  thank-contributors:
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add New Contributors to the release notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.release_tag }}
+        run: |
+          # Compare with the last stable release, so first contributions that
+          # shipped in a beta are still thanked.
+          previous=$(gh release list --exclude-drafts --exclude-pre-releases --limit 10 \
+            --json tagName --jq "[.[].tagName | select(. != \"$TAG\")][0]")
+          # An h3 heading keeps these lines out of the Discord announcement's sections.
+          section=$(gh api "repos/$GH_REPO/releases/generate-notes" \
+            -f tag_name="$TAG" -f previous_tag_name="$previous" --jq .body |
+            tr -d '\r' |
+            awk '/^## New Contributors/ { found = 1; print "#" $0; next }
+                 found && !/^\* / { exit }
+                 found && !/\[bot\]/')
+          if ! grep -q '^\* ' <<<"$section"; then
+            echo "No new contributors."
+            exit 0
+          fi
+          body=$(gh release view "$TAG" --json body --jq .body)
+          if grep -q '^### New Contributors' <<<"$body"; then
+            echo "Already added."
+            exit 0
+          fi
+          printf '%s\n\n%s\n' "$body" "$section" | gh release edit "$TAG" --notes-file -
+
   upload-assets:
     needs: release-please
     if: ${{ needs.release-please.outputs.release_created }}
