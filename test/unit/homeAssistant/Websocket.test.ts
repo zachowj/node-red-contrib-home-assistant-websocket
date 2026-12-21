@@ -444,3 +444,71 @@ describe('Websocket waitForIntegration', function () {
         await expect(result).resolves.toBe(true);
     });
 });
+
+describe('Websocket ready events', function () {
+    let eventBus: EventEmitter;
+    let websocket: Websocket;
+    let ready: ReturnType<typeof vi.fn>;
+    let initialReady: ReturnType<typeof vi.fn>;
+
+    function emitHaReady() {
+        eventBus.emit(ClientEvent.ServicesLoaded);
+        eventBus.emit(ClientEvent.Running);
+    }
+
+    async function flushEvents() {
+        await Promise.resolve();
+        await Promise.resolve();
+    }
+
+    beforeEach(function () {
+        eventBus = new EventEmitter();
+        websocket = new Websocket({} as WebsocketConfig, eventBus);
+        ready = vi.fn();
+        initialReady = vi.fn();
+        eventBus.on(ClientEvent.Ready, ready);
+        eventBus.on(ClientEvent.InitialConnectionReady, initialReady);
+    });
+
+    it('emits Ready once when a connection closes before ready and reconnects', async function () {
+        websocket.onClientOpen();
+        websocket.resetClient();
+        websocket.onClientOpen();
+
+        emitHaReady();
+        await flushEvents();
+
+        expect(ready).toHaveBeenCalledOnce();
+        expect(initialReady).toHaveBeenCalledOnce();
+    });
+
+    it('drops Ready listeners for a connection that closes before ready', async function () {
+        websocket.onClientOpen();
+        websocket.resetClient();
+
+        emitHaReady();
+        await flushEvents();
+
+        expect(ready).not.toHaveBeenCalled();
+    });
+
+    it('drops Ready when the connection closes before the ready promise settles', async function () {
+        websocket.onClientOpen();
+        emitHaReady();
+        websocket.resetClient();
+
+        await flushEvents();
+
+        expect(ready).not.toHaveBeenCalled();
+    });
+
+    it('emits Ready once when onClientOpen is called twice before ready', async function () {
+        websocket.onClientOpen();
+        websocket.onClientOpen();
+
+        emitHaReady();
+        await flushEvents();
+
+        expect(ready).toHaveBeenCalledOnce();
+    });
+});
