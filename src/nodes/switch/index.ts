@@ -26,7 +26,7 @@ export interface SwitchNode extends BaseNode {
     integration: BidirectionalEntityIntegration;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     enable: {
         messageProp: 'enable',
     },
