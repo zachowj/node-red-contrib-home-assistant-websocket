@@ -304,6 +304,17 @@ describe('upgradeFlow converted nodes', function () {
         });
     });
 
+    it('should become a switch that outputs nothing and only on input', function () {
+        const { flow } = upgrade([
+            haEntity({ entityType: 'switch', outputPayloadType: 'none' }),
+        ]);
+
+        expect(flow[0]).toMatchObject({
+            outputOnStateChange: false,
+            outputProperties: [],
+        });
+    });
+
     it('should keep a missing Input Override as `allow`', function () {
         const { flow } = upgrade([haEntity({ inputOverride: undefined })]);
 

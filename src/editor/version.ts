@@ -1,15 +1,10 @@
-import { getCurrentVersion } from '@ha-websocket/migrations';
+import { type FlowNode, getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
-import { migrate } from '../helpers/migrate';
-import {
-    convertEntityNode,
-    convertEventNode,
-    EntityProperties,
-} from './convert-entity';
 import { i18n } from './i18n';
 import { HassNodeProperties } from './types';
+import { upgradeEditorNode } from './upgrade-node';
 import {
     Conversion,
     getConversion,
@@ -27,7 +22,11 @@ export function versionCheck() {
     const node = selection
         ?.nodes?.[0] as EditorNodeInstance<HassNodeProperties>;
     if (node && isHomeAssistantNode(node) && !isCurrentVersion(node)) {
-        migrateNode(node);
+        const { warning } = migrateNode(node);
+        if (warning) {
+            notifyNotUpdated([{ node, warning }]);
+            return;
+        }
         RED.nodes.dirty(true);
         RED.notify(i18n('home-assistant.ui.migrations.node_schema_updated'));
     }
@@ -40,7 +39,13 @@ export function versionCheckOnEditPrepare(
 ) {
     if (!isHomeAssistantNode(node) || isCurrentVersion(node)) return;
 
-    node = migrateNode(node);
+    const upgrade = migrateNode(node);
+    // Leave the tray open, or reopening the node would try again for ever
+    if (upgrade.warning) {
+        notifyNotUpdated([{ node, warning: upgrade.warning }]);
+        return;
+    }
+    node = upgrade.node;
 
     // the close event will not fire if the editor was already opened
     if (!isHomeAssistantConfigNode(node)) {
@@ -56,45 +61,27 @@ export function versionCheckOnEditPrepare(
 }
 
 function migrateNode(node: EditorNodeInstance<HassNodeProperties>) {
-    const data = RED.nodes.convertNode(node, false) as HassNodeProperties;
-
-    // TODO: Remove for version 1.0
-    const haConfig =
-        getConversion({
-            type: node.type as unknown as string,
-            version: node.version,
-            exposeToHomeAssistant: node.exposeToHomeAssistant,
-            haConfig: data.haConfig,
-        }) === NodeType.EntityConfig
-            ? data.haConfig
-            : undefined;
-
-    const migratedData: HassNodeProperties = migrate(data);
-
-    // TODO: Remove for version 1.0
-    if ('type' in migratedData && migratedData.type === NodeType.Entity) {
-        convertEntityNode(migratedData as unknown as EntityProperties);
-    } else if (haConfig) {
-        convertEventNode(migratedData as unknown as EntityProperties, haConfig);
-    }
-
-    let key: keyof HassNodeProperties;
-    for (key in migratedData) {
-        if (migratedData[key] === undefined) {
-            // remove deprecated properties
-            delete node[key];
-        } else {
-            // @ts-expect-error - DefinitelyTyped has properties marked as never
-            node[key] = migratedData[key];
-        }
-    }
-
-    // @ts-expect-error - DefinitelyTyped incorrectly defines the property
-    node.changed = true;
-    RED.editor.updateNodeProperties(node);
+    const upgrade = upgradeEditorNode(node);
     refreshUpgradeButton();
 
-    return node;
+    return upgrade;
+}
+
+function notifyNotUpdated(
+    failures: {
+        node: EditorNodeInstance<HassNodeProperties>;
+        warning: string;
+    }[],
+) {
+    const message = document.createElement('div');
+    const heading = message.appendChild(document.createElement('p'));
+    heading.textContent = i18n('home-assistant.ui.migrations.not_updated');
+    const list = message.appendChild(document.createElement('ul'));
+    for (const { node, warning } of failures) {
+        const item = list.appendChild(document.createElement('li'));
+        item.textContent = `${RED.utils.getNodeLabel(node, node.id)}: ${warning}`;
+    }
+    RED.notify(message as any, 'warning');
 }
 
 function getOldNodes() {
@@ -113,9 +100,17 @@ function getOldNodes() {
 function migrateAllNodes() {
     // Get all nodes then iterate over them to avoid stopping if one is removed
     const nodes = getOldNodes();
-    nodes.forEach((n) => migrateNode(n));
+    const failures = nodes.flatMap((node) => {
+        const { warning } = migrateNode(node);
+
+        return warning ? [{ node, warning }] : [];
+    });
     RED.nodes.dirty(true);
-    RED.notify(i18n('home-assistant.ui.migrations.all_nodes_updated'));
+    if (failures.length) {
+        notifyNotUpdated(failures);
+    } else {
+        RED.notify(i18n('home-assistant.ui.migrations.all_nodes_updated'));
+    }
     RED.view.redraw();
 }
 
@@ -233,7 +228,7 @@ function toUpgradeNode(
                 : paletteLabel) ?? type,
         flowId: isConfigNode(node) ? undefined : node.z,
         conversion: getConversion(
-            node as unknown as Parameters<typeof getConversion>[0],
+            RED.nodes.convertNode(node, false) as unknown as FlowNode,
         ),
     };
 }

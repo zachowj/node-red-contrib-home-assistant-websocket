@@ -1,6 +1,9 @@
 // 16 hex characters, the shape of a Node-RED id. The same old id always gives
 // the same new one, so that importing a second upgrade doesn't add nodes.
-export function deriveId(oldId: string, taken: Set<string>): string {
+export function deriveId(
+    oldId: string,
+    taken: Pick<Set<string>, 'has'>,
+): string {
     for (let salt = 0; ; salt++) {
         let a = 0x811c9dc5;
         let b = 0x01000193;

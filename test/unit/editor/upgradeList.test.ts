@@ -8,42 +8,38 @@ import {
 } from '../../../src/editor/upgradeList';
 
 describe('getConversion', () => {
+    const entity = (entityType: string) => ({
+        id: 'e1',
+        type: NodeType.Entity,
+        version: 3,
+        config: [],
+        entityType,
+    });
+    const exposed = {
+        id: 'c1',
+        type: NodeType.EventsState,
+        version: 4,
+        exposeToHomeAssistant: true,
+        haConfig: [],
+    };
+
     it.each([
         ['sensor', NodeType.Sensor],
         ['binary_sensor', NodeType.BinarySensor],
         ['switch', NodeType.Switch],
-    ])('converts a %s entity node', (entityType, expected) => {
-        expect(getConversion({ type: NodeType.Entity, entityType })).toBe(
-            expected,
-        );
+    ])('names what a %s entity node becomes', (entityType, expected) => {
+        expect(getConversion(entity(entityType))).toBe(expected);
     });
 
-    it('gives an exposed event node an entity config', () => {
-        expect(
-            getConversion({
-                type: NodeType.EventsState,
-                exposeToHomeAssistant: true,
-                haConfig: [],
-            }),
-        ).toBe(NodeType.EntityConfig);
-    });
-
-    it('gives an old device node an entity config', () => {
-        expect(
-            getConversion({
-                type: NodeType.Device,
-                version: 0,
-                haConfig: [],
-            }),
-        ).toBe(NodeType.EntityConfig);
+    it('says that an exposed event node gets an entity config', () => {
+        expect(getConversion(exposed)).toBe(NodeType.EntityConfig);
     });
 
     it.each([
-        { type: NodeType.EventsState, haConfig: [] },
-        { type: NodeType.Device, version: 1, haConfig: [] },
-        { type: NodeType.EventsState, exposeToHomeAssistant: true },
-        { type: NodeType.Action, exposeToHomeAssistant: true, haConfig: [] },
-    ])('only bumps the version of $type', (node) => {
+        ['only bumps its version', { ...exposed, haConfig: undefined }],
+        ['is from a newer release', { ...exposed, version: 99 }],
+        ['would fail to upgrade', entity('climate')],
+    ])('names no conversion for a node that %s', (_, node) => {
         expect(getConversion(node)).toBeUndefined();
     });
 });
