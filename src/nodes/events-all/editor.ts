@@ -3,6 +3,7 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
@@ -43,7 +44,7 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('serverEventsVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.EventsAll) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

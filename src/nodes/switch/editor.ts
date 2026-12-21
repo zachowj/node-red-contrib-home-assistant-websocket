@@ -1,4 +1,5 @@
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef } from 'node-red';
 
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -11,8 +12,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface SwitchEditorNodeProperties extends HassNodeProperties {
     enableInput: boolean;
@@ -35,7 +34,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     defaults: {
         name: { value: '' },
-        version: { value: RED.settings.get('haSwitchVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Switch) },
         debugenabled: { value: false },
         inputs: { value: 0 },
         outputs: { value: 2 },

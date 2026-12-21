@@ -5,7 +5,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -23,8 +24,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { CalendarEventType } from './const';
-
-declare const RED: EditorRED;
 
 interface EventsCalendarEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -55,7 +54,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
         labelStyle: ha.labelStyle,
         defaults: {
             name: { value: '' },
-            version: { value: RED.settings.get('haEventsCalendarVersion', 0) },
+            version: { value: getCurrentVersion(NodeType.EventsCalendar) },
             server: { value: '', type: NodeType.Server, required: true },
             exposeAsEntityConfig: {
                 value: '',

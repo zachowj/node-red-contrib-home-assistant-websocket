@@ -3,7 +3,8 @@ import '@ha-websocket/editor-components/components/NREditableList/NREditableList
 
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { html } from '@ha-websocket/editor-components/template';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
@@ -14,8 +15,6 @@ import { i18n } from '../../editor/i18n';
 import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface ZoneEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -53,7 +52,7 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haZoneVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Zone) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

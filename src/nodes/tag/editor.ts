@@ -4,7 +4,8 @@ import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRSelectItem } from '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 import { html } from '@ha-websocket/editor-components/template';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TAGS_ALL } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -23,8 +24,6 @@ import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
 import { HassTag } from '../../types/home-assistant';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface TagEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -52,7 +51,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haTagVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Tag) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

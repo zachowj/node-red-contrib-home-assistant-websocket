@@ -1,4 +1,5 @@
-import { EditorNodeDef, EditorNodeInstance, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeInstance } from 'node-red';
 
 import {
     COMPANION_MIN_VERSION_INPUT_ENTITY,
@@ -19,8 +20,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface TimeEntityEditorNodeProperties extends HassNodeProperties {
     available: string;
@@ -46,7 +45,7 @@ const TimeEntityEditor: EditorNodeDef<TimeEntityEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     defaults: {
         name: { value: '' },
-        version: { value: RED.settings.get('haTimeEntityVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.TimeEntity) },
         debugenabled: { value: false },
         inputs: { value: 0 },
         outputs: { value: 1 },

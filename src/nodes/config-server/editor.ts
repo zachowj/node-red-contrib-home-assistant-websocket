@@ -7,9 +7,11 @@ import type { NRCombobox } from '@ha-websocket/editor-components/components/NRCo
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { ListboxItem } from '@ha-websocket/editor-components/components/NRListbox/NRListbox';
 import { html } from '@ha-websocket/editor-components/template';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { SelectorType } from '../../common/const';
+import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
@@ -51,7 +53,7 @@ const ConfigServerEditor: EditorNodeDef<
     category: NodeCategory.Config,
     defaults: {
         name: { value: 'Home Assistant', required: false },
-        version: { value: RED.settings.get('serverVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Server) },
         addon: { value: false },
         rejectUnauthorizedCerts: { value: true },
         ha_boolean: { value: ['y', 'yes', 'true', 'on', 'home', 'open'] },

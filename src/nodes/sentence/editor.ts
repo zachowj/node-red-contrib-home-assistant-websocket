@@ -2,7 +2,8 @@ import '@ha-websocket/editor-components/components/NREditableList/NREditableList
 
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { html } from '@ha-websocket/editor-components/template';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -19,8 +20,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { SentenceMode, SentenceResponseType } from './const';
-
-declare const RED: EditorRED;
 
 interface SentenceEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -50,7 +49,7 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haSentenceVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Sentence) },
         inputs: { value: 0 },
         outputs: { value: 1 },
         exposeAsEntityConfig: {

@@ -1,4 +1,5 @@
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
@@ -12,8 +13,6 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface WebhookEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -68,7 +67,7 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haWebhookVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Webhook) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

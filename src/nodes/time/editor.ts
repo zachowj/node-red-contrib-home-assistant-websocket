@@ -7,7 +7,8 @@ import type { NRCompoundField } from '@ha-websocket/editor-components/components
 import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import {
     EntityStateCastType,
@@ -29,8 +30,6 @@ import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface TimeEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -79,7 +78,7 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haTimeVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Time) },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

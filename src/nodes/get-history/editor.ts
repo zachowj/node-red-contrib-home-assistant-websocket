@@ -5,7 +5,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
@@ -14,8 +15,6 @@ import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
-
-declare const RED: EditorRED;
 
 interface GetHistoryEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -64,7 +63,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('apiGetHistoryVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.GetHistory) },
         startDate: { value: '' },
         endDate: { value: '' },
         entityId: { value: '' },

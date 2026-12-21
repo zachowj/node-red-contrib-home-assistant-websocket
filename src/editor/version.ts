@@ -1,3 +1,4 @@
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
@@ -148,27 +149,8 @@ export function migrateAllNodesConfirm() {
     });
 }
 
-// Turn string into camel case and append the string 'Version'
-function capitalizeNodeType(type: string) {
-    const str = type
-        .split('-')
-        .reduce(
-            (acc: string[], cur, index) =>
-                acc.concat(
-                    `${index ? cur[0].toUpperCase() : cur[0]}${cur.slice(1)}`,
-                ),
-            [],
-        )
-        .join('');
-
-    return `${str}Version`;
-}
-
 export function isCurrentVersion(node: EditorNodeInstance<HassNodeProperties>) {
-    const currentVersion = RED.settings.get<number>(
-        capitalizeNodeType(node.type as unknown as string),
-        -1,
-    );
+    const currentVersion = getCurrentVersion(node.type as unknown as NodeType);
 
     // coonfig nodes don't have default vaules set yet at this point
     const nodeVersion =

@@ -2,6 +2,18 @@
     <div>
         <p>
             <label>
+                <input type="checkbox" v-model="upgrade" /> Upgrade to current
+                schema
+            </label>
+        </p>
+        <p>
+            <label>
+                <input type="checkbox" v-model="removeData" /> Remove server and
+                location data (for sharing)
+            </label>
+        </p>
+        <p v-if="removeData" class="suboption">
+            <label>
                 <input type="checkbox" v-model="replaceServerId" /> Replace Home
                 Assistant server id
             </label>
@@ -14,6 +26,10 @@
                 />
             </span>
         </p>
+        <p v-if="upgrade && removeData" class="notice">
+            Upgrading your own flow? Untick 'Remove server and location data' to
+            keep your server and location settings.
+        </p>
 
         <textarea
             v-model="before"
@@ -22,7 +38,7 @@
 
         <button v-on:click="scrub">Scrub</button>
         <transition name="fade">
-            <span v-if="showError" class="popup error">Invalid JSON</span>
+            <span v-if="showError" class="popup error">{{ error }}</span>
         </transition>
 
         <textarea v-model="after" ref="copyme"></textarea>
@@ -31,45 +47,56 @@
         <transition name="fade">
             <span v-if="showCopied" class="popup copied">Copied</span>
         </transition>
+
+        <div v-if="report">
+            <h3>Upgrade summary</h3>
+            <p>
+                Before importing, update
+                node-red-contrib-home-assistant-websocket to version
+                {{ version }} or later.
+            </p>
+            <p v-if="report.some((entry) => entry.kind === 'converted')">
+                Nodes were converted and have new ids. Paste the whole tab, or
+                reconnect the wires into them from nodes you didn't paste.
+            </p>
+            <ul>
+                <li v-for="{ kind, count } in counts" :key="kind">
+                    {{ kind }}: {{ count }}
+                </li>
+            </ul>
+            <table v-if="report.length">
+                <thead>
+                    <tr>
+                        <th>Result</th>
+                        <th>Node id</th>
+                        <th>Name</th>
+                        <th>From</th>
+                        <th>To</th>
+                        <th>Warning</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="entry in report" :key="entry.kind + entry.id">
+                        <td>{{ entry.kind }}</td>
+                        <td>{{ entry.id }}</td>
+                        <td>{{ entry.name }}</td>
+                        <td>{{ entry.from }}</td>
+                        <td>{{ entry.to }}</td>
+                        <td>{{ entry.warning }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 </template>
 
 <script>
-const haNodes = [
-    'ha-api',
-    'api-call-service',
-    'api-current-state',
-    'ha-device',
-    'ha-entity',
-    'server-events',
-    'server-state-changed',
-    'ha-fire-event',
-    'ha-get-entities',
-    'api-get-history',
-    'poll-state',
-    'api-render-template',
-    'ha-select',
-    'ha-sentence',
-    'trigger-state',
-    'ha-tag',
-    'ha-time',
-    'ha-wait-until',
-    'ha-webhook',
-    'ha-zone',
+import { NodeType, upgradeFlow } from '@ha-websocket/migrations';
 
-    'server',
-    'ha-device-config',
-    'ha-entity-config',
+import { version } from '../../../package.json';
 
-    'ha-binary-sensor',
-    'ha-button',
-    'ha-number',
-    'ha-sensor',
-    'ha-switch',
-    'ha-text',
-    'ha-time-entity',
-    'ha-update-config',
-];
+const haNodes = Object.values(NodeType);
+const kinds = ['migrated', 'converted', 'added', 'skipped', 'failed'];
 
 export default {
     data: function () {
@@ -78,24 +105,54 @@ export default {
             before: '',
             replaceServerId: '',
             serverId: '',
+            upgrade: false,
+            removeData: true,
+            report: null,
+            version,
+            error: '',
             showCopied: false,
             showError: false,
         };
     },
+    computed: {
+        counts() {
+            return kinds.map((kind) => ({
+                kind,
+                count: this.report.filter((entry) => entry.kind === kind)
+                    .length,
+            }));
+        },
+    },
     methods: {
+        fail(message) {
+            this.error = message;
+            this.after = '';
+            this.showError = true;
+            setTimeout(() => {
+                this.showError = false;
+            }, 1500);
+        },
         scrub: function (event) {
+            this.report = null;
             let json;
             try {
                 json = JSON.parse(this.before);
             } catch (e) {
-                this.showError = true;
-                setTimeout(() => {
-                    this.showError = false;
-                }, 1500);
+                this.fail('Invalid JSON');
                 return;
             }
             this.showError = false;
-            let i = json.length;
+            // Upgrade first, so that added nodes are scrubbed too
+            if (this.upgrade) {
+                const result = upgradeFlow(json);
+                if (result.error) {
+                    this.fail('Invalid flow');
+                    return;
+                }
+                json = result.flow;
+                this.report = result.report;
+            }
+            let i = this.removeData ? json.length : 0;
             while (i--) {
                 const type = json[i].type;
                 if (type === 'server') {
@@ -149,9 +206,9 @@ textarea {
 }
 
 button {
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen,
-        Ubuntu, Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-        sans-serif;
+    font-family:
+        -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu,
+        Cantarell, 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
     font-size: 16px !important;
     border-radius: 4px;
     vertical-align: middle;
@@ -169,6 +226,14 @@ button {
 
 button:hover {
     background-color: var(--vp-c-accent-hover);
+}
+
+.suboption {
+    margin-left: 1.5em;
+}
+
+.notice {
+    font-weight: 600;
 }
 
 .fade-leave-active {

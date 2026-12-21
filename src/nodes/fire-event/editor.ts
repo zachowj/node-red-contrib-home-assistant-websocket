@@ -3,7 +3,8 @@ import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
+import { getCurrentVersion } from '@ha-websocket/migrations';
+import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import { dataValidator } from '../../editor/data-validator';
@@ -12,8 +13,6 @@ import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
-
-declare const RED: EditorRED;
 
 interface FireEventEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -38,7 +37,7 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
     defaults: {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
-        version: { value: RED.settings.get('haFireEventVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.FireEvent) },
         event: { value: '' },
         data: {
             value: '',

@@ -6,10 +6,10 @@ import type { NRCompoundField } from '@ha-websocket/editor-components/components
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { html } from '@ha-websocket/editor-components/template';
+import { getCurrentVersion } from '@ha-websocket/migrations';
 import {
     EditorNodeDef,
     EditorNodeInstance,
-    EditorRED,
     EditorWidgetTypedInputType,
 } from 'node-red';
 
@@ -35,8 +35,6 @@ import {
     OutputProperty,
 } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-declare const RED: EditorRED;
 
 interface EntityAttribute {
     property: string;
@@ -105,7 +103,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
             filter: (config) => config.entityType === 'sensor',
             required: true,
         },
-        version: { value: RED.settings.get('haSensorVersion', 0) },
+        version: { value: getCurrentVersion(NodeType.Sensor) },
         state: { value: 'payload' },
         stateType: { value: 'msg' },
         available: {

@@ -41,3 +41,11 @@ _Avoid_: deprecated, obsolete
 **Migration**:
 One versioned step that brings a single node's stored config from one schema version to the next. A node's migrations run in order until it reaches its current version.
 _Avoid_: schema update, upgrade (for a single step)
+
+**Conversion**:
+An upgrade that a migration can't express because it changes more than one node's config: replacing a node with a different node type, or adding a new node (such as an entity config) beside it.
+_Avoid_: transform, entity migration
+
+**Flow upgrade**:
+Bringing every Home Assistant node in a flow to its current schema by applying all pending migrations and conversions.
+_Avoid_: scrub (the Scrubber can run a flow upgrade, but scrubbing is removing server references and location data)
