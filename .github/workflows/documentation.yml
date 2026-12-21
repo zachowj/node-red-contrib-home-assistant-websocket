@@ -17,6 +17,14 @@ jobs:
         with:
           ref: ${{ github.event.inputs.branch }}
           fetch-depth: 0 # For last-updated time
+      - name: Checkout the integration docs
+        uses: actions/checkout@v7
+        with:
+          repository: zachowj/hass-node-red
+          ref: main
+          path: .integration-docs
+      - name: Copy the integration docs into the site
+        run: cp -r .integration-docs/docs docs/guide/custom_integration
       - name: Install pnpm
         uses: pnpm/action-setup@v6
       - name: Setup Node
