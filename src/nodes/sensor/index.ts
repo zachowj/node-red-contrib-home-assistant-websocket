@@ -1,5 +1,3 @@
-import { NodeDef } from 'node-red';
-
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import {
     SensorBaseNode,
@@ -20,7 +18,7 @@ export interface SensorNode extends SensorBaseNode {
     config: SensorNodeProperties;
 }
 
-export default function Sensor(this: SensorNode, config: NodeDef) {
+export default function Sensor(this: SensorNode, config: SensorNodeProperties) {
     createNode(this, config);
 
     this.config = migrate(config);

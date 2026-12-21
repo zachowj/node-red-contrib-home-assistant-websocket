@@ -22,7 +22,7 @@ export interface ButtonNode extends BaseNode {
 
 export default function buttonNode(
     this: ButtonNode,
-    config: EntityBaseNodeProperties,
+    config: ButtonNodeProperties,
 ) {
     createNode(this, config);
     this.config = migrate(config);

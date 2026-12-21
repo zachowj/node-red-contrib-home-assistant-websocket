@@ -1,5 +1,3 @@
-import { NodeDef } from 'node-red';
-
 import { RED } from '../../globals';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -9,13 +7,18 @@ import { BaseNode, BaseNodeConfig } from '../../types/nodes';
 import Sensor from './sensor-controller';
 import Switch from './switch-controller';
 
+type EntityNodeProperties = BaseNodeConfig & {
+    entityType: string;
+};
+
 interface EntityNode extends BaseNode {
-    config: BaseNodeConfig & {
-        entityType: string;
-    };
+    config: EntityNodeProperties;
 }
 
-export default function entityNode(this: EntityNode, config: NodeDef) {
+export default function entityNode(
+    this: EntityNode,
+    config: EntityNodeProperties,
+) {
     createNode(this, config);
 
     this.config = migrate(config);

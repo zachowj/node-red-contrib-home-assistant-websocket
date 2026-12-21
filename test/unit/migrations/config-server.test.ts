@@ -1,11 +1,6 @@
+import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import migrations from '@ha-websocket/migrations/nodes/config-server';
 import { beforeAll, describe, expect, it } from 'vitest';
-
-import {
-    isMigrationArray,
-    migrate,
-    Migration,
-} from '../../../src/helpers/migrate';
-import migrations from '../../../src/nodes/config-server/migrations';
 
 isMigrationArray(migrations);
 

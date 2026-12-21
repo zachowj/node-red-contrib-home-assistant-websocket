@@ -1,12 +1,7 @@
+import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import migrations from '@ha-websocket/migrations/nodes/time';
 import { merge } from 'lodash';
 import { beforeAll, describe, expect, it } from 'vitest';
-
-import {
-    isMigrationArray,
-    migrate,
-    Migration,
-} from '../../../src/helpers/migrate';
-import migrations from '../../../src/nodes/time/migrations';
 
 isMigrationArray(migrations);
 

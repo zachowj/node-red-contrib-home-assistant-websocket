@@ -28,6 +28,10 @@ const LOCALES_DIR = 'locales';
 const RESOURCES_DIR = 'resources';
 const SRC_DIR = 'src';
 const EDITOR_COMPONENTS_SRC_DIR = 'packages/editor-components/src';
+const MIGRATIONS_SRC_DIR = 'packages/migrations/src';
+// The one server file that is bundled: it pulls in the migrations package,
+// which the published package doesn't ship as a dependency
+const BUNDLED_SOURCE_FILE = `${SRC_DIR}/helpers/migrate.ts`;
 const RESOURCE_PATH = 'resources/node-red-contrib-home-assistant-websocket';
 const RESOURCE_FILES = [
     `<script src="${RESOURCE_PATH}/handlebars.min-v4.7.8.js"></script>`,
@@ -423,19 +427,31 @@ const buildSourceFiles = async () => {
     const includePatterns = tsconfig.include || [];
     const excludePatterns = tsconfig.exclude || [];
     const entryPoints = await fastGlob(includePatterns, {
-        ignore: excludePatterns,
+        ignore: [...excludePatterns, `./${BUNDLED_SOURCE_FILE}`],
     });
 
-    await esbuild.build({
-        entryPoints,
-        outdir: DIST_DIR,
-        bundle: false,
+    const options = {
         minify: true,
         platform: 'node',
         format: 'cjs',
         sourcemap: isDevMode, // Enable source maps in dev mode
         tsconfig: tsconfigPath,
-    });
+    };
+
+    await Promise.all([
+        esbuild.build({
+            ...options,
+            entryPoints,
+            outdir: DIST_DIR,
+            bundle: false,
+        }),
+        esbuild.build({
+            ...options,
+            entryPoints: [BUNDLED_SOURCE_FILE],
+            outfile: `${DIST_DIR}/helpers/migrate.js`,
+            bundle: true,
+        }),
+    ]);
 };
 
 // Track which icon files were copied to avoid redundant operations
@@ -620,12 +636,13 @@ const startDevServer = () => {
                     } else {
                         browserReloadRequired = false;
                     }
+                } else if (filePath.startsWith(MIGRATIONS_SRC_DIR)) {
+                    // Bundled into both the editor and the server
+                    invalidateCache(['html', 'markdown']);
+                    await buildEditorFiles();
+                    await buildSourceFiles();
                 } else if (filePath.endsWith('.ts')) {
-                    if (/^src\/nodes\/[^/]+\/migrations\.ts$/.test(filePath)) {
-                        invalidateCache(['html', 'markdown']);
-                        await buildEditorFiles();
-                        await buildSourceFiles();
-                    } else if (
+                    if (
                         /^src\/nodes\/[^/]+\/editor\/.+$/.test(filePath) ||
                         /^src\/nodes\/[^/]+\/editor\..+$/.test(filePath) ||
                         /^src\/editor\/.+$/.test(filePath) ||
@@ -679,6 +696,7 @@ const startDevServer = () => {
         RESOURCES_DIR,
         SRC_DIR,
         EDITOR_COMPONENTS_SRC_DIR,
+        MIGRATIONS_SRC_DIR,
     ];
 
     const watcher = chokidar.watch(watchPaths, {

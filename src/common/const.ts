@@ -1,12 +1,4 @@
-export enum IdSelectorType {
-    Floor = 'floor',
-    Area = 'area',
-    Device = 'device',
-    Entity = 'entity',
-    Label = 'label',
-    Substring = 'substring',
-    Regex = 'regex',
-}
+export { IdSelectorType } from '../helpers/migrate';
 
 export enum SelectorType {
     Id = 'id',

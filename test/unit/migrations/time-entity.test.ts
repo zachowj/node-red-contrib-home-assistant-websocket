@@ -1,8 +1,8 @@
+import { migrate } from '@ha-websocket/migrations';
 import { describe, expect, it } from 'vitest';
 
 import { NodeType } from '../../../src/const';
 import { getExposedSettings } from '../../../src/helpers/exposed-settings';
-import { migrate } from '../../../src/helpers/migrate';
 
 describe('Migrations - Time Entity Node', function () {
     it('should add the availability settings to a version 0 node', function () {
