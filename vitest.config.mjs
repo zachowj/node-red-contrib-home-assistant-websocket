@@ -12,7 +12,8 @@ export default defineConfig({
         ],
         coverage: {
             provider: 'v8',
-            reporter: ['html', 'lcov'],
+            reporter: ['html', 'lcov', 'text-summary'],
+            include: ['src/**', 'packages/*/src/**'],
         },
     },
 });
