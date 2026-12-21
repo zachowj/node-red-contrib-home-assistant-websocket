@@ -24,7 +24,9 @@ import switchMigration from '../nodes/switch/migrations';
 import tag from '../nodes/tag/migrations';
 import text from '../nodes/text/migrations';
 import time from '../nodes/time/migrations';
+import timeEntity from '../nodes/time-entity/migrations';
 import triggerState from '../nodes/trigger-state/migrations';
+import updateConfig from '../nodes/update-config/migrations';
 import waitUntil from '../nodes/wait-until/migrations';
 import webhook from '../nodes/webhook/migrations';
 import zone from '../nodes/zone/migrations';
@@ -34,7 +36,7 @@ export interface Migration {
     up: (node: any) => any;
 }
 
-const nodeTypeTranslation: Partial<Record<NodeType, Migration[]>> = {
+export const migrationsByType: Partial<Record<NodeType, Migration[]>> = {
     [NodeType.API]: api,
     [NodeType.BinarySensor]: binarySensor,
     [NodeType.Action]: action,
@@ -58,15 +60,17 @@ const nodeTypeTranslation: Partial<Record<NodeType, Migration[]>> = {
     [NodeType.Sentence]: sentence,
     [NodeType.Switch]: switchMigration,
     [NodeType.TriggerState]: triggerState,
+    [NodeType.UpdateConfig]: updateConfig,
     [NodeType.Tag]: tag,
     [NodeType.Text]: text,
     [NodeType.Time]: time,
+    [NodeType.TimeEntity]: timeEntity,
     [NodeType.WaitUntil]: waitUntil,
     [NodeType.Webhook]: webhook,
     [NodeType.Zone]: zone,
 };
 
-type NodeTypeKey = keyof typeof nodeTypeTranslation;
+type NodeTypeKey = keyof typeof migrationsByType;
 
 export function migrate(schema: any): any {
     const currentVersion = getCurrentVersion(
@@ -103,7 +107,7 @@ function findMigration(
 }
 
 function getMigrationsByType(nodeType: NodeTypeKey): Migration[] | undefined {
-    return nodeTypeTranslation[nodeType];
+    return migrationsByType[nodeType];
 }
 
 export function getCurrentVersion(nodeType: NodeTypeKey): number {
