@@ -18,8 +18,8 @@ import {
     EntityBaseNodeProperties,
     OutputProperty,
 } from '../../types/nodes';
-import TextOutputController from '../text/TextOutputController';
 import TimeEntityController from './TimeEntityController';
+import TimeEntityOutputController from './TimeEntityOutputController';
 
 export interface TimeEntityNodeProperties extends EntityBaseNodeProperties {
     mode: ValueIntegrationMode;
@@ -136,7 +136,7 @@ export default function timeEntityNode(
                 serverConfigNode,
             });
 
-            const controller = new TextOutputController({
+            const controller = new TimeEntityOutputController({
                 node: this,
                 ...controllerDeps,
             });
