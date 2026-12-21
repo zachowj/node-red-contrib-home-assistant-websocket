@@ -26,7 +26,6 @@ example properties:
 example values for the property:
 
 - <code>2020-12-31T02:47:54.837Z</code>
-- <code>1609382842709</code>
 - <code>13:40</code>
 - <code>23:59:02</code>
 
@@ -42,12 +41,6 @@ A negative or positive number that will be added to the scheduled time.
 
 When selected the time to trigger will be random selected from the scheduled time to the +/- offset.
 
-### Payload
-
-- Type: `string | number | boolean | object`
-
-The payload is fully customizable. The default will be a JSONata expression that outputs the entity state.
-
 ### Repeat Daily
 
 - Type: `boolean`
@@ -58,18 +51,8 @@ If selected the node will only use the time portion of the date string to schedu
 
 ## Outputs
 
-### topic
+The message is built from the [output properties](/guide/output-properties.md). By default:
 
-- Type: `string`
-
-The entity id in the configuration.
-
-### payload
-
-- Type: `string | number | boolean | object`
-
-### data
-
-- Type: `object`
-
-The entity object of the entity in the configuration.
+- `msg.payload`: the state of the entity
+- `msg.data`: the entity object
+- `msg.topic`: the entity id
