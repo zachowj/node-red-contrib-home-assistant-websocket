@@ -17,3 +17,6 @@ docs/.vuepress/.temp
 
 # Local agent specs and tickets (agents/issue-tracker.md)
 .scratch/
+
+# Copied from zachowj/hass-node-red docs/ by the documentation workflow
+docs/guide/custom_integration/
