@@ -106,7 +106,7 @@
     "husky": "^9.1.7",
     "jquery": "^3.8.0",
     "jsdom": "^29.1.1",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "markdown-it": "^14.3.4",
     "markdown-it-container": "^4.0.0",
     "markdown-it-inline-comments": "^1.0.1",
