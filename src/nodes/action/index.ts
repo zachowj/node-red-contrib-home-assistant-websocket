@@ -1,7 +1,6 @@
 import Joi from 'joi';
 
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import { inputErrorHandler } from '../../common/errors/inputErrorHandler';
 import ClientEvents from '../../common/events/ClientEvents';
 import InputService, {
     DataSource,
@@ -138,11 +137,7 @@ export default function actionNode(
     // Handle queue items when HA reconnected and in the running state
     if (this.config.queue !== Queue.None) {
         if (homeAssistant.isHomeAssistantRunning) {
-            try {
-                controller.onClientReady();
-            } catch (e) {
-                inputErrorHandler(e, { status });
-            }
+            controller.onClientReady();
         }
 
         const clientEvents = new ClientEvents({
