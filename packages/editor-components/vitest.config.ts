@@ -39,6 +39,8 @@ export default defineConfig({
                 'src/**/*.spec.ts',
                 'src/**/*.stories.ts',
                 'src/test-helpers/**',
+                // a demo page, not a library component
+                'src/components/ConditionsEditorDemo/**',
             ],
         },
         projects: [

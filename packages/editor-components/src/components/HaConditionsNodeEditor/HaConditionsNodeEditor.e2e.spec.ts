@@ -162,6 +162,206 @@ describe('ha-ws-conditions-node-editor', () => {
         },
     );
 
+    describe('emitted outputs', () => {
+        const emitted = (el: HaConditionsNodeEditor) => {
+            const events: OutputValue[][] = [];
+            el.addEventListener('outputs-changed', (e) =>
+                events.push(
+                    (e as CustomEvent<{ outputs: OutputValue[] }>).detail
+                        .outputs,
+                ),
+            );
+            return events;
+        };
+        const modeSelect = (el: HaConditionsNodeEditor, index: number) =>
+            panels(el)[index].querySelector<HTMLSelectElement>(
+                'select.output-mode',
+            )!;
+        const setMode = async (
+            el: HaConditionsNodeEditor,
+            index: number,
+            mode: string,
+        ) => {
+            const select = modeSelect(el, index);
+            select.value = mode;
+            select.dispatchEvent(new Event('change', { bubbles: true }));
+            await el.updateComplete;
+        };
+
+        it('emits the outputs when one is added and removed', async () => {
+            const el = await mount();
+            const events = emitted(el);
+
+            await clickAdd(el);
+            expect(events).toHaveLength(1);
+            expect(events[0].map((o) => o.title)).toEqual([
+                'Output 1',
+                'Output 2',
+            ]);
+
+            await clickRemove(el, 0);
+            expect(events).toHaveLength(2);
+            expect(events[1].map((o) => o.title)).toEqual(['Output 1']);
+        });
+
+        it('renumbers after removing a middle output, keeping the others', async () => {
+            const el = await mount();
+            await clickAdd(el);
+            await clickAdd(el);
+            const ids = el.outputs.map((o) => o.id);
+            const events = emitted(el);
+
+            await clickRemove(el, 1);
+
+            expect(titles(el)).toEqual(['Output 1', 'Output 2']);
+            expect(el.outputs.map((o) => o.id)).toEqual([ids[0], ids[2]]);
+            expect(events.at(-1)!.map((o) => o.title)).toEqual([
+                'Output 1',
+                'Output 2',
+            ]);
+        });
+
+        it('adds a given output and numbers it last', async () => {
+            const el = await mount();
+            el.addOutput({
+                id: 'given',
+                title: 'ignored',
+                outputMode: 'default',
+                conditions: { condition: 'or', conditions: [] },
+            });
+            await el.updateComplete;
+
+            expect(titles(el)).toEqual(['Output 1', 'Output 2']);
+            expect(el.getValues()[1].conditions).toEqual({
+                condition: 'or',
+                conditions: [],
+            });
+        });
+
+        it('shows output properties only in custom mode', async () => {
+            const el = await mount();
+            const events = emitted(el);
+            expect(panels(el)[0].querySelector('ha-ws-output-properties')).toBe(
+                null,
+            );
+
+            await setMode(el, 0, 'custom');
+            expect(
+                panels(el)[0].querySelector('ha-ws-output-properties'),
+            ).not.toBeNull();
+            expect(events.at(-1)![0]).toMatchObject({
+                outputMode: 'custom',
+                outputProperties: [],
+            });
+
+            await setMode(el, 0, 'default');
+            expect(panels(el)[0].querySelector('ha-ws-output-properties')).toBe(
+                null,
+            );
+            expect(events.at(-1)![0].outputMode).toBe('default');
+            expect(el.getValues()[0]).not.toHaveProperty('outputProperties');
+        });
+
+        it('keeps edited properties when switching back to custom after a reload', async () => {
+            const el = await mount();
+            const props = [
+                {
+                    property: 'payload',
+                    propertyType: 'msg',
+                    value: 'x',
+                    valueType: 'str',
+                },
+            ];
+            el.setValues([
+                {
+                    title: '',
+                    outputMode: 'custom',
+                    outputProperties: props,
+                    conditions: { condition: 'and', conditions: [] },
+                },
+            ]);
+            await el.updateComplete;
+
+            expect(el.getValues()[0].outputProperties).toEqual(props);
+        });
+
+        it('emits edited output properties without leaking the list change', async () => {
+            const el = await mount();
+            await setMode(el, 0, 'custom');
+            const events = emitted(el);
+            let leaked = 0;
+            el.addEventListener('change', () => leaked++);
+            const value = [
+                {
+                    property: 'topic',
+                    propertyType: 'msg',
+                    value: 'a',
+                    valueType: 'str',
+                },
+            ];
+
+            panels(el)[0]
+                .querySelector('ha-ws-output-properties')!
+                .dispatchEvent(
+                    new CustomEvent('change', {
+                        detail: { value },
+                        bubbles: true,
+                        composed: true,
+                    }),
+                );
+            await el.updateComplete;
+
+            expect(leaked).toBe(0);
+            expect(events).toHaveLength(1);
+            expect(events[0][0].outputProperties).toEqual(value);
+            expect(el.getValues()[0].outputProperties).toEqual(value);
+        });
+
+        it('connectedCallback keeps preset outputs instead of adding a default', async () => {
+            const el = document.createElement(
+                'ha-ws-conditions-node-editor',
+            ) as HaConditionsNodeEditor;
+            el.setValues([
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'and', conditions: [] },
+                },
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'or', conditions: [] },
+                },
+            ]);
+            document.body.append(el);
+            await el.updateComplete;
+
+            expect(titles(el)).toEqual(['Output 1', 'Output 2']);
+        });
+
+        it('setting value from a JSON string or ignoring invalid JSON', async () => {
+            const el = await mount();
+            el.value = JSON.stringify([
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'or', conditions: [] },
+                },
+                {
+                    title: '',
+                    outputMode: 'default',
+                    conditions: { condition: 'or', conditions: [] },
+                },
+            ]);
+            await el.updateComplete;
+            expect(titles(el)).toHaveLength(2);
+
+            el.value = '{not json';
+            await el.updateComplete;
+            expect(titles(el)).toHaveLength(2);
+        });
+    });
+
     it('getValues returns the default output without internal ids', async () => {
         const el = await mount();
 
