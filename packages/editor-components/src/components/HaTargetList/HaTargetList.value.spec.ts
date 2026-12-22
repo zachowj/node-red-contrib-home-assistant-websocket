@@ -438,6 +438,77 @@ describe('the match preview', () => {
     });
 });
 
+describe('add controls', () => {
+    const addLabels = (el: HaTargetList) => {
+        const root = el.shadowRoot!.querySelector(
+            'ha-ws-editable-list',
+        )!.shadowRoot!;
+        return [...root.querySelectorAll('button.add, .add button')].map((b) =>
+            b.textContent!.trim(),
+        );
+    };
+
+    it('gives one add button per kind without add-menu', async () => {
+        const { el } = await mount(['entity', 'area'], {});
+        const controls = (
+            el as unknown as { _addControls: () => Record<string, unknown> }
+        )._addControls();
+        expect(controls.addMenu).toBeUndefined();
+        expect(controls.addButtons).toHaveLength(2);
+        expect(addLabels(el).length).toBeGreaterThan(0);
+    });
+
+    it('offers a menu of the kinds allowedIds leaves', async () => {
+        const { el } = await mount(['entity', 'area', 'label'], {});
+        el.addMenu = true;
+        el.allowedIds = { area: [] };
+        await settle(el);
+        const controls = (
+            el as unknown as {
+                _addControls: () => {
+                    addMenu?: { items: { value: string }[] };
+                };
+            }
+        )._addControls();
+        expect(controls.addMenu!.items.map((i) => i.value)).toEqual([
+            'entity',
+            'label',
+        ]);
+    });
+
+    it('falls back to a plain button when one kind is left', async () => {
+        const { el } = await mount(['entity', 'area'], {});
+        el.addMenu = true;
+        el.allowedIds = { area: [] };
+        await settle(el);
+        const controls = (
+            el as unknown as {
+                _addControls: () => {
+                    addMenu?: unknown;
+                    addButtons?: unknown[];
+                };
+            }
+        )._addControls();
+        expect(controls.addMenu).toBeUndefined();
+        expect(controls.addButtons).toHaveLength(1);
+    });
+
+    it('gives a menu with no items when no kind is left', async () => {
+        const { el } = await mount(['entity', 'area'], {});
+        el.addMenu = true;
+        el.allowedIds = { entity: [], area: [] };
+        await settle(el);
+        const controls = (
+            el as unknown as {
+                _addControls: () => {
+                    addMenu?: { items: unknown[] };
+                };
+            }
+        )._addControls();
+        expect(controls.addMenu!.items).toEqual([]);
+    });
+});
+
 describe('cleanTargets', () => {
     it('gives what the node saves: the offered types, deduped, no blanks', async () => {
         const { cleanTargets } = await load();

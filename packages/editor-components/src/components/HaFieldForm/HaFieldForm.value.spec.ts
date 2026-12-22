@@ -79,6 +79,54 @@ describe('ha-ws-field-form', () => {
         expect(includeBox('transition')).toBeNull();
     });
 
+    describe('an emptied or invalid number box', () => {
+        const type = (el: HaFieldForm, name: string, value: unknown) =>
+            el
+                .shadowRoot!.querySelector(`[data-control="${name}"]`)!
+                .dispatchEvent(
+                    new CustomEvent('value-changed', {
+                        detail: { value },
+                        bubbles: true,
+                        composed: true,
+                    }),
+                );
+
+        it('drops a required field when emptied', async () => {
+            const { el, changes } = await mount({
+                transition: { type: 'value', value: 3 },
+            });
+            type(el, 'transition', '');
+            expect(changes).toEqual([{}]);
+        });
+
+        it('sends nothing for an emptied optional field', async () => {
+            const { el, changes } = await mount({
+                brightness: { type: 'value', value: 3 },
+            });
+            type(el, 'brightness', '');
+            type(el, 'brightness', undefined);
+            expect(changes).toEqual([]);
+        });
+
+        it('ignores text that is not a number', async () => {
+            const { el, changes } = await mount({
+                brightness: { type: 'value', value: 3 },
+            });
+            type(el, 'brightness', 'abc');
+            expect(changes).toEqual([]);
+        });
+
+        it('stores a typed number as a number', async () => {
+            const { el, changes } = await mount({
+                brightness: { type: 'value', value: 3 },
+            });
+            type(el, 'brightness', '42');
+            expect(changes.at(-1)).toEqual({
+                brightness: { type: 'value', value: 42 },
+            });
+        });
+    });
+
     it('fires nothing when the host sets the value', async () => {
         const { el, changes, controls } = await mount();
         el.value = { brightness: { type: 'value', value: 5 } };
