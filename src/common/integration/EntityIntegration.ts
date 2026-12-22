@@ -111,11 +111,8 @@ export default class EntityIntegration extends Integration {
 
     protected async onDeviceConfigNodeClose(removed: boolean, done: NodeDone) {
         if (this.registered && this.isIntegrationLoaded && removed) {
-            try {
-                await this.#removeDevice();
-            } catch (err) {
-                done(err as Error);
-            }
+            // Errors are logged by #removeDevice
+            await this.#removeDevice();
         }
         done();
     }
