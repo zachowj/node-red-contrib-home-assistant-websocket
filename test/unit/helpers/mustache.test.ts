@@ -582,6 +582,16 @@ describe('mustache', function () {
     });
 
     describe('CustomContext edge cases', function () {
+        it('should resolve names inside a section', function () {
+            const result = renderTemplate(
+                '{{#items}}{{name}},{{/items}}',
+                { items: [{ name: 'a' }, { name: 'b' }] } as any,
+                null as any,
+                vi.fn(),
+            );
+            expect(result).toBe('a,b,');
+        });
+
         it('should handle deeply nested message properties', function () {
             const mockMessage = {
                 payload: { nested: { deep: { value: 'found' } } },
