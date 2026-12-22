@@ -15,6 +15,8 @@ export interface ScreenshotEntry {
     /** Id of the node whose edit dialog is captured. */
     node: string;
     target: CaptureTarget;
+    /** Display names for ids the flow has from Home Assistant (hashes, not slugs). */
+    names?: Record<string, string>;
 }
 
 export const manifest: ScreenshotEntry[] = [
@@ -23,6 +25,7 @@ export const manifest: ScreenshotEntry[] = [
         flow: 'guides/action_node/mustache_templates_01.json',
         node: '522c54b8de855062',
         target: { kind: 'dialog' },
+        names: { '75a88dfa58844f8aad752dde5bc51fc7': 'Laundry Room' },
     },
     {
         name: 'action_02',

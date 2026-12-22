@@ -168,7 +168,7 @@ describe('migrateExamples', () => {
         expect(result.warnings).toHaveLength(1);
         expect(result.warnings[0]).toContain('e.json');
         expect(result.stale).toEqual([]);
-        expect(result.exitCode).toBe(0);
+        expect(result.stale).toEqual([]);
     });
 
     describe('check mode', () => {
@@ -177,7 +177,6 @@ describe('migrateExamples', () => {
             write('examples/a.json', raw);
             const result = migrateExamples({ root, check: true });
             expect(read('examples/a.json')).toBe(raw);
-            expect(result.exitCode).toBe(1);
             expect(result.stale).toEqual([
                 { file: 'a.json', node: 'a1', type: 'api-call-service' },
             ]);
@@ -185,7 +184,7 @@ describe('migrateExamples', () => {
 
         it('passes when everything is current', () => {
             write('examples/a.json', [CORE_NODE]);
-            expect(migrateExamples({ root, check: true }).exitCode).toBe(0);
+            expect(migrateExamples({ root, check: true }).stale).toEqual([]);
         });
 
         it('ignores stale historical examples', () => {
@@ -195,7 +194,7 @@ describe('migrateExamples', () => {
                 check: true,
                 historical: ['h.json'],
             });
-            expect(result.exitCode).toBe(0);
+            expect(result.stale).toEqual([]);
         });
     });
 });

@@ -89,9 +89,10 @@ describe('buildDocsSeed', () => {
     });
 
     it('names ids that the examples use as Home Assistant generated them', () => {
-        const { areas } = buildDocsSeed([
-            action({ areaId: ['75a88dfa58844f8aad752dde5bc51fc7'] }),
-        ]);
+        const { areas } = buildDocsSeed(
+            [action({ areaId: ['75a88dfa58844f8aad752dde5bc51fc7'] })],
+            { '75a88dfa58844f8aad752dde5bc51fc7': 'Laundry Room' },
+        );
 
         expect(areas[0].name).toBe('Laundry Room');
     });

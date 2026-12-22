@@ -48,7 +48,6 @@ export interface MigrateExamplesResult {
     report: Record<string, string[]>;
     warnings: string[];
     stale: StaleNode[];
-    exitCode: number;
 }
 
 function walk(dir: string, ext: string): string[] {
@@ -155,7 +154,6 @@ export function migrateExamples({
         report: Object.fromEntries(Object.entries(report).sort()),
         warnings,
         stale: check ? stale : [],
-        exitCode: check && stale.length > 0 ? 1 : 0,
     };
 }
 
@@ -170,10 +168,9 @@ function main(argv: string[]): number {
         for (const { file, node, type } of result.stale) {
             console.error(`stale: examples/${file}: ${type} node ${node}`);
         }
-        if (result.exitCode) {
-            console.error('Run `pnpm docs:examples` to migrate the examples.');
-        }
-        return result.exitCode;
+        if (result.stale.length === 0) return 0;
+        console.error('Run `pnpm docs:examples` to migrate the examples.');
+        return 1;
     }
 
     if (result.changed.length === 0) {

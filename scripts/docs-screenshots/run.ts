@@ -151,7 +151,7 @@ async function main(theme: ThemeName) {
             });
             await recordComms(page);
             await loadEditor(page);
-            const seed = buildDocsSeed(readFlow(entry));
+            const seed = buildDocsSeed(readFlow(entry), entry.names);
             await subscribed(page, Object.keys(seed));
             await publishComms(page, seed);
             await openNode(page, entry.node);
