@@ -70,22 +70,14 @@ export default function createSocket({
         // If auth_ok has not arrived in time, tear the socket down. terminate()
         // (not close()) guarantees a prompt 'close' even on a wedged, half-open
         // socket whose peer will never complete a closing handshake.
-        let authTimeout: ReturnType<typeof setTimeout> | undefined = setTimeout(
-            () => {
-                debug(
-                    '[Auth Phase] auth handshake timed out after %dms, terminating',
-                    AUTH_TIMEOUT,
-                );
-                socket.terminate();
-            },
-            AUTH_TIMEOUT,
-        );
-        const clearAuthTimeout = () => {
-            if (authTimeout) {
-                clearTimeout(authTimeout);
-                authTimeout = undefined;
-            }
-        };
+        const authTimeout = setTimeout(() => {
+            debug(
+                '[Auth Phase] auth handshake timed out after %dms, terminating',
+                AUTH_TIMEOUT,
+            );
+            socket.terminate();
+        }, AUTH_TIMEOUT);
+        const clearAuthTimeout = () => clearTimeout(authTimeout);
 
         const onOpen = async () => {
             try {
