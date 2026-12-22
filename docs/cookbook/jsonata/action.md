@@ -107,7 +107,7 @@ The _Action_ node can accept from one to all of the UI parameters in msg.payload
 
 **Example:** Get notified when lights or switches are left on when you leave.
 
-This example uses JSONata in two places in the _Events: state_ node. The state value test is a JSONata expression that must return true for the node to output a message (upper output). This code selects an array of all entity states for entities starting with 'person', and will return `true` if this array contains one or more with state "home". The expression will therefore only return `false` when no-one is home, and we can use the lower (condition fail) output rather than using the JSONata $not() function to look for '_not_ home'.
+This example uses JSONata in two places in the _Events: state_ node. A **JSONata** condition holds an expression that must return true for the node to output a message (upper output). This code selects an array of all entity states for entities starting with 'person', and will return `true` if this array contains one or more with state "home". The expression will therefore only return `false` when no-one is home, and we can use the lower (condition fail) output rather than using the JSONata $not() function to look for '_not_ home'.
 
 ```
 "home" in $entities().*[$substringBefore(entity_id,".")="person"].state

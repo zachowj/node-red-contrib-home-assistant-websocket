@@ -11,7 +11,7 @@ For example, you can use the `homeassistant` domain to turn off lights, switches
 
 ## Using Mustache Templates
 
-Mustache templates can be applied in the domain, service, and entity ID fields, which is especially useful for setting the service based on `msg.payload` or other message properties.
+Mustache templates can be applied in the action and entity ID fields, which is especially useful for setting the action based on `msg.payload` or other message properties.
 
 For instance, you can use [eztimer](https://flows.nodered.org/node/node-red-contrib-eztimer) to set the output of a node to `on` or `off`, and then use that output in the action node to determine the service to use.
 
