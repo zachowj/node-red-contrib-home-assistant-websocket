@@ -1,11 +1,20 @@
 import './HaConditionsEditor.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 
-import type { ConditionNode } from '../../utils/condition-utils.js';
+import type {
+    ConditionNode,
+    LogicalCondition,
+} from '../../utils/condition-utils.js';
 import type { NRMenu } from '../NRMenu/NRMenu.js';
 import type { HaConditionsEditor } from './HaConditionsEditor.js';
+
+declare module 'vitest/browser' {
+    interface BrowserCommands {
+        dragSlowly: (from: string, to: string) => Promise<void>;
+    }
+}
 
 const context = (property: string): ConditionNode => ({
     condition: 'context',
@@ -204,5 +213,76 @@ describe('ha-ws-conditions-editor menus', () => {
             conditions: [{ condition: 'context' }],
         });
         expect(focused(el)).toBe(add);
+    });
+});
+
+describe('ha-ws-conditions-editor drag', () => {
+    const editor = 'ha-ws-conditions-editor';
+    const handle = (n: number) =>
+        `${editor} .condition-row .drag-handle >> nth=${n}`;
+    const row = (n: number) => `${editor} .condition-row >> nth=${n}`;
+
+    async function mountWatched(conditions: ConditionNode[]) {
+        const el = await mount(conditions);
+        const changes: unknown[] = [];
+        el.addEventListener('conditions-changed', (e) =>
+            changes.push((e as CustomEvent).detail.conditions),
+        );
+        // Sortable is set up on the next frame
+        await new Promise(requestAnimationFrame);
+        return { el, changes };
+    }
+
+    it('moves a condition within its group by the handle', async () => {
+        const { el, changes } = await mountWatched([
+            context('a'),
+            context('b'),
+            context('c'),
+        ]);
+
+        await commands.dragSlowly(handle(0), row(2));
+
+        await expect.poll(() => properties(el)).toEqual(['b', 'c', 'a']);
+        expect(changes).toHaveLength(1);
+        expect(all(el, '.condition-row')).toHaveLength(3);
+        expect(all(el, '.sortable-drag-over')).toHaveLength(0);
+    });
+
+    it('moves a condition into a nested group', async () => {
+        const { el, changes } = await mountWatched([
+            context('a'),
+            { condition: 'or', conditions: [context('b')] },
+        ]);
+
+        await commands.dragSlowly(handle(0), row(1));
+
+        await expect
+            .poll(() => (el.getConditions() as LogicalCondition).conditions)
+            .toHaveLength(1);
+        const [group] = (el.getConditions() as LogicalCondition)
+            .conditions as LogicalCondition[];
+        expect(group.condition).toBe('or');
+        expect(
+            group.conditions.map((c) => (c as { property: string }).property),
+        ).toEqual(expect.arrayContaining(['a', 'b']));
+        expect(changes).toHaveLength(1);
+        expect(all(el, '.condition-row')).toHaveLength(2);
+    });
+
+    it('moves a condition into an empty group', async () => {
+        const { el } = await mountWatched([
+            { condition: 'or', conditions: [] },
+            context('a'),
+        ]);
+
+        await commands.dragSlowly(handle(0), `${editor} .empty-state`);
+
+        await expect
+            .poll(() => el.getConditions())
+            .toEqual({
+                condition: 'and',
+                conditions: [{ condition: 'or', conditions: [context('a')] }],
+            });
+        expect(all(el, '.condition-row')).toHaveLength(1);
     });
 });
