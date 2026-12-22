@@ -36,10 +36,19 @@ function generateId(length: number) {
     const possible =
         'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
-    return Array.from(
-        { length },
-        () => possible[Math.floor(Math.random() * possible.length)],
-    ).join('');
+    // The webhook ID is the webhook's only secret, so it needs a CSPRNG.
+    // Reject values past the largest multiple of the alphabet size to avoid
+    // modulo bias.
+    const limit = 256 - (256 % possible.length);
+    let id = '';
+    while (id.length < length) {
+        for (const n of crypto.getRandomValues(new Uint8Array(length))) {
+            if (n < limit && id.length < length) {
+                id += possible[n % possible.length];
+            }
+        }
+    }
+    return id;
 }
 
 // Check that at least one method is enabled
