@@ -59,10 +59,6 @@ export default class PollStateController extends ExposeAsController {
         }
     }
 
-    protected getNodeEntityId() {
-        return this.node.config.entityId;
-    }
-
     public async onTimer() {
         if (this.isEnabled === false) {
             return;

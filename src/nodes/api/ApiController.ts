@@ -63,14 +63,6 @@ export default class ApiController extends InputOutputController<
             if (!path) {
                 throw new InputError('ha-api.error.requires_path');
             }
-            if (
-                !Object.values(ApiMethod).includes(parsedMessage.method.value)
-            ) {
-                throw new InputError([
-                    'ha-api.error.invalid_method',
-                    { method: parsedMessage.method.value },
-                ]);
-            }
 
             const method = parsedMessage.method.value;
             this.debugToClient({ method, path, data });
