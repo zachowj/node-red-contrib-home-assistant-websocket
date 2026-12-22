@@ -910,3 +910,108 @@ describe('ha-ws-conditions-editor path helpers', () => {
         expect((el.value as LogicalCondition).conditions).toHaveLength(2);
     });
 });
+
+describe('ha-ws-conditions-editor fields and buttons', () => {
+    const button = (el: HaConditionsEditor, text: string) =>
+        all<HTMLButtonElement>(el, 'button').find(
+            (b) => b.textContent!.trim() === text,
+        )!;
+
+    const click = async (el: HaConditionsEditor, target: HTMLElement) => {
+        target.click();
+        await el.updateComplete;
+    };
+
+    it('adds an empty AND group with Add Group', async () => {
+        const { el, emitted } = await mount(tree(context('a')));
+
+        await click(el, button(el, '+ Add Group'));
+
+        expect(emitted[0]).toStrictEqual(
+            tree(context('a'), { condition: 'and', conditions: [] }),
+        );
+    });
+
+    it('stores the group operator picked', async () => {
+        const { el, emitted } = await mount(tree(context('a')));
+        const select = all<HTMLSelectElement>(
+            el,
+            'select[aria-label="Group operator"]',
+        )[0];
+
+        select.value = 'or';
+        select.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+
+        expect(emitted[0]).toStrictEqual({
+            condition: 'or',
+            conditions: [context('a')],
+        });
+    });
+
+    it('stores a picked entity, and nothing for the same one', async () => {
+        const leaf = {
+            condition: 'entity',
+            entity: 'light.kitchen',
+            property: 'state',
+            operator: 'is',
+            values: [str('on')],
+        };
+        const { el, emitted } = await mount(tree(leaf));
+
+        await report(el, control(el, 'Entity'), { value: 'light.kitchen' });
+        expect(emitted).toEqual([]);
+
+        await report(el, control(el, 'Entity'), { value: 'light.hall' });
+        expect(emitted[0]).toStrictEqual(
+            tree({ ...leaf, entity: 'light.hall' }),
+        );
+    });
+
+    it('stores the property of a context condition with its type', async () => {
+        const { el, emitted } = await mount(tree(context('a')));
+
+        await report(el, control(el, 'Property'), {
+            type: 'global',
+            value: 'other',
+        });
+
+        expect(emitted[0]).toStrictEqual(
+            tree(context('a', { property: 'other', propertyType: 'global' })),
+        );
+    });
+
+    it('focuses the typed input of a label that is clicked', async () => {
+        const { el } = await mount(tree(context('a')));
+        const label = all<HTMLLabelElement>(
+            el,
+            '.condition-field > label',
+        ).find((l) => l.textContent!.trim() === 'Property')!;
+        const input = label.nextElementSibling as HTMLElement;
+        const focus = vi.spyOn(input, 'focus');
+
+        label.click();
+
+        expect(focus).toHaveBeenCalledOnce();
+    });
+
+    it('adds and removes the values of an operator that takes many', async () => {
+        const { el, emitted } = await mount(
+            tree(context('a', { operator: 'in' })),
+        );
+
+        await click(el, button(el, '+ Add Value'));
+        expect((emitted[0].conditions[0] as BaseCondition).values).toEqual([
+            str('a'),
+            str(''),
+        ]);
+
+        await click(
+            el,
+            all<HTMLButtonElement>(el, 'button[aria-label="Remove value"]')[0],
+        );
+        expect((emitted[1].conditions[0] as BaseCondition).values).toEqual([
+            str(''),
+        ]);
+    });
+});
