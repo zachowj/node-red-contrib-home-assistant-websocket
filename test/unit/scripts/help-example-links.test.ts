@@ -1,4 +1,6 @@
 import * as cheerio from 'cheerio';
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
 import { describe, expect, it } from 'vitest';
 
 // @ts-expect-error plain ESM module shared with build.mjs
@@ -38,5 +40,24 @@ describe('replaceDocsOnlyExamples', () => {
         const html = render('<docsonly><p>docs text</p></docsonly>');
 
         expect(html).toContain('<docsonly><p>docs text</p></docsonly>');
+    });
+});
+
+describe('docs pages with an example flow', () => {
+    // The help panel link points at `#examples`, the id of this heading
+    it('have an "## Examples" heading for the help panel link', () => {
+        const dir = join(__dirname, '../../../docs/node');
+        const pages = readdirSync(dir).filter((file) => file.endsWith('.md'));
+        const withFlow = pages.filter((file) =>
+            readFileSync(join(dir, file), 'utf8').includes('<ExampleFlow'),
+        );
+
+        expect(withFlow.length).toBeGreaterThan(0);
+        for (const file of withFlow) {
+            expect(
+                readFileSync(join(dir, file), 'utf8'),
+                `${file} needs an "## Examples" heading`,
+            ).toMatch(/^## Examples\s*$/m);
+        }
     });
 });

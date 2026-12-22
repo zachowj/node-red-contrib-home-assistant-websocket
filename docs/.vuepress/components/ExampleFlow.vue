@@ -2,11 +2,27 @@
 import { onMounted, ref } from 'vue';
 import { withBase } from 'vuepress/client';
 
-interface NodeDefinition {
-    color: string;
-    icon: string;
-    label: string;
-    inputs: number;
+import type { NodeDefinition } from '../../../scripts/docs-node-definitions';
+
+// One fetch per page load, shared by every example render on the page
+let definitionsRequest: Promise<Record<string, NodeDefinition>> | undefined;
+function loadDefinitions() {
+    definitionsRequest ??= fetch(
+        withBase('/flow-renderer/node-definitions.json'),
+    )
+        .then((response) => {
+            if (!response.ok) {
+                throw new Error(
+                    `Could not load node-definitions.json: ${response.status}`,
+                );
+            }
+            return response.json() as Promise<Record<string, NodeDefinition>>;
+        })
+        .catch((error) => {
+            definitionsRequest = undefined; // let the next render retry
+            throw error;
+        });
+    return definitionsRequest;
 }
 
 const props = defineProps<{
@@ -22,7 +38,13 @@ const examples = import.meta.glob('../../../examples/**/*.json', {
 
 const container = ref<HTMLElement>();
 
-/** Scale the visible flow down so all of its nodes are in view. */
+/**
+ * Scale the visible flow down so all of its nodes are in view.
+ *
+ * This depends on renderer internals of the pinned `@flowfuse/flow-renderer`
+ * fork commit: the `g.outerContainer` group, its `g.flow-layer-0` layer and the
+ * `_scale_current` attribute. Re-check them when the fork is bumped.
+ */
 function fitToContainer(element: HTMLElement) {
     const chart = element.querySelector<HTMLElement>('.red-ui-workspace-chart');
     const svg = chart?.querySelector('svg');
@@ -57,10 +79,7 @@ onMounted(async () => {
 
     const [{ default: FlowRenderer }, definitions] = await Promise.all([
         import('@flowfuse/flow-renderer'),
-        fetch(withBase('/flow-renderer/node-definitions.json')).then(
-            (response) =>
-                response.json() as Promise<Record<string, NodeDefinition>>,
-        ),
+        loadDefinitions(),
     ]);
     const nodeDefinitions = Object.fromEntries(
         Object.entries(definitions).map(([type, definition]) => [
@@ -74,7 +93,14 @@ onMounted(async () => {
             },
         ]),
     );
-    const parsed = JSON.parse(json);
+    let parsed: unknown;
+    try {
+        parsed = JSON.parse(json);
+    } catch (error) {
+        throw new Error(
+            `Invalid JSON in example flow examples/${props.path}: ${(error as Error).message}`,
+        );
+    }
     const element = container.value;
     new FlowRenderer().renderFlows(Array.isArray(parsed) ? parsed : [parsed], {
         container: element,
