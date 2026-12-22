@@ -29,7 +29,7 @@ export interface GetHistoryNode extends BaseNode {
     config: GetHistoryNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     startDate: {
         messageProp: ['payload.startDate'],
         configProp: 'startDate',
