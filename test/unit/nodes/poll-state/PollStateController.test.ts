@@ -91,6 +91,7 @@ function setup(
         debug: vi.fn(),
         error: vi.fn(),
         send: vi.fn(),
+        warn: vi.fn(),
     }) as unknown as PollStateNode;
 
     const states: Record<string, ReturnType<typeof entity>> = {
@@ -330,6 +331,53 @@ describe('PollStateController', () => {
                 ConfigError,
             );
             expect(vi.getTimerCount()).toBe(0);
+        });
+
+        it.each(['', '0', '-5', '0.001', '0.5'])(
+            'polls every second and warns for an interval of %j seconds',
+            async (updateInterval) => {
+                harness = setup({ updateInterval });
+
+                await harness.controller.onIntervalUpdate();
+                await vi.advanceTimersByTimeAsync(999);
+                expect(harness.node.send).not.toHaveBeenCalled();
+                await vi.advanceTimersByTimeAsync(1);
+
+                expect(harness.node.send).toHaveBeenCalledTimes(1);
+                expect(harness.node.warn).toHaveBeenCalledWith(
+                    'poll-state.error.interval_too_short',
+                );
+            },
+        );
+
+        it('does not warn for an interval of 1 second', async () => {
+            harness = setup({ updateInterval: '1' });
+
+            await harness.controller.onIntervalUpdate();
+
+            expect(harness.node.warn).not.toHaveBeenCalled();
+        });
+
+        it('polls every second when a JSONata interval changes to 0', async () => {
+            harness = setup({
+                updateInterval: `$number($entities('${INTERVAL_ENTITY_ID}').state)`,
+                updateIntervalType: TypedInputTypes.JSONata,
+            });
+            await harness.start();
+            expect(harness.node.warn).not.toHaveBeenCalled();
+
+            harness.states[INTERVAL_ENTITY_ID] = entity(
+                INTERVAL_ENTITY_ID,
+                '0',
+            );
+            await harness.emit(
+                `${HA_EVENTS}:${HaEvent.StateChanged}:${INTERVAL_ENTITY_ID}`,
+            );
+            await vi.advanceTimersByTimeAsync(3_000);
+
+            expect(harness.node.warn).toHaveBeenCalledTimes(1);
+            expect(harness.node.send).toHaveBeenCalledTimes(3);
+            expect(vi.getTimerCount()).toBe(1);
         });
 
         it('reports an error from a poll and keeps polling', async () => {

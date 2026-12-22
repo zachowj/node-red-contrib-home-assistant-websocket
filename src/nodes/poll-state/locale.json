@@ -3,7 +3,8 @@
     "error": {
       "entity_id_not_found": "could not find entity with entity ID: __entity_id__",
       "entity_id_required": "An entity ID is required",
-      "interval_not_a_number": "Interval is not a number: __interval__"
+      "interval_not_a_number": "Interval is not a number: __interval__",
+      "interval_too_short": "Update interval of __interval__ __units__ is less than 1 second, so polling every second instead"
     },
     "label": {
       "entity_id": "Entity ID",
