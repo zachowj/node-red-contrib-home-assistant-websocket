@@ -64,7 +64,7 @@ export async function recordComms(page: Page): Promise<void> {
 }
 
 /** Waits for the editor, which subscribes one topic at a time, on timers. */
-async function subscribed(page: Page, types: string[]): Promise<void> {
+export async function subscribed(page: Page, types: string[]): Promise<void> {
     await page.waitForFunction(
         (types) =>
             types.every((type) =>
@@ -87,7 +87,7 @@ export async function seedCommsStores(page: Page): Promise<void> {
  * Delivers one comms message per topic type to the editor, as the test server
  * would. The editor must have subscribed to those types.
  */
-async function publishComms(
+export async function publishComms(
     page: Page,
     data: Record<string, unknown>,
 ): Promise<void> {

@@ -16,7 +16,8 @@ For instance, you can use [eztimer](https://flows.nodered.org/node/node-red-cont
 
 ![Screenshot of flow](../images/action_01.png)
 
-![Screenshot of the action node](../images/action_03.png)
+![Screenshot of the action node](../images/action_03.png#light)
+![Screenshot of the action node](../images/action_03-dark.png#dark)
 
 @[code](@examples/guides/action_node/mustache_templates_01.json)
 

@@ -26,6 +26,7 @@ pnpm tray-shot [--seeded] <node id>...   # build, then save a PNG of each fixtur
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
 pnpm docs:dev           # VuePress docs site in docs/
+pnpm docs:screenshots   # after `pnpm build`: edit dialog images listed in scripts/docs-screenshots/manifest.ts -> docs/images/<name>.png and <name>-dark.png (run by hand, commit the images; never in CI)
 pnpm docs:integration   # copy hass-node-red docs into docs/custom-integration (gitignored); optional arg: local checkout path
 ```
 

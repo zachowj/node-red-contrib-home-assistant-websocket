@@ -6,6 +6,7 @@ import { searchPlugin } from '@vuepress/plugin-search';
 import { defaultTheme } from '@vuepress/theme-default';
 import { defineUserConfig } from 'vuepress';
 import { getDirname, path } from 'vuepress/utils';
+import { markdownImagePlugin } from '@vuepress/plugin-markdown-image';
 import { markdownIncludePlugin } from '@vuepress/plugin-markdown-include';
 import { redirects } from './redirects';
 import {
@@ -61,6 +62,8 @@ export default defineUserConfig({
         }),
         redirectPlugin({ config: redirects }),
         searchPlugin(),
+        // `#light` / `#dark` after an image path shows it in that site theme only
+        markdownImagePlugin({ mark: true }),
         markdownIncludePlugin({
             resolvePath: (str: string) =>
                 str.replace(

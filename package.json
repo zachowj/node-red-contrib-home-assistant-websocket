@@ -15,6 +15,7 @@
     "build": "node build.mjs build",
     "dev": "node build.mjs start",
     "docs:examples": "tsx scripts/docs-examples.ts",
+    "docs:screenshots": "tsx scripts/docs-screenshots/run.ts default && tsx scripts/docs-screenshots/run.ts dark",
     "docs:dev": "vuepress dev docs",
     "docs:integration": "./scripts/integration-docs.sh",
     "docs:build": "vuepress build docs",
@@ -69,6 +70,7 @@
   "devDependencies": {
     "@ha-websocket/editor-components": "workspace:*",
     "@ha-websocket/migrations": "workspace:*",
+    "@node-red-contrib-themes/theme-collection": "5.0.1",
     "@playwright/test": "^1.66.1",
     "@types/debug": "^4.1.13",
     "@types/express": "^4.17.25",
@@ -85,6 +87,7 @@
     "@vitest/eslint-plugin": "^1.6.28",
     "@vuepress/bundler-vite": "^2.0.0-rc.33",
     "@vuepress/plugin-google-analytics": "^2.0.0-rc.144",
+    "@vuepress/plugin-markdown-image": "2.0.0-rc.144",
     "@vuepress/plugin-markdown-include": "2.0.0-rc.144",
     "@vuepress/plugin-redirect": "2.0.0-rc.8",
     "@vuepress/plugin-register-components": "^2.0.0-rc.143",
