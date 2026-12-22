@@ -1,0 +1,360 @@
+import { EventEmitter } from 'events';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { IssueUpdate } from '../../../../../src/common/services/IssueService';
+
+const storage = vi.hoisted(() => ({
+    hidden: [] as string[],
+    ready: true,
+    whenReady: (): Promise<void> => Promise.resolve(),
+    saveIssues: (ids: string[]): Promise<void> => {
+        storage.hidden = ids;
+        return Promise.resolve();
+    },
+}));
+
+vi.mock('../../../../../src/common/services/StorageService', () => ({
+    default: {
+        getIssues: () => storage.hidden,
+        saveIssues: (ids: string[]) => storage.saveIssues(ids),
+        whenReady: () => storage.whenReady(),
+        isReady: () => storage.ready,
+    },
+}));
+
+const SIX_HOURS = 6 * 60 * 60 * 1000;
+
+// a current-state node only has a StateId issue when its entity is missing
+const stateNode = (id: string, entityId: string, extra = {}) => ({
+    id,
+    type: 'api-current-state',
+    z: 'tab1',
+    server: 'srv1',
+    entity_id: entityId,
+    state_type: 'str',
+    ...extra,
+});
+
+describe('IssueService', () => {
+    let redEvents: EventEmitter;
+    let eventBus: EventEmitter;
+    let flows: any[];
+    let states: Set<string>;
+    let websocket: Record<string, any>;
+    let logError: ReturnType<typeof vi.fn>;
+    let updates: IssueUpdate[] | undefined;
+    let issueService: (typeof import('../../../../../src/common/services/IssueService'))['default'];
+
+    // each test gets a fresh singleton
+    const load = async () => {
+        vi.resetModules();
+        const { setRED } = await import('../../../../../src/globals');
+        const { homeAssistantConnections } =
+            await import('../../../../../src/homeAssistant');
+        setRED({
+            events: redEvents,
+            nodes: {
+                getNode: (id: string) => ({ id }),
+                eachNode: (cb: any) => flows.forEach(cb),
+            },
+            log: { debug: () => {}, error: logError },
+            _: (key: string, data?: any) =>
+                data ? `${key}:${JSON.stringify(data)}` : key,
+        } as any);
+        homeAssistantConnections.set('srv1', {
+            eventBus,
+            websocket,
+        } as any);
+        issueService = (
+            await import('../../../../../src/common/services/IssueService')
+        ).default;
+    };
+
+    const init = async () => {
+        issueService.init((issues) => {
+            updates = issues;
+        });
+        // let the stored hidden issues load
+        await vi.waitFor(() => expect(updates).toBeDefined());
+    };
+
+    const fullDeploy = () =>
+        redEvents.emit('flows:started', {
+            type: 'full',
+            config: { flows, rev: '1' },
+        });
+
+    const partialDeploy = (diff: {
+        added?: string[];
+        changed?: string[];
+        removed?: string[];
+    }) =>
+        redEvents.emit('flows:started', {
+            type: 'nodes',
+            config: { flows, rev: '2' },
+            diff: { added: [], changed: [], removed: [], ...diff },
+        });
+
+    const issueIds = () => updates?.map((u) => u.nodeId).sort();
+
+    beforeEach(async () => {
+        redEvents = new EventEmitter();
+        eventBus = new EventEmitter();
+        flows = [{ id: 'tab1', type: 'tab' }];
+        states = new Set();
+        websocket = {
+            isAllRegistriesLoaded: true,
+            isStatesLoaded: true,
+            getState: (id: string) => (states.has(id) ? { id } : undefined),
+        };
+        logError = vi.fn();
+        updates = undefined;
+        storage.hidden = [];
+        storage.ready = true;
+        storage.whenReady = () => Promise.resolve();
+        storage.saveIssues = (ids) => {
+            storage.hidden = ids;
+            return Promise.resolve();
+        };
+        await load();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    describe('init', () => {
+        it('accepts an array of handlers and ignores a second init', async () => {
+            const first = vi.fn();
+            const second = vi.fn();
+            issueService.init([first, second]);
+            issueService.init(vi.fn());
+            await vi.waitFor(() => expect(second).toHaveBeenCalledWith([]));
+
+            expect(first).toHaveBeenCalledWith([]);
+            expect(redEvents.listenerCount('flows:started')).toBe(1);
+        });
+
+        it('logs when storage fails to load', async () => {
+            const error = new Error('storage failed');
+            storage.whenReady = () => Promise.reject(error);
+            issueService.init();
+
+            await vi.waitFor(() =>
+                expect(logError).toHaveBeenCalledWith(error),
+            );
+        });
+    });
+
+    describe('deploys', () => {
+        it('checks only changed and added nodes on a partial deploy', async () => {
+            flows.push(
+                stateNode('changed', 'sensor.missing'),
+                stateNode('added', 'sensor.missing'),
+                stateNode('untouched', 'sensor.missing'),
+            );
+            await init();
+
+            partialDeploy({ changed: ['changed', 'ghost'], added: ['added'] });
+
+            expect(issueIds()).toEqual(['added', 'changed']);
+        });
+
+        it('removes issues of removed nodes and skips changed ones that were removed', async () => {
+            flows.push(
+                stateNode('a', 'sensor.missing'),
+                stateNode('b', 'sensor.missing'),
+            );
+            await init();
+            fullDeploy();
+            expect(issueIds()).toEqual(['a', 'b']);
+
+            partialDeploy({ changed: ['a'], removed: ['a', 'not-an-issue'] });
+
+            expect(issueIds()).toEqual(['b']);
+        });
+
+        it('sends no update when a redeployed node has the same issues', async () => {
+            flows.push(stateNode('a', 'sensor.missing'));
+            const handler = vi.fn();
+            await init();
+            fullDeploy();
+            issueService.addUpdateHandler(handler);
+
+            partialDeploy({ changed: ['a'] });
+
+            expect(handler).not.toHaveBeenCalled();
+        });
+
+        it('clears an issue when a redeployed node no longer has one', async () => {
+            flows.push(stateNode('a', 'sensor.missing'));
+            await init();
+            fullDeploy();
+
+            states.add('sensor.missing');
+            partialDeploy({ changed: ['a'] });
+
+            expect(updates).toEqual([]);
+        });
+
+        it('skips disabled nodes, nodes on disabled tabs and non Home Assistant nodes', async () => {
+            flows.push(
+                { id: 'tab2', type: 'tab', disabled: true },
+                stateNode('disabled', 'sensor.missing', { d: true }),
+                stateNode('on-disabled-tab', 'sensor.missing', { z: 'tab2' }),
+                { id: 'debug', type: 'debug', z: 'tab1' },
+                stateNode('enabled', 'sensor.missing'),
+            );
+            await init();
+
+            fullDeploy();
+
+            expect(issueIds()).toEqual(['enabled']);
+        });
+    });
+
+    describe('when Home Assistant data is not loaded', () => {
+        it('checks queued nodes once the registries load', async () => {
+            websocket.isAllRegistriesLoaded = false;
+            flows.push(
+                stateNode('a', 'sensor.missing'),
+                stateNode('b', 'sensor.missing'),
+                stateNode('no-server', 'sensor.missing', { server: undefined }),
+            );
+            await init();
+
+            fullDeploy();
+            expect(updates).toEqual([]);
+
+            websocket.isAllRegistriesLoaded = true;
+            eventBus.emit('ha_client:registries_loaded');
+
+            expect(issueIds()).toEqual(['a', 'b']);
+        });
+    });
+
+    describe('state changed listener', () => {
+        it('clears the issue once the entity exists and stops listening', async () => {
+            flows.push(stateNode('a', 'sensor.new'));
+            await init();
+            fullDeploy();
+            const eventName = 'ha_events:state_changed:sensor.new';
+            expect(eventBus.listenerCount(eventName)).toBe(1);
+
+            // another entity, or the entity still missing, keeps the issue
+            eventBus.emit(eventName, { entity_id: 'sensor.other' });
+            eventBus.emit(eventName, { entity_id: 'sensor.new' });
+            expect(issueIds()).toEqual(['a']);
+            expect(eventBus.listenerCount(eventName)).toBe(1);
+
+            states.add('sensor.new');
+            eventBus.emit(eventName, { entity_id: 'sensor.new' });
+
+            expect(updates).toEqual([]);
+            expect(eventBus.listenerCount(eventName)).toBe(0);
+        });
+    });
+
+    describe('periodic check', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+        });
+
+        it('checks all enabled nodes every six hours', async () => {
+            await init();
+            flows.push(
+                stateNode('a', 'sensor.missing'),
+                stateNode('disabled', 'sensor.missing', { d: true }),
+            );
+
+            await vi.advanceTimersByTimeAsync(SIX_HOURS);
+
+            expect(issueIds()).toEqual(['a']);
+        });
+
+        it('forgets hidden issues of deleted nodes', async () => {
+            storage.hidden = ['deleted'];
+            await init();
+
+            await vi.advanceTimersByTimeAsync(SIX_HOURS);
+
+            expect(storage.hidden).toEqual([]);
+        });
+
+        it('waits until storage is ready', async () => {
+            storage.ready = false;
+            await init();
+            flows.push(stateNode('a', 'sensor.missing'));
+
+            await vi.advanceTimersByTimeAsync(SIX_HOURS);
+
+            expect(updates).toEqual([]);
+        });
+
+        it('logs when saving pruned hidden issues fails', async () => {
+            storage.hidden = ['deleted'];
+            await init();
+            const error = new Error('save failed');
+            storage.saveIssues = () => Promise.reject(error);
+
+            await vi.advanceTimersByTimeAsync(SIX_HOURS);
+
+            expect(logError).toHaveBeenCalledWith(error);
+        });
+    });
+
+    describe('hidden status', () => {
+        it('rolls back the toggle when saving fails', async () => {
+            flows.push(stateNode('a', 'sensor.missing'));
+            await init();
+            fullDeploy();
+            const error = new Error('save failed');
+            storage.saveIssues = () => Promise.reject(error);
+
+            await expect(
+                issueService.toggleIssueHiddenStatus('a'),
+            ).rejects.toBe(error);
+            await expect(
+                issueService.toggleIssueHiddenStatus('a'),
+            ).rejects.toBe(error);
+            expect(updates).toMatchObject([{ nodeId: 'a', hide: false }]);
+
+            // a failed save doesn't block later toggles
+            storage.saveIssues = () => Promise.resolve();
+            await issueService.toggleIssueHiddenStatus('a');
+            expect(updates).toMatchObject([{ nodeId: 'a', hide: true }]);
+        });
+
+        it('rolls back an unhide when saving fails', async () => {
+            storage.hidden = ['a'];
+            flows.push(stateNode('a', 'sensor.missing'));
+            await init();
+            fullDeploy();
+            storage.saveIssues = () => Promise.reject(new Error('save failed'));
+
+            await expect(
+                issueService.toggleIssueHiddenStatus('a'),
+            ).rejects.toThrow('save failed');
+            fullDeploy();
+
+            expect(updates).toMatchObject([{ nodeId: 'a', hide: true }]);
+        });
+    });
+
+    describe('update handlers', () => {
+        it('adds and removes handlers', async () => {
+            flows.push(stateNode('a', 'sensor.missing'));
+            await init();
+            const handler = vi.fn();
+
+            issueService.addUpdateHandler(handler);
+            fullDeploy();
+            expect(handler).toHaveBeenCalledTimes(1);
+
+            issueService.removeUpdateHandler(handler);
+            issueService.removeUpdateHandler(handler);
+            fullDeploy();
+            expect(handler).toHaveBeenCalledTimes(1);
+        });
+    });
+});
