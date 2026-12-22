@@ -650,3 +650,107 @@ describe('picker with a data source', () => {
         await expectClosed(el);
     });
 });
+
+describe('picker field controls', () => {
+    it('focuses the field on focus()', async () => {
+        const { el } = await mount({ value: 'light.kitchen' });
+        el.focus();
+        expect(focused(el)).toBe(field(el));
+    });
+
+    it.each(['{ArrowDown}', '{ArrowUp}'])('opens on %s', async (key) => {
+        const { el } = await mount();
+        field(el).focus();
+        await userEvent.keyboard(key);
+        await expect.poll(() => isOpen(el)).toBe(true);
+    });
+
+    it('opens and closes on a click of the field', async () => {
+        const { el } = await mount();
+        await userEvent.click(field(el));
+        await expect.poll(() => isOpen(el)).toBe(true);
+        await userEvent.click(field(el));
+        await expect.poll(() => isOpen(el)).toBe(false);
+    });
+
+    it('leaves Ctrl+Enter to the editor and does not open', async () => {
+        const { el } = await mount();
+        field(el).focus();
+        const event = new KeyboardEvent('keydown', {
+            key: 'Enter',
+            ctrlKey: true,
+            bubbles: true,
+            cancelable: true,
+        });
+        field(el).dispatchEvent(event);
+        expect(event.defaultPrevented).toBe(true);
+        await el.updateComplete;
+        expect(dialog(el).matches(':popover-open')).toBe(false);
+    });
+
+    it('toggles a row’s picker with a click on that row', async () => {
+        const { el } = await mount({
+            multiple: true,
+            value: ['light.kitchen', 'lock.front_door'],
+        });
+        const row = () =>
+            root(el).querySelectorAll<HTMLButtonElement>('.entry-field')[0];
+        await userEvent.click(row());
+        await expect.poll(() => dialog(el).matches(':popover-open')).toBe(true);
+        await userEvent.click(row());
+        await expect
+            .poll(() => dialog(el).matches(':popover-open'))
+            .toBe(false);
+    });
+
+    it('clears a clearable value, keeping focus in the control', async () => {
+        const { el, changes } = await mount({
+            clearable: true,
+            value: 'light.kitchen',
+        });
+        const clear = root(el).querySelector<HTMLButtonElement>('.clear')!;
+        clear.click();
+        await el.updateComplete;
+        expect(changes.at(-1)).toBe('');
+        expect(focused(el)).toBe(field(el));
+        expect(
+            root(el).querySelector<HTMLButtonElement>('.clear')!.disabled,
+        ).toBe(true);
+    });
+
+    it('copies the id and shows it was copied', async () => {
+        const written: string[] = [];
+        const original = Object.getOwnPropertyDescriptor(
+            navigator,
+            'clipboard',
+        );
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: {
+                writeText: (text: string) => {
+                    written.push(text);
+                    return Promise.resolve();
+                },
+            },
+        });
+        try {
+            const { el } = await mount({ value: 'light.kitchen' });
+            const copy = () => root(el).querySelector<HTMLElement>('.copy')!;
+            copy().click();
+            await expect.poll(() => written).toEqual(['light.kitchen']);
+            await expect
+                .poll(() => copy().classList.contains('copied'))
+                .toBe(true);
+        } finally {
+            if (original)
+                Object.defineProperty(navigator, 'clipboard', original);
+            else delete (navigator as { clipboard?: unknown }).clipboard;
+        }
+    });
+
+    it('copies nothing when there is no value', async () => {
+        const { el } = await mount();
+        const copy = root(el).querySelector<HTMLButtonElement>('.copy')!;
+        expect(copy.disabled).toBe(true);
+    });
+});
