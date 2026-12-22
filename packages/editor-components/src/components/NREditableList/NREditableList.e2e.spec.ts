@@ -8,7 +8,11 @@ import type { NREditableList } from './NREditableList.js';
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
-        dragSlowly: (from: string, to: string) => Promise<void>;
+        dragSlowly: (
+            from: string,
+            to: string,
+            options?: { steps?: number },
+        ) => Promise<void>;
     }
 }
 
