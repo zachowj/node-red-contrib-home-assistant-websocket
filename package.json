@@ -70,7 +70,7 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
-    "@flowfuse/flow-renderer": "github:zachowj/flow-renderer#54708bd0310d0d032dd90a405dfc70cc90615364",
+    "@flowfuse/flow-renderer": "github:zachowj/flow-renderer#53b1bb639a8ad28e71874a711cb239e2699641de",
     "@ha-websocket/editor-components": "workspace:*",
     "@ha-websocket/migrations": "workspace:*",
     "@node-red-contrib-themes/theme-collection": "5.0.1",

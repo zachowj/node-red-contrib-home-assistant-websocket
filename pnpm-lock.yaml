@@ -239,8 +239,8 @@ importers:
         version: 8.23.4
     devDependencies:
       '@flowfuse/flow-renderer':
-        specifier: github:zachowj/flow-renderer#54708bd0310d0d032dd90a405dfc70cc90615364
-        version: https://codeload.github.com/zachowj/flow-renderer/tar.gz/54708bd0310d0d032dd90a405dfc70cc90615364
+        specifier: github:zachowj/flow-renderer#53b1bb639a8ad28e71874a711cb239e2699641de
+        version: https://codeload.github.com/zachowj/flow-renderer/tar.gz/53b1bb639a8ad28e71874a711cb239e2699641de
       '@ha-websocket/editor-components':
         specifier: workspace:*
         version: link:packages/editor-components
@@ -856,8 +856,8 @@ packages:
       '@noble/hashes':
         optional: true
 
-  '@flowfuse/flow-renderer@https://codeload.github.com/zachowj/flow-renderer/tar.gz/54708bd0310d0d032dd90a405dfc70cc90615364':
-    resolution: {gitHosted: true, integrity: sha512-cRZp0OmjB1/4KwGzdePQoYmPf9ILdq7MJw7NKSCF4Uci+aMINl8KDP9ia80NSxSSKsVAXmfmXwjBd6ozuZcptQ==, tarball: https://codeload.github.com/zachowj/flow-renderer/tar.gz/54708bd0310d0d032dd90a405dfc70cc90615364}
+  '@flowfuse/flow-renderer@https://codeload.github.com/zachowj/flow-renderer/tar.gz/53b1bb639a8ad28e71874a711cb239e2699641de':
+    resolution: {gitHosted: true, integrity: sha512-xZpPkvf3fKTtgJy722xznT50w+0V1p3hoFL9mwDUyOFDKSsga4ejyJjU4+bCcHO/SO8gG+0KAB8ZsOkfyKnwRg==, tarball: https://codeload.github.com/zachowj/flow-renderer/tar.gz/53b1bb639a8ad28e71874a711cb239e2699641de}
     version: 0.7.0
     engines: {node: '>=16.x'}
 
@@ -6453,7 +6453,7 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
-  '@flowfuse/flow-renderer@https://codeload.github.com/zachowj/flow-renderer/tar.gz/54708bd0310d0d032dd90a405dfc70cc90615364': {}
+  '@flowfuse/flow-renderer@https://codeload.github.com/zachowj/flow-renderer/tar.gz/53b1bb639a8ad28e71874a711cb239e2699641de': {}
 
   '@hapi/address@5.1.1':
     dependencies:

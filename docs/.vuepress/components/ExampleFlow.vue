@@ -98,6 +98,7 @@ html[data-theme='dark'] {
     --flow-renderer-wire-disabled-color: #555;
     --flow-renderer-default-node-fill: #3a3a3a;
     --flow-renderer-default-node-stroke: #777;
+    --flow-renderer-group-label-color: #ddd;
 }
 /* The renderer's own toolbar is drawn for a light canvas */
 html[data-theme='dark'] .example-flow .toolbar {
