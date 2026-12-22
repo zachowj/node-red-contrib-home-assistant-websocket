@@ -9,6 +9,7 @@ _scratchpad_flows
 *.log
 coverage
 test-results/
+test-report.junit.xml
 .nyc_output
 dist/
 docs/.vuepress/.cache

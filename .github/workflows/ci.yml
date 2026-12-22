@@ -47,7 +47,7 @@ jobs:
       - name: pnpm lint
         run: pnpm run lint
       - name: pnpm test
-        run: pnpm test:coverage
+        run: pnpm test:coverage --reporter=default --reporter=junit --outputFile.junit=test-report.junit.xml
         env:
           CI: true
       - name: Upload coverage to Codecov
@@ -56,6 +56,13 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: coverage/lcov.info
+          fail_ci_if_error: false
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && matrix.node-version == 24 && matrix.node-red-version == '^5' }}
+        uses: codecov/test-results-action@v1
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: test-report.junit.xml
           fail_ci_if_error: false
 
   # The editor e2e suite against a real Node-RED. round-trip.spec.ts is about
