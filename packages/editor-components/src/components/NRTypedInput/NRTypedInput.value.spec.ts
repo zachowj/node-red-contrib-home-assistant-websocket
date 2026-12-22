@@ -45,7 +45,17 @@ const HABOOL: TypedInputType = {
     hasValue: false,
 };
 
-beforeAll(() => installRedTranslate());
+const valueEvents = () => events.filter((e) => typeof e === 'object');
+
+beforeAll(() => {
+    installRedTranslate();
+    // jsdom has none; the listbox inside ha-ws-select creates one
+    globalThis.ResizeObserver ??= class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+    };
+});
 
 afterEach(() => {
     document.body.innerHTML = '';
@@ -336,5 +346,338 @@ describe('JSON validation', () => {
 
     it('rejects broken JSON without tags with templates allowed', async () => {
         expect(await valid('{"a": }', { allowTemplates: true })).toBe(false);
+    });
+});
+
+describe('credential type', () => {
+    beforeAll(load);
+
+    const credBtns = (el: NRTypedInput) => [
+        ...el.shadowRoot!.querySelectorAll<HTMLButtonElement>('.cred-btn'),
+    ];
+
+    it('shows a stored credential masked, with only an edit button', async () => {
+        const el = await mount({
+            types: ['cred'],
+            type: 'cred',
+            value: '__PWRD__',
+        });
+        expect(shadow(el, '.cred-masked')).not.toBeNull();
+        expect(shadow(el, 'input#input')).toBeNull();
+        expect(credBtns(el)).toHaveLength(1);
+    });
+
+    it('edits: clears the value, shows the input, then cancels back to the mask', async () => {
+        const el = await mount({
+            types: ['cred'],
+            type: 'cred',
+            value: '__PWRD__',
+        });
+        credBtns(el)[0].click();
+        await el.updateComplete;
+        expect(el.value).toBe('');
+        expect(shadow(el, '.cred-masked')).toBeNull();
+        expect(shadow<HTMLInputElement>(el, 'input#input')!.type).toBe(
+            'password',
+        );
+        // toggle and cancel buttons
+        expect(credBtns(el)).toHaveLength(2);
+
+        credBtns(el)[1].click();
+        await el.updateComplete;
+        expect(el.value).toBe('__PWRD__');
+        expect(shadow(el, '.cred-masked')).not.toBeNull();
+        expect(valueEvents()).toEqual([
+            { type: 'cred', value: '' },
+            { type: 'cred', value: '__PWRD__' },
+        ]);
+    });
+
+    it('toggles password visibility and resets it when the type changes', async () => {
+        const el = await mount({
+            types: ['cred', 'str'],
+            type: 'cred',
+            value: 'secret',
+        });
+        const input = () => shadow<HTMLInputElement>(el, 'input#input')!;
+        expect(input().type).toBe('password');
+        credBtns(el)[0].click();
+        await el.updateComplete;
+        expect(input().type).toBe('text');
+        credBtns(el)[0].click();
+        await el.updateComplete;
+        expect(input().type).toBe('password');
+
+        credBtns(el)[0].click();
+        await el.updateComplete;
+        el.type = 'str';
+        await el.updateComplete;
+        el.type = 'cred';
+        await el.updateComplete;
+        expect(input().type).toBe('password');
+    });
+
+    it('disables the buttons when the field is disabled', async () => {
+        const el = await mount({
+            types: ['cred'],
+            type: 'cred',
+            value: '__PWRD__',
+            disabled: true,
+        });
+        expect(credBtns(el)[0].disabled).toBe(true);
+    });
+});
+
+describe('option types', () => {
+    beforeAll(load);
+
+    const MULTI: TypedInputType = {
+        value: 'multi',
+        label: 'Multi',
+        options: [
+            { value: 'a', label: 'A' },
+            { value: 'b', label: 'B' },
+            { value: 'c', label: 'C' },
+        ],
+        multiple: true,
+        hasValue: false,
+    };
+    const boxes = (el: NRTypedInput) => [
+        ...el.shadowRoot!.querySelectorAll<HTMLInputElement>(
+            '.multi-select input[type=checkbox]',
+        ),
+    ];
+    const click = async (el: NRTypedInput, i: number) => {
+        boxes(el)[i].click();
+        await el.updateComplete;
+    };
+
+    it('shows the stored options of a multiple type as checked', async () => {
+        const el = await mount({ types: [MULTI], type: 'multi', value: 'a,c' });
+        expect(boxes(el).map((b) => b.checked)).toEqual([true, false, true]);
+    });
+
+    it('adds and removes options, keeping others as stored', async () => {
+        const el = await mount({ types: [MULTI], type: 'multi', value: 'a' });
+        await click(el, 2);
+        expect(el.value).toBe('a,c');
+        await click(el, 1);
+        expect(el.value).toBe('a,c,b');
+        await click(el, 0);
+        expect(el.value).toBe('c,b');
+        expect(valueEvents().at(-1)).toEqual({ type: 'multi', value: 'c,b' });
+    });
+
+    it('drops an empty value when the first option is checked', async () => {
+        const el = await mount({ types: [MULTI], type: 'multi', value: '' });
+        await click(el, 1);
+        expect(el.value).toBe('b');
+    });
+
+    it('picks the value of an option-only type from its select', async () => {
+        const el = await mount({
+            types: [
+                {
+                    value: 'pick',
+                    label: 'Pick',
+                    options: ['x', 'y'],
+                    hasValue: false,
+                },
+            ],
+            type: 'pick',
+            value: 'x',
+        });
+        const select = shadow(el, 'ha-ws-select.option-select')!;
+        select.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: 'y' },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+        await el.updateComplete;
+        expect(el.value).toBe('y');
+        expect(valueEvents()).toEqual([{ type: 'pick', value: 'y' }]);
+    });
+
+    it('switches type to the first option of an option type and back', async () => {
+        const el = await mount({
+            types: [
+                'str',
+                {
+                    value: 'pick',
+                    label: 'Pick',
+                    options: ['x', 'y'],
+                    hasValue: false,
+                },
+            ],
+            type: 'str',
+            value: 'hello',
+        });
+        const typeSelect = shadow(el, 'ha-ws-select.type-select')!;
+        const pick = async (value: string) => {
+            typeSelect.dispatchEvent(
+                new CustomEvent('value-changed', {
+                    detail: { value },
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+            await el.updateComplete;
+        };
+        await pick('pick');
+        expect(el.type).toBe('pick');
+        expect(el.value).toBe('x');
+        await pick('str');
+        expect(el.type).toBe('str');
+        expect(el.value).toBe('hello');
+        // an unknown type is ignored
+        await pick('nope');
+        expect(el.type).toBe('str');
+    });
+});
+
+describe('expand', () => {
+    beforeAll(load);
+
+    const expandBtn = (el: NRTypedInput) =>
+        shadow<HTMLButtonElement>(el, '.expand-button')!;
+
+    it('calls an expand function with a value accessor bound to the field', async () => {
+        let seen: string | void = '';
+        const el = await mount({
+            types: [
+                {
+                    value: 'ex',
+                    label: 'Ex',
+                    expand(this: { value: (v?: string) => string | void }) {
+                        seen = this.value();
+                        this.value('changed');
+                    },
+                },
+            ],
+            type: 'ex',
+            value: 'orig',
+        });
+        expandBtn(el).click();
+        await el.updateComplete;
+        expect(seen).toBe('orig');
+        expect(el.value).toBe('changed');
+        expect(valueEvents()).toEqual([{ type: 'ex', value: 'changed' }]);
+    });
+
+    it('hands the element to an expand content callback', async () => {
+        let got: unknown;
+        const el = await mount({
+            types: [
+                {
+                    value: 'ex',
+                    label: 'Ex',
+                    expand: { content: (c: HTMLElement) => (got = c) },
+                },
+            ],
+            type: 'ex',
+            value: '',
+        });
+        expandBtn(el).click();
+        expect(got).toBe(el);
+    });
+
+    it('has no expand button for a type without one', async () => {
+        const el = await mount({ types: ['str'], type: 'str', value: '' });
+        expect(expandBtn(el)).toBeNull();
+    });
+
+    it('does nothing when disabled', async () => {
+        let called = false;
+        const el = await mount({
+            types: [
+                {
+                    value: 'ex',
+                    label: 'Ex',
+                    expand: () => {
+                        called = true;
+                    },
+                },
+            ],
+            type: 'ex',
+            value: '',
+            disabled: true,
+        });
+        // a disabled button swallows clicks; call the handler directly too
+        expandBtn(el).click();
+        (el as unknown as { _handleExpand: () => void })._handleExpand();
+        expect(called).toBe(false);
+    });
+});
+
+describe('text input and setValue', () => {
+    beforeAll(load);
+
+    it('emits the typed text', async () => {
+        const el = await mount({ types: ['str'], type: 'str', value: '' });
+        const input = shadow<HTMLInputElement>(el, 'input#input')!;
+        input.value = 'abc';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        expect(el.value).toBe('abc');
+        expect(valueEvents()).toEqual([{ type: 'str', value: 'abc' }]);
+    });
+
+    it('takes a value from a combobox change', async () => {
+        const el = await mount({
+            types: [
+                {
+                    value: 'ac',
+                    label: 'Ac',
+                    autoComplete: async () => [],
+                },
+            ],
+            type: 'ac',
+            value: '',
+        });
+        shadow(el, 'ha-ws-combobox')!.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: 'zz' },
+                bubbles: true,
+                composed: true,
+            }),
+        );
+        await el.updateComplete;
+        expect(el.value).toBe('zz');
+        expect(valueEvents()).toEqual([{ type: 'ac', value: 'zz' }]);
+    });
+
+    it('setValue without a type keeps the type; with an unknown type keeps value', async () => {
+        const el = await mount({
+            types: ['str', 'num'],
+            type: 'num',
+            value: '1',
+        });
+        el.setValue('2');
+        await el.updateComplete;
+        expect(el.type).toBe('num');
+        expect(el.getValue()).toBe('2');
+        el.setValue('v', 'mystery');
+        await el.updateComplete;
+        expect(el.type).toBe('mystery');
+        expect(el.getValue()).toBe('v');
+        expect(events).toEqual([]);
+    });
+
+    it('getValue uses the export function of a type', async () => {
+        const el = await mount({
+            types: [
+                {
+                    value: 'ex',
+                    label: 'Ex',
+                    export: (v: string) => `<${v}>`,
+                } as TypedInputType,
+            ],
+            type: 'ex',
+            value: 'q',
+        });
+        expect(el.getValue()).toBe('<q>');
+        expect(el.value).toBe('q');
     });
 });
