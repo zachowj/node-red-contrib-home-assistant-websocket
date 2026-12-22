@@ -7,14 +7,13 @@ coverage:
     patch:
       default:
         target: auto
-# The editor's browser and e2e tests don't upload coverage, so leave the
-# editor out and measure the runtime and migrations only
+# The editor e2e tests don't upload coverage, so leave the legacy editor out.
+# packages/editor-components uploads under its own flag.
 ignore:
   - src/editor.*
   - src/editor/**
   - src/nodes/*/editor.*
   - src/nodes/*/editor/**
-  - packages/editor-components/**
 comment:
   layout: "condensed_header, diff, files"
   hide_project_coverage: false
