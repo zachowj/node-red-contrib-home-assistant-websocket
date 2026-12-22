@@ -32,7 +32,7 @@ export interface ApiNode extends BaseNode {
     config: ApiNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     protocol: {
         messageProp: 'payload.protocol',
         configProp: 'protocol',
