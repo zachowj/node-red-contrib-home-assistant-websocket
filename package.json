@@ -15,6 +15,7 @@
     "build": "node build.mjs build",
     "dev": "node build.mjs start",
     "docs:dev": "vuepress dev docs",
+    "docs:integration": "./scripts/integration-docs.sh",
     "docs:build": "vuepress build docs",
     "docs:lint": "prettier --write docs/{.vuepress/**,**}/*.{js,md,html}",
     "lint": "tsc -p packages/migrations && eslint . && prettier --check {docs,src,test,packages}/**/*.{css,js,ts,md,html}",

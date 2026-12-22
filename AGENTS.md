@@ -26,6 +26,7 @@ pnpm tray-shot [--seeded] <node id>...   # build, then save a PNG of each fixtur
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
 pnpm docs:dev           # VuePress docs site in docs/
+pnpm docs:integration   # copy hass-node-red docs into docs/guide/custom_integration (gitignored); optional arg: local checkout path
 ```
 
 There is no separate type-check script; run `pnpm tsc --noEmit` (server config) when you need one. Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
