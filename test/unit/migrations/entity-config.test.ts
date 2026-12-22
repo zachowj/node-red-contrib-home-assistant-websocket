@@ -1,5 +1,6 @@
 import { isMigrationArray, migrate } from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/entity-config';
+import { omit } from 'lodash';
 import { describe, expect, it } from 'vitest';
 
 isMigrationArray(migrations);
@@ -47,4 +48,16 @@ describe('Migrations - Entity Config Node', function () {
 
         expect(migrate(schema)).toEqual(schema);
     });
+});
+
+describe('Migrations - Entity Config Node, earlier versions', function () {
+    it.each([undefined, 0, 1, 2, 3, 4, 5])(
+        'migrates version %s to the latest version',
+        function (version) {
+            const rest = omit(VERSION_7, ['version', 'persistConfig']);
+            const schema = version === undefined ? rest : { ...rest, version };
+
+            expect(migrate(schema)).toEqual(VERSION_7);
+        },
+    );
 });
