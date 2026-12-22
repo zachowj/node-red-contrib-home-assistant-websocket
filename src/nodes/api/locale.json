@@ -1,7 +1,6 @@
 {
   "ha-api": {
     "error": {
-      "invalid_method": "Invalid API method __method__.",
       "requires_path": "HTTP request requires a valid path.",
       "requires_type": "A WebSocket request requires a 'type' property in the data object."
     },
