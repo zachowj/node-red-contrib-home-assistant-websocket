@@ -270,46 +270,24 @@ export default class ActionController extends InputOutputController<
             const prop = map[key];
             const target = this.node.config[
                 key as keyof ActionNodeProperties
-            ] as string[];
-            configTarget[prop] = target ? [...target] : undefined;
-            if (Array.isArray(configTarget[prop])) {
-                // If length is 0 set it to undefined so the target can be overridden from the data field
-                if (configTarget[prop].length === 0) {
-                    configTarget[prop] = undefined;
-                } else {
-                    // Render env vars or mustache templates
-                    configTarget[prop].forEach(
-                        (target: string, index: number) => {
-                            configTarget[prop][index] = isNodeRedEnvVar(target)
-                                ? RED.util.evaluateNodeProperty(
-                                      target,
-                                      'env',
-                                      this.node,
-                                      message,
-                                  )
-                                : render(target);
-                        },
-                    );
-                    // If prop has a length of 1 convert it to a string
-                    if (configTarget[prop].length === 1) {
-                        configTarget[prop] = configTarget[prop][0];
-                    }
-                }
-            } else if (configTarget[prop] !== undefined) {
-                configTarget[prop] = render(configTarget[prop]);
-                if (prop === 'entity_id') {
-                    // Convert possible comma delimited list to array
-                    configTarget.entity_id = configTarget.entity_id.reduce(
-                        (acc: string[], curr: string) =>
-                            acc.concat(
-                                curr.indexOf(',')
-                                    ? curr.split(',').map((e) => e.trim())
-                                    : curr,
-                            ),
-                        [],
-                    );
-                }
+            ] as string[] | undefined;
+            // Skip an empty list so the target can be set from the data field
+            if (!target?.length) {
+                continue;
             }
+            // Render env vars or mustache templates
+            const rendered = target.map((value) =>
+                isNodeRedEnvVar(value)
+                    ? RED.util.evaluateNodeProperty(
+                          value,
+                          'env',
+                          this.node,
+                          message,
+                      )
+                    : render(value),
+            );
+            // A single value is sent as a string
+            configTarget[prop] = rendered.length === 1 ? rendered[0] : rendered;
         }
         // A target type set in the message replaces the configured one. Lists
         // are not combined, and undefined leaves the configured one in place
