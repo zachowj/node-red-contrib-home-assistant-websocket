@@ -21,19 +21,39 @@ const examples = import.meta.glob('../../../examples/**/*.json', {
 }) as Record<string, () => Promise<string>>;
 
 const container = ref<HTMLElement>();
-const json = ref('');
-const copied = ref(false);
 
-async function copy() {
-    await navigator.clipboard.writeText(json.value);
-    copied.value = true;
-    setTimeout(() => (copied.value = false), 2000);
+/** Scale the visible flow down so all of its nodes are in view. */
+function fitToContainer(element: HTMLElement) {
+    const chart = element.querySelector<HTMLElement>('.red-ui-workspace-chart');
+    const svg = chart?.querySelector('svg');
+    const group = svg?.querySelector<SVGGElement>('g.outerContainer');
+    if (!chart || !svg || !group) return;
+    const current = parseFloat(group.getAttribute('_scale_current') || '1');
+    // Measure the flow's layer, not the grid behind it
+    const layer = group.querySelector<SVGGElement>('g.flow-layer-0');
+    if (!layer) return;
+    const box = layer.getBBox();
+    const padding = 20;
+    const scale = Math.min(
+        1,
+        (chart.clientWidth - padding) / (box.x + box.width),
+        (chart.clientHeight - padding) / (box.y + box.height),
+    );
+    // The renderer sizes the svg as workspace size * scale
+    const width = parseFloat(svg.style.width) / current;
+    const height = parseFloat(svg.style.height) / current;
+    group.setAttribute('transform', `scale(${scale})`);
+    group.setAttribute('_scale_current', String(scale));
+    svg.style.width = `${width * scale}px`;
+    svg.style.height = `${height * scale}px`;
+    chart.scrollLeft = 0;
+    chart.scrollTop = 0;
 }
 
 onMounted(async () => {
     const load = examples[`../../../examples/${props.path}`];
     if (!load) throw new Error(`Unknown example flow: ${props.path}`);
-    json.value = await load();
+    const json = await load();
 
     const [{ default: FlowRenderer }, definitions] = await Promise.all([
         import('@flowfuse/flow-renderer'),
@@ -54,13 +74,21 @@ onMounted(async () => {
             },
         ]),
     );
-    const parsed = JSON.parse(json.value);
+    const parsed = JSON.parse(json);
+    const element = container.value;
     new FlowRenderer().renderFlows(Array.isArray(parsed) ? parsed : [parsed], {
-        container: container.value,
+        container: element,
         nodeDefinitions,
         gridLines: true,
         zoom: true,
         autoZoom: true,
+    });
+    // The renderer only fits the first tab to the container; fit a tab
+    // opened later the same way (a click on a tab runs its own handler first)
+    element?.addEventListener('click', (event) => {
+        if ((event.target as HTMLElement).closest('.red-ui-tab')) {
+            requestAnimationFrame(() => fitToContainer(element));
+        }
     });
 });
 </script>
@@ -69,13 +97,6 @@ onMounted(async () => {
     <ClientOnly>
         <div class="example-flow">
             <div ref="container" class="flow-renderer example-flow-render" />
-            <details class="example-flow-json">
-                <summary>Flow JSON</summary>
-                <button type="button" class="example-flow-copy" @click="copy">
-                    {{ copied ? 'Copied' : 'Copy' }}
-                </button>
-                <pre><code>{{ json }}</code></pre>
-            </details>
         </div>
     </ClientOnly>
 </template>
@@ -104,6 +125,11 @@ html[data-theme='dark'] {
 html[data-theme='dark'] .example-flow .toolbar {
     filter: invert(1);
 }
+/* A subflow tab's label is wider than the renderer's default tab width */
+.example-flow .red-ui-tab {
+    min-width: 240px;
+    max-width: 300px;
+}
 /* Its tabs keep a light background, so the site's light text would vanish */
 html[data-theme='dark'] .example-flow .red-ui-tabs {
     color: #333;
@@ -117,22 +143,5 @@ html[data-theme='dark'] .example-flow .red-ui-tabs {
     border: 1px solid var(--vp-c-border, #dfe2e5);
     border-radius: 6px;
     overflow: hidden;
-}
-.example-flow-json {
-    position: relative;
-    margin-top: 0.5rem;
-}
-.example-flow-json summary {
-    cursor: pointer;
-}
-.example-flow-copy {
-    position: absolute;
-    top: 0;
-    right: 0;
-    cursor: pointer;
-}
-.example-flow-json pre {
-    max-height: 400px;
-    overflow: auto;
 }
 </style>
