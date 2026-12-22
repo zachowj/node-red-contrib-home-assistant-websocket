@@ -24,6 +24,7 @@ import {
     recordComms,
     subscribed,
 } from '../../test/e2e/helpers/editor';
+import { CAPTURE_CSS } from './capture-style';
 import { manifest, ScreenshotEntry } from './manifest';
 import { buildDocsSeed, FlowNode } from './seed';
 
@@ -155,10 +156,8 @@ async function main(theme: ThemeName) {
             await subscribed(page, Object.keys(seed));
             await publishComms(page, seed);
             await openNode(page, entry.node);
-            // Node-RED's own pop-ups would cover the top of the dialog
-            await page.addStyleTag({
-                content: '#red-ui-notifications { display: none !important; }',
-            });
+            // Pop-ups and the social bar are not part of the node's form
+            await page.addStyleTag({ content: CAPTURE_CSS });
 
             const { target } = entry;
             if (target.kind === 'tab') {
