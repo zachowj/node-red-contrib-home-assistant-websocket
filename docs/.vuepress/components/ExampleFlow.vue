@@ -59,7 +59,7 @@ onMounted(async () => {
         container: container.value,
         nodeDefinitions,
         gridLines: true,
-        zoom: false,
+        zoom: true,
         autoZoom: true,
     });
 });
@@ -102,6 +102,10 @@ html[data-theme='dark'] {
 /* The renderer's own toolbar is drawn for a light canvas */
 html[data-theme='dark'] .example-flow .toolbar {
     filter: invert(1);
+}
+/* Its tabs keep a light background, so the site's light text would vanish */
+html[data-theme='dark'] .example-flow .red-ui-tabs {
+    color: #333;
 }
 
 .example-flow {

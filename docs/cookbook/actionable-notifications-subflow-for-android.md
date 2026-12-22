@@ -4,6 +4,8 @@
 Post questions and follow the discussion about this recipe [here](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions/311)
 :::
 
+![screenshot of the subflow contents](./images/actionable-notifications-subflow-for-android_01.png)
+
 v2.0.0
 
 <ExampleFlow path="cookbook/actionable-notifications-subflow-for-android/subflow_2_0_0.json" />
