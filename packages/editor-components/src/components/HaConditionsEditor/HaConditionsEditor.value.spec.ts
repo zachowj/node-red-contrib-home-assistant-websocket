@@ -553,3 +553,360 @@ describe('ha-ws-conditions-editor without conditions', () => {
         expect(el.value).toStrictEqual(tree(context('a')));
     });
 });
+
+/** Without ids, as the editor emits and stores them */
+const strip = (n: ConditionNode): unknown => {
+    const { id: _id, ...rest } = n as ConditionNode & { id?: string };
+    return 'conditions' in rest
+        ? {
+              ...rest,
+              conditions: (rest as LogicalCondition).conditions.map(strip),
+          }
+        : rest;
+};
+const ids = (n: ConditionNode): string[] => [
+    n.id as string,
+    ...('conditions' in n ? n.conditions.flatMap(ids) : []),
+];
+
+describe('ha-ws-conditions-editor clipboard', () => {
+    // ⋮ buttons in order: 0 root, then each condition, depth first
+    const nested = () =>
+        tree(
+            context('a'),
+            {
+                condition: 'or',
+                conditions: [context('b'), context('c')],
+            },
+            context('d'),
+        );
+    // [root, a, or-group, b, c, d]
+    const props = (el: HaConditionsEditor) =>
+        (
+            (el.value as LogicalCondition).conditions as (BaseCondition &
+                LogicalCondition)[]
+        ).map((c) => c.values?.[0].value ?? c.conditions.map(strip));
+
+    it('duplicates a condition right after itself, with a new id', async () => {
+        const { el, emitted } = await mount(nested());
+
+        await act(el, 1, 'duplicate');
+
+        expect(
+            (el.value as LogicalCondition).conditions.map(
+                (c) => (c as BaseCondition).values?.[0].value ?? 'group',
+            ),
+        ).toEqual(['a', 'a', 'group', 'd']);
+        expect(emitted).toHaveLength(1);
+        const internal = (
+            el as unknown as { _internalConditions: LogicalCondition }
+        )._internalConditions;
+        const all2 = ids(internal);
+        expect(new Set(all2).size).toBe(all2.length);
+    });
+
+    it('duplicates a whole group with fresh ids for its children', async () => {
+        const { el } = await mount(nested());
+
+        await act(el, 2, 'duplicate');
+
+        const { conditions } = el.value as LogicalCondition;
+        expect(conditions).toHaveLength(4);
+        expect(strip(conditions[1])).toEqual(strip(conditions[2]));
+        const internal = (
+            el as unknown as { _internalConditions: LogicalCondition }
+        )._internalConditions;
+        const all2 = ids(internal);
+        expect(new Set(all2).size).toBe(all2.length);
+    });
+
+    it('pastes a copy after a condition, at the same depth', async () => {
+        const { el } = await mount(nested());
+        await act(el, 1, 'copy'); // a
+
+        await act(el, 4, 'paste'); // after c, inside the or group
+
+        const group = (el.value as LogicalCondition)
+            .conditions[1] as LogicalCondition;
+        expect(
+            group.conditions.map((c) => (c as BaseCondition).values?.[0].value),
+        ).toEqual(['b', 'c', 'a']);
+        expect((el.value as LogicalCondition).conditions).toHaveLength(3);
+    });
+
+    it('pastes into a group when the group is the target', async () => {
+        const { el } = await mount(nested());
+        await act(el, 5, 'copy'); // d
+
+        await act(el, 2, 'paste'); // onto the or group
+
+        const group = (el.value as LogicalCondition)
+            .conditions[1] as LogicalCondition;
+        expect(group.conditions).toHaveLength(3);
+        expect((group.conditions[2] as BaseCondition).values?.[0].value).toBe(
+            'd',
+        );
+    });
+
+    it('pastes into the root from the root menu', async () => {
+        const { el } = await mount(nested());
+        await act(el, 3, 'copy'); // b
+
+        await act(el, 0, 'paste');
+
+        const { conditions } = el.value as LogicalCondition;
+        expect(conditions).toHaveLength(4);
+        expect((conditions[3] as BaseCondition).values?.[0].value).toBe('b');
+    });
+
+    it('pastes a copied group with new ids, leaving the original ids alone', async () => {
+        const { el } = await mount(nested());
+        await act(el, 2, 'copy');
+        await act(el, 0, 'paste');
+
+        const { conditions } = el.value as LogicalCondition;
+        expect(conditions).toHaveLength(4);
+        expect(strip(conditions[3])).toEqual(strip(conditions[1]));
+        const internal = (
+            el as unknown as { _internalConditions: LogicalCondition }
+        )._internalConditions;
+        const all2 = ids(internal);
+        expect(new Set(all2).size).toBe(all2.length);
+    });
+
+    it('cuts a condition out and pastes it elsewhere', async () => {
+        const { el } = await mount(nested());
+        await act(el, 1, 'cut'); // a
+        expect(props(el)).toHaveLength(2);
+
+        // after the cut: [root, or-group, b, c, d]
+        await act(el, 2, 'paste'); // after b, inside the group
+
+        const { conditions } = el.value as LogicalCondition;
+        expect(conditions).toHaveLength(2);
+        expect(
+            (conditions[0] as LogicalCondition).conditions.map(
+                (c) => (c as BaseCondition).values?.[0].value,
+            ),
+        ).toEqual(['b', 'a', 'c']);
+    });
+
+    it('offers paste in another editor, as the clipboard is shared', async () => {
+        const first = await mount(nested());
+        await act(first.el, 1, 'copy');
+        document.body.innerHTML = '';
+
+        const second = await mount(tree(context('z')));
+        await act(second.el, 0, 'paste');
+
+        expect(
+            (second.el.value as LogicalCondition).conditions.map(
+                (c) => (c as BaseCondition).values?.[0].value,
+            ),
+        ).toEqual(['z', 'a']);
+    });
+});
+
+describe('ha-ws-conditions-editor path helpers', () => {
+    type Internals = {
+        _pathsEqual(a: number[], b: number[]): boolean;
+        _isDescendant(d: number[], a: number[]): boolean;
+        _isSameParent(a: number[], b: number[]): boolean;
+        _adjustPathAfterRemoval(t: number[], r: number[]): number[];
+        _getPathForConditionId(id: string): number[] | null;
+        _insertConditionAtIndex(
+            root: LogicalCondition,
+            parent: number[],
+            index: number,
+            c: ConditionNode,
+        ): LogicalCondition;
+        _insertConditionBeforePath(
+            c: ConditionNode,
+            path: number[],
+            n: ConditionNode,
+        ): ConditionNode;
+        _duplicateConditionById(id: string): void;
+        _cutConditionById(id: string): void;
+        _copyConditionById(id: string): void;
+        _internalConditions: LogicalCondition;
+    };
+    const internals = async (conditions: ConditionNode) =>
+        (await mount(conditions)).el as unknown as Internals;
+
+    it('compares paths for equality', async () => {
+        const e = await internals(tree());
+        expect(e._pathsEqual([], [])).toBe(true);
+        expect(e._pathsEqual([1, 2], [1, 2])).toBe(true);
+        expect(e._pathsEqual([1, 2], [1, 3])).toBe(false);
+        expect(e._pathsEqual([1], [1, 2])).toBe(false);
+    });
+
+    it('treats only a longer path with the same start as a descendant', async () => {
+        const e = await internals(tree());
+        expect(e._isDescendant([1, 0], [1])).toBe(true);
+        expect(e._isDescendant([1, 0, 2], [1])).toBe(true);
+        expect(e._isDescendant([1], [1])).toBe(false);
+        expect(e._isDescendant([2, 0], [1])).toBe(false);
+        expect(e._isDescendant([0], [1, 0])).toBe(false);
+        // everything below the root
+        expect(e._isDescendant([0], [])).toBe(true);
+    });
+
+    it('treats equal-length paths with the same parent as siblings', async () => {
+        const e = await internals(tree());
+        expect(e._isSameParent([1, 0], [1, 3])).toBe(true);
+        expect(e._isSameParent([0], [2])).toBe(true);
+        expect(e._isSameParent([1, 0], [2, 0])).toBe(false);
+        expect(e._isSameParent([1], [1, 0])).toBe(false);
+        expect(e._isSameParent([], [])).toBe(false);
+    });
+
+    it('moves a target path up by one after an earlier sibling was removed', async () => {
+        const e = await internals(tree());
+        // removed [0]; what was [2] is now [1]
+        expect(e._adjustPathAfterRemoval([2], [0])).toEqual([1]);
+        expect(e._adjustPathAfterRemoval([2, 5], [0])).toEqual([1, 5]);
+        expect(e._adjustPathAfterRemoval([1, 3], [1, 0])).toEqual([1, 2]);
+        // a later or equal index is unaffected
+        expect(e._adjustPathAfterRemoval([0], [2])).toEqual([0]);
+        expect(e._adjustPathAfterRemoval([2], [2])).toEqual([2]);
+        // another branch is unaffected
+        expect(e._adjustPathAfterRemoval([2, 1], [1, 0])).toEqual([2, 1]);
+        // shorter than the parent of the removed one
+        expect(e._adjustPathAfterRemoval([], [0])).toEqual([]);
+        expect(e._adjustPathAfterRemoval([3], [])).toEqual([3]);
+        expect(e._adjustPathAfterRemoval([3], [1, 0])).toEqual([3]);
+    });
+
+    it('finds the path of a condition by its id', async () => {
+        const e = await internals(
+            tree(context('a'), {
+                condition: 'or',
+                conditions: [context('b')],
+            }),
+        );
+        const root = e._internalConditions;
+        const group = root.conditions[1] as LogicalCondition;
+        expect(e._getPathForConditionId(root.id as string)).toEqual([]);
+        expect(
+            e._getPathForConditionId(root.conditions[0].id as string),
+        ).toEqual([0]);
+        expect(
+            e._getPathForConditionId(group.conditions[0].id as string),
+        ).toEqual([1, 0]);
+        expect(e._getPathForConditionId('nope')).toBeNull();
+        expect(e._getPathForConditionId('')).toBeNull();
+    });
+
+    it('inserts at an index in the root, in a nested group, clamped, and falls back to the root', async () => {
+        const e = await internals(
+            tree(context('a'), {
+                condition: 'or',
+                conditions: [context('b')],
+            }),
+        );
+        const root = e._internalConditions;
+        const withId = { ...context('n'), id: 'keep-me' };
+        const values = (n: ConditionNode) =>
+            (n as LogicalCondition).conditions.map(
+                (c) => (c as BaseCondition).values?.[0].value ?? 'group',
+            );
+
+        expect(values(e._insertConditionAtIndex(root, [], 0, withId))).toEqual([
+            'n',
+            'a',
+            'group',
+        ]);
+        expect(
+            e._insertConditionAtIndex(root, [], 0, withId).conditions[0].id,
+        ).toBe('keep-me');
+        expect(values(e._insertConditionAtIndex(root, [], 99, withId))).toEqual(
+            ['a', 'group', 'n'],
+        );
+        expect(values(e._insertConditionAtIndex(root, [], -4, withId))).toEqual(
+            ['n', 'a', 'group'],
+        );
+        const nestedResult = e._insertConditionAtIndex(
+            root,
+            [1],
+            0,
+            context('n'),
+        );
+        expect(values(nestedResult.conditions[1] as LogicalCondition)).toEqual([
+            'n',
+            'b',
+        ]);
+        // a new condition gets an id
+        expect(
+            (nestedResult.conditions[1] as LogicalCondition).conditions[0].id,
+        ).toBeTruthy();
+
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        // a leaf and a missing path are no parent: falls back to the root
+        expect(values(e._insertConditionAtIndex(root, [0], 0, withId))).toEqual(
+            ['n', 'a', 'group'],
+        );
+        expect(values(e._insertConditionAtIndex(root, [7], 1, withId))).toEqual(
+            ['a', 'n', 'group'],
+        );
+        expect(warn).toHaveBeenCalledTimes(2);
+        warn.mockRestore();
+    });
+
+    it('inserts before a path, in the same group and a nested one', async () => {
+        const e = await internals(
+            tree(context('a'), {
+                condition: 'or',
+                conditions: [context('b')],
+            }),
+        );
+        const root = e._internalConditions;
+        const n = context('n');
+        const values = (g: ConditionNode) =>
+            (g as LogicalCondition).conditions.map(
+                (c) => (c as BaseCondition).values?.[0].value ?? 'group',
+            );
+
+        expect(values(e._insertConditionBeforePath(root, [1], n))).toEqual([
+            'a',
+            'n',
+            'group',
+        ]);
+        const nested = e._insertConditionBeforePath(root, [1, 0], n);
+        expect(values((nested as LogicalCondition).conditions[1])).toEqual([
+            'n',
+            'b',
+        ]);
+        // a leaf is returned as it is
+        const leafNode = root.conditions[0];
+        expect(e._insertConditionBeforePath(leafNode, [0], n)).toBe(leafNode);
+    });
+
+    it('does nothing for an unknown id when copying, cutting or duplicating by id', async () => {
+        const { el, emitted } = await mount(tree(context('a')));
+        const e = el as unknown as Internals;
+        e._duplicateConditionById('nope');
+        e._cutConditionById('nope');
+        e._copyConditionById('nope');
+        expect(el.value).toStrictEqual(tree(context('a')));
+        expect(emitted).toEqual([]);
+    });
+
+    it('copies, cuts and duplicates by id', async () => {
+        const { el } = await mount(tree(context('a'), context('b')));
+        const e = el as unknown as Internals;
+        const [first, second] = e._internalConditions.conditions;
+
+        e._duplicateConditionById(first.id as string);
+        await el.updateComplete;
+        expect((el.value as LogicalCondition).conditions).toHaveLength(3);
+
+        e._cutConditionById(second.id as string);
+        await el.updateComplete;
+        expect((el.value as LogicalCondition).conditions).toHaveLength(2);
+
+        e._copyConditionById(first.id as string);
+        await el.updateComplete;
+        expect((el.value as LogicalCondition).conditions).toHaveLength(2);
+    });
+});
