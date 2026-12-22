@@ -24,4 +24,52 @@ export const manifest: ScreenshotEntry[] = [
         node: '522c54b8de855062',
         target: { kind: 'dialog' },
     },
+    {
+        name: 'action_02',
+        flow: 'guides/action_node/jsonata_arithmetic.json',
+        node: '8d2e6b4a1c9f3705',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'action_05',
+        flow: 'guides/action_node/door_sensor_tts.json',
+        node: '4e016826f6497b79',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'action_06',
+        flow: 'guides/action_node/homeassistant_domain.json',
+        node: '5f3a9c1d2b7e4a60',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'action_08',
+        flow: 'guides/action_node/entity_id_list.json',
+        node: 'cafbf446.080928',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'first-automation_02',
+        flow: 'guides/first-automation/complete-automation.json',
+        node: 'b74ada49.d7e408',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'first-automation_04',
+        flow: 'guides/first-automation/complete-automation.json',
+        node: 'da5ff3e0.cbb2a',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'jsonata_value_example',
+        flow: 'cookbook/jsonata-examples/events-state.json',
+        node: '27857c0c670e452b',
+        target: { kind: 'dialog' },
+    },
+    {
+        name: 'jsonata_boolean_example',
+        flow: 'cookbook/jsonata-examples/events-state.json',
+        node: 'e27b6ee2807af2eb',
+        target: { kind: 'dialog' },
+    },
 ];

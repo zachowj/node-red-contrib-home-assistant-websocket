@@ -21,7 +21,8 @@ Here are three examples, showing how to use JSONata to perform **condition tests
 
 A **Triggering entity** condition expects a _value_ to test against, which can be a JSONata expression. The result of the JSONata expression is the final line in the code block. This creates an array containing just ["on"] or if the time is before 08:30 or after 17:30, an array of ["on", "off"]. The motion sensor entity state will be compared with this array value using the `in` operator.
 
-![screenshot](./images/jsonata_value_example.png)
+![screenshot](../../images/jsonata_value_example.png#light)
+![screenshot](../../images/jsonata_value_example-dark.png#dark)
 
 This JSONata uses the Date-Time integration sensor to obtain the local time.
 The [Time & Date Integration](https://www.home-assistant.io/integrations/time_date/) should be added to the configuration file, and then the time sensor will return the current local time.
@@ -32,7 +33,8 @@ The [Time & Date Integration](https://www.home-assistant.io/integrations/time_da
 
 A **JSONata** condition is an expression that returns a Boolean value of either `true` or `false`. When `true` the condition passes (the message is output from the top exit), otherwise it fails (the message is output from the lower exit).
 
-![screenshot](./images/jsonata_boolean_example.png)
+![screenshot](../../images/jsonata_boolean_example.png#light)
+![screenshot](../../images/jsonata_boolean_example-dark.png#dark)
 
 ```
 (

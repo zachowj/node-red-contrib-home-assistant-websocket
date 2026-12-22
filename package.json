@@ -15,6 +15,7 @@
     "build": "node build.mjs build",
     "dev": "node build.mjs start",
     "docs:examples": "tsx scripts/docs-examples.ts",
+    "docs:update": "pnpm docs:examples && pnpm build && pnpm docs:screenshots",
     "docs:screenshots": "tsx scripts/docs-screenshots/run.ts default && tsx scripts/docs-screenshots/run.ts dark",
     "docs:dev": "vuepress dev docs",
     "docs:integration": "./scripts/integration-docs.sh",

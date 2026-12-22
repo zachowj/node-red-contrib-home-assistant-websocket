@@ -6,7 +6,8 @@ The `homeassistant` domain is versatile, allowing you to control multiple entiti
 
 For example, you can use the `homeassistant` domain to turn off lights, switches, and any other devices in the laundry room with a single action call. This approach reduces the need for multiple action nodes.
 
-![Screenshot of an action node using the Home Assistant domain](../images/action_06.png)
+![Screenshot of an action node using the Home Assistant domain](../images/action_06.png#light)
+![Screenshot of an action node using the Home Assistant domain](../images/action_06-dark.png#dark)
 
 ## Using Mustache Templates
 
@@ -49,7 +50,8 @@ For the data field, it’s recommended to use the JSONata expression (`J: Expres
 
 ![Screenshot of flow](../images/action_04.png)
 
-![Screenshot of the action node](../images/action_05.png)
+![Screenshot of the action node](../images/action_05.png#light)
+![Screenshot of the action node](../images/action_05-dark.png#dark)
 
 ```json
 { "message": "The " & data.attributes.friendly_name & " has been opened.", "entity_id": "all" }
@@ -91,7 +93,8 @@ $number($entities("sensor.kitchen_lux").state)
 
 #### Example: Adding 3 to the Current Temperature of a Climate Entity
 
-![Screenshot of action node](../images/action_02.png)
+![Screenshot of action node](../images/action_02.png#light)
+![Screenshot of action node](../images/action_02-dark.png#dark)
 
 ```json
 { "temperature": $entities("climate.thermostat").attributes.temperature + 3 }
@@ -103,7 +106,8 @@ You can generate an entity ID list by retrieving entities using the get-entities
 
 ![Screenshot of flow](../images/action_07.png)
 
-![Screenshot of action node](../images/action_08.png)
+![Screenshot of action node](../images/action_08.png#light)
+![Screenshot of action node](../images/action_08-dark.png#dark)
 
 ```json
 { "entity_id": $join(payload.entity_id, ",") }

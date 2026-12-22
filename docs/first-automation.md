@@ -20,7 +20,8 @@ This example uses the `sun.sun` entity in Home Assistant, which has states `belo
 
    For this example, press **+ Add Condition**, choose **Triggering entity** and set the value to `above_horizon`.
 
-![screenshot](./images/first-automation_02.png)
+![screenshot](./images/first-automation_02.png#light)
+![screenshot](./images/first-automation_02-dark.png#dark)
 
 ## Action Node
 
@@ -36,7 +37,8 @@ This example uses the `sun.sun` entity in Home Assistant, which has states `belo
    - **Action**: `light.turn_off` (for the top output) and `light.turn_on` (for the bottom output)
    - **Entity**: `light.front_porch`
 
-![screenshot](./images/first-automation_04.png)
+![screenshot](./images/first-automation_04.png#light)
+![screenshot](./images/first-automation_04-dark.png#dark)
 
 ## Complete Automation
 

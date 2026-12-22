@@ -1,0 +1,37 @@
+[
+    {
+        "id": "5f3a9c1d2b7e4a60",
+        "type": "api-call-service",
+        "z": "a1b2c3d4e5f60718",
+        "name": "turn off laundry room",
+        "server": "",
+        "version": 7,
+        "debugenabled": false,
+        "action": "homeassistant.turn_off",
+        "floorId": [],
+        "areaId": [],
+        "deviceId": [],
+        "entityId": [
+            "light.front_porch",
+            "light.kitchen",
+            "light.garage"
+        ],
+        "labelId": [],
+        "data": "",
+        "dataType": "jsonata",
+        "mergeContext": "",
+        "mustacheAltTags": false,
+        "outputProperties": [],
+        "queue": "none",
+        "domain": "homeassistant",
+        "service": "turn_off",
+        "output_location": "",
+        "output_location_type": "none",
+        "x": 300,
+        "y": 100,
+        "wires": [
+            []
+        ],
+        "blockInputOverrides": false
+    }
+]

@@ -27,6 +27,7 @@ pnpm lint               # eslint + prettier --check
 pnpm lint:fix
 pnpm docs:dev           # VuePress docs site in docs/
 pnpm docs:screenshots   # after `pnpm build`: edit dialog images listed in scripts/docs-screenshots/manifest.ts -> docs/images/<name>.png and <name>-dark.png (run by hand, commit the images; never in CI)
+pnpm docs:update        # docs:examples, then build, then docs:screenshots (run by hand; not in CI)
 pnpm docs:integration   # copy hass-node-red docs into docs/custom-integration (gitignored); optional arg: local checkout path
 ```
 
