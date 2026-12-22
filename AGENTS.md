@@ -26,7 +26,7 @@ pnpm tray-shot [--seeded] <node id>...   # build, then save a PNG of each fixtur
 pnpm lint               # eslint + prettier --check
 pnpm lint:fix
 pnpm docs:dev           # VuePress docs site in docs/
-pnpm docs:integration   # copy hass-node-red docs into docs/guide/custom_integration (gitignored); optional arg: local checkout path
+pnpm docs:integration   # copy hass-node-red docs into docs/custom-integration (gitignored); optional arg: local checkout path
 ```
 
 There is no separate type-check script; run `pnpm tsc --noEmit` (server config) when you need one. Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
@@ -70,7 +70,7 @@ Each of those files exports an ordered array of `{ version, up }`. `migrate()` b
 
 ### Home Assistant layer (`src/homeAssistant/`)
 
-`createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/guide/development.md`).
+`createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/contributing/development.md`).
 
 The editor never talks to Home Assistant directly: it gets Home Assistant data only through two server-controlled, read-only channels: allowlisted admin routes (pull) and `homeassistant/<type>/<serverId>` comms topics published by `src/nodes/config-server/Comms.ts` (push). It never uses a generic proxy. Follow `agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
 

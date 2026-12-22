@@ -6,7 +6,7 @@ The `homeassistant` domain is versatile, allowing you to control multiple entiti
 
 For example, you can use the `homeassistant` domain to turn off lights, switches, and any other devices in the laundry room with a single action call. This approach reduces the need for multiple action nodes.
 
-![Screenshot of an action node using the Home Assistant domain](./images/action_06.png)
+![Screenshot of an action node using the Home Assistant domain](../images/action_06.png)
 
 ## Using Mustache Templates
 
@@ -14,9 +14,9 @@ Mustache templates can be applied in the domain, service, and entity ID fields, 
 
 For instance, you can use [eztimer](https://flows.nodered.org/node/node-red-contrib-eztimer) to set the output of a node to `on` or `off`, and then use that output in the action node to determine the service to use.
 
-![Screenshot of flow](./images/action_01.png)
+![Screenshot of flow](../images/action_01.png)
 
-![Screenshot of the action node](./images/action_03.png)
+![Screenshot of the action node](../images/action_03.png)
 
 @[code](@examples/guides/action_node/mustache_templates_01.json)
 
@@ -46,9 +46,9 @@ For the data field, it’s recommended to use the JSONata expression (`J: Expres
 
 #### Example: Sending a TTS Message When a Door is Opened
 
-![Screenshot of flow](./images/action_04.png)
+![Screenshot of flow](../images/action_04.png)
 
-![Screenshot of the action node](./images/action_05.png)
+![Screenshot of the action node](../images/action_05.png)
 
 ```json
 { "message": "The " & data.attributes.friendly_name & " has been opened.", "entity_id": "all" }
@@ -90,7 +90,7 @@ $number($entities("sensor.kitchen_lux").state)
 
 #### Example: Adding 3 to the Current Temperature of a Climate Entity
 
-![Screenshot of action node](./images/action_02.png)
+![Screenshot of action node](../images/action_02.png)
 
 ```json
 { "temperature": $entities("climate.thermostat").attributes.temperature + 3 }
@@ -100,9 +100,9 @@ $number($entities("sensor.kitchen_lux").state)
 
 You can generate an entity ID list by retrieving entities using the get-entities node and then creating a comma-separated list to turn them off. In this example, the entity ID field is left blank as it is defined in the data field.
 
-![Screenshot of flow](./images/action_07.png)
+![Screenshot of flow](../images/action_07.png)
 
-![Screenshot of action node](./images/action_08.png)
+![Screenshot of action node](../images/action_08.png)
 
 ```json
 { "entity_id": $join(payload.entity_id, ",") }

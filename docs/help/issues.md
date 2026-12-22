@@ -60,7 +60,7 @@ You now have full control over how the entity state is cast within **Output Prop
 
 The entity state can be explicitly set to one of the following types:
 
-<!-- @include: ./output-properties.md#entity-state -->
+<!-- @include: ../guides/output-properties.md#entity-state -->
 
 ---
 

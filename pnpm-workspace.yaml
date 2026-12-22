@@ -2,9 +2,11 @@ packages:
   - packages/*
 
 allowBuilds:
-  '@parcel/watcher': true
+  "@parcel/watcher": true
   esbuild: true
   bcrypt: true
+  # Only picks a Vue 2 or 3 build; the docs use Vue 3, which needs no script.
+  vue-demi: false
 overrides:
   jsonata: 2.2.2
   # Security fixes for transitive dev dependencies (Dependabot alerts).

@@ -58,5 +58,5 @@ In an **Event** node, the `$entity()` function returns the current or new entity
 
 **Also see:**
 
-- [JSONata guide](../../guide/jsonata/)
-- [JSONata primer](../../guide/jsonata/jsonata-primer.md)
+- [JSONata guide](../../guides/jsonata/)
+- [JSONata primer](../../guides/jsonata/jsonata-primer.md)

@@ -9,14 +9,14 @@ Firing events needs a Home Assistant user with administrator access.
 ### Event <Badge text="required"/>
 
 - Type: `string`
-- Accepts [Mustache Templates](/guide/mustache-templates.md)
+- Accepts [Mustache Templates](/guides/mustache-templates.md)
 
 Event name to fire
 
 ### Data
 
 - Type: `JSONata | JSON`
-- Accepts [Mustache Templates](/guide/mustache-templates.md) when data type is JSON
+- Accepts [Mustache Templates](/guides/mustache-templates.md) when data type is JSON
 
 JSON object to send as the event data. Home Assistant only accepts an object.
 

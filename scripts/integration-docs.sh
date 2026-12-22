@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the hass-node-red integration docs into docs/guide/custom_integration,
+# Copy the hass-node-red integration docs into docs/custom-integration,
 # the same way the documentation workflow does, so `pnpm docs:dev` and
 # `pnpm docs:build` show them. The folder is gitignored.
 #
@@ -8,7 +8,7 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-dest="$root/docs/guide/custom_integration"
+dest="$root/docs/custom-integration"
 
 if [[ $# -ge 1 ]]; then
     src="$(cd "$1" && pwd)/docs"

@@ -115,7 +115,7 @@ test('the Node-RED rows end where the lib rows do', async ({ editor }) => {
 
 test.describe('mixed tray', () => {
     // Fonts differ between machines, so the baseline is the browser job's.
-    // See docs/guide/editor-components.md for how to update it.
+    // See docs/contributing/editor-components.md for how to update it.
     test.skip(!process.env.CI, 'screenshot baseline is compared in CI only');
     // Tall enough that the whole tray is in view
     test.use({ viewport: { width: 1280, height: 2400 } });

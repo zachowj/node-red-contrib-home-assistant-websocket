@@ -55,4 +55,4 @@ documentation workflow copies them into the site at build time. To see them
 locally, run `pnpm docs:integration` before `pnpm docs:dev` or `pnpm docs:build`.
 It clones the `main` branch of hass-node-red. To use a local checkout instead,
 pass its path: `pnpm docs:integration ../hass-node-red`. The copied folder
-(`docs/guide/custom_integration`) is gitignored.
+(`docs/custom-integration`) is gitignored.

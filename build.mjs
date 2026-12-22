@@ -40,7 +40,7 @@ const RESOURCE_FILES = [
 // NodeMap key is the directory name of the node, doc is the markdown file name (without .md), type is the Node-RED node type
 const nodeMap = {
     action: { doc: 'action', type: 'api-call-service' },
-    api: { doc: 'API', type: 'ha-api' },
+    api: { doc: 'api', type: 'ha-api' },
     'binary-sensor': { doc: 'binary-sensor', type: 'ha-binary-sensor' },
     button: { doc: 'button', type: 'ha-button' },
     'config-server': { doc: 'config-server', type: 'server' },

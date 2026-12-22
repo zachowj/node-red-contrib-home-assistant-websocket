@@ -22,21 +22,21 @@ Type of method to use to access the HTTP endpoint.
 ### Path
 
 - Type: `string`
-- Accepts [Mustache Templates](/guide/mustache-templates.md)
+- Accepts [Mustache Templates](/guides/mustache-templates.md)
 
 URL of the API endpoint.
 
 ### Params
 
 - Type: `Object`
-- Accepts [Mustache Templates](/guide/mustache-templates.md)
+- Accepts [Mustache Templates](/guides/mustache-templates.md)
 
 A JSON object with key/value pairs that will be converted into URL parameters.
 
 ### Data
 
 - Type: `Object`
-- Accepts [Mustache Templates](/guide/mustache-templates.md) when the data type
+- Accepts [Mustache Templates](/guides/mustache-templates.md) when the data type
   is JSON
 
 JSON Object to send for WebSocket requests and HTTP posts.

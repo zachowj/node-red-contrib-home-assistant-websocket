@@ -1,7 +1,7 @@
 # Trigger: state
 
 ::: tip Legacy node
-This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use [Events: state](./events-state.md) for new flows. See [rebuilding a Trigger: state node as an Events: state node](../guide/trigger-state-to-events-state.md).
+This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use [Events: state](./events-state.md) for new flows. See [rebuilding a Trigger: state node as an Events: state node](../guides/trigger-state-to-events-state.md).
 :::
 
 The Trigger: State node functions similarly to the State Changed Node but provides advanced functionality for common automation use cases. This node allows for more complex conditions and actions based on entity state changes, making it a powerful tool for creating detailed and nuanced automations.
@@ -36,11 +36,11 @@ otherwise, it will be sent to the "blocked" output.
 
 **See Also:**
 
-- [Conditionals](/guide/conditionals.md)
+- [Conditionals](/guides/conditionals.md)
 
 #### Home Assistant State Boolean
 
-In this node, [Home Assistant State Boolean](/guide/conditionals.md#home-assistant-state-boolean) only works with `in` and `not in`.
+In this node, [Home Assistant State Boolean](/guides/conditionals.md#home-assistant-state-boolean) only works with `in` and `not in`.
 
 With [State Type](#state-type) set to Boolean the state is converted to `true` or `false` before it's compared, so compare it with `is` or `is not` and the boolean value `true` or `false` instead.
 

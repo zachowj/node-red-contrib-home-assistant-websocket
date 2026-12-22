@@ -42,7 +42,7 @@ body:
   - type: textarea
     attributes:
       label: Environment Information
-      description: Retrieve this information using the [diagnostic information button](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/diagnostics.html)
+      description: Retrieve this information using the [diagnostic information button](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/help/diagnostics.html)
       placeholder: Get information from the link above
     validations:
       required: true

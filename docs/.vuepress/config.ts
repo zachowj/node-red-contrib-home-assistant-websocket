@@ -1,11 +1,13 @@
 import { viteBundler } from '@vuepress/bundler-vite';
 import { googleAnalyticsPlugin } from '@vuepress/plugin-google-analytics';
 import { registerComponentsPlugin } from '@vuepress/plugin-register-components';
+import { redirectPlugin } from '@vuepress/plugin-redirect';
 import { searchPlugin } from '@vuepress/plugin-search';
 import { defaultTheme } from '@vuepress/theme-default';
 import { defineUserConfig } from 'vuepress';
 import { getDirname, path } from 'vuepress/utils';
 import { markdownIncludePlugin } from '@vuepress/plugin-markdown-include';
+import { redirects } from './redirects';
 import {
     checkNavigation,
     cookbookGroups,
@@ -57,6 +59,7 @@ export default defineUserConfig({
         registerComponentsPlugin({
             componentsDir: path.resolve(__dirname, './components'),
         }),
+        redirectPlugin({ config: redirects }),
         searchPlugin(),
         markdownIncludePlugin({
             resolvePath: (str: string) =>
@@ -81,21 +84,21 @@ export default defineUserConfig({
         logo: '/logo-256.png',
         siteTitle: 'HA Nodes',
         navbar: [
-            { text: 'Getting Started', link: '/guide/' },
-            { text: 'Guides', link: '/guide/first-automation' },
+            { text: 'Getting Started', link: '/getting-started' },
+            { text: 'Guides', link: '/guides/action' },
             { text: 'Nodes', link: '/node/' },
             { text: 'Cookbook', link: '/cookbook/' },
-            { text: 'Custom Integration', link: '/guide/custom_integration/' },
+            { text: 'Custom Integration', link: '/custom-integration/' },
             { text: 'Scrubber', link: '/scrubber/' },
             {
                 text: 'Help',
                 items: [
-                    { text: 'FAQ', link: '/FAQ.md' },
-                    { text: 'Diagnostics', link: '/guide/diagnostics' },
-                    { text: 'Issues', link: '/guide/issues' },
+                    { text: 'FAQ', link: '/faq' },
+                    { text: 'Diagnostics', link: '/help/diagnostics' },
+                    { text: 'Issues', link: '/help/issues' },
                     {
                         text: 'Breaking Changes',
-                        link: '/guide/breaking-changes',
+                        link: '/help/breaking-changes',
                     },
                 ],
             },
@@ -114,31 +117,34 @@ export default defineUserConfig({
                         text: 'GitHub',
                         link: 'https://github.com/zachowj/node-red-contrib-home-assistant-websocket',
                     },
-                    { text: 'Contributing', link: '/guide/development' },
+                    { text: 'Contributing', link: '/contributing/development' },
                 ],
             },
         ],
         sidebar: {
             '/cookbook/': [
                 { text: 'Cookbook', link: '/cookbook/' },
-                ...cookbookGroups,
+                ...sidebar(cookbookGroups),
             ],
-            '/guide/': [
-                ...sidebar(
-                    guideGroups.filter((g) => g.text !== 'Contributing'),
-                ),
+            ...Object.fromEntries(
+                [
+                    '/getting-started',
+                    '/first-automation',
+                    '/guides/',
+                    '/help/',
+                    '/contributing/',
+                ].map((prefix) => [prefix, sidebar(guideGroups)]),
+            ),
+            '/custom-integration/': [
                 {
                     text: 'Custom Integration',
                     items: sidebarLinks([
-                        '/guide/custom_integration/',
-                        '/guide/custom_integration/entities',
-                        '/guide/custom_integration/exposed-nodes',
-                        '/guide/custom_integration/troubleshooting',
+                        '/custom-integration/',
+                        '/custom-integration/entities',
+                        '/custom-integration/exposed-nodes',
+                        '/custom-integration/troubleshooting',
                     ]),
                 },
-                ...sidebar(
-                    guideGroups.filter((g) => g.text === 'Contributing'),
-                ),
             ],
             '/node/': [
                 { text: 'All Nodes', link: '/node/' },

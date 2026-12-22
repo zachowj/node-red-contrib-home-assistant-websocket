@@ -24,7 +24,7 @@ jobs:
           ref: main
           path: .integration-docs
       - name: Copy the integration docs into the site
-        run: cp -r .integration-docs/docs docs/guide/custom_integration
+        run: cp -r .integration-docs/docs docs/custom-integration
       - name: Install pnpm
         uses: pnpm/action-setup@v6
       - name: Setup Node

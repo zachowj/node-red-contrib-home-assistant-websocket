@@ -121,5 +121,5 @@ The JSONata above is just one long expression line (unnecessary new lines have b
 
 **Also see:**
 
-- [JSONata guide](../../guide/jsonata/)
-- [JSONata primer](../../guide/jsonata/jsonata-primer.md)
+- [JSONata guide](../../guides/jsonata/)
+- [JSONata primer](../../guides/jsonata/jsonata-primer.md)

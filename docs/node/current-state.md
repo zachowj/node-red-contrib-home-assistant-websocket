@@ -7,7 +7,7 @@ This node is used to fetch the last known state of any entity within Home Assist
 ### Entity ID <Badge text="required"/>
 
 - Type: `string`
-- Accepts [Mustache Templates](/guide/mustache-templates.md)
+- Accepts [Mustache Templates](/guides/mustache-templates.md)
 
 The id of the entity to return.
 
@@ -21,7 +21,7 @@ output.
 
 **Also see:**
 
-- [Conditionals](/guide/conditionals.md)
+- [Conditionals](/guides/conditionals.md)
 
 ### For
 

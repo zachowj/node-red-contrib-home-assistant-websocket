@@ -42,4 +42,4 @@ Code follows [CODING_STANDARDS.md](CODING_STANDARDS.md).
 
 ## Development environment setup
 
-See [Development](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/development.html).
+See [Development](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/contributing/development.html).

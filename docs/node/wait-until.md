@@ -9,7 +9,7 @@ The node waits for one message at a time. If a new message arrives while it is w
 ### Entities <Badge text="required"/>
 
 - Type: `string`
-- Accepts [Mustache Templates](/guide/mustache-templates.md) only for entity type
+- Accepts [Mustache Templates](/guides/mustache-templates.md) only for entity type
 
 A list of entities to wait for the condition to be met. The node will wait for any of the entities to meet the condition. If the entity is not found it will be ignored.
 

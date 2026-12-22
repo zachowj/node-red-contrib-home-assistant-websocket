@@ -133,7 +133,7 @@ export const nodeGroups: NavGroup[] = [
                     'The Fire Event node allows you to fire an event on the Home Assistant event bus. This can be used to trigger automations or notify other parts of the system about specific occurrences. It’s a way to programmatically generate events that other nodes or systems can listen to and react upon.',
             },
             {
-                link: '/node/API',
+                link: '/node/api',
                 title: 'API',
                 description:
                     "The API node provides access to all points of the Home Assistant WebSocket and HTTP API. This enables you to interact programmatically with Home Assistant, sending and receiving data through these protocols. It’s a powerful tool for integrating third-party systems, custom automations, or advanced control within Node-RED, offering full access to Home Assistant's core functionalities.",
@@ -333,37 +333,37 @@ export const cookbookGroups: NavGroup[] = [
 export const guideGroups: NavGroup[] = [
     {
         text: 'Getting Started',
-        items: [{ link: '/guide/' }, { link: '/guide/first-automation' }],
+        items: [{ link: '/getting-started' }, { link: '/first-automation' }],
     },
     {
-        text: 'Concepts & How-to',
+        text: 'Guides',
         items: [
-            { link: '/guide/action' },
-            { link: '/guide/conditionals' },
-            { link: '/guide/trigger-state-to-events-state' },
-            { link: '/guide/mustache-templates' },
-            { link: '/guide/jsonata/' },
-            { link: '/guide/jsonata/jsonata-primer' },
-            { link: '/guide/output-properties' },
+            { link: '/guides/action' },
+            { link: '/guides/conditionals' },
+            { link: '/guides/trigger-state-to-events-state' },
+            { link: '/guides/mustache-templates' },
+            { link: '/guides/jsonata/' },
+            { link: '/guides/jsonata/jsonata-primer' },
+            { link: '/guides/output-properties' },
         ],
     },
     {
         text: 'Troubleshooting',
-        items: [{ link: '/guide/diagnostics' }, { link: '/guide/issues' }],
+        items: [{ link: '/help/diagnostics' }, { link: '/help/issues' }],
     },
     {
         text: 'Upgrading',
         items: [
-            { link: '/guide/breaking-changes' },
-            { link: '/guide/migration' },
+            { link: '/help/breaking-changes' },
+            { link: '/help/migration' },
         ],
     },
     {
         text: 'Contributing',
         items: [
-            { link: '/guide/development' },
-            { link: '/guide/documentation' },
-            { link: '/guide/editor-components' },
+            { link: '/contributing/development' },
+            { link: '/contributing/documentation' },
+            { link: '/contributing/editor-components' },
         ],
     },
 ];

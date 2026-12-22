@@ -90,7 +90,7 @@ When configured, state boolean values are normalized by converting to lowercase 
 ["y", "yes", "on", "true", "home", "open"]
 ```
 
-See [Home Assistant Boolean](../guide/conditionals.md#home-assistant-state-boolean) for more details.
+See [Home Assistant Boolean](../guides/conditionals.md#home-assistant-state-boolean) for more details.
 
 ---
 
