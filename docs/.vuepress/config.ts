@@ -7,10 +7,25 @@ import { defaultTheme } from '@vuepress/theme-default';
 import { defineUserConfig } from 'vuepress';
 import { getDirname, path } from 'vuepress/utils';
 import { markdownIncludePlugin } from '@vuepress/plugin-markdown-include';
+import {
+    checkNavigation,
+    cookbookGroups,
+    guideGroups,
+    nodeGroups,
+} from './navigation';
 
 const __dirname = getDirname(import.meta.url);
 
 const sidebarLinks = (links: string[]) => links.map((link) => ({ link }));
+
+// Sidebar entries take only link and optional label; index-page fields stay out.
+const sidebar = (groups: NavGroup[]) =>
+    groups.map(({ text, items }) => ({
+        text,
+        items: items.map(({ link, text }) => ({ link, text })),
+    }));
+
+checkNavigation(__dirname + '/..');
 
 export default defineUserConfig({
     bundler: viteBundler(),
@@ -66,85 +81,52 @@ export default defineUserConfig({
         logo: '/logo-256.png',
         siteTitle: 'HA Nodes',
         navbar: [
-            { text: 'Guides', link: '/guide/' },
+            { text: 'Getting Started', link: '/guide/' },
+            { text: 'Guides', link: '/guide/first-automation' },
             { text: 'Nodes', link: '/node/' },
-            { text: 'FAQ', link: '/FAQ.md' },
             { text: 'Cookbook', link: '/cookbook/' },
+            { text: 'Custom Integration', link: '/guide/custom_integration/' },
             { text: 'Scrubber', link: '/scrubber/' },
             {
-                text: 'Discussions',
-                link: 'https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions',
+                text: 'Help',
+                items: [
+                    { text: 'FAQ', link: '/FAQ.md' },
+                    { text: 'Diagnostics', link: '/guide/diagnostics' },
+                    { text: 'Issues', link: '/guide/issues' },
+                    {
+                        text: 'Breaking Changes',
+                        link: '/guide/breaking-changes',
+                    },
+                ],
             },
             {
-                text: 'Discord',
-                link: 'https://discord.gg/QNdsZgNBnU',
-            },
-            {
-                text: 'Github',
-                link: 'https://github.com/zachowj/node-red-contrib-home-assistant-websocket',
+                text: 'Community',
+                items: [
+                    {
+                        text: 'Discussions',
+                        link: 'https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions',
+                    },
+                    {
+                        text: 'Discord',
+                        link: 'https://discord.gg/QNdsZgNBnU',
+                    },
+                    {
+                        text: 'GitHub',
+                        link: 'https://github.com/zachowj/node-red-contrib-home-assistant-websocket',
+                    },
+                    { text: 'Contributing', link: '/guide/development' },
+                ],
             },
         ],
         sidebar: {
             '/cookbook/': [
-                {
-                    text: 'Cookbook',
-                    items: [
-                        {
-                            text: 'JSONata',
-                            items: sidebarLinks([
-                                '/cookbook/jsonata/action',
-                                '/cookbook/jsonata/change-node',
-                                '/cookbook/jsonata/current-state',
-                                '/cookbook/jsonata/events-state',
-                                '/cookbook/jsonata/functions',
-                                '/cookbook/jsonata/sensor',
-                                '/cookbook/jsonata/switch-node',
-                                '/cookbook/jsonata/trigger-state',
-                            ]),
-                        },
-                        ...sidebarLinks([
-                            '/cookbook/motion-triggered-light',
-                            '/cookbook/saving-and-restoring-states',
-                            '/cookbook/get-state_changed-events-based-on-area',
-                            '/cookbook/sun-events',
-                            '/cookbook/vacation-mode',
-                            '/cookbook/expiration-date-monitor',
-                            '/cookbook/using-date-and-time-entities-to-trigger-flows',
-                            '/cookbook/check-if-an-entity-was-turned-on-in-the-last-24-hours',
-                            '/cookbook/starting-flow-after-home-assistant-restart',
-                            '/cookbook/holiday-lights-scheduler-and-demo-mode-for-wled',
-                            '/cookbook/actionable-notifications-subflow-for-android',
-                        ]),
-                    ],
-                },
+                { text: 'Cookbook', link: '/cookbook/' },
+                ...cookbookGroups,
             ],
             '/guide/': [
-                {
-                    text: 'Guides',
-                    items: [
-                        ...sidebarLinks([
-                            '/guide/',
-                            '/guide/first-automation',
-                            '/guide/action',
-                            '/guide/conditionals',
-                            '/guide/trigger-state-to-events-state',
-                            '/guide/mustache-templates',
-                        ]),
-                        {
-                            text: 'JSONata',
-                            items: sidebarLinks([
-                                '/guide/jsonata/',
-                                '/guide/jsonata/jsonata-primer',
-                            ]),
-                        },
-                        ...sidebarLinks([
-                            '/guide/output-properties',
-                            '/guide/diagnostics',
-                            '/guide/issues',
-                            '/guide/breaking-changes',
-                        ]),
-                    ],
-                },
+                ...sidebar(
+                    guideGroups.filter((g) => g.text !== 'Contributing'),
+                ),
                 {
                     text: 'Custom Integration',
                     items: sidebarLinks([
@@ -154,66 +136,13 @@ export default defineUserConfig({
                         '/guide/custom_integration/troubleshooting',
                     ]),
                 },
-                {
-                    text: 'Contribute to',
-                    items: sidebarLinks([
-                        '/guide/development',
-                        '/guide/documentation',
-                        '/guide/editor-components',
-                    ]),
-                },
+                ...sidebar(
+                    guideGroups.filter((g) => g.text === 'Contributing'),
+                ),
             ],
             '/node/': [
-                {
-                    text: 'Config Nodes',
-                    items: sidebarLinks([
-                        '/node/device-config',
-                        '/node/entity-config',
-                        '/node/config-server',
-                    ]),
-                },
-
-                {
-                    text: 'General Nodes',
-                    items: sidebarLinks([
-                        '/node/action',
-                        '/node/API',
-                        '/node/current-state',
-                        '/node/device',
-                        '/node/events-all',
-                        '/node/events-calendar',
-                        '/node/events-state',
-                        '/node/fire-event',
-                        '/node/get-entities',
-                        '/node/get-history',
-                        '/node/poll-state',
-                        '/node/render-template',
-                        '/node/sentence',
-                        '/node/tag',
-                        '/node/time',
-                        '/node/trigger-state',
-                        '/node/wait-until',
-                        '/node/webhook',
-                        '/node/zone',
-                    ]),
-                },
-                {
-                    text: 'Entity Nodes',
-                    items: [
-                        ...sidebarLinks([
-                            '/node/binary-sensor',
-                            '/node/button',
-                            '/node/entity',
-                            '/node/number',
-                            '/node/select',
-                            '/node/sensor',
-                            '/node/switch',
-                            '/node/text',
-                        ]),
-                        { text: 'Time', link: '/node/time-entity' },
-                        ...sidebarLinks(['/node/update-config']),
-                    ],
-                },
+                { text: 'All Nodes', link: '/node/' },
+                ...sidebar(nodeGroups),
             ],
         },
     }),
