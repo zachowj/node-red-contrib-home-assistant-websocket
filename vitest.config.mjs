@@ -14,6 +14,8 @@ export default defineConfig({
             provider: 'v8',
             reporter: ['html', 'lcov', 'text-summary'],
             include: ['src/**', 'packages/*/src/**'],
+            // editor-components coverage comes from its own browser run
+            exclude: ['packages/editor-components/**'],
         },
     },
 });
