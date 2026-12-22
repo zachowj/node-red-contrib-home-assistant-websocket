@@ -9,6 +9,11 @@ import {
 } from 'home-assistant-js-websocket';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { HaEvent } from '../../../src/homeAssistant';
+import {
+    subscribeAreaRegistry,
+    subscribeFloorRegistry,
+} from '../../../src/homeAssistant/collections';
 import { startHeartbeat } from '../../../src/homeAssistant/heartbeat';
 import Websocket, {
     ClientEvent,
@@ -214,6 +219,76 @@ describe('Websocket reconnecting', function () {
         eventBus.emit(ClientEvent.Connecting);
 
         expect(websocket.connectionState).toBe(ClientState.Connecting);
+    });
+
+    describe('after a reconnect', function () {
+        function registryCallback(subscribe: unknown) {
+            return vi.mocked(subscribe as (...args: unknown[]) => void).mock
+                .calls[0][1] as (data: unknown) => void;
+        }
+
+        async function connectWithRegistries() {
+            await connect();
+            await vi.waitFor(() =>
+                expect(subscribeFloorRegistry).toHaveBeenCalled(),
+            );
+        }
+
+        it('keeps the last states readable but not loaded until new ones arrive', async function () {
+            await connect();
+            await becomeReady();
+
+            clientListeners.disconnected();
+
+            expect(websocket.isStatesLoaded).toBe(false);
+            expect(websocket.getState('sun.sun')?.state).toBe('above_horizon');
+        });
+
+        it('ignores an empty states update after a reconnect', async function () {
+            await connect();
+            await becomeReady();
+            clientListeners.disconnected();
+            clientListeners.ready();
+            const onStatesLoaded = vi.fn();
+            eventBus.on(ClientEvent.StatesLoaded, onStatesLoaded);
+
+            websocket.onClientStates({});
+
+            expect(websocket.isStatesLoaded).toBe(false);
+            expect(onStatesLoaded).not.toHaveBeenCalled();
+        });
+
+        it('takes a registry update from the same subscription after a reconnect', async function () {
+            await connectWithRegistries();
+            const onAreas = vi.fn();
+            eventBus.on(HaEvent.AreaRegistryUpdated, onAreas);
+            const areaCallback = registryCallback(subscribeAreaRegistry);
+            areaCallback([{ area_id: 'old' }]);
+            clientListeners.disconnected();
+            clientListeners.ready();
+            const areas = [{ area_id: 'kitchen' }];
+
+            areaCallback(areas);
+
+            expect(websocket.areas).toEqual(areas);
+            expect(onAreas).toHaveBeenLastCalledWith(areas);
+            expect(onAreas).toHaveBeenCalledTimes(2);
+        });
+
+        it('replaces the entity registry with the one after a reconnect', async function () {
+            await connect();
+            websocket.onClientEntityRegistry([
+                { entity_id: 'light.old' },
+            ] as never);
+            clientListeners.disconnected();
+            clientListeners.ready();
+
+            websocket.onClientEntityRegistry([
+                { entity_id: 'light.new' },
+            ] as never);
+
+            expect([...websocket.entities.keys()]).toEqual(['light.new']);
+        });
     });
 
     describe('heartbeat', function () {
