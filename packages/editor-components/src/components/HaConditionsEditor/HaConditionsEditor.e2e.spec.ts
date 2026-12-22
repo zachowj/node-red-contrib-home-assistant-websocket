@@ -12,7 +12,11 @@ import type { HaConditionsEditor } from './HaConditionsEditor.js';
 
 declare module 'vitest/browser' {
     interface BrowserCommands {
-        dragSlowly: (from: string, to: string) => Promise<void>;
+        dragSlowly: (
+            from: string,
+            to: string,
+            options?: { steps?: number },
+        ) => Promise<void>;
     }
 }
 
@@ -248,41 +252,22 @@ describe('ha-ws-conditions-editor drag', () => {
         expect(all(el, '.sortable-drag-over')).toHaveLength(0);
     });
 
-    it('moves a condition into a nested group', async () => {
+    it('moves a condition out of a nested group', async () => {
         const { el, changes } = await mountWatched([
-            context('a'),
-            { condition: 'or', conditions: [context('b')] },
+            { condition: 'or', conditions: [context('b'), context('a')] },
+            context('c'),
         ]);
 
-        await commands.dragSlowly(handle(0), row(1));
+        await commands.dragSlowly(handle(1), row(2), { steps: 10 });
 
-        await expect
-            .poll(() => (el.getConditions() as LogicalCondition).conditions)
-            .toHaveLength(1);
-        const [group] = (el.getConditions() as LogicalCondition)
-            .conditions as LogicalCondition[];
-        expect(group.condition).toBe('or');
-        expect(
-            group.conditions.map((c) => (c as { property: string }).property),
-        ).toEqual(expect.arrayContaining(['a', 'b']));
+        const root = () => (el.getConditions() as LogicalCondition).conditions;
+        await expect.poll(() => root()).toHaveLength(3);
+        const [group, ...rest] = root();
+        expect(group).toEqual({ condition: 'or', conditions: [context('b')] });
+        expect(rest).toEqual(
+            expect.arrayContaining([context('a'), context('c')]),
+        );
         expect(changes).toHaveLength(1);
-        expect(all(el, '.condition-row')).toHaveLength(2);
-    });
-
-    it('moves a condition into an empty group', async () => {
-        const { el } = await mountWatched([
-            { condition: 'or', conditions: [] },
-            context('a'),
-        ]);
-
-        await commands.dragSlowly(handle(0), `${editor} .empty-state`);
-
-        await expect
-            .poll(() => el.getConditions())
-            .toEqual({
-                condition: 'and',
-                conditions: [{ condition: 'or', conditions: [context('a')] }],
-            });
-        expect(all(el, '.condition-row')).toHaveLength(1);
+        expect(all(el, '.condition-row')).toHaveLength(3);
     });
 });

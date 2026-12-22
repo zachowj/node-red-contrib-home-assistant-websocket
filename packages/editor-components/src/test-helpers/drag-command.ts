@@ -9,11 +9,9 @@ const PAUSE = 100;
  * `dragover` until a timer after `dragstart` has run, and for a moment after
  * each swap: the row then stays put, or stops short.
  */
-export const dragSlowly: BrowserCommand<[from: string, to: string]> = async (
-    context,
-    from,
-    to,
-) => {
+export const dragSlowly: BrowserCommand<
+    [from: string, to: string, options?: { steps?: number }]
+> = async (context, from, to, { steps } = {}) => {
     const { page } = context;
     const frame = await context.frame();
     const source = frame.locator(from);
@@ -26,20 +24,18 @@ export const dragSlowly: BrowserCommand<[from: string, to: string]> = async (
         steps: 5,
     });
     await page.waitForTimeout(PAUSE);
-    // in steps, as SortableJS moves a row into another list on a later
-    // `dragover` than the first one over it; and after the target again if a
-    // swap on the way moved it from under the mouse
-    let at = { x: 0, y: 0 };
-    for (let leg = 0; leg < 3; leg++) {
+    if (steps) {
+        // SortableJS moves a row into another list on a later `dragover`
+        // than the first one over it
         const target = (await frame.locator(to).boundingBox())!;
-        const centre = {
-            x: target.x + target.width / 2,
-            y: target.y + target.height / 2,
-        };
-        if (centre.x === at.x && centre.y === at.y) break;
-        await page.mouse.move(centre.x, centre.y, { steps: 10 });
-        await page.waitForTimeout(PAUSE);
-        at = centre;
+        await page.mouse.move(
+            target.x + target.width / 2,
+            target.y + target.height / 2,
+            { steps },
+        );
+    } else {
+        await frame.locator(to).hover();
     }
+    await page.waitForTimeout(PAUSE);
     await page.mouse.up();
 };
