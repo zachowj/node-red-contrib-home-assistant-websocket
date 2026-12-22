@@ -90,19 +90,11 @@ Value types:
 
 ## Examples
 
-<InfoPanelOnly>
-
-For detailed usage examples, see the [Examples](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/sentence.html#examples) section.
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 ### Basic Usage
 
-![screenshot](./images/sentence_01.png)
-
-@[code](@examples/node/sentence/sentence_usage.json)
+<ExampleFlow path="node/sentence/sentence_usage.json" />
 
 ### Dynamic Response Examples
 
@@ -110,17 +102,13 @@ For detailed usage examples, see the [Examples](https://zachowj.github.io/node-r
 
 This example shows how to use the Sentence node to provide a dynamic response based on the number of lights that are on or off in the house. It also turns on any lights that were off.
 
-![screenshot](./images/sentence_dynamic_example_01.png)
-
-@[code](@examples/node/sentence/sentence_dynamic_response_01.json)
+<ExampleFlow path="node/sentence/sentence_dynamic_response_01.json" />
 
 #### Example 2: Check Garage Sensor
 
 This example checks the status of a binary sensor to determine whether the car is in the garage. If the car is present, a response is sent confirming its location. If the car is not present, the response states that the car is not in the garage.
 
-![screenshot](./images/sentence_dynamic_example_02.png)
-
-@[code](@examples/node/sentence/sentence_dynamic_response_02.json)
+<ExampleFlow path="node/sentence/sentence_dynamic_response_02.json" />
 
 #### Example 3: Play a Jellyfin Show
 
@@ -128,10 +116,6 @@ This example demonstrates how to use the Sentence node with Home Assistant's con
 
 Full details can be found in the [Cookbook](../cookbook/play-jellyfin-show-using-sentence-node.md).
 
-![screenshot](../cookbook/images/play-jellyfin-show-using-sentence-node_01.png)
-
-![screenshot](../cookbook/images/play-jellyfin-show-using-sentence-node_03.png)
-
-@[code](@examples/cookbook/play-jellyfin-show-using-sentence-node/play-jellyfin-show-using-sentence-node.json)
+<ExampleFlow path="cookbook/play-jellyfin-show-using-sentence-node/play-jellyfin-show-using-sentence-node.json" />
 
 </DocsOnly>

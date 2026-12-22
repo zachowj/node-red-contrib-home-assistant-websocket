@@ -37,18 +37,10 @@ Set to `true` to turn on the switch and `false` to turn it off. If the message h
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/switch.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 #### Usage example
 
-![screenshot](./images/switch_usage.png)
-
-@[code](@examples/node/switch/switch_usage.json)
+<ExampleFlow path="node/switch/switch_usage.json" />
 
 </DocsOnly>

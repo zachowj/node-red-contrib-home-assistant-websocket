@@ -154,45 +154,31 @@ Information about who or what last changed the state of this entity.
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/get-entities.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 ### Example 1
 
 Get a notification when you leave if any doors or windows are left open. Use the `get entities` node to get a list of entity IDs (e.g., `binary_sensor.front_door`, `binary_sensor.back_door`, `binary_sensor.front_window`, `binary_sensor.back_window`) where the state is `open`. The entities are returned with the output `Split`, sending a message for each valid entity. A template node can then format the payload into the entity's friendly name, and the messages can be joined back into one payload using the `join` node.
 
-![screenshot](./images/get-entities_03.png)
-
-@[code](@examples/node/get-entities/example_01.json)
+<ExampleFlow path="node/get-entities/example_01.json" />
 
 ### Example 2
 
 Create a vacation or away script to randomly turn on lights around your home. Use an `inject` node (or your preferred timer node) and the `get entities` node to randomly choose an entity from the criteria where `entity_id` starts with `light.`.
 
-![screenshot](./images/get-entities_02.png)
-
-@[code](@examples/node/get-entities/example_02.json)
+<ExampleFlow path="node/get-entities/example_02.json" />
 
 ### Example 3
 
 Join pre-defined messages based on separate entity states. Use the `get entities` and `function` nodes with the `Array` output option.
 
-![screenshot](./images/get-entities_01.png)
-
-@[code](@examples/node/get-entities/example_03.json)
+<ExampleFlow path="node/get-entities/example_03.json" />
 
 ### Example 4
 
 Get all lights in an area named "Kitchen" that are off.
 
-![screenshot](./images/get-entities_04.png)
-
-@[code](@examples/node/get-entities/example_04.json)
+<ExampleFlow path="node/get-entities/example_04.json" />
 
 </DocsOnly>
 

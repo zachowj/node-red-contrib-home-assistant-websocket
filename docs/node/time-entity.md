@@ -58,18 +58,10 @@ Value types:
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/time-entity.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 #### Usage example
 
-![screenshot](./images/time_entity_01.png)
-
-@[code](@examples/node/time-entity/time_usage.json)
+<ExampleFlow path="node/time-entity/time_usage.json" />
 
 </DocsOnly>

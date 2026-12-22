@@ -56,18 +56,10 @@ Value types:
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/select.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 #### Usage example
 
-![screenshot](./images/select_01.png)
-
-@[code](@examples/node/select/select_usage.json)
+<ExampleFlow path="node/select/select_usage.json" />
 
 </DocsOnly>

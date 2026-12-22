@@ -132,19 +132,11 @@ The unit of measurement of a number entity.
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/update-config.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 #### Usage example
 
-![screenshot](./images/update_config_use01.png)
-
-@[code](@examples/node/update-config/use01.json)
+<ExampleFlow path="node/update-config/use01.json" />
 
 </DocsOnly>
 ```

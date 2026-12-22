@@ -18,6 +18,8 @@ import path from 'path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
+import { replaceDocsOnlyExamples } from './scripts/help-example-links.mjs';
+
 // Constants
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
@@ -165,7 +167,7 @@ const buildMarkdown = async (isDevMode) => {
         }
 
         const html = processMarkdown(markdown);
-        const processedHtml = processHtmlWithCheerio(html);
+        const processedHtml = processHtmlWithCheerio(html, nodeName);
         const minifiedHtml = isDevMode
             ? processedHtml
             : minifyHtml(processedHtml);
@@ -247,7 +249,7 @@ const copyFiles = async (srcDir, destDir) => {
     );
 };
 
-const processHtmlWithCheerio = (html) => {
+const processHtmlWithCheerio = (html, nodeName) => {
     const $ = cheerio.load(html, {}, false);
 
     $.prototype.wrapAll = function (wrapper) {
@@ -275,6 +277,8 @@ const processHtmlWithCheerio = (html) => {
 
         return item;
     });
+    // Example flows can't be drawn in the panel; link to the docs site instead
+    replaceDocsOnlyExamples($, `${DOCS_URL}/node/${nodeName}.html`);
     $('docs-only, docsonly').remove();
     $('info-panel-only, infopanelonly').each((i, item) => {
         item.tagName = 'div';

@@ -56,18 +56,10 @@ Value types:
 
 ## Examples
 
-<InfoPanelOnly>
-
-[link](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/node/text.html#examples)
-
-</InfoPanelOnly>
-
 <DocsOnly>
 
 #### Usage example
 
-![screenshot](./images/text_01.png)
-
-@[code](@examples/node/text/text_usage.json)
+<ExampleFlow path="node/text/text_usage.json" />
 
 </DocsOnly>
