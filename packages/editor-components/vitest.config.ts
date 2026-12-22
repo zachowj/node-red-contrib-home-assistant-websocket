@@ -29,6 +29,18 @@ const browser = (browsers: BrowserName[] = ['chromium']) => ({
 
 export default defineConfig({
     test: {
+        // v8 coverage works in browser mode on Chromium only; CI runs
+        // `--coverage` with BROWSERS=chromium
+        coverage: {
+            provider: 'v8',
+            reporter: ['html', 'lcov', 'text-summary'],
+            include: ['src/**/*.ts'],
+            exclude: [
+                'src/**/*.spec.ts',
+                'src/**/*.stories.ts',
+                'src/test-helpers/**',
+            ],
+        },
         projects: [
             {
                 test: {
