@@ -34,7 +34,7 @@ export interface CurrentStateNode extends BaseNode {
     config: CurrentStateNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     entityId: {
         messageProp: ['payload.entity_id', 'payload.entityId'],
         configProp: 'entity_id',
