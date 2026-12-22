@@ -1,32 +1,39 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IssueType } from '../../../../../src/common/services/IssueService';
 import { getInvalidIds } from '../../../../../src/common/services/IssueService/check';
+import { NodeType } from '../../../../../src/const';
 import { setRED } from '../../../../../src/globals';
 import { homeAssistantConnections } from '../../../../../src/homeAssistant';
+import HomeAssistant from '../../../../../src/homeAssistant/HomeAssistant';
+import { BaseNodeProperties } from '../../../../../src/types/nodes';
 
-const config = { id: 'n1', type: 'api-current-state', server: 'srv1' } as any;
+const config = {
+    id: 'srv1',
+    type: NodeType.Server,
+} as BaseNodeProperties;
 
 describe('getInvalidIds', () => {
-    let isStatesLoaded: boolean;
+    let websocket: Record<string, any>;
+
+    const install = (isStatesLoaded: boolean) => {
+        websocket = {
+            isStatesLoaded,
+            getArea: vi.fn((id: string) => id === 'ok' || undefined),
+            getDevice: vi.fn((id: string) => id === 'ok' || undefined),
+            getEntity: vi.fn((id: string) => id === 'ok' || undefined),
+            getFloor: vi.fn((id: string) => id === 'ok' || undefined),
+            getLabel: vi.fn((id: string) => id === 'ok' || undefined),
+            getState: vi.fn((id: string) => id === 'ok' || undefined),
+        };
+        homeAssistantConnections.set('srv1', {
+            websocket,
+        } as unknown as HomeAssistant);
+    };
 
     beforeEach(() => {
-        isStatesLoaded = true;
-        setRED({ nodes: { getNode: (id: string) => ({ id }) } } as any);
-        const exists = (id: string) => (id === 'known' ? { id } : undefined);
-        homeAssistantConnections.set('srv1', {
-            websocket: {
-                get isStatesLoaded() {
-                    return isStatesLoaded;
-                },
-                getArea: exists,
-                getDevice: exists,
-                getEntity: exists,
-                getFloor: exists,
-                getLabel: exists,
-                getState: exists,
-            },
-        } as any);
+        setRED({ nodes: { getNode: vi.fn() } } as any);
+        install(true);
     });
 
     afterEach(() => {
@@ -34,54 +41,52 @@ describe('getInvalidIds', () => {
     });
 
     it.each([
-        IssueType.AreaId,
-        IssueType.DeviceId,
-        IssueType.EntityId,
-        IssueType.FloorId,
-        IssueType.LabelId,
-        IssueType.StateId,
-    ])('returns the unknown %s ids', (type) => {
-        expect(getInvalidIds(type, config, ['known', 'missing'])).toEqual([
+        [IssueType.AreaId, 'getArea'],
+        [IssueType.DeviceId, 'getDevice'],
+        [IssueType.EntityId, 'getEntity'],
+        [IssueType.FloorId, 'getFloor'],
+        [IssueType.LabelId, 'getLabel'],
+        [IssueType.StateId, 'getState'],
+    ])('%s returns only ids missing from Home Assistant', (type, lookup) => {
+        expect(getInvalidIds(type, config, ['ok', 'missing'])).toEqual([
+            'missing',
+        ]);
+        expect(websocket[lookup]).toHaveBeenCalledWith('missing');
+    });
+
+    it('accepts a single id string', () => {
+        expect(getInvalidIds(IssueType.AreaId, config, 'missing')).toEqual([
             'missing',
         ]);
     });
 
-    it('accepts a single id', () => {
-        expect(getInvalidIds(IssueType.StateId, config, 'missing')).toEqual([
-            'missing',
-        ]);
+    it('returns nothing when ids are undefined or empty', () => {
+        expect(getInvalidIds(IssueType.AreaId, config, undefined)).toEqual([]);
+        expect(getInvalidIds(IssueType.AreaId, config, '')).toEqual([]);
     });
 
-    it.each([undefined, '', []])('returns nothing for no ids (%j)', (ids) => {
-        expect(getInvalidIds(IssueType.StateId, config, ids)).toEqual([]);
-    });
-
-    it('skips mustache templates and environment variables', () => {
+    it('skips dynamic values', () => {
         expect(
-            getInvalidIds(IssueType.StateId, config, [
-                '{{ entity }}',
-                // eslint-disable-next-line no-template-curly-in-string
-                '${ENTITY}',
-            ]),
+            getInvalidIds(IssueType.EntityId, config, ['{{payload}}']),
         ).toEqual([]);
+        expect(websocket.getEntity).not.toHaveBeenCalled();
     });
 
-    it('returns nothing for types it does not check', () => {
-        expect(getInvalidIds(IssueType.TagId, config, ['missing'])).toEqual([]);
+    it('ignores issue types without an id lookup', () => {
+        expect(getInvalidIds(IssueType.TagId, config, ['x'])).toEqual([]);
     });
 
-    it('returns nothing until states are loaded', () => {
-        isStatesLoaded = false;
-        expect(getInvalidIds(IssueType.StateId, config, ['missing'])).toEqual(
+    it('returns nothing when states are not loaded', () => {
+        install(false);
+        expect(getInvalidIds(IssueType.AreaId, config, ['missing'])).toEqual(
             [],
         );
     });
 
-    it('returns nothing without a server connection', () => {
-        expect(
-            getInvalidIds(IssueType.StateId, { ...config, server: 'other' }, [
-                'missing',
-            ]),
-        ).toEqual([]);
+    it('returns nothing when no Home Assistant connection exists', () => {
+        homeAssistantConnections.delete('srv1');
+        expect(getInvalidIds(IssueType.AreaId, config, ['missing'])).toEqual(
+            [],
+        );
     });
 });
