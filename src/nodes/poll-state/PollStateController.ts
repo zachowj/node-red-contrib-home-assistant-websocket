@@ -8,6 +8,7 @@ import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
 import TransformState, { TransformType } from '../../common/TransformState';
 import { TypedInputTypes } from '../../const';
+import { RED } from '../../globals';
 import { getTimeInMilliseconds } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { PollStateNode } from '.';
@@ -16,6 +17,9 @@ interface PollStateNodeConstructor extends OutputControllerConstructor<PollState
     comparatorService: ComparatorService;
     transformState: TransformState;
 }
+
+// Polling reads cached states, so anything faster only floods the flow
+const MIN_INTERVAL_MS = 1_000;
 
 const ExposeAsController = ExposeAsMixin(
     OutputController<PollStateNode, Provides<'entity' | 'triggerId'>>,
@@ -47,6 +51,15 @@ export default class PollStateController extends ExposeAsController {
                 'poll-state.error.interval_not_a_number',
                 { interval },
             ]);
+        }
+        if (intervalMs < MIN_INTERVAL_MS) {
+            this.node.warn(
+                RED._('poll-state.error.interval_too_short', {
+                    interval,
+                    units: this.node.config.updateIntervalUnits,
+                }),
+            );
+            return MIN_INTERVAL_MS;
         }
 
         return Number(intervalMs);
