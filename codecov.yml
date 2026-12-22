@@ -18,3 +18,4 @@ ignore:
 comment:
   layout: "condensed_header, diff, files"
   hide_project_coverage: false
+  require_changes: "coverage_drop OR uncovered_patch"
