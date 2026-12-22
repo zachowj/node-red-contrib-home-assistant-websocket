@@ -60,4 +60,4 @@ The add-on can be found here: <https://github.com/hassio-addons/addon-node-red#r
 [release-link]: https://github.com/zachowj/node-red-contrib-home-assistant-websocket/releases
 [release-shield]: https://img.shields.io/github/v/release/zachowj/node-red-contrib-home-assistant-websocket?style=for-the-badge
 [buymecoffee-link]: https://www.buymeacoffee.com/zachowj
-[buymecoffee-shield]: https://www.buymeacoffee.com/assets/img/custom_images/orange_img.png
+[buymecoffee-shield]: https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black
