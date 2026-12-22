@@ -94,7 +94,7 @@ describe('trigger-state node', function () {
                     entities: { entity: [], substring: [], regex: [] },
                 }) as any,
             ),
-        ).toThrow('trigger-state.error.entity_required');
+        ).toThrow('An entity is required');
         expect(node.status).toHaveBeenCalledWith(
             expect.objectContaining({ fill: 'red', shape: 'ring' }),
         );

@@ -114,8 +114,8 @@ export default function neviceNode(
         }
         default:
             throw new ConfigError([
-                'ha-deivce.error.invalid_device_type',
-                { device_type: this.config.deviceType },
+                'ha-device.error.invalid_device_type',
+                { type: this.config.deviceType },
             ]);
     }
 }
