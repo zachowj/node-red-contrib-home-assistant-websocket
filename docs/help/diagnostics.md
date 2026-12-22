@@ -18,15 +18,11 @@ Before version 0.62.0, the diagnostics flow was a separate tool for collecting r
 
 ### Flow
 
-![Diagnostics Flow](../images/diagnostics_01.png)
-
 You can also import this flow directly from the examples section in Node-RED:
 
 - [How to Import a Flow](https://nodered.org/docs/user-guide/editor/workspace/import-export)
 
-```json
-@examples/diagnostic.json
-```
+<ExampleFlow path="diagnostic.json" />
 
 ### Usage
 

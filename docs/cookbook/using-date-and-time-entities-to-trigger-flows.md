@@ -6,15 +6,15 @@ There is now a [time](../node/time.md) node that simplifies the example flows be
 
 - Home Assistant Companion app next alarm sensor
 
-  @[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example1a_using_time_node.json)
+  <ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example1a_using_time_node.json" />
 
 - Adding an offset and on/off switch by exposing the node the Home Assistant using the [custom component](https://github.com/zachowj/hass-node-red).
 
-  @[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example1b_using_time_node.json)
+  <ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example1b_using_time_node.json" />
 
 - Daily alarm using Datetime Entity
 
-  @[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example2_using_time_node.json)
+  <ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example2_using_time_node.json" />
 
 ## Home Assistant Companion app next alarm sensor
 
@@ -24,9 +24,7 @@ Home Assistant Companion app sets the entity's name based on its selected langua
 
 Here's a basic example of using the Home Assistant Companion app next alarm sensor.
 
-![screenshot](./images/using-date-and-time-entities-to-trigger-flows_01.png)
-
-@[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example1a.json)
+<ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example1a.json" />
 
 ### Adding an offset and on/off switch
 
@@ -36,9 +34,7 @@ In this example they are `input_number.offset` and `input_boolean.next_alarm_ena
 
 If the [Node-RED custom component](https://github.com/zachowj/hass-node-red) is installed in Home Assistant there is no need for the `input_boolean` as the event state node can be exposed to Home Assistant as the toggle switch.
 
-![screenshot](./images/using-date-and-time-entities-to-trigger-flows_02.png)
-
-@[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example1b.json)
+<ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example1b.json" />
 
 ::: warning
 Delay nodes can have a max timeout of around 24.8 days greater than that and weird things will happen.
@@ -52,14 +48,10 @@ It needs the same couple of helpers for each phone and the same consideration ma
 
 This flow was developed and tested with a Pixel 2 XL and the companion app in Italian so you'll have to change all the references to the phone and the entities.
 
-![screenshot](./images/using-date-and-time-entities-to-trigger-flows_04.png)
-
-@[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example1c.json)
+<ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example1c.json" />
 
 ## Daily alarm using Datetime Entity
 
-![screenshot](./images/using-date-and-time-entities-to-trigger-flows_03.png)
-
-@[code](@examples/cookbook/using-date-and-time-entities-to-trigger-flows/example2.json)
+<ExampleFlow path="cookbook/using-date-and-time-entities-to-trigger-flows/example2.json" />
 
 An offset can also be added as shown in the next alarm sensor example.

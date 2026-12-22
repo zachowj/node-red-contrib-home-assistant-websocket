@@ -19,9 +19,7 @@ There are no opportunities to use JSONata within the Get History node itself, ho
 
 This returns a filtered array of entity states, with the time that state period started and the time it ended, and the duration in minutes. The requirement for extensive data processing here is due to the way 'person' sensors report, giving rise to short periods of 'unknown' or 'away' because Wi-Fi signal or a smart phone has gone 'off-line'.
 
-![screenshot](./images/jsonata_7_1.png)
-
-@[code](@examples/cookbook/jsonata-examples/read-person-history.json)
+<ExampleFlow path="cookbook/jsonata-examples/read-person-history.json" />
 
 ```
 (

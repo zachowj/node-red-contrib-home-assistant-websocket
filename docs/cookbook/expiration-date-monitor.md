@@ -51,9 +51,7 @@ cards:
 
 You can set the inject node to fire at a set time each day or every other day whatever fits your needs.
 
-![image|690x93](./images/expiration-date-monitor_02.png)
-
-@[code](@examples/cookbook/expiration-date-monitor/export.json)
+<ExampleFlow path="cookbook/expiration-date-monitor/export.json" />
 
 ![image|551x297](./images/expiration-date-monitor_03.png)
 

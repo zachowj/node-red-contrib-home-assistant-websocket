@@ -8,6 +8,4 @@ Here's a flow inspired by a feature request that listens for **`state_changed`**
 - Filters events based on a defined label.
 - Option to filter by domain or capture all events with that label.
 
-![screenshot](./images/events-by-label.png)
-
-@[code](@examples/cookbook/events-by-label.json)
+<ExampleFlow path="cookbook/events-by-label.json" />

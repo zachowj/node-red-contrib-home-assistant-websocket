@@ -2,11 +2,9 @@
 
 The **Events: state** node receives state change _events_ for one or more entities, and will output a message in response. The message output can be optionally controlled by [conditions](../../node/events-state.md#conditions), and also by a test on the length of time the state remains at that value. Both the _state test condition_ and the _state time duration_ can use JSONata. This node can also provide _output message properties_, again with the ability to use JSONata.
 
-![screenshot](./images/jsonata_3_1.png)
-
 Here are three examples, showing how to use JSONata to perform **condition tests**, and to build **output properties**.
 
-@[code](@examples/cookbook/jsonata-examples/events-state.json)
+<ExampleFlow path="cookbook/jsonata-examples/events-state.json" />
 
 ### Providing a conditional test value (JSONata expression as a _value_)
 

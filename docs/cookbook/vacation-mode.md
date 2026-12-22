@@ -4,11 +4,9 @@ Four steps to adding a vacation mode to your home and having
 lights turn on and off at random intervals. It also automatically prompts you with a
 notification about turning on vacation mode if you have been gone longer than 24 hours.
 
-![screenshot](./images/vacation-mode_01.png)
-
 #### Full Export
 
-@[code](@examples/cookbook/vacation-mode/full_export.json)
+<ExampleFlow path="cookbook/vacation-mode/full_export.json" />
 
 ## Step 1
 
@@ -32,9 +30,7 @@ come home. Secondly will send our phone an actionable notification for android a
 if we want to turn on vacation mode if we have been gone longer than 24
 hours.
 
-![screenshot](./images/vacation-mode_03.png)
-
-@[code](@examples/cookbook/vacation-mode/step_02.json)
+<ExampleFlow path="cookbook/vacation-mode/step_02.json" />
 
 **Also See**
 
@@ -63,6 +59,4 @@ group:
 This flow will run between sunset and midnight turning lights on and off at
 random intervals if vacation mode is enabled.
 
-![screenshot](./images/vacation-mode_04.png)
-
-@[code](@examples/cookbook/vacation-mode/step_04.json)
+<ExampleFlow path="cookbook/vacation-mode/step_04.json" />

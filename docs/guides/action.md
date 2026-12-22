@@ -15,12 +15,10 @@ Mustache templates can be applied in the domain, service, and entity ID fields, 
 
 For instance, you can use [eztimer](https://flows.nodered.org/node/node-red-contrib-eztimer) to set the output of a node to `on` or `off`, and then use that output in the action node to determine the service to use.
 
-![Screenshot of flow](../images/action_01.png)
-
 ![Screenshot of the action node](../images/action_03.png#light)
 ![Screenshot of the action node](../images/action_03-dark.png#dark)
 
-@[code](@examples/guides/action_node/mustache_templates_01.json)
+<ExampleFlow path="guides/action_node/mustache_templates_01.json" />
 
 Mustache templates are also supported in the data field when set to JSON format.
 
@@ -48,8 +46,6 @@ For the data field, it’s recommended to use the JSONata expression (`J: Expres
 
 #### Example: Sending a TTS Message When a Door is Opened
 
-![Screenshot of flow](../images/action_04.png)
-
 ![Screenshot of the action node](../images/action_05.png#light)
 ![Screenshot of the action node](../images/action_05-dark.png#dark)
 
@@ -57,7 +53,7 @@ For the data field, it’s recommended to use the JSONata expression (`J: Expres
 { "message": "The " & data.attributes.friendly_name & " has been opened.", "entity_id": "all" }
 ```
 
-@[code](@examples/guides/action_node/door_sensor_tts.json)
+<ExampleFlow path="guides/action_node/door_sensor_tts.json" />
 
 ### Retrieving a Property Value of a Home Assistant Entity
 
@@ -104,8 +100,6 @@ $number($entities("sensor.kitchen_lux").state)
 
 You can generate an entity ID list by retrieving entities using the get-entities node and then creating a comma-separated list to turn them off. In this example, the entity ID field is left blank as it is defined in the data field.
 
-![Screenshot of flow](../images/action_07.png)
-
 ![Screenshot of action node](../images/action_08.png#light)
 ![Screenshot of action node](../images/action_08-dark.png#dark)
 
@@ -113,7 +107,7 @@ You can generate an entity ID list by retrieving entities using the get-entities
 { "entity_id": $join(payload.entity_id, ",") }
 ```
 
-@[code](@examples/guides/action_node/entity_id_list.json)
+<ExampleFlow path="guides/action_node/entity_id_list.json" />
 
 **Additional Resources:**
 

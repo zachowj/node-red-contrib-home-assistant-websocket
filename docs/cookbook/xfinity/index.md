@@ -23,9 +23,7 @@ Here's an improved version of the requirements list with some additional context
 
 ### Flow Overview
 
-![screenshot of Node-RED flow](./flow.png)
-
-@[code](@examples/cookbook/xfinity_usage.json)
+<ExampleFlow path="cookbook/xfinity_usage.json" />
 
 ### Items to Update After Importing the Flow:
 

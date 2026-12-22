@@ -20,9 +20,7 @@ The flow leverages these nodes:
 - [node-red-contrib-random-item](https://flows.nodered.org/node/node-red-contrib-random-item)
 - [openapi-red](https://flows.nodered.org/node/openapi-red)
 
-![Flow screenshot](./images/play-jellyfin-show-using-sentence-node_03.png)
-
-@[code](@examples/cookbook/play-jellyfin-show-using-sentence-node/play-jellyfin-show-using-sentence-node.json)
+<ExampleFlow path="cookbook/play-jellyfin-show-using-sentence-node/play-jellyfin-show-using-sentence-node.json" />
 
 ### Setup Instructions
 

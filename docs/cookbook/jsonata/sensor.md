@@ -4,11 +4,9 @@ Using the WebSocket nodes provides many ways to read events and entity states _f
 
 There are several, but they all work in much the same way, and this example will use the **Sensor** node to create an entity sensor in Home Asisstant, and then to update the sensor state value as well as add an attribute value.
 
-![screenshot](./images/jsonata_5_1.png)
-
 Here is an example, showing how to use JSONata to set **state value**, and **attribute value** settings for an entity-sensor node.
 
-@[code](@examples/cookbook/jsonata-examples/entity-sensor.json)
+<ExampleFlow path="cookbook/jsonata-examples/entity-sensor.json" />
 
 ### Setting the _sensor state_ value
 

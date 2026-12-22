@@ -39,11 +39,9 @@ For Node-RED flows with a _Action_ node there are three locations where the _Dat
 
 There are advantages and drawbacks to each approach, and personal choice as well as the particular case and need will influence your flow design.
 
-![screenshot](./images/jsonata_1_1.png)
-
 Here are three examples, each using JSONata to set the required Data object, and one example of using JSONata to process service call return data.
 
-@[code](@examples/cookbook/jsonata-examples/service-call.json)
+<ExampleFlow path="cookbook/jsonata-examples/service-call.json" />
 
 ## Setting the _Data_ field
 

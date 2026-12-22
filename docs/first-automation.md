@@ -44,9 +44,7 @@ This example uses the `sun.sun` entity in Home Assistant, which has states `belo
 
 7. Once you've configured everything, deploy your flow. You now have your first working automation in Node-RED!
 
-![screenshot](./images/first-automation_05.png)
-
-@[code](@examples/guides/first-automation/complete-automation.json)
+<ExampleFlow path="guides/first-automation/complete-automation.json" />
 
 ---
 

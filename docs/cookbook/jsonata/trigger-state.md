@@ -4,11 +4,9 @@ The **Trigger: state** node is very similar to the _Events: state_ node. It will
 
 JSONata _can_ be used in several places within this node. However real practical use is quite limited. Although the Trigger node has extensive conditional testing included as UI setting, it does not have access to the $entity() or $entities() function in the conditions. The example given here is rather simplistic and contrived to demonstrate that JSONata can be used, rather than focusing on a genuinue or realistic use-case.
 
-![screenshot](./images/jsonata_4_1.png)
-
 **Example:** Respond every five minutes during the hour before and hour after sunset.
 
-@[code](@examples/cookbook/jsonata-examples/trigger-state.json)
+<ExampleFlow path="cookbook/jsonata-examples/trigger-state.json" />
 
 Sunrise and sunset times are often critical to running automations, and Home Assistant has inbuilt entities that provide the next dawn, sunrise, dusk, and sunset times. In order to be able to respond to _multiple_ events during the period both before and after sunset, it is necessary to trigger at a more regular interval, not just on the sun-events, and then to test for required times or periods before and after sunset.
 

@@ -2,11 +2,9 @@
 
 Several additional **JSONata functions** are provided for use within the WebSocket nodes. JSONata expressions are first 'prepared' then 'executed', and the preparation first stage is used to bind the expression to extra Node-RED or other functions. This means that these WebSocket functions can _only_ be used within a WebSocket node.
 
-![screenshot](./images/jsonata_8_1.png)
-
 This example demonstrates the basic use of some of these functions.
 
-@[code](@examples/cookbook/jsonata-examples/ws-functions.json)
+<ExampleFlow path="cookbook/jsonata-examples/ws-functions.json" />
 
 ### Accessing node output data with _$outputData()_
 

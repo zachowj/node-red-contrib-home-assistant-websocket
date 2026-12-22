@@ -4,11 +4,9 @@ The **Current State** node has several opportunities to use JSONata. This exampl
 
 The default output values for this node include setting _msg.payload_ to the _state_ (which for an A/C unit will be "off", "heat", "cool" or more, depending on the integration) as well as _msg.data_ to the entire _entity data object_. This holds values for the last changed timestamp as well as attributes such as the friendly name and other integration dependent settings.
 
-![screenshot](./images/jsonata_2_1.png)
-
 Here are three examples, showing how to use JSONata to build **output properties**, to perform **If-State conditional tests**, and to provide **calculated values for UI settings**.
 
-@[code](@examples/cookbook/jsonata-examples/current-state.json)
+<ExampleFlow path="cookbook/jsonata-examples/current-state.json" />
 
 ### Creating _output_ properties
 

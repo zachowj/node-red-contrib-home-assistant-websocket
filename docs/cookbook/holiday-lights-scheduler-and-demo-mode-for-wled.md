@@ -8,18 +8,16 @@ Here's a flow to control some outdoor house LEDs hooked up to an ESP8266 running
 
 The holiday lights turn on each day at sunset and then off at midnight. It uses [WLED](https://github.com/Aircoookie/WLED) presets based on the day or season. It has a demo mode that will cycle through all the defined presets or all the included effects.
 
-![screenshot of flow](./images/holiday-lights-scheduler-and-demo-mode-for-wled_01.png)
-
 ### Version 1
 
-@[code](@examples/cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v1.json)
+<ExampleFlow path="cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v1.json" />
 
 ::: details version 0
 
 - [Home Assistant](https://home-assistant.io) v0.118+
 - [WLED](https://github.com/Aircoookie/WLED) v0.11+
 
-@[code](@examples/cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v0.json)
+<ExampleFlow path="cookbook/holiday-lights-scheduler-and-demo-mode-for-wled/holiday-lights-scheduler-and-demo-mode-for-wled_v0.json" />
 
 :::
 
