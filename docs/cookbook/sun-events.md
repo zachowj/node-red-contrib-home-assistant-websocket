@@ -2,15 +2,11 @@
 
 ## Option 1
 
-![screenshot](../images/first-automation_05.png)
-
-@[code](@examples/cookbook/sun-events/option_01.json)
+<ExampleFlow path="cookbook/sun-events/option_01.json" />
 
 ## Option 2
 
-![screenshot](./images/sun-events_01.png)
-
-@[code](@examples/cookbook/sun-events/option_02.json)
+<ExampleFlow path="cookbook/sun-events/option_02.json" />
 
 ## Option 3
 
@@ -18,6 +14,4 @@
 
 - [node-red-contrib-eztimer](https://flows.nodered.org/node/node-red-contrib-eztimer)
 
-![screenshot](./images/sun-events_02.png)
-
-@[code](@examples/cookbook/sun-events/option_03.json)
+<ExampleFlow path="cookbook/sun-events/option_03.json" />
