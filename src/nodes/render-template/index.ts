@@ -23,7 +23,7 @@ export interface RenderTemplateNode extends BaseNode {
     config: RenderTemplateNodeProperties;
 }
 
-const inputs: NodeInputs = {
+export const inputs: NodeInputs = {
     template: {
         messageProp: 'template',
         configProp: 'template',
