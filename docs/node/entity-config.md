@@ -51,7 +51,7 @@ When the entity in Home Assistant is created the last state, attributes, and ava
 The settings here are the entity's defaults. A flow can change some of them, such as the name or the maximum value, with the [Update Config](/node/update-config.md) node. This option sets where those changes are kept:
 
 - **Unticked:** in memory. The entity goes back to what is set here when you deploy this config or restart Node-RED.
-- **Ticked:** in the [context store](/guide/#context-storage). The changes are kept when you deploy, and when Node-RED restarts if the store is persistent. Editing a setting here and deploying replaces the change to that setting.
+- **Ticked:** in the [context store](/getting-started#context-storage). The changes are kept when you deploy, and when Node-RED restarts if the store is persistent. Editing a setting here and deploying replaces the change to that setting.
 
 Either way, a flow can [reset the entity](/node/update-config.md#reset) to what is set here at any time. Settings that haven't been changed by a flow always come from here.
 

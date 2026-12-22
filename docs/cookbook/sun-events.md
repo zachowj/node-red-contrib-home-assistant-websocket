@@ -2,7 +2,7 @@
 
 ## Option 1
 
-![screenshot](../guide/images/first-automation_05.png)
+![screenshot](../images/first-automation_05.png)
 
 @[code](@examples/cookbook/sun-events/option_01.json)
 

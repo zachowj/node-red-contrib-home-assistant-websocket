@@ -22,7 +22,7 @@ If the conditional statement is evaluated as true send the message to the first 
 
 **Also see:**
 
-- [Conditionals](/guide/conditionals.md)
+- [Conditionals](/guides/conditionals.md)
 
 ### State Type
 

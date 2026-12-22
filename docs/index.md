@@ -1,11 +1,11 @@
 ---
-home: true
+type: home
 heroImage: /hero.png
 heroText: Home Assistant nodes for Node-RED
 tagline: A suite of nodes that seamlessly integrates Home Assistant with Node-RED.
 actions:
   - text: Get Started
-    link: /guide/
+    link: /getting-started
     type: primary
 
   - text: Nodes

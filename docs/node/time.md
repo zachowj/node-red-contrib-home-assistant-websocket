@@ -51,7 +51,7 @@ If selected the node will only use the time portion of the date string to schedu
 
 ## Outputs
 
-The message is built from the [output properties](/guide/output-properties.md). By default:
+The message is built from the [output properties](/guides/output-properties.md). By default:
 
 - `msg.payload`: the state of the entity
 - `msg.data`: the entity object

@@ -20,7 +20,7 @@ interface StoreInfo {
 }
 
 const contextStorageDocsUrl =
-    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/#context-storage';
+    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/getting-started.html#context-storage';
 let startupNotificationShown = false;
 const persistenceWarningKey =
     'node-red-contrib-home-assistant-websocket.persistence-warning-dismissed';

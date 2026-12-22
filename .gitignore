@@ -19,4 +19,4 @@ docs/.vuepress/.temp
 .scratch/
 
 # Copied from zachowj/hass-node-red docs/ by the documentation workflow
-docs/guide/custom_integration/
+docs/custom-integration/

@@ -1,12 +1,8 @@
----
-sidebar: auto
----
-
 # FAQ
 
 ## What is What?
 
-- [node-red-contrib-home-assistant-websocket](index.md): A Node-RED package containing nodes that interface with Home Assistant using the WebSocket API.
+- [node-red-contrib-home-assistant-websocket](./index.md): A Node-RED package containing nodes that interface with Home Assistant using the WebSocket API.
 
 - [hass-node-red](https://github.com/zachowj/hass-node-red): A custom Home Assistant integration that extends the WebSocket API, allowing Node-RED to create sensors, buttons, and switches in Home Assistant. It is usually installed via [HACS](https://hacs.xyz/) but can also be installed [manually](https://github.com/zachowj/hass-node-red?tab=readme-ov-file#manual).
 
@@ -45,8 +41,8 @@ For Home Assistant Add-on users, there is a 5-second delay between connection at
 For a flow that was shared with you or exported some time ago:
 
 1. Update `node-red-contrib-home-assistant-websocket` to the latest version. A flow made with a newer version may not work on an older one.
-2. Run the flow through the [Scrubber](scrubber/index.md#upgrading-a-flow) with **Upgrade to current schema** ticked, then import the result. This also converts the retired Entity (`ha-entity`) node. To keep your server and location settings, untick **Remove server and location data (for sharing)**.
-3. If the nodes already exist in your editor, importing won't replace them. See [Upgrading a flow](scrubber/index.md#upgrading-a-flow) for the steps.
+2. Run the flow through the [Scrubber](./scrubber/index.md#upgrading-a-flow) with **Upgrade to current schema** ticked, then import the result. This also converts the retired Entity (`ha-entity`) node. To keep your server and location settings, untick **Remove server and location data (for sharing)**.
+3. If the nodes already exist in your editor, importing won't replace them. See [Upgrading a flow](./scrubber/index.md#upgrading-a-flow) for the steps.
 
 If it still fails, [open an issue](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues) with the scrubbed flow and the error.
 

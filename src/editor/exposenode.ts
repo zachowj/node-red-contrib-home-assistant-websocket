@@ -439,8 +439,8 @@ export function getIntegrationAlertState({
 
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
-const INSTALLATION_URL = `${DOCS_URL}/guide/custom_integration/`;
-const DIAGNOSTICS_URL = `${DOCS_URL}/guide/diagnostics.html`;
+const INSTALLATION_URL = `${DOCS_URL}/custom-integration/`;
+const DIAGNOSTICS_URL = `${DOCS_URL}/help/diagnostics.html`;
 const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
 
 export function companionReleasesLink() {

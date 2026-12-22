@@ -111,7 +111,7 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
 
         setOutputProperties('api-outputs', this.outputProperties, ['results']);
 
-        insertSocialBar('API');
+        insertSocialBar('api');
     },
     oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
         this.outputProperties = getOutputProperties('api-outputs');

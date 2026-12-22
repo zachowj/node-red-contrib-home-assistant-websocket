@@ -45,8 +45,8 @@ The add-on can be found here: <https://github.com/hassio-addons/addon-node-red#r
 
 ## Contribute
 
-- [Setting up Development Environment](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/development.html)
-- [Help with Documentation](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/guide/documentation.html)
+- [Setting up Development Environment](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/contributing/development.html)
+- [Help with Documentation](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/contributing/documentation.html)
 
 ## Contributors
 
