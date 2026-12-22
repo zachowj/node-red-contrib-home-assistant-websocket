@@ -1,5 +1,4 @@
 import { viteBundler } from '@vuepress/bundler-vite';
-import { copyCodePlugin } from '@vuepress/plugin-copy-code';
 import { googleAnalyticsPlugin } from '@vuepress/plugin-google-analytics';
 import { registerComponentsPlugin } from '@vuepress/plugin-register-components';
 import { searchPlugin } from '@vuepress/plugin-search';
@@ -55,7 +54,6 @@ export default defineUserConfig({
     ],
     plugins: [
         googleAnalyticsPlugin({ id: 'G-T0F3RKFVF3' }),
-        copyCodePlugin(),
         registerComponentsPlugin({
             componentsDir: path.resolve(__dirname, './components'),
         }),
@@ -78,6 +76,8 @@ export default defineUserConfig({
         },
     },
     theme: defaultTheme({
+        // JSONata has no Shiki grammar; JavaScript is the closest highlighting.
+        markdownPlugins: { shiki: { langAlias: { jsonata: 'javascript' } } },
         logo: '/logo-256.png',
         siteTitle: 'HA Nodes',
         navbar: [

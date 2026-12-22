@@ -56,7 +56,7 @@ This condition is true if the value equals either `"on"` or `"off"`.
 
 ::: tip
 
-Use `in` and `not in` when comparing a state against multiple possible values — especially with [Home Assistant State Boolean](#home-assistant-boolean) types.
+Use `in` and `not in` when comparing a state against multiple possible values — especially with [Home Assistant State Boolean](#home-assistant-state-boolean) types.
 
 :::
 

@@ -1,7 +1,3 @@
----
-sidebar: auto
----
-
 # FAQ
 
 ## What is What?

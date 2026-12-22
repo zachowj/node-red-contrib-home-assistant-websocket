@@ -5,7 +5,7 @@
 To streamline troubleshooting, a diagnostics button has been added to the Node-RED editor. This button runs a diagnostics flow and copies the output to your clipboard for easy pasting into a GitHub issue or support forum.
 
 ::: tip Note
-In versions prior to 0.62.0, the diagnostics flow was available as a separate flow that needed to be imported manually. You can still access and use this flow [here](#before-version-0-62-0).
+In versions prior to 0.62.0, the diagnostics flow was available as a separate flow that needed to be imported manually. You can still access and use this flow [here](#for-versions-prior-to-0-62-0).
 :::
 
 ![Diagnostics Button Location](./images/diagnostics_04.png)
