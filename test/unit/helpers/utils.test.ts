@@ -1,15 +1,21 @@
+import { NodeAPI } from 'node-red';
 import { describe, expect, it, vi } from 'vitest';
+import { mockDeep } from 'vitest-mock-extended';
 
 import { EventsList } from '../../../src/common/events/Events';
+import { setRED } from '../../../src/globals';
 import {
     addEventListeners,
+    checkValidServerConfig,
     containsMustache,
     getEntitiesFromJsonata,
     getTimeInMilliseconds,
+    getWaitStatusText,
     isNodeRedEnvVar,
     parseAvailableValue,
     parseTime,
     parseValueToBoolean,
+    removeEventListeners,
     shouldInclude,
     shouldIncludeEvent,
     toCamelCase,
@@ -380,6 +386,65 @@ describe('utils', function () {
             expect(parseAvailableValue('foo')).toBeUndefined();
             expect(parseAvailableValue({})).toBeUndefined();
             expect(parseAvailableValue([])).toBeUndefined();
+        });
+    });
+
+    describe('getWaitStatusText', function () {
+        it('describes milliseconds without a date', function () {
+            expect(getWaitStatusText(500, 'milliseconds')).toBe(
+                'waiting for 500 milliseconds',
+            );
+        });
+
+        it.each(['hours', 'days'])('describes %s as an end time', (units) => {
+            expect(getWaitStatusText(1, units)).toMatch(/^waiting until \S/);
+        });
+
+        it('describes minutes with the amount and end time', function () {
+            expect(getWaitStatusText(2, 'minutes')).toMatch(
+                /^waiting for 2 minutes: \S/,
+            );
+        });
+    });
+
+    describe('removeEventListeners', function () {
+        it('does nothing without an emitter', function () {
+            expect(() =>
+                removeEventListeners([['a', vi.fn()]] as EventsList),
+            ).not.toThrow();
+        });
+
+        it('removes each listener', function () {
+            const emitter = { off: vi.fn() } as any;
+            const cb = vi.fn();
+            removeEventListeners([['a', cb]] as EventsList, emitter);
+            expect(emitter.off).toHaveBeenCalledWith('a', cb);
+        });
+    });
+
+    describe('checkValidServerConfig', function () {
+        it('sets red status and throws when the server node is missing', function () {
+            const red = mockDeep<NodeAPI>();
+            red._.mockReturnValue('error');
+            red.nodes.getNode.mockReturnValue(null as any);
+            setRED(red);
+            const node = { status: vi.fn() } as any;
+
+            expect(() => checkValidServerConfig(node, 'nope')).toThrow(
+                'Server config node not found',
+            );
+            expect(node.status).toHaveBeenCalledWith({
+                fill: 'red',
+                shape: 'dot',
+                text: 'error',
+            });
+        });
+
+        it('returns true when the server node exists', function () {
+            const red = mockDeep<NodeAPI>();
+            red.nodes.getNode.mockReturnValue({} as any);
+            setRED(red);
+            expect(checkValidServerConfig({} as any, 's')).toBe(true);
         });
     });
 });
