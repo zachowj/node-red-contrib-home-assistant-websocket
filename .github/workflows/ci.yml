@@ -152,6 +152,24 @@ jobs:
         run: pnpm --filter @ha-websocket/editor-components exec vitest --run --project e2e --project storybook
         env:
           CI: true
+      # v8 coverage only works in Chromium, so this is a second, Chromium-only
+      # run of the component specs plus the unit project
+      - name: Editor components coverage
+        run: pnpm --filter @ha-websocket/editor-components exec vitest --run --project unit --project e2e --coverage
+        env:
+          CI: true
+          BROWSERS: chromium
+      # lcov paths are relative to the package; Codecov needs repo-root paths
+      # (a bare src/index.ts would clash with the runtime's)
+      - name: Prefix coverage paths
+        run: sed -i 's#^SF:#SF:packages/editor-components/#' packages/editor-components/coverage/lcov.info
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: packages/editor-components/coverage/lcov.info
+          flags: editor-components
+          fail_ci_if_error: false
 
   release-please:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
