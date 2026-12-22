@@ -1,6 +1,6 @@
 # Home Assistant WebSocket nodes for Node-RED
 
-Node-RED nodes that react to and act on a Home Assistant instance. These terms describe what the nodes do, as their users see it.
+Node-RED nodes that react to and act on a Home Assistant instance. These terms describe what the nodes do, as their users see it, and how the documentation site presents them.
 
 ## Conditions
 
@@ -53,3 +53,21 @@ _Avoid_: transform, entity migration
 **Flow upgrade**:
 Bringing every Home Assistant node in a flow to its current schema by applying all pending migrations and conversions.
 _Avoid_: scrub (the Scrubber can run a flow upgrade, but scrubbing is removing server references and location data)
+
+## Documentation
+
+**Example flow**:
+A Node-RED flow export kept as a JSON file under `examples/` and embedded in a docs page. It is the single source for both the copyable JSON and the picture of the flow.
+_Avoid_: Snippet, sample, export
+
+**Historical example**:
+An example flow kept on purpose at an old version, to document an earlier release. Never migrated.
+_Avoid_: Legacy example, old flow
+
+**Flow render**:
+A drawing of an example flow generated from its JSON when the page loads, used instead of a canvas screenshot.
+_Avoid_: Flow preview, flow image
+
+**Docs screenshot**:
+An image of the real Node-RED editor (for example an edit dialog) captured automatically from an example flow, in a light and a dark variant.
+_Avoid_: Capture, snapshot
