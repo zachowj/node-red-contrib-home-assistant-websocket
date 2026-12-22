@@ -5,7 +5,8 @@ import {
     readFileSync,
     writeFileSync,
 } from 'fs';
-import { dirname, join } from 'path';
+import { dirname, join, resolve } from 'path';
+import { fileURLToPath } from 'url';
 
 /** A node type's look in a flow render (the fork's `nodeDefinitions` entry). */
 export interface NodeDefinition {
@@ -186,4 +187,15 @@ export function generateNodeDefinitions({
         `${JSON.stringify(definitions, null, 2)}\n`,
     );
     return definitions;
+}
+
+if (
+    process.argv[1] &&
+    resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
+    const root = resolve(fileURLToPath(import.meta.url), '..', '..');
+    const outDir = process.argv[2]
+        ? resolve(process.argv[2])
+        : join(root, 'docs/.vuepress/public/flow-renderer');
+    generateNodeDefinitions({ root, outDir });
 }

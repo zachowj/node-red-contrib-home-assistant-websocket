@@ -1,4 +1,5 @@
 import { NodeType } from '@ha-websocket/migrations';
+import { execFileSync } from 'child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
@@ -77,4 +78,23 @@ describe('generateNodeDefinitions', () => {
         );
         expect(written).toEqual(definitions);
     });
+});
+
+describe('docs-node-definitions CLI', () => {
+    it('writes node-definitions.json and icons to the given folder', () => {
+        const outDir = mkdtempSync(join(tmpdir(), 'node-definitions-cli-'));
+        try {
+            execFileSync(
+                'pnpm',
+                ['exec', 'tsx', 'scripts/docs-node-definitions.ts', outDir],
+                { cwd: ROOT, stdio: 'pipe' },
+            );
+            expect(existsSync(join(outDir, 'node-definitions.json'))).toBe(
+                true,
+            );
+            expect(existsSync(join(outDir, 'icons'))).toBe(true);
+        } finally {
+            rmSync(outDir, { recursive: true, force: true });
+        }
+    }, 60_000);
 });
