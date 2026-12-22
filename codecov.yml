@@ -7,5 +7,14 @@ coverage:
     patch:
       default:
         target: auto
+# The editor's browser and e2e tests don't upload coverage, so leave the
+# editor out and measure the runtime and migrations only
+ignore:
+  - src/editor.*
+  - src/editor/**
+  - src/nodes/*/editor.*
+  - src/nodes/*/editor/**
+  - packages/editor-components/**
 comment:
   layout: "condensed_header, diff, files"
+  hide_project_coverage: false
