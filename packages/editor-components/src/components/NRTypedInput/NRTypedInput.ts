@@ -824,33 +824,29 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             icon: NR_TYPE_ICONS.jsonata,
             validate: (v: string) => {
                 // Basic JSONata validation: check balanced brackets/parens/quotes
-                try {
-                    let depth = 0;
-                    let inStr: string | false = false;
-                    for (let i = 0; i < v.length; i++) {
-                        const ch = v[i];
-                        if (inStr) {
-                            if (ch === '\\') {
-                                i++;
-                                continue;
-                            }
-                            if (ch === inStr) inStr = false;
+                let depth = 0;
+                let inStr: string | false = false;
+                for (let i = 0; i < v.length; i++) {
+                    const ch = v[i];
+                    if (inStr) {
+                        if (ch === '\\') {
+                            i++;
                             continue;
                         }
-                        if (ch === '"' || ch === "'") {
-                            inStr = ch;
-                            continue;
-                        }
-                        if (ch === '(' || ch === '[' || ch === '{') depth++;
-                        if (ch === ')' || ch === ']' || ch === '}') depth--;
-                        if (depth < 0) return t('typedInput.error.expression');
+                        if (ch === inStr) inStr = false;
+                        continue;
                     }
-                    if (inStr) return t('typedInput.error.string');
-                    if (depth !== 0) return t('typedInput.error.brackets');
-                    return true;
-                } catch (_e) {
-                    return t('typedInput.error.expression');
+                    if (ch === '"' || ch === "'") {
+                        inStr = ch;
+                        continue;
+                    }
+                    if (ch === '(' || ch === '[' || ch === '{') depth++;
+                    if (ch === ')' || ch === ']' || ch === '}') depth--;
+                    if (depth < 0) return t('typedInput.error.expression');
                 }
+                if (inStr) return t('typedInput.error.string');
+                if (depth !== 0) return t('typedInput.error.brackets');
+                return true;
             },
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
@@ -975,32 +971,6 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                     enabled: def.set.enabled,
                     local: !def.set.module || def.set.module === 'node-red',
                 }));
-            },
-            valueLabel: (container: HTMLElement, value: string) => {
-                container.innerHTML = '';
-                const wrapper = document.createElement('div');
-                wrapper.style.display = 'flex';
-                wrapper.style.flexDirection = 'column';
-                wrapper.style.lineHeight = '1.2';
-                const nameEl = document.createElement('span');
-                nameEl.textContent = value;
-                wrapper.appendChild(nameEl);
-                // Look up module name from registry
-                const getDefs = getRed()?.nodes?.registry?.getNodeDefinitions;
-                if (getDefs) {
-                    const defs = getDefs({
-                        configOnly: true,
-                        filter: (def) => def.type === value,
-                    });
-                    if (defs.length > 0 && defs[0].set.module) {
-                        const modEl = document.createElement('span');
-                        modEl.textContent = defs[0].set.module;
-                        modEl.style.fontSize = '10px';
-                        modEl.style.color = '#999';
-                        wrapper.appendChild(modEl);
-                    }
-                }
-                container.appendChild(wrapper);
             },
         },
     };
