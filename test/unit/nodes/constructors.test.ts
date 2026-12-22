@@ -151,14 +151,14 @@ const configErrors: [string, string, any, Record<string, any>, string][] = [
         'events-state-default',
         eventsStateNode,
         { entities: { entity: [], substring: [], regex: [] } },
-        'server-state-changed.error.entity_required',
+        'An entity is required',
     ],
     [
         'poll-state',
         'poll-state-default',
         pollStateNode,
         { entityId: '' },
-        'poll-state.error.entity_id_required',
+        'An entity ID is required',
     ],
 ];
 
@@ -192,7 +192,7 @@ describe('node constructors', function () {
     );
 
     it.each(configErrors)(
-        '%s: %s sets an error status and throws for %o',
+        '%s: %s sets an error status and throws',
         function (file, id, constructor, overrides, error) {
             createServer(states);
             const node = new RuntimeNode();
@@ -237,7 +237,7 @@ describe('node constructors', function () {
                     deviceType: 'unknown',
                 }),
             ),
-        ).toThrow(ConfigError);
+        ).toThrow(new ConfigError('Invalid device type: unknown'));
     });
 
     describe.each(entityNodes)(

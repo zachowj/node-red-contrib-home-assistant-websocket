@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { beforeAll, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
@@ -53,6 +53,48 @@ type NodeConstructor = (this: any, config: any) => void;
 
 const registry = new Map<string, RuntimeNode>();
 
+// Every node's messages, keyed by namespace (`ha-device.error...`)
+const nodeLocales: Record<string, any> = Object.assign(
+    {},
+    ...readdirSync(join(process.cwd(), 'src/nodes'), {
+        withFileTypes: true,
+    })
+        .filter((entry) => entry.isDirectory())
+        .map((entry) => {
+            try {
+                return JSON.parse(
+                    readFileSync(
+                        join(
+                            process.cwd(),
+                            'src/nodes',
+                            entry.name,
+                            'locale.json',
+                        ),
+                        'utf8',
+                    ),
+                );
+            } catch {
+                return {};
+            }
+        }),
+);
+
+function translateNodeKey(
+    key: string,
+    params?: Record<string, unknown>,
+): string | undefined {
+    const template = key
+        .split('.')
+        .reduce<any>((acc, part) => acc?.[part], nodeLocales);
+    if (typeof template !== 'string') return undefined;
+
+    return Object.entries(params ?? {}).reduce(
+        (message, [param, value]) =>
+            message.split(`__${param}__`).join(String(value)),
+        template,
+    );
+}
+
 /**
  * Sets up RED, the storage service and a node registry that
  * `RED.nodes.getNode` reads from. Call once at the top of a test file.
@@ -60,6 +102,14 @@ const registry = new Map<string, RuntimeNode>();
 export function setupNodeHarnessGlobals() {
     setupControllerTestHarnessGlobals();
     beforeAll(() => {
+        // Fall back to the nodes' own messages for keys the shared catalogs lack
+        const translate = RED._.bind(RED);
+        (RED as any)._ = (key: string, params?: Record<string, unknown>) => {
+            const message = translate(key, params);
+            return message === key
+                ? (translateNodeKey(key, params) ?? key)
+                : message;
+        };
         (RED as any).nodes = {
             createNode: (node: RuntimeNode, config: any) => {
                 node.id = config.id;
