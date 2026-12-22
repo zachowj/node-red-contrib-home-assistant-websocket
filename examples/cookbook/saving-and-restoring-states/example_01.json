@@ -1,1 +1,187 @@
-[{"id":"44c8f86e.a64488","type":"trigger-state","z":"ffbd7f06.4a014","name":"Front Door Opened","exposeToHomeAssistant":false,"haConfig":[{"property":"name","value":""},{"property":"icon","value":""}],"entityid":"sensor.front_door","entityidfiltertype":"exact","debugenabled":false,"constraints":[{"id":"nqs49205fvp","targetType":"this_entity","targetValue":"","propertyType":"current_state","propertyValue":"new_state.state","comparatorType":"is","comparatorValueDatatype":"str","comparatorValue":"open"},{"id":"b6o1iwadls4","targetType":"this_entity","targetValue":"","propertyType":"previous_state","propertyValue":"old_state.state","comparatorType":"is","comparatorValueDatatype":"str","comparatorValue":"closed"}],"constraintsmustmatch":"all","outputs":2,"customoutputs":[],"outputinitially":false,"state_type":"str","x":202,"y":1056,"wires":[["af046290.fdf2b"],[]]},{"id":"af046290.fdf2b","type":"api-call-service","z":"ffbd7f06.4a014","name":"Snapshot Entities","version":1,"debugenabled":false,"service_domain":"scene","service":"create","entityId":"","data":"{\"scene_id\":\"before\",\"snapshot_entities\":[\"light.wled_master_bedroom_tv\"]}","dataType":"json","mergecontext":"","output_location":"","output_location_type":"none","mustacheAltTags":false,"x":410,"y":1056,"wires":[["7af76536.dfa6cc"]]},{"id":"7af76536.dfa6cc","type":"api-call-service","z":"ffbd7f06.4a014","name":"Change entities","version":1,"debugenabled":false,"service_domain":"light","service":"turn_on","entityId":"light.wled_master_bedroom_tv","data":"{\"rgb_color\":[255,0,0],\"brightness\":128}","dataType":"json","mergecontext":"","output_location":"","output_location_type":"none","mustacheAltTags":false,"x":608,"y":1056,"wires":[["c6f24589.9beb48"]]},{"id":"c6f24589.9beb48","type":"delay","z":"ffbd7f06.4a014","name":"","pauseType":"delay","timeout":"15","timeoutUnits":"seconds","rate":"1","nbRateUnits":"1","rateUnits":"second","randomFirst":"1","randomLast":"5","randomUnits":"seconds","drop":false,"x":780,"y":1056,"wires":[["f762690.97b1198"]]},{"id":"f762690.97b1198","type":"api-call-service","z":"ffbd7f06.4a014","name":"Restore Entities State","version":1,"debugenabled":false,"service_domain":"scene","service":"turn_on","entityId":"scene.before","data":"","dataType":"json","mergecontext":"","output_location":"","output_location_type":"none","mustacheAltTags":false,"x":964,"y":1056,"wires":[[]]}]
+[
+    {
+        "id": "44c8f86e.a64488",
+        "type": "trigger-state",
+        "z": "ffbd7f06.4a014",
+        "name": "Front Door Opened",
+        "exposeToHomeAssistant": false,
+        "haConfig": [
+            {
+                "property": "name",
+                "value": ""
+            },
+            {
+                "property": "icon",
+                "value": ""
+            }
+        ],
+        "constraints": [
+            {
+                "id": "nqs49205fvp",
+                "targetType": "this_entity",
+                "targetValue": "",
+                "propertyType": "current_state",
+                "propertyValue": "new_state.state",
+                "comparatorType": "is",
+                "comparatorValueDatatype": "str",
+                "comparatorValue": "open"
+            },
+            {
+                "id": "b6o1iwadls4",
+                "targetType": "this_entity",
+                "targetValue": "",
+                "propertyType": "previous_state",
+                "propertyValue": "old_state.state",
+                "comparatorType": "is",
+                "comparatorValueDatatype": "str",
+                "comparatorValue": "closed"
+            }
+        ],
+        "constraintsmustmatch": "all",
+        "outputs": 2,
+        "x": 202,
+        "y": 1056,
+        "wires": [
+            [
+                "af046290.fdf2b"
+            ],
+            []
+        ],
+        "version": 6,
+        "inputs": 1,
+        "enableInput": true,
+        "debugEnabled": false,
+        "customOutputs": [],
+        "outputInitially": false,
+        "stateType": "str",
+        "exposeAsEntityConfig": "",
+        "entities": {
+            "entity": [
+                "sensor.front_door"
+            ],
+            "substring": [],
+            "regex": []
+        }
+    },
+    {
+        "id": "af046290.fdf2b",
+        "type": "api-call-service",
+        "z": "ffbd7f06.4a014",
+        "name": "Snapshot Entities",
+        "version": 7,
+        "debugenabled": false,
+        "service": "create",
+        "entityId": [],
+        "data": "{\"scene_id\":\"before\",\"snapshot_entities\":[\"light.wled_master_bedroom_tv\"]}",
+        "dataType": "json",
+        "output_location": "",
+        "output_location_type": "none",
+        "mustacheAltTags": false,
+        "x": 410,
+        "y": 1056,
+        "wires": [
+            [
+                "7af76536.dfa6cc"
+            ]
+        ],
+        "outputProperties": [],
+        "queue": "none",
+        "domain": "scene",
+        "mergeContext": "",
+        "areaId": [],
+        "deviceId": [],
+        "floorId": [],
+        "labelId": [],
+        "action": "scene.create",
+        "blockInputOverrides": false
+    },
+    {
+        "id": "7af76536.dfa6cc",
+        "type": "api-call-service",
+        "z": "ffbd7f06.4a014",
+        "name": "Change entities",
+        "version": 7,
+        "debugenabled": false,
+        "service": "turn_on",
+        "entityId": [
+            "light.wled_master_bedroom_tv"
+        ],
+        "data": "{\"rgb_color\":[255,0,0],\"brightness\":128}",
+        "dataType": "json",
+        "output_location": "",
+        "output_location_type": "none",
+        "mustacheAltTags": false,
+        "x": 608,
+        "y": 1056,
+        "wires": [
+            [
+                "c6f24589.9beb48"
+            ]
+        ],
+        "outputProperties": [],
+        "queue": "none",
+        "domain": "light",
+        "mergeContext": "",
+        "areaId": [],
+        "deviceId": [],
+        "floorId": [],
+        "labelId": [],
+        "action": "light.turn_on",
+        "blockInputOverrides": false
+    },
+    {
+        "id": "c6f24589.9beb48",
+        "type": "delay",
+        "z": "ffbd7f06.4a014",
+        "name": "",
+        "pauseType": "delay",
+        "timeout": "15",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "1",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": false,
+        "x": 780,
+        "y": 1056,
+        "wires": [
+            [
+                "f762690.97b1198"
+            ]
+        ]
+    },
+    {
+        "id": "f762690.97b1198",
+        "type": "api-call-service",
+        "z": "ffbd7f06.4a014",
+        "name": "Restore Entities State",
+        "version": 7,
+        "debugenabled": false,
+        "service": "turn_on",
+        "entityId": [
+            "scene.before"
+        ],
+        "data": "",
+        "dataType": "json",
+        "output_location": "",
+        "output_location_type": "none",
+        "mustacheAltTags": false,
+        "x": 964,
+        "y": 1056,
+        "wires": [
+            []
+        ],
+        "outputProperties": [],
+        "queue": "none",
+        "domain": "scene",
+        "mergeContext": "",
+        "areaId": [],
+        "deviceId": [],
+        "floorId": [],
+        "labelId": [],
+        "action": "scene.turn_on",
+        "blockInputOverrides": false
+    }
+]
