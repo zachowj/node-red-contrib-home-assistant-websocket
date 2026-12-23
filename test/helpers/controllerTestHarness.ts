@@ -115,7 +115,7 @@ class MockRuntimeNode extends EventEmitter {
     }
 }
 
-function setupTestRed() {
+export function setupTestRed() {
     const nodeApiStub = mock<NodeAPI>();
     nodeApiStub._.mockImplementation(
         (key: string, params?: Record<string, unknown>) =>

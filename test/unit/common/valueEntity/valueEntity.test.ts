@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
@@ -11,8 +11,12 @@ import { ValueRule } from '../../../../src/common/valueEntity/ValueRule';
 import { TypedInputTypes, ValueIntegrationMode } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import numberRule from '../../../../src/nodes/number/numberRule';
+import selectRule from '../../../../src/nodes/select/selectRule';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
-import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
+import {
+    setupControllerTestHarnessGlobals,
+    setupTestRed,
+} from '../../../helpers/controllerTestHarness';
 import {
     createOutputControllerDeps,
     FakeOutputNode,
@@ -93,6 +97,47 @@ const RULES: RuleCase[] = [
         })),
         listen: { value: 5, previousValue: 3 },
         ignoredOnListen: NaN,
+    },
+    {
+        name: 'select',
+        rule: selectRule,
+        haConfig: { options: ['a', 'b'] },
+        valid: { input: 'a', sent: 'a' },
+        accepts: [
+            {
+                name: 'another option',
+                haConfig: { options: ['a', 'b'] },
+                input: 'b',
+                sent: 'b',
+            },
+        ],
+        rejects: [
+            {
+                name: 'a value that is not an option',
+                haConfig: { options: ['a', 'b'] },
+                input: 'c',
+                error: 'ha-select.error.invalid_value',
+            },
+            {
+                name: 'any value when options are not set',
+                haConfig: {},
+                input: 'a',
+                error: 'ha-select.error.invalid_value',
+            },
+            {
+                name: 'any value when options is not a list',
+                haConfig: { options: 'a' },
+                input: 'a',
+                error: 'ha-select.error.invalid_value',
+            },
+            {
+                name: 'a number that is not an option',
+                haConfig: { options: ['a', 'b'] },
+                input: 1,
+                error: 'ha-select.error.invalid_value',
+            },
+        ],
+        listen: { value: 'b', previousValue: 'a' },
     },
 ];
 
@@ -359,6 +404,8 @@ describe.each(RULES)('value entity module with the $name rule', (ruleCase) => {
 
     describe('Listen', function () {
         beforeAll(setupOutputPropertiesRed);
+        // later rules' Set scenarios need the translating RED back
+        afterAll(setupTestRed);
 
         async function listen_(value: unknown, previousValue?: unknown) {
             const node = new FakeOutputNode({

@@ -11,7 +11,7 @@ import HomeAssistant from '../../../src/homeAssistant/HomeAssistant';
 import * as number from '../../../src/nodes/number';
 import numberRule from '../../../src/nodes/number/numberRule';
 import * as select from '../../../src/nodes/select';
-import SelectController from '../../../src/nodes/select/SelectController';
+import selectRule from '../../../src/nodes/select/selectRule';
 import * as text from '../../../src/nodes/text';
 import TextController from '../../../src/nodes/text/TextController';
 import * as timeEntity from '../../../src/nodes/time-entity';
@@ -79,7 +79,11 @@ describe('value entity nodes with an unsupported mode', function () {
             module: number,
             Controller: valueEntityControllers(numberRule).Controller,
         },
-        { name: 'select', module: select, Controller: SelectController },
+        {
+            name: 'select',
+            module: select,
+            Controller: valueEntityControllers(selectRule).Controller,
+        },
         {
             name: 'time-entity',
             module: timeEntity,

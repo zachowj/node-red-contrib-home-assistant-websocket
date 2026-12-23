@@ -13,7 +13,7 @@ import HomeAssistant from '../../../src/homeAssistant/HomeAssistant';
 import * as number from '../../../src/nodes/number';
 import numberRule from '../../../src/nodes/number/numberRule';
 import * as select from '../../../src/nodes/select';
-import SelectController from '../../../src/nodes/select/SelectController';
+import selectRule from '../../../src/nodes/select/selectRule';
 import * as text from '../../../src/nodes/text';
 import TextController from '../../../src/nodes/text/TextController';
 import * as timeEntity from '../../../src/nodes/time-entity';
@@ -46,7 +46,7 @@ const NODES = [
     },
     {
         name: 'select',
-        Controller: SelectController,
+        Controller: valueEntityControllers(selectRule).Controller,
         module: select,
         value: 'a',
         sent: 'a',
