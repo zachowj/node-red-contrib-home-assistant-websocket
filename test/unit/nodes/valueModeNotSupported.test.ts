@@ -15,7 +15,7 @@ import selectRule from '../../../src/nodes/select/selectRule';
 import * as text from '../../../src/nodes/text';
 import textRule from '../../../src/nodes/text/textRule';
 import * as timeEntity from '../../../src/nodes/time-entity';
-import TimeEntityController from '../../../src/nodes/time-entity/TimeEntityController';
+import timeEntityRule from '../../../src/nodes/time-entity/timeEntityRule';
 import { NodeDone, NodeMessage, NodeSend } from '../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../helpers/controllerTestHarness';
 import { valueEntityControllers } from '../../helpers/valueEntity';
@@ -87,7 +87,7 @@ describe('value entity nodes with an unsupported mode', function () {
         {
             name: 'time-entity',
             module: timeEntity,
-            Controller: TimeEntityController,
+            Controller: valueEntityControllers(timeEntityRule).Controller,
         },
         {
             name: 'text',
