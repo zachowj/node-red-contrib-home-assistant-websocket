@@ -13,6 +13,7 @@ import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import numberRule from '../../../../src/nodes/number/numberRule';
 import selectRule from '../../../../src/nodes/select/selectRule';
 import textRule from '../../../../src/nodes/text/textRule';
+import timeEntityRule from '../../../../src/nodes/time-entity/timeEntityRule';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
 import {
     setupControllerTestHarnessGlobals,
@@ -173,6 +174,31 @@ const RULES: RuleCase[] = [
             },
         ],
         listen: { value: 'new', previousValue: 'old' },
+    },
+    {
+        name: 'time entity',
+        rule: timeEntityRule,
+        valid: { input: '12:30:00', sent: '12:30:00' },
+        accepts: [
+            { name: 'no seconds', input: '12:30', sent: '12:30:00' },
+            { name: 'a one digit hour', input: '7:05', sent: '07:05:00' },
+            { name: 'the last second', input: '23:59:59', sent: '23:59:59' },
+        ],
+        rejects: [
+            '24:00',
+            '12:60',
+            '12:30:60',
+            '12',
+            '12:3',
+            'noon',
+            '',
+            12,
+        ].map((input) => ({
+            name: `${JSON.stringify(input)} is not a time`,
+            input,
+            error: 'ha-time-entity.error.invalid_format',
+        })),
+        listen: { value: '12:30:00', previousValue: '11:00:00' },
     },
 ];
 

@@ -17,7 +17,7 @@ import selectRule from '../../../src/nodes/select/selectRule';
 import * as text from '../../../src/nodes/text';
 import textRule from '../../../src/nodes/text/textRule';
 import * as timeEntity from '../../../src/nodes/time-entity';
-import TimeEntityController from '../../../src/nodes/time-entity/TimeEntityController';
+import timeEntityRule from '../../../src/nodes/time-entity/timeEntityRule';
 import { NodeDone, NodeMessage, NodeSend } from '../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../helpers/controllerTestHarness';
 import { valueEntityControllers } from '../../helpers/valueEntity';
@@ -54,7 +54,7 @@ const NODES = [
     },
     {
         name: 'time entity',
-        Controller: TimeEntityController,
+        Controller: valueEntityControllers(timeEntityRule).Controller,
         module: timeEntity,
         value: '12:30',
         sent: '12:30:00',

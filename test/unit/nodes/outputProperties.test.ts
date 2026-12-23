@@ -6,7 +6,6 @@ import ButtonController from '../../../src/nodes/button/ButtonController';
 import DeviceTriggerController from '../../../src/nodes/device/DeviceTriggerController';
 import SentenceOutputController from '../../../src/nodes/sentence/SentenceOutputController';
 import TagController from '../../../src/nodes/tag/TagController';
-import TimeEntityOutputController from '../../../src/nodes/time-entity/TimeEntityOutputController';
 import WebhookController from '../../../src/nodes/webhook/WebhookController';
 import {
     createOutputControllerDeps,
@@ -177,7 +176,7 @@ describeOutputProperties({
     specific: valueCases('12:30:00', '11:00:00'),
     async run(outputProperties, node) {
         node.config.outputProperties = outputProperties;
-        const controller = new TimeEntityOutputController(
+        const controller = new ValueEntityOutputController(
             createOutputControllerDeps(node),
         );
         await controller.onValueChange('12:30:00', '11:00:00');
