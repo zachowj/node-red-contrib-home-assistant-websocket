@@ -4,7 +4,6 @@ import ValueEntityOutputController from '../../../src/common/valueEntity/ValueEn
 import { TAGS_ALL, TypedInputTypes } from '../../../src/const';
 import ButtonController from '../../../src/nodes/button/ButtonController';
 import DeviceTriggerController from '../../../src/nodes/device/DeviceTriggerController';
-import SelectOutputController from '../../../src/nodes/select/SelectOutputController';
 import SentenceOutputController from '../../../src/nodes/sentence/SentenceOutputController';
 import TagController from '../../../src/nodes/tag/TagController';
 import TextOutputController from '../../../src/nodes/text/TextOutputController';
@@ -153,7 +152,7 @@ describeOutputProperties({
     specific: valueCases('b', 'a'),
     async run(outputProperties, node) {
         node.config.outputProperties = outputProperties;
-        const controller = new SelectOutputController(
+        const controller = new ValueEntityOutputController(
             createOutputControllerDeps(node),
         );
         await controller.onValueChange('b', 'a');
