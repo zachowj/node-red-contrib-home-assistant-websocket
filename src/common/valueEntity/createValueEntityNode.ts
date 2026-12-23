@@ -18,6 +18,7 @@ import ValueEntityOutputController from './ValueEntityOutputController';
 import {
     ValueEntityNode,
     ValueEntityNodeProperties,
+    ValueIntegration,
     ValueRule,
 } from './ValueRule';
 
@@ -26,9 +27,7 @@ export interface ValueEntityNodeOptions {
      * The integration the node talks to. Defaults to the entity config node's
      * own, so one-way integrations can be passed later.
      */
-    getIntegration?: (
-        entityConfigNode: EntityConfigNode,
-    ) => InputEntityIntegration;
+    getIntegration?: (entityConfigNode: EntityConfigNode) => ValueIntegration;
 }
 
 /**

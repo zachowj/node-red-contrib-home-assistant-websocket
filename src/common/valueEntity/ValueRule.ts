@@ -6,7 +6,9 @@ import {
     EntityBaseNodeProperties,
     OutputProperty,
 } from '../../types/nodes';
+import EntityIntegration from '../integration/EntityIntegration';
 import InputEntityIntegration from '../integration/InputEntityIntegration';
+import Integration from '../integration/Integration';
 import { NodeInputs } from '../services/InputService';
 
 export interface ValueEntityNodeProperties extends EntityBaseNodeProperties {
@@ -26,6 +28,19 @@ export interface ValueEntityNode extends BaseNode {
 export type EntityValue = string | number;
 
 /**
+ * What the value entity module uses of an integration. `InputEntityIntegration`
+ * fits; so can any other integration that sends a value and Available.
+ */
+export type ValueIntegration = Integration &
+    Pick<
+        EntityIntegration,
+        | 'getEntityConfigNode'
+        | 'getEntityHomeAssistantConfigValue'
+        | 'setStatus'
+    > &
+    Pick<InputEntityIntegration, 'updateAvailable' | 'updateValue'>;
+
+/**
  * What a value entity node type supplies to the value entity module: the
  * state value only. The module owns Get, Set, Listen and the connected and
  * integration loaded check.
@@ -38,10 +53,10 @@ export interface ValueRule<V extends EntityValue = EntityValue> {
     /** Locale key for the node's "mode not supported" error */
     modeNotSupportedKey: string;
     /**
-     * Validate and normalise a value from the input. Throw an `InputError`
+     * Validate and normalize a value from the input. Throw an `InputError`
      * with the rule's own locale key when the value is invalid. Entity config
      * limits (min, max, options, pattern) are read from `integration`.
      * `value` is never `undefined`: that sends Available only.
      */
-    normalise(value: unknown, integration: InputEntityIntegration): V;
+    normalize(value: unknown, integration: ValueIntegration): V;
 }

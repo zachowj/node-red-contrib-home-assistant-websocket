@@ -10,13 +10,13 @@ import InputOutputController, {
 } from '../controllers/InputOutputController';
 import InputError from '../errors/InputError';
 import NoConnectionError from '../errors/NoConnectionError';
-import InputEntityIntegration from '../integration/InputEntityIntegration';
 import { IntegrationEvent } from '../integration/Integration';
 import { Provides } from '../services/TypedInputService';
 import {
     EntityValue,
     ValueEntityNode,
     ValueEntityNodeProperties,
+    ValueIntegration,
     ValueRule,
 } from './ValueRule';
 
@@ -31,7 +31,7 @@ export default class ValueEntityController extends InputOutputController<
     ValueEntityNodeProperties,
     Provides<'value' | 'previousValue'>
 > {
-    protected integration?: InputEntityIntegration;
+    declare protected readonly integration?: ValueIntegration;
     #entityConfigNode?: EntityConfigNode;
     readonly #rule: ValueRule;
 
@@ -41,11 +41,16 @@ export default class ValueEntityController extends InputOutputController<
         this.#entityConfigNode = this.integration?.getEntityConfigNode();
     }
 
-    async #onInputModeGet({ done, message, send }: InputProperties) {
-        const value = this.#entityConfigNode?.state?.getLastPayload()?.state as
-            string | undefined;
+    /** The value last sent to, or received from, Home Assistant */
+    #lastValue(): EntityValue | undefined {
+        return this.#entityConfigNode?.state?.getLastPayload()?.state as
+            EntityValue | undefined;
+    }
 
-        this.status.setSuccess(value);
+    async #onInputModeGet({ done, message, send }: InputProperties) {
+        const value = this.#lastValue();
+
+        this.status.setSuccess(value === undefined ? undefined : String(value));
         await this.setCustomOutputs(
             this.node.config.outputProperties,
             message,
@@ -98,13 +103,12 @@ export default class ValueEntityController extends InputOutputController<
             return;
         }
 
-        const value: EntityValue = this.#rule.normalise(
+        const value: EntityValue = this.#rule.normalize(
             input,
             this.integration,
         );
         // get previous value before updating
-        const previousValue = this.#entityConfigNode?.state?.getLastPayload()
-            ?.state as EntityValue | undefined;
+        const previousValue = this.#lastValue();
         await this.integration?.updateValue(value, available);
 
         // send value change to all nodes of this entity

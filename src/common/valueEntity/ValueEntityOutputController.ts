@@ -1,7 +1,6 @@
 import { NodeMessage } from '../../types/nodes';
 import ExposeAsMixin from '../controllers/ExposeAsMixin';
 import OutputController from '../controllers/OutputController';
-import InputEntityIntegration from '../integration/InputEntityIntegration';
 import { Provides } from '../services/TypedInputService';
 import { EntityValue, ValueEntityNode } from './ValueRule';
 
@@ -11,8 +10,6 @@ const ExposeAsController = ExposeAsMixin(
 
 /** Listen mode of a value entity node. */
 export default class ValueEntityOutputController extends ExposeAsController {
-    protected integration?: InputEntityIntegration;
-
     public async onValueChange(
         value: EntityValue,
         previousValue?: EntityValue,

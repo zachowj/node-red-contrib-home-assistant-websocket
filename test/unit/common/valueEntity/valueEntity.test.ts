@@ -424,13 +424,26 @@ describe.each(RULES)('value entity module with the $name rule', (ruleCase) => {
             const result = await module.input(valid.input);
 
             expect(module.status.setSuccess).toHaveBeenCalledExactlyOnceWith(
-                valid.sent,
+                String(valid.sent),
             );
             expect(module.integration.updateValue).not.toHaveBeenCalled();
             expect(result.send).toHaveBeenCalledWith(
                 expect.objectContaining({ out: valid.sent }),
             );
             expect(result.done).toHaveBeenCalledExactlyOnceWith();
+        });
+
+        it('shows the default success status when no value is stored', async function () {
+            const { input, status } = createModule(ruleCase, {
+                mode: ValueIntegrationMode.Get,
+            });
+
+            const { done } = await input(valid.input);
+
+            expect(status.setSuccess).toHaveBeenCalledExactlyOnceWith(
+                undefined,
+            );
+            expect(done).toHaveBeenCalledExactlyOnceWith();
         });
 
         it('completes the input with the error when getting the value fails', async function () {
