@@ -65,7 +65,7 @@ export async function resolveInputEntityAvailable({
  * it didn't resolve either.
  */
 export async function sendAvailableOnly(
-    integration: InputEntityIntegration | undefined,
+    integration: Pick<InputEntityIntegration, 'updateAvailable'> | undefined,
     status: Status,
     available: boolean | undefined,
 ): Promise<void> {
