@@ -13,7 +13,7 @@ import numberRule from '../../../src/nodes/number/numberRule';
 import * as select from '../../../src/nodes/select';
 import selectRule from '../../../src/nodes/select/selectRule';
 import * as text from '../../../src/nodes/text';
-import TextController from '../../../src/nodes/text/TextController';
+import textRule from '../../../src/nodes/text/textRule';
 import * as timeEntity from '../../../src/nodes/time-entity';
 import TimeEntityController from '../../../src/nodes/time-entity/TimeEntityController';
 import { NodeDone, NodeMessage, NodeSend } from '../../../src/types/nodes';
@@ -89,7 +89,11 @@ describe('value entity nodes with an unsupported mode', function () {
             module: timeEntity,
             Controller: TimeEntityController,
         },
-        { name: 'text', module: text, Controller: TextController },
+        {
+            name: 'text',
+            module: text,
+            Controller: valueEntityControllers(textRule).Controller,
+        },
     ])(
         '$name reports its own mode_not_supported key',
         async function ({ name, module, Controller }) {
