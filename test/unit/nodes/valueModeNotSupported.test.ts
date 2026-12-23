@@ -9,7 +9,7 @@ import Status from '../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../src/const';
 import HomeAssistant from '../../../src/homeAssistant/HomeAssistant';
 import * as number from '../../../src/nodes/number';
-import NumberController from '../../../src/nodes/number/NumberController';
+import numberRule from '../../../src/nodes/number/numberRule';
 import * as select from '../../../src/nodes/select';
 import SelectController from '../../../src/nodes/select/SelectController';
 import * as text from '../../../src/nodes/text';
@@ -18,6 +18,7 @@ import * as timeEntity from '../../../src/nodes/time-entity';
 import TimeEntityController from '../../../src/nodes/time-entity/TimeEntityController';
 import { NodeDone, NodeMessage, NodeSend } from '../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../helpers/controllerTestHarness';
+import { valueEntityControllers } from '../../helpers/valueEntity';
 
 setupControllerTestHarnessGlobals();
 
@@ -73,7 +74,11 @@ async function inputWithUnsupportedMode(
 
 describe('value entity nodes with an unsupported mode', function () {
     it.each([
-        { name: 'number', module: number, Controller: NumberController },
+        {
+            name: 'number',
+            module: number,
+            Controller: valueEntityControllers(numberRule).Controller,
+        },
         { name: 'select', module: select, Controller: SelectController },
         {
             name: 'time-entity',
