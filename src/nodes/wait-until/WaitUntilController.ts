@@ -279,7 +279,7 @@ export default class WaitUntil extends InputOutputController<
         if (isNaN(timeout) || timeout < 0) {
             throw new InputError(
                 ['ha-wait-until.error.invalid_timeout', { timeout }],
-                'homassistant.error.error',
+                'homeassistant.error.error',
             );
         }
 
