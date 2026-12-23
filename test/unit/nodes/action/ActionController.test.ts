@@ -206,6 +206,7 @@ describe('ActionController queue', () => {
             get: () => connection.isConnected,
         });
         homeAssistant.websocket.getStates.mockReturnValue({});
+        homeAssistant.websocket.getServices.mockReturnValue({});
 
         const inputService = mock<InputService<ActionNodeProperties>>();
         inputService.parse.mockImplementation((message) => ({
