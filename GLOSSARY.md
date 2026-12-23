@@ -40,6 +40,12 @@ _Avoid_: deprecated, obsolete
 A node type that no longer does anything: a stub that only reports an error until 1.0, then not registered. A flow upgrade converts it to a current node.
 _Avoid_: legacy node, deprecated, removed node
 
+## Entities
+
+**Value entity**:
+An entity node with Get, Set and Listen modes: Get outputs the entity's last value, Set sends a new one to Home Assistant, Listen outputs each change. Which nodes are value entities can grow; the term is the three modes, not a list. One value entity module owns the modes, and each node type supplies a value rule that validates and normalises its value.
+_Avoid_: input entity (that is the Home Assistant side that holds the value), settable entity
+
 ## Upgrading flows
 
 **Migration**:

@@ -1,35 +1,43 @@
+import { ValueIntegrationMode } from '../../const';
+import { EntityConfigNode } from '../../nodes/entity-config';
 import {
     resolveInputEntityAvailable,
     sendAvailableOnly,
-} from '../../common/controllers/inputEntityAvailable';
+} from '../controllers/inputEntityAvailable';
 import InputOutputController, {
     InputOutputControllerOptions,
     InputProperties,
-} from '../../common/controllers/InputOutputController';
-import InputError from '../../common/errors/InputError';
-import NoConnectionError from '../../common/errors/NoConnectionError';
-import InputEntityIntegration from '../../common/integration/InputEntityIntegration';
-import { IntegrationEvent } from '../../common/integration/Integration';
-import { Provides } from '../../common/services/TypedInputService';
-import { ValueIntegrationMode } from '../../const';
-import { EntityConfigNode } from '../entity-config';
-import { NumberNode, NumberNodeProperties } from '.';
+} from '../controllers/InputOutputController';
+import InputError from '../errors/InputError';
+import NoConnectionError from '../errors/NoConnectionError';
+import InputEntityIntegration from '../integration/InputEntityIntegration';
+import { IntegrationEvent } from '../integration/Integration';
+import { Provides } from '../services/TypedInputService';
+import {
+    EntityValue,
+    ValueEntityNode,
+    ValueEntityNodeProperties,
+    ValueRule,
+} from './ValueRule';
 
-type NumberControllerConstructor = InputOutputControllerOptions<
-    NumberNode,
-    NumberNodeProperties
->;
+export type ValueEntityControllerOptions = InputOutputControllerOptions<
+    ValueEntityNode,
+    ValueEntityNodeProperties
+> & { rule: ValueRule };
 
-export default class NumberController extends InputOutputController<
-    NumberNode,
-    NumberNodeProperties,
+/** Get and Set modes of a value entity node. */
+export default class ValueEntityController extends InputOutputController<
+    ValueEntityNode,
+    ValueEntityNodeProperties,
     Provides<'value' | 'previousValue'>
 > {
     protected integration?: InputEntityIntegration;
     #entityConfigNode?: EntityConfigNode;
+    readonly #rule: ValueRule;
 
-    constructor(props: NumberControllerConstructor) {
+    constructor({ rule, ...props }: ValueEntityControllerOptions) {
         super(props);
+        this.#rule = rule;
         this.#entityConfigNode = this.integration?.getEntityConfigNode();
     }
 
@@ -75,7 +83,7 @@ export default class NumberController extends InputOutputController<
             typedInputService: this.typedInputService,
         });
 
-        let value = await this.typedInputService.getValue(
+        const input = await this.typedInputService.getValue(
             parsedMessage.value.value,
             parsedMessage.valueType.value,
             {
@@ -83,27 +91,23 @@ export default class NumberController extends InputOutputController<
             },
         );
 
-        if (value === undefined) {
+        if (input === undefined) {
             await sendAvailableOnly(this.integration, this.status, available);
             send(message);
             done();
             return;
         }
 
-        if (typeof value !== 'number' || !Number.isFinite(value)) {
-            throw new InputError(
-                'ha-number.error.value_not_number',
-                'home-assistant.status.error',
-            );
-        }
-
-        value = this.#getValidatedValue(value);
+        const value: EntityValue = this.#rule.normalise(
+            input,
+            this.integration,
+        );
         // get previous value before updating
         const previousValue = this.#entityConfigNode?.state?.getLastPayload()
-            ?.state as number | undefined;
+            ?.state as EntityValue | undefined;
         await this.integration?.updateValue(value, available);
 
-        // send value change to all number nodes
+        // send value change to all nodes of this entity
         this.#entityConfigNode?.emit(
             IntegrationEvent.ValueChange,
             value,
@@ -121,7 +125,7 @@ export default class NumberController extends InputOutputController<
         if (available === false) {
             this.status.setUnavailable();
         } else {
-            this.status.setSuccess(value.toString());
+            this.status.setSuccess(String(value));
         }
         send(message);
         done();
@@ -139,32 +143,9 @@ export default class NumberController extends InputOutputController<
             await this.#onInputModeSet({ done, message, parsedMessage, send });
         } else {
             throw new InputError(
-                'ha-number.error.mode_not_supported',
+                this.#rule.modeNotSupportedKey,
                 'home-assistant.status.error',
             );
         }
-    }
-
-    // keep the number in range if min/max is set in the entity config
-    #getValidatedValue(value: number): number {
-        const min = this.#getLimit('min_value');
-        const max = this.#getLimit('max_value');
-        if (min !== undefined && value < min) {
-            value = min;
-        }
-        if (max !== undefined && value > max) {
-            value = max;
-        }
-
-        return value;
-    }
-
-    #getLimit(key: string): number | undefined {
-        const raw = this.integration?.getEntityHomeAssistantConfigValue(key);
-        if (raw === undefined || raw === '') {
-            return undefined;
-        }
-        const limit = Number(raw);
-        return Number.isFinite(limit) ? limit : undefined;
     }
 }
