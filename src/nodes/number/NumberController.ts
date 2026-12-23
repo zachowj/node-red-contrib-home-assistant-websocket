@@ -139,7 +139,7 @@ export default class NumberController extends InputOutputController<
             await this.#onInputModeSet({ done, message, parsedMessage, send });
         } else {
             throw new InputError(
-                'ha-text.error.mode_not_supported',
+                'ha-number.error.mode_not_supported',
                 'home-assistant.status.error',
             );
         }

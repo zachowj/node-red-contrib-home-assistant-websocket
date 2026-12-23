@@ -8,7 +8,7 @@ import { TextNode } from '.';
 const ExposeAsController = ExposeAsMixin(
     OutputController<TextNode, Provides<'value' | 'previousValue'>>,
 );
-export default class TextController extends ExposeAsController {
+export default class TextOutputController extends ExposeAsController {
     protected integration?: InputEntityIntegration;
 
     public async onValueChange(value: string, previousValue?: string) {

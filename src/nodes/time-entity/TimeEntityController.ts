@@ -141,7 +141,7 @@ export default class TimeEntityController extends InputOutputController<
             await this.#onInputModeSet({ done, message, parsedMessage, send });
         } else {
             throw new InputError(
-                'ha-text.error.mode_not_supported',
+                'ha-time-entity.error.mode_not_supported',
                 'home-assistant.status.error',
             );
         }
