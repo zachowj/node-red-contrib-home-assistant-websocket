@@ -12,6 +12,7 @@ import { TypedInputTypes, ValueIntegrationMode } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import numberRule from '../../../../src/nodes/number/numberRule';
 import selectRule from '../../../../src/nodes/select/selectRule';
+import textRule from '../../../../src/nodes/text/textRule';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
 import {
     setupControllerTestHarnessGlobals,
@@ -138,6 +139,40 @@ const RULES: RuleCase[] = [
             },
         ],
         listen: { value: 'b', previousValue: 'a' },
+    },
+    {
+        name: 'text',
+        rule: textRule,
+        valid: { input: 'hello', sent: 'hello' },
+        accepts: [
+            { name: 'an empty string', input: '', sent: '' },
+            {
+                name: 'a value that matches the pattern',
+                haConfig: { pattern: '^h' },
+                input: 'hello',
+                sent: 'hello',
+            },
+        ],
+        rejects: [
+            {
+                name: 'null with no pattern',
+                input: null,
+                error: 'ha-text.error.value_null',
+            },
+            {
+                name: 'null with a pattern that matches "null"',
+                haConfig: { pattern: '.*' },
+                input: null,
+                error: 'ha-text.error.value_null',
+            },
+            {
+                name: 'a value that does not match the pattern',
+                haConfig: { pattern: '^h' },
+                input: 'world',
+                error: 'Pattern not matched',
+            },
+        ],
+        listen: { value: 'new', previousValue: 'old' },
     },
 ];
 
