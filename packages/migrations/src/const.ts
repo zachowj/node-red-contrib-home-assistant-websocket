@@ -80,6 +80,7 @@ export enum TypedInputTypes {
     Regex = 're',
     Value = 'value',
     PreviousValue = 'previousValue',
+    Attributes = 'attributes',
     TimeSinceChangedMs = 'timeSinceChangedMs',
     CalendarItem = 'calendarItem',
     DeviceId = 'deviceId',
