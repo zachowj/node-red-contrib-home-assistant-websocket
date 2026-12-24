@@ -161,6 +161,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
             COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
         );
         saveEntityType(EntityType.Sensor);
+        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes =
             element<NREditableList<EntityAttribute>>('attributes');
         attributes.label = i18n('ha-sensor.label.attribute_key');

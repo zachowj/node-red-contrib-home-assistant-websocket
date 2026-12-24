@@ -41,21 +41,36 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         resend = false,
         set = {},
         get = {},
+        expose = false,
     }: {
         entityId?: string;
         resend?: boolean;
         set?: Record<string, unknown>;
         get?: Record<string, unknown>;
+        expose?: boolean;
     } = {}) {
         const server = createServer();
+        // The switch's events, as Home Assistant sends them
+        const subscribe = vi
+            .spyOn(server.websocket, 'subscribeMessage')
+            .mockResolvedValue(async () => {});
+        const exposeAs = expose
+            ? createEntityConfig('sensor', 'sensor-expose', {
+                  id: `${entityId}-expose`,
+              })
+            : undefined;
         const entityConfig = createEntityConfig('sensor', `${name}-entity`, {
             id: entityId,
             resend,
         });
-        const node = (id: string, overrides: Record<string, unknown>) =>
+        const node = (
+            fixture: 'get' | 'listen',
+            id: string,
+            overrides: Record<string, unknown>,
+        ) =>
             buildNode(
                 constructor,
-                fixtureConfig('sensor', `${name}-get`, {
+                fixtureConfig('sensor', `${name}-${fixture}`, {
                     id,
                     entityConfig: entityConfig.id,
                     ...overrides,
@@ -64,13 +79,26 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         return {
             ...server,
             entityConfig,
-            setNode: node(`${entityId}-set`, {
+            setNode: node('get', `${entityId}-set`, {
                 mode: 'set',
                 inputOverride: 'allow',
                 outputProperties: [],
                 ...set,
             }),
-            getNode: node(`${entityId}-get`, get),
+            getNode: node('get', `${entityId}-get`, get),
+            listenNode: node('listen', `${entityId}-listen`, {
+                exposeAsEntityConfig: exposeAs?.id ?? '',
+            }),
+            async toggleSwitch(state: boolean) {
+                await vi.waitFor(() => expect(subscribe).toHaveBeenCalled());
+                subscribe.mock.calls[0][0]({
+                    type: 'state_changed',
+                    state,
+                } as never);
+                await vi.waitFor(() =>
+                    expect((exposeAs as any).state.isEnabled()).toBe(state),
+                );
+            },
         };
     }
 
@@ -80,6 +108,121 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         expect(send).toHaveBeenCalledExactlyOnceWith(msg);
         return msg;
     }
+
+    // Listen sends after Set is done with it
+    async function heard(listenNode: RuntimeNode, times = 1) {
+        await vi.waitFor(() =>
+            expect(listenNode.send).toHaveBeenCalledTimes(times),
+        );
+        return listenNode.send.mock.calls[times - 1][0];
+    }
+
+    it('fires Listen on every Set, changed or not', async () => {
+        const { setNode, listenNode } = setup();
+        const payload = { state: 'on', attributes: { Battery: 50 } };
+
+        await input(setNode, { payload });
+
+        expect(await heard(listenNode)).toEqual({
+            payload: 'on',
+            previousValue: undefined,
+            attributes: { battery: 50 },
+        });
+
+        await input(setNode, { payload });
+
+        expect(await heard(listenNode, 2)).toEqual({
+            payload: 'on',
+            previousValue: 'on',
+            attributes: { battery: 50 },
+        });
+        expect(listenNode.listeners('input')).toHaveLength(0);
+    });
+
+    it('does not fire Listen on an Available-only Set', async () => {
+        const { setNode, listenNode } = setup({
+            set: { state: 'absent' },
+        });
+        await input(setNode, { payload: { state: 'on' } });
+        await heard(listenNode);
+
+        await input(setNode, { payload: { available: false } });
+        await input(setNode, { payload: { state: 'off' } });
+
+        // The next call is the state Set's: the one between sent nothing
+        expect(await heard(listenNode, 2)).toMatchObject({
+            payload: 'off',
+            previousValue: 'on',
+        });
+    });
+
+    it('gives Listen the stored state with an attribute-only Set', async () => {
+        const { setNode, listenNode } = setup({
+            set: { state: 'absent' },
+        });
+        await input(setNode, { payload: { state: 'on' } });
+        await heard(listenNode);
+
+        await input(setNode, { payload: { attributes: { a: 1 } } });
+
+        expect(await heard(listenNode, 2)).toEqual({
+            payload: 'on',
+            previousValue: 'on',
+            attributes: { a: 1 },
+        });
+    });
+
+    it('gives Listen boolean and null states as such', async () => {
+        // Home Assistant's "unknown" comes from the node's config
+        const { setNode, listenNode } = setup({
+            set: { state: 'payload.value', stateType: 'msg' },
+        });
+
+        await input(setNode, { payload: { value: false } });
+        expect(await heard(listenNode)).toMatchObject({ payload: false });
+
+        await input(setNode, { payload: { value: null } });
+        expect(await heard(listenNode, 2)).toMatchObject({
+            payload: null,
+            previousValue: false,
+        });
+
+        await input(setNode, { payload: { value: true } });
+        expect(await heard(listenNode, 3)).toMatchObject({
+            payload: true,
+            previousValue: null,
+        });
+    });
+
+    it('fires nothing for a Set that Home Assistant rejects', async () => {
+        const { setNode, listenNode, websocket } = setup();
+        await input(setNode, { payload: { state: 'on' } });
+        await heard(listenNode);
+        vi.mocked(websocket.send).mockRejectedValueOnce({
+            code: 'invalid_format',
+            message: 'rejected',
+        });
+
+        await input(setNode, { payload: { state: 'bad' } });
+        await input(setNode, { payload: { state: 'off' } });
+
+        expect(await heard(listenNode, 2)).toMatchObject({
+            payload: 'off',
+            previousValue: 'on',
+        });
+    });
+
+    it('turns Listen off and on with its expose-as switch', async () => {
+        const { setNode, listenNode, toggleSwitch } = setup({ expose: true });
+
+        await toggleSwitch(false);
+        await input(setNode, { payload: { state: 'on' } });
+        await toggleSwitch(true);
+        await input(setNode, { payload: { state: 'off' } });
+
+        expect(await heard(listenNode)).toMatchObject({ payload: 'off' });
+        expect(listenNode.send).toHaveBeenCalledOnce();
+    });
 
     it('gets the state and attributes last set, passing the message on', async () => {
         const { setNode, getNode } = setup();

@@ -163,6 +163,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
             COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
         );
         saveEntityType(EntityType.BinarySensor);
+        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes =
             element<NREditableList<EntityAttribute>>('attributes');
         attributes.label = i18n('ha-binary-sensor.label.attribute_key');
