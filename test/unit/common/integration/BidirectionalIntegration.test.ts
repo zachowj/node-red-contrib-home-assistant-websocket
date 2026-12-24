@@ -20,7 +20,7 @@ import HttpAPI from '../../../../src/homeAssistant/Http';
 import WebsocketAPI, {
     ClientEvent,
 } from '../../../../src/homeAssistant/Websocket';
-import { BaseNode } from '../../../../src/types/nodes';
+import { BaseNode, NodeDone } from '../../../../src/types/nodes';
 
 const VERSION = '5.2.1';
 
@@ -30,6 +30,10 @@ class TestIntegration extends BidirectionalIntegration<BaseNode> {
     }
 
     protected debugToClient() {}
+
+    async closeNode(removed: boolean, done: NodeDone) {
+        await this.onNodeClose(removed, done);
+    }
 }
 
 // Let pending promise callbacks run
@@ -131,6 +135,43 @@ describe('BidirectionalIntegration', function () {
         await setup.close();
 
         expect(unsubscribe).toHaveBeenCalledOnce();
+    });
+
+    it('calls done once with no argument when unregistering succeeds', async function () {
+        const setup = await createRegistering();
+        const unsubscribe = await setup.reply(0);
+        await setup.load();
+        const done = vi.fn();
+
+        await setup.integration.closeNode(false, done);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(unsubscribe).toHaveBeenCalledOnce();
+    });
+
+    it('calls done once with the error when unregistering fails', async function () {
+        const setup = await createRegistering();
+        const unsubscribe = await setup.reply(0);
+        await setup.load();
+        const error = new Error('unregister failed');
+        unsubscribe.mockRejectedValue(error);
+        const done = vi.fn();
+
+        await setup.integration.closeNode(false, done);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(error);
+    });
+
+    it('calls done once without unregistering when the integration is not loaded', async function () {
+        const setup = await createRegistering();
+        const unsubscribe = await setup.reply(0);
+        await setup.unload();
+        const done = vi.fn();
+
+        await setup.integration.closeNode(false, done);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(unsubscribe).not.toHaveBeenCalled();
     });
 
     it('registers again after a reload', async function () {
