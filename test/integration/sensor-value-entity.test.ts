@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NO_VERSION } from '../../src/const';
+import { ClientEvent, ClientState } from '../../src/homeAssistant/Websocket';
 import binarySensorNode from '../../src/nodes/binary-sensor';
 import sensorNode from '../../src/nodes/sensor';
 import {
@@ -17,6 +18,10 @@ setupNodeHarnessGlobals();
 
 // Stored values outlive a test, so each gets its own entity
 let entities = 0;
+
+const SENT_DATA = [
+    { property: 'payload', propertyType: 'msg', value: '', valueType: 'data' },
+];
 
 const TYPES = [
     { name: 'sensor', constructor: sensorNode },
@@ -89,6 +94,26 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
             listenNode: node('listen', `${entityId}-listen`, {
                 exposeAsEntityConfig: exposeAs?.id ?? '',
             }),
+            disconnect() {
+                server.websocket.connectionState = ClientState.Disconnected;
+                server.websocket.integrationVersion = NO_VERSION;
+                server.eventBus.emit(ClientEvent.Close);
+            },
+            // Connected, the integration still to load
+            connect() {
+                server.websocket.connectionState = ClientState.Connected;
+            },
+            loadIntegration(version = '5.1.0') {
+                server.websocket.integrationVersion = version;
+                server.eventBus.emit(ClientEvent.Integration, 'loaded');
+            },
+            /** The messages sent to Home Assistant of one type */
+            sent(type: 'nodered/discovery' | 'nodered/entity') {
+                return vi
+                    .mocked(server.websocket.send)
+                    .mock.calls.map(([message]) => message as any)
+                    .filter((message) => message.type === type);
+            },
             async toggleSwitch(state: boolean) {
                 await vi.waitFor(() => expect(subscribe).toHaveBeenCalled());
                 subscribe.mock.calls[0][0]({
@@ -313,13 +338,13 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
     it.each([
         ['disconnected', { isConnected: false }],
         ['the integration is not loaded', { integrationVersion: NO_VERSION }],
-    ])('gets at once while %s', async (_name, away) => {
+    ])('gets at once while %s', async (_name, cause) => {
         const { setNode, getNode, websocket } = setup();
         await input(setNode, { payload: { state: 'on' } });
-        if ('isConnected' in away) {
+        if ('isConnected' in cause) {
             websocket.connectionState = 'disconnected' as never;
         } else {
-            websocket.integrationVersion = away.integrationVersion;
+            websocket.integrationVersion = cause.integrationVersion;
         }
         // Never resolves, so a queued Get would hang
         vi.spyOn(websocket, 'waitForIntegration').mockReturnValue(
@@ -369,5 +394,395 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         });
 
         expect(done).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    const OFFLINE = ['disconnected', 'the integration is not loaded'] as const;
+
+    // Set up with the node offline
+    async function offline(
+        how: (typeof OFFLINE)[number],
+        options: Parameters<typeof setup>[0] = {},
+    ) {
+        const harness = setup({
+            ...options,
+            set: { outputProperties: SENT_DATA, ...options.set },
+        });
+        // Registered first, as after a normal start
+        await vi.waitFor(() =>
+            expect(harness.sent('nodered/discovery').length).toBeGreaterThan(0),
+        );
+        harness.disconnect();
+        if (how === 'the integration is not loaded') harness.connect();
+        vi.mocked(harness.websocket.send).mockClear();
+        // Never resolves, so a queued Set would hang
+        vi.spyOn(harness.websocket, 'waitForIntegration').mockReturnValue(
+            new Promise(() => {}),
+        );
+        return harness;
+    }
+
+    it.each(OFFLINE)(
+        'saves a Set while %s, firing Listen and passing the message on',
+        async (how) => {
+            const { setNode, getNode, listenNode, websocket } =
+                await offline(how);
+
+            const { send, done, msg } = await input(setNode, {
+                payload: { state: 'on', attributes: { Battery: 50 } },
+            });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(send).toHaveBeenCalledExactlyOnceWith(msg);
+            expect(msg.payload).toEqual({
+                type: 'nodered/entity',
+                server_id: 'server',
+                node_id: expect.any(String),
+                state: 'on',
+                attributes: { battery: 50 },
+                available: true,
+            });
+            expect(websocket.send).not.toHaveBeenCalled();
+            expect(setNode.status).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    text: expect.stringContaining('saved, not sent'),
+                }),
+            );
+            expect(await heard(listenNode)).toEqual({
+                payload: 'on',
+                previousValue: undefined,
+                attributes: { battery: 50 },
+            });
+            expect(await read(getNode)).toMatchObject({
+                payload: 'on',
+                attributes: { battery: 50 },
+            });
+        },
+    );
+
+    it('keeps the other parts of the value with partial Sets offline', async () => {
+        const { setNode, getNode, listenNode } = await offline('disconnected', {
+            set: { state: 'absent' },
+        });
+
+        await input(setNode, {
+            payload: { state: 'on', attributes: { a: 1 } },
+        });
+        await input(setNode, { payload: { attributes: { a: 2 } } });
+
+        expect(await heard(listenNode, 2)).toEqual({
+            payload: 'on',
+            previousValue: 'on',
+            attributes: { a: 2 },
+        });
+
+        await input(setNode, { payload: { state: 'off' } });
+
+        expect(await read(getNode)).toMatchObject({
+            payload: 'off',
+            attributes: { a: 2 },
+        });
+    });
+
+    it.each([
+        ['a non-finite state', { state: Infinity }],
+        ['a bad Available', { state: 'bad', available: 'maybe' }],
+        ['a bad attribute', { state: 'bad', attributes: { a: null } }],
+    ])('fails and stores nothing for %s offline', async (_name, payload) => {
+        const { setNode, getNode, listenNode } = await offline('disconnected');
+
+        const { done, send } = await input(setNode, { payload });
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+        expect(send).not.toHaveBeenCalled();
+        expect(await read(getNode)).toMatchObject({
+            payload: undefined,
+            attributes: undefined,
+        });
+        expect(listenNode.send).not.toHaveBeenCalled();
+    });
+
+    it.each(OFFLINE)(
+        'sends what was Set while %s on reconnect, with resend on',
+        async (how) => {
+            const harness = await offline(how, { resend: true });
+
+            await input(harness.setNode, {
+                payload: {
+                    state: 'on',
+                    attributes: { a: 1 },
+                    available: false,
+                },
+            });
+            harness.connect();
+            harness.loadIntegration();
+
+            await vi.waitFor(() =>
+                expect(harness.sent('nodered/discovery')).toEqual([
+                    expect.objectContaining({
+                        state: 'on',
+                        attributes: { a: 1 },
+                        available: false,
+                    }),
+                ]),
+            );
+        },
+    );
+
+    it('sends a value Set offline after a restart while disconnected', async () => {
+        const entityId = `entity-${++entities}`;
+        const first = await offline('disconnected', { entityId, resend: true });
+        await input(first.setNode, { payload: { state: 'on' } });
+        await closeAllNodes();
+
+        const { sent } = setup({ entityId, resend: true });
+
+        await vi.waitFor(() =>
+            expect(sent('nodered/discovery')).toEqual([
+                expect.objectContaining({ state: 'on', available: true }),
+            ]),
+        );
+    });
+
+    it('sends nothing Set offline on reconnect, with resend off', async () => {
+        const { setNode, connect, loadIntegration, sent } =
+            await offline('disconnected');
+
+        await input(setNode, {
+            payload: { state: 'on', attributes: { a: 1 }, available: false },
+        });
+        connect();
+        loadIntegration();
+        await vi.waitFor(() =>
+            expect(sent('nodered/discovery')).toHaveLength(1),
+        );
+
+        for (const key of ['state', 'attributes', 'available']) {
+            expect(sent('nodered/discovery')[0]).not.toHaveProperty(key);
+        }
+        expect(sent('nodered/entity')).toEqual([]);
+    });
+
+    it('drops only Available, with a warning, for an old integration', async () => {
+        // A custom Available, which needs a newer integration when online
+        const harness = await offline('disconnected', {
+            resend: true,
+            set: { available: 'false' },
+        });
+
+        const { done } = await input(harness.setNode, {
+            payload: { state: 'on', attributes: { a: 1 } },
+        });
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        harness.connect();
+        harness.loadIntegration('4.2.3');
+
+        await vi.waitFor(() =>
+            expect(harness.sent('nodered/discovery')).toHaveLength(1),
+        );
+        const discovery = harness.sent('nodered/discovery')[0];
+        expect(discovery).toMatchObject({ state: 'on', attributes: { a: 1 } });
+        expect(discovery).not.toHaveProperty('available');
+        expect(harness.entityConfig.warn).toHaveBeenCalledExactlyOnceWith(
+            expect.stringContaining('available'),
+        );
+
+        // Dropped for good, so the next registration has nothing to warn of
+        harness.disconnect();
+        harness.connect();
+        harness.loadIntegration('4.2.3');
+        await vi.waitFor(() =>
+            expect(harness.sent('nodered/discovery')).toHaveLength(2),
+        );
+        expect(harness.entityConfig.warn).toHaveBeenCalledOnce();
+    });
+
+    it('does not warn an old integration about the default Available', async () => {
+        const harness = await offline('disconnected', { resend: true });
+        await input(harness.setNode, { payload: { state: 'on' } });
+        harness.connect();
+        harness.loadIntegration('4.2.3');
+
+        await vi.waitFor(() =>
+            expect(harness.sent('nodered/discovery')).toHaveLength(1),
+        );
+        expect(harness.sent('nodered/discovery')[0]).toMatchObject({
+            state: 'on',
+        });
+        expect(harness.sent('nodered/discovery')[0]).not.toHaveProperty(
+            'available',
+        );
+        expect(harness.entityConfig.warn).not.toHaveBeenCalled();
+    });
+
+    // Hold back Home Assistant's replies so Sets land during registration
+    function holdReplies(websocket: ReturnType<typeof setup>['websocket']) {
+        const replies: { message: any; reply: () => void; reject: any }[] = [];
+        vi.mocked(websocket.send).mockImplementation(
+            (message) =>
+                new Promise((resolve, reject) => {
+                    replies.push({
+                        message,
+                        reply: () => resolve(undefined as never),
+                        reject,
+                    });
+                }),
+        );
+        return replies;
+    }
+
+    it('sends a value Set while registering, with resend on', async () => {
+        const { setNode, websocket } = setup({ resend: true });
+        const replies = holdReplies(websocket);
+        await vi.waitFor(() => expect(replies).toHaveLength(1));
+
+        const set = input(setNode, { payload: { state: 'on' } });
+        await vi.waitFor(() => expect(replies).toHaveLength(2));
+        // Home Assistant replies in order; the Set's update may have arrived
+        // before the entity existed
+        replies[0].reply();
+        replies[1].reply();
+
+        await vi.waitFor(() => expect(replies).toHaveLength(3));
+        replies[2].reply();
+        await set;
+        expect(replies[2].message).toMatchObject({
+            type: 'nodered/entity',
+            state: 'on',
+        });
+    });
+
+    it('sends a value saved while Home Assistant rejects the saved state', async () => {
+        const harness = await offline('disconnected', { resend: true });
+        await input(harness.setNode, { payload: { state: 'bad' } });
+        const replies = holdReplies(harness.websocket);
+        harness.connect();
+        harness.loadIntegration();
+        await vi.waitFor(() => expect(replies).toHaveLength(1));
+
+        // The integration goes away and a new value is saved before the reply
+        harness.websocket.integrationVersion = NO_VERSION;
+        await input(harness.setNode, { payload: { state: 'good' } });
+        harness.websocket.integrationVersion = '5.1.0';
+        replies[0].reject({ code: 'invalid_format', message: 'rejected' });
+        await vi.waitFor(() => expect(replies).toHaveLength(2));
+        replies[1].reply();
+
+        await vi.waitFor(() => expect(replies).toHaveLength(3));
+        replies[2].reply();
+        expect(replies[2].message).toMatchObject({
+            type: 'nodered/entity',
+            state: 'good',
+        });
+        expect(await read(harness.getNode)).toMatchObject({ payload: 'good' });
+    });
+
+    it('resends nothing older than a Set still on its way', async () => {
+        const { setNode, getNode, listenNode, websocket } = setup({
+            resend: true,
+        });
+        const replies = holdReplies(websocket);
+        await vi.waitFor(() => expect(replies).toHaveLength(1));
+
+        const first = input(setNode, { payload: { state: 'a' } });
+        await vi.waitFor(() => expect(replies).toHaveLength(2));
+        const second = input(setNode, { payload: { state: 'b' } });
+        await vi.waitFor(() => expect(replies).toHaveLength(3));
+        replies[0].reply();
+        replies[1].reply();
+        await first;
+        // Each event has its own Set's value
+        expect(await heard(listenNode)).toMatchObject({ payload: 'a' });
+        replies[2].reply();
+        await second;
+
+        await vi.waitFor(() => expect(replies).toHaveLength(4));
+        replies[3].reply();
+        expect(replies[3].message).toMatchObject({ state: 'b' });
+        expect(await read(getNode)).toMatchObject({ payload: 'b' });
+    });
+
+    it('keeps a newer offline Set when an older one is accepted', async () => {
+        const { setNode, getNode, listenNode, websocket } = setup();
+        await vi.waitFor(() => expect(websocket.send).toHaveBeenCalled());
+        const replies = holdReplies(websocket);
+
+        const first = input(setNode, {
+            payload: { state: 'a', attributes: { from: 'a' } },
+        });
+        await vi.waitFor(() => expect(replies).toHaveLength(1));
+        websocket.integrationVersion = NO_VERSION;
+        await input(setNode, { payload: { state: 'b' } });
+        expect(await heard(listenNode)).toMatchObject({ payload: 'b' });
+        replies[0].reply();
+        await first;
+
+        expect(await heard(listenNode, 2)).toMatchObject({
+            payload: 'a',
+            attributes: { from: 'a' },
+        });
+        expect(await read(getNode)).toMatchObject({
+            payload: 'b',
+            attributes: { from: 'a' },
+        });
+    });
+
+    it('leaves Available out of a Set saved offline without one', async () => {
+        const { setNode } = await offline('disconnected', {
+            set: { available: 'nothing', availableType: 'msg' },
+        });
+
+        const { msg } = await input(setNode, { payload: { state: 'on' } });
+
+        expect(msg.payload).toMatchObject({ state: 'on' });
+        expect(msg.payload).not.toHaveProperty('available');
+    });
+
+    it('gives Listen no state for attributes Set before any state', async () => {
+        const { setNode, listenNode } = setup({ set: { state: 'absent' } });
+
+        await input(setNode, { payload: { attributes: { a: 1 } } });
+
+        expect(await heard(listenNode)).toMatchObject({
+            payload: undefined,
+            attributes: { a: 1 },
+        });
+    });
+
+    it('fails a Set whose send is rejected with no error', async () => {
+        const { setNode, websocket } = setup();
+        await vi.waitFor(() => expect(websocket.send).toHaveBeenCalled());
+        vi.mocked(websocket.send).mockRejectedValueOnce('boom');
+
+        const { send, done } = await input(setNode, {
+            payload: { state: 'on' },
+        });
+
+        expect(send).not.toHaveBeenCalled();
+        expect(done).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                message: 'Error updating entity. "boom"',
+            }),
+        );
+    });
+
+    it('logs a saved state that fails to send after registering', async () => {
+        const { setNode, entityConfig, websocket } = setup({ resend: true });
+        const error = vi.spyOn(entityConfig, 'error');
+        const replies = holdReplies(websocket);
+        await vi.waitFor(() => expect(replies).toHaveLength(1));
+        const set = input(setNode, { payload: { state: 'on' } });
+        await vi.waitFor(() => expect(replies).toHaveLength(2));
+        replies[0].reply();
+        replies[1].reply();
+        await set;
+
+        await vi.waitFor(() => expect(replies).toHaveLength(3));
+        replies[2].reject(new Error('lost'));
+
+        await vi.waitFor(() =>
+            expect(error).toHaveBeenCalledExactlyOnceWith(
+                'Error sending the saved state. Error Message: lost',
+            ),
+        );
     });
 });

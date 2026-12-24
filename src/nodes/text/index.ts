@@ -1,13 +1,13 @@
 import { createValueEntityNode } from '../../common/valueEntity/createValueEntityNode';
 import {
-    ValueEntityNode,
-    ValueEntityNodeProperties,
+    RuleValueNode,
+    RuleValueNodeProperties,
 } from '../../common/valueEntity/ValueRule';
 import { valueRuleFamily } from '../../common/valueEntity/valueRuleFamily';
 import textRule from './textRule';
 
-export type TextNodeProperties = ValueEntityNodeProperties;
-export type TextNode = ValueEntityNode;
+export type TextNodeProperties = RuleValueNodeProperties;
+export type TextNode = RuleValueNode;
 
 export const { inputs, inputSchema } = textRule;
 

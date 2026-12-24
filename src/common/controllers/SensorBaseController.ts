@@ -1,3 +1,4 @@
+import { cloneDeep } from 'lodash';
 import { NodeMessage } from 'node-red';
 import slugify from 'slugify';
 
@@ -5,7 +6,6 @@ import {
     InputOutputControllerOptions,
     InputProperties,
 } from '../../common/controllers/InputOutputController';
-import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
@@ -27,8 +27,8 @@ import HomeAssistantError, {
 import InputError from '../errors/InputError';
 import { EntityMessage } from '../integration/EntityIntegration';
 import SensorEntityIntegration from '../integration/SensorEntityIntegration';
+import { ValueEntityNodeProperties } from '../valueEntity/types';
 import ValueEntityController from '../valueEntity/ValueEntityController';
-import { ValueEntityModuleProperties } from '../valueEntity/ValueRule';
 
 interface Attribute {
     property: string;
@@ -36,7 +36,7 @@ interface Attribute {
     valueType: TypedInputTypes;
 }
 
-export interface SensorBaseNodeProperties extends ValueEntityModuleProperties {
+export interface SensorBaseNodeProperties extends ValueEntityNodeProperties {
     state: string;
     stateType: string;
     available: string;
@@ -83,9 +83,18 @@ export default abstract class SensorBase<
         }
     }
 
-    // Get reads Node-RED's own copy of the value
+    // Get reads Node-RED's own copy of the value, and Set saves to it while
+    // offline
     protected get waitsForIntegration(): boolean {
-        return this.node.config.mode !== ValueIntegrationMode.Get;
+        return false;
+    }
+
+    /** Disconnected, or the custom integration not loaded or installed */
+    get #isOffline(): boolean {
+        return (
+            !this.integration?.isConnected ||
+            !this.integration.isIntegrationLoaded
+        );
     }
 
     protected async onSet({
@@ -94,23 +103,15 @@ export default abstract class SensorBase<
         send,
         done,
     }: InputProperties) {
-        if (!this.integration?.isConnected) {
-            throw new NoConnectionError();
-        }
-
-        if (!(await this.integration.waitForIntegration())) {
-            throw new InputError(
-                'home-assistant.error.integration_not_loaded',
-                'home-assistant.status.error',
-            );
-        }
+        // The companion's version is unknown offline, so it isn't checked
+        const versionKnown = !this.#isOffline;
 
         // Two gates (editor config vs msg override) — both reject on old companions.
         const usesCustomAvailable = !isDefaultAvailableConfig(
             this.node.config.available,
             this.node.config.availableType,
         );
-        if (usesCustomAvailable) {
+        if (versionKnown && usesCustomAvailable) {
             assertCompanionSupportsAvailable(
                 this.homeAssistant.integrationVersion,
                 COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
@@ -120,7 +121,7 @@ export default abstract class SensorBase<
             this.node.config.inputOverride !== 'block' &&
             (parsedMessage.available?.source === DataSource.Message ||
                 parsedMessage.availableType?.source === DataSource.Message);
-        if (availableOverridden) {
+        if (versionKnown && availableOverridden) {
             assertCompanionSupportsAvailable(
                 this.homeAssistant.integrationVersion,
                 COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
@@ -167,6 +168,7 @@ export default abstract class SensorBase<
         // already threw above.
         let available = availableOrMissing;
         if (
+            versionKnown &&
             available !== undefined &&
             !companionSupportsSensorEntityAvailable(
                 this.homeAssistant.integrationVersion,
@@ -192,9 +194,66 @@ export default abstract class SensorBase<
 
         // get previous value before updating
         const previousValue = this.lastValue().state;
-        let payload: EntityMessage | undefined;
+        // Read again: the connection can have changed while resolving values
+        const offline = this.#isOffline;
+        const payload = await this.#saveOrSend(
+            offline,
+            state,
+            attributes,
+            available,
+        );
+
+        // Listen reports values: the whole stored one, so an attribute-only Set
+        // still includes the state. Not an Available-only Set.
+        if (state !== undefined || attributes !== undefined) {
+            // This Set's own parts: a later one may have been stored by now
+            const stored = this.lastValue();
+            this.emitValueChange(
+                state !== undefined ? state : stored.state,
+                previousValue,
+                attributes !== undefined
+                    ? cloneDeep(attributes)
+                    : stored.attributes,
+            );
+        }
+
+        if (offline) {
+            this.status.setWaiting('home-assistant.status.saved_not_sent');
+        } else if (available === false) {
+            this.status.setUnavailable();
+        } else if (state !== undefined) {
+            this.status.setSuccess(state);
+        } else {
+            this.status.setSuccess();
+        }
+        await this.setCustomOutputs(
+            this.node.config.outputProperties,
+            message,
+            {
+                data: payload,
+            },
+        );
+        send(message);
+        done();
+    }
+
+    /** Send the value to Home Assistant, or only save it while offline */
+    async #saveOrSend(
+        offline: boolean,
+        state: any,
+        attributes: Record<string, any> | undefined,
+        available: boolean | undefined,
+    ): Promise<EntityMessage | undefined> {
+        if (offline) {
+            return this.integration?.saveStateAndAttributes(
+                state,
+                attributes,
+                available,
+            );
+        }
+
         try {
-            payload = await this.integration?.updateStateAndAttributes(
+            return await this.integration?.updateStateAndAttributes(
                 state,
                 attributes,
                 available,
@@ -212,30 +271,6 @@ export default abstract class SensorBase<
             }
             throw new Error(`Error updating entity. ${JSON.stringify(err)}`);
         }
-
-        // Listen reports values: the whole stored one, so an attribute-only Set
-        // still includes the state. Not an Available-only Set.
-        if (state !== undefined || attributes !== undefined) {
-            const value = this.lastValue();
-            this.emitValueChange(value.state, previousValue, value.attributes);
-        }
-
-        if (available === false) {
-            this.status.setUnavailable();
-        } else if (state !== undefined) {
-            this.status.setSuccess(state);
-        } else {
-            this.status.setSuccess();
-        }
-        await this.setCustomOutputs(
-            this.node.config.outputProperties,
-            message,
-            {
-                data: payload,
-            },
-        );
-        send(message);
-        done();
     }
 
     /**

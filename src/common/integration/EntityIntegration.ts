@@ -249,10 +249,7 @@ export default class EntityIntegration extends Integration {
             this.entityConfigNode.warn(
                 `Home Assistant rejected the saved state, registering without it: ${err.message}`,
             );
-            const lastPayload = { ...this.state.getLastPayload() };
-            delete lastPayload.state;
-            delete lastPayload.version;
-            await this.state.setLastPayload(lastPayload);
+            await this.forgetRejectedState(payload.state);
             // Sending after a close would recreate a deleted entity
             if (this.state.isClosed()) throw err;
             const withoutState = { ...payload };
@@ -260,6 +257,15 @@ export default class EntityIntegration extends Integration {
             delete withoutState.version;
             return send(withoutState);
         }
+    }
+
+    /** Drop a stored state that Home Assistant rejected */
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    protected async forgetRejectedState(rejected: unknown) {
+        const lastPayload = { ...this.state.getLastPayload() };
+        delete lastPayload.state;
+        delete lastPayload.version;
+        await this.state.setLastPayload(lastPayload);
     }
 
     public async updateStateAndAttributes(

@@ -1,13 +1,13 @@
 import { createValueEntityNode } from '../../common/valueEntity/createValueEntityNode';
 import {
-    ValueEntityNode,
-    ValueEntityNodeProperties,
+    RuleValueNode,
+    RuleValueNodeProperties,
 } from '../../common/valueEntity/ValueRule';
 import { valueRuleFamily } from '../../common/valueEntity/valueRuleFamily';
 import selectRule from './selectRule';
 
-export type SelectNodeProperties = ValueEntityNodeProperties;
-export type SelectNode = ValueEntityNode;
+export type SelectNodeProperties = RuleValueNodeProperties;
+export type SelectNode = RuleValueNode;
 
 export const { inputs, inputSchema } = selectRule;
 

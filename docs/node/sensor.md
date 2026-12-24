@@ -22,6 +22,20 @@ Node-RED keeps its own copy of the last state and attributes set for each entity
 
 State, Available, Attributes, Input Override and Inputs below apply to set mode.
 
+#### Set while offline
+
+A set node doesn't need Home Assistant. It is offline while Home Assistant is disconnected, or the custom integration isn't loaded or installed. A set then:
+
+- saves the value in Node-RED's copy, so Get returns it and Listen nodes get it
+- passes the message on without an error or a wait, with the same `sent data` as if it had been sent
+- shows the status `saved, not sent`
+
+Invalid input, such as a state that isn't a finite number or an Available that isn't a boolean, is still an error and isn't saved.
+
+With Resend on, the saved state, attributes and Available are sent once it is back online, even if Node-RED restarted in between. With Resend off nothing is sent, and Home Assistant stays out of date until the next set while connected.
+
+The custom integration's version isn't known while offline, so Available is accepted. If the integration turns out to be too old for it, only Available is left out. A warning is logged if that loses a saved `false`.
+
 ### Expose as
 
 - Type: `switch entity config`
@@ -72,6 +86,8 @@ With `allow` or `merge`, anything left in `msg.payload.attributes` by an earlier
 - Type: `boolean`
 
 When creating the entity in Home Assistant this will also send the last updated state, attributes, and available value the node sent to Home Assistant
+
+This includes values set while [offline](#set-while-offline). If Home Assistant rejects a saved state, the sensor is registered without it and a warning is logged.
 
 ## Partial updates
 

@@ -29,7 +29,10 @@ import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
-import { setupSensorModeRows } from '../../editor/sensor-mode-rows';
+import {
+    sensorModeDefaults,
+    setupSensorModeRows,
+} from '../../editor/sensor-mode-rows';
 import { insertSocialBar } from '../../editor/socialbar';
 import {
     HassNodeProperties,
@@ -108,16 +111,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
             required: true,
         },
         version: { value: getCurrentVersion(NodeType.BinarySensor) },
-        inputs: { value: 1 },
-        outputs: { value: 1 },
-        mode: { value: ValueIntegrationMode.Set },
-        exposeAsEntityConfig: {
-            value: '',
-            type: NodeType.EntityConfig,
-            // @ts-ignore - DefinitelyTyped is missing this property
-            filter: (config) => config.entityType === EntityType.Switch,
-            required: false,
-        },
+        ...sensorModeDefaults,
         state: { value: 'payload' },
         stateType: { value: 'msg' },
         available: {

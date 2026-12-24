@@ -10,34 +10,32 @@ import {
     createControllerDependencies,
     createExposeAsControllerDependences,
 } from '../controllers/helpers';
+import { InputOutputControllerOptions } from '../controllers/InputOutputController';
 import Events from '../events/Events';
-import InputEntityIntegration from '../integration/InputEntityIntegration';
 import { IntegrationEvent } from '../integration/Integration';
 import InputService, { NodeInputs } from '../services/InputService';
 import Status from '../status/Status';
-import ValueEntityController, {
-    ValueEntityControllerOptions,
-} from './ValueEntityController';
-import ValueEntityOutputController from './ValueEntityOutputController';
 import {
     ValueEntityIntegration,
-    ValueEntityModuleNode,
-    ValueEntityModuleProperties,
-} from './ValueRule';
+    ValueEntityNode,
+    ValueEntityNodeProperties,
+} from './types';
+import ValueEntityController from './ValueEntityController';
+import ValueEntityOutputController from './ValueEntityOutputController';
 
 /**
  * What a node family supplies to the value entity module: its Set, with the
  * inputs that Set reads.
  */
 export interface ValueEntityFamily<
-    N extends ValueEntityModuleNode,
-    P extends ValueEntityModuleProperties,
+    N extends ValueEntityNode,
+    P extends ValueEntityNodeProperties,
 > {
     inputs: NodeInputs;
     inputSchema: Joi.ObjectSchema;
     /** The controller for Get and Set modes, with the family's `onSet` */
     createController(
-        options: ValueEntityControllerOptions<N, P>,
+        options: InputOutputControllerOptions<N, P>,
     ): ValueEntityController<N, P>;
 }
 
@@ -57,13 +55,13 @@ export interface ValueEntityNodeOptions {
  * `ValueEntityOutputController`.
  */
 export function createValueEntityNode<
-    N extends ValueEntityModuleNode,
-    P extends ValueEntityModuleProperties,
+    N extends ValueEntityNode,
+    P extends ValueEntityNodeProperties,
 >(
     family: ValueEntityFamily<N, P>,
     {
         getIntegration = (entityConfigNode) =>
-            entityConfigNode.integration as InputEntityIntegration,
+            entityConfigNode.integration as ValueEntityIntegration,
     }: ValueEntityNodeOptions = {},
 ) {
     return function valueEntityNode(this: N, config: P) {
