@@ -95,3 +95,29 @@ for (const [id, type] of [
         });
     });
 }
+
+for (const [id, type] of [
+    ['sensor-default', 'ha-sensor'],
+    ['binary-sensor-default', 'ha-binary-sensor'],
+] as const) {
+    test(`${type}: listen mode has no input and can be exposed`, async ({
+        editor,
+    }) => {
+        await openNode(editor, id);
+        const exposeAs = editor.locator('#exposed-as-row');
+        await expect(exposeAs).toBeHidden();
+
+        await editor.locator('#node-input-mode').selectOption('listen');
+        await expect(exposeAs).toBeVisible();
+        await expect(editor.locator('#node-input-state')).toBeHidden();
+        await expect(editor.locator('#node-input-inputOverride')).toBeHidden();
+        await expect(editor.locator('ha-ws-output-properties')).toBeVisible();
+
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({
+            mode: 'listen',
+            inputs: 0,
+        });
+    });
+}

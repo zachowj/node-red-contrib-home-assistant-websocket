@@ -190,6 +190,8 @@ export default abstract class SensorBase<
             return;
         }
 
+        // get previous value before updating
+        const previousValue = this.lastValue().state;
         let payload: EntityMessage | undefined;
         try {
             payload = await this.integration?.updateStateAndAttributes(
@@ -209,6 +211,13 @@ export default abstract class SensorBase<
                 throw err;
             }
             throw new Error(`Error updating entity. ${JSON.stringify(err)}`);
+        }
+
+        // Listen reports values: the whole stored one, so an attribute-only Set
+        // still includes the state. Not an Available-only Set.
+        if (state !== undefined || attributes !== undefined) {
+            const value = this.lastValue();
+            this.emitValueChange(value.state, previousValue, value.attributes);
         }
 
         if (available === false) {

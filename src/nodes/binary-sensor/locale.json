@@ -23,6 +23,7 @@
       "mode": "Mode",
       "mode_option": {
         "get": "get value",
+        "listen": "listen for changes",
         "set": "set value"
       }
     }
