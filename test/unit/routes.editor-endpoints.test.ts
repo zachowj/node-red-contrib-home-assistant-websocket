@@ -14,6 +14,15 @@ const bonjour = vi.hoisted(() => ({
     stop: vi.fn(),
 }));
 
+const routeDebug = vi.hoisted(() => {
+    const log = vi.fn();
+    const factory = vi.fn((namespace: string) =>
+        namespace === 'home-assistant:routes' ? log : vi.fn(),
+    );
+    return { factory, log };
+});
+
+vi.mock('debug', () => ({ default: routeDebug.factory }));
 vi.mock('bonjour-service', () => ({
     Bonjour: vi.fn(function () {
         return { find: bonjour.find };
@@ -205,6 +214,28 @@ describe('editor admin routes', () => {
 
             const res = await call(route, { query: { deviceId: 'dev1' } });
 
+            expect(res.json).toHaveBeenCalledWith({
+                success: false,
+                data: [],
+                message: 'boom',
+            });
+        });
+    });
+
+    describe('device actions error logging', () => {
+        const route = 'GET /homeassistant/deviceActions/:serverId?';
+
+        it('logs a failed device actions request under the routes namespace', async () => {
+            websocket.getDeviceActions.mockRejectedValue(new Error('boom'));
+
+            const res = await call(route, { query: { deviceId: 'dev1' } });
+
+            expect(routeDebug.factory).toHaveBeenCalledWith(
+                'home-assistant:routes',
+            );
+            expect(routeDebug.log).toHaveBeenCalledWith(
+                'Error getting device actions. {}',
+            );
             expect(res.json).toHaveBeenCalledWith({
                 success: false,
                 data: [],

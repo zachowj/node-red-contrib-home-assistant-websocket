@@ -62,7 +62,9 @@ async function getDeviceActions(
     const actions = await req?.homeAssistant?.websocket
         .getDeviceActions(deviceId)
         .catch((e) => {
-            debug(`Error getting device actions. ${JSON.stringify(e)}`);
+            debug('home-assistant:routes')(
+                `Error getting device actions. ${JSON.stringify(e)}`,
+            );
             success = false;
             message = e.message;
             return [];
