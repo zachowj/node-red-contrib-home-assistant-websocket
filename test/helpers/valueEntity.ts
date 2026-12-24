@@ -1,4 +1,4 @@
-import ValueEntityController from '../../src/common/valueEntity/ValueEntityController';
+import RuleValueController from '../../src/common/valueEntity/RuleValueController';
 import ValueEntityOutputController from '../../src/common/valueEntity/ValueEntityOutputController';
 import { ValueRule } from '../../src/common/valueEntity/ValueRule';
 
@@ -7,7 +7,7 @@ import { ValueRule } from '../../src/common/valueEntity/ValueRule';
  * that construct a node's controller directly.
  */
 export function valueEntityControllers(rule: ValueRule) {
-    class Controller extends ValueEntityController {
+    class Controller extends RuleValueController {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         constructor(props: any) {
             super({ ...props, rule });

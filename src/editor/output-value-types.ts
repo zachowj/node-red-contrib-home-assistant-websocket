@@ -12,6 +12,7 @@ const entityStateOptions = Object.values(EntityStateCastType).map((type) => ({
 }));
 
 const customTypes: { [key: string]: EditorWidgetTypedInputTypeDefinition } = {
+    attributes: { value: 'attributes', label: 'attributes', hasValue: false },
     config: { value: 'config', label: 'config.', hasValue: true },
     deviceId: { value: 'deviceId', label: 'device id', hasValue: false },
     entity: { value: 'entity', label: 'entity', hasValue: false },

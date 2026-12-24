@@ -11,41 +11,61 @@ import InputEntityIntegration from '../integration/InputEntityIntegration';
 import Integration from '../integration/Integration';
 import { NodeInputs } from '../services/InputService';
 
-export interface ValueEntityNodeProperties extends EntityBaseNodeProperties {
+/** The config the value entity module reads, whatever a node's Set needs */
+export interface ValueEntityModuleProperties extends EntityBaseNodeProperties {
     mode: ValueIntegrationMode;
+    outputProperties: OutputProperty[];
+    exposeAsEntityConfig: string;
+}
+
+export interface ValueEntityModuleNode extends BaseNode {
+    config: ValueEntityModuleProperties;
+}
+
+export interface ValueEntityNodeProperties extends ValueEntityModuleProperties {
     value: string;
     valueType: string;
     available: string;
     availableType: string;
-    outputProperties: OutputProperty[];
-    exposeAsEntityConfig: string;
 }
 
 export interface ValueEntityNode extends BaseNode {
     config: ValueEntityNodeProperties;
 }
 
-export type EntityValue = string | number;
+/** A state, `null` being Home Assistant's "unknown" */
+export type EntityValue = string | number | boolean | null;
+
+/** A value of an entity: a state, and attributes for those that have them */
+export interface StoredValue {
+    state?: EntityValue;
+    attributes?: Record<string, unknown>;
+}
+
+/** The arguments of `IntegrationEvent.ValueChange`, which Listen nodes get */
+export type ValueChange = [
+    value: EntityValue | undefined,
+    previousValue?: EntityValue,
+    attributes?: Record<string, unknown>,
+];
+
+/** What the value entity module uses of an integration, for Get and Listen */
+export type ValueEntityIntegration = Integration &
+    Pick<EntityIntegration, 'getEntityConfigNode' | 'setStatus'>;
 
 /**
- * What the value entity module uses of an integration. `InputEntityIntegration`
+ * What a value rule's Set uses of an integration. `InputEntityIntegration`
  * fits; so can any other integration that sends a value and Available.
  */
-export type ValueIntegration = Integration &
-    Pick<
-        EntityIntegration,
-        | 'getEntityConfigNode'
-        | 'getEntityHomeAssistantConfigValue'
-        | 'setStatus'
-    > &
+export type ValueIntegration = ValueEntityIntegration &
+    Pick<EntityIntegration, 'getEntityHomeAssistantConfigValue'> &
     Pick<InputEntityIntegration, 'updateAvailable' | 'updateValue'>;
 
 /**
- * What a value entity node type supplies to the value entity module: the
- * state value only. The module owns Get, Set, Listen and the connected and
- * integration loaded check.
+ * What a node type supplies to the value rule Set (`RuleValueController`): the
+ * state value only, which that Set checks and sends.
  */
-export interface ValueRule<V extends EntityValue = EntityValue> {
+export interface ValueRule<V extends string | number = string | number> {
     /** Maps `msg` props and config props onto the node's inputs */
     inputs: NodeInputs;
     /** Allowed typed-input types differ per node */

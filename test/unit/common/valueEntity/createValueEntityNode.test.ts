@@ -1,9 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import { InputProperties } from '../../../../src/common/controllers/InputOutputController';
 import InputEntityIntegration from '../../../../src/common/integration/InputEntityIntegration';
 import { IntegrationEvent } from '../../../../src/common/integration/Integration';
 import { createValueEntityNode } from '../../../../src/common/valueEntity/createValueEntityNode';
+import ValueEntityController from '../../../../src/common/valueEntity/ValueEntityController';
+import { valueRuleFamily } from '../../../../src/common/valueEntity/valueRuleFamily';
 import numberNode from '../../../../src/nodes/number';
 import numberRule from '../../../../src/nodes/number/numberRule';
 import {
@@ -67,7 +70,9 @@ describe('createValueEntityNode', () => {
         const getIntegration = vi.fn(() => integration);
         const { entityConfig, node } = setup(
             'set',
-            createValueEntityNode(numberRule, { getIntegration }),
+            createValueEntityNode(valueRuleFamily(numberRule), {
+                getIntegration,
+            }),
         );
         node.config.value = 'payload';
         node.config.valueType = 'msg';
@@ -88,6 +93,75 @@ describe('createValueEntityNode', () => {
 
         await vi.waitFor(() => expect(node.send).toHaveBeenCalledOnce());
         expect(node.listeners('input')).toHaveLength(0);
+    });
+
+    it("uses the node family's own Set, with the module's Get", async () => {
+        const onSet = vi.fn();
+        class OwnSetController extends ValueEntityController {
+            protected readonly modeNotSupportedKey = 'unused';
+            protected async onSet({ done }: InputProperties) {
+                onSet();
+                done();
+            }
+        }
+        const constructor = createValueEntityNode({
+            inputs: numberRule.inputs,
+            inputSchema: numberRule.inputSchema,
+            createController: (options) => new OwnSetController(options),
+        });
+        const set = setup('set', constructor);
+        const get = setup('get', constructor);
+        vi.spyOn(
+            (get.entityConfig as any).state,
+            'getLastPayload',
+        ).mockReturnValue({ state: null, attributes: { unit: 'W' } });
+        get.node.config.outputProperties = [
+            {
+                property: 'state',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'value',
+            },
+            {
+                property: 'attributes',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'attributes',
+            },
+        ];
+
+        await input(set.node, 5);
+        const { send } = await input(get.node, 'anything');
+
+        expect(onSet).toHaveBeenCalledOnce();
+        expect(send).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                state: null,
+                attributes: { unit: 'W' },
+            }),
+        );
+    });
+
+    it('outputs the attributes of a value change in listen mode', async () => {
+        const { entityConfig, node } = setup('listen');
+        node.config.outputProperties = [
+            {
+                property: 'attributes',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'attributes',
+            },
+        ];
+
+        entityConfig.emit(IntegrationEvent.ValueChange, true, false, {
+            unit: 'W',
+        });
+
+        await vi.waitFor(() =>
+            expect(node.send).toHaveBeenCalledExactlyOnceWith({
+                attributes: { unit: 'W' },
+            }),
+        );
     });
 
     it('stops listening when the node closes', async () => {

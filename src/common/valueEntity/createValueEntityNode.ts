@@ -1,3 +1,5 @@
+import Joi from 'joi';
+
 import { ValueIntegrationMode } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -11,34 +13,54 @@ import {
 import Events from '../events/Events';
 import InputEntityIntegration from '../integration/InputEntityIntegration';
 import { IntegrationEvent } from '../integration/Integration';
-import InputService from '../services/InputService';
+import InputService, { NodeInputs } from '../services/InputService';
 import Status from '../status/Status';
-import ValueEntityController from './ValueEntityController';
+import ValueEntityController, {
+    ValueEntityControllerOptions,
+} from './ValueEntityController';
 import ValueEntityOutputController from './ValueEntityOutputController';
 import {
-    ValueEntityNode,
-    ValueEntityNodeProperties,
-    ValueIntegration,
-    ValueRule,
+    ValueEntityIntegration,
+    ValueEntityModuleNode,
+    ValueEntityModuleProperties,
 } from './ValueRule';
+
+/**
+ * What a node family supplies to the value entity module: its Set, with the
+ * inputs that Set reads.
+ */
+export interface ValueEntityFamily<
+    N extends ValueEntityModuleNode,
+    P extends ValueEntityModuleProperties,
+> {
+    inputs: NodeInputs;
+    inputSchema: Joi.ObjectSchema;
+    /** The controller for Get and Set modes, with the family's `onSet` */
+    createController(
+        options: ValueEntityControllerOptions<N, P>,
+    ): ValueEntityController<N, P>;
+}
 
 export interface ValueEntityNodeOptions {
     /**
      * The integration the node talks to. Defaults to the entity config node's
      * own, so one-way integrations can be passed later.
      */
-    getIntegration?: (entityConfigNode: EntityConfigNode) => ValueIntegration;
+    getIntegration?: (
+        entityConfigNode: EntityConfigNode,
+    ) => ValueEntityIntegration;
 }
 
 /**
  * Create the Node-RED constructor of a value entity node: Get and Set through
- * `ValueEntityController`, Listen through `ValueEntityOutputController`.
+ * the family's `ValueEntityController`, Listen through
+ * `ValueEntityOutputController`.
  */
 export function createValueEntityNode<
-    N extends ValueEntityNode,
-    P extends ValueEntityNodeProperties,
+    N extends ValueEntityModuleNode,
+    P extends ValueEntityModuleProperties,
 >(
-    rule: ValueRule,
+    family: ValueEntityFamily<N, P>,
     {
         getIntegration = (entityConfigNode) =>
             entityConfigNode.integration as InputEntityIntegration,
@@ -64,19 +86,17 @@ export function createValueEntityNode<
                         node: this,
                     });
                     const inputService = new InputService<P>({
-                        inputs: rule.inputs,
+                        inputs: family.inputs,
                         nodeConfig: this.config as P,
-                        schema: rule.inputSchema,
+                        schema: family.inputSchema,
                     });
                     const integration = getIntegration(entityConfigNode);
                     integration.setStatus(status);
 
-                    // eslint-disable-next-line no-new
-                    new ValueEntityController({
+                    family.createController({
                         inputService,
                         integration,
                         node: this,
-                        rule,
                         status,
                         ...controllerDeps,
                     });

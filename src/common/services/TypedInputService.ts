@@ -14,6 +14,7 @@ type TypedInputEntity = DeepReadonly<
 
 /** Data a controller can hand to typed inputs; every key is read by `getValue`. */
 export interface TypedInputProps {
+    attributes?: unknown;
     calendarItem?: unknown;
     context?: unknown;
     data?: unknown;
@@ -41,6 +42,7 @@ export type Provides<K extends keyof OutputData> = {
 
 // Types whose value is read straight from a props key (others compute or read config).
 type PropBackedTypes = {
+    [TypedInputTypes.Attributes]: 'attributes';
     [TypedInputTypes.CalendarItem]: 'calendarItem';
     [TypedInputTypes.Data]: 'data';
     [TypedInputTypes.DeviceId]: 'deviceId';
@@ -59,6 +61,7 @@ type PropBackedTypes = {
 };
 
 const PROP_BACKED_TYPES: PropBackedTypes = {
+    [TypedInputTypes.Attributes]: 'attributes',
     [TypedInputTypes.CalendarItem]: 'calendarItem',
     [TypedInputTypes.Data]: 'data',
     [TypedInputTypes.DeviceId]: 'deviceId',
