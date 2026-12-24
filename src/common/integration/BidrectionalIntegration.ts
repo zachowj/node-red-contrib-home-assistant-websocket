@@ -141,6 +141,7 @@ export default abstract class BidirectionalIntegration<
                 await this.unregister();
             } catch (err) {
                 done(err as Error);
+                return;
             }
         }
         done();
