@@ -19,7 +19,12 @@
       "name": "Name",
       "resend": "Resend state, attributes, and available",
       "state": "State",
-      "available": "Available"
+      "available": "Available",
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "set": "set value"
+      }
     }
   }
 }

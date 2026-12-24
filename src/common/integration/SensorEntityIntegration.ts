@@ -1,4 +1,7 @@
+import { cloneDeep } from 'lodash';
+
 import { companionSupportsSensorEntityAvailable } from '../../helpers/entityAvailable';
+import { LastPayloadData } from '../services/StorageService';
 import State from '../State';
 import EntityIntegration, { EntityMessage } from './EntityIntegration';
 
@@ -36,30 +39,26 @@ export default class SensorEntityIntegration extends EntityIntegration {
         attributes: Record<string, any> | undefined,
         available?: boolean,
     ) {
-        // Resend only what Home Assistant accepted
+        // Store only what Home Assistant accepted
         const payload = await super.updateStateAndAttributes(
             state,
             attributes,
             available,
         );
-        if (this.entityConfigNode.config.resend) {
-            const previous = this.state.getLastPayload() ?? {};
-            const lastPayload: {
-                state?: any;
-                attributes?: Record<string, any>;
-                available?: boolean;
-            } = { ...previous };
-            if (state !== undefined) {
-                lastPayload.state = state;
-            }
-            if (attributes !== undefined) {
-                lastPayload.attributes = attributes;
-            }
-            if (available !== undefined) {
-                lastPayload.available = available;
-            }
-            this.state.setLastPayload(lastPayload);
+        // Stored whether or not it is resent: Get reads it
+        const lastPayload: LastPayloadData = {
+            ...this.state.getLastPayload(),
+        };
+        if (state !== undefined) {
+            lastPayload.state = state;
         }
+        if (attributes !== undefined) {
+            lastPayload.attributes = cloneDeep(attributes);
+        }
+        if (available !== undefined) {
+            lastPayload.available = available;
+        }
+        this.state.setLastPayload(lastPayload);
 
         return payload;
     }

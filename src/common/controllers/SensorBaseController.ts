@@ -1,7 +1,7 @@
 import { NodeMessage } from 'node-red';
 import slugify from 'slugify';
 
-import InputOutputController, {
+import {
     InputOutputControllerOptions,
     InputProperties,
 } from '../../common/controllers/InputOutputController';
@@ -10,6 +10,7 @@ import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
+    ValueIntegrationMode,
 } from '../../const';
 import {
     assertCompanionSupportsAvailable,
@@ -18,11 +19,7 @@ import {
     resolveAvailable,
 } from '../../helpers/entityAvailable';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
-import {
-    BaseNode,
-    EntityBaseNodeProperties,
-    OutputProperty,
-} from '../../types/nodes';
+import { BaseNode } from '../../types/nodes';
 import BaseError from '../errors/BaseError';
 import HomeAssistantError, {
     isHomeAssistantApiError,
@@ -30,7 +27,8 @@ import HomeAssistantError, {
 import InputError from '../errors/InputError';
 import { EntityMessage } from '../integration/EntityIntegration';
 import SensorEntityIntegration from '../integration/SensorEntityIntegration';
-import { Provides } from '../services/TypedInputService';
+import ValueEntityController from '../valueEntity/ValueEntityController';
+import { ValueEntityModuleProperties } from '../valueEntity/ValueRule';
 
 interface Attribute {
     property: string;
@@ -38,7 +36,7 @@ interface Attribute {
     valueType: TypedInputTypes;
 }
 
-export interface SensorBaseNodeProperties extends EntityBaseNodeProperties {
+export interface SensorBaseNodeProperties extends ValueEntityModuleProperties {
     state: string;
     stateType: string;
     available: string;
@@ -46,7 +44,6 @@ export interface SensorBaseNodeProperties extends EntityBaseNodeProperties {
     attributes: Attribute[];
     resend: boolean;
     inputOverride: 'allow' | 'block' | 'merge';
-    outputProperties: OutputProperty[];
 }
 
 export interface SensorBaseNode extends BaseNode {
@@ -69,18 +66,34 @@ interface Attribute {
 export default abstract class SensorBase<
     T extends SensorBaseNode,
     P extends SensorBaseNodeProperties,
-> extends InputOutputController<T, P, Provides<'data'>> {
-    protected readonly integration?: SensorEntityIntegration;
+> extends ValueEntityController<T, P> {
+    declare protected readonly integration?: SensorEntityIntegration;
+    protected readonly modeNotSupportedKey =
+        'ha-sensor.error.mode_not_supported';
 
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);
 
-        if (this.node.config.inputOverride === 'block') {
+        // Get passes any message through, so Set's overrides mustn't apply
+        if (
+            this.node.config.inputOverride === 'block' ||
+            this.node.config.mode === ValueIntegrationMode.Get
+        ) {
             this.inputService.disableInputOverrides();
         }
     }
 
-    async onInput({ parsedMessage, message, send, done }: InputProperties) {
+    // Get reads Node-RED's own copy of the value
+    protected get waitsForIntegration(): boolean {
+        return this.node.config.mode !== ValueIntegrationMode.Get;
+    }
+
+    protected async onSet({
+        parsedMessage,
+        message,
+        send,
+        done,
+    }: InputProperties) {
         if (!this.integration?.isConnected) {
             throw new NoConnectionError();
         }

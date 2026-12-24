@@ -132,8 +132,14 @@ export default class InputOutputController<
         await this.#runInput(parsedMessage, message, send, done);
     }
 
+    /** Whether this node's inputs are held until the integration loads */
+    protected get waitsForIntegration(): boolean {
+        return true;
+    }
+
     #isWaitingForIntegration(): boolean {
         return (
+            this.waitsForIntegration &&
             !!this.integration?.isConnected &&
             !this.integration.isIntegrationLoaded
         );

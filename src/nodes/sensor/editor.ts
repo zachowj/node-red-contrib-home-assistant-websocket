@@ -17,6 +17,7 @@ import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     EntityType,
     NodeType,
+    ValueIntegrationMode,
 } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
@@ -28,6 +29,7 @@ import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
+import { setupSensorModeRows } from '../../editor/sensor-mode-rows';
 import { insertSocialBar } from '../../editor/socialbar';
 import {
     HassNodeProperties,
@@ -44,6 +46,8 @@ interface EntityAttribute {
 
 interface SensorEditorNodeProperties extends HassNodeProperties {
     entityConfig: any;
+    mode: ValueIntegrationMode;
+    exposeAsEntityConfig: string;
     state: string;
     stateType: EditorWidgetTypedInputType;
     available: string;
@@ -104,6 +108,16 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
             required: true,
         },
         version: { value: getCurrentVersion(NodeType.Sensor) },
+        inputs: { value: 1 },
+        outputs: { value: 1 },
+        mode: { value: ValueIntegrationMode.Set },
+        exposeAsEntityConfig: {
+            value: '',
+            type: NodeType.EntityConfig,
+            // @ts-ignore - DefinitelyTyped is missing this property
+            filter: (config) => config.entityType === EntityType.Switch,
+            required: false,
+        },
         state: { value: 'payload' },
         stateType: { value: 'msg' },
         available: {
@@ -187,9 +201,8 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
             ></ha-ws-typed-input>
         `;
         attributes.value = [...(this.attributes ?? [])];
-        setOutputProperties('sensor-output-properties', this.outputProperties, [
-            'sentData',
-        ]);
+        setOutputProperties('sensor-output-properties', this.outputProperties);
+        setupSensorModeRows('sensor-output-properties');
 
         insertSocialBar('sensor');
     },

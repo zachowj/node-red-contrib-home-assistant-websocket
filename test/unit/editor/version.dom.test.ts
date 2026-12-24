@@ -18,7 +18,8 @@ describe('isCurrentVersion', () => {
 
     it.each([
         ['ha-sensor', 0, false],
-        ['ha-sensor', 1, true],
+        ['ha-sensor', 1, false],
+        ['ha-sensor', 2, true],
         ['server-state-changed', 0, false],
         ['ha-button', 0, true],
     ])('a %s node at version %i is current: %s', (type, version, expected) => {

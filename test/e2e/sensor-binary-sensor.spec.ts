@@ -60,3 +60,38 @@ for (const [id, type] of [
         await expect(editor.locator('ha-ws-output-properties')).toBeVisible();
     });
 }
+
+for (const [id, type] of [
+    ['sensor-default', 'ha-sensor'],
+    ['binary-sensor-default', 'ha-binary-sensor'],
+] as const) {
+    test(`${type}: get mode shows only the output properties`, async ({
+        editor,
+    }) => {
+        await openNode(editor, id);
+        const setOnly = [
+            '#node-input-state',
+            '#node-input-available',
+            '#attributes',
+            '#node-input-inputOverride',
+        ];
+
+        await editor.locator('#node-input-mode').selectOption('get');
+        for (const selector of setOnly) {
+            await expect(editor.locator(selector)).toBeHidden();
+        }
+        const outputs = editor.locator('ha-ws-output-properties');
+        await outputs.getByRole('button', { name: 'Add' }).click();
+        const types = outputs.locator('.type-select').last();
+        await types.getByRole('button').click();
+        await types.locator('[role="option"][data-value="value"]').click();
+
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({
+            mode: 'get',
+            inputs: 1,
+            outputProperties: [{ valueType: 'value' }],
+        });
+    });
+}

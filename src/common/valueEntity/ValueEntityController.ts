@@ -1,3 +1,5 @@
+import { cloneDeep } from 'lodash';
+
 import { ValueIntegrationMode } from '../../const';
 import { EntityConfigNode } from '../../nodes/entity-config';
 import InputOutputController, {
@@ -45,11 +47,14 @@ export default abstract class ValueEntityController<
 
     protected abstract onSet(props: InputProperties): Promise<void>;
 
-    /** The stored value of the entity, shared by all its nodes */
+    /**
+     * The stored value of the entity, shared by all its nodes. A copy, so a
+     * flow that changes a message doesn't change it.
+     */
     protected lastValue(): StoredValue {
-        return (
+        return cloneDeep(
             (this.#entityConfigNode?.state?.getLastPayload() as
-                StoredValue | undefined) ?? {}
+                StoredValue | undefined) ?? {},
         );
     }
 

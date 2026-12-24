@@ -174,7 +174,9 @@ describe('upgradeFlow ha-entity conversion', function () {
         expect(node).toEqual({
             id: node.id,
             type: 'ha-sensor',
-            version: 1,
+            version: 2,
+            mode: 'set',
+            exposeAsEntityConfig: '',
             z: 'tab1',
             name: 'Temp',
             entityConfig: 'e1',
@@ -266,7 +268,11 @@ describe('upgradeFlow converted nodes', function () {
     it('should become a binary sensor', function () {
         const { flow } = upgrade([haEntity({ entityType: 'binary_sensor' })]);
 
-        expect(flow[0]).toMatchObject({ type: 'ha-binary-sensor', version: 1 });
+        expect(flow[0]).toMatchObject({
+            type: 'ha-binary-sensor',
+            version: 2,
+            mode: 'set',
+        });
         expect(flow[1]).toMatchObject({
             entityType: 'binary_sensor',
             name: 'binary sensor config for Temp',

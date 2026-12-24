@@ -21,4 +21,18 @@ export default [
             return newSchema;
         },
     },
+    {
+        version: 2,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 2,
+                mode: 'set',
+                inputs: 1,
+                outputs: 1,
+                exposeAsEntityConfig: '',
+            };
+            return newSchema;
+        },
+    },
 ];
