@@ -79,6 +79,12 @@ const RULES: RuleCase[] = [
                 input: -5,
                 sent: -5,
             },
+            {
+                name: 'limits that are not numbers are ignored',
+                haConfig: { min_value: 'low', max_value: 'high' },
+                input: -5,
+                sent: -5,
+            },
         ],
         rejects: [NaN, Infinity, -Infinity, 'five'].map((input) => ({
             name: `${String(input)} is not a number`,
