@@ -1,17 +1,12 @@
 import Joi from 'joi';
 
-import { createControllerDependencies } from '../../common/controllers/helpers';
 import {
     SensorBaseNode,
     SensorBaseNodeProperties,
 } from '../../common/controllers/SensorBaseController';
-import InputService, { NodeInputs } from '../../common/services/InputService';
-import Status from '../../common/status/Status';
+import { NodeInputs } from '../../common/services/InputService';
+import { createValueEntityNode } from '../../common/valueEntity/createValueEntityNode';
 import { TypedInputTypes } from '../../const';
-import createNode from '../../helpers/createNode';
-import { migrate } from '../../helpers/migrate';
-import { getConfigNodes } from '../../helpers/node';
-import { getHomeAssistant } from '../../homeAssistant';
 import BinarySensorController from './BinarySensorController';
 
 export type BinarySensorNodeProperties = SensorBaseNodeProperties;
@@ -106,34 +101,11 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
     ),
 });
 
-export default function BinarySensor(
-    this: BinarySensorNode,
-    config: BinarySensorNodeProperties,
-) {
-    createNode(this, config);
-
-    this.config = migrate(config);
-
-    const { entityConfigNode, serverConfigNode } = getConfigNodes(this);
-    const homeAssistant = getHomeAssistant(serverConfigNode);
-    const status = new Status({
-        config: serverConfigNode.config,
-        node: this,
-    });
-
-    const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const inputService = new InputService<BinarySensorNodeProperties>({
-        inputs,
-        nodeConfig: this.config,
-        schema: inputSchema,
-    });
-
-    // eslint-disable-next-line no-new
-    new BinarySensorController({
-        inputService,
-        node: this,
-        status,
-        integration: entityConfigNode.integration,
-        ...controllerDeps,
-    });
-}
+export default createValueEntityNode<
+    BinarySensorNode,
+    BinarySensorNodeProperties
+>({
+    inputs,
+    inputSchema,
+    createController: (options) => new BinarySensorController(options),
+});

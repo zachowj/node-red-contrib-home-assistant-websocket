@@ -184,6 +184,7 @@ function createBaseConfig(kind: NodeKind) {
         z: 'flow_1',
         version: 0,
         entityType: kind,
+        mode: 'set',
         available: 'true',
         availableType: TypedInputTypes.Boolean,
         attributes: [],

@@ -51,7 +51,7 @@ _Avoid_: legacy node, deprecated, removed node
 ## Entities
 
 **Value entity**:
-An entity node with Get, Set and Listen modes: Get outputs the entity's last value, Set sends a new one to Home Assistant, Listen outputs each change. Which nodes are value entities can grow; the term is the three modes, not a list. One value entity module owns the modes, and each node type supplies a value rule that validates and normalises its value.
+An entity node with Get, Set and Listen modes: Get outputs the entity's last value, Set gives it a new one, Listen outputs each change. A value is a state, optionally with attributes. Which nodes are value entities can grow; the term is the three modes, not a list. One value entity module owns the modes, and each node family plugs in its own Set.
 _Avoid_: input entity (that is the Home Assistant side that holds the value), settable entity
 
 **Watched entities**:

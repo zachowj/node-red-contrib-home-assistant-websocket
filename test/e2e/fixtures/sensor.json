@@ -30,8 +30,12 @@
   {
     "id": "sensor-default",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "default",
     "entityConfig": "",
     "state": "payload",
@@ -49,8 +53,12 @@
   {
     "id": "sensor-all-types",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "all-types",
     "entityConfig": "",
     "state": "flow.value",
@@ -63,17 +71,50 @@
       { "property": "flag", "value": "true", "valueType": "bool" },
       { "property": "empty", "value": "", "valueType": "str" },
       { "property": "date", "value": "", "valueType": "date" },
-      { "property": "expr", "value": "$entity().state", "valueType": "jsonata" },
+      {
+        "property": "expr",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
       { "property": "from_flow", "value": "a.b", "valueType": "flow" },
-      { "property": "from_global", "value": "#:(default)::a", "valueType": "global" }
+      {
+        "property": "from_global",
+        "value": "#:(default)::a",
+        "valueType": "global"
+      }
     ],
     "inputOverride": "merge",
     "outputProperties": [
-      { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
-      { "property": "empty", "propertyType": "msg", "value": "", "valueType": "str" },
-      { "property": "count", "propertyType": "flow", "value": "3", "valueType": "num" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
-      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "empty",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "str"
+      },
+      {
+        "property": "count",
+        "propertyType": "flow",
+        "value": "3",
+        "valueType": "num"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "sent",
+        "propertyType": "msg",
+        "value": "payload.sent",
+        "valueType": "sentData"
+      }
     ],
     "z": "flow-sensor",
     "x": 100,
@@ -83,8 +124,12 @@
   {
     "id": "sensor-unknown-types",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "unknown-types",
     "entityConfig": "",
     "state": "kept",
@@ -96,7 +141,12 @@
     ],
     "inputOverride": "allow",
     "outputProperties": [
-      { "property": "payload", "propertyType": "mystery", "value": "kept", "valueType": "mystery" }
+      {
+        "property": "payload",
+        "propertyType": "mystery",
+        "value": "kept",
+        "valueType": "mystery"
+      }
     ],
     "z": "flow-sensor",
     "x": 100,
@@ -106,8 +156,12 @@
   {
     "id": "sensor-state-global",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-global",
     "entityConfig": "",
     "state": "sensor.value",
@@ -125,8 +179,12 @@
   {
     "id": "sensor-state-jsonata",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-jsonata",
     "entityConfig": "",
     "state": "$string(payload.value)",
@@ -144,8 +202,12 @@
   {
     "id": "sensor-state-str",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-str",
     "entityConfig": "",
     "state": "ready",
@@ -163,8 +225,12 @@
   {
     "id": "sensor-state-num",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-num",
     "entityConfig": "",
     "state": "42",
@@ -182,8 +248,12 @@
   {
     "id": "sensor-state-bool",
     "type": "ha-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-bool",
     "entityConfig": "",
     "state": "true",
@@ -201,8 +271,12 @@
   {
     "id": "binary-sensor-default",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "default",
     "entityConfig": "",
     "state": "payload",
@@ -220,8 +294,12 @@
   {
     "id": "binary-sensor-all-types",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "all-types",
     "entityConfig": "",
     "state": "global.flag",
@@ -234,14 +312,33 @@
       { "property": "flag", "value": "true", "valueType": "bool" },
       { "property": "empty", "value": "", "valueType": "str" },
       { "property": "date", "value": "", "valueType": "date" },
-      { "property": "expr", "value": "$entity().state", "valueType": "jsonata" },
+      {
+        "property": "expr",
+        "value": "$entity().state",
+        "valueType": "jsonata"
+      },
       { "property": "from_msg", "value": "payload.value", "valueType": "msg" }
     ],
     "inputOverride": "block",
     "outputProperties": [
-      { "property": "payload", "propertyType": "msg", "value": "hello", "valueType": "str" },
-      { "property": "at", "propertyType": "msg", "value": "", "valueType": "date" },
-      { "property": "sent", "propertyType": "msg", "value": "payload.sent", "valueType": "sentData" }
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "hello",
+        "valueType": "str"
+      },
+      {
+        "property": "at",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "date"
+      },
+      {
+        "property": "sent",
+        "propertyType": "msg",
+        "value": "payload.sent",
+        "valueType": "sentData"
+      }
     ],
     "z": "flow-sensor",
     "x": 300,
@@ -251,8 +348,12 @@
   {
     "id": "binary-sensor-unknown-types",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "unknown-types",
     "entityConfig": "",
     "state": "kept",
@@ -264,7 +365,12 @@
     ],
     "inputOverride": "allow",
     "outputProperties": [
-      { "property": "kept", "propertyType": "mystery", "value": "x", "valueType": "str" }
+      {
+        "property": "kept",
+        "propertyType": "mystery",
+        "value": "x",
+        "valueType": "str"
+      }
     ],
     "z": "flow-sensor",
     "x": 300,
@@ -274,8 +380,12 @@
   {
     "id": "binary-sensor-state-flow",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-flow",
     "entityConfig": "",
     "state": "flow.value",
@@ -293,8 +403,12 @@
   {
     "id": "binary-sensor-state-jsonata",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-jsonata",
     "entityConfig": "",
     "state": "$boolean(payload.value)",
@@ -312,8 +426,12 @@
   {
     "id": "binary-sensor-state-str",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-str",
     "entityConfig": "",
     "state": "on",
@@ -331,8 +449,12 @@
   {
     "id": "binary-sensor-state-num",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-num",
     "entityConfig": "",
     "state": "1",
@@ -350,8 +472,12 @@
   {
     "id": "binary-sensor-state-bool",
     "type": "ha-binary-sensor",
-    "version": 1,
+    "version": 2,
     "server": "e2e-server",
+    "mode": "set",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
     "name": "state-bool",
     "entityConfig": "",
     "state": "false",
@@ -364,6 +490,116 @@
     "z": "flow-sensor",
     "x": 300,
     "y": 480,
+    "wires": [[]]
+  },
+  {
+    "id": "sensor-entity",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "sensor-entity name",
+    "version": 7,
+    "entityType": "sensor",
+    "haConfig": [{ "property": "name", "value": "sensor-entity name" }],
+    "resend": false,
+    "persistConfig": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "binary-sensor-entity",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "binary-sensor-entity name",
+    "version": 7,
+    "entityType": "binary_sensor",
+    "haConfig": [{ "property": "name", "value": "binary-sensor-entity name" }],
+    "resend": false,
+    "persistConfig": false,
+    "debugEnabled": false
+  },
+  {
+    "id": "sensor-get",
+    "type": "ha-sensor",
+    "version": 2,
+    "server": "e2e-server",
+    "mode": "get",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "get",
+    "entityConfig": "sensor-entity",
+    "state": "payload",
+    "stateType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "attributes": [],
+    "inputOverride": "block",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      },
+      {
+        "property": "attributes",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "attributes"
+      }
+    ],
+    "z": "flow-sensor",
+    "x": 500,
+    "y": 60,
+    "wires": [[]]
+  },
+  {
+    "id": "binary-sensor-get",
+    "type": "ha-binary-sensor",
+    "version": 2,
+    "server": "e2e-server",
+    "mode": "get",
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "get",
+    "entityConfig": "binary-sensor-entity",
+    "state": "payload",
+    "stateType": "msg",
+    "available": "true",
+    "availableType": "bool",
+    "attributes": [],
+    "inputOverride": "block",
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "value"
+      },
+      {
+        "property": "previousValue",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "previousValue"
+      },
+      {
+        "property": "attributes",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "attributes"
+      }
+    ],
+    "z": "flow-sensor",
+    "x": 500,
+    "y": 120,
     "wires": [[]]
   }
 ]

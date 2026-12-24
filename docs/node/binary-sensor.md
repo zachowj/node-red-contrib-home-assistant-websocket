@@ -9,6 +9,18 @@ This node allows you to create a binary sensor entity within Home Assistant that
 
 ## Configuration
 
+### Mode <Badge text="required"/>
+
+- Type: `get | set`
+- Default: `set`
+
+- `set`: give the binary sensor a new state, attributes or availability.
+- `get`: output the state and attributes last set, then pass the message on.
+
+Node-RED keeps its own copy of the last state and attributes set for each entity config, whether or not Resend is on. Get reads that copy, so nodes that share an entity config see the same value, and Get works while Home Assistant is disconnected or the integration isn't loaded. Before anything is set, Get outputs no state or attributes.
+
+State, Available, Attributes, Input Override and Inputs below apply to set mode.
+
 ### State <Badge text="required"/>
 
 - Type: `boolean`
@@ -54,7 +66,23 @@ State, available, and the attribute map are updated independently. Home Assistan
 
 For example, with Input Override set to `allow` or `merge`, you can send a new state without changing attributes, flip availability without a state, or update the attribute map alone. A message that resolves nothing for all three parts is ignored (no update is sent).
 
+## Outputs
+
+Value types in get mode:
+
+- `value`: the state last set
+- `attributes`: the attributes last set
+- `previous value`: the state before a change. Empty in get mode.
+- `config`: The config properties of the node
+
+Value types in set mode:
+
+- `sent data`: the data sent to Home Assistant
+- `config`: The config properties of the node
+
 ## Inputs
+
+In get mode, any message gets the value and its properties aren't read.
 
 properties of `msg.payload`
 

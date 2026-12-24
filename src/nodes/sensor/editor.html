@@ -14,7 +14,23 @@
     <input type="text" id="node-input-entityConfig" />
 </div>
 
-<ha-ws-compound-field id="sensor-state-row">
+<div class="form-row ha-full-width">
+    <label for="node-input-mode">
+        <span data-i18n="ha-sensor.label.mode"></span>
+    </label>
+    <select id="node-input-mode">
+        <option
+            value="get"
+            data-i18n="ha-sensor.label.mode_option.get"
+        ></option>
+        <option
+            value="set"
+            data-i18n="ha-sensor.label.mode_option.set"
+        ></option>
+    </select>
+</div>
+
+<ha-ws-compound-field id="sensor-state-row" class="ha-sensor-set-only">
     <ha-ws-typed-input
         id="node-input-state"
         type-field="stateType"
@@ -23,7 +39,7 @@
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-stateType" />
 
-<ha-ws-compound-field id="sensor-available-row">
+<ha-ws-compound-field id="sensor-available-row" class="ha-sensor-set-only">
     <ha-ws-typed-input
         id="node-input-available"
         type-field="availableType"
@@ -32,7 +48,7 @@
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-availableType" />
 
-<div class="form-row">
+<div class="form-row ha-sensor-set-only">
     <ha-ws-editable-list id="attributes" sortable></ha-ws-editable-list>
 </div>
 
@@ -42,7 +58,7 @@
     ></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width">
+<div class="form-row ha-full-width ha-sensor-set-only">
     <label for="node-input-inputOverride">
         <span data-i18n="ha-sensor.label.input_override"></span>
     </label>
