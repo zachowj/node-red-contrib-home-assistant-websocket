@@ -2,28 +2,29 @@ import {
     resolveInputEntityAvailable,
     sendAvailableOnly,
 } from '../controllers/inputEntityAvailable';
-import { InputProperties } from '../controllers/InputOutputController';
+import {
+    InputOutputControllerOptions,
+    InputProperties,
+} from '../controllers/InputOutputController';
 import InputError from '../errors/InputError';
 import NoConnectionError from '../errors/NoConnectionError';
-import ValueEntityController, {
-    ValueEntityControllerOptions,
-} from './ValueEntityController';
+import ValueEntityController from './ValueEntityController';
 import {
-    ValueEntityNode,
-    ValueEntityNodeProperties,
+    RuleValueNode,
+    RuleValueNodeProperties,
     ValueIntegration,
     ValueRule,
 } from './ValueRule';
 
-export type RuleValueControllerOptions = ValueEntityControllerOptions<
-    ValueEntityNode,
-    ValueEntityNodeProperties
+export type RuleValueControllerOptions = InputOutputControllerOptions<
+    RuleValueNode,
+    RuleValueNodeProperties
 > & { rule: ValueRule };
 
 /** The Set of number, select, text and time: a single value, checked by a rule */
 export default class RuleValueController extends ValueEntityController<
-    ValueEntityNode,
-    ValueEntityNodeProperties
+    RuleValueNode,
+    RuleValueNodeProperties
 > {
     declare protected readonly integration?: ValueIntegration;
     readonly #rule: ValueRule;

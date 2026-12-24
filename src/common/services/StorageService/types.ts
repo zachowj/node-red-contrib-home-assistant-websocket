@@ -1,5 +1,6 @@
 export interface LastPayloadData {
-    state?: string | number | boolean;
+    // `null` is Home Assistant's "unknown"
+    state?: string | number | boolean | null;
     attributes?: Record<string, any>;
     available?: boolean;
     // The companion's version for `state` (input entities)

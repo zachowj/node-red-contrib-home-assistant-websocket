@@ -18,6 +18,7 @@
       "received": "received",
       "registered": "registered",
       "running": "running",
+      "saved_not_sent": "saved, not sent",
       "sending": "sending",
       "state_change": "state change",
       "success": "success",

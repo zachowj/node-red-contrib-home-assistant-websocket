@@ -1,15 +1,11 @@
 import { ValueEntityFamily } from './createValueEntityNode';
 import RuleValueController from './RuleValueController';
-import {
-    ValueEntityNode,
-    ValueEntityNodeProperties,
-    ValueRule,
-} from './ValueRule';
+import { RuleValueNode, RuleValueNodeProperties, ValueRule } from './ValueRule';
 
 /** The family of value entity nodes whose Set is a single value and a rule */
 export function valueRuleFamily(
     rule: ValueRule,
-): ValueEntityFamily<ValueEntityNode, ValueEntityNodeProperties> {
+): ValueEntityFamily<RuleValueNode, RuleValueNodeProperties> {
     return {
         inputs: rule.inputs,
         inputSchema: rule.inputSchema,

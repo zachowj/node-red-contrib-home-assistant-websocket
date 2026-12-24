@@ -1,6 +1,25 @@
-import { TypedInputTypes, ValueIntegrationMode } from '../const';
+import {
+    EntityType,
+    NodeType,
+    TypedInputTypes,
+    ValueIntegrationMode,
+} from '../const';
 import { element } from './element';
 import { setOutputTypes } from './output-properties-row';
+
+/** The `defaults` of the mode settings of a sensor or binary sensor node */
+export const sensorModeDefaults = {
+    inputs: { value: 1 },
+    outputs: { value: 1 },
+    mode: { value: ValueIntegrationMode.Set },
+    exposeAsEntityConfig: {
+        value: '',
+        type: NodeType.EntityConfig,
+        filter: (config: { entityType: EntityType }) =>
+            config.entityType === EntityType.Switch,
+        required: false,
+    },
+};
 
 /**
  * The mode select of a sensor or binary sensor node, for `oneditprepare`, after

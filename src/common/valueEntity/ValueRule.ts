@@ -1,57 +1,21 @@
 import Joi from 'joi';
 
-import { ValueIntegrationMode } from '../../const';
-import {
-    BaseNode,
-    EntityBaseNodeProperties,
-    OutputProperty,
-} from '../../types/nodes';
+import { BaseNode } from '../../types/nodes';
 import EntityIntegration from '../integration/EntityIntegration';
 import InputEntityIntegration from '../integration/InputEntityIntegration';
-import Integration from '../integration/Integration';
 import { NodeInputs } from '../services/InputService';
+import { ValueEntityIntegration, ValueEntityNodeProperties } from './types';
 
-/** The config the value entity module reads, whatever a node's Set needs */
-export interface ValueEntityModuleProperties extends EntityBaseNodeProperties {
-    mode: ValueIntegrationMode;
-    outputProperties: OutputProperty[];
-    exposeAsEntityConfig: string;
-}
-
-export interface ValueEntityModuleNode extends BaseNode {
-    config: ValueEntityModuleProperties;
-}
-
-export interface ValueEntityNodeProperties extends ValueEntityModuleProperties {
+export interface RuleValueNodeProperties extends ValueEntityNodeProperties {
     value: string;
     valueType: string;
     available: string;
     availableType: string;
 }
 
-export interface ValueEntityNode extends BaseNode {
-    config: ValueEntityNodeProperties;
+export interface RuleValueNode extends BaseNode {
+    config: RuleValueNodeProperties;
 }
-
-/** A state, `null` being Home Assistant's "unknown" */
-export type EntityValue = string | number | boolean | null;
-
-/** A value of an entity: a state, and attributes for those that have them */
-export interface StoredValue {
-    state?: EntityValue;
-    attributes?: Record<string, unknown>;
-}
-
-/** The arguments of `IntegrationEvent.ValueChange`, which Listen nodes get */
-export type ValueChange = [
-    value: EntityValue | undefined,
-    previousValue?: EntityValue,
-    attributes?: Record<string, unknown>,
-];
-
-/** What the value entity module uses of an integration, for Get and Listen */
-export type ValueEntityIntegration = Integration &
-    Pick<EntityIntegration, 'getEntityConfigNode' | 'setStatus'>;
 
 /**
  * What a value rule's Set uses of an integration. `InputEntityIntegration`

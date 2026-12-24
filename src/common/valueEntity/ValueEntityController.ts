@@ -13,22 +13,17 @@ import {
     StoredValue,
     ValueChange,
     ValueEntityIntegration,
-    ValueEntityModuleNode,
-    ValueEntityModuleProperties,
-} from './ValueRule';
-
-export type ValueEntityControllerOptions<
-    T extends ValueEntityModuleNode = ValueEntityModuleNode,
-    P extends ValueEntityModuleProperties = ValueEntityModuleProperties,
-> = InputOutputControllerOptions<T, P>;
+    ValueEntityNode,
+    ValueEntityNodeProperties,
+} from './types';
 
 /**
  * Get and Set modes of a value entity node. The module owns Get; each node
  * family supplies Set by implementing `onSet`.
  */
 export default abstract class ValueEntityController<
-    T extends ValueEntityModuleNode = ValueEntityModuleNode,
-    P extends ValueEntityModuleProperties = ValueEntityModuleProperties,
+    T extends ValueEntityNode = ValueEntityNode,
+    P extends ValueEntityNodeProperties = ValueEntityNodeProperties,
 > extends InputOutputController<
     T,
     P,
@@ -37,7 +32,7 @@ export default abstract class ValueEntityController<
     declare protected readonly integration?: ValueEntityIntegration;
     readonly #entityConfigNode?: EntityConfigNode;
 
-    constructor(props: ValueEntityControllerOptions<T, P>) {
+    constructor(props: InputOutputControllerOptions<T, P>) {
         super(props);
         this.#entityConfigNode = this.integration?.getEntityConfigNode();
     }
@@ -52,10 +47,7 @@ export default abstract class ValueEntityController<
      * flow that changes a message doesn't change it.
      */
     protected lastValue(): StoredValue {
-        return cloneDeep(
-            (this.#entityConfigNode?.state?.getLastPayload() as
-                StoredValue | undefined) ?? {},
-        );
+        return cloneDeep(this.#entityConfigNode?.state?.getLastPayload() ?? {});
     }
 
     /** Send a value change to the Listen nodes of this entity */

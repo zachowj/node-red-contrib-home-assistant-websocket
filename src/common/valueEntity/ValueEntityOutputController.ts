@@ -2,11 +2,11 @@ import { NodeMessage } from '../../types/nodes';
 import ExposeAsMixin from '../controllers/ExposeAsMixin';
 import OutputController from '../controllers/OutputController';
 import { Provides } from '../services/TypedInputService';
-import { ValueChange, ValueEntityModuleNode } from './ValueRule';
+import { ValueChange, ValueEntityNode } from './types';
 
 const ExposeAsController = ExposeAsMixin(
     OutputController<
-        ValueEntityModuleNode,
+        ValueEntityNode,
         Provides<'value' | 'previousValue' | 'attributes'>
     >,
 );
