@@ -35,8 +35,10 @@ Use a **route** when the editor needs the data occasionally, the server doesn't 
 
 Follow the shape of the translations and icons routes:
 
-1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. Once the server lookup has found the server, it returns 200 with `{}`, not an error status, when Home Assistant isn't connected or the command fails. The `mdi` route is an exception: it sends no command and serves icon paths from the bundled `@mdi/js`, which the cache loads once and never clears.
-2. **One cached method** on the server-side frontend resource cache (`src/homeAssistant/FrontendResources.ts`, one per Home Assistant client), cleared the same way as the rest of the cache: on connection open/close and on Home Assistant's `component_loaded` event.
+1. **One typed, read-only route** in `createRoutes()` (`src/routes.ts`), registered with the other Home Assistant endpoints so it gets the same `server.read` permission, server lookup middleware and cache headers. It sends one specific read-only WebSocket command. Once the server lookup has found the server, it returns 200 with `{}`, not an error status, when Home Assistant isn't connected or the command fails. The choice lists of the action form (`configEntries`, `themes`, `conversationAgents`, `apps`) are slimmed to the fields the editor uses, as a comms topic is. The `mdi` route is an exception: it sends no command and serves icon paths from the bundled `@mdi/js`, which the cache loads once and never clears.
+2. **One method** on the server-side frontend resource cache (`src/homeAssistant/FrontendResources.ts`, one per Home Assistant client).
+   - **Cached** by default, and cleared the same way as the rest of the cache: on connection open/close and on Home Assistant's `component_loaded` event.
+   - **Not cached** when the data can change without one of those events, as the choice lists can. A cached list would stay out of date even after the editor is reloaded; the editor's session cache is enough.
 3. **One function** on the editor resource helper (`src/editor/haResources.ts`), so every node gets the same session caching, shared pending requests and quiet failure.
 
 ## Adding a comms topic

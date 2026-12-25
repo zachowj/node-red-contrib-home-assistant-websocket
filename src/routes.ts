@@ -194,24 +194,31 @@ function getIntegrations(req: Request): string[] {
         .filter(Boolean);
 }
 
-// Editor-only data: an empty result when the category is missing, Home
-// Assistant isn't connected or the command fails
+// Data the editor can do without: `{}` when there is no Home Assistant, the
+// load gives nothing or it fails
+async function sendOptional(
+    req: CustomRequest,
+    res: Response,
+    load: (homeAssistant: HomeAssistant) => Promise<object | undefined>,
+): Promise<void> {
+    let data: object | undefined;
+    try {
+        data = req.homeAssistant && (await load(req.homeAssistant));
+    } catch (err) {
+        debug('home-assistant:routes')(`Error loading ${req.path}: ${err}`);
+    }
+    res.json(data ?? {});
+}
+
 async function sendFrontendResource(
     req: CustomRequest,
     res: Response,
     load: (homeAssistant: HomeAssistant, category: string) => Promise<object>,
 ): Promise<void> {
     const category = req.query.cat?.toString();
-    if (!category || !req.homeAssistant) {
-        res.json({});
-        return;
-    }
-    try {
-        res.json(await load(req.homeAssistant, category));
-    } catch (err) {
-        debug('home-assistant:routes')(`Frontend resource error: ${err}`);
-        res.json({});
-    }
+    await sendOptional(req, res, async (homeAssistant) =>
+        category ? load(homeAssistant, category) : undefined,
+    );
 }
 
 async function getTranslations(
@@ -240,20 +247,25 @@ async function getIcons(req: CustomRequest, res: Response): Promise<void> {
 // none, Home Assistant isn't connected or the command fails
 async function getManifest(req: CustomRequest, res: Response): Promise<void> {
     const [integration] = getIntegrations(req);
-    if (!integration || !req.homeAssistant) {
-        res.json({});
-        return;
-    }
-    try {
+    await sendOptional(req, res, async ({ frontendResources }) => {
         const url =
-            await req.homeAssistant.frontendResources.getDocumentation(
-                integration,
-            );
-        res.json(url ? { url } : {});
-    } catch (err) {
-        debug('home-assistant:routes')(`Manifest error: ${err}`);
-        res.json({});
-    }
+            integration &&
+            (await frontendResources.getDocumentation(integration));
+        return url ? { url } : undefined;
+    });
+}
+
+// What the action form suggests for a field: `{ choices }`, or `{}` when Home
+// Assistant isn't connected or the command fails
+function choicesRoute(
+    load: (resources: HomeAssistant['frontendResources']) => Promise<object[]>,
+) {
+    return (req: CustomRequest, res: Response): Promise<void> =>
+        sendOptional(req, res, async ({ websocket, frontendResources }) =>
+            websocket.isConnected
+                ? { choices: await load(frontendResources) }
+                : undefined,
+        );
 }
 
 // Comma-separated mdi: names, e.g. ?names=mdi:sofa,mdi:lamp
@@ -331,6 +343,14 @@ export function createRoutes(): void {
         deviceActionCapabilities: getDeviceActionCapabilities,
         deviceTriggers: getDeviceTriggers,
         deviceTriggerCapabilities: getDeviceTriggerCapabilities,
+        apps: choicesRoute((resources) => resources.getApps()),
+        configEntries: choicesRoute((resources) =>
+            resources.getConfigEntries(),
+        ),
+        conversationAgents: choicesRoute((resources) =>
+            resources.getConversationAgents(),
+        ),
+        themes: choicesRoute((resources) => resources.getThemes()),
         entities: getEntities,
         icons: getIcons,
         manifest: getManifest,

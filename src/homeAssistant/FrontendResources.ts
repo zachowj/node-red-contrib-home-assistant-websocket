@@ -3,6 +3,7 @@ import { EventEmitter } from 'events';
 
 import { HA_EVENT_COMPONENT_LOADED } from '../const';
 import {
+    HassChoice,
     HassIcons,
     HassIconsResponse,
     HassManifestResponse,
@@ -41,9 +42,10 @@ export function toHaLanguage(locale?: string): string {
 type MdiIcons = Record<string, string>;
 
 /**
- * Read-only Home Assistant frontend data (translations, icons) for the
- * editor, cached per integration until the connection is reset or an
- * integration is loaded.
+ * Read-only Home Assistant frontend data for the editor. Translations, icons
+ * and documentation links are cached per integration until the connection is
+ * reset or an integration is loaded; the lists of config entries, themes,
+ * conversation agents and apps are not cached.
  */
 export default class FrontendResources {
     readonly #websocket: Websocket;
@@ -212,6 +214,43 @@ export default class FrontendResources {
             this.#documentation.set(integration, url);
         }
         return url;
+    }
+
+    // The lists below are not cached: they can change without any of the events
+    // that clear the cache. The editor asks once per session (ADR 0001).
+
+    /** The config entries, without anything but their id, domain and title. */
+    async getConfigEntries(): Promise<HassChoice[]> {
+        const entries = await this.#websocket.send<
+            { entry_id: string; domain: string; title: string }[]
+        >({ type: 'config_entries/get' });
+        return entries.map((entry) => ({
+            id: entry.entry_id,
+            domain: entry.domain,
+            name: entry.title,
+        }));
+    }
+
+    async getThemes(): Promise<HassChoice[]> {
+        const { themes } = await this.#websocket.send<{
+            themes: Record<string, unknown>;
+        }>({ type: 'frontend/get_themes' });
+        return Object.keys(themes).map((name) => ({ id: name, name }));
+    }
+
+    async getConversationAgents(): Promise<HassChoice[]> {
+        const { agents } = await this.#websocket.send<{
+            agents: HassChoice[];
+        }>({ type: 'conversation/agent/list' });
+        return agents.map(({ id, name }) => ({ id, name }));
+    }
+
+    /** The installed apps (add-ons). Rejects without a Supervisor. */
+    async getApps(): Promise<HassChoice[]> {
+        const { addons } = await this.#websocket.send<{
+            addons: { slug: string; name: string }[];
+        }>({ type: 'supervisor/api', endpoint: '/addons', method: 'get' });
+        return addons.map(({ slug, name }) => ({ id: slug, name }));
     }
 
     /**
