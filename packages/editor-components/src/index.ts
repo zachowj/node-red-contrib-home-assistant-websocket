@@ -78,7 +78,10 @@ export type {
 export { isValidConditions } from './utils/condition-types.js';
 
 // <ha-ws-conditions-node-editor>
-export type { OutputValue } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
+export type {
+    OutputItem,
+    OutputValue,
+} from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 export { HaConditionsNodeEditor } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 
 // Form rows: <ha-ws-text-field>, <ha-ws-number-field>, <ha-ws-checkbox>, <ha-ws-compound-field> and
@@ -143,8 +146,10 @@ export { getRed } from './utils/red.js';
 export { t } from './utils/translate.js';
 
 // <ha-ws-field-form> and its widgets
+export type { CheckboxGroupItem } from './components/HaFieldForm/HaCheckboxGroup.js';
 export { HaCheckboxGroup } from './components/HaFieldForm/HaCheckboxGroup.js';
 export { HaColorField } from './components/HaFieldForm/HaColorField.js';
+export type { DateTimeKind } from './components/HaFieldForm/HaDateTimeField.js';
 export { HaDateTimeField } from './components/HaFieldForm/HaDateTimeField.js';
 export { HaDurationField } from './components/HaFieldForm/HaDurationField.js';
 export { HaFieldForm } from './components/HaFieldForm/HaFieldForm.js';
@@ -153,7 +158,9 @@ export { HaMediaList } from './components/HaFieldForm/HaMediaList.js';
 export { HaStructuredField } from './components/HaFieldForm/HaStructuredField.js';
 export { HaTextArea } from './components/HaFieldForm/HaTextArea.js';
 export { HaTextList } from './components/HaFieldForm/HaTextList.js';
+export type { FieldLabels } from './utils/field-labels.js';
 export type {
+    EntityFilter,
     FieldDef,
     FieldEntry,
     FieldSection,
