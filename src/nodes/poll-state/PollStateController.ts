@@ -1,12 +1,12 @@
+import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { getConditionEntityIds } from '../../common/conditions/getConditionEntityIds';
 import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
 import OutputController, {
     OutputControllerConstructor,
 } from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
 import { getErrorData } from '../../common/errors/inputErrorHandler';
-import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
-import TransformState, { TransformType } from '../../common/TransformState';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
 import { getTimeInMilliseconds } from '../../helpers/utils';
@@ -14,8 +14,7 @@ import { NodeMessage } from '../../types/nodes';
 import { PollStateNode } from '.';
 
 interface PollStateNodeConstructor extends OutputControllerConstructor<PollStateNode> {
-    comparatorService: ComparatorService;
-    transformState: TransformState;
+    haBooleans: string[];
 }
 
 // Polling reads cached states, so anything faster only floods the flow
@@ -25,15 +24,13 @@ const ExposeAsController = ExposeAsMixin(
     OutputController<PollStateNode, Provides<'entity' | 'triggerId'>>,
 );
 export default class PollStateController extends ExposeAsController {
-    #comparatorService: ComparatorService;
+    #haBooleans: string[];
     #timer: NodeJS.Timeout | undefined;
-    #transformState: TransformState;
     #updateinterval?: number;
 
     constructor(props: PollStateNodeConstructor) {
         super(props);
-        this.#comparatorService = props.comparatorService;
-        this.#transformState = props.transformState;
+        this.#haBooleans = props.haBooleans;
     }
 
     async #getInterval() {
@@ -94,20 +91,26 @@ export default class PollStateController extends ExposeAsController {
         }
 
         const entity = state;
-        const stateValue = this.#transformState.transform(
-            this.node.config.stateType as TransformType,
-            entity.state,
-        );
 
-        const isIfState = await this.#comparatorService.getComparatorResult(
-            this.node.config.ifStateOperator,
-            this.node.config.ifState,
-            stateValue,
-            this.node.config.ifStateType,
-            {
-                entity,
-            },
-        );
+        // Skipped rather than evaluated, so the evaluator's one missing-entity
+        // warning is kept for an entity that is really missing
+        if (
+            !this.homeAssistant.isHomeAssistantRunning &&
+            getConditionEntityIds(this.node.config.conditions).some(
+                (id) => !this.homeAssistant.websocket.getState(id),
+            )
+        ) {
+            return;
+        }
+
+        const passed = await evaluateConditions(this.node.config.conditions, {
+            node: this.node,
+            entity,
+            getState: (id) => this.homeAssistant.websocket.getState(id),
+            haBooleans: this.#haBooleans,
+            jsonataService: this.jsonataService,
+            typedInputService: this.typedInputService,
+        });
 
         const message: NodeMessage = {};
         await this.setCustomOutputs(
@@ -121,12 +124,7 @@ export default class PollStateController extends ExposeAsController {
 
         const statusMessage = `${entity.state}`;
 
-        // Check 'if state' and send to correct output
-        if (
-            (this.node.config.ifState ||
-                this.node.config.ifStateType === 'habool') &&
-            !isIfState
-        ) {
+        if (!passed) {
             this.status.setFailed(statusMessage);
             this.node.send([null, message]);
             return;

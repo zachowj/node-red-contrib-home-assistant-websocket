@@ -29,7 +29,7 @@
     "z": "flow-poll-state",
     "name": "",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "exposeAsEntityConfig": "",
     "updateInterval": "60",
     "updateIntervalType": "num",
@@ -37,10 +37,7 @@
     "outputInitially": false,
     "outputOnChanged": false,
     "entityId": "sensor.kitchen_temperature",
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "outputs": 1,
     "outputProperties": [
       {
@@ -66,7 +63,7 @@
     "z": "flow-poll-state",
     "name": "jsonata interval",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "exposeAsEntityConfig": "",
     "updateInterval": "$number(msg.interval)",
     "updateIntervalType": "jsonata",
@@ -74,10 +71,37 @@
     "outputInitially": true,
     "outputOnChanged": true,
     "entityId": "sensor.kitchen_temperature",
-    "stateType": "str",
-    "ifState": "21.5",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is",
+          "values": [{ "value": "21.5", "valueType": "str" }]
+        },
+        {
+          "condition": "entity",
+          "entity": "binary_sensor.front_door",
+          "property": "state",
+          "operator": "is",
+          "values": [{ "value": "off", "valueType": "str" }]
+        },
+        {
+          "condition": "context",
+          "property": "mode",
+          "propertyType": "flow",
+          "operator": "is_not",
+          "values": [{ "value": "state", "valueType": "entity" }]
+        },
+        {
+          "condition": "jsonata",
+          "expression": "$entity().state = \"21.5\"",
+          "enabled": false
+        }
+      ]
+    },
     "outputs": 2,
     "outputProperties": [],
     "x": 200,
@@ -90,7 +114,7 @@
     "z": "flow-poll-state",
     "name": "empty values",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "exposeAsEntityConfig": "",
     "updateInterval": "",
     "updateIntervalType": "num",
@@ -98,10 +122,7 @@
     "outputInitially": false,
     "outputOnChanged": false,
     "entityId": "",
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "outputs": 1,
     "outputProperties": [],
     "x": 200,
@@ -114,7 +135,7 @@
     "z": "flow-poll-state",
     "name": "unknown types",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "exposeAsEntityConfig": "",
     "updateInterval": "7",
     "updateIntervalType": "mystery",
@@ -122,10 +143,7 @@
     "outputInitially": false,
     "outputOnChanged": false,
     "entityId": "sensor.not_on_this_server",
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "outputs": 1,
     "outputProperties": [
       {
@@ -145,7 +163,7 @@
     "z": "flow-poll-state",
     "name": "output value types",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "exposeAsEntityConfig": "",
     "updateInterval": "30",
     "updateIntervalType": "num",
@@ -153,10 +171,7 @@
     "outputInitially": false,
     "outputOnChanged": false,
     "entityId": "sensor.kitchen_temperature",
-    "stateType": "str",
-    "ifState": "",
-    "ifStateType": "str",
-    "ifStateOperator": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "outputs": 1,
     "outputProperties": [
       {

@@ -169,7 +169,7 @@ describe('shared websocket state is never changed by nodes', function () {
         expect(websocket.states).toEqual(before);
     });
 
-    it('poll-state transforms a copy and calculates timeSinceChangedMs', async function () {
+    it('poll-state casts without changing the state and calculates timeSinceChangedMs', async function () {
         const lastChanged = new Date(Date.now() - 60_000).toISOString();
         const { homeAssistant, websocket } = seed({
             'sensor.temp': entity('sensor.temp', '21.5', {}, lastChanged),
@@ -177,10 +177,19 @@ describe('shared websocket state is never changed by nodes', function () {
         const before = structuredClone(websocket.states);
         const node = new FakeNode({
             entityId: 'sensor.temp',
-            stateType: 'num',
-            ifState: '',
-            ifStateType: 'str',
-            ifStateOperator: 'is',
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'state',
+                        operator: 'gt',
+                        values: [{ value: '20', valueType: 'num' }],
+                        cast: 'number',
+                    },
+                ],
+            },
             outputProperties: [
                 outputProperty('data', TypedInputTypes.Entity),
                 outputProperty('since', TypedInputTypes.TimeSinceChangedMs),
@@ -189,8 +198,7 @@ describe('shared websocket state is never changed by nodes', function () {
         const controller = new PollStateController({
             node: node as any,
             status: mock<Status>(),
-            comparatorService: mock<ComparatorService>(),
-            transformState: new TransformState(),
+            haBooleans: [],
             ...createControllerDependencies(node as any, homeAssistant),
         });
 

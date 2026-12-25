@@ -14,26 +14,37 @@ The entity id of the entity to poll for.
 
 The amount of time between checking/sending updates.
 
-### If State
+### Conditions
 
-- Type: `string`
+- Type: `condition tree`
 
-If the conditional statement is evaluated as true send the message to the first output otherwise send it to the second output. If blank there will only be one output.
+Conditions decide which output each poll is sent to. Add one with **+ Add Condition**; **+ Add Group**, which nests conditions, appears once there is one. The node has two outputs when it has conditions, **conditions pass** and **conditions fail**, and one output when it has none.
 
-**Also see:**
+#### Condition types
 
-- [Conditionals](/guides/conditionals.md)
+- **Node entity**: a property of the current state of the entity the node polls, for example `state`, `attributes.brightness` or `last_changed`.
+- **Entity State**: a property of another entity's current state.
+- **Context**: a `flow` or `global` context value.
+- **JSONata**: an expression that passes only when its result is `true`. `$entity()` returns the current state of the entity the node polls.
 
-### State Type
+While Home Assistant isn't running, such as during a restart, a poll is skipped without any output if the node's entity, or the entity of an enabled **Entity State** condition, isn't loaded yet. Once it is running, a condition on a missing entity fails.
 
-::: warning DEPRECATED
-This feature is being phased out and will be removed in version **1.0.0**.  
-Use the **output properties** for state conversion moving forward.
+<!-- @include: @snippets/node/conditions.md -->
+
+::: tip Upgrading from If State
+Existing **If State** checks and the **State Type** are converted to conditions when a flow is upgraded. Some behave differently:
+
+- With the Home Assistant State Boolean **value type**, `is` was always false and `is not` always passed. They now work as `is true` and `is false`.
+- With that value type and a Home Assistant State Boolean or `boolean` state type, `in` never matched and `not in` always passed. They now test the converted state, so with the Home Assistant State Boolean state type, `on` passes `in` and fails `not in`.
+- With that value type and a string state, `in` and `not in` were case-sensitive. They now ignore case, so `On` counts as true.
+- A `boolean` state type treated any non-empty state as `true`. In the `boolean` cast only `true` and numbers other than zero are `true`, so `on` is `false`. Use the HA boolean cast or `is true` for states such as `on`.
+- A condition on a missing state fails, including `is not` and `not in`.
+- The greater than and less than operators only compare numbers. Text such as dates or times always fails; use a JSONata condition for those.
+- The `number` cast reads the whole state: `12 W` isn't a number, and an empty state is `0`.
+- `is` and `is not` with a `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
+- `not in` with a value that isn't set now passes instead of reporting an error.
+
 :::
-
-- Type: `string`
-
-Convert the state of the entity to the selected type. Boolean will be converted to true based on if the string is equal by default to (y|yes|true|on|home|open).
 
 ### Output on change
 

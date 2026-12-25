@@ -1,32 +1,30 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaConditionsEditor } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import { TransformType } from '../../common/TransformState';
-import {
-    ComparatorType,
-    EntityType,
-    NodeType,
-    TimeUnit,
-    TypedInputTypes,
-} from '../../const';
-import * as ifState from '../../editor/components/ifstate';
+import type { ConditionGroup } from '../../common/conditions/types';
+import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
-import {
-    DeprecatedSettingType,
-    renderDeprecatedSettings,
-} from '../../editor/deprecated_settings';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    conditionsDefault,
+    conditionsOutputLabels,
+    initNodeEntityConditions,
+    nodeEntityConditionTypes,
+    saveConditions,
+} from '../../editor/node-conditions';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -46,13 +44,14 @@ interface PollStateEditorNodeProperties extends EditorNodeProperties {
     outputInitially: boolean;
     outputOnChanged: boolean;
     entityId: string;
-    stateType: TransformType;
-    ifState: string;
-    ifStateType: TypedInputTypes;
-    ifStateOperator: ComparatorType;
+    conditions: ConditionGroup;
     outputProperties: OutputProperty[];
 
     // deprecated
+    stateType: undefined;
+    ifState: undefined;
+    ifStateType: undefined;
+    ifStateOperator: undefined;
     exposeToHomeAssistant: undefined;
     haConfig: undefined;
     updateinterval: undefined;
@@ -70,10 +69,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     inputs: 0,
     outputs: 1,
-    outputLabels: [
-        i18n('poll-state.output_label.if_state_true'),
-        i18n('poll-state.output_label.if_state_false'),
-    ],
+    outputLabels: conditionsOutputLabels,
     icon: 'ha-poll-state.svg',
     paletteLabel: 'poll state',
     label: function () {
@@ -97,10 +93,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         outputInitially: { value: false },
         outputOnChanged: { value: false },
         entityId: { value: '', required: true },
-        stateType: { value: TransformType.String },
-        ifState: { value: '' },
-        ifStateType: { value: TypedInputTypes.String },
-        ifStateOperator: { value: ComparatorType.Is },
+        conditions: conditionsDefault(nodeEntityConditionTypes),
         outputs: { value: 1 },
         outputProperties: {
             value: [
@@ -121,6 +114,10 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         },
 
         // deprecated
+        stateType: { value: undefined },
+        ifState: { value: undefined },
+        ifStateType: { value: undefined },
+        ifStateOperator: { value: undefined },
         exposeToHomeAssistant: { value: undefined },
         haConfig: { value: undefined },
         updateinterval: { value: undefined },
@@ -135,10 +132,13 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const entity = element<HaEntitySelector>('node-input-entityId');
+        const conditions = element<HaConditionsEditor>('poll-state-conditions');
         haServer.init(this, '#node-input-server', (serverId) => {
             entity.serverId = serverId;
+            conditions.serverId = serverId;
         });
         entity.serverId = haServer.getSelectedServerId();
+        conditions.serverId = haServer.getSelectedServerId();
         entity.label = i18n('poll-state.label.entity_id');
         requireValue(entity);
         exposeNode.init(this);
@@ -157,11 +157,9 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         ];
         updateInterval.label = updateIntervalRow.label;
 
-        ifState.init(
-            '#node-input-ifState',
-            '#node-input-ifStateType',
-            '#node-input-ifStateOperator',
-        );
+        initNodeEntityConditions(conditions, entity, {
+            conditions: this.conditions,
+        });
         setOutputProperties('poll-state-outputs', this.outputProperties, [
             'entity',
             'entityId',
@@ -170,15 +168,9 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         ]);
 
         insertSocialBar('poll-state');
-        renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
-        const outputs =
-            $('#node-input-ifState').val() ||
-            $('#node-input-ifStateType').val() === 'habool'
-                ? 2
-                : 1;
-        $('#node-input-outputs').val(outputs);
+        this.conditions = saveConditions('poll-state-conditions');
         this.outputProperties = getOutputProperties('poll-state-outputs');
     },
 };
