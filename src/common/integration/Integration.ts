@@ -52,6 +52,9 @@ export interface Registered {
     onRegistered?: () => void;
 }
 
+/** Shows how the last registration went on a status */
+type Outcome = (status: Status) => void;
+
 enum Registration {
     Idle,
     InProgress,
@@ -62,6 +65,8 @@ enum Registration {
 export default abstract class Integration {
     #registration = Registration.Idle;
     #unsubscribe?: SubscriptionUnsubscribe;
+    // Unset before the first one, and once Home Assistant is gone
+    #outcome?: Outcome;
 
     protected readonly clientEvents: ClientEvents;
     protected readonly homeAssistant: HomeAssistant;
@@ -118,7 +123,7 @@ export default abstract class Integration {
     }
 
     #onHaClose() {
-        this.registered = false;
+        this.#forgetRegistration();
     }
 
     async #onHaIntegration(type: IntegrationState) {
@@ -128,9 +133,19 @@ export default abstract class Integration {
                 break;
             case IntegrationState.Unloaded:
             case IntegrationState.NotLoaded:
-                this.registered = false;
+                this.#forgetRegistration();
                 break;
         }
+    }
+
+    #forgetRegistration() {
+        this.registered = false;
+        this.#outcome = undefined;
+    }
+
+    #setOutcome(outcome: Outcome) {
+        this.#outcome = outcome;
+        this.status.forEach(outcome);
     }
 
     /** A registration is waiting for Home Assistant's reply */
@@ -141,7 +156,7 @@ export default abstract class Integration {
     protected async register(): Promise<void> {
         if (!this.isIntegrationLoaded) {
             this.logNode.error(this.notInstalledMessage);
-            this.status.forEach((status) =>
+            this.#setOutcome((status) =>
                 status.setFailed('home-assistant.status.error'),
             );
             return;
@@ -175,7 +190,7 @@ export default abstract class Integration {
         } catch (err) {
             if (this.#isStale) return;
 
-            this.status.forEach((status) =>
+            this.#setOutcome((status) =>
                 status.setFailed('home-assistant.status.error_registering'),
             );
             this.logNode.error(
@@ -192,7 +207,7 @@ export default abstract class Integration {
 
         this.#unsubscribe = registered.unsubscribe;
         registered.onRegistered?.();
-        this.status.forEach((status) =>
+        this.#setOutcome((status) =>
             status.setSuccess('home-assistant.status.registered'),
         );
         this.registered = true;
@@ -230,6 +245,10 @@ export default abstract class Integration {
 
     public setStatus(status: Status) {
         this.status.push(status);
+        status.onNodeClose(() => {
+            this.status = this.status.filter((other) => other !== status);
+        });
+        this.#outcome?.(status);
     }
 
     public async sendUpdateConfig(

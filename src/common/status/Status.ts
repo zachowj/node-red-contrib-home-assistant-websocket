@@ -8,6 +8,7 @@ import { i18nKeyandParams } from '../../types/i18n';
 import { BaseNode, ServerNodeConfig } from '../../types/nodes';
 import { isTranslationKey } from '../errors/BaseError';
 import ClientEvents from '../events/ClientEvents';
+import { NodeEvent } from '../events/Events';
 import { getStatusOptions } from './helpers';
 
 export enum StatusColor {
@@ -51,6 +52,11 @@ export default class Status<T extends BaseNode = BaseNode> {
                 this.onStateChange.bind(this),
             );
         }
+    }
+
+    /** Call `callback` when the node showing this status closes */
+    public onNodeClose(callback: () => void): void {
+        this.node.on(NodeEvent.Close, () => callback());
     }
 
     protected onStateChange() {
