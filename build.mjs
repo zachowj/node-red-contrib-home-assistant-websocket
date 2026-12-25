@@ -18,6 +18,8 @@ import path from 'path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
+import { includeSnippets } from './scripts/include-snippets.mjs';
+
 // Constants
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
@@ -26,6 +28,7 @@ const DIST_DIR = 'dist';
 const ICONS_DIR = 'icons';
 const LOCALES_DIR = 'locales';
 const RESOURCES_DIR = 'resources';
+const SNIPPETS_DIR = `${DOCS_DIR}/.vuepress/snippets`;
 const SRC_DIR = 'src';
 const EDITOR_COMPONENTS_SRC_DIR = 'packages/editor-components/src';
 const MIGRATIONS_SRC_DIR = 'packages/migrations/src';
@@ -164,7 +167,9 @@ const buildMarkdown = async (isDevMode) => {
             throw new Error(`Node type not found for MD file: ${file}`);
         }
 
-        const html = processMarkdown(markdown);
+        const html = processMarkdown(
+            await includeSnippets(markdown, SNIPPETS_DIR),
+        );
         const processedHtml = processHtmlWithCheerio(html);
         const minifiedHtml = isDevMode
             ? processedHtml
