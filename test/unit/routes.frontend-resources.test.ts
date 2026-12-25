@@ -26,10 +26,7 @@ describe('frontend resource routes', () => {
     let componentLoaded: (() => void) | undefined;
     let respond: (message: Message) => unknown;
 
-    const callRoute = async (
-        name: 'translations' | 'icons' | 'mdi' | 'manifest',
-        query: Record<string, string>,
-    ) => {
+    const callRoute = async (name: string, query: Record<string, string>) => {
         const res = { json: vi.fn() };
         await routes.get(`GET /homeassistant/${name}/:serverId?`)!(
             { query, homeAssistant },
@@ -75,6 +72,56 @@ describe('frontend resource routes', () => {
             websocketAPI: websocket,
             httpAPI: mock<HttpAPI>(),
             eventBus,
+        });
+    });
+
+    describe.each([
+        [
+            'configEntries',
+            { type: 'config_entries/get' },
+            [
+                {
+                    entry_id: 'e1',
+                    domain: 'hue',
+                    title: 'Attic',
+                    state: 'loaded',
+                    reason: 'x',
+                },
+            ],
+            [{ id: 'e1', domain: 'hue', name: 'Attic' }],
+        ],
+        [
+            'themes',
+            { type: 'frontend/get_themes' },
+            { themes: { Nord: { 'primary-color': '#fff' } } },
+            [{ id: 'Nord', name: 'Nord' }],
+        ],
+        [
+            'conversationAgents',
+            { type: 'conversation/agent/list' },
+            { agents: [{ id: 'a1', name: 'A', supported_languages: [] }] },
+            [{ id: 'a1', name: 'A' }],
+        ],
+        [
+            'apps',
+            { type: 'supervisor/api', endpoint: '/addons', method: 'get' },
+            { addons: [{ slug: 'ssh', name: 'SSH', version: '1' }] },
+            [{ id: 'ssh', name: 'SSH' }],
+        ],
+    ])('%s', (name, command, response, choices) => {
+        it('sends one command and returns only what the editor uses', async () => {
+            respond = () => response;
+            expect(await callRoute(name, {})).toEqual({ choices });
+            expect(sent()).toEqual([command]);
+        });
+
+        it('returns {} when disconnected or the command fails', async () => {
+            connected = false;
+            expect(await callRoute(name, {})).toEqual({});
+            expect(websocket.send).not.toHaveBeenCalled();
+            connected = true;
+            websocket.send.mockRejectedValueOnce(new Error('unknown'));
+            expect(await callRoute(name, {})).toEqual({});
         });
     });
 

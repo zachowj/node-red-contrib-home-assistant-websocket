@@ -67,6 +67,14 @@ export type HassManifestResponse = {
     documentation?: string;
 };
 
+// Something the action form suggests: all the editor gets of a config entry,
+// theme, conversation agent or app
+export type HassChoice = {
+    id: string;
+    name: string;
+    domain?: string;
+};
+
 // frontend/get_icons returns icons per integration; once resolved for the
 // editor, every mdi: name in it is an SVG path
 export type HassIcons = Record<string, unknown>;
