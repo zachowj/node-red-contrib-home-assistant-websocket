@@ -106,8 +106,8 @@ Stored values stay as they are.
 - the `typedInput`, `editableList` and jQuery `autocomplete` calls of the node
 - the `data-i18n` label rows the lib rows replace
 - the node's own `.scss` rules for the old widgets
-- when this was the last user of a shared jQuery component (output-properties,
-  ifstate) or of one of its modes (such as an autocomplete type in
+- when this was the last user of a shared jQuery component (such as
+  output-properties) or of one of its modes (such as an autocomplete type in
   `src/editor/data.ts`): the component or mode, and its jsdom tests
 
 `src/editor/components/output-properties.ts` still has `validate`, which the
