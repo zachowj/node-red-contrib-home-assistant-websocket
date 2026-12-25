@@ -55,7 +55,7 @@ export default class Status<T extends BaseNode = BaseNode> {
     }
 
     /** Call `callback` when the node showing this status closes */
-    public onNodeClose(callback: () => void): void {
+    public addNodeCloseListener(callback: () => void): void {
         this.node.on(NodeEvent.Close, () => callback());
     }
 

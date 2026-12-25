@@ -102,7 +102,7 @@ export default class EntityIntegration extends Integration {
             return;
         } finally {
             this.releaseEntityRef();
-            this.registered = false;
+            this.forgetRegistration();
         }
         done();
     }
