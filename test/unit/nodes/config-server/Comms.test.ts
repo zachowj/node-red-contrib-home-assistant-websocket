@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import {
-    fieldSupported,
-    stateSuggestions,
-} from '../../../../packages/editor-components/src/utils/field-schema';
+import { fieldSupported } from '../../../../packages/editor-components/src/utils/field-schema';
+import { stateSuggestions } from '../../../../packages/editor-components/src/utils/suggestions';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
 import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';

@@ -1,9 +1,11 @@
 import '../FormRow/NRTextField.js';
+import '../HaPropertyCombobox/HaPropertyCombobox.js';
 
 import { html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { nameOf, type Suggestion } from '../../utils/suggestions.js';
 import { HaListField } from './HaListField.js';
 
 /** A single value, as an imported action may hold, is one row. */
@@ -19,6 +21,8 @@ function asList(value: unknown): unknown[] {
  * array; a single string or number shows as one row and stays as it is until the
  * user edits the list. A stored entry that isn't a string is shown as its text and kept until
  * the user edits that row. `type`, `prefix` and `suffix` apply to every box.
+ * With `suggest` each box suggests the `items` instead, and shows the name of
+ * its value.
  *
  * Tag: `<ha-ws-text-list>`
  *
@@ -29,6 +33,9 @@ export class HaTextList extends HaListField {
     @property() type = 'text';
     @property() prefix = '';
     @property() suffix = '';
+    @property({ type: Boolean }) suggest = false;
+    /** What to suggest; unset, there is nothing. */
+    @property({ attribute: false }) items?: Suggestion[];
 
     constructor() {
         super();
@@ -49,13 +56,25 @@ export class HaTextList extends HaListField {
         index: number,
         update: (item: unknown) => void,
     ) {
+        const label = `${this.label} ${index + 1}`;
+        const text = String(item ?? '');
+        if (this.suggest) {
+            return html`<ha-ws-property-combobox
+                bare
+                .label=${label}
+                .items=${this.items}
+                .helper=${nameOf(text, this.items)}
+                .value=${text}
+                @value-changed=${(e: CustomEvent) => update(e.detail.value)}
+            ></ha-ws-property-combobox>`;
+        }
         return html`<ha-ws-text-field
             bare
-            .label=${`${this.label} ${index + 1}`}
+            .label=${label}
             .type=${this.type}
             .prefix=${this.prefix}
             .suffix=${this.suffix}
-            .value=${typeof item === 'string' ? item : String(item ?? '')}
+            .value=${text}
             @value-changed=${(e: CustomEvent) => update(e.detail.value)}
         ></ha-ws-text-field>`;
     }

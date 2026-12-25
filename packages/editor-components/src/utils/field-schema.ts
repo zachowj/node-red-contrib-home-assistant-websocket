@@ -2,6 +2,7 @@
 
 import type { DescriptionPlaceholders } from './description-placeholders.js';
 import { DEFAULT_DURATION_UNIT } from './field-values.js';
+import { hasSuggestions } from './suggestions.js';
 
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
@@ -90,22 +91,6 @@ export type WidgetKind =
     | 'media'
     | 'structured';
 
-/** Selectors whose value is a string id, offered as a box with suggestions. */
-const SUGGEST_SELECTORS = new Set([
-    'state',
-    'config_entry',
-    'theme',
-    'language',
-    'icon',
-    'addon',
-    'backup_location',
-    'conversation_agent',
-    'assist_pipeline',
-    'statistic',
-    'country',
-    'attribute',
-]);
-
 /** The selector's name: the single key of its object. */
 export function selectorKind(selector?: FieldSelector): string | undefined {
     if (!selector || typeof selector !== 'object') return undefined;
@@ -125,6 +110,11 @@ function selectorConfig(selector?: FieldSelector): Record<string, unknown> {
         : {};
 }
 
+/** Whether the field's boxes, one or a list of them, suggest values. */
+export function suggests(selector?: FieldSelector): boolean {
+    return hasSuggestions(selectorKind(selector));
+}
+
 /**
  * The widget for a field's fixed value, or `undefined` when it has none and
  * starts on JSONata (unknown, missing and not yet supported selectors).
@@ -132,6 +122,7 @@ function selectorConfig(selector?: FieldSelector): Record<string, unknown> {
 export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
     const kind = selectorKind(selector);
     const config = selectorConfig(selector);
+    if (suggests(selector)) return config.multiple ? 'text_list' : 'suggest';
     switch (kind) {
         case 'boolean':
         case 'number':
@@ -169,7 +160,7 @@ export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
         case 'file':
             return 'structured';
         default:
-            return kind && SUGGEST_SELECTORS.has(kind) ? 'suggest' : undefined;
+            return undefined;
     }
 }
 
@@ -537,92 +528,6 @@ export function constantConfig(selector?: FieldSelector) {
 /** The `multiple` flag of an area, device, floor, label, entity or media selector. */
 export function isMultiple(selector?: FieldSelector): boolean {
     return selectorConfig(selector).multiple === true;
-}
-
-/** The entity ids a `state` selector names itself, as a list. */
-function listOf(value: unknown): string[] {
-    if (typeof value === 'string') return [value];
-    return Array.isArray(value)
-        ? value.filter((v): v is string => typeof v === 'string')
-        : [];
-}
-
-/** Domains whose state is one choice among those in their `options`. */
-const OPTION_ATTRIBUTE_DOMAINS: Record<string, string> = {
-    input_select: 'options',
-    select: 'options',
-};
-
-/**
- * Suggestions for a string-id field. A `state` selector offers the states (or
- * the values of its `attribute`) of the entities it names, else of `entityIds`;
- * the other selectors have none.
- */
-export function stateSuggestions(
-    config: Record<string, unknown>,
-    entityIds: readonly string[],
-    entities: Record<
-        string,
-        { state: string; attributes?: Record<string, unknown> } | undefined
-    >,
-): string[] {
-    const own = listOf(config.entity_id);
-    const ids = own.length ? own : entityIds;
-    const configured =
-        typeof config.attribute === 'string' ? config.attribute : undefined;
-    const out = new Set<string>();
-    for (const id of ids) {
-        const entity = entities[id];
-        if (!entity) continue;
-        // as Home Assistant does: these hold their choices in an attribute
-        const attribute =
-            configured ?? OPTION_ATTRIBUTE_DOMAINS[id.split('.')[0]];
-        if (!attribute) {
-            out.add(entity.state);
-            continue;
-        }
-        const attrs = entity.attributes ?? {};
-        for (const key of [attribute, `${attribute}_list`, `${attribute}s`]) {
-            const value = attrs[key];
-            if (Array.isArray(value)) {
-                value.forEach((v) => typeof v === 'string' && out.add(v));
-                break;
-            }
-            if (typeof value === 'string' && key === attribute) {
-                out.add(value);
-            }
-        }
-    }
-    return [...out];
-}
-
-/**
- * The attribute names of the entities a field targets: the selector's own
- * `entity_id`, else `entityIds`. Falls back to the sent attribute keys for
- * entity data without `attribute_names`.
- */
-export function attributeNameSuggestions(
-    config: Record<string, unknown>,
-    entityIds: readonly string[],
-    entities: Record<
-        string,
-        | {
-              attribute_names?: string[];
-              attributes?: Record<string, unknown>;
-          }
-        | undefined
-    >,
-): string[] {
-    const own = listOf(config.entity_id);
-    const names = new Set<string>();
-    for (const id of own.length ? own : entityIds) {
-        const entity = entities[id];
-        for (const name of entity?.attribute_names ??
-            Object.keys(entity?.attributes ?? {})) {
-            names.add(name);
-        }
-    }
-    return [...names];
 }
 
 /** The suggestion config of a field: its selector kind's own config. */

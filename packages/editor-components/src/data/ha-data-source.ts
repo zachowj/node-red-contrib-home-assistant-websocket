@@ -79,7 +79,24 @@ export interface HaIcons {
     named: Record<string, string>;
 }
 
-export interface HaDataMap {
+/** Something to pick by name: a config entry, theme, conversation agent or app. */
+export interface HaChoice {
+    id: string;
+    name: string;
+    /** The integration a config entry belongs to. */
+    domain?: string;
+}
+
+/** The kinds of data that are a list of choices, loaded when first asked for. */
+export const HA_CHOICE_KINDS = [
+    'configEntries',
+    'themes',
+    'conversationAgents',
+    'apps',
+] as const;
+export type HaChoiceKind = (typeof HA_CHOICE_KINDS)[number];
+
+export interface HaDataMap extends Record<HaChoiceKind, HaChoice[]> {
     areas: HaArea[];
     devices: HaDevice[];
     floors: HaFloor[];

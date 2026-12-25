@@ -573,9 +573,9 @@ describe('suggestions', () => {
         expect(
             (
                 widget('ha-ws-property-combobox') as HTMLElement & {
-                    items: string[];
+                    items: { value: string }[];
                 }
-            ).items,
+            ).items.map(({ value }) => value),
         ).toEqual(['on']);
         document.body.innerHTML = '';
         const attr = await mount(
@@ -586,9 +586,9 @@ describe('suggestions', () => {
         expect(
             (
                 attr.widget('ha-ws-property-combobox') as HTMLElement & {
-                    items: string[];
+                    items: { value: string }[];
                 }
-            ).items,
+            ).items.map(({ value }) => value),
         ).toEqual(['rainbow']);
     });
 

@@ -35,7 +35,6 @@ import {
 } from '../../utils/field-problems.js';
 import {
     acceptsString,
-    attributeNameSuggestions,
     constantConfig,
     durationConfig,
     DYNAMIC_SOURCES,
@@ -55,13 +54,19 @@ import {
     selectOptions,
     startingEntry,
     startingValue,
-    stateSuggestions,
     suggestConfig,
+    suggests,
     textConfig,
     widgetFor,
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
+import {
+    fieldSuggestions,
+    nameOf,
+    type Suggestion,
+    SUGGESTION_KINDS,
+} from '../../utils/suggestions.js';
 import { t } from '../../utils/translate.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
@@ -313,11 +318,13 @@ export class HaFieldForm extends LitElement {
 
     private _subscribe(): void {
         this._unsubscribe?.();
-        this._unsubscribe = this.serverId
-            ? getHaDataSource()?.subscribe(this.serverId, 'entities', () =>
-                  this.requestUpdate(),
-              )
-            : undefined;
+        this._unsubscribe = undefined;
+        const source = getHaDataSource();
+        if (!this.serverId || !source) return;
+        const unsubscribes = SUGGESTION_KINDS.map((kind) =>
+            source.subscribe(this.serverId, kind, () => this.requestUpdate()),
+        );
+        this._unsubscribe = () => unsubscribes.forEach((stop) => stop());
     }
 
     private _labelled: FieldSection[] = [];
@@ -331,17 +338,15 @@ export class HaFieldForm extends LitElement {
     }
 
     /** `undefined` for a selector with nothing to suggest from: a plain box. */
-    private _suggestions(field: FieldDef): string[] | undefined {
-        const { kind, config } = suggestConfig(field.selector);
-        const entities =
-            getHaDataSource()?.get(this.serverId, 'entities') ?? {};
-        if (kind === 'state') {
-            return stateSuggestions(config, this.entityIds, entities);
-        }
-        if (kind === 'attribute') {
-            return attributeNameSuggestions(config, this.entityIds, entities);
-        }
-        return undefined;
+    private _suggestions(field: FieldDef): Suggestion[] | undefined {
+        return fieldSuggestions(
+            suggestConfig(field.selector),
+            this.entityIds,
+            (kind) =>
+                this.serverId
+                    ? getHaDataSource()?.get(this.serverId, kind)
+                    : undefined,
+        );
     }
 
     /** The fields no targeted entity supports; none until the data is in. */
@@ -647,16 +652,19 @@ export class HaFieldForm extends LitElement {
                         this._onFixed(field, e.detail.value)}
                 ></${tag}>`;
             }
-            case 'suggest':
+            case 'suggest': {
+                const items = this._suggestions(field);
                 return html`<ha-ws-property-combobox
                     bare
                     data-control=${field.name}
                     .label=${field.label}
-                    .items=${this._suggestions(field)}
+                    .items=${items}
+                    .helper=${nameOf(value, items)}
                     .value=${String(value ?? '')}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-property-combobox>`;
+            }
             case 'template':
                 return html`<ha-ws-textarea-field
                     bare
@@ -702,6 +710,8 @@ export class HaFieldForm extends LitElement {
                     .type=${type}
                     .prefix=${prefix ?? ''}
                     .suffix=${suffix ?? ''}
+                    .suggest=${suggests(field.selector)}
+                    .items=${this._suggestions(field)}
                     .value=${value}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}

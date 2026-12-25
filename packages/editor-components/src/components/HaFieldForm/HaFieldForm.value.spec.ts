@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
+/* eslint-disable camelcase -- Home Assistant's wire format */
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
 import type { FieldSection, FieldValue } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
@@ -648,6 +650,89 @@ describe('editing a media list', () => {
             list()!.shadowRoot!.querySelector('ha-ws-editable-list'),
         ).toBeNull();
         expect(el.value).toEqual(stored(value));
+        expect(changes).toEqual([]);
+    });
+});
+
+describe('a config entry field', () => {
+    const entrySchema: FieldSection[] = [
+        {
+            label: '',
+            fields: [
+                {
+                    name: 'entry',
+                    label: 'Entry',
+                    required: true,
+                    selector: { config_entry: { integration: 'hue' } },
+                },
+            ],
+        },
+    ];
+
+    it('shows the title of the stored entry once the entries arrive', async () => {
+        const fake = installFakeHaDataSource();
+        const { el, changes } = await mount(
+            { entry: { type: 'value', value: 'e1' } },
+            entrySchema,
+        );
+        el.serverId = 's1';
+        await el.updateComplete;
+        const box = el.shadowRoot!.querySelector('ha-ws-property-combobox')!;
+        expect(box.helper).toBe('');
+
+        fake.set('s1', 'configEntries', [
+            { id: 'e1', name: 'Attic', domain: 'hue' },
+        ]);
+        await el.updateComplete;
+        expect(box.helper).toBe('Attic');
+        expect(box.value).toBe('e1');
+        expect(changes).toEqual([]);
+
+        el.remove();
+        expect(fake.listenerCount('s1', 'configEntries')).toBe(0);
+    });
+});
+
+describe('a statistic field with multiple', () => {
+    it('keeps every stored id, in a box each, with its name', async () => {
+        const fake = installFakeHaDataSource();
+        const { el, changes } = await mount(
+            { ids: { type: 'value', value: ['sensor.a', 'other:b'] } },
+            [
+                {
+                    label: '',
+                    fields: [
+                        {
+                            name: 'ids',
+                            label: 'IDs',
+                            required: true,
+                            selector: { statistic: { multiple: true } },
+                        },
+                    ],
+                },
+            ],
+        );
+        el.serverId = 's1';
+        fake.set('s1', 'entities', {
+            'sensor.a': {
+                entity_id: 'sensor.a',
+                state: '1',
+                attribute_names: ['state_class'],
+                attributes: { friendly_name: 'Power' },
+            },
+        });
+        await el.updateComplete;
+        const list = el.shadowRoot!.querySelector('ha-ws-text-list')!;
+        await list.updateComplete;
+        const rows = list.shadowRoot!.querySelector('ha-ws-editable-list')!;
+        await rows.updateComplete;
+        const boxes = [
+            ...rows.shadowRoot!.querySelectorAll('ha-ws-property-combobox'),
+        ];
+        expect(boxes.map(({ value, helper }) => [value, helper])).toEqual([
+            ['sensor.a', 'Power'],
+            ['other:b', ''],
+        ]);
         expect(changes).toEqual([]);
     });
 });

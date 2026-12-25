@@ -642,3 +642,42 @@ test('action: Cancel restores stored Data after a conversion', async ({
     await cancel(editor);
     expect(await exportNode(editor, 'action-targets')).toEqual(before);
 });
+
+test('action suggests config entries by title and stores the id', async ({
+    editor,
+}) => {
+    await editor.route('**/homeassistant/configEntries/**', (route) =>
+        route.fulfill({
+            json: {
+                choices: [
+                    { id: 'e1', name: 'Attic', domain: 'hue' },
+                    { id: 'e2', name: 'Mailbox', domain: 'imap' },
+                ],
+            },
+        }),
+    );
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: {
+                    entry: {
+                        name: 'Entry',
+                        required: true,
+                        selector: { config_entry: { integration: 'hue' } },
+                    },
+                },
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const entry = editor.locator('#action-fields [data-control="entry"]');
+    await entry.locator('input').click();
+    await expect(entry.getByRole('option')).toHaveCount(1);
+    await entry.getByRole('option', { name: /Attic/ }).click();
+    await expect(entry.locator('#helper')).toHaveText('Attic');
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        actionFields: { entry: { type: 'value', value: 'e1' } },
+    });
+});

@@ -7,20 +7,28 @@ import {
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { type ConfigServerEditorNodeProperties } from '../nodes/config-server/editor';
-import { changeEvent, changes, getProperties, getStore } from './data';
+import {
+    changeEvent,
+    changes,
+    getProperties,
+    getStore,
+    type StoreKind,
+} from './data';
+import { getServerChoices, isChoiceKind } from './haChoices';
 import { getEntityIcons } from './haIcons';
 
 declare const RED: EditorRED;
 
 // The lib's view of the comms stores (ADR 0001): the editor's only source of
-// Home Assistant data for its components. Icons load on demand.
+// Home Assistant data for its components. Icons and choice lists
+// load on demand.
 const source: HaDataSource = {
     get<K extends HaDataKind>(serverId: string, kind: K) {
-        return (
-            kind === 'icons'
-                ? getEntityIcons(serverId)
-                : getStore(serverId, kind as Exclude<HaDataKind, 'icons'>)
-        ) as HaDataMap[K] | undefined;
+        let data: unknown;
+        if (kind === 'icons') data = getEntityIcons(serverId);
+        else if (isChoiceKind(kind)) data = getServerChoices(serverId, kind);
+        else data = getStore(serverId, kind as StoreKind);
+        return data as HaDataMap[K] | undefined;
     },
 
     subscribe(serverId, kind, cb) {

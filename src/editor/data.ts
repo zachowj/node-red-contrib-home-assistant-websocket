@@ -1,3 +1,4 @@
+import type { HaChoiceKind } from '@ha-websocket/editor-components/ha-data-source';
 import { HassServices } from 'home-assistant-js-websocket';
 
 import { getSortedPropertyPaths } from '../helpers/properties';
@@ -49,9 +50,12 @@ const entitySnapshots = new Set<string>();
 // deltas arrive throttled by the server, so at most one event per second.
 export const changes = new EventTarget();
 
-// `icons` aren't a comms store: they load on demand (haIcons.ts)
-export const changeEvent = (serverId: string, kind: StoreKind | 'icons') =>
-    `${kind}/${serverId}`;
+// `icons` and the choice lists aren't comms stores: they load on demand
+// (haIcons.ts, haChoices.ts)
+export const changeEvent = (
+    serverId: string,
+    kind: StoreKind | HaChoiceKind | 'icons',
+) => `${kind}/${serverId}`;
 
 function changed(serverId: string, kind: StoreKind) {
     changes.dispatchEvent(new Event(changeEvent(serverId, kind)));
