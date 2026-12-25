@@ -31,6 +31,15 @@ export interface OutputValue {
     outputProperties?: OutputProperty[];
 }
 
+/**
+ * A node's list of outputs, each a native `<details>` panel with a title, a
+ * condition tree (`<ha-ws-conditions-editor>`) and an output mode. Custom mode
+ * adds an `<ha-ws-output-properties>` list.
+ *
+ * `getValues()`, `setValues()` and `value` work with jQuery's `.val()`.
+ *
+ * Tag: `<ha-ws-conditions-node-editor>`
+ */
 export class HaConditionsNodeEditor extends LitElement {
     static styles = css`
         :host {

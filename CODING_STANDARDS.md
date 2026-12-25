@@ -27,6 +27,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 - **Build controller tests on the harnesses in `test/helpers/`** (`controllerTestHarness.ts`, `outputPropertiesHarness.ts`, `inputSchema.ts`). Mock with `vitest-mock-extended`, and HTTP with `nock`.
 - **Give every node on a fixture flow tab the round-trip check:** a new node gets a fixture at its latest migration version, and a new lib component gets added to `tray-check/`.
+- **Add a `check:ha` exception (`scripts/check-ha/exceptions.ts`) only after confirming that the field's widget can hold every value its selector allows**, such as a list for `multiple`. Otherwise fix the widget. The `reason` says why the difference is harmless.
 
 ## Docs and commits
 

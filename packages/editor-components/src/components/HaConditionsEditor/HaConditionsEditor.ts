@@ -85,6 +85,23 @@ interface OpenMenu {
     focus: 'first' | 'last';
 }
 
+/**
+ * A recursive editor for a tree of and/or/not groups and conditions, stored as
+ * the events: state node stores it. Conditions move between groups by drag and
+ * drop (Sortable.js).
+ *
+ * Condition types are schemas: `conditionTypes` takes the built-in names
+ * (`entity`, `context`, `jsonata`) or full `ConditionType` objects, and
+ * `valueTypes` the types a value can have. `server-id` feeds the entity picker
+ * and the property suggestions. A node editor validates the stored tree with
+ * `isValidConditions(root, types)`.
+ *
+ * `getValues()`, `setValues()` and `value` work with jQuery's `.val()`.
+ *
+ * Tag: `<ha-ws-conditions-editor>`
+ *
+ * @fires conditions-changed - `{conditions}`, without the internal ids
+ */
 export class HaConditionsEditor extends LitElement {
     // Shared clipboard across all instances for cross-component copy/paste
     private static _sharedClipboard: {
