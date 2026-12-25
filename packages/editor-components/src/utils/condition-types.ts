@@ -9,7 +9,10 @@ import {
 } from './condition-utils.js';
 import { t } from './translate.js';
 
-/** A fixed choice, stored under `key`. */
+/**
+ * A fixed choice, stored under `key`. With one option there is no control, only
+ * the stored value.
+ */
 export interface SelectFieldDef {
     type: 'select';
     key: 'state';
@@ -108,6 +111,24 @@ export function operatorValueCount(
         : undefined;
 }
 
+/** The built-in Context type, for a node that reads other sources too. */
+export function contextConditionType(
+    sources: string[] = ['flow', 'global'],
+): ConditionType {
+    return {
+        value: 'context',
+        label: t('conditions.type.context'),
+        fields: [
+            {
+                type: 'typed-property',
+                label: t('conditions.field.property'),
+                types: sources,
+            },
+            { type: 'comparison' },
+        ],
+    };
+}
+
 /** A function, so the labels are in the editor's language when called. */
 const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
     entity: () => ({
@@ -123,18 +144,7 @@ const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
             { type: 'comparison', cast: true },
         ],
     }),
-    context: () => ({
-        value: 'context',
-        label: t('conditions.type.context'),
-        fields: [
-            {
-                type: 'typed-property',
-                label: t('conditions.field.property'),
-                types: ['flow', 'global'],
-            },
-            { type: 'comparison' },
-        ],
-    }),
+    context: () => contextConditionType(),
     jsonata: () => ({
         value: 'jsonata',
         label: t('conditions.type.jsonata'),
@@ -154,6 +164,13 @@ export function resolveConditionTypes(
             ? BUILTIN_TYPES[type as BuiltinConditionType]()
             : { value: type, label: type, fields: [] };
     });
+}
+
+export function findType(
+    types: readonly ConditionType[],
+    value: string,
+): ConditionType | undefined {
+    return types.find((type) => type.value === value);
 }
 
 function compiles(pattern: string): boolean {
@@ -213,11 +230,46 @@ export function isValidConditions(
         if (isLogicalCondition(condition)) {
             return condition.conditions.every(isValid);
         }
-        const type = resolved.find((r) => r.value === condition.condition);
+        const type = findType(resolved, condition.condition);
         return (
             type?.fields.every((field) => isValidField(field, condition)) ??
             true
         );
     };
     return isValid(root);
+}
+
+/** A leaf with no `state` reads the current one, which is stored as `new`. */
+export const CURRENT_STATE = 'new';
+
+/**
+ * Whether these types and value types offer everything a tree uses: condition
+ * types, state choices, Context sources and value types, disabled conditions
+ * included. A type with no state choice offers the current state only.
+ */
+export function isOffered(
+    condition: ConditionNode,
+    types: readonly ConditionType[],
+    valueTypes: readonly string[],
+): boolean {
+    if (isLogicalCondition(condition)) {
+        return condition.conditions.every((child) =>
+            isOffered(child, types, valueTypes),
+        );
+    }
+    const type = findType(types, condition.condition);
+    if (!type) return false;
+
+    const select = type.fields.find((field) => field.type === 'select');
+    const states = select?.options.map((o) => o.value) ?? [CURRENT_STATE];
+    const sources = type.fields.find(
+        (field) => field.type === 'typed-property',
+    )?.types;
+    const { state = CURRENT_STATE, propertyType, values = [] } = condition;
+
+    return (
+        states.includes(state) &&
+        (!sources || !propertyType || sources.includes(propertyType)) &&
+        values.every(({ valueType }) => valueTypes.includes(valueType))
+    );
 }

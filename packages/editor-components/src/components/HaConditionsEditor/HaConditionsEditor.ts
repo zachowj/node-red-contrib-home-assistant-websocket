@@ -21,6 +21,8 @@ import {
     CASTS,
     type ConditionFieldDef,
     type ConditionType,
+    findType,
+    isOffered,
     OPERATORS,
     operatorValueCount,
     resolveConditionTypes,
@@ -98,6 +100,11 @@ interface OpenMenu {
  * suggests only its properties, or those of every entity when it is empty or
  * names no known entity, such as a mustache template. A node editor validates the stored tree with
  * `isValidConditions(root, types)`.
+ *
+ * The editors share a clipboard. Paste is disabled where the copied condition,
+ * or anything in it, uses a condition type, state choice, Context source or
+ * value type the instance doesn't offer. A type with no state choice offers the
+ * current state only.
  *
  * `getValues()`, `setValues()` and `value` work with jQuery's `.val()`.
  *
@@ -762,7 +769,7 @@ export class HaConditionsEditor extends LitElement {
      * @param conditionType The type of condition to create
      */
     private _addConditionOfType(path: ConditionPath, conditionType: string) {
-        const type = this._types.find((c) => c.value === conditionType);
+        const type = findType(this._types, conditionType);
         const condition: Record<string, unknown> = {
             id: generateId(),
             condition: conditionType,
@@ -1602,13 +1609,49 @@ export class HaConditionsEditor extends LitElement {
             ...(isRoot ? [] : [item('duplicate')]),
             item('copy'),
             ...(isRoot ? [] : [item('cut')]),
-            ...(HaConditionsEditor._sharedClipboard ? [item('paste')] : []),
+            ...(HaConditionsEditor._sharedClipboard
+                ? [item('paste', this._pasteRestriction())]
+                : []),
             ...(isRoot ? [] : [item('delete', { danger: true })]),
             // An empty root still has a menu when there is something to paste
             ...(isRoot && this._internalConditions.conditions.length
                 ? [item('deleteAll', { danger: true })]
                 : []),
         ];
+    }
+
+    /** Why what is on the clipboard can't be pasted here, if it can't. */
+    private _pasteRestriction(): Partial<MenuItem> | undefined {
+        const clipboard = HaConditionsEditor._sharedClipboard;
+        const valueTypes = this.valueTypes.map((type) =>
+            typeof type === 'string' ? type : type.value,
+        );
+        return !clipboard ||
+            isOffered(clipboard.condition, this._types, valueTypes)
+            ? undefined
+            : { disabledReason: t('menu.pasteUnsupported') };
+    }
+
+    /**
+     * Gives the leaves of a pasted tree the fixed choices they lack, as one
+     * copied from a node without the choice does.
+     */
+    private _withChoices(node: ConditionNode): ConditionNode {
+        if (isLogicalCondition(node)) {
+            return {
+                ...node,
+                conditions: node.conditions.map((c) => this._withChoices(c)),
+            };
+        }
+        // Paste is disabled for a type the node doesn't offer
+        const { fields } = findType(this._types, node.condition)!;
+        return Object.assign(
+            {},
+            ...fields
+                .filter((field) => field.type === 'select')
+                .map((field) => this._initialKeys(field)),
+            node,
+        ) as BaseCondition;
     }
 
     private _onMenuSelect(e: CustomEvent<MenuSelectDetail>) {
@@ -1660,7 +1703,7 @@ export class HaConditionsEditor extends LitElement {
         const condition = getConditionAtPath(this._internalConditions, path);
         if (!condition || isLogicalCondition(condition)) return false;
 
-        const type = this._types.find((c) => c.value === condition.condition);
+        const type = findType(this._types, condition.condition);
         return (
             !this._showsCast(condition) &&
             !!type?.fields.some(
@@ -1821,7 +1864,7 @@ export class HaConditionsEditor extends LitElement {
             return newNode;
         };
 
-        const newCondition = assignNewIds(pastedCondition);
+        const newCondition = assignNewIds(this._withChoices(pastedCondition));
 
         // If the target path is a logical group, add into it; otherwise, paste after the target condition
         const target = getConditionAtPath(this._internalConditions, path);
@@ -2081,9 +2124,10 @@ export class HaConditionsEditor extends LitElement {
     ): TemplateResult {
         const id = `${condition.id}-${field.type}`;
         // A type without an entity field tests the node's own
-        const hasEntity = this._types
-            .find((c) => c.value === condition.condition)
-            ?.fields.some(({ type }) => type === 'entity');
+        const hasEntity = findType(
+            this._types,
+            condition.condition,
+        )?.fields.some(({ type }) => type === 'entity');
         const entityId = hasEntity ? condition.entity : this.nodeEntityId;
         switch (field.type) {
             case 'select':
@@ -2349,9 +2393,7 @@ export class HaConditionsEditor extends LitElement {
 
         if (!freshCondition) return html``;
 
-        const type = this._types.find(
-            (c) => c.value === freshCondition.condition,
-        );
+        const type = findType(this._types, freshCondition.condition);
         const conditionId = freshCondition.id ?? '';
 
         const rowClasses = {

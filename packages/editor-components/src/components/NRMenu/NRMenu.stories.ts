@@ -16,7 +16,7 @@ const ITEMS = [
 const meta: Meta = {
     title: 'Extended Components/NRMenu',
     component: 'ha-ws-menu',
-    args: { onSelect: fn() },
+    args: { items: ITEMS, onSelect: fn() },
     render: (args) => {
         const menuOf = (e: Event) =>
             (e.currentTarget as HTMLElement).nextElementSibling as NRMenu;
@@ -28,7 +28,7 @@ const meta: Meta = {
 
         return html`<button type="button" @click=${toggle}>Actions</button>
             <ha-ws-menu
-                .items=${ITEMS}
+                .items=${args.items}
                 @menu-select=${(e: CustomEvent<MenuSelectDetail>) =>
                     args.onSelect(e.detail.value)}
             ></ha-ws-menu>`;
@@ -67,5 +67,33 @@ export const Open: StoryObj = {
         await waitFor(() =>
             expect(shadow(menu, '[role="menuitem"].danger')).toBeVisible(),
         );
+    },
+};
+
+export const DisabledItem: StoryObj = {
+    args: {
+        items: [
+            { value: 'copy', label: 'Copy' },
+            {
+                value: 'paste',
+                label: 'Paste',
+                disabledReason: 'Not supported by this node',
+            },
+        ],
+    },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const menu = host<NRMenu>(canvasElement, 'ha-ws-menu');
+        await userEvent.click(canvasElement.querySelector('button')!);
+        await waitFor(() =>
+            expect(shadow(menu, '[aria-disabled="true"]')).toBeVisible(),
+        );
+        const paste = shadow<HTMLButtonElement>(menu, '[aria-disabled="true"]');
+        await expect(paste).toHaveTextContent('Not supported by this node');
+
+        // It takes focus, so its reason is read, but it can't be selected
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+        await expect(menu.shadowRoot?.activeElement).toBe(paste);
+        await expect(args.onSelect).not.toHaveBeenCalled();
+        await expect(menu.open).toBe(true);
     },
 };

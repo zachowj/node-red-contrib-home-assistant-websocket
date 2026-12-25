@@ -588,6 +588,72 @@ export const PasteScroll: Story = {
     `,
 };
 
+/** The first editor has a choice the second, a node's with no old state, lacks. */
+export const PasteUnsupported: Story = {
+    render: () => {
+        const old = {
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'trigger_entity',
+                    state: 'old',
+                    property: 'state',
+                    operator: 'is',
+                    values: [{ value: 'on', valueType: 'str' }],
+                },
+            ],
+        };
+        return html`
+            <ha-ws-conditions-editor
+                server-id="server"
+                .conditionTypes=${[triggerType]}
+                .conditions=${old}
+            ></ha-ws-conditions-editor>
+            <ha-ws-conditions-editor
+                server-id="server"
+                .conditionTypes=${[nodeEntityType]}
+                .conditions=${{
+                    condition: 'and',
+                    conditions: [
+                        {
+                            condition: 'trigger_entity',
+                            property: 'state',
+                            operator: 'is',
+                            values: [{ value: 'on', valueType: 'str' }],
+                        },
+                    ],
+                }}
+            ></ha-ws-conditions-editor>
+        `;
+    },
+    play: async ({ canvasElement, userEvent }) => {
+        const source = editor(canvasElement);
+        const target = host<HaConditionsEditor>(
+            canvasElement,
+            'ha-ws-conditions-editor',
+            1,
+        );
+        const openMenu = (el: HaConditionsEditor) =>
+            userEvent.click(
+                rows(el)[0].querySelector<HTMLElement>('.menu-button')!,
+            );
+
+        await openMenu(source);
+        await userEvent.click(await waitFor(() => menuItem(source, 'Copy')));
+        await openMenu(target);
+
+        const paste = await waitFor(() =>
+            shadow<HTMLElement>(
+                shadow(target, 'ha-ws-menu'),
+                '[aria-disabled="true"]',
+            ),
+        );
+        await expect(paste).toHaveTextContent('Not supported by this node');
+        await userEvent.click(paste, { pointerEventsCheck: 0 });
+        await expect(rows(target)).toHaveLength(1);
+    },
+};
+
 export const FullDemo: Story = {
     parameters: { layout: 'fullscreen' },
     render: () =>

@@ -14,7 +14,8 @@
       "deleteAll": "Delete all",
       "duplicate": "Duplicate",
       "more": "More options",
-      "paste": "Paste"
+      "paste": "Paste",
+      "pasteUnsupported": "Not supported by this node"
     },
     "list": {
       "dragHandle": "Drag to reorder, or press Alt+Up or Alt+Down",
