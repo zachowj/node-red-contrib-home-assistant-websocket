@@ -70,7 +70,7 @@ export default abstract class BidirectionalIntegration<
     }
 
     protected async onNodeClose(removed: boolean, done: NodeDone) {
-        this.registered = false;
+        this.forgetRegistration();
         if (this.isIntegrationLoaded) {
             try {
                 await this.unregister();
