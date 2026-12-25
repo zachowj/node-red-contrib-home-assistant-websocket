@@ -1,5 +1,10 @@
 {
   "ha-action": {
+    "convert": {
+      "button": "Convert to fields",
+      "nothing": "No key in Data can move into an action field.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes."
+    },
     "error": {
       "domain_service_deprecated": "The domain and service input properties are deprecated and will be removed in version 1.0. Please use the action property instead.",
       "entity_id_target_data": "Entity ID is required to be in the data property for this action. Please add the entity ID to the data property. This will stop working in version 1.0.",

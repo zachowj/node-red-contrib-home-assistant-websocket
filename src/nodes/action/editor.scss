@@ -106,6 +106,27 @@ dialog.ha-action-import {
     }
 }
 
+// under Data's input, in line with it; the reason wraps beside the button
+.ha-action-convert {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -8px 0 12px 104px;
+
+    &[hidden] {
+        display: none;
+    }
+
+    button {
+        flex: none;
+    }
+}
+
+#ha-action-convert-reason {
+    font-size: 0.85em;
+    opacity: 0.8;
+}
+
 // the data override, merge context and template tags, folded away
 .ha-action-advanced {
     margin-bottom: 12px;

@@ -60,10 +60,18 @@ export interface ParseOptions {
 export type ImportResult =
     { ok: true; call: ImportedCall } | { ok: false; error: ImportError };
 
-const isTemplated = (value: unknown): boolean => {
+export const isTemplated = (value: unknown): boolean => {
     const text = JSON.stringify(value) ?? '';
     return text.includes('{{') || text.includes('{%');
 };
+
+/** An action's fields by name, the keys a data key can match. */
+export const fieldsByName = (schema: FieldSection[] | undefined) =>
+    new Map(
+        (schema ?? []).flatMap((section) =>
+            section.fields.map((field) => [field.name, field] as const),
+        ),
+    );
 
 /** Sets an own key, so that a key such as `__proto__` stays plain data. */
 const put = (target: Record<string, unknown>, key: string, value: unknown) =>
@@ -184,12 +192,7 @@ export function parseActionCall(
         }
     }
 
-    const schema = schemaFor(name);
-    const known = new Map(
-        (schema ?? []).flatMap((section) =>
-            section.fields.map((field) => [field.name, field] as const),
-        ),
-    );
+    const known = fieldsByName(schemaFor(name));
     if (isPlainObject(stepKeys.data)) {
         for (const [key, value] of Object.entries(stepKeys.data)) {
             const field = known.get(key);

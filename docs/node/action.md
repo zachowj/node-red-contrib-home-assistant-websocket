@@ -127,6 +127,24 @@ This, Merge Context and the alternate template tags option sit under **Advanced*
 
 JSON object to pass along, on top of the action fields. A key set in data overrides the action field of the same name.
 
+#### Convert to fields
+
+When JSON data isn't empty, a **Convert to fields** button shows under it. It moves each key that names a field of the action into that field, ticks it, and replaces the value the form held, so the node sends the same call as before. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression. `media_content_id` and `media_content_type` move into the `media` field when data, or data with the field's fixed value, gives both. Use Cancel to undo.
+
+These keys stay in data:
+
+- A key that names no field of the action. `entity_id` and other target keys aren't turned into targets.
+- A value containing `{{` or `{%`, or `<%` with the alternative template tags on.
+- `null`.
+- A string for a boolean field (also `"true"` and `"false"`), for a field that takes several values (it isn't split on commas), or for a target, location, media, file, duration or colour field.
+- A string for a number field that isn't a number, or would be written differently as one, such as `"50.0"`.
+- A value that isn't one of a dropdown's options, unless it takes custom values.
+- A value of another type than the field takes, such as a number for a text field.
+- A list holding one item for a field the action takes a single value for, such as `chat_id` of `telegram_bot.delete_message`.
+- `media` together with `media_content_id` or `media_content_type`.
+
+The button is disabled, with the reason beside it, when data isn't valid JSON (for example a template outside quotes) or no key can move, including when no action is picked or its fields aren't known. JSONata data has no button.
+
 ### Merge Context
 
 - Type: `string`

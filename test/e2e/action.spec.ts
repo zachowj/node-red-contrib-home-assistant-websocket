@@ -5,6 +5,7 @@ import {
     done,
     expectAligned,
     expectFullWidth,
+    expectTrayClosed,
     exportNode,
     openNode,
     seedCommsStores,
@@ -25,6 +26,15 @@ const publishServices = (editor: Page, services: object) =>
             }),
         );
     }, services);
+
+async function cancel(editor: Page) {
+    // Node-RED's own pop-ups cover the tray's buttons
+    await editor.addStyleTag({
+        content: '#red-ui-notifications { display: none !important; }',
+    });
+    await editor.locator('#node-dialog-cancel').click();
+    await expectTrayClosed(editor);
+}
 
 async function openAdvanced(editor: Page) {
     await editor.locator('#action-advanced > summary').click();
@@ -525,4 +535,96 @@ test('action marks the fields Data sets as it is typed, retyped and imported', a
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await dialog.getByRole('button', { name: 'Replace' }).click();
     await expect(marker).toHaveText('Set in Data');
+});
+
+test('action converts Data into fields, and Cancel undoes it', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    await openAdvanced(editor);
+    const input = editor.locator('#node-input-data input');
+    const row = editor.locator('#ha-action-convert-row');
+    const button = editor.locator('#ha-action-convert');
+    const reason = editor.locator('#ha-action-convert-reason');
+    const marker = editor.locator('#action-fields .set-in-data');
+    const number = editor.locator('#action-fields ha-ws-number-field input');
+
+    // JSONata, then blank JSON: no button
+    await expect(row).toBeHidden();
+    await input.fill('{"brightness_pct": 5}');
+    await expect(row).toBeHidden();
+    await editor.locator('#node-input-data').evaluate((el) => {
+        (el as NRTypedInput).type = 'json';
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await expect(button).toBeEnabled();
+    await input.fill('  ');
+    await expect(row).toBeHidden();
+    await input.fill('{"brightness_pct": {{ level }}}');
+    await expect(button).toBeDisabled();
+    await expect(reason).toContainText("isn't valid JSON");
+    await input.fill('{"effect": "x"}');
+    await expect(button).toBeDisabled();
+    await expect(reason).toContainText('No key');
+
+    const data = '{"brightness_pct": "50", "effect": "{{ x }}"}';
+    await input.fill(data);
+    await button.click();
+    await expect(input).toHaveValue('{  "effect": "{{ x }}"}');
+    await expect(number).toHaveValue('50');
+    await expect(marker).toHaveCount(0);
+    await expect(button).toBeDisabled();
+
+    await cancel(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        data: '',
+        actionFields: {},
+    });
+
+    await openNode(editor, 'action-default');
+    await openAdvanced(editor);
+    await editor.locator('#node-input-data').evaluate((el, data) => {
+        const typed = el as NRTypedInput;
+        typed.type = 'json';
+        typed.value = data;
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+    }, data);
+    await button.click();
+    await done(editor);
+    const converted = {
+        data: '{\n  "effect": "{{ x }}"\n}',
+        dataType: 'json',
+        actionFields: { brightness_pct: { type: 'value', value: 50 } },
+    };
+    expect(await exportNode(editor, 'action-default')).toMatchObject(converted);
+
+    await openNode(editor, 'action-default');
+    await expect(button).toBeDisabled();
+    await expect(number).toHaveValue('50');
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject(converted);
+});
+
+test('action: Cancel restores stored Data after a conversion', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: { brightness: { selector: { number: {} } } },
+                target: {},
+            },
+        },
+    });
+    const before = await exportNode(editor, 'action-targets');
+    await openNode(editor, 'action-targets');
+    // stored JSON Data shows the button as the tray opens
+    await editor.locator('#ha-action-convert').click();
+    await expect(editor.locator('#node-input-data input')).toHaveValue('');
+    await expect(editor.locator('#ha-action-convert-row')).toBeHidden();
+    await cancel(editor);
+    expect(await exportNode(editor, 'action-targets')).toEqual(before);
 });

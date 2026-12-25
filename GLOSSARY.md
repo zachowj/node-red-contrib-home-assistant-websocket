@@ -62,6 +62,10 @@ _Avoid_: scrub (the Scrubber can run a flow upgrade, but scrubbing is removing s
 
 ## Actions
 
+**Convert to fields**:
+Moving the keys of an action node's data into its **Action fields** so that it sends the same call, done in the editor when the user asks. It is not a **Conversion**, which is part of a **Flow upgrade**.
+_Avoid_: conversion (for this)
+
 **Action field**:
 One named input of a Home Assistant action, as Home Assistant describes it, such as `brightness_pct` of `light.turn_on`.
 _Avoid_: service field, parameter, property

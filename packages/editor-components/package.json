@@ -17,6 +17,9 @@
       "template": [
         "./src/utils/template.ts"
       ],
+      "field-values": [
+        "./src/utils/field-values.ts"
+      ],
       "components/*": [
         "./src/components/*"
       ]
@@ -27,6 +30,7 @@
     "./components/*": "./src/components/*.ts",
     "./styles": "./src/styles/nrwc-variables.css",
     "./field-schema": "./src/utils/field-schema.ts",
+    "./field-values": "./src/utils/field-values.ts",
     "./field-labels": "./src/utils/field-labels.ts",
     "./field-problems": "./src/utils/field-problems.ts",
     "./define-element": "./src/utils/define-element.ts",

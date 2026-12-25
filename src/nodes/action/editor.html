@@ -49,6 +49,16 @@
                 style="flex: 1 1 0%"
             ></ha-ws-typed-input>
         </ha-ws-compound-field>
+        <div id="ha-action-convert-row" class="ha-action-convert" hidden>
+            <button
+                type="button"
+                id="ha-action-convert"
+                class="red-ui-button red-ui-button-small"
+                aria-describedby="ha-action-convert-reason"
+                data-i18n="ha-action.convert.button"
+            ></button>
+            <span id="ha-action-convert-reason"></span>
+        </div>
         <input type="hidden" id="node-input-dataType" />
 
         <div class="form-row checkbox-option" id="mustacheAltTags">
