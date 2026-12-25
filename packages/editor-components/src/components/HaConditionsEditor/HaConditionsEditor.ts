@@ -56,7 +56,11 @@ export type {
     ConditionType,
 } from '../../utils/condition-types.js';
 // what a node editor's validation needs, from the module it imports
-export { isValidConditions } from '../../utils/condition-types.js';
+export {
+    contextConditionType,
+    CURRENT_STATE,
+    isValidConditions,
+} from '../../utils/condition-types.js';
 
 /** What a typed input reports. */
 type TypedValue = { type: string; value: string };
@@ -98,7 +102,8 @@ interface OpenMenu {
  * and the property suggestions. `node-entity-id` is the one entity a node is set
  * to read: the property field of a type with no entity field of its own
  * suggests only its properties, or those of every entity when it is empty or
- * names no known entity, such as a mustache template. A node editor validates the stored tree with
+ * names no known entity, such as a mustache template. A select field with one
+ * option has no control, and new conditions store that option. A node editor validates the stored tree with
  * `isValidConditions(root, types)`.
  *
  * The editors share a clipboard. Paste is disabled where the copied condition,
@@ -2131,6 +2136,8 @@ export class HaConditionsEditor extends LitElement {
         const entityId = hasEntity ? condition.entity : this.nodeEntityId;
         switch (field.type) {
             case 'select':
+                // Nothing to choose; a new condition still stores the option
+                if (field.options.length === 1) return html`${nothing}`;
                 return this._renderSelect(
                     `${id}-${field.key}`,
                     field.label,

@@ -1,7 +1,6 @@
 import { expect, type Page } from '@playwright/test';
 
 import {
-    box,
     done,
     expectAligned,
     expectFullWidth,
@@ -110,17 +109,128 @@ for (const node of nodes) {
     });
 }
 
-test('the If State clear button ends the row, clear of its label', async ({
-    editor,
-}) => {
-    await openNode(editor, 'poll-state-jsonata');
-    const row = '.form-row:has(#node-input-ifState)';
-    const rowBox = await box(editor, row);
-    const select = await box(editor, '#node-input-ifStateOperator');
-    const clear = await box(editor, '#clearIfState');
+test.describe('poll state conditions', () => {
+    const editorId = '#poll-state-conditions';
 
-    expect(clear.x).toBeGreaterThan(select.x + select.width);
-    expect(clear.x + clear.width).toBeLessThanOrEqual(
-        rowBox.x + rowBox.width + 1,
-    );
+    async function addCondition(editor: Page, type: string): Promise<void> {
+        const conditions = editor.locator(editorId);
+        await conditions
+            .getByRole('button', { name: '+ Add Condition' })
+            .click();
+        await conditions.getByRole('menuitem', { name: type }).click();
+    }
+
+    test('offers its condition and value types', async ({ editor }) => {
+        await openNode(editor, 'poll-state-default');
+        const conditions = editor.locator(editorId);
+        await conditions
+            .getByRole('button', { name: '+ Add Condition' })
+            .click();
+        await expect(conditions.getByRole('menuitem')).toHaveText([
+            'Node entity',
+            'Entity State',
+            'Context',
+            'JSONata',
+        ]);
+        await conditions.getByRole('menuitem', { name: 'Node entity' }).click();
+
+        // no current or previous state to choose
+        await expect(
+            conditions.getByRole('combobox', { name: 'State' }),
+        ).toHaveCount(0);
+        await conditions
+            .locator('ha-ws-typed-input .type-select')
+            .getByRole('button')
+            .click();
+        const types = await conditions
+            .locator('ha-ws-typed-input [role="option"]')
+            .evaluateAll((options) =>
+                options.map((o) => o.getAttribute('data-value')),
+            );
+        expect(types).toEqual([
+            'str',
+            'num',
+            'bool',
+            'jsonata',
+            'flow',
+            'global',
+            'entity',
+        ]);
+    });
+
+    test('has two labelled outputs once there is a condition', async ({
+        editor,
+    }) => {
+        const id = 'poll-state-default';
+        await seedCommsStores(editor);
+        await openNode(editor, id);
+        await addCondition(editor, 'Node entity');
+        await editor.locator(`${editorId} ha-ws-typed-input input`).fill('on');
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({
+            outputs: 2,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'state',
+                        operator: 'is',
+                        values: [{ value: 'on', valueType: 'str' }],
+                    },
+                ],
+            },
+        });
+        const labels = await editor.evaluate((id) => {
+            const node = (window as any).RED.nodes.node(id);
+            return [0, 1].map((i) => node._def.outputLabels.call(node, i));
+        }, id);
+        expect(labels).toEqual(['conditions pass', 'conditions fail']);
+    });
+
+    test('keeps two outputs for a disabled condition and one for none', async ({
+        editor,
+    }) => {
+        const id = 'poll-state-jsonata';
+        await openNode(editor, id);
+        const conditions = editor.locator(editorId);
+        await conditions.evaluate((el: any) => {
+            el.conditions = {
+                condition: 'and',
+                conditions: [
+                    { condition: 'jsonata', expression: '1', enabled: false },
+                ],
+            };
+        });
+        await done(editor);
+        expect(await exportNode(editor, id)).toMatchObject({ outputs: 2 });
+
+        await openNode(editor, id);
+        await conditions.evaluate((el: any) => {
+            el.conditions = { condition: 'and', conditions: [] };
+        });
+        await done(editor);
+        expect(await exportNode(editor, id)).toMatchObject({ outputs: 1 });
+    });
+
+    test('Node entity property suggestions follow the entity picker', async ({
+        editor,
+    }) => {
+        await seedCommsStores(editor);
+        await openNode(editor, 'poll-state-default');
+        await addCondition(editor, 'Node entity');
+        const property = editor.locator(`${editorId} ha-ws-property-combobox`);
+        const nodeEntityId = () =>
+            editor
+                .locator(editorId)
+                .evaluate((el: any) => el.nodeEntityId as string);
+        await expect(property).toBeVisible();
+        expect(await nodeEntityId()).toBe('sensor.kitchen_temperature');
+
+        await pickEntity(editor, '#node-input-entityId', 'Front door');
+
+        expect(await nodeEntityId()).toBe('binary_sensor.front_door');
+    });
 });

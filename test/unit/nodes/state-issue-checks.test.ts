@@ -96,7 +96,6 @@ describe('entity existence checks', () => {
 describe('deprecated state_type', () => {
     const cases: [string, Check, Record<string, unknown>][] = [
         ['current-state', currentStateCheck, { entity_id: 'light.known' }],
-        ['poll-state', pollStateCheck, { entityId: 'light.known' }],
     ];
 
     describe.each(cases)('%s', (_name, check, extra) => {
@@ -127,16 +126,6 @@ describe('deprecated state_type', () => {
                 }),
             ).toEqual([]);
         });
-    });
-
-    it('poll-state accepts a missing state_type', () => {
-        expect(
-            pollStateCheck({
-                id: 'n1',
-                server: SERVER_ID,
-                entityId: 'light.known',
-            } as any),
-        ).toEqual([]);
     });
 });
 

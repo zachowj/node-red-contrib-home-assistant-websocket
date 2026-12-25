@@ -11,20 +11,15 @@ import {
 } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import type {
+    Condition,
+    ConditionGroup,
+} from '../../../../src/common/conditions/types';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import ConfigError from '../../../../src/common/errors/ConfigError';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import Status from '../../../../src/common/status/Status';
-import TransformState, {
-    TransformType,
-} from '../../../../src/common/TransformState';
-import {
-    ComparatorType,
-    HA_EVENTS,
-    TimeUnit,
-    TypedInputTypes,
-} from '../../../../src/const';
+import { HA_EVENTS, TimeUnit, TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import { HaEvent } from '../../../../src/homeAssistant';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
@@ -63,6 +58,29 @@ const STATE_TO_PAYLOAD = [
     },
 ] as PollStateNodeProperties['outputProperties'];
 
+const conditions = (...children: Condition[]): ConditionGroup => ({
+    condition: 'and',
+    conditions: children,
+});
+
+const stateIs = (value: string): Condition => ({
+    condition: 'trigger_entity',
+    state: 'new',
+    property: 'state',
+    operator: 'is',
+    values: [{ value, valueType: 'str' }],
+});
+
+const GUARD_ID = 'input_boolean.guard';
+const entityIsOn = (entityId: string, enabled?: boolean): Condition => ({
+    condition: 'entity',
+    entity: entityId,
+    property: 'state',
+    operator: 'is',
+    values: [{ value: 'on', valueType: 'str' }],
+    ...(enabled === false && { enabled }),
+});
+
 function setup(
     config: Partial<PollStateNodeProperties> = {},
     { running = true }: { running?: boolean } = {},
@@ -76,10 +94,7 @@ function setup(
             updateIntervalUnits: TimeUnit.Seconds,
             outputInitially: false,
             outputOnChanged: false,
-            stateType: TransformType.String,
-            ifState: '',
-            ifStateType: TypedInputTypes.String,
-            ifStateOperator: ComparatorType.Is,
+            conditions: conditions(),
             outputProperties: STATE_TO_PAYLOAD,
             ...config,
         },
@@ -115,17 +130,10 @@ function setup(
     const status = mock<Status>();
     const clientEvents = new ClientEvents({ node, emitter: eventBus });
     const controllerDeps = createControllerDependencies(node, homeAssistant);
-    const transformState = new TransformState();
     const controller = new PollStateController({
-        comparatorService: new ComparatorService({
-            nodeRedContextService: controllerDeps.nodeRedContextService,
-            homeAssistant,
-            jsonataService: controllerDeps.jsonataService,
-            transformState,
-        }),
+        haBooleans: ['on', 'true'],
         node,
         status,
-        transformState,
         ...controllerDeps,
     });
 
@@ -204,8 +212,8 @@ describe('PollStateController', () => {
             expect(harness.status.setSuccess).toHaveBeenCalledWith('on');
         });
 
-        it('sends on the first output when the state matches', async () => {
-            harness = setup({ ifState: 'on' });
+        it('sends on the first output when the conditions pass', async () => {
+            harness = setup({ conditions: conditions(stateIs('on')) });
 
             await harness.controller.onTimer();
 
@@ -214,8 +222,8 @@ describe('PollStateController', () => {
             ]);
         });
 
-        it('sends on the second output when the state does not match', async () => {
-            harness = setup({ ifState: 'off' });
+        it('sends on the second output when the conditions fail', async () => {
+            harness = setup({ conditions: conditions(stateIs('off')) });
 
             await harness.controller.onTimer();
 
@@ -225,26 +233,94 @@ describe('PollStateController', () => {
             expect(harness.status.setFailed).toHaveBeenCalledWith('on');
         });
 
+        it('rejects and sends nothing on a condition error', async () => {
+            harness = setup({
+                conditions: conditions({
+                    condition: 'jsonata',
+                    expression: '$nope()',
+                }),
+            });
+
+            await expect(harness.controller.onTimer()).rejects.toThrow();
+            expect(harness.node.send).not.toHaveBeenCalled();
+        });
+
+        it('fails a missing condition entity while Home Assistant is running', async () => {
+            harness = setup({ conditions: conditions(entityIsOn(GUARD_ID)) });
+
+            await harness.controller.onTimer();
+
+            expect(sent(harness.node)).toEqual([
+                [null, { payload: 'on', topic: ENTITY_ID }],
+            ]);
+            expect(harness.node.warn).toHaveBeenCalledTimes(1);
+        });
+
         it.each([
-            ['on', 0],
-            ['off', 1],
+            ['an Entity condition', conditions(entityIsOn(GUARD_ID))],
+            [
+                'a nested Entity condition',
+                conditions({
+                    condition: 'not',
+                    conditions: [entityIsOn(GUARD_ID)],
+                }),
+            ],
         ])(
-            'compares %s with the Home Assistant booleans',
-            async (state, output) => {
-                harness = setup({
-                    ifStateType: 'habool' as TypedInputTypes,
-                    ifStateOperator: ComparatorType.Includes,
-                });
-                harness.states[ENTITY_ID] = entity(ENTITY_ID, state);
+            'skips the poll while Home Assistant is not running and the entity of %s is not loaded',
+            async (_, tree) => {
+                harness = setup({ conditions: tree }, { running: false });
 
                 await harness.controller.onTimer();
 
-                expect(sent(harness.node)[0][output]).toEqual({
-                    payload: state,
-                    topic: ENTITY_ID,
-                });
+                expect(harness.node.send).not.toHaveBeenCalled();
+                expect(harness.node.warn).not.toHaveBeenCalled();
             },
         );
+
+        it('keeps the missing entity warning for after a skipped poll', async () => {
+            harness = setup(
+                { conditions: conditions(entityIsOn(GUARD_ID)) },
+                { running: false },
+            );
+            await harness.controller.onTimer();
+
+            Object.assign(harness.websocket, { isHomeAssistantRunning: true });
+            await harness.controller.onTimer();
+
+            expect(harness.node.warn).toHaveBeenCalledTimes(1);
+        });
+
+        it.each([
+            ['disabled', conditions(entityIsOn(GUARD_ID, false))],
+            [
+                'in a disabled group',
+                conditions({
+                    condition: 'and',
+                    enabled: false,
+                    conditions: [entityIsOn(GUARD_ID)],
+                }),
+            ],
+        ])(
+            'does not skip the poll for a missing entity of a condition that is %s',
+            async (_, tree) => {
+                harness = setup({ conditions: tree }, { running: false });
+
+                await harness.controller.onTimer();
+
+                expect(harness.node.send).toHaveBeenCalledTimes(1);
+            },
+        );
+
+        it('polls while Home Assistant is not running when condition entities are loaded', async () => {
+            harness = setup(
+                { conditions: conditions(entityIsOn(ENTITY_ID)) },
+                { running: false },
+            );
+
+            await harness.controller.onTimer();
+
+            expect(harness.node.send).toHaveBeenCalledTimes(1);
+        });
 
         it('sends nothing while the exposed entity is disabled', async () => {
             harness.controller.setExposeAsConfigNode(

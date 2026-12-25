@@ -83,6 +83,32 @@ const VERSION_3 = {
     haConfig: undefined,
 };
 
+const VERSION_4 = {
+    ...VERSION_3,
+    version: 4,
+    conditions: { condition: 'and', conditions: [] },
+    ifState: undefined,
+    ifStateType: undefined,
+    ifStateOperator: undefined,
+    stateType: undefined,
+};
+
+const leaf = (
+    operator: string,
+    values: { value: string; valueType: string }[],
+    cast?: string,
+) => ({
+    condition: 'trigger_entity',
+    state: 'new',
+    property: 'state',
+    operator,
+    values,
+    ...(cast && { cast }),
+});
+
+const upgrade = (check: Record<string, unknown>) =>
+    migrate({ ...VERSION_3, ...check }) as any;
+
 describe('Migrations - Poll State Node', function () {
     describe('Version 0', function () {
         it('should add version 0 to schema when no version is defined', function () {
@@ -116,8 +142,136 @@ describe('Migrations - Poll State Node', function () {
         });
     });
 
+    describe('Version 4', function () {
+        it('should replace an empty If State with no conditions', function () {
+            const migrate = migrations.find((m) => m.version === 4);
+            const migratedSchema = migrate?.up(VERSION_3);
+            expect(migratedSchema).toEqual(VERSION_4);
+        });
+
+        it.each([
+            ['is', 'is'],
+            ['is_not', 'is_not'],
+            ['lt', 'lt'],
+            ['lte', 'lte'],
+            ['gt', 'gt'],
+            ['gte', 'gte'],
+        ])(
+            'should convert the %s operator to %s',
+            function (ifStateOperator, operator) {
+                expect(
+                    upgrade({ ifState: '5', ifStateOperator }).conditions,
+                ).toStrictEqual({
+                    condition: 'and',
+                    conditions: [
+                        leaf(operator, [{ value: '5', valueType: 'str' }]),
+                    ],
+                });
+            },
+        );
+
+        it.each([
+            ['includes', 'in'],
+            ['does_not_include', 'not_in'],
+        ])(
+            'should convert the %s operator to %s',
+            function (ifStateOperator, operator) {
+                expect(
+                    upgrade({ ifState: 'on, off', ifStateOperator }).conditions
+                        .conditions,
+                ).toStrictEqual([
+                    leaf(operator, [
+                        { value: 'on', valueType: 'str' },
+                        { value: 'off', valueType: 'str' },
+                    ]),
+                ]);
+            },
+        );
+
+        it('should convert the jsonata operator to a jsonata condition', function () {
+            expect(
+                upgrade({
+                    ifState: '$entity().state = "on"',
+                    ifStateType: 'jsonata',
+                    ifStateOperator: 'jsonata',
+                }).conditions.conditions,
+            ).toStrictEqual([
+                {
+                    condition: 'jsonata',
+                    expression: '$entity().state = "on"',
+                },
+            ]);
+        });
+
+        it.each([
+            'str',
+            'num',
+            'bool',
+            'jsonata',
+            'msg',
+            'flow',
+            'global',
+            'entity',
+        ])('should keep the %s value type', function (ifStateType) {
+            expect(
+                upgrade({ ifState: '5', ifStateType }).conditions.conditions,
+            ).toStrictEqual([
+                leaf('is', [{ value: '5', valueType: ifStateType }]),
+            ]);
+        });
+
+        it('should convert a regex value to the regex operator', function () {
+            expect(
+                upgrade({ ifState: '^o', ifStateType: 're' }).conditions
+                    .conditions,
+            ).toStrictEqual([
+                leaf('regex', [{ value: '^o', valueType: 'str' }]),
+            ]);
+        });
+
+        it.each([
+            ['includes', 'is_true'],
+            ['does_not_include', 'is_false'],
+        ])(
+            'should convert a Home Assistant boolean with %s to %s',
+            function (ifStateOperator, operator) {
+                expect(
+                    upgrade({ ifStateType: 'habool', ifStateOperator })
+                        .conditions.conditions,
+                ).toStrictEqual([leaf(operator, [])]);
+            },
+        );
+
+        it.each([
+            ['str', undefined],
+            ['num', 'number'],
+            ['bool', 'boolean'],
+            ['habool', 'ha_boolean'],
+        ])(
+            'should convert the %s state type to the cast %s',
+            function (stateType, cast) {
+                expect(
+                    upgrade({ ifState: '5', stateType }).conditions.conditions,
+                ).toStrictEqual([
+                    leaf('is', [{ value: '5', valueType: 'str' }], cast),
+                ]);
+            },
+        );
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_3);
+        expect(migratedSchema).toEqual(VERSION_4);
+    });
+
+    it('should convert the If State of a node from before version 3', function () {
+        const migratedSchema = migrate({
+            ...VERSION_UNDEFINED,
+            version: 2,
+            halt_if: 'on',
+        }) as any;
+        expect(migratedSchema.conditions.conditions).toStrictEqual([
+            leaf('is', [{ value: 'on', valueType: 'str' }]),
+        ]);
     });
 });

@@ -1,3 +1,4 @@
+import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
 import { TypedInputTypes } from '../const';
 
 export default [
@@ -83,6 +84,28 @@ export default [
             newSchema.halt_if_compare = undefined;
             newSchema.exposeToHomeAssistant = undefined;
             newSchema.haConfig = undefined;
+
+            return newSchema;
+        },
+    },
+    {
+        // The If State check becomes a condition tree
+        version: 4,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 4,
+                conditions: ifStateToConditions({
+                    value: schema.ifState,
+                    valueType: schema.ifStateType,
+                    operator: schema.ifStateOperator,
+                    stateType: schema.stateType,
+                }),
+                ifState: undefined,
+                ifStateType: undefined,
+                ifStateOperator: undefined,
+                stateType: undefined,
+            };
 
             return newSchema;
         },

@@ -6,13 +6,11 @@ import type { NRCompoundField } from '@ha-websocket/editor-components/components
 import {
     type ConditionType,
     type HaConditionsEditor,
-    isValidConditions,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import { hasConditions } from '../../common/conditions/hasConditions';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import {
@@ -32,6 +30,11 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    conditionsDefault,
+    conditionsOutputLabels,
+    saveConditions,
+} from '../../editor/node-conditions';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -125,14 +128,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     inputs: 0,
     outputs: 1,
-    outputLabels: function (index) {
-        if (this.outputs !== 2) return undefined;
-        return i18n(
-            index === 0
-                ? 'server-state-changed.label.conditions_pass'
-                : 'server-state-changed.label.conditions_fail',
-        );
-    },
+    outputLabels: conditionsOutputLabels,
     icon: 'ha-events-state-changed.svg',
     paletteLabel: 'events: state',
     label: function () {
@@ -184,17 +180,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             // },
         },
         outputInitially: { value: false },
-        conditions: {
-            value: { condition: 'and', conditions: [] },
-            // Nodes from before version 7 have none until they are migrated
-            validate: (value) =>
-                !value ||
-                // DefinitelyTyped types every value as a string
-                isValidConditions(
-                    value as unknown as ConditionGroup,
-                    conditionTypes(),
-                ),
-        },
+        conditions: conditionsDefault(conditionTypes),
         outputOnlyOnStateChange: { value: true },
         for: { value: '0' },
         forType: { value: 'num' },
@@ -284,9 +270,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         insertSocialBar('events-state');
     },
     oneditsave: function () {
-        this.conditions = element<HaConditionsEditor>('events-state-conditions')
-            .value as ConditionGroup;
-        $('#node-input-outputs').val(hasConditions(this.conditions) ? 2 : 1);
+        this.conditions = saveConditions('events-state-conditions');
         this.entities = getEntityTargets('entity-list');
 
         this.outputProperties = getOutputProperties('events-state-outputs');

@@ -1014,4 +1014,38 @@ describe('ha-ws-conditions-editor fields and buttons', () => {
             str(''),
         ]);
     });
+
+    it('shows no control for a choice of one, and stores it', async () => {
+        const currentOnly: ConditionType = {
+            ...trigger,
+            fields: [
+                {
+                    type: 'select',
+                    key: 'state',
+                    label: 'State',
+                    options: [{ value: 'new', label: 'new' }],
+                },
+                { type: 'property', label: 'Property', default: 'state' },
+                { type: 'comparison' },
+            ],
+        };
+        const { el, emitted } = await mount(undefined, {
+            conditionTypes: [currentOnly],
+        });
+
+        await click(el, button(el, '+ Add Condition'));
+        el.shadowRoot!.querySelector('ha-ws-menu')!.dispatchEvent(
+            new CustomEvent('menu-select', {
+                detail: { value: 'trigger_entity' },
+            }),
+        );
+        await el.updateComplete;
+
+        expect(emitted.at(-1)!.conditions[0]).toMatchObject({ state: 'new' });
+        expect(
+            all(el, '.condition-field > label').map((l) =>
+                l.textContent!.trim(),
+            ),
+        ).not.toContain('State');
+    });
 });

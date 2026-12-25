@@ -8,28 +8,10 @@
     },
     "label": {
       "entity_id": "Entity ID",
-      "if_state": "If State",
-      "if_state_option": {
-        "does_not_include": "not in",
-        "greater_than": ">",
-        "greater_than_or_equal_to": ">=",
-        "includes": "in",
-        "is": "is",
-        "is_not": "is not",
-        "jsonata": "JSONata",
-        "less_than": "<",
-        "less_than_or_equal_to": "<="
-      },
       "name": "Name",
       "output_on_change": "Output on change",
       "output_on_connect": "Output on connect",
       "server": "Server",
-      "state_type": "State Type",
-      "state_type_option": {
-        "boolean": "boolean",
-        "number": "number",
-        "string": "string"
-      },
       "update_interval": "Update Interval",
       "update_interval_units": "Update interval units",
       "update_interval_option": {
@@ -37,10 +19,6 @@
         "minutes": "minutes",
         "seconds": "seconds"
       }
-    },
-    "output_label": {
-      "if_state_false": "if state is false",
-      "if_state_true": "if state is true"
     }
   }
 }

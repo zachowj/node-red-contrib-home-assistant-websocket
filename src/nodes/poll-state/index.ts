@@ -1,10 +1,9 @@
+import type { ConditionGroup } from '../../common/conditions/types';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ConfigError from '../../common/errors/ConfigError';
 import ClientEvents from '../../common/events/ClientEvents';
-import ComparatorService from '../../common/services/ComparatorService';
 import EventsStatus from '../../common/status/EventStatus';
 import { StatusColor, StatusShape } from '../../common/status/Status';
-import TransformState, { TransformType } from '../../common/TransformState';
 import { TimeUnit, TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -25,10 +24,7 @@ export interface PollStateNodeProperties extends BaseNodeProperties {
     outputInitially: boolean;
     outputOnChanged: boolean;
     entityId: string;
-    stateType: TransformType;
-    ifState: string;
-    ifStateType: string;
-    ifStateOperator: string;
+    conditions: ConditionGroup;
     outputProperties: OutputProperty[];
     exposeAsEntityConfig: string;
 }
@@ -73,21 +69,10 @@ export default function pollStateNode(
     });
     clientEvents.setStatus(status);
     const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const transformState = new TransformState(
-        serverConfigNode.config.ha_boolean,
-    );
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: controllerDeps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: controllerDeps.jsonataService,
-        transformState,
-    });
-
     const controller = new PollStateController({
-        comparatorService,
+        haBooleans: serverConfigNode.config.ha_boolean,
         node: this,
         status,
-        transformState,
         ...controllerDeps,
     });
     controller.setExposeAsConfigNode(exposeAsConfigNode);

@@ -3,12 +3,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
 import ConfigError from '../../../../src/common/errors/ConfigError';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import JSONataService from '../../../../src/common/services/JSONataService';
 import NodeRedContextService from '../../../../src/common/services/NodeRedContextService';
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
-import TransformState from '../../../../src/common/TransformState';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import { PollStateNode } from '../../../../src/nodes/poll-state';
 import PollStateController from '../../../../src/nodes/poll-state/PollStateController';
@@ -29,10 +27,7 @@ function setup({
         id: 'node_1',
         config: {
             entityId: ENTITY_ID,
-            stateType: 'str',
-            ifState: '',
-            ifStateType: 'str',
-            ifStateOperator: 'is',
+            conditions: { condition: 'and', conditions: [] },
             outputProperties: [],
         },
         debug: vi.fn(),
@@ -44,20 +39,15 @@ function setup({
     homeAssistant.isHomeAssistantRunning = running;
 
     const status = mock<Status>();
-    const comparatorService = mock<ComparatorService>();
-    comparatorService.getComparatorResult.mockResolvedValue(true);
-    const transformState = mock<TransformState>();
-    transformState.transform.mockImplementation((_t, value) => value);
     const typedInputService = mock<TypedInputService>();
 
     const controller = new PollStateController({
-        comparatorService,
+        haBooleans: [],
         homeAssistant,
         jsonataService: mock<JSONataService>(),
         node,
         nodeRedContextService: mock<NodeRedContextService>(),
         status,
-        transformState,
         typedInputService,
     });
 
