@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    attributeNameSuggestions,
     durationConfig,
     entityConfig,
     entityMatchesFilters,
@@ -16,7 +15,6 @@ import {
     selectOptions,
     startingEntry,
     startingValue,
-    stateSuggestions,
     textConfig,
     widgetFor,
     withEntry,
@@ -121,6 +119,8 @@ describe('widgetFor', () => {
         }
         expect(widgetFor({ icon: {} })).toBe('suggest');
         expect(widgetFor({ addon: {} })).toBe('suggest');
+        expect(widgetFor({ app: {} })).toBe('suggest');
+        expect(widgetFor({ statistic: { multiple: true } })).toBe('text_list');
     });
 
     it('uses the media widget for the media selector', () => {
@@ -349,92 +349,6 @@ describe('number range', () => {
         expect(rangeText({ min: 1 })).toBe('≥ 1');
         expect(rangeText({ max: 9 })).toBe('≤ 9');
         expect(rangeText({})).toBe('');
-    });
-});
-
-describe('suggestions', () => {
-    const entities = {
-        'light.a': {
-            entity_id: 'light.a',
-            state: 'on',
-            attributes: { effect_list: ['rainbow', 'none'] },
-        },
-        'climate.b': {
-            entity_id: 'climate.b',
-            state: 'heat',
-            attributes: { hvac_modes: ['heat', 'off'] },
-        },
-    };
-    it('uses the states of the entities', () => {
-        expect(
-            stateSuggestions({}, ['light.a', 'climate.b', 'x.y'], entities),
-        ).toEqual(['on', 'heat']);
-    });
-    it('uses the options of an input_select or select, not its state', () => {
-        const withOptions = {
-            'input_select.washer': {
-                entity_id: 'input_select.washer',
-                state: 'Empty',
-                attributes: { options: ['Empty', 'Running', 'Finished'] },
-            },
-        };
-        expect(
-            stateSuggestions({}, ['input_select.washer'], withOptions),
-        ).toEqual(['Empty', 'Running', 'Finished']);
-    });
-    it('uses an attribute list or value', () => {
-        expect(
-            stateSuggestions({ attribute: 'effect' }, ['light.a'], entities),
-        ).toEqual(['rainbow', 'none']);
-        expect(
-            stateSuggestions(
-                { attribute: 'hvac_mode' },
-                ['climate.b'],
-                entities,
-            ),
-        ).toEqual(['heat', 'off']);
-    });
-    it('prefers the selector entity_id', () => {
-        expect(
-            stateSuggestions({ entity_id: 'light.a' }, ['climate.b'], entities),
-        ).toEqual(['on']);
-    });
-});
-
-describe('attributeNameSuggestions', () => {
-    const entities = {
-        'light.a': {
-            entity_id: 'light.a',
-            state: 'on',
-            attribute_names: ['brightness', 'effect'],
-            attributes: { friendly_name: 'A' },
-        },
-        'light.old': {
-            entity_id: 'light.old',
-            state: 'on',
-            attributes: { friendly_name: 'Old', icon: 'mdi:x' },
-        },
-    };
-    it('lists every attribute name of the targeted entities', () => {
-        expect(attributeNameSuggestions({}, ['light.a'], entities)).toEqual([
-            'brightness',
-            'effect',
-        ]);
-    });
-    it('falls back to the sent attribute keys without names', () => {
-        expect(attributeNameSuggestions({}, ['light.old'], entities)).toEqual([
-            'friendly_name',
-            'icon',
-        ]);
-    });
-    it('prefers the selector entity_id', () => {
-        expect(
-            attributeNameSuggestions(
-                { entity_id: 'light.old' },
-                ['light.a'],
-                entities,
-            ),
-        ).toEqual(['friendly_name', 'icon']);
     });
 });
 

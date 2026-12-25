@@ -32,7 +32,16 @@ function seed() {
         id: string,
         state: string,
         attributes: Record<string, unknown>,
-    ) => [id, { entity_id: id, state, attributes }] as const;
+    ) =>
+        [
+            id,
+            {
+                entity_id: id,
+                state,
+                attributes,
+                attribute_names: Object.keys(attributes).sort(),
+            },
+        ] as const;
     fake.set(
         'demo',
         'entities',
@@ -52,6 +61,7 @@ function seed() {
                 hvac_modes: ['off', 'heat', 'cool'],
             }),
             entity('sensor.temperature', '21.5', {
+                state_class: 'measurement',
                 friendly_name: 'Temperature',
                 device_class: 'temperature',
             }),
@@ -61,6 +71,27 @@ function seed() {
             }),
         ]),
     );
+    fake.set('demo', 'configEntries', [
+        { id: '01JH0V6Q2M', name: 'Attic bridge', domain: 'hue' },
+        { id: '01JH0V7R8T', name: 'Garage bridge', domain: 'hue' },
+        { id: '01JH0V9X4B', name: 'Mailbox', domain: 'imap' },
+    ]);
+    fake.set('demo', 'themes', [
+        { id: 'Nord', name: 'Nord' },
+        { id: 'Solarized', name: 'Solarized' },
+    ]);
+    fake.set('demo', 'conversationAgents', [
+        { id: 'conversation.home_assistant', name: 'Home Assistant' },
+    ]);
+    fake.set('demo', 'apps', [
+        { id: 'core_ssh', name: 'Terminal & SSH' },
+        { id: 'a0d7b954_nodered', name: 'Node-RED' },
+    ]);
+    fake.set('demo', 'icons', {
+        components: {},
+        entities: {},
+        named: { 'mdi:square': 'M3 3h18v18H3z' },
+    });
     fake.set('demo', 'floors', [
         { floor_id: 'ground', name: 'Ground floor' },
         { floor_id: 'upstairs', name: 'Upstairs' },
@@ -550,10 +581,11 @@ export const Suggestions: Story = {
                 label: 'Add-on',
                 selector: { addon: null },
             }),
+            required({ name: 'app', label: 'App', selector: { app: null } }),
             required({
                 name: 'country',
                 label: 'Country',
-                selector: { country: null },
+                selector: { country: { countries: ['DE', 'NL', 'US'] } },
             }),
             required({
                 name: 'backup_location',
@@ -573,7 +605,7 @@ export const Suggestions: Story = {
             required({
                 name: 'statistic',
                 label: 'Statistic',
-                selector: { statistic: null },
+                selector: { statistic: { multiple: true } },
             }),
             required({
                 name: 'attribute',
@@ -581,6 +613,29 @@ export const Suggestions: Story = {
                 selector: { attribute: { entity_id: 'light.kitchen' } },
             }),
         ),
+    },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const form = host<HaFieldForm>(canvasElement, 'ha-ws-field-form');
+        const row = shadow<HTMLElement>(form, '[data-control="config_entry"]');
+        const combobox = shadow<HTMLElement>(row, 'ha-ws-combobox');
+        const input = shadow<HTMLInputElement>(combobox, 'input');
+        await userEvent.click(input);
+        const options = () => [
+            ...combobox.shadowRoot!.querySelectorAll<HTMLElement>(
+                '[role="option"]',
+            ),
+        ];
+        // only those of the selector's integration
+        await waitFor(() => expect(options()).toHaveLength(2));
+        await userEvent.click(options()[0]);
+        expect(args.onChange).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                config_entry: { type: 'value', value: '01JH0V6Q2M' },
+            }),
+        );
+        await waitFor(() =>
+            expect(shadow(row, '#helper').textContent).toBe('Attic bridge'),
+        );
     },
 };
 

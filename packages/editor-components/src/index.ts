@@ -11,6 +11,8 @@ export type {
 // Home Assistant data for the selectors
 export type {
     HaArea,
+    HaChoice,
+    HaChoiceKind,
     HaDataKind,
     HaDataMap,
     HaDataSource,
@@ -25,7 +27,11 @@ export type {
     HaService,
     HaStateIcons,
 } from './data/ha-data-source.js';
-export { getHaDataSource, setHaDataSource } from './data/ha-data-source.js';
+export {
+    getHaDataSource,
+    HA_CHOICE_KINDS,
+    setHaDataSource,
+} from './data/ha-data-source.js';
 
 // <ha-ws-entity-selector> and its registry base class
 export { HaEntitySelector } from './components/HaSelector/HaEntitySelector.js';
@@ -155,3 +161,4 @@ export type {
     FieldSource,
     FieldValue,
 } from './utils/field-schema.js';
+export type { Suggestion } from './utils/suggestions.js';

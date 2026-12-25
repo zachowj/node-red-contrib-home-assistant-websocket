@@ -1,6 +1,11 @@
+import type { HaChoiceKind } from '@ha-websocket/editor-components/ha-data-source';
 import { EditorRED } from 'node-red';
 
-import { HassIcons, HassTranslations } from '../types/home-assistant';
+import {
+    HassChoice,
+    HassIcons,
+    HassTranslations,
+} from '../types/home-assistant';
 
 declare const RED: EditorRED;
 
@@ -9,7 +14,7 @@ declare const RED: EditorRED;
 const cache = new Map<string, Promise<Record<string, unknown>>>();
 
 function fetchResource<T extends Record<string, unknown>>(
-    type: 'translations' | 'icons' | 'mdi' | 'manifest',
+    type: 'translations' | 'icons' | 'mdi' | 'manifest' | HaChoiceKind,
     serverId: string,
     params: Record<string, string>,
 ): Promise<T> {
@@ -83,6 +88,19 @@ export async function getDocumentationUrl(
         { integration },
     );
     return url ?? '';
+}
+
+/** One of the choice lists (`HA_CHOICE_KINDS`); `undefined` when Home Assistant didn't give it. */
+export async function getChoices(
+    serverId: string,
+    kind: HaChoiceKind,
+): Promise<HassChoice[] | undefined> {
+    const { choices } = await fetchResource<{ choices?: HassChoice[] }>(
+        kind,
+        serverId,
+        {},
+    );
+    return choices;
 }
 
 const SVG_NS = 'http://www.w3.org/2000/svg';

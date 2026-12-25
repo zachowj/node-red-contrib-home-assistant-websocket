@@ -130,6 +130,7 @@ export const SAMPLE_VALUES: SampleTable = {
     country: () => 'US',
     config_entry: fakeId,
     addon: fakeId,
+    app: fakeId,
     backup_location: fakeId,
     // one of those there are to pick
     conversation_agent: () => 'conversation.home_assistant',

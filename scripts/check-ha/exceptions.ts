@@ -45,14 +45,6 @@ export const EXCEPTIONS: readonly Exception[] = [
     },
     {
         layer: 'selector',
-        action: 'recorder.get_statistics',
-        field: 'statistic_ids',
-        sent: { statistic_ids: 'recorder.ha_check_fake' },
-        message: 'Value should be a list',
-        reason: "The action's schema has `EnsureList`, so it takes the one id as a string.",
-    },
-    {
-        layer: 'selector',
         action: 'todo.get_items',
         field: 'status',
         sent: { status: 'needs_action' },

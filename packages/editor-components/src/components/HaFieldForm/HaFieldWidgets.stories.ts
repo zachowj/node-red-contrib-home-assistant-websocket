@@ -21,6 +21,7 @@ import {
     shadow,
     shadowAll,
 } from '../../test-helpers/play.js';
+import type { HaPropertyCombobox } from '../HaPropertyCombobox/HaPropertyCombobox.js';
 
 const meta: Meta = {
     title: 'Extended Components/Field widgets',
@@ -236,6 +237,51 @@ export const TextList: StoryObj<Handlers> = {
                 'uno',
                 'two',
                 '',
+            ]),
+        );
+    },
+};
+
+export const TextListWithSuggestions: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-text-list
+            label="Statistics"
+            suggest
+            .items=${[
+                {
+                    value: 'sensor.energy',
+                    label: 'Energy',
+                    description: 'sensor.energy',
+                },
+                {
+                    value: 'sensor.water',
+                    label: 'Water',
+                    description: 'sensor.water',
+                },
+            ]}
+            .value=${['sensor.energy', 'sensor.gas']}
+            @value-changed=${forward(args)}
+        ></ha-ws-text-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const list = host(canvasElement, 'ha-ws-text-list');
+        const editable = shadow(list, 'ha-ws-editable-list');
+        const rows = shadowAll<HaPropertyCombobox>(
+            editable,
+            'ha-ws-property-combobox',
+        );
+        await expect(rows).toHaveLength(2);
+        // the name of a known value shows under its box
+        await expect(rows[0].helper).toBe('Energy');
+        await expect(rows[1].helper).toBeFalsy();
+        const combobox = shadow<HTMLElement>(rows[1], 'ha-ws-combobox');
+        const input = shadow<HTMLInputElement>(combobox, 'input');
+        await retype(userEvent, input, 'Water');
+        await userEvent.tab();
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([
+                'sensor.energy',
+                'sensor.water',
             ]),
         );
     },
