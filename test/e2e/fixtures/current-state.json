@@ -29,13 +29,10 @@
     "z": "flow-current-state",
     "name": "",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [
       {
@@ -58,13 +55,21 @@
     "z": "flow-current-state",
     "name": "message condition",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 2,
-    "halt_if": "payload.state",
-    "halt_if_type": "msg",
-    "halt_if_compare": "is_not",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is_not",
+          "values": [{ "value": "payload.state", "valueType": "msg" }]
+        }
+      ]
+    },
     "entity_id": "binary_sensor.front_door",
-    "state_type": "str",
     "blockInputOverrides": false,
     "outputProperties": [
       {
@@ -93,13 +98,10 @@
     "z": "flow-current-state",
     "name": "jsonata duration",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [],
     "for": "$number(msg.duration)",
@@ -115,13 +117,10 @@
     "z": "flow-current-state",
     "name": "message duration",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [],
     "for": "duration",
@@ -137,13 +136,10 @@
     "z": "flow-current-state",
     "name": "flow duration",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [],
     "for": "duration",
@@ -159,13 +155,10 @@
     "z": "flow-current-state",
     "name": "global duration",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [],
     "for": "duration",
@@ -181,13 +174,10 @@
     "z": "flow-current-state",
     "name": "empty duration",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [],
     "for": "",
@@ -203,13 +193,10 @@
     "z": "flow-current-state",
     "name": "unknown types",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.not_on_this_server",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [
       {
@@ -232,13 +219,10 @@
     "z": "flow-current-state",
     "name": "output value types",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "outputs": 1,
-    "halt_if": "",
-    "halt_if_type": "str",
-    "halt_if_compare": "is",
+    "conditions": { "condition": "and", "conditions": [] },
     "entity_id": "sensor.kitchen_temperature",
-    "state_type": "str",
     "blockInputOverrides": true,
     "outputProperties": [
       {
@@ -368,5 +352,79 @@
     "x": 200,
     "y": 700,
     "wires": [[]]
+  },
+  {
+    "id": "current-state-for-ignored",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "for ignored",
+    "server": "e2e-server",
+    "version": 4,
+    "outputs": 2,
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "gt",
+          "values": [{ "value": "20", "valueType": "num" }]
+        },
+        {
+          "condition": "context",
+          "property": "payload",
+          "propertyType": "msg",
+          "operator": "is",
+          "values": [{ "value": "go", "valueType": "str" }]
+        }
+      ]
+    },
+    "entity_id": "sensor.kitchen_temperature",
+    "blockInputOverrides": true,
+    "outputProperties": [],
+    "for": "5",
+    "forType": "num",
+    "forUnits": "minutes",
+    "x": 200,
+    "y": 800,
+    "wires": [[], []]
+  },
+  {
+    "id": "current-state-for",
+    "type": "api-current-state",
+    "z": "flow-current-state",
+    "name": "current-state-for",
+    "server": "e2e-server",
+    "version": 4,
+    "outputs": 2,
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is",
+          "values": [{ "value": "on", "valueType": "str" }]
+        }
+      ]
+    },
+    "entity_id": "sensor.kitchen_temperature",
+    "blockInputOverrides": true,
+    "outputProperties": [
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "string",
+        "valueType": "entityState"
+      }
+    ],
+    "for": "0",
+    "forType": "num",
+    "forUnits": "minutes",
+    "x": 200,
+    "y": 860,
+    "wires": [[], []]
   }
 ]

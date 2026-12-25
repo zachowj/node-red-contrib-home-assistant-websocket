@@ -1,3 +1,5 @@
+import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
+
 export default [
     {
         version: 0,
@@ -83,6 +85,28 @@ export default [
                 forType: 'num',
                 forUnits: 'minutes',
             };
+            return newSchema;
+        },
+    },
+    {
+        // The If State check becomes a condition tree
+        version: 4,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 4,
+                conditions: ifStateToConditions({
+                    value: schema.halt_if,
+                    valueType: schema.halt_if_type,
+                    operator: schema.halt_if_compare,
+                    stateType: schema.state_type,
+                }),
+                halt_if: undefined,
+                halt_if_type: undefined,
+                halt_if_compare: undefined,
+                state_type: undefined,
+            };
+
             return newSchema;
         },
     },

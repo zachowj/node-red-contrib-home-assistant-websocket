@@ -36,17 +36,26 @@ const outputProperty = (property: string, valueType: TypedInputTypes) => ({
 });
 
 describe('shared websocket state is never changed by nodes', function () {
-    it('current-state transforms a copy and gives the user their own entity', async function () {
+    it('current-state casts without changing the state and gives the user their own entity', async function () {
         const lastChanged = new Date(Date.now() - 60_000).toISOString();
         const { homeAssistant, websocket } = seed({
             'sensor.temp': entity('sensor.temp', '21.5', {}, lastChanged),
         });
         const before = structuredClone(websocket.states);
         const node = new FakeNode({
-            halt_if: '',
-            halt_if_type: 'str',
-            halt_if_compare: 'is',
-            state_type: 'num',
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'state',
+                        operator: 'gt',
+                        values: [{ value: '20', valueType: 'num' }],
+                        cast: 'number',
+                    },
+                ],
+            },
             for: '',
             forType: 'num',
             forUnits: 'minutes',
@@ -55,15 +64,12 @@ describe('shared websocket state is never changed by nodes', function () {
                 outputProperty('since', TypedInputTypes.TimeSinceChangedMs),
             ],
         });
-        const comparatorService = mock<ComparatorService>();
-        comparatorService.getComparatorResult.mockResolvedValue(true);
         // eslint-disable-next-line no-new
         new CurrentStateController({
             node: node as any,
             status: mock<Status>(),
             inputService: inputService({ entityId: { value: 'sensor.temp' } }),
-            comparatorService,
-            transformState: new TransformState(),
+            haBooleans: [],
             ...createControllerDependencies(node as any, homeAssistant),
         });
 

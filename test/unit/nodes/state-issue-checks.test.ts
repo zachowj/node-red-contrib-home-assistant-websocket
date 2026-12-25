@@ -22,7 +22,6 @@ import { entity, seed } from '../../helpers/controllerTestUtils';
 
 const SERVER_ID = 'state-issue-check-server';
 const NOT_FOUND = 'home-assistant.service.issue.entity_not_found';
-const DEPRECATED = 'home-assistant.service.issue.deprecated_state_type_config';
 
 type Check = (config: any) => Issue[];
 
@@ -89,42 +88,6 @@ describe('entity existence checks', () => {
 
         it('ignores an empty entity id', () => {
             expect(check({ ...base, ...extra, [prop]: '' })).toEqual([]);
-        });
-    });
-});
-
-describe('deprecated state_type', () => {
-    const cases: [string, Check, Record<string, unknown>][] = [
-        ['current-state', currentStateCheck, { entity_id: 'light.known' }],
-    ];
-
-    describe.each(cases)('%s', (_name, check, extra) => {
-        it('reports a non-string state_type', () => {
-            const issues = check({
-                id: 'n1',
-                server: SERVER_ID,
-                ...extra,
-                state_type: 'num',
-            });
-
-            expect(issues).toEqual([
-                expect.objectContaining({
-                    type: IssueType.DeprecatedConfig,
-                    identity: 'state_type',
-                    message: expect.stringContaining(DEPRECATED),
-                }),
-            ]);
-        });
-
-        it('accepts state_type str', () => {
-            expect(
-                check({
-                    id: 'n1',
-                    server: SERVER_ID,
-                    ...extra,
-                    state_type: 'str',
-                }),
-            ).toEqual([]);
         });
     });
 });
