@@ -113,12 +113,16 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
             margin-bottom: 12px;
         }
 
-        /* Level with the row's field, below its label: a row grows downwards
-           with its matches. 20px of label, 4px of gap, and half of what the
-           24px button leaves of the 34px field. */
+        /* Rows are kept short: a tight label over each field. The buttons sit
+           level with the field, as a row grows downwards with its matches:
+           14px of label, 2px of gap, and half of what the 24px button leaves
+           of the 34px field. */
         ha-ws-editable-list {
             --nrwc-list-button-align: flex-start;
-            --nrwc-list-button-offset: 29px;
+            --nrwc-list-button-offset: 21px;
+            --nrwc-list-row-padding: 3px 6px 6px;
+            --nrwc-stacked-label-line-height: 14px;
+            --nrwc-stacked-label-gap: 2px;
         }
     `;
 
@@ -178,9 +182,10 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
             /* eslint-enable lit/binding-positions, lit/no-invalid-html */
         }
         return html`<div>
-            <label style="display: flex; flex-direction: column; gap: 4px"
+            <label
+                style="display: flex; flex-direction: column; gap: var(--nrwc-stacked-label-gap)"
                 ><span
-                    style="line-height: 20px; color: var(--nrwc-text-color-placeholder, var(--red-ui-secondary-text-color, #888)); font-size: 11px; font-weight: 500"
+                    style="line-height: var(--nrwc-stacked-label-line-height); color: var(--nrwc-text-color-placeholder, var(--red-ui-secondary-text-color, #888)); font-size: 11px; font-weight: 500"
                     >${kind}</span
                 ><input
                     type="text"

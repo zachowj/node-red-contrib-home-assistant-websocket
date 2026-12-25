@@ -158,7 +158,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 6px;
+            padding: var(--nrwc-list-row-padding, 6px);
             border-bottom: 1px solid var(--nrwc-border-color-subtle, #ddd);
             background: var(--nrwc-background, #fff);
         }

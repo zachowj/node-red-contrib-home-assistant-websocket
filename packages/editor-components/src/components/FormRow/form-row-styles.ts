@@ -75,6 +75,7 @@ export const formRowStyles = css`
     :host([stacked]) .row {
         flex-direction: column;
         align-items: stretch;
+        gap: var(--nrwc-stacked-label-gap, 4px);
     }
 
     :host([stacked]) label {
@@ -86,6 +87,7 @@ export const formRowStyles = css`
         );
         font-size: 11px;
         font-weight: 500;
+        line-height: var(--nrwc-stacked-label-line-height, inherit);
     }
 
     :host([stacked]) .control {
