@@ -1,90 +1,5 @@
-import type {
-    Comparison,
-    Condition,
-    ConditionGroup,
-    ConditionValue,
-    Operator,
-} from '../common/conditions/types';
+import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
 import { IdSelectorType } from '../common/const';
-
-const casts: Record<string, Comparison['cast']> = {
-    num: 'number',
-    bool: 'boolean',
-    habool: 'ha_boolean',
-};
-
-// The keys that aren't an operator of a condition. The last five were only
-// stored by very old flows.
-const operators: Record<string, Operator> = {
-    includes: 'in',
-    does_not_include: 'not_in',
-    cont: 'contains',
-    greater_than: 'gt',
-    less_than: 'lt',
-    '>': 'gt',
-    '>=': 'gte',
-    '<': 'lt',
-    '<=': 'lte',
-};
-
-function toConditions(schema: any): ConditionGroup {
-    const { ifState, ifStateType, ifStateOperator, stateType } = schema;
-    const root = (...conditions: Condition[]): ConditionGroup => ({
-        condition: 'and',
-        conditions,
-    });
-    // The Home Assistant boolean type has no value of its own
-    const isHaBoolean = ifStateType === 'habool';
-
-    if (!ifState && !isHaBoolean) return root();
-
-    if (ifStateOperator === 'jsonata') {
-        return root({ condition: 'jsonata', expression: ifState });
-    }
-
-    const cast = casts[stateType];
-    const leaf = (operator: string, values: any[]): Condition => ({
-        condition: 'trigger_entity',
-        state: 'new',
-        property: 'state',
-        operator: (operators[operator] ?? operator) as Operator,
-        values: values as ConditionValue[],
-        ...(cast && { cast }),
-    });
-
-    if (isHaBoolean) {
-        const negated = ['is_not', 'does_not_include'].includes(
-            ifStateOperator,
-        );
-        return root(leaf(negated ? 'is_false' : 'is_true', []));
-    }
-
-    if (ifStateType === 're') {
-        const regex = leaf('regex', [{ value: ifState, valueType: 'str' }]);
-        return root(
-            ifStateOperator === 'is_not'
-                ? { condition: 'not', conditions: [regex] }
-                : regex,
-        );
-    }
-
-    // A list typed into the node is split; a value looked up is used whole
-    const isTypedList =
-        ['includes', 'does_not_include'].includes(ifStateOperator) &&
-        ['str', 'num', 'bool'].includes(ifStateType);
-    const values = isTypedList
-        ? String(ifState)
-              .split(',')
-              .map((value) => value.trim())
-        : [ifState];
-
-    return root(
-        leaf(
-            ifStateOperator,
-            values.map((value) => ({ value, valueType: ifStateType })),
-        ),
-    );
-}
 
 export default [
     {
@@ -275,7 +190,12 @@ export default [
             const newSchema = {
                 ...schema,
                 version: 7,
-                conditions: toConditions(schema),
+                conditions: ifStateToConditions({
+                    value: schema.ifState,
+                    valueType: schema.ifStateType,
+                    operator: schema.ifStateOperator,
+                    stateType: schema.stateType,
+                }),
                 ifState: undefined,
                 ifStateType: undefined,
                 ifStateOperator: undefined,
