@@ -20,7 +20,7 @@
     "docs:integration": "./scripts/integration-docs.sh",
     "docs:build": "vuepress build docs",
     "docs:lint": "prettier --write docs/{.vuepress/**,**}/*.{js,md,html}",
-    "lint": "tsc -p packages/migrations && tsc -p scripts/check-ha && eslint . && prettier --check {docs,scripts,src,test,packages}/**/*.{css,js,ts,md,html}",
+    "lint": "pnpm run typecheck && eslint . && prettier --check {docs,scripts,src,test,packages}/**/*.{css,js,ts,md,html}",
     "lint:fix": "eslint . --fix && prettier --write {docs,scripts,src,test,packages}/**/*.{css,js,ts,md,html}",
     "prepare": "husky",
     "prepack": "pnpm run build",
@@ -29,7 +29,8 @@
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
     "test:watch": "vitest",
-    "tray-shot": "bash scripts/tray-shot.sh"
+    "tray-shot": "bash scripts/tray-shot.sh",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha"
   },
   "repository": {
     "type": "git",
