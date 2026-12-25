@@ -160,4 +160,82 @@ describe('ha-ws-property-combobox', () => {
         await userEvent.click(el.shadowRoot!.querySelector('label')!);
         expect(combobox.shadowRoot!.activeElement).toBe(input);
     });
+
+    it('shows no chevron without a list or a server', async () => {
+        const el = document.createElement('ha-ws-property-combobox');
+        document.body.append(el);
+        await el.updateComplete;
+        const combobox = el.shadowRoot!.querySelector('ha-ws-combobox')!;
+        await combobox.updateComplete;
+        expect(combobox.shadowRoot!.querySelector('.chevron')).toBeNull();
+    });
+
+    describe('with items that have a name', () => {
+        const entry = (value: string, label: string) => ({
+            value,
+            label,
+            description: value,
+        });
+        async function mountNamed(value: string) {
+            const el = document.createElement('ha-ws-property-combobox');
+            el.items = [
+                entry('e1', 'Attic'),
+                entry('e2', 'Garage'),
+                entry('e3', 'Same'),
+                entry('e4', 'Same'),
+            ];
+            el.value = value;
+            const events: string[] = [];
+            el.addEventListener('value-changed', (e) =>
+                events.push((e as CustomEvent).detail.value),
+            );
+            document.body.append(el);
+            await el.updateComplete;
+            const combobox = el.shadowRoot!.querySelector('ha-ws-combobox')!;
+            await combobox.updateComplete;
+            const input = combobox.shadowRoot!.querySelector('input')!;
+            const type = async (text: string) => {
+                input.focus();
+                input.select();
+                await userEvent.keyboard(`${text}{Tab}`);
+            };
+            const options = () =>
+                combobox.shadowRoot!.querySelectorAll('[role="option"]').length;
+            return { el, events, input, type, options };
+        }
+
+        it('stores the value of a name typed in full', async () => {
+            const { events, input, type } = await mountNamed('e2');
+            await type('attic');
+            expect(events).toEqual(['e1']);
+            await expect.poll(() => input.value).toBe('e1');
+            // the name of the stored value brings the value back
+            await type('Attic');
+            expect(events).toEqual(['e1']);
+            await expect.poll(() => input.value).toBe('e1');
+        });
+
+        it('keeps text that names no item, or more than one', async () => {
+            const { events, type } = await mountNamed('');
+            await type('custom');
+            await type('Same');
+            expect(events).toEqual(['custom', 'Same']);
+        });
+
+        it('leaves a stored name alone until the user types', async () => {
+            const { events, input } = await mountNamed('Attic');
+            input.focus();
+            await userEvent.keyboard('{Tab}');
+            expect(events).toEqual([]);
+        });
+
+        it('lists every item on opening, and filters on typing', async () => {
+            const { input, options } = await mountNamed('e2');
+            await userEvent.click(input);
+            await expect.poll(options).toBe(4);
+            input.select();
+            await userEvent.keyboard('gar');
+            await expect.poll(options).toBe(1);
+        });
+    });
 });
