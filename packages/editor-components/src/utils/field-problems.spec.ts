@@ -77,6 +77,10 @@ describe('fieldProblems', () => {
         expect(fieldProblems(schema(media), {})).toMatchObject([
             { name: 'media', kind: 'required' },
         ]);
+        // the server merges the keys into `media` only
+        expect(
+            fieldProblems(schema({ ...media, name: 'image' }), {}, { data }),
+        ).toMatchObject([{ name: 'image', kind: 'required' }]);
         // only a media selector is covered this way
         expect(fieldProblems(schema(required), {}, { data })).toMatchObject([
             { kind: 'required' },
@@ -94,7 +98,116 @@ describe('fieldProblems', () => {
         ).toMatchObject([{ kind: 'required' }]);
         expect(
             fieldProblems(schema(media), value({ media_content_id: 'a' })),
+        ).toMatchObject([{ kind: 'value' }]);
+        expect(
+            fieldProblems(
+                schema(media),
+                value({ media_content_id: 'a', media_content_type: 'x' }),
+            ),
         ).toEqual([]);
+    });
+
+    describe('a fixed media value', () => {
+        const media = { name: 'media', label: 'M', selector: { media: {} } };
+        const problems = (
+            value: unknown,
+            field: FieldSection['fields'][number] = media,
+            data?: string,
+        ) =>
+            fieldProblems(
+                schema(field),
+                { [field.name]: { type: 'value', value } },
+                { data },
+            ).map((p) => p.message);
+        const ID = 'fieldForm.problem.mediaId';
+        const TYPE = 'fieldForm.problem.mediaType';
+
+        it('is flagged when ticked with no value at all', () => {
+            expect(problems(undefined)).toEqual([ID]);
+        });
+
+        it('is flagged without its content ID or type', () => {
+            expect(problems({})).toEqual([ID]);
+            expect(problems({ media_content_type: 'x' })).toEqual([ID]);
+            expect(problems({ media_content_id: 'a' })).toEqual([TYPE]);
+        });
+
+        it('needs no type where the field takes the ID alone', () => {
+            const optional = { ...media, mediaTypeOptional: true };
+            expect(problems({ media_content_id: 'a' }, optional)).toEqual([]);
+            expect(problems({}, optional)).toEqual([ID]);
+        });
+
+        it('is completed by the keys of the data, for `media` only', () => {
+            const data = '{"media_content_type":"music"}';
+            const value = { media_content_id: 'a' };
+            expect(problems(value, media, data)).toEqual([]);
+            expect(problems(value, { ...media, name: 'image' }, data)).toEqual([
+                TYPE,
+            ]);
+            expect(problems({}, media, '{"media":{}}')).toEqual([]);
+        });
+
+        it('is left alone when the form cannot edit it', () => {
+            const required = { ...media, required: true };
+            expect(problems([{ media_content_id: 'a' }], required)).toEqual([]);
+            expect(problems('media-source://x', required)).toEqual([]);
+        });
+    });
+
+    describe('a list of media values', () => {
+        const files = {
+            name: 'attachments',
+            label: 'A',
+            selector: { media: { multiple: true } },
+        };
+        const problems = (
+            value: unknown,
+            field: FieldSection['fields'][number] = files,
+            data?: string,
+        ) =>
+            fieldProblems(
+                schema(field),
+                { [field.name]: { type: 'value', value } },
+                { data },
+            ).map((p) => p.message);
+        const ID = 'fieldForm.problem.mediaId';
+        const TYPE = 'fieldForm.problem.mediaType';
+        const REQUIRED = 'fieldForm.problem.required';
+        const whole = { media_content_id: 'a', media_content_type: 'x' };
+
+        it('has one warning when any row lacks a part', () => {
+            expect(problems([whole, whole])).toEqual([]);
+            expect(problems([whole, {}, {}])).toEqual([ID]);
+            expect(problems([whole, { media_content_id: 'b' }])).toEqual([
+                TYPE,
+            ]);
+            expect(problems({ media_content_id: 'b' })).toEqual([TYPE]);
+        });
+
+        it('needs no type where the field takes the ID alone', () => {
+            const optional = { ...files, mediaTypeOptional: true };
+            expect(problems([{ media_content_id: 'a' }], optional)).toEqual([]);
+            expect(problems([whole, {}], optional)).toEqual([ID]);
+        });
+
+        it('is silenced by a key of the field name in data', () => {
+            expect(problems([{}], files, '{"attachments":[]}')).toEqual([]);
+        });
+
+        it('is required only while it has no rows', () => {
+            const required = { ...files, required: true };
+            expect(problems([], required)).toEqual([REQUIRED]);
+            expect(problems([], required, '{"attachments":[]}')).toEqual([]);
+            expect(problems([{}], required)).toEqual([ID]);
+            expect(problems([], files)).toEqual([]);
+        });
+
+        it('is left alone when the list cannot edit it', () => {
+            const required = { ...files, required: true };
+            expect(problems(['media-source://x'], required)).toEqual([]);
+            expect(problems('media-source://x', required)).toEqual([]);
+        });
     });
 
     it('counts false and 0 as values', () => {

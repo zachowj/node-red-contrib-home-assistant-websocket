@@ -1,6 +1,7 @@
 import './HaFieldForm.js';
 
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import type { FieldDef, FieldValue } from '../../utils/field-schema.js';
@@ -323,6 +324,83 @@ describe('text multiple', () => {
             { f: { type: 'jsonata', value: '$x' } },
         );
         expect(widget('ha-ws-text-list')).toBeNull();
+    });
+});
+
+describe('media multiple', () => {
+    const value = [
+        { media_content_id: 'a', media_content_type: 'image/png' },
+        { media_content_id: 'b', media_content_type: 'image/png' },
+    ];
+
+    it('edits one row and keeps focus in its box', async () => {
+        const { el, widget, changes } = await mount(
+            { selector: { media: { multiple: true } } },
+            { f: { type: 'value', value } },
+        );
+        const list = () =>
+            widget('ha-ws-media-list').shadowRoot!.querySelector(
+                'ha-ws-editable-list',
+            )!;
+        const row = () =>
+            list().shadowRoot!.querySelectorAll('ha-ws-media-field')[1];
+        await expect.poll(() => row()?.shadowRoot).toBeTruthy();
+        const box = () =>
+            row().shadowRoot!.querySelector<HTMLInputElement>('input#control')!;
+        await expect.poll(box).toBeTruthy();
+        const typed = box();
+        typed.focus();
+        typed.value = 'c';
+        typed.dispatchEvent(new Event('input', { bubbles: true }));
+        await el.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(last(changes)?.value).toEqual([
+            value[0],
+            { ...value[1], media_content_id: 'c' },
+        ]);
+        // the same row, not one rebuilt under the user
+        expect(box()).toBe(typed);
+        expect(row().shadowRoot!.activeElement).toBe(typed);
+    });
+
+    it('adds, fills and removes a row with the keyboard', async () => {
+        const { widget, changes } = await mount(
+            { selector: { media: { multiple: true } } },
+            { f: { type: 'value', value: [value[0]] } },
+        );
+        const list = () =>
+            widget('ha-ws-media-list').shadowRoot!.querySelector(
+                'ha-ws-editable-list',
+            )!.shadowRoot!;
+        const boxes = () =>
+            [...list().querySelectorAll('ha-ws-media-field')].flatMap((row) => [
+                ...row.shadowRoot!.querySelectorAll('input'),
+            ]);
+        const focused = (box: number) => () =>
+            boxes()[box]?.matches(':focus') ?? false;
+        await expect.poll(() => boxes().length).toBe(2);
+
+        boxes()[1].focus();
+        // past the remove button to the add button
+        await userEvent.keyboard('{Tab}{Tab}{Enter}');
+        await expect.poll(() => boxes().length).toBe(4);
+        // back over the new row's remove button to its content type
+        await userEvent.keyboard('{Shift>}{Tab}{Tab}{/Shift}');
+        await expect.poll(focused(3)).toBe(true);
+        await userEvent.keyboard('text/plain');
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+        await expect.poll(focused(2)).toBe(true);
+        await userEvent.keyboard('b');
+        await expect
+            .poll(() => last(changes)?.value)
+            .toEqual([
+                value[0],
+                { media_content_id: 'b', media_content_type: 'text/plain' },
+            ]);
+
+        // on to the new row's remove button
+        await userEvent.keyboard('{Tab}{Tab}{Enter}');
+        await expect.poll(() => last(changes)?.value).toEqual([value[0]]);
     });
 });
 

@@ -3,6 +3,7 @@ import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
 import './HaMediaField.js';
+import './HaMediaList.js';
 import './HaStructuredField.js';
 import './HaTextArea.js';
 import './HaTextList.js';
@@ -311,6 +312,103 @@ export const MediaField: StoryObj<Handlers> = {
                 media_content_id: 'media-source://local/a.mp3',
             }),
         );
+    },
+};
+
+export const MediaList: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-media-list
+            label="Attachments"
+            .value=${{
+                media_content_id: 'media-source://local/a.png',
+                media_content_type: 'image/png',
+            }}
+            @value-changed=${forward(args)}
+        ></ha-ws-media-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const list = host(canvasElement, 'ha-ws-media-list');
+        const editable = shadow(list, 'ha-ws-editable-list');
+        const rows = () => shadowAll(editable, 'ha-ws-media-field');
+        const box = (row: number, id: string) =>
+            shadow<HTMLInputElement>(rows()[row], `input#${id}`);
+        const first = {
+            media_content_id: 'media-source://local/a.png',
+            media_content_type: 'image/png',
+        };
+        await expect(rows()).toHaveLength(1);
+        await expect(box(0, 'control').getAttribute('aria-label')).toBe(
+            'Attachments 1: Media content ID',
+        );
+        await expect(args.onValueChanged).not.toHaveBeenCalled();
+
+        // by keyboard: add a row, then fill its boxes
+        shadow(editable, 'button.add').focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() => expect(rows()).toHaveLength(2));
+        box(1, 'control').focus();
+        await userEvent.keyboard('b');
+        // `userEvent.tab()` doesn't walk into shadow roots
+        box(1, 'media_content_type').focus();
+        await userEvent.keyboard('text/plain');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([
+                first,
+                { media_content_id: 'b', media_content_type: 'text/plain' },
+            ]),
+        );
+
+        // and remove the first one
+        shadow(editable, 'button.remove').focus();
+        await userEvent.keyboard('{Enter}');
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([
+                { media_content_id: 'b', media_content_type: 'text/plain' },
+            ]),
+        );
+    },
+};
+
+export const MediaListEmpty: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-media-list
+            label="Attachments"
+            .value=${[]}
+            @value-changed=${forward(args)}
+        ></ha-ws-media-list>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const list = host(canvasElement, 'ha-ws-media-list');
+        const editable = shadow(list, 'ha-ws-editable-list');
+        await expect(shadowAll(editable, 'ha-ws-media-field')).toHaveLength(0);
+        await userEvent.click(shadow(editable, 'button.add'));
+        await waitFor(() =>
+            expect(args.onValueChanged).toHaveBeenLastCalledWith([{}]),
+        );
+        await expect(shadowAll(editable, 'ha-ws-media-field')).toHaveLength(1);
+    },
+};
+
+export const MediaListReadOnly: StoryObj<Handlers> = {
+    args: { onValueChanged: fn() },
+    render: (args) =>
+        html`<ha-ws-media-list
+            label="Attachments"
+            .value=${['media-source://local/a.png']}
+            @value-changed=${forward(args)}
+        ></ha-ws-media-list>`,
+    play: async ({ args, canvasElement }) => {
+        const list = host(canvasElement, 'ha-ws-media-list');
+        const field = shadow(list, 'ha-ws-media-field');
+        const text = shadow<HTMLTextAreaElement>(field, 'textarea');
+        await expect(text.readOnly).toBe(true);
+        await expect(JSON.parse(text.value)).toEqual([
+            'media-source://local/a.png',
+        ]);
+        await expect(
+            list.shadowRoot!.querySelector('ha-ws-editable-list'),
+        ).toBeNull();
+        await expect(args.onValueChanged).not.toHaveBeenCalled();
     },
 };
 

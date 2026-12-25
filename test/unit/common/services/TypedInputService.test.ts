@@ -56,6 +56,20 @@ describe('Typed Input Service', function () {
             expect(results).toEqual('bar');
         });
 
+        it('should return the value of an env variable', async function () {
+            const message = { payload: 'bar' };
+            contextServiceStub.getEnv
+                .calledWith('MY_VAR', message)
+                .mockReturnValue('from-env');
+            const results = await typedInputService.getValue(
+                'MY_VAR',
+                TypedInputTypes.Enviroment,
+                { message },
+            );
+
+            expect(results).toEqual('from-env');
+        });
+
         it('should return the value of the flow property', async function () {
             contextServiceStub.get
                 .calledWith('flow', 'payload')

@@ -339,3 +339,315 @@ describe('ha-ws-field-form', () => {
         });
     });
 });
+
+describe('a list text field holding a single value', () => {
+    const chats: FieldSection[] = [
+        {
+            label: '',
+            fields: [
+                {
+                    name: 'chat_id',
+                    label: 'Chat ID',
+                    required: true,
+                    selector: { text: { multiple: true } },
+                },
+            ],
+        },
+    ];
+
+    it.each([
+        ['a number', 123, ['123']],
+        ['a string', 'abc', ['abc']],
+        ['nothing', '', []],
+    ])('shows %s and keeps it as stored', async (_, value, shown) => {
+        const entries = { chat_id: { type: 'value', value } };
+        const { el, changes } = await mount(entries, chats);
+        const list = el.shadowRoot!.querySelector<Updating>('ha-ws-text-list')!;
+        await list.updateComplete;
+        const editable = list.shadowRoot!.querySelector<Updating>(
+            'ha-ws-editable-list',
+        )!;
+        await editable.updateComplete;
+        const boxes = [
+            ...editable.shadowRoot!.querySelectorAll<Updating>(
+                'ha-ws-text-field',
+            ),
+        ];
+        for (const box of boxes) await box.updateComplete;
+        expect(
+            boxes.map((box) => box.shadowRoot!.querySelector('input')!.value),
+        ).toEqual(shown);
+        expect(el.value).toEqual(entries);
+        expect(changes).toEqual([]);
+    });
+
+    it('keeps its row, and the focus in it, when the form renders again', async () => {
+        const { el } = await mount(
+            { chat_id: { type: 'value', value: 'abc' } },
+            chats,
+        );
+        const list = el.shadowRoot!.querySelector<Updating>('ha-ws-text-list')!;
+        const settle = async () => {
+            await el.updateComplete;
+            await list.updateComplete;
+            await list.shadowRoot!.querySelector<Updating>(
+                'ha-ws-editable-list',
+            )!.updateComplete;
+        };
+        const field = () =>
+            list
+                .shadowRoot!.querySelector('ha-ws-editable-list')!
+                .shadowRoot!.querySelector('ha-ws-text-field')!;
+        await settle();
+        const before = field();
+        before.shadowRoot!.querySelector('input')!.focus();
+
+        el.data = '{}';
+        await settle();
+
+        expect(field()).toBe(before);
+        expect(before.shadowRoot!.activeElement).toBe(
+            before.shadowRoot!.querySelector('input'),
+        );
+        // jsdom trips over focus left behind in a removed tree
+        before.shadowRoot!.querySelector('input')!.blur();
+    });
+});
+
+type Updating = HTMLElement & { updateComplete: Promise<boolean> };
+
+async function openMedia(value: FieldValue, schema: FieldSection[]) {
+    const mounted = await mount(value, schema);
+    const { el } = mounted;
+    const list = () =>
+        el.shadowRoot!.querySelector<Updating>('ha-ws-media-list');
+    const editable = () =>
+        list()!.shadowRoot!.querySelector<Updating>('ha-ws-editable-list')!;
+    const settle = async () => {
+        await el.updateComplete;
+        await list()?.updateComplete;
+        if (!list()?.shadowRoot!.querySelector('ha-ws-editable-list')) return;
+        await editable().updateComplete;
+        for (const row of rows()) await row.updateComplete;
+    };
+    const rows = () => [
+        ...editable().shadowRoot!.querySelectorAll<Updating>(
+            'ha-ws-media-field',
+        ),
+    ];
+    const boxes = () =>
+        rows().map((row) =>
+            [...row.shadowRoot!.querySelectorAll('input')].map(
+                (input) => input.value,
+            ),
+        );
+    const type = async (row: number, key: string, text: string) => {
+        const input =
+            rows()[row].shadowRoot!.querySelectorAll('input')[
+                key === 'media_content_id' ? 0 : 1
+            ];
+        input.value = text;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        await settle();
+    };
+    /** Clicks the first button of the list that matches. */
+    const click = async (selector: '.add' | '.remove') => {
+        editable()
+            .shadowRoot!.querySelector<HTMLButtonElement>(selector)!
+            .click();
+        await settle();
+    };
+    await settle();
+    return {
+        ...mounted,
+        list,
+        editable,
+        rows,
+        boxes,
+        settle,
+        type,
+        click,
+    };
+}
+
+describe('a media field that takes several values', () => {
+    const files: FieldSection[] = [
+        {
+            label: '',
+            fields: [
+                {
+                    name: 'attachments',
+                    label: 'Attachments',
+                    selector: { media: { multiple: true } },
+                },
+            ],
+        },
+    ];
+    const first = {
+        media_content_id: 'a',
+        media_content_type: 'image/png',
+        metadata: { title: 'A' },
+    };
+    const second = {
+        media_content_id: 'b',
+        media_content_type: 'image/jpeg',
+    };
+    const stored = (value: unknown): FieldValue => ({
+        attachments: { type: 'value', value },
+    });
+
+    it('shows one row per stored value and changes nothing', async () => {
+        const value = stored([first, second]);
+        const { el, boxes, changes } = await openMedia(value, files);
+        expect(boxes()).toEqual([
+            ['a', 'image/png'],
+            ['b', 'image/jpeg'],
+        ]);
+        expect(el.value).toEqual(value);
+        expect(changes).toEqual([]);
+    });
+
+    it('shows a stored single object as one row and keeps it', async () => {
+        const value = stored(first);
+        const { el, boxes, changes } = await openMedia(value, files);
+        expect(boxes()).toEqual([['a', 'image/png']]);
+        expect(el.value).toEqual(value);
+        expect(changes).toEqual([]);
+    });
+});
+
+describe('editing a media list', () => {
+    const files: FieldSection[] = [
+        {
+            label: '',
+            fields: [
+                {
+                    name: 'attachments',
+                    label: 'Attachments',
+                    selector: { media: { multiple: true } },
+                },
+            ],
+        },
+    ];
+    const first = {
+        media_content_id: 'a',
+        media_content_type: 'image/png',
+        metadata: { title: 'A' },
+    };
+    const second = {
+        media_content_id: 'b',
+        media_content_type: 'image/jpeg',
+    };
+    const stored = (value: unknown): FieldValue => ({
+        attachments: { type: 'value', value },
+    });
+    const open = (value: FieldValue) => openMedia(value, files);
+    const sent = (changes: FieldValue[]) => changes.at(-1)?.attachments?.value;
+
+    it('adds, edits and removes rows and stores a list', async () => {
+        const { changes, rows, type, click } = await open(stored([first]));
+        await click('.add');
+        await type(1, 'media_content_id', 'b');
+        await type(1, 'media_content_type', 'image/jpeg');
+        expect(sent(changes)).toEqual([first, second]);
+
+        await click('.remove');
+        expect(sent(changes)).toEqual([second]);
+        expect(rows()).toHaveLength(1);
+    });
+
+    it('stores a list after an edit to a single object', async () => {
+        const { changes, type } = await open(stored(first));
+        await type(0, 'media_content_id', 'c');
+        expect(sent(changes)).toEqual([{ ...first, media_content_id: 'c' }]);
+    });
+
+    it('labels the boxes with the field and row number', async () => {
+        const { rows } = await open(stored([first, second]));
+        expect(
+            rows().map((row) =>
+                [...row.shadowRoot!.querySelectorAll('input')].map((input) =>
+                    input.getAttribute('aria-label'),
+                ),
+            ),
+        ).toEqual([
+            [
+                'Attachments 1: Media content ID',
+                'Attachments 1: Media content type',
+            ],
+            [
+                'Attachments 2: Media content ID',
+                'Attachments 2: Media content type',
+            ],
+        ]);
+    });
+
+    const tick = async (el: HaFieldForm, checked: boolean) => {
+        const box = el.shadowRoot!.querySelector<HTMLInputElement>(
+            '#include-attachments',
+        )!;
+        box.checked = checked;
+        box.dispatchEvent(new Event('change'));
+        await el.updateComplete;
+    };
+
+    it('starts a ticked field with no rows', async () => {
+        const { el, changes, boxes, settle } = await open({});
+        await tick(el, true);
+        await settle();
+        expect(sent(changes)).toEqual([]);
+        expect(boxes()).toEqual([]);
+    });
+
+    it('brings the rows back after unticking and ticking', async () => {
+        const { el, changes, boxes, settle } = await open(
+            stored([first, second]),
+        );
+        await tick(el, false);
+        await tick(el, true);
+        await settle();
+        expect(sent(changes)).toEqual([first, second]);
+        expect(boxes()).toHaveLength(2);
+    });
+
+    it('brings the rows back from a JSONata expression', async () => {
+        const { el, changes, boxes, settle } = await open(
+            stored([first, second]),
+        );
+        const from = (selector: string, detail: object) =>
+            el
+                .shadowRoot!.querySelector(selector)!
+                .dispatchEvent(
+                    new CustomEvent('value-changed', { detail, bubbles: true }),
+                );
+        from('ha-ws-select', { value: 'jsonata' });
+        await el.updateComplete;
+        expect(sent(changes)).toBe('');
+        from('ha-ws-typed-input', { type: 'value', value: '' });
+        await settle();
+        expect(sent(changes)).toEqual([first, second]);
+        expect(boxes()).toHaveLength(2);
+    });
+
+    it.each([
+        ['a string', 'media-source://x.mp3'],
+        ['a list of strings', ['media-source://x.mp3']],
+        ['a list holding a list', [[first]]],
+        ['a number', 5],
+    ])('shows %s read-only and keeps it', async (_, value) => {
+        const { el, changes, list } = await open(stored(value));
+        const field =
+            list()!.shadowRoot!.querySelector<HTMLElement>(
+                'ha-ws-media-field',
+            )!;
+        const shown = field.shadowRoot!.querySelector('textarea')!;
+        expect(shown.readOnly).toBe(true);
+        expect(JSON.parse(shown.value)).toEqual(value);
+        expect(field.shadowRoot!.querySelector('input')).toBeNull();
+        expect(
+            list()!.shadowRoot!.querySelector('ha-ws-editable-list'),
+        ).toBeNull();
+        expect(el.value).toEqual(stored(value));
+        expect(changes).toEqual([]);
+    });
+});

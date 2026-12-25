@@ -10,7 +10,8 @@
     "z": "flow-action",
     "name": "empty",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
+    "actionFields": {},
     "debugenabled": false,
     "action": "",
     "floorId": [],
@@ -36,7 +37,8 @@
     "z": "flow-action",
     "name": "default",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
+    "actionFields": {},
     "debugenabled": false,
     "action": "light.turn_on",
     "floorId": [],
@@ -63,7 +65,8 @@
     "z": "flow-action",
     "name": "targets",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
+    "actionFields": {},
     "debugenabled": false,
     "action": "light.turn_on",
     "floorId": ["ground", "missing"],
@@ -90,7 +93,8 @@
     "z": "flow-action",
     "name": "outputs",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
+    "actionFields": {},
     "debugenabled": false,
     "action": "light.turn_on",
     "floorId": [],
@@ -208,7 +212,8 @@
     "z": "flow-action",
     "name": "unknown",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
+    "actionFields": {},
     "debugenabled": false,
     "action": "unknown.action",
     "floorId": [],
@@ -229,5 +234,153 @@
     "y": 240,
     "wires": [[]],
     "id": "action-unknown"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "jsonata data",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {},
+    "debugenabled": false,
+    "action": "light.turn_on",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "{\"brightness\": 10}",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "light",
+    "service": "turn_on",
+    "x": 200,
+    "y": 420,
+    "wires": [[]],
+    "id": "action-jsonata"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "selector fields",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {
+      "entity": {
+        "type": "value",
+        "value": "binary_sensor.front_door"
+      },
+      "names": {
+        "type": "value",
+        "value": ["Alex", "Sam"]
+      },
+      "secret": {
+        "type": "value",
+        "value": "hunter2"
+      },
+      "mode": {
+        "type": "value",
+        "value": "custom"
+      },
+      "toggle": {
+        "type": "value",
+        "value": "on"
+      },
+      "payload": {
+        "type": "value",
+        "value": {
+          "a": 1,
+          "b": [true, "x"]
+        }
+      },
+      "wait": {
+        "type": "value",
+        "value": {
+          "hours": 0,
+          "minutes": 1,
+          "seconds": 2,
+          "milliseconds": 500
+        }
+      },
+      "unknown": {
+        "type": "jsonata",
+        "value": "$foo"
+      }
+    },
+    "debugenabled": false,
+    "action": "e2e.fields",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "e2e",
+    "service": "fields",
+    "x": 200,
+    "y": 480,
+    "wires": [[]],
+    "id": "action-selector-fields"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "media list",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {
+      "attachments": {
+        "type": "value",
+        "value": [
+          {
+            "media_content_id": "media-source://camera/camera.front_door",
+            "media_content_type": "image/jpeg",
+            "metadata": {
+              "title": "Front door"
+            }
+          },
+          {
+            "media_content_id": "media-source://media_source/local/plan.pdf"
+          }
+        ]
+      },
+      "image": {
+        "type": "value",
+        "value": {
+          "media_content_id": "media-source://media_source/local/a.png",
+          "media_content_type": "image/png"
+        }
+      }
+    },
+    "debugenabled": false,
+    "action": "ai_task.generate_data",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "ai_task",
+    "service": "generate_data",
+    "x": 200,
+    "y": 540,
+    "wires": [[]],
+    "id": "action-media-list"
   }
 ]

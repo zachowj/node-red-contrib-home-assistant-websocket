@@ -67,6 +67,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - `ha-ws-number-field` (NRNumberField, with the other form rows): a native number input row; a stored value it can't show is kept in a text input.
 - `ha-ws-menu` (NRMenu): a menu of actions on the anchored popover (`ha-ws-anchored-popover`, which it extends). It takes its name from the trigger and owns the trigger's `aria-expanded`/`aria-controls`.
 - `ha-ws-editable-list` (NREditableList): the generic add/remove/reorder list; build new lists on it. Rows come from `renderItem(item, index, update)` and render into its shadow root; `createItem` makes a new row's item, `addButtons` gives one button per kind of item, or `addMenu` one button that opens a menu of them and focuses the new row (`focus-new-row` does so for the other buttons). Sorting uses Sortable.js on a drag handle, or Alt+Up/Down on it. `value` is the array; row keys are internal. The node editor sets `error` to show a message under the list and mark it invalid (`requireItems` in [src/editor/required-field.ts](../../src/editor/required-field.ts) does so while it has no non-blank string).
+- `ha-ws-text-list` (HaTextList) and `ha-ws-media-list` (HaMediaList): the field form's lists for a text and a media selector with `multiple`, a text or media field per row on `ha-ws-editable-list`. Both extend `HaListField`, which keeps a stored value as it is until the user edits the list.
 - `ha-ws-output-properties` (NROutputProperties): a node's output properties on `ha-ws-editable-list`. `value` is the stored `{property, propertyType, value, valueType}` array; `valueTypes` takes custom types as full type objects.
 - `ha-ws-target-list` (HaTargetList): a node's targets on `ha-ws-editable-list`, with registry selector rows and substring/regex rows that preview their matches (in the internal `ha-ws-entity-matches`, a `readonly` listbox). With `add-menu` it has one Add target button that opens a menu of the kinds `allowedIds` leaves (one kind left is its own Add button, none a disabled one) and focuses the new row. `value` is the stored `{entity: [], regex: [], …}` object; `cleanTargets` is what `oneditsave` writes.
 - `ha-ws-listbox` (NRListbox): the virtualized listbox primitive, driven by the arrow keys itself or, with `virtual-focus`, by an owning text input through `aria-activedescendant`. Unlike the other components it renders into light DOM, because IDREFs do not cross shadow roots. Render the input and the listbox in the same tree.
@@ -91,9 +92,9 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - Events are `CustomEvent`s with `bubbles: true, composed: true`:
   - `conditions-changed` `{conditions}` (IDs stripped)
-  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select, the number field, the property combobox and the selectors (an array from a `multiple` selector)
+  - `value-changed` `{type, value}` from NRTypedInput and `{value}` from the combobox, the select, the number field, the property combobox, the selectors (an array from a `multiple` selector), the text list and the media list (an array from both)
   - `outputs-changed`
-  - a plain `change` `Event` (bubbles, not composed), on user input only, from NRTypedInput, the number field, the property combobox and the selectors: what Node-RED revalidates a bound field on
+  - a plain `change` `Event` (bubbles, not composed), on user input only, from NRTypedInput, the number field, the property combobox, the selectors, the text list and the media list: what Node-RED revalidates a bound field on
   - `option-select` `{value, index}` from the listbox
   - `menu-select` `{value}` from the menu, before its `popover-close`
   - `change` `{value}` from NREditableList (the `change` and `value-changed` events of its rows are stopped there)
