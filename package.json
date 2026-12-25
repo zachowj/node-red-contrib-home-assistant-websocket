@@ -14,6 +14,7 @@
     "bench:states": "vitest bench --run --reporter=verbose test/performance/states.bench.ts",
     "build": "node build.mjs build",
     "check:ha": "node scripts/check-ha.mjs",
+    "coverage:patch": "node scripts/coverage-patch.mjs",
     "dev": "node build.mjs start",
     "docs:dev": "vuepress dev docs",
     "docs:integration": "./scripts/integration-docs.sh",
