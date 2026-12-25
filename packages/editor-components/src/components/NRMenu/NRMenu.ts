@@ -10,6 +10,11 @@ export interface MenuItem {
     label: string;
     /** Marks a destructive action. */
     danger?: boolean;
+    /**
+     * Already translated. Disables the item and shows why under its label; it
+     * can still be focused, so that a screen reader reads the reason.
+     */
+    disabledReason?: string;
 }
 
 export interface MenuSelectDetail {
@@ -27,6 +32,8 @@ let nextId = 0;
  * Opening focuses the first item, or the last with `initialFocus: 'last'`.
  * Arrows, Home, End and first-letter keys move; Enter, Space or a click
  * select; Escape and Tab close. Focus returns to the trigger.
+ *
+ * An item with a `disabledReason` can't be selected.
  *
  * Parts: `item`.
  *
@@ -70,7 +77,21 @@ export class NRMenu extends AnchoredPopover {
                 cursor: pointer;
             }
 
-            [role='menuitem']:hover,
+            [role='menuitem'][aria-disabled='true'] {
+                cursor: default;
+            }
+
+            [role='menuitem'][aria-disabled='true'] .label {
+                opacity: 0.6;
+            }
+
+            .reason {
+                display: block;
+                font-size: 11px;
+                color: var(--nrwc-text-color-placeholder, #666);
+            }
+
+            [role='menuitem']:not([aria-disabled='true']):hover,
             [role='menuitem']:focus-visible {
                 background: var(
                     --nrwc-background-hover,
@@ -231,17 +252,29 @@ export class NRMenu extends AnchoredPopover {
     protected override render() {
         if (!this.open) return html`${nothing}`;
         return html`${this.items.map(
-            (item) =>
-                html`<button
+            ({ value, label, danger, disabledReason }, index) => {
+                const reasonId = disabledReason && `reason-${index}`;
+                return html`<button
                     type="button"
                     role="menuitem"
                     part="item"
                     tabindex="-1"
-                    class=${item.danger ? 'danger' : ''}
-                    @click=${() => this._select(item.value)}
+                    class=${danger ? 'danger' : ''}
+                    aria-disabled=${disabledReason ? 'true' : nothing}
+                    aria-label=${disabledReason ? label : nothing}
+                    aria-describedby=${reasonId || nothing}
+                    @click=${() => !disabledReason && this._select(value)}
                 >
-                    ${item.label}
-                </button>`,
+                    <span class="label">${label}</span>
+                    ${
+                        disabledReason
+                            ? html`<span class="reason" id=${reasonId!}
+                                  >${disabledReason}</span
+                              >`
+                            : nothing
+                    }
+                </button>`;
+            },
         )}`;
     }
 }

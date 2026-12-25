@@ -7,6 +7,7 @@ import { setHaDataSource } from '../../data/ha-data-source.js';
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import type { ConditionType } from '../../utils/condition-types.js';
 import type {
+    BaseCondition,
     ConditionNode,
     LogicalCondition,
 } from '../../utils/condition-utils.js';
@@ -373,6 +374,7 @@ describe('ha-ws-conditions-editor property suggestions', () => {
     it.each([
         ['its own entity', 'lock.b', ['state', 'attributes.code']],
         ['no entity yet', '', EVERY_PATH],
+        ['no entity stored', undefined, EVERY_PATH],
     ])(
         'leaves an Entity condition with %s to itself',
         async (_, entity, expected) => {
@@ -386,4 +388,153 @@ describe('ha-ws-conditions-editor property suggestions', () => {
             expect(options()).toEqual(expected);
         },
     );
+});
+
+const newOld = {
+    type: 'select' as const,
+    key: 'state' as const,
+    label: 'State',
+    options: ['new', 'old'].map((value) => ({ value, label: value })),
+};
+
+/** As events: state declares it, with a choice of state. */
+const triggeringEntityType: ConditionType = {
+    ...nodeEntityType,
+    label: 'Triggering entity',
+    fields: [newOld, ...nodeEntityType.fields],
+};
+
+const leaf = (
+    extra: Partial<BaseCondition> = {},
+    condition = 'trigger_entity',
+): ConditionNode => ({
+    condition,
+    property: 'state',
+    operator: 'is',
+    values: [{ value: 'on', valueType: 'str' }],
+    ...extra,
+});
+
+async function mountNode(
+    type: ConditionType,
+    conditions: ConditionNode[] = [],
+): Promise<HaConditionsEditor> {
+    const el = document.createElement('ha-ws-conditions-editor');
+    el.conditionTypes = [type, 'context'];
+    el.valueTypes = ['str', 'flow'];
+    el.setConditions({ condition: 'and', conditions });
+    document.body.append(el);
+    await el.updateComplete;
+    return el;
+}
+
+/** Copies the first condition of an editor that offers all it has. */
+async function copyFrom(condition: ConditionNode): Promise<void> {
+    const el = await mountNode(triggeringEntityType, [condition]);
+    await openMore(el, 1);
+    await press(el, '{ArrowDown}{Enter}');
+    el.remove();
+}
+
+const pasteItem = (el: HaConditionsEditor) =>
+    [
+        ...menu(el).shadowRoot!.querySelectorAll<HTMLButtonElement>(
+            '[role="menuitem"]',
+        ),
+    ].find((i) => i.textContent!.trim().startsWith('Paste'))!;
+
+const REASON = 'Not supported by this node';
+
+/** What the Paste item tells a screen reader besides its name. */
+const description = (item: HTMLElement) =>
+    (item.getRootNode() as ShadowRoot).getElementById(
+        item.getAttribute('aria-describedby') ?? '',
+    )?.textContent;
+
+describe('ha-ws-conditions-editor paste', () => {
+    const group = (...conditions: ConditionNode[]): ConditionNode => ({
+        condition: 'or',
+        conditions,
+    });
+
+    it.each([
+        ['a condition type', leaf({}, 'sun')],
+        ['a state choice', leaf({ state: 'old' })],
+        ['a Context source', leaf({ propertyType: 'msg' }, 'context')],
+        ['a value type', leaf({ values: [{ value: 'a', valueType: 'msg' }] })],
+        [
+            'a nested, disabled condition',
+            group(leaf(), group(leaf({ state: 'old', enabled: false }))),
+        ],
+    ])('is disabled for %s the node does not offer', async (_, condition) => {
+        await copyFrom(condition);
+        const el = await mountNode(nodeEntityType);
+
+        await openMore(el, 0);
+        const paste = pasteItem(el);
+
+        expect(paste.getAttribute('aria-disabled')).toBe('true');
+        expect(paste.textContent).toContain(REASON);
+        expect(paste.getAttribute('aria-label')).toBe('Paste');
+        expect(description(paste)).toBe(REASON);
+
+        await userEvent.click(paste, { force: true });
+        await settle(el);
+
+        expect(el.getConditions()).toEqual({
+            condition: 'and',
+            conditions: [],
+        });
+    });
+
+    it('is disabled on a condition and a group too', async () => {
+        await copyFrom(leaf({ state: 'old' }));
+        const el = await mountNode(nodeEntityType, [group(leaf())]);
+
+        for (const index of [1, 2]) {
+            await openMore(el, index);
+            expect(pasteItem(el).getAttribute('aria-disabled')).toBe('true');
+            await press(el, '{Escape}');
+        }
+    });
+
+    it('pastes a Node entity condition into a node with no state choice', async () => {
+        await copyFrom(group(leaf({ state: 'new' })));
+        const el = await mountNode(nodeEntityType);
+
+        await openMore(el, 0);
+        const paste = pasteItem(el);
+        expect(paste.hasAttribute('aria-disabled')).toBe(false);
+        expect(paste.textContent!.trim()).toBe('Paste');
+        await userEvent.click(paste);
+        await settle(el);
+
+        expect(el.getConditions()).toMatchObject({
+            conditions: [{ conditions: [{ condition: 'trigger_entity' }] }],
+        });
+    });
+
+    it('reads value types that are declared as objects', async () => {
+        await copyFrom(leaf());
+        const el = await mountNode(nodeEntityType);
+        el.valueTypes = [{ value: 'str', label: 'string' }];
+        await el.updateComplete;
+
+        await openMore(el, 0);
+
+        expect(pasteItem(el).hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('gives a pasted Node entity condition the state choice of the node', async () => {
+        await copyFrom(group(leaf()));
+        const el = await mountNode(triggeringEntityType);
+
+        await openMore(el, 0);
+        await userEvent.click(pasteItem(el));
+        await settle(el);
+
+        expect(el.getConditions()).toMatchObject({
+            conditions: [{ conditions: [{ state: 'new' }] }],
+        });
+    });
 });
