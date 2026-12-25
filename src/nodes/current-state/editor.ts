@@ -1,29 +1,34 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import {
+    contextConditionType,
+    type HaConditionsEditor,
+} from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
-import {
-    ComparatorType,
-    EntityStateCastType,
-    NodeType,
-    TypedInputTypes,
-} from '../../const';
-import * as ifState from '../../editor/components/ifstate';
+import { forApplies } from '../../common/conditions/forApplies';
+import type { ConditionGroup } from '../../common/conditions/types';
+import { EntityStateCastType, NodeType, TypedInputTypes } from '../../const';
 import * as haOutputs from '../../editor/components/output-properties';
-import {
-    DeprecatedSettingType,
-    renderDeprecatedSettings,
-} from '../../editor/deprecated_settings';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import {
+    conditionsDefault,
+    conditionsOutputLabels,
+    initNodeEntityConditions,
+    NODE_ENTITY_VALUE_TYPES,
+    nodeEntityConditionTypes,
+    saveConditions,
+} from '../../editor/node-conditions';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -32,11 +37,8 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface CurrentStateEditorNodeProperties extends HassNodeProperties {
-    halt_if: string;
-    halt_if_type: string;
-    halt_if_compare: string;
+    conditions: ConditionGroup;
     entity_id: string;
-    state_type: string;
     blockInputOverrides: boolean;
     outputProperties: OutputProperty[];
     for: string;
@@ -44,6 +46,10 @@ interface CurrentStateEditorNodeProperties extends HassNodeProperties {
     forUnits: string;
 
     // deprecated but needed in config for old imports to work
+    halt_if: undefined;
+    halt_if_type: undefined;
+    halt_if_compare: undefined;
+    state_type: undefined;
     override_topic: boolean;
     state_location: string;
     override_payload: string;
@@ -51,17 +57,19 @@ interface CurrentStateEditorNodeProperties extends HassNodeProperties {
     override_data: string;
 }
 
+const conditionTypes = () =>
+    nodeEntityConditionTypes(
+        contextConditionType(['flow', 'global', TypedInputTypes.Message]),
+    );
+
+const VALUE_TYPES = [TypedInputTypes.Message, ...NODE_ENTITY_VALUE_TYPES];
+
 const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
     color: NodeColor.HaBlue,
     inputs: 1,
     outputs: 1,
-    outputLabels: function (index) {
-        if (this.halt_if) {
-            if (index === 0) return "'If State' is true";
-            if (index === 1) return "'If State' is false";
-        }
-    },
+    outputLabels: conditionsOutputLabels,
     icon: 'ha-current-state.svg',
     paletteLabel: 'current state',
     label: function () {
@@ -73,11 +81,8 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.CurrentState) },
         outputs: { value: 1 },
-        halt_if: { value: '' },
-        halt_if_type: { value: TypedInputTypes.String },
-        halt_if_compare: { value: ComparatorType.Is },
+        conditions: conditionsDefault(conditionTypes),
         entity_id: { value: '' },
-        state_type: { value: TypedInputTypes.String },
         blockInputOverrides: { value: true },
         outputProperties: {
             value: [
@@ -95,6 +100,10 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         forUnits: { value: 'minutes' },
 
         // deprecated but needed in config for old imports to work
+        halt_if: { value: undefined },
+        halt_if_type: { value: undefined },
+        halt_if_compare: { value: undefined },
+        state_type: { value: undefined },
         override_topic: { value: false },
         state_location: { value: 'payload' },
         override_payload: { value: 'msg' }, // state location type
@@ -104,31 +113,22 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const entity = element<HaEntitySelector>('node-input-entity_id');
+        const conditions = element<HaConditionsEditor>(
+            'current-state-conditions',
+        );
         haServer.init(this, '#node-input-server', (serverId) => {
             entity.serverId = serverId;
+            conditions.serverId = serverId;
         });
         entity.serverId = haServer.getSelectedServerId();
+        conditions.serverId = haServer.getSelectedServerId();
         entity.label = i18n('api-current-state.label.entity_id');
 
-        ifState.init(
-            '#node-input-halt_if',
-            '#node-input-halt_if_type',
-            '#node-input-halt_if_compare',
-            'currentState',
-        );
-
-        $('#node-input-halt_if_compare').on(
-            'change',
-            function (this: HTMLSelectElement) {
-                const show = [
-                    'is',
-                    'is_not',
-                    'includes',
-                    'does_not_include',
-                ].includes(this.value);
-                $('#for-row').toggle(show);
-            },
-        );
+        initNodeEntityConditions(conditions, entity, {
+            conditions: this.conditions,
+            conditionTypes: conditionTypes(),
+            valueTypes: VALUE_TYPES,
+        });
 
         const forRow = element<NRCompoundField>('for-row');
         forRow.label = i18n('api-current-state.label.for');
@@ -141,6 +141,14 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             TypedInputTypes.Global,
         ];
         forInput.label = forRow.label;
+        // Hidden where For is ignored, which keeps what it holds
+        const showFor = (tree: ConditionGroup | undefined) => {
+            forRow.style.display = forApplies(tree) ? '' : 'none';
+        };
+        conditions.addEventListener('conditions-changed', (event) => {
+            showFor((event as CustomEvent).detail.conditions);
+        });
+        showFor(this.conditions);
 
         setOutputProperties('current-state-outputs', this.outputProperties, [
             'entity',
@@ -150,14 +158,9 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         ]);
 
         insertSocialBar('current-state');
-        renderDeprecatedSettings(this, [DeprecatedSettingType.StateType]);
     },
     oneditsave: function () {
-        const useIfState =
-            $('#node-input-halt_if').val() !== '' ||
-            $('#node-input-halt_if_type').val() === 'habool';
-        const outputs = useIfState ? 2 : 1;
-        $('#node-input-outputs').val(outputs);
+        this.conditions = saveConditions('current-state-conditions');
         this.outputProperties = getOutputProperties('current-state-outputs');
     },
 };

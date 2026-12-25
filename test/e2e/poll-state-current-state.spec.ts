@@ -18,7 +18,8 @@ const nodes = [
         row: '#poll-state-updateInterval .group',
     },
     {
-        id: 'current-state-default',
+        // Has a condition For applies to, so the For row shows
+        id: 'current-state-for',
         entity: '#node-input-entity_id',
         typedInput: '#node-input-for',
         row: '#for-row .group',
@@ -49,7 +50,7 @@ for (const node of nodes) {
         const typeSelect = editor.locator(`${node.typedInput} .type-select`);
         const value = node.id === 'poll-state-default' ? '15' : 'duration';
 
-        if (node.id === 'current-state-default') {
+        if (node.id === 'current-state-for') {
             await typeSelect.getByRole('button').click();
             await typeSelect
                 .locator('[role="option"][data-value="flow"]')
@@ -230,6 +231,140 @@ test.describe('poll state conditions', () => {
         expect(await nodeEntityId()).toBe('sensor.kitchen_temperature');
 
         await pickEntity(editor, '#node-input-entityId', 'Front door');
+
+        expect(await nodeEntityId()).toBe('binary_sensor.front_door');
+    });
+});
+
+test.describe('current state conditions', () => {
+    const editorId = '#current-state-conditions';
+
+    async function addCondition(editor: Page, type: string): Promise<void> {
+        const conditions = editor.locator(editorId);
+        await conditions
+            .getByRole('button', { name: '+ Add Condition' })
+            .click();
+        await conditions.getByRole('menuitem', { name: type }).click();
+    }
+
+    // The sources of the condition's first typed input
+    async function typeOptions(editor: Page): Promise<(string | null)[]> {
+        const input = editor.locator(`${editorId} ha-ws-typed-input`).first();
+        await input.locator('.type-select').getByRole('button').click();
+        const types = await input
+            .locator('[role="option"]')
+            .evaluateAll((options) =>
+                options.map((o) => o.getAttribute('data-value')),
+            );
+        await input.locator('.type-select').getByRole('button').click();
+        return types;
+    }
+
+    test('offers msg as a value type', async ({ editor }) => {
+        await openNode(editor, 'current-state-default');
+        const conditions = editor.locator(editorId);
+        await conditions
+            .getByRole('button', { name: '+ Add Condition' })
+            .click();
+        await expect(conditions.getByRole('menuitem')).toHaveText([
+            'Node entity',
+            'Entity State',
+            'Context',
+            'JSONata',
+        ]);
+        await conditions.getByRole('menuitem', { name: 'Node entity' }).click();
+
+        expect(await typeOptions(editor)).toEqual([
+            'msg',
+            'str',
+            'num',
+            'bool',
+            'jsonata',
+            'flow',
+            'global',
+            'entity',
+        ]);
+    });
+
+    test('offers msg as a Context source', async ({ editor }) => {
+        await openNode(editor, 'current-state-default');
+        await addCondition(editor, 'Context');
+
+        expect(await typeOptions(editor)).toEqual(['flow', 'global', 'msg']);
+    });
+
+    test('has two labelled outputs while there is a condition', async ({
+        editor,
+    }) => {
+        const id = 'current-state-default';
+        await openNode(editor, id);
+        const conditions = editor.locator(editorId);
+        await conditions.evaluate((el: any) => {
+            el.conditions = {
+                condition: 'and',
+                conditions: [
+                    { condition: 'jsonata', expression: '1', enabled: false },
+                ],
+            };
+        });
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({ outputs: 2 });
+        const labels = await editor.evaluate((id) => {
+            const node = (window as any).RED.nodes.node(id);
+            return [0, 1].map((i) => node._def.outputLabels.call(node, i));
+        }, id);
+        expect(labels).toEqual(['conditions pass', 'conditions fail']);
+
+        await openNode(editor, id);
+        await conditions.evaluate((el: any) => {
+            el.conditions = { condition: 'and', conditions: [] };
+        });
+        await done(editor);
+        expect(await exportNode(editor, id)).toMatchObject({ outputs: 1 });
+    });
+
+    test('shows For only where it applies, keeping its value', async ({
+        editor,
+    }) => {
+        const id = 'current-state-default';
+        await openNode(editor, id);
+        const forRow = editor.locator('#for-row');
+        const conditions = editor.locator(editorId);
+        const operator = conditions.getByRole('combobox', {
+            name: 'Operator',
+            exact: true,
+        });
+        await expect(forRow).toBeHidden();
+
+        await addCondition(editor, 'Node entity');
+        await expect(forRow).toBeVisible();
+        await editor.locator('#node-input-for input').fill('7');
+        await operator.selectOption('gt');
+        await expect(forRow).toBeHidden();
+        await done(editor);
+        expect(await exportNode(editor, id)).toMatchObject({ for: '7' });
+
+        await openNode(editor, id);
+        await expect(forRow).toBeHidden();
+        await operator.selectOption('is');
+        await expect(forRow).toBeVisible();
+        await expect(editor.locator('#node-input-for input')).toHaveValue('7');
+    });
+
+    test('Node entity property suggestions follow the entity picker', async ({
+        editor,
+    }) => {
+        await seedCommsStores(editor);
+        await openNode(editor, 'current-state-default');
+        await addCondition(editor, 'Node entity');
+        const nodeEntityId = () =>
+            editor
+                .locator(editorId)
+                .evaluate((el: any) => el.nodeEntityId as string);
+        expect(await nodeEntityId()).toBe('sensor.kitchen_temperature');
+
+        await pickEntity(editor, '#node-input-entity_id', 'Front door');
 
         expect(await nodeEntityId()).toBe('binary_sensor.front_door');
     });

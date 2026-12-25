@@ -64,6 +64,35 @@ const VERSION_3 = {
     forUnits: 'minutes',
 };
 
+const VERSION_4 = {
+    ...VERSION_3,
+    version: 4,
+    conditions: { condition: 'and', conditions: [] },
+    halt_if: undefined,
+    halt_if_type: undefined,
+    halt_if_compare: undefined,
+    state_type: undefined,
+};
+
+const leaf = (
+    operator: string,
+    values: { value: string; valueType: string }[],
+    cast?: string,
+) => ({
+    condition: 'trigger_entity',
+    state: 'new',
+    property: 'state',
+    operator,
+    values,
+    ...(cast && { cast }),
+});
+
+const upgrade = (check: Record<string, unknown>) =>
+    migrate({ ...VERSION_3, ...check }) as any;
+
+const conditionsOf = (check: Record<string, unknown>) =>
+    upgrade(check).conditions.conditions;
+
 describe('Migrations - Current State Node', function () {
     describe('version 0', function () {
         it('should update undefined version to version 0', function () {
@@ -143,9 +172,137 @@ describe('Migrations - Current State Node', function () {
         });
     });
 
+    describe('Version 4', function () {
+        it('should replace an empty If State with no conditions', function () {
+            const migrate = migrations.find((m) => m.version === 4);
+            const migratedSchema = migrate?.up(VERSION_3);
+
+            expect(migratedSchema).toEqual(VERSION_4);
+        });
+
+        it.each([
+            ['is', 'is'],
+            ['is_not', 'is_not'],
+            ['lt', 'lt'],
+            ['lte', 'lte'],
+            ['gt', 'gt'],
+            ['gte', 'gte'],
+        ])(
+            'should convert the %s operator to %s',
+            function (compare, operator) {
+                expect(
+                    upgrade({ halt_if: '5', halt_if_compare: compare })
+                        .conditions,
+                ).toStrictEqual({
+                    condition: 'and',
+                    conditions: [
+                        leaf(operator, [{ value: '5', valueType: 'str' }]),
+                    ],
+                });
+            },
+        );
+
+        it.each([
+            ['includes', 'in'],
+            ['does_not_include', 'not_in'],
+        ])(
+            'should convert the %s operator to %s',
+            function (compare, operator) {
+                expect(
+                    conditionsOf({
+                        halt_if: 'on, off',
+                        halt_if_compare: compare,
+                    }),
+                ).toStrictEqual([
+                    leaf(operator, [
+                        { value: 'on', valueType: 'str' },
+                        { value: 'off', valueType: 'str' },
+                    ]),
+                ]);
+            },
+        );
+
+        it('should convert the jsonata operator to a jsonata condition', function () {
+            expect(
+                conditionsOf({
+                    halt_if: '$entity().state = "on"',
+                    halt_if_type: 'jsonata',
+                    halt_if_compare: 'jsonata',
+                }),
+            ).toStrictEqual([
+                {
+                    condition: 'jsonata',
+                    expression: '$entity().state = "on"',
+                },
+            ]);
+        });
+
+        it.each([
+            'str',
+            'num',
+            'bool',
+            'jsonata',
+            'msg',
+            'flow',
+            'global',
+            'entity',
+        ])('should keep the %s value type', function (valueType) {
+            expect(
+                conditionsOf({ halt_if: '5', halt_if_type: valueType }),
+            ).toStrictEqual([leaf('is', [{ value: '5', valueType }])]);
+        });
+
+        it.each([
+            ['is', 'is_true'],
+            ['is_not', 'is_false'],
+        ])(
+            'should convert the Home Assistant boolean type with %s',
+            function (compare, operator) {
+                expect(
+                    conditionsOf({
+                        halt_if_type: 'habool',
+                        halt_if_compare: compare,
+                    }),
+                ).toStrictEqual([leaf(operator, [])]);
+            },
+        );
+
+        it('should convert the regex value type', function () {
+            const check = { halt_if: '^o', halt_if_type: 're' };
+            const regex = leaf('regex', [{ value: '^o', valueType: 'str' }]);
+
+            expect(conditionsOf(check)).toStrictEqual([regex]);
+            expect(
+                conditionsOf({ ...check, halt_if_compare: 'is_not' }),
+            ).toStrictEqual([{ condition: 'not', conditions: [regex] }]);
+        });
+
+        it.each([
+            ['str', undefined],
+            ['num', 'number'],
+            ['bool', 'boolean'],
+            ['habool', 'ha_boolean'],
+        ])(
+            'should convert the %s state type to a cast',
+            function (stateType, cast) {
+                expect(
+                    conditionsOf({ halt_if: '5', state_type: stateType }),
+                ).toStrictEqual([
+                    leaf('is', [{ value: '5', valueType: 'str' }], cast),
+                ]);
+            },
+        );
+
+        it('should leave the For properties alone', function () {
+            expect(
+                upgrade({ for: '5', forType: 'msg', forUnits: 'hours' }),
+            ).toMatchObject({ for: '5', forType: 'msg', forUnits: 'hours' });
+        });
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
 
-        expect(migratedSchema).toEqual(VERSION_3);
+        expect(migratedSchema).toEqual(VERSION_4);
     });
 });

@@ -20,6 +20,10 @@ The `timeSinceChangedMs` property is no longer added to entity objects (`msg.dat
 
 **If State** and **State Type** are replaced by [conditions](/node/poll-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/poll-state.md#conditions).
 
+### _current state_ conditions
+
+**If State** and **State Type** are replaced by [conditions](/node/current-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/current-state.md#conditions).
+
 ### _trigger: state_ Home Assistant State Boolean
 
 `is` with **Home Assistant State Boolean** never matched and `is not` always matched. The type is now only offered with `in` and `not in`, and saved conditions and custom outputs are migrated:
@@ -31,6 +35,6 @@ Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are 
 
 ### Removed State Type
 
-The **State Type** option has been removed from the _current state_, _events: state_, and _poll state_ nodes. You can now cast the state value using **Output Properties**, but casting before the condition check is no longer supported, except on the _events: state_ and _poll state_ nodes, where the conditions that test an entity's state ([events: state](/node/events-state.md#conditions), [poll state](/node/poll-state.md#conditions)) can cast the value being tested. Choose **Add cast** in the condition's three-dot (⋮) menu.
+The **State Type** option has been removed from the _current state_, _events: state_, and _poll state_ nodes. You can now cast the state value using **Output Properties**, and the conditions that test an entity's state ([current state](/node/current-state.md#conditions), [events: state](/node/events-state.md#conditions), [poll state](/node/poll-state.md#conditions)) can cast the value being tested before it is checked. Choose **Add cast** in the condition's three-dot (⋮) menu.
 
-Previously, casting to a Home Assistant STate Boolean converted the entity state of `"on"` to `true` and `"off"` to `false`, allowing condition checks against boolean values. Now, conditions must compare the state directly to the string values `"on"` or `"off"`.
+Previously, casting to a Home Assistant State Boolean converted the entity state of `"on"` to `true` and `"off"` to `false`, allowing condition checks against boolean values. In conditions, compare the state to the string values `"on"` or `"off"`, or use `is true` to check it against the server's [State Boolean](/node/config-server.md#state-boolean) values. `is false` passes for any other value, `unavailable` included.

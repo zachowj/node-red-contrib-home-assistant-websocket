@@ -1,11 +1,10 @@
 import Joi from 'joi';
 
+import type { ConditionGroup } from '../../common/conditions/types';
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ComparatorService from '../../common/services/ComparatorService';
 import InputService, { NodeInputs } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
-import TransformState, { TransformType } from '../../common/TransformState';
-import { ComparatorType, TypedInputTypes } from '../../const';
+import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
 import { getServerConfigNode } from '../../helpers/node';
@@ -18,11 +17,8 @@ import {
 import CurrentStateController from './CurrentStateController';
 
 export interface CurrentStateNodeProperties extends BaseNodeProperties {
-    halt_if: string;
-    halt_if_type: string;
-    halt_if_compare: ComparatorType;
+    conditions: ConditionGroup;
     entity_id: string;
-    state_type: TransformType;
     blockInputOverrides: boolean;
     outputProperties: OutputProperty[];
     for: string;
@@ -68,23 +64,12 @@ export default function currentStateNode(
         inputService.disableInputOverrides();
     }
     const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const transformState = new TransformState(
-        serverConfigNode.config.ha_boolean,
-    );
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: controllerDeps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: controllerDeps.jsonataService,
-        transformState,
-    });
-
     // eslint-disable-next-line no-new
     new CurrentStateController({
-        comparatorService,
+        haBooleans: serverConfigNode.config.ha_boolean,
         inputService,
         node: this,
         status,
-        transformState,
         ...controllerDeps,
     });
 }

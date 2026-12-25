@@ -2,19 +2,16 @@ import { EventEmitter } from 'events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import type {
+    Condition,
+    ConditionGroup,
+    Operator,
+} from '../../../../src/common/conditions/types';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import InputError from '../../../../src/common/errors/InputError';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import InputService from '../../../../src/common/services/InputService';
 import Status from '../../../../src/common/status/Status';
-import TransformState, {
-    TransformType,
-} from '../../../../src/common/TransformState';
-import {
-    ComparatorType,
-    TimeUnit,
-    TypedInputTypes,
-} from '../../../../src/const';
+import { TimeUnit, TypedInputTypes } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
 import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
@@ -51,15 +48,30 @@ const ENTITY_TO_PAYLOAD = [
     },
 ] as CurrentStateNodeProperties['outputProperties'];
 
+function tree(...conditions: Condition[]): ConditionGroup {
+    return { condition: 'and', conditions };
+}
+
+function stateIs(
+    value: string,
+    operator: Operator = 'is',
+    valueType: 'str' | 'num' | 'msg' = 'str',
+): Condition {
+    return {
+        condition: 'trigger_entity',
+        state: 'new',
+        property: 'state',
+        operator,
+        values: [{ value, valueType }],
+    };
+}
+
 function setup(config: Partial<CurrentStateNodeProperties> = {}) {
     const node = Object.assign(new EventEmitter(), {
         id: 'current_state',
         config: {
             entity_id: ENTITY_ID,
-            state_type: TransformType.String,
-            halt_if: '',
-            halt_if_type: TypedInputTypes.String,
-            halt_if_compare: ComparatorType.Is,
+            conditions: tree(),
             for: '',
             forType: TypedInputTypes.Number,
             forUnits: TimeUnit.Minutes,
@@ -97,16 +109,10 @@ function setup(config: Partial<CurrentStateNodeProperties> = {}) {
     });
     const status = mock<Status>();
     const controllerDeps = createControllerDependencies(node, homeAssistant);
-    const transformState = new TransformState();
 
     // eslint-disable-next-line no-new
     new CurrentStateController({
-        comparatorService: new ComparatorService({
-            nodeRedContextService: controllerDeps.nodeRedContextService,
-            homeAssistant,
-            jsonataService: controllerDeps.jsonataService,
-            transformState,
-        }),
+        haBooleans: ['on'],
         inputService: new InputService<CurrentStateNodeProperties>({
             inputs,
             nodeConfig: node.config,
@@ -114,12 +120,17 @@ function setup(config: Partial<CurrentStateNodeProperties> = {}) {
         }),
         node,
         status,
-        transformState,
         ...controllerDeps,
     });
 
+    // The harness has no JSONata engine
+    const jsonata = vi
+        .spyOn(controllerDeps.jsonataService, 'evaluate')
+        .mockResolvedValue(true);
+
     return {
         status,
+        jsonata,
         input: (message: NodeMessage = {}) => sendInput(node as any, message),
     };
 }
@@ -189,9 +200,9 @@ describe('CurrentStateController', () => {
         });
     });
 
-    describe('if state', () => {
-        it('sends on the first output when the state matches', async () => {
-            harness = setup({ halt_if: 'on' });
+    describe('conditions', () => {
+        it('sends on the first output when they pass', async () => {
+            harness = setup({ conditions: tree(stateIs('on')) });
 
             const { send } = await harness.input();
 
@@ -199,8 +210,8 @@ describe('CurrentStateController', () => {
             expect(harness.status.setSuccess).toHaveBeenCalledWith('on');
         });
 
-        it('sends on the second output when the state does not match', async () => {
-            harness = setup({ halt_if: 'off' });
+        it('sends on the second output when they fail', async () => {
+            harness = setup({ conditions: tree(stateIs('off')) });
 
             const { send, done } = await harness.input();
 
@@ -210,29 +221,9 @@ describe('CurrentStateController', () => {
             expect(harness.status.setFailed).toHaveBeenCalledWith('on');
         });
 
-        it.each([
-            ['on', 1],
-            ['off', 2],
-        ])(
-            'compares %s with the Home Assistant booleans',
-            async (state, output) => {
-                harness = setup({
-                    entity_id:
-                        state === 'on' ? ENTITY_ID : 'binary_sensor.back_door',
-                    halt_if_type: 'habool',
-                    halt_if_compare: ComparatorType.Includes,
-                });
-
-                const { send } = await harness.input();
-
-                expect(outputOf(send)).toBe(output);
-            },
-        );
-
-        it('compares against a value in the message', async () => {
+        it('takes a value from the input message', async () => {
             harness = setup({
-                halt_if: 'expected',
-                halt_if_type: TypedInputTypes.Message,
+                conditions: tree(stateIs('expected', 'is', 'msg')),
             });
 
             const { send } = await harness.input({ expected: 'off' });
@@ -240,22 +231,72 @@ describe('CurrentStateController', () => {
             expect(outputOf(send)).toBe(2);
         });
 
-        it('compares numbers with the state as a number', async () => {
+        it('tests a property of the input message', async () => {
             harness = setup({
-                halt_if: '5',
-                halt_if_type: TypedInputTypes.Number,
-                halt_if_compare: ComparatorType.IsGreaterThan,
-                state_type: TransformType.Number,
-                entity_id: 'sensor.temperature',
+                conditions: tree({
+                    condition: 'context',
+                    property: 'payload',
+                    propertyType: 'msg',
+                    operator: 'is',
+                    values: [{ value: 'go', valueType: 'str' }],
+                }),
+            });
+
+            const { send } = await harness.input({ payload: 'go' });
+
+            expect(outputOf(send)).toBe(1);
+        });
+
+        it('gives JSONata the input message and the entity', async () => {
+            harness = setup({
+                conditions: tree({ condition: 'jsonata', expression: 'x' }),
+            });
+            // Copied: the outputs are written to the same message afterwards
+            let seen: unknown;
+            harness.jsonata.mockImplementation(async (_, objs) => {
+                seen = structuredClone(objs);
+                return true;
+            });
+
+            const { send } = await harness.input({ payload: 'go' });
+
+            expect(outputOf(send)).toBe(1);
+            expect(seen).toMatchObject({
+                entity: { entity_id: ENTITY_ID, state: 'on' },
+                message: { payload: 'go' },
+            });
+        });
+
+        it('tests another entity', async () => {
+            harness = setup({
+                conditions: tree({
+                    condition: 'entity',
+                    entity: 'binary_sensor.back_door',
+                    property: 'state',
+                    operator: 'is',
+                    values: [{ value: 'on', valueType: 'str' }],
+                }),
             });
 
             const { send } = await harness.input();
+
+            expect(outputOf(send)).toBe(2);
+        });
+
+        it('tests the entity from the input message', async () => {
+            harness = setup({ conditions: tree(stateIs('off')) });
+
+            const { send } = await harness.input({
+                payload: { entity_id: 'binary_sensor.back_door' },
+            });
 
             expect(outputOf(send)).toBe(1);
         });
     });
 
     describe('for', () => {
+        const isOn = tree(stateIs('on'));
+
         it.each([
             ['5', TimeUnit.Minutes, 1],
             ['15', TimeUnit.Minutes, 2],
@@ -263,10 +304,10 @@ describe('CurrentStateController', () => {
             ['601', TimeUnit.Seconds, 2],
             ['1', TimeUnit.Hours, 2],
         ])(
-            'checks the state has been the same for %s %s',
+            'checks the state last changed more than %s %s ago',
             async (duration, units, output) => {
                 harness = setup({
-                    halt_if: 'on',
+                    conditions: isOn,
                     for: duration,
                     forUnits: units,
                 });
@@ -277,10 +318,18 @@ describe('CurrentStateController', () => {
             },
         );
 
-        it('checks the duration for is not', async () => {
+        it('applies to the whole tree once any state test counts', async () => {
             harness = setup({
-                halt_if: 'off',
-                halt_if_compare: ComparatorType.IsNot,
+                conditions: {
+                    condition: 'or',
+                    conditions: [
+                        stateIs('off'),
+                        {
+                            condition: 'jsonata',
+                            expression: 'true',
+                        },
+                    ],
+                },
                 for: '15',
             });
 
@@ -289,21 +338,30 @@ describe('CurrentStateController', () => {
             expect(outputOf(send)).toBe(2);
         });
 
-        it('checks the duration for Home Assistant booleans', async () => {
+        it('is ignored when only the order of the state is tested', async () => {
             harness = setup({
-                halt_if_type: 'habool',
-                halt_if_compare: ComparatorType.Includes,
-                for: '15',
+                entity_id: 'sensor.temperature',
+                conditions: tree(stateIs('20', 'gt', 'num')),
+                for: 'nope',
             });
+
+            const { send, done } = await harness.input();
+
+            expect(outputOf(send)).toBe(1);
+            expect(done).toHaveBeenCalledWith();
+        });
+
+        it('is ignored without conditions', async () => {
+            harness = setup({ for: '15' });
 
             const { send } = await harness.input();
 
-            expect(outputOf(send)).toBe(2);
+            expect(outputOf(send)).toBe(1);
         });
 
         it('takes the duration from the message', async () => {
             harness = setup({
-                halt_if: 'on',
+                conditions: isOn,
                 for: 'minutes',
                 forType: TypedInputTypes.Message,
             });
@@ -315,8 +373,11 @@ describe('CurrentStateController', () => {
             expect(outputOf(long.send)).toBe(2);
         });
 
-        it('does not check the duration when the state does not match', async () => {
-            harness = setup({ halt_if: 'off', for: 'nope' });
+        it('does not read the duration when the conditions fail', async () => {
+            harness = setup({
+                conditions: tree(stateIs('off')),
+                for: 'nope',
+            });
 
             const { send, done } = await harness.input();
 
@@ -324,28 +385,8 @@ describe('CurrentStateController', () => {
             expect(done).toHaveBeenCalledWith();
         });
 
-        it('does not check the duration for other comparisons', async () => {
-            harness = setup({
-                halt_if: 'o',
-                halt_if_compare: ComparatorType.StartsWith,
-                for: '15',
-            });
-
-            const { send } = await harness.input();
-
-            expect(outputOf(send)).toBe(1);
-        });
-
-        it('does not check the duration without a condition', async () => {
-            harness = setup({ for: '15' });
-
-            const { send } = await harness.input();
-
-            expect(outputOf(send)).toBe(1);
-        });
-
         it('does not check a duration of zero', async () => {
-            harness = setup({ halt_if: 'on', for: '0' });
+            harness = setup({ conditions: isOn, for: '0' });
 
             const { send } = await harness.input();
 
@@ -357,7 +398,7 @@ describe('CurrentStateController', () => {
             ['a non-numeric', 'soon'],
         ])('fails for %s duration', async (_, minutes) => {
             harness = setup({
-                halt_if: 'on',
+                conditions: isOn,
                 for: 'minutes',
                 forType: TypedInputTypes.Message,
             });

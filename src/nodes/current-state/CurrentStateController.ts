@@ -1,12 +1,11 @@
+import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { forApplies } from '../../common/conditions/forApplies';
 import InputOutputController, {
     InputOutputControllerOptions,
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import InputError from '../../common/errors/InputError';
-import ComparatorService from '../../common/services/ComparatorService';
 import { Provides } from '../../common/services/TypedInputService';
-import TransformState from '../../common/TransformState';
-import { ComparatorType } from '../../const';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { getTimeInMilliseconds } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -17,9 +16,8 @@ interface CurrentStateControllerConstructor extends InputOutputControllerOptions
     CurrentStateNode,
     CurrentStateNodeProperties
 > {
-    comparatorService: ComparatorService;
+    haBooleans: string[];
     homeAssistant: HomeAssistant;
-    transformState: TransformState;
 }
 
 export default class CurrentStateController extends InputOutputController<
@@ -27,15 +25,13 @@ export default class CurrentStateController extends InputOutputController<
     CurrentStateNodeProperties,
     Provides<'entity' | 'triggerId'>
 > {
-    #comparatorService: ComparatorService;
+    #haBooleans: string[];
     #homeAssistant: HomeAssistant;
-    #transformState: TransformState;
 
     constructor(params: CurrentStateControllerConstructor) {
         super(params);
-        this.#comparatorService = params.comparatorService;
+        this.#haBooleans = params.haBooleans;
         this.#homeAssistant = params.homeAssistant;
-        this.#transformState = params.transformState;
     }
 
     protected async onInput({
@@ -60,26 +56,20 @@ export default class CurrentStateController extends InputOutputController<
         }
 
         const entity = state;
-        const stateValue = this.#transformState.transform(
-            this.node.config.state_type,
-            entity.state,
-        );
+        let passed = await evaluateConditions(this.node.config.conditions, {
+            node: this.node,
+            entity,
+            message,
+            getState: (id) => this.#homeAssistant.websocket.getState(id),
+            haBooleans: this.#haBooleans,
+            jsonataService: this.jsonataService,
+            typedInputService: this.typedInputService,
+        });
 
-        let isIfState = await this.#comparatorService.getComparatorResult(
-            this.node.config.halt_if_compare,
-            this.node.config.halt_if,
-            stateValue as string,
-            this.node.config.halt_if_type,
-            {
-                message,
-                entity,
-            },
-        );
-
-        if (this.#checkForDuration(isIfState)) {
+        if (passed && forApplies(this.node.config.conditions)) {
             const forDurationMs = await this.#getForDurationMs(message);
             if (forDurationMs > 0) {
-                isIfState =
+                passed =
                     Date.now() - new Date(entity.last_changed).getTime() >
                     forDurationMs;
             }
@@ -94,11 +84,7 @@ export default class CurrentStateController extends InputOutputController<
             },
         );
 
-        if (
-            (this.node.config.halt_if ||
-                this.node.config.halt_if_type === 'habool') &&
-            !isIfState
-        ) {
+        if (!passed) {
             this.status.setFailed(entity.state.toString());
             send([null, message]);
             done();
@@ -108,20 +94,6 @@ export default class CurrentStateController extends InputOutputController<
         this.status.setSuccess(entity.state.toString());
         send([message, null]);
         done();
-    }
-
-    #checkForDuration(isIfState: boolean) {
-        return (
-            isIfState &&
-            (this.node.config.halt_if.length > 0 ||
-                this.node.config.halt_if_type === 'habool') &&
-            [
-                ComparatorType.Is,
-                ComparatorType.IsNot,
-                ComparatorType.Includes,
-                ComparatorType.DoesNotInclude,
-            ].includes(this.node.config.halt_if_compare)
-        );
     }
 
     async #getForDurationMs(message: NodeMessage) {
