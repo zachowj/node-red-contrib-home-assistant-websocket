@@ -271,8 +271,46 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             fields.entityIds = picked ?? [];
         };
         targets.addEventListener('change', updateEntityIds);
-        // does nothing until the Data row below is set up
-        let updateConvert = () => {};
+        const dataRow = element<NRCompoundField>('action-data');
+        dataRow.label = i18n('ha-action.label.data');
+        const data = element<NRTypedInput>('node-input-data');
+        data.label = dataRow.label;
+        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
+        const convertRow = element('ha-action-convert-row');
+        const convertButton = element<HTMLButtonElement>('ha-action-convert');
+        const convertReason = element('ha-action-convert-reason');
+        const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
+        const convertCurrentData = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            return convertData(String(data.value ?? ''), {
+                schema: fields.schema,
+                fields: fields.value,
+                action: `${domain}.${service}`,
+                altTags: altTags.checked,
+                jsonata:
+                    data.type === TypedInputTypes.JSONata
+                        ? window.jsonata
+                        : undefined,
+            });
+        };
+        const updateConvert = () => {
+            convertRow.hidden = !String(data.value ?? '').trim();
+            if (convertRow.hidden) return;
+            const result = convertCurrentData();
+            convertButton.disabled = !result.ok;
+            convertReason.textContent = result.ok
+                ? ''
+                : i18n(`ha-action.convert.${result.reason}`);
+        };
+        // fired as the data is typed and as its type changes
+        const updateDataKeys = () => {
+            fields.dataKeys = dataKeys(
+                String(data.value ?? ''),
+                data.type,
+                window.jsonata,
+            );
+            updateConvert();
+        };
         const refresh = () => {
             updateFields();
             updateConvert();
@@ -372,9 +410,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             this.data || this.mergeContext || this.mustacheAltTags,
         );
 
-        const dataRow = element<NRCompoundField>('action-data');
-        dataRow.label = i18n('ha-action.label.data');
-        const data = element<NRTypedInput>('node-input-data');
         const applyImport = (call: ImportedCall) => {
             action.value = call.action;
             targets.value = { ...call.targets };
@@ -391,32 +426,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             updateDataKeys();
             refresh();
         };
-        const convertRow = element('ha-action-convert-row');
-        const convertButton = element<HTMLButtonElement>('ha-action-convert');
-        const convertReason = element('ha-action-convert-reason');
-        const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
-        const conversion = () => {
-            const [domain, service] = getNormalizedDomainServices();
-            return convertData(String(data.value ?? ''), {
-                schema: fields.schema,
-                fields: fields.value,
-                action: `${domain}.${service}`,
-                altTags: altTags.checked,
-            });
-        };
-        updateConvert = () => {
-            convertRow.hidden =
-                data.type !== TypedInputTypes.JSON ||
-                !String(data.value ?? '').trim();
-            if (convertRow.hidden) return;
-            const result = conversion();
-            convertButton.disabled = !result.ok;
-            convertReason.textContent = result.ok
-                ? ''
-                : i18n(`ha-action.convert.${result.reason}`);
-        };
         convertButton.addEventListener('click', () => {
-            const result = conversion();
+            const result = convertCurrentData();
             if (!result.ok) return;
             fields.value = result.fields;
             data.value = result.data;
@@ -445,25 +456,13 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 apply: applyImport,
             }),
         );
-        data.label = dataRow.label;
-        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
         const updateDataType = () =>
             $('#mustacheAltTags').toggle(
                 $('#node-input-dataType').val() === TypedInputTypes.JSON,
             );
         data.addEventListener('change', updateDataType);
         updateDataType();
-        // fired as the data is typed and as its type changes
-        const updateDataKeys = () => {
-            fields.dataKeys = dataKeys(
-                String(data.value ?? ''),
-                data.type,
-                window.jsonata,
-            );
-            updateConvert();
-        };
         data.addEventListener('change', updateDataKeys);
-        updateConvert();
 
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',

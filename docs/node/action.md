@@ -129,7 +129,7 @@ JSON object to pass along, on top of the action fields. A key set in data overri
 
 #### Convert to fields
 
-When JSON data isn't empty, a **Convert to fields** button shows under it. It moves each key that names a field of the action into that field, ticks it, and replaces the value the form held, so the node sends the same call as before. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression. `media_content_id` and `media_content_type` move into the `media` field when data, or data with the field's fixed value, gives both. Use Cancel to undo.
+When data isn't empty, a **Convert to fields** button shows under it. It moves each key that names a field of the action into that field, ticks it, and replaces the value the form held, so the node sends the same call as before. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression. `media_content_id` and `media_content_type` move into the `media` field when data, or data with the field's fixed value, gives both. Use Cancel to undo.
 
 These keys stay in data:
 
@@ -143,7 +143,18 @@ These keys stay in data:
 - A list holding one item for a field the action takes a single value for, such as `chat_id` of `telegram_bot.delete_message`.
 - `media` together with `media_content_id` or `media_content_type`.
 
-The button is disabled, with the reason beside it, when data isn't valid JSON (for example a template outside quotes) or no key can move, including when no action is picked or its fields aren't known. JSONata data has no button.
+The button is disabled, with the reason beside it, when data doesn't parse (for example a template outside quotes) or no key can move, including when no action is picked or its fields aren't known.
+
+##### JSONata data
+
+JSONata data converts when it is a plain object with keys in quotes, such as `{"brightness_pct": payload, "transition": 2}`. The button is disabled for any other expression, such as a variable or a function call, for one with a key written twice, and for one that assigns a variable (`:=`) anywhere.
+
+- A value written out, such as a number, a string or an object of those, follows the rules above.
+- Any other value becomes a JSONata expression in its field. It stays in data for `chat_id` of `telegram_bot.delete_message`, since it may give a list holding one item.
+- Keys that stay are kept as written, in the remaining expression.
+- Node-RED runs an expression that names `msg` anywhere, in a string or comment too, against `msg` alone: `msg.payload` works and a bare `payload` gives nothing. In such data, an expression that doesn't name `msg` stays. If the remaining expression would no longer name `msg` while it holds an expression, the keys that name it stay too.
+
+Two results differ after converting. An expression that gives `null` is sent as `null` from data, but left out from a field. An expression that gives nothing lets the value a field already held through from data, but sends nothing once the expression has replaced that value.
 
 ### Merge Context
 

@@ -551,10 +551,24 @@ test('action converts Data into fields, and Cancel undoes it', async ({
     const marker = editor.locator('#action-fields .set-in-data');
     const number = editor.locator('#action-fields ha-ws-number-field input');
 
-    // JSONata, then blank JSON: no button
+    // blank Data: no button
     await expect(row).toBeHidden();
+    await input.fill('payload');
+    await expect(button).toBeDisabled();
+    await expect(reason).toContainText('plain object');
+    await input.fill('{"brightness_pct": }');
+    await expect(reason).toContainText("isn't a valid JSONata");
+    await input.fill('($a := 1; {"brightness_pct": $a})');
+    await expect(reason).toContainText('assigns a variable');
+    const expression = '{"brightness_pct": payload, "effect": "{{ x }}"}';
+    await input.fill(expression);
+    await button.click();
+    await expect(input).toHaveValue('{  "effect": "{{ x }}"}');
+    await expect(marker).toHaveCount(0);
+    await expect(
+        editor.locator('#action-fields ha-ws-typed-input'),
+    ).toBeVisible();
     await input.fill('{"brightness_pct": 5}');
-    await expect(row).toBeHidden();
     await editor.locator('#node-input-data').evaluate((el) => {
         (el as NRTypedInput).type = 'json';
         el.dispatchEvent(new Event('change', { bubbles: true }));
