@@ -67,6 +67,15 @@ describe('ha-ws-combobox', () => {
         await expect.poll(activeText).toBe('beta');
     });
 
+    it('has no results when the search returns nothing', async () => {
+        const { el, input, events, status } = await mount();
+        el.search = () => undefined as never;
+        await type(input, 'custom');
+        await expect.poll(status).toBe('Results: 0');
+        await userEvent.keyboard('{Tab}');
+        expect(events).toEqual(['custom']);
+    });
+
     it('shows a chevron only when asked, and it opens and closes the list', async () => {
         const { el, input } = await mount();
         const chevron = () =>

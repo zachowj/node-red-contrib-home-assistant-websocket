@@ -56,6 +56,27 @@ describe('ha-ws-text-list value contract', () => {
         expect(el.value).toEqual([5]);
     });
 
+    it('shows an empty entry as an empty box', async () => {
+        const { list } = await mount([null]);
+        const field = list.shadowRoot!.querySelector(
+            'ha-ws-text-field',
+        ) as HTMLElement & { value: string };
+        expect(field.value).toBe('');
+    });
+
+    it('takes the value of a suggesting box', async () => {
+        const { el, events, list } = await mount(['a']);
+        el.suggest = true;
+        await el.updateComplete;
+        await list.updateComplete;
+        list.shadowRoot!.querySelector(
+            'ha-ws-property-combobox',
+        )!.dispatchEvent(
+            new CustomEvent('value-changed', { detail: { value: 'b' } }),
+        );
+        expect(events).toEqual([['b']]);
+    });
+
     it('fires the array on user input', async () => {
         const { el, events, list } = await mount(['a']);
         list.shadowRoot!.querySelector<HTMLButtonElement>('.add')!.click();

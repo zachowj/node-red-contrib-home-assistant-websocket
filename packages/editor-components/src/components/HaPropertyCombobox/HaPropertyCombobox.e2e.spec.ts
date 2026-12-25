@@ -170,6 +170,12 @@ describe('ha-ws-property-combobox', () => {
         expect(combobox.shadowRoot!.querySelector('.chevron')).toBeNull();
     });
 
+    it('keeps typed text when there is no list', async () => {
+        const { input, events } = await mount();
+        await type(input, 'custom{Tab}');
+        expect(events).toEqual(['custom']);
+    });
+
     describe('with items that have a name', () => {
         const entry = (value: string, label: string) => ({
             value,
@@ -220,6 +226,14 @@ describe('ha-ws-property-combobox', () => {
             await type('custom');
             await type('Same');
             expect(events).toEqual(['custom', 'Same']);
+        });
+
+        it('keeps a typed value that is also a name', async () => {
+            const { el, events, type } = await mountNamed('');
+            el.items = [entry('e1', 'Attic'), entry('e2', 'e1')];
+            await el.updateComplete;
+            await type('e1');
+            expect(events).toEqual(['e1']);
         });
 
         it('leaves a stored name alone until the user types', async () => {

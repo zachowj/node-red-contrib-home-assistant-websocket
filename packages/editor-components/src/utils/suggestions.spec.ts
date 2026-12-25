@@ -186,6 +186,32 @@ describe('stateSuggestions', () => {
             ),
         ).toEqual(['heat', 'off']);
     });
+    it('uses an attribute that holds one string', () => {
+        const media = {
+            'media_player.a': {
+                entity_id: 'media_player.a',
+                state: 'playing',
+                attributes: { source: 'TV' },
+            },
+        };
+        expect(
+            stateSuggestions(
+                { attribute: 'source' },
+                ['media_player.a'],
+                media,
+            ),
+        ).toEqual(['TV']);
+    });
+    it('has no attribute values for an entity without attributes', () => {
+        const bare = { 'light.a': { entity_id: 'light.a', state: 'on' } };
+        expect(
+            stateSuggestions(
+                { attribute: 'effect' },
+                ['light.a'],
+                bare as never,
+            ),
+        ).toEqual([]);
+    });
     it('prefers the selector entity_id', () => {
         expect(
             stateSuggestions({ entity_id: 'light.a' }, ['climate.b'], entities),
@@ -218,6 +244,13 @@ describe('attributeNameSuggestions', () => {
             'friendly_name',
             'icon',
         ]);
+    });
+    it('has no names for an entity it does not know, or without any', () => {
+        expect(
+            attributeNameSuggestions({}, ['x.y', 'light.bare'], {
+                'light.bare': {},
+            }),
+        ).toEqual([]);
     });
     it('prefers the selector entity_id', () => {
         expect(
