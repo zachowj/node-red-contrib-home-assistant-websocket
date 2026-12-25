@@ -13,13 +13,7 @@
       },
       "for_units": "For units",
       "name": "Name",
-      "server": "Server",
-      "state_type": "State Type",
-      "state_type_option": {
-        "boolean": "boolean",
-        "number": "number",
-        "string": "string"
-      }
+      "server": "Server"
     }
   }
 }
