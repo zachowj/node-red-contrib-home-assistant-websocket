@@ -3,6 +3,9 @@ import './HaConditionsEditor.js';
 import { afterEach, describe, expect, it } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
+import { setHaDataSource } from '../../data/ha-data-source.js';
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import type { ConditionType } from '../../utils/condition-types.js';
 import type {
     ConditionNode,
     LogicalCondition,
@@ -270,4 +273,117 @@ describe('ha-ws-conditions-editor drag', () => {
         expect(changes).toHaveLength(1);
         expect(all(el, '.condition-row')).toHaveLength(3);
     });
+});
+
+const nodeEntityType: ConditionType = {
+    value: 'trigger_entity',
+    label: 'Node entity',
+    fields: [
+        { type: 'property', label: 'Property', default: 'state' },
+        { type: 'comparison' },
+    ],
+};
+
+const EVERY_PATH = ['state', 'attributes.brightness', 'attributes.code'];
+
+/** A leaf with a property field, its text empty so the list is whole. */
+const propertyLeaf = (condition: string, entity?: string): ConditionNode => ({
+    condition,
+    ...(entity === undefined ? {} : { entity }),
+    property: '',
+    operator: 'is',
+    values: [{ value: 'on', valueType: 'str' }],
+});
+
+/** What the property field of the leaf at `index` suggests. */
+async function suggestions(el: HaConditionsEditor, index = 0) {
+    const field = all(el, 'ha-ws-property-combobox')[index];
+    const combobox = field.shadowRoot!.querySelector('ha-ws-combobox')!;
+    await combobox.updateComplete;
+    const input = combobox.shadowRoot!.querySelector('input')!;
+    input.focus();
+    await userEvent.keyboard('{ArrowDown}');
+    const options = () =>
+        [...combobox.shadowRoot!.querySelectorAll('[role="option"]')].map(
+            (option) => option.textContent!.trim(),
+        );
+    await expect.poll(() => options().length).toBeGreaterThan(0);
+    return options;
+}
+
+async function mountWithEntities(
+    conditions: ConditionNode[],
+    nodeEntityId = '',
+): Promise<HaConditionsEditor> {
+    const fake = installFakeHaDataSource();
+    fake.setProperties('s1', EVERY_PATH);
+    fake.setProperties('s1', ['state', 'attributes.brightness'], 'light.a');
+    fake.setProperties('s1', ['state', 'attributes.code'], 'lock.b');
+    const el = document.createElement('ha-ws-conditions-editor');
+    el.serverId = 's1';
+    el.nodeEntityId = nodeEntityId;
+    el.conditionTypes = [nodeEntityType, 'entity'];
+    el.setConditions({ condition: 'and', conditions });
+    document.body.append(el);
+    await el.updateComplete;
+    return el;
+}
+
+describe('ha-ws-conditions-editor property suggestions', () => {
+    afterEach(() => setHaDataSource(undefined));
+
+    it("suggests the properties of the node's entity only", async () => {
+        const el = await mountWithEntities(
+            [propertyLeaf('trigger_entity')],
+            'light.a',
+        );
+
+        const options = await suggestions(el);
+
+        expect(options()).toEqual(['state', 'attributes.brightness']);
+    });
+
+    it('follows the node entity while the list is open', async () => {
+        const el = await mountWithEntities(
+            [propertyLeaf('trigger_entity')],
+            'light.a',
+        );
+        const options = await suggestions(el);
+
+        el.nodeEntityId = 'lock.b';
+
+        await expect.poll(options).toEqual(['state', 'attributes.code']);
+    });
+
+    it.each([
+        ['no entity', ''],
+        ['an unknown entity', 'light.gone'],
+        ['a mustache template', '{{topic}}'],
+    ])('suggests the properties of every entity with %s', async (_, id) => {
+        const el = await mountWithEntities(
+            [propertyLeaf('trigger_entity')],
+            id,
+        );
+
+        const options = await suggestions(el);
+
+        expect(options()).toEqual(EVERY_PATH);
+    });
+
+    it.each([
+        ['its own entity', 'lock.b', ['state', 'attributes.code']],
+        ['no entity yet', '', EVERY_PATH],
+    ])(
+        'leaves an Entity condition with %s to itself',
+        async (_, entity, expected) => {
+            const el = await mountWithEntities(
+                [propertyLeaf('entity', entity)],
+                'light.a',
+            );
+
+            const options = await suggestions(el);
+
+            expect(options()).toEqual(expected);
+        },
+    );
 });
