@@ -10,11 +10,12 @@ import {
     FIXED_VALUE,
     isMultiple,
     JSONATA,
+    MEDIA_KEYS,
     mediaIsEditable,
     mediaListIsEditable,
     numberConfig,
     selectOptions,
-    selectorKind,
+    takesMediaKeys,
     toList,
     widgetFor,
 } from './field-schema.js';
@@ -29,8 +30,8 @@ export interface FieldProblem {
 }
 
 export interface FieldProblemOptions {
-    /** The node's data, as JSON text; a required field it holds is covered. */
-    data?: string;
+    /** The keys the node's data sets; a required field they set is covered. */
+    dataKeys?: readonly string[];
     /**
      * Fields the editor hides (the targets do not support them), which are
      * not reported unless included. HaFieldForm needs it, since a required
@@ -61,36 +62,19 @@ export function expressionIsBalanced(expression: string): boolean {
     return !quote && stack.length === 0;
 }
 
-/** Whether `data` is a JSON object holding `name`. */
-export function dataHasKey(data: string | undefined, name: string): boolean {
-    if (!data) return false;
-    try {
-        const parsed: unknown = JSON.parse(data);
-        return (
-            typeof parsed === 'object' &&
-            parsed !== null &&
-            !Array.isArray(parsed) &&
-            name in parsed
-        );
-    } catch {
-        return false;
-    }
-}
-
 /**
- * Whether `data` covers a required field: it holds the field's key, or, for
- * the `media` field, `media_content_id`. Home Assistant takes a media pick as
- * one `media` object or as `media_content_id` and `media_content_type`.
+ * Whether the node's data sets a field: it holds the field's key or, for the
+ * `media` field, one of its two keys. Home Assistant takes a media pick as one
+ * `media` object or as `media_content_id` and `media_content_type`.
  */
-function dataCovers(
-    data: string | undefined,
+export function dataSets(
+    dataKeys: readonly string[],
     field: { name: string; selector?: FieldSelector },
 ): boolean {
     return (
-        dataHasKey(data, field.name) ||
-        (field.name === 'media' &&
-            selectorKind(field.selector) === 'media' &&
-            dataHasKey(data, 'media_content_id'))
+        dataKeys.includes(field.name) ||
+        (takesMediaKeys(field) &&
+            MEDIA_KEYS.some((key) => dataKeys.includes(key)))
     );
 }
 
@@ -101,13 +85,13 @@ function dataCovers(
 function missingMediaPart(
     field: FieldSection['fields'][number],
     value: unknown,
-    data: string | undefined,
+    dataKeys: readonly string[],
 ): 'mediaId' | 'mediaType' | undefined {
-    if (dataHasKey(data, field.name)) return undefined;
+    if (dataKeys.includes(field.name)) return undefined;
     const media = (value ?? {}) as Record<string, unknown>;
     const lacks = (key: string) =>
         isEmpty(media[key]) &&
-        !(field.name === 'media' && dataHasKey(data, key));
+        !(field.name === 'media' && dataKeys.includes(key));
     if (lacks('media_content_id')) return 'mediaId';
     if (!field.mediaTypeOptional && lacks('media_content_type')) {
         return 'mediaType';
@@ -140,7 +124,7 @@ function isEmpty(value: unknown): boolean {
 export function fieldProblems(
     schema: readonly FieldSection[],
     value: FieldValue,
-    { data, hidden }: FieldProblemOptions = {},
+    { dataKeys = [], hidden }: FieldProblemOptions = {},
 ): FieldProblem[] {
     const problems: FieldProblem[] = [];
     for (const section of schema) {
@@ -164,7 +148,7 @@ export function fieldProblems(
                 isEmpty(entry.value) ||
                 (!list && noMediaId(field, entry))
             ) {
-                if (field.required && !dataCovers(data, field)) {
+                if (field.required && !dataSets(dataKeys, field)) {
                     add('required', t('fieldForm.problem.required'));
                     continue;
                 }
@@ -173,7 +157,7 @@ export function fieldProblems(
             if (media) {
                 const rows = list ? toList(entry.value) : [entry.value];
                 const part = rows
-                    .map((row) => missingMediaPart(field, row, data))
+                    .map((row) => missingMediaPart(field, row, dataKeys))
                     .find(Boolean);
                 if (part) add('value', t(`fieldForm.problem.${part}`));
                 continue;
