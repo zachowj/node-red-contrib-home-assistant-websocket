@@ -23,6 +23,8 @@ export interface FieldDef {
     suffix?: string;
     selector?: FieldSelector;
     filter?: FieldFilter;
+    /** A media field whose action takes a content ID without a type. */
+    mediaTypeOptional?: boolean;
 }
 
 export interface FieldSection {
@@ -179,9 +181,23 @@ export function hasIncludeCheckbox(field: FieldDef): boolean {
     );
 }
 
+/**
+ * The field's `default`, unless a dropdown doesn't offer it: some integrations
+ * ship one their action refuses.
+ */
+function usableDefault(field: FieldDef): unknown {
+    if (widgetFor(field.selector) !== 'select') return field.default;
+    const options = selectOptions(field.selector);
+    return !options.length ||
+        options.some((o) => o.value === String(field.default))
+        ? field.default
+        : undefined;
+}
+
 /** The fixed value a field starts with when ticked, or picked on a new action. */
 export function startingValue(field: FieldDef): unknown {
-    if (field.default !== undefined) return field.default;
+    const preset = usableDefault(field);
+    if (preset !== undefined) return preset;
     const config = selectorConfig(field.selector);
     switch (widgetFor(field.selector)) {
         case 'boolean':
@@ -200,6 +216,7 @@ export function startingValue(field: FieldDef): unknown {
         case 'constant':
             return config.value;
         case 'media':
+            return isMultiple(field.selector) ? [] : {};
         case 'structured':
             return {};
         case 'checkboxes':
@@ -223,9 +240,40 @@ export function startingValue(field: FieldDef): unknown {
  * else the first option of a dropdown. `undefined` when it starts empty.
  */
 export function initialValue(field: FieldDef): unknown {
-    if (field.default !== undefined) return field.default;
+    const preset = usableDefault(field);
+    if (preset !== undefined) return preset;
     if (widgetFor(field.selector) !== 'select') return undefined;
     return selectOptions(field.selector)[0]?.value;
+}
+
+/** Whether `value` is an object with keys: not `null` and not a list. */
+export function isPlainObject(
+    value: unknown,
+): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/**
+ * Whether the media widget's two boxes can hold `value`. A list or a string,
+ * as an imported action may have, can only be shown.
+ */
+export function mediaIsEditable(value: unknown): boolean {
+    return (
+        value === undefined ||
+        value === null ||
+        value === '' ||
+        isPlainObject(value)
+    );
+}
+
+/**
+ * Whether the list of media values can hold `value`: one value the media widget
+ * can, or a list of objects.
+ */
+export function mediaListIsEditable(value: unknown): boolean {
+    return Array.isArray(value)
+        ? value.every(isPlainObject)
+        : mediaIsEditable(value);
 }
 
 /** The entry a ticked field starts with. */
@@ -304,7 +352,7 @@ export function numberConfig(selector?: FieldSelector) {
 }
 
 /** A value Home Assistant allows as one or a list, as a list. */
-function toList(value: unknown): unknown[] {
+export function toList(value: unknown): unknown[] {
     if (Array.isArray(value)) return value;
     return value === undefined || value === null || value === '' ? [] : [value];
 }
@@ -469,7 +517,7 @@ export function constantConfig(selector?: FieldSelector) {
     return { value: config.value, label: config.label as string | undefined };
 }
 
-/** The `multiple` flag of an area, device, floor, label or entity selector. */
+/** The `multiple` flag of an area, device, floor, label, entity or media selector. */
 export function isMultiple(selector?: FieldSelector): boolean {
     return selectorConfig(selector).multiple === true;
 }

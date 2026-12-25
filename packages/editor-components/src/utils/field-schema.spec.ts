@@ -257,6 +257,24 @@ describe('startingValue', () => {
         );
     });
 
+    it('ignores a default that a dropdown does not offer', () => {
+        const selector = { select: { options: ['home', 'away'] } };
+        const bad = field({ selector, default: true });
+        expect(startingValue(bad)).toBe('home');
+        expect(initialValue(bad)).toBe('home');
+    });
+
+    it('keeps an unlisted default where other values are allowed', () => {
+        const custom = { select: { options: ['a'], custom_value: true } };
+        expect(startingValue(field({ selector: custom, default: 'z' }))).toBe(
+            'z',
+        );
+        const open = { select: { options: [] } };
+        expect(startingValue(field({ selector: open, default: 'z' }))).toBe(
+            'z',
+        );
+    });
+
     it('starts a field with no widget on JSONata', () => {
         expect(startingEntry(field({ selector: { some_new: {} } }))).toEqual({
             type: 'jsonata',

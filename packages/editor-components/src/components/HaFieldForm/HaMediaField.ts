@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { isPlainObject, mediaIsEditable } from '../../utils/field-schema.js';
 import { t } from '../../utils/translate.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
@@ -10,9 +11,7 @@ const ID = 'media_content_id';
 const TYPE = 'media_content_type';
 
 function asObject(value: unknown): Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-        ? (value as Record<string, unknown>)
-        : {};
+    return isPlainObject(value) ? value : {};
 }
 
 /**
@@ -20,7 +19,8 @@ function asObject(value: unknown): Record<string, unknown> {
  * a content ID box and a content type box. `value` is the object Home
  * Assistant takes as `media`, `{ media_content_id, media_content_type }`.
  * Other keys it holds (`metadata`, `entity_id`) are kept as they are, and an
- * emptied box drops its key.
+ * emptied box drops its key. A list or a string is shown read-only, as the
+ * boxes can't hold it.
  *
  * Tag: `<ha-ws-media-field>`
  *
@@ -35,14 +35,25 @@ export class HaMediaField extends FormRow {
                 flex-direction: column;
                 gap: 4px;
             }
-            input {
+            input,
+            textarea {
                 width: 100%;
                 box-sizing: border-box;
+            }
+            textarea {
+                resize: vertical;
+                font-family: var(--red-ui-monospace-font, monospace);
+            }
+            .note {
+                font-size: 0.85em;
+                opacity: 0.8;
             }
         `,
     ];
 
     @property() value: unknown = {};
+    /** Names each box after the field too, to tell several fields apart. */
+    @property({ type: Boolean, attribute: 'label-boxes' }) labelBoxes = false;
 
     protected override readonly labelFor = 'control';
 
@@ -60,7 +71,7 @@ export class HaMediaField extends FormRow {
             id=${id ?? key}
             type="text"
             placeholder=${label}
-            aria-label=${label}
+            aria-label=${this.labelBoxes ? `${this.label}: ${label}` : label}
             aria-describedby=${this.describedBy}
             .value=${typeof current === 'string' ? current : ''}
             @input=${(e: Event) =>
@@ -68,7 +79,21 @@ export class HaMediaField extends FormRow {
         />`;
     }
 
+    private _readOnly() {
+        return html`<div class="parts">
+            <textarea
+                id="control"
+                readonly
+                rows="4"
+                aria-describedby=${this.describedBy}
+                .value=${JSON.stringify(this.value, null, 2)}
+            ></textarea>
+            <div class="note">${t('fieldForm.mediaReadOnly')}</div>
+        </div>`;
+    }
+
     protected renderControl() {
+        if (!mediaIsEditable(this.value)) return this._readOnly();
         return html`<div class="parts">
             ${this._box(ID, t('fieldForm.mediaContentId'), 'control')}
             ${this._box(TYPE, t('fieldForm.mediaContentType'))}

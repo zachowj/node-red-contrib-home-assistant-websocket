@@ -108,6 +108,7 @@ describe('ActionController output properties', () => {
                 websocket: mockDeep<Websocket>({ isConnected: true }),
             });
             homeAssistant.websocket.getStates.mockReturnValue({});
+            homeAssistant.websocket.getServices.mockReturnValue({});
             homeAssistant.websocket.callService.mockResolvedValue(response);
 
             const inputService = mock<InputService<ActionNodeProperties>>();
@@ -205,6 +206,7 @@ describe('ActionController queue', () => {
             get: () => connection.isConnected,
         });
         homeAssistant.websocket.getStates.mockReturnValue({});
+        homeAssistant.websocket.getServices.mockReturnValue({});
 
         const inputService = mock<InputService<ActionNodeProperties>>();
         inputService.parse.mockImplementation((message) => ({

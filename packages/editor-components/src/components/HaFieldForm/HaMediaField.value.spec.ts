@@ -49,6 +49,13 @@ describe('ha-ws-media-field', () => {
         expect(events).toEqual([]);
     });
 
+    it('starts a new object when the value is null', async () => {
+        const { events, box, type } = await mount(null);
+        expect(box('control').value).toBe('');
+        type('control', 'a');
+        expect(events).toEqual([{ media_content_id: 'a' }]);
+    });
+
     it('emits the media object and keeps the other keys', async () => {
         const { events, type } = await mount({
             media_content_type: 'music',
@@ -73,10 +80,16 @@ describe('ha-ws-media-field', () => {
         expect(events).toEqual([{ media_content_id: 'a' }]);
     });
 
-    it('starts empty for a value that is not an object', async () => {
-        const { events, box, type } = await mount('{{ template }}');
-        expect(box('control').value).toBe('');
-        type('control', 'a');
-        expect(events).toEqual([{ media_content_id: 'a' }]);
+    it.each([
+        ['a list', [{ media_content_id: 'a' }, { media_content_id: 'b' }]],
+        ['a string', 'media-source://x.mp3'],
+    ])('shows %s read-only and keeps it', async (_, value) => {
+        const { el, events } = await mount(value);
+        expect(el.shadowRoot!.querySelector('input')).toBeNull();
+        const shown = el.shadowRoot!.querySelector('textarea')!;
+        expect(shown.readOnly).toBe(true);
+        expect(JSON.parse(shown.value)).toEqual(value);
+        expect(el.value).toEqual(value);
+        expect(events).toEqual([]);
     });
 });

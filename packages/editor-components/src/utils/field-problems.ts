@@ -8,10 +8,14 @@ import {
     type FieldSelector,
     type FieldValue,
     FIXED_VALUE,
+    isMultiple,
     JSONATA,
+    mediaIsEditable,
+    mediaListIsEditable,
     numberConfig,
     selectOptions,
     selectorKind,
+    toList,
     widgetFor,
 } from './field-schema.js';
 import { t } from './translate.js';
@@ -75,7 +79,7 @@ export function dataHasKey(data: string | undefined, name: string): boolean {
 
 /**
  * Whether `data` covers a required field: it holds the field's key, or, for
- * a media selector, `media_content_id`. Home Assistant takes a media pick as
+ * the `media` field, `media_content_id`. Home Assistant takes a media pick as
  * one `media` object or as `media_content_id` and `media_content_type`.
  */
 function dataCovers(
@@ -84,9 +88,31 @@ function dataCovers(
 ): boolean {
     return (
         dataHasKey(data, field.name) ||
-        (selectorKind(field.selector) === 'media' &&
+        (field.name === 'media' &&
+            selectorKind(field.selector) === 'media' &&
             dataHasKey(data, 'media_content_id'))
     );
+}
+
+/**
+ * The part a fixed media value lacks: Home Assistant mostly wants both its
+ * content ID and its content type. The data's keys complete a `media` field.
+ */
+function missingMediaPart(
+    field: FieldSection['fields'][number],
+    value: unknown,
+    data: string | undefined,
+): 'mediaId' | 'mediaType' | undefined {
+    if (dataHasKey(data, field.name)) return undefined;
+    const media = (value ?? {}) as Record<string, unknown>;
+    const lacks = (key: string) =>
+        isEmpty(media[key]) &&
+        !(field.name === 'media' && dataHasKey(data, key));
+    if (lacks('media_content_id')) return 'mediaId';
+    if (!field.mediaTypeOptional && lacks('media_content_type')) {
+        return 'mediaType';
+    }
+    return undefined;
 }
 
 /** A fixed media value that holds no content ID is as empty as no value. */
@@ -124,10 +150,32 @@ export function fieldProblems(
             const add = (kind: FieldProblemKind, message: string) =>
                 problems.push({ name: field.name, kind, message });
 
-            if (!entry || isEmpty(entry.value) || noMediaId(field, entry)) {
+            const media =
+                entry?.type === FIXED_VALUE &&
+                widgetFor(field.selector) === 'media';
+            const list = media && isMultiple(field.selector);
+            const editable = list ? mediaListIsEditable : mediaIsEditable;
+            // the form shows such a value and leaves it to the user
+            if (media && !editable(entry.value)) continue;
+
+            // a list with rows has a value: what a row lacks is warned about
+            if (
+                !entry ||
+                isEmpty(entry.value) ||
+                (!list && noMediaId(field, entry))
+            ) {
                 if (field.required && !dataCovers(data, field)) {
                     add('required', t('fieldForm.problem.required'));
+                    continue;
                 }
+                if (!media) continue;
+            }
+            if (media) {
+                const rows = list ? toList(entry.value) : [entry.value];
+                const part = rows
+                    .map((row) => missingMediaPart(field, row, data))
+                    .find(Boolean);
+                if (part) add('value', t(`fieldForm.problem.${part}`));
                 continue;
             }
             if (entry.type === JSONATA) {

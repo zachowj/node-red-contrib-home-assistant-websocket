@@ -12,6 +12,7 @@ import './HaColorField.js';
 import './HaDateTimeField.js';
 import './HaDurationField.js';
 import './HaMediaField.js';
+import './HaMediaList.js';
 import './HaStructuredField.js';
 import './HaTextArea.js';
 import '../NRCombobox/NRCombobox.js';
@@ -664,6 +665,15 @@ export class HaFieldForm extends LitElement {
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-textarea-field>`;
             case 'media':
+                if (isMultiple(field.selector)) {
+                    return html`<ha-ws-media-list
+                        data-control=${field.name}
+                        .label=${field.label}
+                        .value=${value}
+                        @value-changed=${(e: CustomEvent) =>
+                            this._onFixed(field, e.detail.value)}
+                    ></ha-ws-media-list>`;
+                }
                 return html`<ha-ws-media-field
                     bare
                     data-control=${field.name}
@@ -690,7 +700,7 @@ export class HaFieldForm extends LitElement {
                     .type=${type}
                     .prefix=${prefix ?? ''}
                     .suffix=${suffix ?? ''}
-                    .value=${Array.isArray(value) ? value : []}
+                    .value=${value}
                     @value-changed=${(e: CustomEvent) =>
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-text-list>`;

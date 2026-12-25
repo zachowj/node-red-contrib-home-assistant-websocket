@@ -167,8 +167,11 @@
         "range": "Home Assistant may reject a value outside the allowed range",
         "negative": "Home Assistant may reject a negative duration here",
         "option": "Home Assistant may reject a value that is not among the options",
-        "structured": "Not valid JSON: fix it, or Home Assistant gets this text as it is"
+        "structured": "Not valid JSON: fix it, or Home Assistant gets this text as it is",
+        "mediaId": "Home Assistant may reject media without a content ID",
+        "mediaType": "Home Assistant may reject media without a content type"
       },
+      "mediaReadOnly": "This value can't be edited here and is sent as it is",
       "unit": {
         "label": "Unit",
         "days": "days",

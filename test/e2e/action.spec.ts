@@ -26,6 +26,10 @@ const publishServices = (editor: Page, services: object) =>
         );
     }, services);
 
+async function openAdvanced(editor: Page) {
+    await editor.locator('#action-advanced > summary').click();
+}
+
 test('action filters target choices and saves edits', async ({ editor }) => {
     await seedCommsStores(editor);
     await publishServices(editor, {
@@ -38,7 +42,8 @@ test('action filters target choices and saves edits', async ({ editor }) => {
     await action.locator('.field').click();
     await action.getByRole('option', { name: /sensor.update/ }).click();
     const targets = editor.locator('#target-list');
-    await targets.getByRole('button', { name: /add entity/i }).click();
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
     const entity = targets.locator('ha-ws-entity-selector');
     await entity.locator('.field').click();
     await expect(
@@ -48,6 +53,7 @@ test('action filters target choices and saves edits', async ({ editor }) => {
         entity.getByRole('option', { name: /Front door/ }),
     ).toHaveCount(0);
     await entity.getByRole('option', { name: /Kitchen temperature/ }).click();
+    await openAdvanced(editor);
     await editor.locator('#node-input-data input').fill('{"test": true}');
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
@@ -55,6 +61,29 @@ test('action filters target choices and saves edits', async ({ editor }) => {
         entityId: ['sensor.kitchen_temperature'],
         data: '{"test": true}',
     });
+});
+
+test('action: typing on the new target picker starts the search', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        sensor: {
+            update: { fields: {}, target: { entity: { domain: 'sensor' } } },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const action = editor.locator('#ha-action');
+    await action.locator('.field').click();
+    await action.getByRole('option', { name: /sensor.update/ }).click();
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await expect(entity.locator('.field')).toBeFocused();
+    await editor.keyboard.type('kit');
+    await expect(entity.locator('.search input')).toBeFocused();
+    await expect(entity.locator('.search input')).toHaveValue('kit');
 });
 
 test('action: accepts blank JSON data', async ({ editor }) => {
@@ -70,16 +99,22 @@ test('action: accepts blank JSON data', async ({ editor }) => {
 
 test('action controls align with the name row', async ({ editor }) => {
     await openNode(editor, 'action-default');
-    await expectAligned(editor, [
-        '#ha-action .field',
-        '#node-input-data .typed-input-container',
-    ]);
+    await expectAligned(editor, ['#ha-action .field']);
+});
+
+test('action data override sits folded under Advanced', async ({ editor }) => {
+    await openNode(editor, 'action-default');
+    const advanced = editor.locator('#action-advanced');
+    await expect(advanced).not.toHaveAttribute('open', '');
+    await expect(editor.locator('#node-input-data')).toBeHidden();
+    await openAdvanced(editor);
+    await expect(advanced).toHaveAttribute('open', '');
+    await expect(editor.locator('#node-input-data')).toBeVisible();
 });
 
 test('action plain rows widen with the lib rows', async ({ editor }) => {
     await expectFullWidth(editor, 'action-default', 'ha-ws-output-properties', [
         '#node-input-name',
-        '#node-input-mergeContext',
         '#node-input-queue',
     ]);
 });
@@ -124,31 +159,121 @@ test('action without targets hides them and saves none', async ({ editor }) => {
     });
 });
 
-test('action data follows its type and takes example data', async ({
-    editor,
-}) => {
+test('action data follows its type', async ({ editor }) => {
     await seedCommsStores(editor);
-    await publishServices(editor, {
-        light: {
-            turn_on: {
-                fields: { brightness: { example: 120 } },
-                target: {},
-            },
-        },
-    });
     await openNode(editor, 'action-default');
+    await openAdvanced(editor);
     const tags = editor.locator('#mustacheAltTags');
     await expect(tags).toBeHidden();
     const data = editor.locator('#node-input-data');
     await data.locator('.type-select button').click();
     await data.getByRole('option', { name: 'JSON', exact: true }).click();
     await expect(tags).toBeVisible();
-    await editor.locator('#example-data').click();
+});
+
+test('action shows the fields of its action and saves the ones included', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: {
+                    brightness: {
+                        name: 'Brightness',
+                        selector: { number: { min: 0, max: 255 } },
+                    },
+                    transition: {
+                        required: true,
+                        selector: { number: {} },
+                    },
+                },
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    const form = editor.locator('#action-fields');
+    await expect(form.locator('label[for=include-brightness]')).toHaveText(
+        'Brightness',
+    );
+    await expect(form.locator('#include-transition')).toHaveCount(0);
+    await form.locator('#include-brightness').check();
+    await form.locator('ha-ws-number-field input').first().fill('120');
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
-        data: '{"brightness":120}',
-        dataType: 'json',
+        actionFields: { brightness: { type: 'value', value: 120 } },
     });
+});
+
+test('action shows what the picked action does', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                description: 'Turn on one or more lights.',
+                fields: {},
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#ha-action-info')).toBeVisible();
+    await expect(editor.locator('#ha-action-description')).toHaveText(
+        'Turn on one or more lights.',
+    );
+    // no manifest from the test server: no "?" link
+    await expect(editor.locator('#ha-action-docs')).toBeHidden();
+});
+
+test('action links the integration documentation', async ({ editor }) => {
+    await editor.route('**/homeassistant/manifest/**', (route) =>
+        route.fulfill({
+            json: { url: 'https://www.home-assistant.io/integrations/light' },
+        }),
+    );
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    const docs = editor.locator('#ha-action-docs');
+    await expect(docs).toBeVisible();
+    await expect(docs).toHaveAttribute(
+        'href',
+        'https://www.home-assistant.io/integrations/light',
+    );
+    await expect(editor.locator('#ha-action-info')).toBeVisible();
+});
+
+test('action drops a documentation link that arrives after the pick changed', async ({
+    editor,
+}) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    let requested = false;
+    await editor.route('**/homeassistant/manifest/**', async (route) => {
+        requested = true;
+        await gate;
+        await route.fulfill({ json: { url: 'https://example.com/light' } });
+    });
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect.poll(() => requested).toBe(true);
+    // the action goes away while the request is pending
+    await publishServices(editor, { switch: { toggle: { fields: {} } } });
+    release();
+    await editor.waitForTimeout(300);
+    await expect(editor.locator('#ha-action-docs')).toBeHidden();
+    await expect(editor.locator('#ha-action-info')).toBeHidden();
+});
+
+test('action hides the info line when the action has no description', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: { turn_on: { fields: {} } } });
+    await openNode(editor, 'action-default');
+    await expect(editor.locator('#ha-action-info')).toBeHidden();
 });
 
 test('action filters the targets once Home Assistant data arrives', async ({
@@ -162,8 +287,10 @@ test('action filters the targets once Home Assistant data arrives', async ({
         },
     });
     const targets = editor.locator('#target-list');
-    await targets.getByRole('button', { name: /add entity/i }).click();
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
     const entity = targets.locator('ha-ws-entity-selector');
+    await expect(entity.locator('.field')).toBeFocused();
     await entity.locator('.field').click();
     await expect(
         entity.getByRole('option', { name: /Kitchen temperature/ }),
@@ -209,5 +336,155 @@ test('action can be cleared with the mouse', async ({ editor }) => {
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
         action: '',
+    });
+});
+
+const LIGHT_SERVICES = {
+    light: {
+        turn_on: {
+            fields: {
+                brightness_pct: { selector: { number: {} } },
+            },
+            target: {},
+        },
+    },
+};
+const STEP = `action: light.turn_on
+entity_id: light.hall
+target:
+  area_id: kitchen
+alias: Hall
+data:
+  brightness_pct: 80
+  effect: "{{ x }}"
+`;
+
+test('action imports a pasted step into an empty node', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill('- action: a.b\n- action: c.d');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('exactly one');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    // nothing to replace, so no question; the summary shows where keys went
+    await expect(dialog).toContainText('Not imported');
+    await expect(dialog).toContainText('alias');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(dialog).toHaveCount(0);
+    await done(editor);
+    expect(await exportNode(editor, 'action-empty')).toMatchObject({
+        action: 'light.turn_on',
+        entityId: ['light.hall'],
+        areaId: ['kitchen'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+        data: '{\n  "effect": "{{ x }}"\n}',
+        dataType: 'json',
+    });
+});
+
+test('action asks before an import replaces what is set', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).toContainText('Replace');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        entityId: [],
+        actionFields: {},
+    });
+});
+
+test('action replaces its values once the import is confirmed', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        entityId: ['light.hall'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+    });
+});
+
+test('action keeps JSONata data on import and lists what it left out', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-jsonata');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
+    await expect(dialog).toContainText('Your JSONata data was kept');
+    await expect(dialog).toContainText('effect');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
+        action: 'light.turn_on',
+        entityId: ['light.hall'],
+        actionFields: { brightness_pct: { type: 'value', value: 80 } },
+        data: '{"brightness": 10}',
+        dataType: 'jsonata',
+    });
+});
+
+test('action shows where a templated target went', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog
+        .getByRole('textbox')
+        .fill('action: light.turn_on\ntarget:\n  area_id: "{{ area }}"\n');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog).toContainText('target.area_id');
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-empty')).toMatchObject({
+        areaId: [],
+        data: '{\n  "area_id": "{{ area }}"\n}',
+        dataType: 'json',
+    });
+});
+
+test('action leaves the node unchanged when the paste cannot be read', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-jsonata');
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill('action: [unclosed');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog.getByRole('alert')).not.toBeEmpty();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
+        action: 'light.turn_on',
+        data: '{"brightness": 10}',
+        dataType: 'jsonata',
     });
 });

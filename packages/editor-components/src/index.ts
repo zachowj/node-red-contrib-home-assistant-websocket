@@ -143,6 +143,7 @@ export { HaDateTimeField } from './components/HaFieldForm/HaDateTimeField.js';
 export { HaDurationField } from './components/HaFieldForm/HaDurationField.js';
 export { HaFieldForm } from './components/HaFieldForm/HaFieldForm.js';
 export { HaMediaField } from './components/HaFieldForm/HaMediaField.js';
+export { HaMediaList } from './components/HaFieldForm/HaMediaList.js';
 export { HaStructuredField } from './components/HaFieldForm/HaStructuredField.js';
 export { HaTextArea } from './components/HaFieldForm/HaTextArea.js';
 export { HaTextList } from './components/HaFieldForm/HaTextList.js';

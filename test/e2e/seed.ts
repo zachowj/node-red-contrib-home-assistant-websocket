@@ -78,6 +78,21 @@ export function seedData() {
         labels,
         services: {
             light: { turn_on: { name: 'Turn on', fields: {} } },
+            ai_task: {
+                generate_data: {
+                    name: 'Generate data',
+                    fields: {
+                        attachments: {
+                            name: 'Attachments',
+                            selector: { media: { multiple: true } },
+                        },
+                        image: {
+                            name: 'Image',
+                            selector: { media: { multiple: true } },
+                        },
+                    },
+                },
+            },
             e2e: {
                 fields: {
                     name: 'Selector fields',

@@ -1,8 +1,10 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { HaFieldForm } from '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import type { HaActionSelector } from '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import {
     cleanTargets,
@@ -10,6 +12,11 @@ import {
     type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import {
+    expressionIsBalanced,
+    type FieldProblem,
+} from '@ha-websocket/editor-components/field-problems';
+import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -20,6 +27,7 @@ import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { dataValidator } from '../../../editor/data-validator';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
+import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
 import { i18n } from '../../../editor/i18n';
 import {
@@ -28,9 +36,16 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
-import { loadExampleData, updateServiceSelection } from './service-table';
+import { type ActionName, JSONATA } from '../shared';
+import { expandTargets } from './expand-targets';
+import { buildFieldSchema, withQuirks } from './field-schema';
+import { type ImportedCall } from './import-action';
+import { openImportDialog } from './import-dialog';
+import { entriesForPickedAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
 import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
+import { createLabelLoader, loadActionDescription } from './translations';
+import { getNormalizedDomainServices } from './utils';
 
 /** The data the offered targets are filtered from. */
 const TARGET_DATA: StoreKind[] = [
@@ -74,6 +89,7 @@ interface ActionEditorNodeProperties extends EditorNodeProperties {
     queue: string;
     outputProperties: OutputProperty[];
     blockInputOverrides: boolean;
+    actionFields: FieldValue;
 
     // deprecated
     domain?: string;
@@ -108,6 +124,19 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         deviceId: { value: [] },
         entityId: { value: [] },
         labelId: { value: [] },
+        actionFields: {
+            value: {},
+            // only a broken expression makes the node invalid: a missing
+            // required field or a rejected fixed value may still be met by
+            // data or the message
+            validate: (value: unknown) =>
+                Object.values((value ?? {}) as FieldValue).every(
+                    (entry) =>
+                        entry.type !== JSONATA ||
+                        typeof entry.value !== 'string' ||
+                        expressionIsBalanced(entry.value),
+                ),
+        },
         data: {
             value: '',
             validate: dataValidator(),
@@ -147,6 +176,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         action.value = this.action;
         targets.label = i18n('ha-action.label.targets');
         targets.types = types;
+        targets.addMenu = true;
         targets.value = {
             floor: this.floorId,
             area: this.areaId,
@@ -157,14 +187,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const takesTargets = () =>
             getValidTargets(action.value as string) === ValidTarget.All;
         const filterTargets = () => {
-            const allowed = allowedTargetIds(getTargetFilters(), {
-                entities: haServer.getEntities(),
-                entityRegistry: haServer.getEntityRegistry(),
-                devices: haServer.getDevices(),
-                areas: haServer.getAreas(),
-                floors: haServer.getFloors(),
-                labels: haServer.getLabels(),
-            });
+            const allowed = allowedTargetIds(
+                getTargetFilters(),
+                haServer.getRegistries(),
+            );
             // most pushes change states, which leave the same ids
             if (
                 JSON.stringify(allowed) !== JSON.stringify(targets.allowedIds)
@@ -172,8 +198,79 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 targets.allowedIds = allowed;
             }
         };
+        const fields = element<HaFieldForm>('action-fields');
+        fields.value = this.actionFields ?? {};
+        fields.data = this.data;
+        // Node-RED's typed input announces changes through jQuery's trigger,
+        // which native listeners don't receive
+        const data$ = $('#node-input-data');
+        data$.on('change', () => {
+            fields.data = String(data$.val() ?? '');
+        });
+        // a broken expression is flagged on the node as soon as it is typed
+        fields.addEventListener('validity-change', (e) => {
+            const { problems } = (
+                e as CustomEvent<{ problems: FieldProblem[] }>
+            ).detail;
+            const broken = problems.some((p) => p.kind === 'expression');
+            fields.classList.toggle('input-error', broken);
+        });
+        // the form renders at once; translations swap in when they arrive
+        let labelledFor = '';
+        const labelLoader = createLabelLoader((category, domains) =>
+            haResources.getTranslations(
+                fields.serverId ?? '',
+                category,
+                domains,
+            ),
+        );
+        const updateLabels = (serverId: string, action: ActionName) => {
+            const key = `${serverId}|${action.domain}.${action.service}`;
+            if (key === labelledFor) return;
+            labelledFor = key;
+            fields.labels = undefined;
+            labelLoader.load(
+                fields.schema,
+                action,
+                (labels) => (fields.labels = labels),
+            );
+        };
+        const updateFields = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            fields.schema = withQuirks(
+                buildFieldSchema(haServer.getServices()?.[domain]?.[service]) ??
+                    [],
+                `${domain}.${service}`,
+            );
+            if (fields.serverId && fields.schema.length) {
+                updateLabels(fields.serverId, { domain, service });
+            } else {
+                labelledFor = '';
+                labelLoader.cancel();
+                fields.labels = undefined;
+            }
+            fields.style.display = fields.schema.length ? '' : 'none';
+        };
+        // the targets as entity ids, which the form filters its fields by;
+        // with none picked every field shows
+        const updateEntityIds = () => {
+            const fixed = cleanTargets(targets.value, types);
+            const registries = haServer.getRegistries();
+            const picked = expandTargets(fixed, registries);
+            // a group target can't be expanded before the registries arrive
+            const grouped = Object.entries(fixed).some(
+                ([type, ids]) => type !== 'entity' && ids.length > 0,
+            );
+            const loaded = !grouped || registries.entityRegistry.length > 0;
+            fields.targetsFixed =
+                picked !== undefined && loaded && takesTargets();
+            fields.entityIds = picked ?? [];
+        };
+        targets.addEventListener('change', updateEntityIds);
         const refresh = () => {
-            updateServiceSelection();
+            updateFields();
+            updateInfo();
+            updateEntityIds();
             filterTargets();
             // stored targets stay in view, to be seen and removed
             const held = Object.values(cleanTargets(targets.value, types)).some(
@@ -184,27 +281,129 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 .parent()
                 .toggle(takesTargets() || held);
         };
+        // under the picker: what the action does, then a "?" to the
+        // integration's documentation
+        const info = element('ha-action-info');
+        const description = element('ha-action-description');
+        const docs = element<HTMLAnchorElement>('ha-action-docs');
+        let docsFor = '';
+        const updateInfo = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            const serverId = fields.serverId ?? '';
+            const known = haServer.getServices()?.[domain]?.[service];
+            const key = known ? `${serverId}|${domain}.${service}` : '';
+            if (key !== docsFor) {
+                docsFor = key;
+                docs.hidden = true;
+                // the untranslated text first; the translated one swaps in
+                description.textContent = known?.description ?? '';
+                if (key) {
+                    loadActionDescription(
+                        (category, domains) =>
+                            haResources.getTranslations(
+                                serverId,
+                                category,
+                                domains,
+                            ),
+                        { domain, service },
+                        known?.description_placeholders as
+                            Record<string, unknown> | undefined,
+                    ).then((translated) => {
+                        if (key !== docsFor || !translated) return;
+                        description.textContent = translated;
+                        info.hidden = false;
+                    });
+                    haResources
+                        .getDocumentationUrl(serverId, domain)
+                        .then((url) => {
+                            // the pick or the server changed while waiting
+                            if (key !== docsFor || !url) return;
+                            const label = i18n(
+                                'ha-action.label.documentation',
+                                { action: `${domain}.${service}` },
+                            );
+                            docs.href = url;
+                            docs.title = label;
+                            docs.setAttribute('aria-label', label);
+                            docs.hidden = false;
+                            info.hidden = false;
+                        });
+                }
+            }
+            info.hidden = !description.textContent && docs.hidden;
+        };
         const setServer = (serverId: string) => {
             action.serverId = serverId;
             targets.serverId = serverId;
+            fields.serverId = serverId;
             stopWatching?.();
             const stops = [
                 watchServer(serverId, ['services'], refresh),
-                watchServer(serverId, TARGET_DATA, filterTargets),
+                watchServer(serverId, TARGET_DATA, () => {
+                    filterTargets();
+                    updateEntityIds();
+                }),
             ];
             stopWatching = () => stops.forEach((stop) => stop());
             refresh();
         };
         action.addEventListener('value-changed', () => {
             if (!takesTargets()) targets.value = {};
+            // only a user's pick prunes and fills; loading never emits this
+            const [domain, service] = getNormalizedDomainServices();
+            fields.value = entriesForPickedAction(
+                fields.value,
+                buildFieldSchema(haServer.getServices()?.[domain]?.[service]),
+            );
             refresh();
         });
         haServer.init(this, '#node-input-server', setServer);
         setServer(haServer.getSelectedServerId());
 
+        // the overrides stay folded away until the node uses one
+        element<HTMLDetailsElement>('action-advanced').open = Boolean(
+            this.data || this.mergeContext || this.mustacheAltTags,
+        );
+
         const dataRow = element<NRCompoundField>('action-data');
         dataRow.label = i18n('ha-action.label.data');
         const data = element<NRTypedInput>('node-input-data');
+        const applyImport = (call: ImportedCall) => {
+            action.value = call.action;
+            targets.value = { ...call.targets };
+            fields.value = call.fields;
+            if (call.summary.jsonata) {
+                refresh();
+                return;
+            }
+            // the call's data replaces the old, as JSON for one to read
+            data.type = TypedInputTypes.JSON;
+            data.value = Object.keys(call.data).length
+                ? JSON.stringify(call.data, null, 2)
+                : '';
+            fields.data = data.value;
+            refresh();
+        };
+        element('ha-action-import').addEventListener('click', () =>
+            openImportDialog({
+                schemaFor: (name) => {
+                    const [domain, service] = name.toLowerCase().split('.');
+                    return buildFieldSchema(
+                        haServer.getServices()?.[domain]?.[service],
+                    );
+                },
+                hasJsonata: () =>
+                    data.type === TypedInputTypes.JSONata &&
+                    String(data.value ?? '').trim() !== '',
+                current: () => ({
+                    action: String(action.value ?? ''),
+                    targets: cleanTargets(targets.value, types),
+                    fields: fields.value,
+                    data: String(data.value ?? ''),
+                }),
+                apply: applyImport,
+            }),
+        );
         data.label = dataRow.label;
         data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
         const updateDataType = () =>
@@ -219,9 +418,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             'results',
             'msg',
         ]);
-
-        // Service data info
-        $('#example-data').on('click', loadExampleData);
 
         insertSocialBar('action');
     },
@@ -241,6 +437,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         this.entityId = targets.entity;
         this.labelId = targets.label;
 
+        this.actionFields = element<HaFieldForm>('action-fields').value;
         this.outputProperties = getOutputProperties('action-outputs');
         stopWatching?.();
     },
