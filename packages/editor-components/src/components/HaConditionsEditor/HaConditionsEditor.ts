@@ -93,7 +93,10 @@ interface OpenMenu {
  * Condition types are schemas: `conditionTypes` takes the built-in names
  * (`entity`, `context`, `jsonata`) or full `ConditionType` objects, and
  * `valueTypes` the types a value can have. `server-id` feeds the entity picker
- * and the property suggestions. A node editor validates the stored tree with
+ * and the property suggestions. `node-entity-id` is the one entity a node is set
+ * to read: the property field of a type with no entity field of its own
+ * suggests only its properties, or those of every entity when it is empty or
+ * names no known entity, such as a mustache template. A node editor validates the stored tree with
  * `isValidConditions(root, types)`.
  *
  * `getValues()`, `setValues()` and `value` work with jQuery's `.val()`.
@@ -125,6 +128,8 @@ export class HaConditionsEditor extends LitElement {
 
     /** The server config whose entities and properties are suggested. */
     @property({ attribute: 'server-id' }) serverId = '';
+    /** The node entity, which types with no entity field of their own test. */
+    @property({ attribute: 'node-entity-id' }) nodeEntityId = '';
     @property({ type: Object }) conditions?: ConditionNode;
 
     /**
@@ -2075,6 +2080,11 @@ export class HaConditionsEditor extends LitElement {
         condition: BaseCondition,
     ): TemplateResult {
         const id = `${condition.id}-${field.type}`;
+        // A type without an entity field tests the node's own
+        const hasEntity = this._types
+            .find((c) => c.value === condition.condition)
+            ?.fields.some(({ type }) => type === 'entity');
+        const entityId = hasEntity ? condition.entity : this.nodeEntityId;
         switch (field.type) {
             case 'select':
                 return this._renderSelect(
@@ -2112,7 +2122,7 @@ export class HaConditionsEditor extends LitElement {
                         stacked
                         .label=${field.label}
                         .serverId=${this.serverId}
-                        .entityId=${condition.entity ?? ''}
+                        .entityId=${entityId ?? ''}
                         .value=${condition.property ?? ''}
                         @value-changed=${(e: CustomEvent<{ value: string }>) =>
                             this._updateCondition(path, {

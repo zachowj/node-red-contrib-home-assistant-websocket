@@ -35,6 +35,12 @@ source.setProperties('server', [
     'attributes.friendly_name',
     'last_changed',
 ]);
+source.setProperties(
+    'server',
+    ['state', 'attributes.brightness'],
+    'light.living_room',
+);
+source.setProperties('server', ['state', 'last_changed'], 'lock.front_door');
 
 const defaultConditionTypes = ['entity', 'context', 'jsonata'];
 
@@ -453,6 +459,66 @@ export const RegisteredType: Story = {
             await expect(
                 lastEmitted(args.onConditionsChanged).conditions[0],
             ).toHaveProperty('values', []);
+        });
+    },
+};
+
+/** The one entity the node reads, whose properties alone are suggested. */
+const nodeEntityType: ConditionType = {
+    value: 'trigger_entity',
+    label: 'Node entity',
+    fields: [
+        { type: 'property', label: 'Property', default: 'state' },
+        { type: 'comparison', cast: true },
+    ],
+};
+
+export const NodeEntity: Story = {
+    render: () => html`
+        <ha-ws-conditions-editor
+            server-id="server"
+            node-entity-id="light.living_room"
+            .conditionTypes=${[nodeEntityType, 'entity']}
+            .conditions=${{
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        property: '',
+                        operator: 'is',
+                        values: [{ value: 'on', valueType: 'str' }],
+                    },
+                ],
+            }}
+        ></ha-ws-conditions-editor>
+    `,
+    play: async ({ canvasElement, userEvent, step }) => {
+        const el = editor(canvasElement);
+        const combobox = shadow(
+            shadow(el, 'ha-ws-property-combobox'),
+            'ha-ws-combobox',
+        );
+        const input = shadow<HTMLInputElement>(combobox, 'input');
+        const offered = () =>
+            shadowAll(combobox, '[role="option"]').map((option) =>
+                option.textContent?.trim(),
+            );
+
+        await step("suggests the node entity's properties", async () => {
+            input.focus();
+            await userEvent.keyboard('{ArrowDown}');
+
+            await waitFor(() =>
+                expect(offered()).toEqual(['state', 'attributes.brightness']),
+            );
+        });
+
+        await step('follows another node entity', async () => {
+            el.nodeEntityId = 'lock.front_door';
+
+            await waitFor(() =>
+                expect(offered()).toEqual(['state', 'last_changed']),
+            );
         });
     },
 };
