@@ -19,6 +19,9 @@ const e2eBrowsers = (process.env.BROWSERS ?? 'chromium,firefox,webkit')
     .split(',')
     .map((b) => b.trim()) as BrowserName[];
 
+// One browser suite at a time on this machine, over all worktrees
+const globalSetup = path.join(dirname, '../../test/helpers/browserLock.ts');
+
 const browser = (browsers: BrowserName[] = ['chromium']) => ({
     enabled: true,
     headless: true,
@@ -60,6 +63,7 @@ export default defineConfig({
                       {
                           test: {
                               name: 'e2e',
+                              globalSetup,
                               include: ['src/components/**/*.e2e.spec.ts'],
                               setupFiles: [
                                   'src/test-helpers/install-red-i18n.ts',
@@ -81,6 +85,7 @@ export default defineConfig({
                           ],
                           test: {
                               name: 'storybook',
+                              globalSetup,
                               browser: browser(),
                           },
                       },
