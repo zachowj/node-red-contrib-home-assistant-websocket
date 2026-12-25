@@ -49,7 +49,7 @@ export interface EntityCondition extends Comparison {
 export interface ContextCondition extends Comparison {
     condition: 'context';
     property: string;
-    propertyType: 'flow' | 'global';
+    propertyType: 'msg' | 'flow' | 'global';
 }
 
 export interface JsonataCondition extends Enableable {
