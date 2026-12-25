@@ -102,6 +102,28 @@ pnpm test
 
 To move a node editor onto the Lit components, follow [Converting a node editor to lib components](./editor-components.md).
 
+### Checking against Home Assistant
+
+The action node builds each field's value from the selector Home Assistant describes. To check that Home Assistant accepts those values, run:
+
+```sh
+pnpm check:ha
+```
+
+It needs only Docker and `pnpm install`. It never touches your own Home Assistant: it starts a throwaway container and removes it afterwards. A run takes about 5 minutes, plus the image download the first time.
+
+It runs two layers: `selector` validates every field of every shipped action with Home Assistant's selectors, and `service` calls the actions of the running container. The service layer also sends a media value without its content type, and to a media field that takes several, that value in a list and a list of two.
+
+| Option                                 | Effect                                                    |
+| -------------------------------------- | --------------------------------------------------------- |
+| `--latest`                             | Use the latest Home Assistant release, not the pinned one |
+| `--layer selector` / `--layer service` | Run one layer, not both                                   |
+| `--wrong-sample <selector kind>`       | Send a wrong value, to see that the check fails           |
+
+The check fails on a rejected value, and on an action the service layer didn't reach that isn't listed in `scripts/check-ha/unreached.ts`, for example because a new release added it or an integration stopped registering its actions. If the difference is Home Assistant's and expected, list it with a reason in `scripts/check-ha/exceptions.ts`. If the check's own sample value is wrong or a required field is undeclared, fix `scripts/check-ha/field-samples.ts`.
+
+A [weekly CI job](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/actions/workflows/check-ha.yml) runs `pnpm check:ha --latest`; it can also be started by hand. It does not run on pull requests.
+
 ### Benchmarks
 
 To run the state-map benchmarks, use:

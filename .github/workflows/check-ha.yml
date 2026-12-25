@@ -1,0 +1,32 @@
+# Checks the action node's field form against the latest Home Assistant
+# release, to notice when a release changes what it accepts.
+name: Check Home Assistant
+
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-ha:
+    runs-on: ubuntu-latest
+    # A run takes about 5 minutes plus the image pull
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Use current LTS Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      # Prints the Home Assistant version and the report; fails on a rejected
+      # value that scripts/check-ha/exceptions.ts doesn't list
+      - name: pnpm check:ha
+        run: pnpm check:ha --latest

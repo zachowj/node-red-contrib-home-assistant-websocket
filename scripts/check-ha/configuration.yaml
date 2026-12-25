@@ -1,0 +1,148 @@
+# The service layer's Home Assistant. Every other domain that ships a
+# services.yaml is named with an empty key on top. Listed here are the ones that
+# need settings to register their actions. The settings are made up: no account
+# or hardware is behind them, and nothing has to answer.
+api:
+recorder:
+auth:
+config:
+http:
+onboarding:
+websocket_api:
+demo:
+alert:
+  check:
+    name: check
+    entity_id: input_boolean.check
+    notifiers: []
+    repeat: 60
+input_boolean:
+  check:
+media_player:
+  - platform: universal
+    name: check
+climate:
+  - platform: generic_thermostat
+    name: check
+    heater: switch.check
+    target_sensor: sensor.check
+sensor:
+  - platform: history_stats
+    name: check_history
+    entity_id: sensor.check
+    state: "on"
+    type: count
+    start: "{{ now() }}"
+    duration: 1
+  - platform: statistics
+    name: check_statistics
+    entity_id: sensor.check
+    state_characteristic: mean
+    sampling_size: 2
+  - platform: filter
+    name: check_filter
+    entity_id: sensor.check
+    filters:
+      - filter: outlier
+  - platform: derivative
+    source: sensor.check
+  - platform: min_max
+    entity_ids:
+      - sensor.check
+binary_sensor:
+  - platform: trend
+    sensors:
+      check:
+        entity_id: sensor.check
+  - platform: bayesian
+    name: check
+    prior: 0.1
+    observations:
+      - platform: state
+        entity_id: sensor.check
+        prob_given_true: 0.5
+        prob_given_false: 0.1
+        to_state: "on"
+switch:
+  - platform: flux
+    lights:
+      - light.check
+iperf3:
+  hosts:
+    - host: 127.0.0.1
+  manual: true
+sql:
+  - name: check
+    query: "SELECT 1 as value"
+    column: value
+modbus:
+  - type: tcp
+    host: 127.0.0.1
+    port: 502
+google_assistant:
+  project_id: check
+  service_account:
+    private_key: check
+    client_email: check@example.com
+ads:
+  device: "127.0.0.1.1.1"
+  port: 851
+  ip_address: 127.0.0.1
+amcrest:
+  - host: 127.0.0.1
+    username: check
+    password: check
+ebusd:
+  circuit: "700"
+  host: 127.0.0.1
+envisalink:
+  host: 127.0.0.1
+  panel_type: HONEYWELL
+  user_name: check
+  password: check
+homematic:
+  interfaces:
+    check:
+      host: 127.0.0.1
+ifttt:
+  key: check
+ihc:
+  url: http://127.0.0.1
+  username: check
+  password: check
+matrix:
+  username: "@check:example.com"
+  password: check
+  homeserver: http://127.0.0.1
+minio:
+  host: 127.0.0.1
+  port: 9000
+  access_key: check
+  secret_key: check
+  secure: false
+nissan_leaf:
+  - username: check
+    password: check
+    region: NE
+ombi:
+  username: check
+  host: 127.0.0.1
+  api_key: check
+qvr_pro:
+  username: check
+  password: check
+  host: 127.0.0.1
+rflink:
+  port: 1234
+  host: 127.0.0.1
+route53:
+  aws_access_key_id: check
+  aws_secret_access_key: check
+  zone: check
+  domain: example.com
+  records: [check]
+zoneminder:
+  - host: 127.0.0.1
+foursquare:
+  access_token: check
+  push_secret: check
