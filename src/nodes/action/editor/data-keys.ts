@@ -2,26 +2,25 @@ import { isPlainObject } from '@ha-websocket/editor-components/field-schema';
 import type jsonata from 'jsonata';
 
 /** The editor passes Node-RED's own, so the bundle doesn't carry a second. */
-type Jsonata = typeof jsonata;
+export type Jsonata = typeof jsonata;
 
 /**
- * The keys of an expression that is a plain object literal with literal keys.
- * A filter, group or `[]` after the object, or a computed key (a bare name is
- * one), leaves the keys unknown until it runs.
+ * The pairs of a tree that is a plain object literal with literal keys, else
+ * `undefined`. A filter, group or `[]` after the object, or a computed key (a
+ * bare name is one), leaves the keys unknown until it runs.
  */
-function literalKeys(expression: string, parse: Jsonata): string[] {
-    const node = parse(expression).ast() as any;
+export function literalPairs(node: any): [string, any][] | undefined {
     const plain =
         node.type === 'unary' &&
         node.value === '{' &&
         !node.predicate &&
         !node.group &&
         !node.keepArray;
-    if (!plain) return [];
-    const keys = (node.lhs as any[][]).map(([key]) => key);
-    return keys.every((key) => key.type === 'string')
-        ? keys.map((key) => key.value as string)
-        : [];
+    if (!plain) return undefined;
+    const pairs = node.lhs as [any, any][];
+    return pairs.every(([key]) => key.type === 'string')
+        ? pairs.map(([key, value]) => [key.value as string, value])
+        : undefined;
 }
 
 /**
@@ -34,7 +33,10 @@ export function dataKeys(
     parse: Jsonata,
 ): string[] {
     try {
-        if (dataType === 'jsonata') return literalKeys(data, parse);
+        if (dataType === 'jsonata') {
+            const pairs = literalPairs(parse(data).ast()) ?? [];
+            return pairs.map(([key]) => key);
+        }
         if (dataType !== 'json') return [];
         const parsed: unknown = JSON.parse(data);
         return isPlainObject(parsed) ? Object.keys(parsed) : [];

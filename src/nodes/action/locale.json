@@ -1,9 +1,12 @@
 {
   "ha-action": {
     "convert": {
+      "assigns": "The expression in Data assigns a variable, which another value may read.",
       "button": "Convert to fields",
       "nothing": "No key in Data can move into an action field.",
-      "parse": "Data isn't valid JSON, for example because of a template outside quotes."
+      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
+      "parseJsonata": "Data isn't a valid JSONata expression."
     },
     "error": {
       "domain_service_deprecated": "The domain and service input properties are deprecated and will be removed in version 1.0. Please use the action property instead.",
