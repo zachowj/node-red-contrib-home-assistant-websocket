@@ -28,7 +28,11 @@ import WebsocketAPI, {
 } from '../../../../src/homeAssistant/Websocket';
 import { DeviceConfigNode } from '../../../../src/nodes/device-config';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
-import { BaseNode, NodeDone } from '../../../../src/types/nodes';
+import {
+    BaseNode,
+    NodeDone,
+    ServerNodeConfig,
+} from '../../../../src/types/nodes';
 
 const VERSION = '5.2.1';
 
@@ -161,6 +165,14 @@ function createSetup(kind: Kind) {
         status,
         warn,
         websocket,
+        emit(state: IntegrationState) {
+            eventBus.emit(ClientEvent.Integration, state);
+        },
+        async disconnect() {
+            websocket.integrationVersion = NO_VERSION;
+            eventBus.emit(ClientEvent.Close);
+            await flush();
+        },
         async load() {
             websocket.integrationVersion = VERSION;
             eventBus.emit(ClientEvent.Integration, IntegrationState.Loaded);
@@ -199,6 +211,23 @@ async function createRegistering(kind: Kind = nodeSubscription) {
     expect(setup.replies).toHaveLength(1);
     return setup;
 }
+
+// A real status, with the node that shows it
+function createNodeStatus() {
+    const node = Object.assign(new EventEmitter(), {
+        status: vi.fn(),
+    }) as unknown as BaseNode;
+    const status = new Status({ config: {} as ServerNodeConfig, node });
+
+    return {
+        status,
+        shown: vi.mocked(node.status),
+        close: () => node.emit('close'),
+    };
+}
+
+const shownAs = (key: string) =>
+    expect.objectContaining({ text: expect.stringContaining(key) });
 
 function setupGlobals() {
     const nodeApi = mock<NodeAPI>();
@@ -325,6 +354,90 @@ describe.each(kinds)('registering: $name', function (kind) {
 
         expect(setup.integration.isRegistered).toBe(true);
     });
+});
+
+describe.each(kinds)('statuses: $name', function (kind) {
+    beforeAll(setupGlobals);
+
+    it('drops a status when its node closes', async function () {
+        const setup = await createRegistering(kind);
+        const closing = createNodeStatus();
+        const staying = createNodeStatus();
+        setup.integration.setStatus(closing.status);
+        setup.integration.setStatus(staying.status);
+
+        closing.close();
+        await setup.reply(0);
+
+        expect(closing.shown).not.toHaveBeenCalled();
+        expect(staying.shown).toHaveBeenCalledWith(
+            shownAs('home-assistant.status.registered'),
+        );
+    });
+
+    it('shows a status added after success as registered', async function () {
+        const setup = await createRegistering(kind);
+        await setup.reply(0);
+        const late = createNodeStatus();
+
+        setup.integration.setStatus(late.status);
+
+        expect(late.shown).toHaveBeenCalledExactlyOnceWith(
+            shownAs('home-assistant.status.registered'),
+        );
+    });
+
+    it('shows a status added after a failed registration that failure', async function () {
+        const setup = await createRegistering(kind);
+        setup.replies[0].reject(new Error('Nope'));
+        await flush();
+        const late = createNodeStatus();
+
+        setup.integration.setStatus(late.status);
+
+        expect(late.shown).toHaveBeenCalledExactlyOnceWith(
+            shownAs('home-assistant.status.error_registering'),
+        );
+    });
+
+    it('shows a status added after "not installed" that error', async function () {
+        const setup = await createRegistering(kind);
+        await setup.reply(0);
+        await setup.unload();
+        setup.websocket.integrationVersion = NO_VERSION;
+        setup.emit(IntegrationState.Loaded);
+        await flush();
+        const late = createNodeStatus();
+
+        setup.integration.setStatus(late.status);
+
+        expect(late.shown).toHaveBeenCalledExactlyOnceWith(
+            shownAs('home-assistant.status.error'),
+        );
+    });
+
+    it('replays nothing before the first outcome', async function () {
+        const setup = await createRegistering(kind);
+        const late = createNodeStatus();
+
+        setup.integration.setStatus(late.status);
+
+        expect(late.shown).not.toHaveBeenCalled();
+    });
+
+    it.each(['unload', 'disconnect'] as const)(
+        'replays nothing after %s',
+        async function (event) {
+            const setup = await createRegistering(kind);
+            await setup.reply(0);
+            await setup[event]();
+            const late = createNodeStatus();
+
+            setup.integration.setStatus(late.status);
+
+            expect(late.shown).not.toHaveBeenCalled();
+        },
+    );
 });
 
 const entityKinds = kinds.filter((kind) => kind.Integration);
