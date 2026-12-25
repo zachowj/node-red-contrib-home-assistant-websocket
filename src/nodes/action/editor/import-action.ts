@@ -2,6 +2,7 @@ import {
     type FieldSection,
     type FieldValue,
     fixedEntryFor,
+    isPlainObject,
 } from '@ha-websocket/editor-components/field-schema';
 import { parse } from 'yaml';
 
@@ -59,9 +60,6 @@ export interface ParseOptions {
 export type ImportResult =
     { ok: true; call: ImportedCall } | { ok: false; error: ImportError };
 
-const isRecord = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
 const isTemplated = (value: unknown): boolean => {
     const text = JSON.stringify(value) ?? '';
     return text.includes('{{') || text.includes('{%');
@@ -108,7 +106,7 @@ function readStep(
         if (parsed.length !== 1) return { error: 'not_one_step' };
         parsed = parsed[0];
     }
-    if (!isRecord(parsed)) return { error: 'not_a_step' };
+    if (!isPlainObject(parsed)) return { error: 'not_a_step' };
     return { step: parsed };
 }
 
@@ -157,7 +155,7 @@ export function parseActionCall(
         targets[kind] = [...new Set([...targets[kind], ...ids])];
     };
 
-    if (isRecord(stepKeys.target)) {
+    if (isPlainObject(stepKeys.target)) {
         for (const [key, value] of Object.entries(stepKeys.target)) {
             if (!Object.prototype.hasOwnProperty.call(TARGET_KEYS, key)) {
                 summary.skipped.push(`target.${key}`);
@@ -192,7 +190,7 @@ export function parseActionCall(
             section.fields.map((field) => [field.name, field] as const),
         ),
     );
-    if (isRecord(stepKeys.data)) {
+    if (isPlainObject(stepKeys.data)) {
         for (const [key, value] of Object.entries(stepKeys.data)) {
             const field = known.get(key);
             if (field && !isTemplated(value)) {

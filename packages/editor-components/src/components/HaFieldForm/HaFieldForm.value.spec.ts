@@ -402,7 +402,7 @@ describe('a list text field holding a single value', () => {
         const before = field();
         before.shadowRoot!.querySelector('input')!.focus();
 
-        el.data = '{}';
+        el.dataKeys = [];
         await settle();
 
         expect(field()).toBe(before);

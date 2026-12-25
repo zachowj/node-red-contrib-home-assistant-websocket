@@ -64,6 +64,8 @@ Each field takes a **fixed value** in a widget that fits the field (toggle, numb
 
 The `Data Override` property can override action fields. If data has a key with the same name as an action field, the value in data is sent instead of the field's value, so use data when you want to replace a field for a particular flow. A `msg.payload.data` value wins over both, for every selector, unless `Block Input Overrides` is on: then `msg.payload.data` is ignored.
 
+The form marks each such field **Set in Data**; you can still edit it, but data's value is the one sent. A `media` field is also marked when data holds `media_content_id` or `media_content_type`. The mark follows the keys of JSON data, and of a JSONata expression only when it is a plain object with literal keys, such as `{"brightness_pct": payload}`; other expressions mark nothing. Values from `Merge Context` and `msg.payload.data` are only known when a message arrives, so they aren't marked.
+
 A media field takes a content ID and a content type. The editor warns when either is missing from a ticked field, except where the action takes the ID alone, but the call is still sent as written. In a field that takes one value, a list or a string, as an import may bring, is shown read-only and sent as it is; to replace it, switch the field to JSONata or untick it and use `data`.
 
 A field that takes several media values, such as `attachments` of the `ai_task` actions, is a list: one row per value, each with its own content ID and content type, with buttons to add and remove rows, so no JSONata is needed. An imported list can be edited row by row, and keys the boxes don't show, such as `metadata`, stay with their row. A single stored value shows as one row and is saved as a list once you edit it. The warning covers every row. A value the rows can't hold, such as a string or a list of strings, is shown read-only and sent as it is.
@@ -99,7 +101,7 @@ A source that gives no value (a missing path, an empty expression, an unset envi
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
 
-A required field is marked with an asterisk on its label. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node warns, once per action and field, and still sends the call. Home Assistant has the final say and answers with its own error. An invalid JSONata expression in a field marks the node invalid.
+A required field is marked with an asterisk on its label. One that data sets counts as filled. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node warns, once per action and field, and still sends the call. Home Assistant has the final say and answers with its own error. An invalid JSONata expression in a field marks the node invalid.
 
 ### Import from Home Assistant
 

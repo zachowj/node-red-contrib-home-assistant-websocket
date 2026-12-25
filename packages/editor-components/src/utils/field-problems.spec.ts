@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
-    dataHasKey,
+    dataSets,
     expressionIsBalanced,
     fieldProblems,
 } from './field-problems.js';
@@ -27,14 +27,26 @@ describe('expressionIsBalanced', () => {
     });
 });
 
-describe('dataHasKey', () => {
-    it('is true only for valid JSON objects holding the key', () => {
-        expect(dataHasKey('{"a":1}', 'a')).toBe(true);
-        expect(dataHasKey('{"a":1}', 'b')).toBe(false);
-        expect(dataHasKey('nope', 'a')).toBe(false);
-        expect(dataHasKey('[1]', 'a')).toBe(false);
-        expect(dataHasKey(undefined, 'a')).toBe(false);
+describe('dataSets', () => {
+    const media = { name: 'media', selector: { media: {} } };
+
+    it('is true when a key of the data is the field name', () => {
+        expect(dataSets(['a'], { name: 'a' })).toBe(true);
+        expect(dataSets(['a'], { name: 'b' })).toBe(false);
+        expect(dataSets([], media)).toBe(false);
     });
+
+    it.each(['media_content_id', 'media_content_type'])(
+        'counts %s for the `media` media field only',
+        (key) => {
+            // the server merges the keys into `media` only
+            expect(dataSets([key], media)).toBe(true);
+            expect(dataSets([key], { ...media, name: 'image' })).toBe(false);
+            expect(
+                dataSets([key], { name: 'media', selector: { text: {} } }),
+            ).toBe(false);
+        },
+    );
 });
 
 describe('fieldProblems', () => {
@@ -72,19 +84,23 @@ describe('fieldProblems', () => {
 
     it('covers a required media field with media_content_id in data', () => {
         const media = { ...required, name: 'media', selector: { media: {} } };
-        const data = '{"media_content_id":"x","media_content_type":"music"}';
-        expect(fieldProblems(schema(media), {}, { data })).toEqual([]);
+        const dataKeys = ['media_content_id', 'media_content_type'];
+        expect(fieldProblems(schema(media), {}, { dataKeys })).toEqual([]);
         expect(fieldProblems(schema(media), {})).toMatchObject([
             { name: 'media', kind: 'required' },
         ]);
         // the server merges the keys into `media` only
         expect(
-            fieldProblems(schema({ ...media, name: 'image' }), {}, { data }),
+            fieldProblems(
+                schema({ ...media, name: 'image' }),
+                {},
+                { dataKeys },
+            ),
         ).toMatchObject([{ name: 'image', kind: 'required' }]);
         // only a media selector is covered this way
-        expect(fieldProblems(schema(required), {}, { data })).toMatchObject([
-            { kind: 'required' },
-        ]);
+        expect(fieldProblems(schema(required), {}, { dataKeys })).toMatchObject(
+            [{ kind: 'required' }],
+        );
     });
 
     it('hints a required media field that holds no content ID', () => {
@@ -112,12 +128,12 @@ describe('fieldProblems', () => {
         const problems = (
             value: unknown,
             field: FieldSection['fields'][number] = media,
-            data?: string,
+            data?: string[],
         ) =>
             fieldProblems(
                 schema(field),
                 { [field.name]: { type: 'value', value } },
-                { data },
+                { dataKeys: data },
             ).map((p) => p.message);
         const ID = 'fieldForm.problem.mediaId';
         const TYPE = 'fieldForm.problem.mediaType';
@@ -139,13 +155,13 @@ describe('fieldProblems', () => {
         });
 
         it('is completed by the keys of the data, for `media` only', () => {
-            const data = '{"media_content_type":"music"}';
+            const data = ['media_content_type'];
             const value = { media_content_id: 'a' };
             expect(problems(value, media, data)).toEqual([]);
             expect(problems(value, { ...media, name: 'image' }, data)).toEqual([
                 TYPE,
             ]);
-            expect(problems({}, media, '{"media":{}}')).toEqual([]);
+            expect(problems({}, media, ['media'])).toEqual([]);
         });
 
         it('is left alone when the form cannot edit it', () => {
@@ -164,12 +180,12 @@ describe('fieldProblems', () => {
         const problems = (
             value: unknown,
             field: FieldSection['fields'][number] = files,
-            data?: string,
+            data?: string[],
         ) =>
             fieldProblems(
                 schema(field),
                 { [field.name]: { type: 'value', value } },
-                { data },
+                { dataKeys: data },
             ).map((p) => p.message);
         const ID = 'fieldForm.problem.mediaId';
         const TYPE = 'fieldForm.problem.mediaType';
@@ -192,13 +208,13 @@ describe('fieldProblems', () => {
         });
 
         it('is silenced by a key of the field name in data', () => {
-            expect(problems([{}], files, '{"attachments":[]}')).toEqual([]);
+            expect(problems([{}], files, ['attachments'])).toEqual([]);
         });
 
         it('is required only while it has no rows', () => {
             const required = { ...files, required: true };
             expect(problems([], required)).toEqual([REQUIRED]);
-            expect(problems([], required, '{"attachments":[]}')).toEqual([]);
+            expect(problems([], required, ['attachments'])).toEqual([]);
             expect(problems([{}], required)).toEqual([ID]);
             expect(problems([], files)).toEqual([]);
         });
@@ -221,12 +237,12 @@ describe('fieldProblems', () => {
         ).toEqual([]);
     });
 
-    it('is covered when data is JSON holding the key', () => {
+    it('is covered when data holds the key', () => {
         expect(
-            fieldProblems(schema(required), {}, { data: '{"r":1}' }),
+            fieldProblems(schema(required), {}, { dataKeys: ['r'] }),
         ).toEqual([]);
         expect(
-            fieldProblems(schema(required), {}, { data: '{"x":1}' }),
+            fieldProblems(schema(required), {}, { dataKeys: ['x'] }),
         ).toHaveLength(1);
     });
 

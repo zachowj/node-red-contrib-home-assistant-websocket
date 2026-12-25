@@ -29,7 +29,10 @@ export interface ActionCall {
     movedEntityIdToData: boolean;
 }
 
-/** The keys Home Assistant splits a `media` object into. */
+/**
+ * The keys Home Assistant splits a `media` object into. The editor's copy is in
+ * the components package, which server code can't take values from.
+ */
 const MEDIA_KEYS = ['media_content_id', 'media_content_type'];
 
 const isPlainObject = (value: unknown): value is Data =>

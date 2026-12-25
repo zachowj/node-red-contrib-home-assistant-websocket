@@ -29,6 +29,7 @@ import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { applyLabels, type FieldLabels } from '../../utils/field-labels.js';
 import {
+    dataSets,
     type FieldProblem,
     fieldProblems,
 } from '../../utils/field-problems.js';
@@ -179,7 +180,8 @@ export class HaFieldForm extends LitElement {
             background: var(--nrwc-background-hover, #e6e6e6);
         }
 
-        .unsupported {
+        .unsupported,
+        .set-in-data {
             font-style: italic;
         }
 
@@ -289,10 +291,10 @@ export class HaFieldForm extends LitElement {
     targetsFixed = false;
 
     /**
-     * The node's data as JSON text. A required field it holds a key for
-     * counts as covered.
+     * The keys the node's data sets. Each field they override is marked, and
+     * a required one counts as covered.
      */
-    @property({ attribute: false }) data = '';
+    @property({ attribute: false }) dataKeys: readonly string[] = [];
 
     private _unsubscribe?: () => void;
     private _problems: FieldProblem[] = [];
@@ -377,7 +379,7 @@ export class HaFieldForm extends LitElement {
             [...this._unsupported()].filter((name) => !(name in this.value)),
         );
         return fieldProblems(this._labelled, this.value, {
-            data: this.data,
+            dataKeys: this.dataKeys,
             hidden,
         });
     }
@@ -866,6 +868,13 @@ export class HaFieldForm extends LitElement {
                 unsupported
                     ? html`<div class="description unsupported">
                           ${t('fieldForm.unsupported')}
+                      </div>`
+                    : nothing
+            }
+            ${
+                dataSets(this.dataKeys, field)
+                    ? html`<div class="description set-in-data">
+                          ${t('fieldForm.setInData')}
                       </div>`
                     : nothing
             }

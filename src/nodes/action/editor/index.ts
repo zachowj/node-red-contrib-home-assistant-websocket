@@ -18,6 +18,7 @@ import {
 } from '@ha-websocket/editor-components/field-problems';
 import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { getCurrentVersion } from '@ha-websocket/migrations';
+import type jsonata from 'jsonata';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
@@ -37,6 +38,7 @@ import {
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import { type ActionName, JSONATA } from '../shared';
+import { dataKeys } from './data-keys';
 import { expandTargets } from './expand-targets';
 import { buildFieldSchema, withQuirks } from './field-schema';
 import { type ImportedCall } from './import-action';
@@ -56,6 +58,13 @@ const TARGET_DATA: StoreKind[] = [
     'floors',
     'labels',
 ];
+
+/** Node-RED's editor loads JSONata for its own expression editor. */
+declare global {
+    interface Window {
+        jsonata: typeof jsonata;
+    }
+}
 
 /** Stops the open tray's watch on its server's data. */
 let stopWatching: (() => void) | undefined;
@@ -200,13 +209,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         };
         const fields = element<HaFieldForm>('action-fields');
         fields.value = this.actionFields ?? {};
-        fields.data = this.data;
-        // Node-RED's typed input announces changes through jQuery's trigger,
-        // which native listeners don't receive
-        const data$ = $('#node-input-data');
-        data$.on('change', () => {
-            fields.data = String(data$.val() ?? '');
-        });
+        fields.dataKeys = dataKeys(this.data, this.dataType, window.jsonata);
         // a broken expression is flagged on the node as soon as it is typed
         fields.addEventListener('validity-change', (e) => {
             const { problems } = (
@@ -381,7 +384,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             data.value = Object.keys(call.data).length
                 ? JSON.stringify(call.data, null, 2)
                 : '';
-            fields.data = data.value;
+            updateDataKeys();
             refresh();
         };
         element('ha-action-import').addEventListener('click', () =>
@@ -412,6 +415,15 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             );
         data.addEventListener('change', updateDataType);
         updateDataType();
+        // fired as the data is typed and as its type changes
+        const updateDataKeys = () => {
+            fields.dataKeys = dataKeys(
+                String(data.value ?? ''),
+                data.type,
+                window.jsonata,
+            );
+        };
+        data.addEventListener('change', updateDataKeys);
 
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',

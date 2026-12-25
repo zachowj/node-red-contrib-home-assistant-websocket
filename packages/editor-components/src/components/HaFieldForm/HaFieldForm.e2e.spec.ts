@@ -953,7 +953,7 @@ describe('validation', () => {
     async function mountValidated(
         fields: Partial<FieldDef>[],
         value: FieldValue = {},
-        data = '',
+        dataKeys: string[] = [],
     ) {
         const el = document.createElement('ha-ws-field-form') as HaFieldForm;
         const events: { name: string; kind: string }[][] = [];
@@ -971,7 +971,7 @@ describe('validation', () => {
             },
         ];
         el.value = value;
-        el.data = data;
+        el.dataKeys = dataKeys;
         document.body.append(el);
         await el.updateComplete;
         const text = () => el.shadowRoot!.textContent ?? '';
@@ -993,10 +993,30 @@ describe('validation', () => {
         const { text, events } = await mountValidated(
             [{ required: true, selector: { text: {} } }],
             {},
-            '{"f0": 1}',
+            ['f0'],
         );
         expect(text()).not.toContain('Required');
         expect(events).toEqual([]);
+    });
+
+    it('marks each field the data sets, which stays editable', async () => {
+        const { el } = await mountValidated(
+            [{ selector: { text: {} } }, { selector: { text: {} } }],
+            { f0: { type: 'value', value: 'a' } },
+            ['f0'],
+        );
+        const rows = () =>
+            [...el.shadowRoot!.querySelectorAll('.field')].map((row) =>
+                row.querySelector('.set-in-data')?.textContent?.trim(),
+            );
+        expect(rows()).toEqual(['Set in Data', undefined]);
+        expect(
+            el.shadowRoot!.querySelector('.control')?.hasAttribute('inert'),
+        ).toBe(false);
+
+        el.dataKeys = ['f1'];
+        await el.updateComplete;
+        expect(rows()).toEqual([undefined, 'Set in Data']);
     });
 
     it('warns of a rejected fixed value and keeps the stored value', async () => {

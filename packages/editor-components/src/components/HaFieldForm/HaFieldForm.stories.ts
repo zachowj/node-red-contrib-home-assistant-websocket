@@ -37,6 +37,7 @@ interface Args {
     schema: FieldSection[];
     value: FieldValue;
     onChange?: (value: FieldValue) => void;
+    dataKeys?: string[];
 }
 
 const meta: Meta<Args> = {
@@ -50,6 +51,7 @@ const meta: Meta<Args> = {
             server-id="demo"
             .schema=${args.schema}
             .value=${args.value}
+            .dataKeys=${args.dataKeys ?? []}
             @change=${(e: CustomEvent) => args.onChange?.(e.detail.value)}
         ></ha-ws-field-form>`,
 };
@@ -125,5 +127,33 @@ export const StoredValues: Story = {
         );
         await waitFor(() => expect(input.value).toBe('Door open'));
         await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};
+
+/** A field whose key the node's data sets says so, and stays editable. */
+export const SetInData: Story = {
+    args: {
+        value: { message: { type: 'value', value: 'Door open' } },
+        dataKeys: ['message'],
+    },
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = form(canvasElement);
+        await waitFor(() =>
+            expect(shadow(el, '.set-in-data').textContent?.trim()).toBe(
+                'Set in Data',
+            ),
+        );
+        await expect(
+            el.shadowRoot!.querySelectorAll('.set-in-data'),
+        ).toHaveLength(1);
+        const field = shadow(el, 'ha-ws-text-field');
+        await retype(userEvent, shadow<HTMLInputElement>(field, 'input'), 'hi');
+        await waitFor(() =>
+            expect(args.onChange).toHaveBeenLastCalledWith(
+                expect.objectContaining({
+                    message: { type: 'value', value: 'hi' },
+                }),
+            ),
+        );
     },
 };

@@ -253,6 +253,23 @@ export function isPlainObject(
     return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** The keys Home Assistant splits a `media` object into. */
+export const MEDIA_KEYS: readonly string[] = [
+    'media_content_id',
+    'media_content_type',
+];
+
+/**
+ * Whether `field` is the `media` field that takes what Home Assistant also
+ * takes as the `MEDIA_KEYS`.
+ */
+export function takesMediaKeys(field: {
+    name: string;
+    selector?: FieldSelector;
+}): boolean {
+    return field.name === 'media' && selectorKind(field.selector) === 'media';
+}
+
 /**
  * Whether the media widget's two boxes can hold `value`. A list or a string,
  * as an imported action may have, can only be shown.

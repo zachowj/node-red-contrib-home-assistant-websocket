@@ -488,3 +488,41 @@ test('action leaves the node unchanged when the paste cannot be read', async ({
         dataType: 'jsonata',
     });
 });
+
+test('action marks the fields Data sets as it is typed, retyped and imported', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    const marker = editor.locator('#action-fields .set-in-data');
+    await openAdvanced(editor);
+    const input = editor.locator('#node-input-data input');
+    const setType = (type: string) =>
+        editor.locator('#node-input-data').evaluate((el, type) => {
+            (el as NRTypedInput).type = type;
+            el.dispatchEvent(new Event('change', { bubbles: true }));
+        }, type);
+
+    await expect(marker).toHaveCount(0);
+    await input.fill('{"brightness_pct": payload}');
+    await expect(marker).toHaveText('Set in Data');
+    // an expression isn't JSON
+    await setType('json');
+    await expect(marker).toHaveCount(0);
+    await input.fill('{"brightness_pct": 5}');
+    await expect(marker).toHaveText('Set in Data');
+    await input.fill('');
+    await expect(marker).toHaveCount(0);
+
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog
+        .getByRole('textbox')
+        .fill(
+            'action: light.turn_on\ndata:\n  brightness_pct: "{{ level }}"\n',
+        );
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Replace' }).click();
+    await expect(marker).toHaveText('Set in Data');
+});
