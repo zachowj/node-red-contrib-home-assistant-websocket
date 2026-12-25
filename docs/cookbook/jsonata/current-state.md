@@ -6,7 +6,7 @@ The default output values for this node include setting _msg.payload_ to the _st
 
 ![screenshot](./images/jsonata_2_1.png)
 
-Here are three examples, showing how to use JSONata to build **output properties**, to perform **If-State conditional tests**, and to provide **calculated values for UI settings**.
+Here are three examples, showing how to use JSONata to build **output properties**, to test [conditions](../../node/current-state.md#conditions), and to provide **calculated values for UI settings**.
 
 @[code](@examples/cookbook/jsonata-examples/current-state.json)
 
@@ -26,13 +26,13 @@ In the first example we are looking to retrieve the current state and attributes
 )
 ```
 
-### Providing a conditional test value (JSONata expression as a _value_)
+### Providing a condition value (JSONata expression as a _value_)
 
-**Example:** Output only where the A/C unit has been cooling for two hours and the local time is before 17:00, or when the unit is off.
+**Example:** Output only where, before 17:00, the A/C unit has been cooling for two hours, or, from 17:00, it is off.
 
-The _Current State_ node provides for a _state value test_ opportunity, which if set can be used to direct the message output one of two ways, depending whether the entity state passes or fails the test. When the **If State** option is chosen with a _conditional_ (not JSONata) the condition expects a _value_ to test against. In this example, using JSONata on the right hand side will return the _value_ of the evaluated expression ("cool" before 17:00 and "off" otherwise) to be tested against the current state value and using the chosen conditional operator.
+The _Current State_ node has [conditions](../../node/current-state.md#conditions), which direct the message to one of two outputs: **conditions pass** or **conditions fail**. A **Node entity** condition tests a property of the entity the node reads, here its `state`. The value it is compared with can be a JSONata expression. Here the expression returns "cool" before 17:00 and "off" otherwise, and the condition passes when the current state is that value.
 
-![screenshot](./images/jsonata_value.png)
+![A Node entity condition: state is a JSONata expression, with a For of hours below it](./images/jsonata_value.png)
 
 ```
 $entities('sensor.time').state < "17:00" ? "cool" : "off"
@@ -40,23 +40,25 @@ $entities('sensor.time').state < "17:00" ? "cool" : "off"
 
 ### Generating UI field setting _values_
 
-The Current State node also allows for a **For**, or _duration of state_ test, and here JSONata is again being used to return either '0' when the state is "off" or '2' (hours) when the state is not "off". This complex arrangement will together test for the A/C unit being either immediately off after 17:00, or in cooling mode for at least two hours before 17:00.
+The Current State node also has a [For](../../node/current-state.md#for) setting, and here JSONata is again being used, to return either `0` when the state is "off" or `2` (hours) when the state is not "off". A For of `0` isn't checked. Together with the condition above, this passes a unit that is off from 17:00, however recently it was turned off, or one that has been in cooling mode for at least two hours before 17:00.
 
 ```
 $entity().state = "off" ? 0 : 2
 ```
 
-Note that here the use of `$entity().state` returns the current state of the node's subject entity, and that `$entities('sensor.time').state` returns the state of another specified entity. The [Time & Date Integration](https://www.home-assistant.io/integrations/time_date/) should be added to the configuration file, and then the time sensor will return the current local time. This is useful for local-time condition testing, whereas the time_utc sensor will return UTC-time which is more useful with Home Assistant timestamps.
+For checks how long ago the entity's state last changed. It is used here because the condition tests the Node entity's `state` with `is`. See [For](../../node/current-state.md#for) for when it is ignored.
 
-### Conditional test (JSONata expression as a _Boolean result_)
+Note that here the use of `$entity().state` returns the current state of the node's entity, and that `$entities('sensor.time').state` returns the state of another specified entity. The [Time & Date Integration](https://www.home-assistant.io/integrations/time_date/) should be added to the configuration file, and then the time sensor will return the current local time. This is useful for local-time condition testing, whereas the time_utc sensor will return UTC-time which is more useful with Home Assistant timestamps.
+
+### JSONata condition (JSONata expression as a _Boolean result_)
 
 **Example:** Report the air-conditioning unit being on outside of office hours.
 
-When the **If State** option is chosen with _JSONata_ (not a conditional) then the right hand side must be a JSONata expression that returns a Boolean value of either `true` or `false`. When true the _If State_ test is successful (the message is output from the top exit) when false the test fails (the message is output from the lower exit).
+A **JSONata** condition is an expression of its own, without an operator or a value. It passes only when its result is `true`, and the message is then sent to **conditions pass**. Otherwise it is sent to **conditions fail**.
 
-![screenshot](./images/jsonata_boolean.png)
+![A JSONata condition](./images/jsonata_boolean.png)
 
-In this example the JSONata expression is a code block, obtaining the node subject entity state and separate entity local time as in the previous example, but now combining both into one predicate expression. If the local time is outside 09:00 to 17:00 _and_ the state is either heat _or_ cool, then the expression will return `true`.
+In this example the JSONata expression is a code block, obtaining the state of the node's entity and, from a separate entity, the local time as in the previous example, but now combining both into one predicate expression. If the local time is outside 09:00 to 17:00 _and_ the state is either heat _or_ cool, then the expression will return `true`.
 
 ```
 (
@@ -66,7 +68,7 @@ In this example the JSONata expression is a code block, obtaining the node subje
 )
 ```
 
-JSONata used at this point can be extensive, with a combination of entity states or attributes and Boolean logic as required. The use of OR to combine various states can only be more easily achieved in this way.
+A JSONata condition can be extensive, combining entity states or attributes with Boolean logic as required. The same can also be built from several conditions in [groups](../../node/current-state.md#groups). For is ignored when the only conditions are JSONata.
 
 **Also see:**
 

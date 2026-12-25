@@ -28,6 +28,14 @@ _Avoid_: state type
 The two outputs of a node with conditions: an event goes to the pass output when the root condition group passes, and to the fail output when it fails.
 _Avoid_: if-state true/false output, allowed/blocked
 
+**Node entity**:
+The one entity a node is set to read, such as a current state or poll state node's. A condition can test its current state. It is not a **Triggering entity**: its state change need not have started the event.
+_Avoid_: this entity, subject entity, triggering entity (for these nodes)
+
+**For** (current state):
+How long ago the node entity's state must have last changed for a message to pass, on top of the conditions passing. It only applies when a condition tests the node entity's state for something other than an order (`<`, `>`, `between`). It never waits, says nothing about how long the conditions have passed, and isn't restarted by changes of attributes, other entities, context or the message.
+_Avoid_: timer, delay, duration
+
 **HA boolean**:
 A state that counts as "true" because it is in the server's configured list (by default `y`, `yes`, `true`, `on`, `home`, `open`).
 _Avoid_: habool

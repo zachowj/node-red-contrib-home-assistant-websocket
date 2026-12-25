@@ -90,7 +90,7 @@ When configured, state boolean values are normalized by converting to lowercase 
 ["y", "yes", "on", "true", "home", "open"]
 ```
 
-See [Home Assistant Boolean](../guides/conditionals.md#home-assistant-state-boolean) for more details.
+Conditions use these values for `is true`, `is false` and the HA boolean cast. See [events: state conditions](./events-state.md#conditions). For the nodes that don't use conditions, see [Home Assistant State Boolean](../guides/conditionals.md#home-assistant-state-boolean).
 
 ---
 
