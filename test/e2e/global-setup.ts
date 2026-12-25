@@ -5,6 +5,7 @@ import http from 'http';
 import os from 'os';
 import path from 'path';
 
+import browserLock from '../helpers/browserLock';
 import { SERVER_ID } from './env';
 import { readFixtures } from './fixtures';
 
@@ -41,7 +42,7 @@ async function buildTrayCheckNode(outDir: string): Promise<void> {
     );
 }
 
-export default async function globalSetup() {
+async function startNodeRed() {
     if (!existsSync(path.join(ROOT_DIR, 'dist/index.js'))) {
         throw new Error('dist/ is missing: run `pnpm build` first');
     }
@@ -106,4 +107,18 @@ export default async function globalSetup() {
         await new Promise((resolve) => server.close(resolve));
         await fs.rm(userDir, { recursive: true, force: true });
     };
+}
+
+export default async function globalSetup() {
+    const release = await browserLock();
+    try {
+        const stop = await startNodeRed();
+        return async () => {
+            await stop();
+            await release();
+        };
+    } catch (err) {
+        await release();
+        throw err;
+    }
 }
