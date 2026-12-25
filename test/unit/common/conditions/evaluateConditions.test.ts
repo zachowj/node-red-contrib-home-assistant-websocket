@@ -14,6 +14,7 @@ import NodeRedContextService from '../../../../src/common/services/NodeRedContex
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import { setRED } from '../../../../src/globals';
 import { HassEntity } from '../../../../src/types/home-assistant';
+import { NodeMessage } from '../../../../src/types/nodes';
 
 const flow = new Map<string, unknown>();
 const global = new Map<string, unknown>();
@@ -26,6 +27,10 @@ beforeAll(() => {
     setRED(RED);
     RED._ = vi.fn((key: string) => key) as unknown as NodeAPI['_'];
     RED.util.parseContextStore = vi.fn((key: string) => ({ key })) as any;
+    // Like Node-RED's, it throws a TypeError when a parent isn't set
+    RED.util.getMessageProperty = vi.fn((msg: any, path: string) =>
+        path.split('.').reduce((value, key) => value[key], msg),
+    ) as any;
     RED.util.prepareJSONataExpression = vi.fn((expr: string) =>
         jsonata(expr),
     ) as any;
@@ -66,6 +71,7 @@ function entity(state: unknown, attributes: Record<string, unknown> = {}) {
 interface Subject {
     entity?: HassEntity | null;
     prevEntity?: HassEntity | null;
+    message?: NodeMessage;
 }
 
 function evaluate(
@@ -73,6 +79,7 @@ function evaluate(
     {
         entity: current = entity('on'),
         prevEntity = entity('off'),
+        message,
     }: Subject = {},
     haBooleans = ['y', 'yes', 'true', 'On', 'home', 'open'],
 ) {
@@ -87,6 +94,7 @@ function evaluate(
         node,
         entity: current,
         prevEntity,
+        message,
         getState: (entityId) => states[entityId] as HassEntity | undefined,
         haBooleans,
         jsonataService,
@@ -419,6 +427,87 @@ describe('evaluateConditions', () => {
                 await expect(evaluate(root)).resolves.toBe(true);
             },
         );
+    });
+
+    describe('the input message', () => {
+        it('is read by a JSONata condition and a JSONata value', async () => {
+            const message = { payload: 'on' };
+
+            await expect(
+                evaluate(
+                    and(
+                        { condition: 'jsonata', expression: 'payload = "on"' },
+                        leaf('is', [['payload', 'jsonata']]),
+                    ),
+                    { message },
+                ),
+            ).resolves.toBe(true);
+        });
+
+        it('compares an unset msg value as unset flow context does', async () => {
+            const root = and(leaf('is_not', [['a.b', 'msg']]));
+
+            await expect(evaluate(root, { message: {} })).resolves.toBe(true);
+        });
+
+        it('reads a msg value from it', async () => {
+            await expect(
+                evaluate(and(leaf('is', [['payload', 'msg']])), {
+                    message: { payload: 'on' },
+                }),
+            ).resolves.toBe(true);
+        });
+    });
+
+    describe('a looked up msg list or text', () => {
+        it.each<[Operator, unknown, string, boolean]>([
+            ['in', ['a', 'b'], 'b', true],
+            ['not_in', ['a', 'b'], 'b', false],
+            ['in', 'unlocked', 'lock', true],
+            ['not_in', 'unlocked', 'lock', false],
+            ['not_in', 'unlocked', 'open', true],
+        ])(
+            'matches %s %j with state %s',
+            async (operator, payload, state, result) => {
+                await expect(
+                    evaluate(and(leaf(operator, [['payload', 'msg']])), {
+                        entity: entity(state),
+                        message: { payload },
+                    }),
+                ).resolves.toBe(result);
+            },
+        );
+    });
+
+    describe('a msg property as the subject', () => {
+        const context = (
+            property: string,
+            operator: Operator = 'is',
+        ): Condition => ({
+            condition: 'context',
+            property,
+            propertyType: 'msg',
+            operator,
+            values: [{ value: 'night', valueType: 'str' }],
+        });
+
+        it('is tested by a context condition', async () => {
+            await expect(
+                evaluate(and(context('payload.mode')), {
+                    message: { payload: { mode: 'night' } },
+                }),
+            ).resolves.toBe(true);
+        });
+
+        it.each<[string, NodeMessage | undefined]>([
+            ["the property isn't set", { payload: {} }],
+            ["a parent of it isn't set", {}],
+            ['the node has no message', undefined],
+        ])('fails when %s', async (_, message) => {
+            await expect(
+                evaluate(and(context('payload.mode', 'is_not')), { message }),
+            ).resolves.toBe(false);
+        });
     });
 
     describe('missing subject', () => {

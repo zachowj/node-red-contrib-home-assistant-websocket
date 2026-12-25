@@ -5,6 +5,7 @@ import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
 import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
+import { NodeMessage } from '../../types/nodes';
 import JSONataService from '../services/JSONataService';
 import TypedInputService from '../services/TypedInputService';
 import { LookedUpText, operators } from './operators';
@@ -22,6 +23,8 @@ export interface ConditionContext {
     entity?: DeepReadonly<HassEntity> | null;
     /** The triggering entity's old state. */
     prevEntity?: DeepReadonly<HassEntity> | null;
+    /** The input message, on a node that has one. */
+    message?: NodeMessage;
     getState: (entityId: string) => DeepReadonly<HassEntity> | undefined;
     haBooleans: string[];
     jsonataService: JSONataService;
@@ -100,9 +103,10 @@ async function evaluateLeaf(
             return compare(leaf, selectn(leaf.property, subject), ctx);
         }
         case 'context': {
-            const actual = await ctx.typedInputService.getValue(
+            const actual = await resolveValue(
                 leaf.property,
-                leaf.propertyType as TypedInputTypes,
+                leaf.propertyType,
+                ctx,
             );
             return compare(leaf, actual, ctx);
         }
@@ -110,6 +114,7 @@ async function evaluateLeaf(
             if (!leaf.expression.trim()) return undefined;
             const result = await ctx.jsonataService.evaluate(leaf.expression, {
                 entity: ctx.entity,
+                message: ctx.message,
                 prevEntity: ctx.prevEntity,
             });
             return result === true;
@@ -183,8 +188,19 @@ async function resolveValue(
     if (valueType === 'entity') return selectn(value, ctx.entity);
     if (valueType === 'prevEntity') return selectn(value, ctx.prevEntity);
 
-    return ctx.typedInputService.getValue(value, valueType as TypedInputTypes, {
-        entity: ctx.entity,
-        prevEntity: ctx.prevEntity,
-    });
+    try {
+        return await ctx.typedInputService.getValue(
+            value,
+            valueType as TypedInputTypes,
+            {
+                entity: ctx.entity,
+                message: ctx.message,
+                prevEntity: ctx.prevEntity,
+            },
+        );
+    } catch (err) {
+        // Node-RED throws when a parent of a `msg` property isn't set
+        if (valueType === 'msg' && err instanceof TypeError) return undefined;
+        throw err;
+    }
 }

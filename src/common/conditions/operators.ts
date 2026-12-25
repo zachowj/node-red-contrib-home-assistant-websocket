@@ -16,7 +16,7 @@ const equals = (actual: unknown, expected: unknown): boolean =>
         : actual === expected;
 
 /**
- * Text that was looked up (flow, global, entity or JSONata) rather than typed
+ * Text that was looked up (msg, flow, global, entity or JSONata) rather than typed
  * into the node. `in` matches a part of it, as If State did.
  */
 export class LookedUpText {
