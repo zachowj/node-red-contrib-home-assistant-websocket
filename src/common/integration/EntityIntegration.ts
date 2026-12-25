@@ -3,12 +3,10 @@ import { companionVersionAtLeast } from '../../helpers/companionVersion';
 import { debugToClient } from '../../helpers/node';
 import { DeviceConfigNode } from '../../nodes/device-config/index';
 import { EntityConfigNode } from '../../nodes/entity-config/index';
-import { NodeDone } from '../../types/nodes';
+import { BaseNode, NodeDone } from '../../types/nodes';
 import { isHomeAssistantApiError } from '../errors/HomeAssistantError';
-import { getErrorData } from '../errors/inputErrorHandler';
 import { NodeEvent } from '../events/Events';
 import State from '../State';
-import Status from '../status/Status';
 import {
     createHaConfig,
     DEFAULT_NUMBER_CONFIG,
@@ -19,6 +17,7 @@ import Integration, {
     IntegrationConstructor,
     MessageBase,
     MessageType,
+    Registered,
 } from './Integration';
 
 export interface DeviceInfo {
@@ -78,8 +77,7 @@ export default class EntityIntegration extends Integration {
         super.init();
     }
 
-    protected markRegistered(): void {
-        this.registered = true;
+    #acquireEntityRef(): void {
         if (!this.#entityRefHeld) {
             this.homeAssistant.acquireEntityRef();
             this.#entityRefHeld = true;
@@ -96,7 +94,7 @@ export default class EntityIntegration extends Integration {
 
     protected async onEntityConfigNodeClose(removed: boolean, done: NodeDone) {
         try {
-            if (this.registered && this.isIntegrationLoaded && removed) {
+            if (removed && this.#isInHomeAssistant) {
                 await this.unregister();
             }
         } catch (err) {
@@ -110,11 +108,18 @@ export default class EntityIntegration extends Integration {
     }
 
     protected async onDeviceConfigNodeClose(removed: boolean, done: NodeDone) {
-        if (this.registered && this.isIntegrationLoaded && removed) {
+        if (removed && this.#isInHomeAssistant) {
             // Errors are logged by #removeDevice
             await this.#removeDevice();
         }
         done();
+    }
+
+    // Home Assistant applies a remove after a create still waiting for a reply
+    get #isInHomeAssistant(): boolean {
+        return (
+            (this.registered || this.isRegistering) && this.isIntegrationLoaded
+        );
     }
 
     protected getDeviceInfo(): DeviceInfo | undefined {
@@ -193,17 +198,11 @@ export default class EntityIntegration extends Integration {
         return message;
     }
 
-    protected async register() {
-        if (!this.isIntegrationLoaded) {
-            this.entityConfigNode.error(this.notInstalledMessage);
-            this.status.forEach((status) =>
-                status.setFailed('home-assistant.status.error'),
-            );
-            return;
-        }
+    protected get logNode(): BaseNode {
+        return this.entityConfigNode;
+    }
 
-        if (this.isRegistered) return;
-
+    protected async sendRegistration(): Promise<Registered> {
         const config = this.getRegistrationHaConfig();
 
         const payload = this.getDiscoveryPayload({
@@ -216,31 +215,21 @@ export default class EntityIntegration extends Integration {
         this.entityConfigNode.debug(
             `Registering ${this.entityConfigNode.config.entityType} with HA`,
         );
-        try {
-            await this.sendDiscovery(payload, (discovery) =>
-                this.homeAssistant.websocket.send(discovery),
-            );
-        } catch (err) {
-            this.status.forEach((status) =>
-                status.setFailed('home-assistant.status.error_registering'),
-            );
-            this.entityConfigNode.error(
-                `Error registering entity. Error Message: ${getErrorData(err).error.message}`,
-            );
-            return;
-        }
-
-        this.resetHaConfigInContext(config);
-        this.status.forEach((status) =>
-            status?.setSuccess('home-assistant.status.registered'),
+        await this.sendDiscovery(payload, (discovery) =>
+            this.homeAssistant.websocket.send(discovery),
         );
 
-        this.markRegistered();
+        return { onRegistered: () => this.onRegistered(config) };
+    }
+
+    protected onRegistered(haConfig: Record<string, any>): void {
+        this.resetHaConfigInContext(haConfig);
+        this.#acquireEntityRef();
     }
 
     /**
      * Send a discovery payload. If Home Assistant rejects the stored state it
-     * carries, drop that state and retry once without it.
+     * carries, drop that state and retry once without it. There's no retry once closed.
      */
     protected async sendDiscovery<T>(
         payload: DiscoveryMessage,
@@ -250,6 +239,7 @@ export default class EntityIntegration extends Integration {
             return await send(payload);
         } catch (err) {
             if (
+                this.state.isClosed() ||
                 payload.state === undefined ||
                 !isHomeAssistantApiError(err) ||
                 err.code !== 'invalid_format'
@@ -263,15 +253,13 @@ export default class EntityIntegration extends Integration {
             delete lastPayload.state;
             delete lastPayload.version;
             await this.state.setLastPayload(lastPayload);
+            // Sending after a close would recreate a deleted entity
+            if (this.state.isClosed()) throw err;
             const withoutState = { ...payload };
             delete withoutState.state;
             delete withoutState.version;
             return send(withoutState);
         }
-    }
-
-    public setStatus(status: Status) {
-        this.status.push(status);
     }
 
     public async updateStateAndAttributes(

@@ -1,8 +1,11 @@
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
+import { SubscriptionUnsubscribe } from '../../types/home-assistant';
+import { BaseNode } from '../../types/nodes';
 import HomeAssistantError, {
     isHomeAssistantApiError,
 } from '../errors/HomeAssistantError';
+import { getErrorData } from '../errors/inputErrorHandler';
 import ClientEvents from '../events/ClientEvents';
 import State from '../State';
 import Status from '../status/Status';
@@ -42,7 +45,24 @@ export interface IntegrationConstructor {
     state: State;
 }
 
+export interface Registered {
+    /** Ends the subscription the discovery opened, if it opened one */
+    unsubscribe?: SubscriptionUnsubscribe;
+    /** Work to do once registered */
+    onRegistered?: () => void;
+}
+
+enum Registration {
+    Idle,
+    InProgress,
+    // The integration was loaded again while in progress
+    Outdated,
+}
+
 export default abstract class Integration {
+    #registration = Registration.Idle;
+    #unsubscribe?: SubscriptionUnsubscribe;
+
     protected readonly clientEvents: ClientEvents;
     protected readonly homeAssistant: HomeAssistant;
     protected notInstalledMessage =
@@ -113,7 +133,98 @@ export default abstract class Integration {
         }
     }
 
-    protected abstract register(): Promise<void>;
+    /** A registration is waiting for Home Assistant's reply */
+    protected get isRegistering(): boolean {
+        return this.#registration !== Registration.Idle;
+    }
+
+    protected async register(): Promise<void> {
+        if (!this.isIntegrationLoaded) {
+            this.logNode.error(this.notInstalledMessage);
+            this.status.forEach((status) =>
+                status.setFailed('home-assistant.status.error'),
+            );
+            return;
+        }
+
+        if (this.isRegistered) return;
+        if (this.isRegistering) {
+            this.#registration = Registration.Outdated;
+            return;
+        }
+
+        try {
+            do {
+                this.#registration = Registration.InProgress;
+                await this.#attemptRegistration();
+            } while (
+                this.#isOutdated &&
+                !this.state.isClosed() &&
+                this.isIntegrationLoaded
+            );
+        } finally {
+            this.#registration = Registration.Idle;
+        }
+    }
+
+    async #attemptRegistration(): Promise<void> {
+        this.#unsubscribe = undefined;
+        let registered: Registered;
+        try {
+            registered = await this.sendRegistration();
+        } catch (err) {
+            if (this.#isStale) return;
+
+            this.status.forEach((status) =>
+                status.setFailed('home-assistant.status.error_registering'),
+            );
+            this.logNode.error(
+                `Error registering entity. Error Message: ${this.getRegistrationErrorMessage(err)}`,
+            );
+            return;
+        }
+
+        if (this.#isStale) {
+            // Home Assistant may have ended it already, which is an error here
+            await registered.unsubscribe?.().catch(() => {});
+            return;
+        }
+
+        this.#unsubscribe = registered.unsubscribe;
+        registered.onRegistered?.();
+        this.status.forEach((status) =>
+            status.setSuccess('home-assistant.status.registered'),
+        );
+        this.registered = true;
+    }
+
+    get #isOutdated(): boolean {
+        return this.#registration === Registration.Outdated;
+    }
+
+    // The reply no longer counts
+    get #isStale(): boolean {
+        return (
+            this.#isOutdated ||
+            this.state.isClosed() ||
+            !this.isIntegrationLoaded
+        );
+    }
+
+    /** Send the discovery payload */
+    protected abstract sendRegistration(): Promise<Registered>;
+
+    /** The node that registration errors are logged on */
+    protected abstract get logNode(): BaseNode;
+
+    protected getRegistrationErrorMessage(err: unknown): string {
+        return getErrorData(err).error.message;
+    }
+
+    protected async unsubscribe(): Promise<void> {
+        await this.#unsubscribe?.();
+        this.#unsubscribe = undefined;
+    }
 
     protected abstract unregister(): Promise<void>;
 

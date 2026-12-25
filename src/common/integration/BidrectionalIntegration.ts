@@ -1,5 +1,4 @@
 import { debugToClient } from '../../helpers/node';
-import { SubscriptionUnsubscribe } from '../../types/home-assistant';
 import { BaseNode, NodeDone } from '../../types/nodes';
 import { isHomeAssistantApiError } from '../errors/HomeAssistantError';
 import { NodeEvent } from '../events/Events';
@@ -7,6 +6,7 @@ import Integration, {
     IntegrationConstructor,
     IntegrationEvent,
     MessageType,
+    Registered,
 } from './Integration';
 
 export interface IntegrationMessage {
@@ -27,19 +27,9 @@ interface BidirectionalIntegrationConstructor<
     node: T;
 }
 
-enum Registration {
-    Idle,
-    InProgress,
-    // The integration was loaded again while in progress
-    Outdated,
-}
-
 export default abstract class BidirectionalIntegration<
     T extends BaseNode,
 > extends Integration {
-    #registration = Registration.Idle;
-    #unsubscribe?: SubscriptionUnsubscribe;
-
     protected readonly node: T;
 
     constructor(props: BidirectionalIntegrationConstructor<T>) {
@@ -49,89 +39,34 @@ export default abstract class BidirectionalIntegration<
         this.node.on(NodeEvent.Close, this.onNodeClose.bind(this));
     }
 
-    protected async register(): Promise<void> {
-        if (!this.isIntegrationLoaded) {
-            this.node.error(this.notInstalledMessage);
-            this.status.forEach((status) =>
-                status.setFailed('home-assistant.status.error'),
-            );
-            return;
-        }
-
-        if (this.isRegistered) return;
-        if (this.#registration !== Registration.Idle) {
-            this.#registration = Registration.Outdated;
-            return;
-        }
-
-        try {
-            do {
-                this.#registration = Registration.InProgress;
-                await this.#subscribe();
-            } while (
-                this.#isOutdated &&
-                !this.state.isClosed() &&
-                this.isIntegrationLoaded
-            );
-        } finally {
-            this.#registration = Registration.Idle;
-        }
+    protected get logNode(): BaseNode {
+        return this.node;
     }
 
-    async #subscribe(): Promise<void> {
+    protected async sendRegistration(): Promise<Registered> {
         const payload = this.getDiscoveryPayload();
 
         this.debugToClient('register', payload);
 
-        this.#unsubscribe = undefined;
-        let unsubscribe: SubscriptionUnsubscribe;
-        try {
-            unsubscribe = await this.homeAssistant.websocket.subscribeMessage(
-                this.onReceivedMessage.bind(this),
-                payload,
-                { resubscribe: false },
-            );
-        } catch (err) {
-            if (this.#isOutdated || this.state.isClosed()) return;
-
-            this.status.forEach((status) =>
-                status.setFailed('home-assistant.status.error_registering'),
-            );
-            const message =
-                err instanceof Error || isHomeAssistantApiError(err)
-                    ? err.message
-                    : err;
-            this.node.error(
-                `Error registering entity. Error Message: ${JSON.stringify(
-                    message,
-                )}`,
-            );
-            return;
-        }
-
-        if (
-            this.#isOutdated ||
-            this.state.isClosed() ||
-            !this.isIntegrationLoaded
-        ) {
-            // Home Assistant may have ended it already, which is an error here
-            await unsubscribe().catch(() => {});
-            return;
-        }
-
-        this.#unsubscribe = unsubscribe;
-        this.status.forEach((status) =>
-            status?.setSuccess('home-assistant.status.registered'),
+        const unsubscribe = await this.homeAssistant.websocket.subscribeMessage(
+            this.onReceivedMessage.bind(this),
+            payload,
+            { resubscribe: false },
         );
-        this.registered = true;
+
+        return { unsubscribe };
     }
 
-    get #isOutdated(): boolean {
-        return this.#registration === Registration.Outdated;
+    protected getRegistrationErrorMessage(err: unknown): string {
+        const message =
+            err instanceof Error || isHomeAssistantApiError(err)
+                ? err.message
+                : err;
+        return JSON.stringify(message);
     }
 
     protected async unregister(): Promise<void> {
-        await this.#unsubscribe?.();
+        await this.unsubscribe();
     }
 
     protected async onNodeClose(removed: boolean, done: NodeDone) {

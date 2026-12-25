@@ -1,9 +1,8 @@
 import { HaEvent } from '../../homeAssistant/index';
-import { SubscriptionUnsubscribe } from '../../types/home-assistant';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
 import EntityIntegration, { EntityMessage } from './EntityIntegration';
-import { MessageType } from './Integration';
+import { MessageType, Registered } from './Integration';
 
 export interface TriggerPayload {
     // 0 = all, 1 = first, 2 = second etc.
@@ -45,50 +44,31 @@ export interface StateChangePayload {
 }
 
 export default class BidirectionalEntityIntegration extends EntityIntegration {
-    #unsubscribe?: SubscriptionUnsubscribe;
-
-    protected async register() {
-        if (!this.isIntegrationLoaded || this.isRegistered) {
-            return;
-        }
-
+    protected async sendRegistration(): Promise<Registered> {
         const haConfig = this.getRegistrationHaConfig();
-
-        try {
-            const payload = this.getDiscoveryPayload({
-                config: haConfig,
-                state: this.state,
-            });
-            this.entityConfigNode.debug(
-                `Registering ${this.entityConfigNode.config.entityType} node with Home Assistant`,
-            );
-            this.#unsubscribe = await this.sendDiscovery(payload, (discovery) =>
-                this.homeAssistant.websocket.subscribeMessage(
-                    this.onHaEventMessage.bind(this),
-                    discovery,
-                    { resubscribe: false },
-                ),
-            );
-        } catch (err) {
-            this.status.forEach((status) =>
-                status.setFailed('home-assistant.status.error_registering'),
-            );
-            this.entityConfigNode.error(
-                `Error registering entity. Error Message: ${getErrorData(err).error.message}`,
-            );
-            return;
-        }
-        this.resetHaConfigInContext(haConfig);
-        this.status.forEach((status) =>
-            status?.setSuccess('home-assistant.status.registered'),
+        const payload = this.getDiscoveryPayload({
+            config: haConfig,
+            state: this.state,
+        });
+        this.entityConfigNode.debug(
+            `Registering ${this.entityConfigNode.config.entityType} node with Home Assistant`,
+        );
+        const unsubscribe = await this.sendDiscovery(payload, (discovery) =>
+            this.homeAssistant.websocket.subscribeMessage(
+                this.onHaEventMessage.bind(this),
+                discovery,
+                { resubscribe: false },
+            ),
         );
 
-        this.markRegistered();
+        return {
+            unsubscribe,
+            onRegistered: () => this.onRegistered(haConfig),
+        };
     }
 
     protected async unregister() {
-        await this.#unsubscribe?.();
-        this.#unsubscribe = undefined;
+        await this.unsubscribe();
         await super.unregister();
     }
 
