@@ -38,6 +38,7 @@ import {
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import { type ActionName, JSONATA } from '../shared';
+import { convertData } from './convert-data';
 import { dataKeys } from './data-keys';
 import { expandTargets } from './expand-targets';
 import { buildFieldSchema, withQuirks } from './field-schema';
@@ -270,8 +271,11 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             fields.entityIds = picked ?? [];
         };
         targets.addEventListener('change', updateEntityIds);
+        // does nothing until the Data row below is set up
+        let updateConvert = () => {};
         const refresh = () => {
             updateFields();
+            updateConvert();
             updateInfo();
             updateEntityIds();
             filterTargets();
@@ -387,6 +391,40 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             updateDataKeys();
             refresh();
         };
+        const convertRow = element('ha-action-convert-row');
+        const convertButton = element<HTMLButtonElement>('ha-action-convert');
+        const convertReason = element('ha-action-convert-reason');
+        const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
+        const conversion = () => {
+            const [domain, service] = getNormalizedDomainServices();
+            return convertData(String(data.value ?? ''), {
+                schema: fields.schema,
+                fields: fields.value,
+                action: `${domain}.${service}`,
+                altTags: altTags.checked,
+            });
+        };
+        updateConvert = () => {
+            convertRow.hidden =
+                data.type !== TypedInputTypes.JSON ||
+                !String(data.value ?? '').trim();
+            if (convertRow.hidden) return;
+            const result = conversion();
+            convertButton.disabled = !result.ok;
+            convertReason.textContent = result.ok
+                ? ''
+                : i18n(`ha-action.convert.${result.reason}`);
+        };
+        convertButton.addEventListener('click', () => {
+            const result = conversion();
+            if (!result.ok) return;
+            fields.value = result.fields;
+            data.value = result.data;
+            updateDataKeys();
+        });
+        // what the field holds completes a media key, and `<%` may template
+        fields.addEventListener('change', updateConvert);
+        altTags.addEventListener('change', updateConvert);
         element('ha-action-import').addEventListener('click', () =>
             openImportDialog({
                 schemaFor: (name) => {
@@ -422,8 +460,10 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 data.type,
                 window.jsonata,
             );
+            updateConvert();
         };
         data.addEventListener('change', updateDataKeys);
+        updateConvert();
 
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',
