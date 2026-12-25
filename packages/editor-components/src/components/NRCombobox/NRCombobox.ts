@@ -106,6 +106,16 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
      * function fills an open list again.
      */
     @property({ attribute: false }) search?: ComboboxSearch;
+    /**
+     * The value for typed text, such as the id of a suggestion typed by name.
+     * Unset, the text is the value.
+     */
+    @property({ attribute: false }) resolve?: (text: string) => string;
+    /**
+     * Opening the list shows every suggestion, not only those that match the
+     * committed text. Typing filters it as always.
+     */
+    @property({ type: Boolean }) unfiltered = false;
     @property() placeholder = '';
     /** Accessible name of the control, already translated. */
     @property() label = '';
@@ -183,13 +193,24 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         this._query(delay);
     }
 
+    /** The text to search for: none if the list opens unfiltered. */
+    private get _queryText(): string {
+        return this.unfiltered && this._draft === null ? '' : this._text;
+    }
+
+    /** What the user typed, as a value; untouched, the value as it is. */
+    private _typedValue(): string {
+        if (this._draft === null) return String(this.value);
+        return this.resolve?.(this._draft) ?? this._draft;
+    }
+
     private _query(delay = 0): void {
         window.clearTimeout(this._searchTimer);
         const number = ++this._searchNumber;
         this._searchTimer = window.setTimeout(async () => {
             let items: ListboxItem[] = [];
             try {
-                items = (await this.search?.(this._text)) ?? [];
+                items = (await this.search?.(this._queryText)) ?? [];
             } catch {
                 // no suggestions: the text still commits
             }
@@ -199,7 +220,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         }, delay);
     }
 
-    private _commit(text = this._text): void {
+    private _commit(text = this._typedValue()): void {
         this._draft = null;
         this._close();
         if (text === String(this.value)) return;

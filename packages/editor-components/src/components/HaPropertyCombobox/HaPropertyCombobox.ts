@@ -11,6 +11,7 @@ import { ValueElementMixin } from '../../utils/value-element.js';
 import { errorBorderColor, formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';
 import type { ComboboxSearch } from '../NRCombobox/NRCombobox.js';
+import type { ListboxItem } from '../NRListbox/NRListbox.js';
 
 /**
  * A form row for an entity property path (`state`, `attributes.brightness`):
@@ -67,8 +68,11 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
     /** Suggest the paths of this entity only; unknown or empty, of all. */
     @property({ attribute: 'entity-id' }) entityId = '';
 
-    /** A static list, suggested instead of the server's paths. */
-    @property({ type: Array }) items?: string[];
+    /**
+     * A static list, suggested instead of the server's paths: values, or items
+     * with a label of their own.
+     */
+    @property({ type: Array }) items?: (string | ListboxItem)[];
 
     /** Suggest every path once under each, such as `new_state.`. */
     @property({ type: Array }) prefixes?: string[];
@@ -119,20 +123,23 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
     private _newSearch(): ComboboxSearch {
         // the paths are built only when the list is filled
         return (query) => {
-            const paths =
+            const items: ListboxItem[] = (
                 this.items ??
                 getHaDataSource()?.properties(this.serverId, this.entityId) ??
-                [];
+                []
+            ).map((item) =>
+                typeof item === 'string' ? { value: item, label: item } : item,
+            );
             const offered = this.prefixes
                 ? this.prefixes.flatMap((prefix) =>
-                      paths.map((path) => `${prefix}${path}`),
+                      items.map((item) => ({
+                          ...item,
+                          value: `${prefix}${item.value}`,
+                          label: `${prefix}${item.label}`,
+                      })),
                   )
-                : paths;
-            return filterItems(
-                offered.map((path) => ({ value: path, label: path })),
-                query,
-                { byId: false },
-            );
+                : items;
+            return filterItems(offered, query, { byId: false });
         };
     }
 
@@ -143,11 +150,26 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
 
     /**
      * Whether there is a list to open. A server's list is not built until it
-     * is opened, so it counts as there; only an empty static list does not.
+     * is opened, so it counts as there; an empty static list, or neither a list
+     * nor a server, does not.
      */
     private get _hasSuggestions(): boolean {
-        return this.items ? this.items.length > 0 : true;
+        return this.items ? this.items.length > 0 : !!this.serverId;
     }
+
+    /** The value of the one item with the typed text as its label. */
+    private _resolve = (text: string): string => {
+        const items = (this.items ?? []).filter(
+            (item) => typeof item !== 'string',
+        );
+        if (items.some((item) => item.value === text)) return text;
+        const typed = text.trim().toLowerCase();
+        const matches = items.filter(
+            ({ label, value }) =>
+                label !== value && label.toLowerCase() === typed,
+        );
+        return matches.length === 1 ? matches[0].value : text;
+    };
 
     private _onValueChanged(e: CustomEvent<{ value: string }>): void {
         e.stopPropagation();
@@ -169,6 +191,8 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
             .description=${description}
             .value=${this.value}
             .search=${this._search}
+            .resolve=${this._resolve}
+            .unfiltered=${!!this.items}
             .invalid=${!!this.error}
             .required=${this.required}
             .chevron=${this._hasSuggestions}
