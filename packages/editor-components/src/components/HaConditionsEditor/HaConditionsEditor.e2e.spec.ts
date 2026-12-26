@@ -495,6 +495,33 @@ describe('ha-ws-conditions-editor drag', () => {
         expect(all(el, '.condition-row')).toHaveLength(2);
     });
 
+    it('can still drag after being removed and appended again', async () => {
+        const { el } = await mountWatched([context('a'), context('b')]);
+
+        el.remove();
+        document.body.append(el);
+        await el.updateComplete;
+        await new Promise(requestAnimationFrame);
+        await commands.dragSlowly(handle(0), row(1));
+
+        await expect.poll(() => properties(el)).toEqual(['b', 'a']);
+    });
+
+    it('destroys the Sortable of a deleted group', async () => {
+        const { el } = await mountWatched([
+            context('a'),
+            { condition: 'or', conditions: [context('b')] },
+        ]);
+        const removed = list(el, '1');
+        expect(Sortable.get(removed)).toBeTruthy();
+
+        el.setConditions({ condition: 'and', conditions: [context('a')] });
+        await el.updateComplete;
+
+        expect(removed.isConnected).toBe(false);
+        expect(Sortable.get(removed)).toBeFalsy();
+    });
+
     // Sortable reports a drop from the DOM, which a tree set mid-drag has left
     // behind, so the handlers are called with such a report
     it.each(['onAdd', 'onEnd'] as const)(
