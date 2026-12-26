@@ -138,6 +138,21 @@ describe('Websocket subscribeEvents', function () {
         expect(onAll).toHaveBeenCalledExactlyOnceWith(event);
     });
 
+    it('passes events from the all events subscription on to the event bus', async function () {
+        const onType = vi.fn();
+        eventBus.on('ha_events:my_event', onType);
+        await websocket.subscribeEvents({ a: '__ALL__' });
+
+        callbacks.get(ALL)?.({
+            event_type: 'my_event',
+            data: { value: 1 },
+        } as unknown as HassEvent);
+
+        expect(onType).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ event: { value: 1 } }),
+        );
+    });
+
     it('handles overlapping updates to single types', async function () {
         await Promise.all([
             websocket.subscribeEvents({ a: 'my_event' }),
