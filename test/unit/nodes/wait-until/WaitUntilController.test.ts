@@ -7,6 +7,7 @@ import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import { InputProperties } from '../../../../src/common/controllers/InputOutputController';
 import InputError from '../../../../src/common/errors/InputError';
+import { inputErrorHandler } from '../../../../src/common/errors/inputErrorHandler';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
 import ComparatorService from '../../../../src/common/services/ComparatorService';
 import {
@@ -84,9 +85,10 @@ function createTestContext(
         },
     });
     const clientEvents = mock<ClientEvents>();
+    const status = mock<Status>();
     const controller = new WaitUntilController({
         node: node as unknown as WaitUntilNode,
-        status: mock<Status>(),
+        status,
         inputService: mock(),
         comparatorService,
         clientEvents,
@@ -150,7 +152,49 @@ function createTestContext(
         },
     });
 
-    return { clientEvents, node, onInput, parsedMessage };
+    return {
+        clientEvents,
+        homeAssistant,
+        node,
+        onInput,
+        parsedMessage,
+        status,
+    };
+}
+
+type TestContext = ReturnType<typeof createTestContext>;
+
+function parsedMessageWithCurrentState(
+    context: TestContext,
+    timeout = '1',
+): ParsedMessage {
+    const parsedMessage = context.parsedMessage(timeout);
+    parsedMessage.checkCurrentState.value = true;
+    return parsedMessage;
+}
+
+// Runs an input through the controller and completes it with `done` on a
+// thrown error, the way InputOutputController does.
+async function submitInput(
+    context: TestContext,
+    overrides: Partial<InputProperties> = {},
+): Promise<void> {
+    const properties: InputProperties = {
+        message: { payload: { entity_id: 'light.kitchen' } },
+        parsedMessage: context.parsedMessage('1'),
+        send: vi.fn(),
+        done: vi.fn(),
+        ...overrides,
+    };
+
+    try {
+        await context.onInput(properties);
+    } catch (e) {
+        inputErrorHandler(e, {
+            done: properties.done,
+            status: context.status,
+        });
+    }
 }
 
 function getStateChangeHandler(
@@ -722,6 +766,263 @@ describe('WaitUntilController', () => {
             expect(secondDone).toHaveBeenCalledOnce();
             expect(firstSend).not.toHaveBeenCalled();
             expect(firstDone).toHaveBeenCalledOnce();
+        });
+    });
+
+    describe('when checking the current state', () => {
+        beforeEach(() => {
+            vi.useFakeTimers();
+            const red = mockDeep<NodeAPI>();
+            red._.mockImplementation((key: string) => key);
+            setRED(red);
+        });
+
+        const currentState = {
+            entity_id: 'light.kitchen',
+            state: 'off',
+            attributes: {},
+        };
+
+        it('ends once with entity_not_found when the entity is missing', async () => {
+            const context = createTestContext();
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                undefined,
+            );
+            const send = vi.fn();
+            const done = vi.fn();
+
+            await submitInput(context, {
+                parsedMessage: parsedMessageWithCurrentState(context),
+                send,
+                done,
+            });
+
+            expect(done).toHaveBeenCalledOnce();
+            expect(done.mock.calls[0][0]).toBeInstanceOf(InputError);
+            expect(send).not.toHaveBeenCalled();
+
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledOnce();
+        });
+
+        it('sends nothing when a missing entity appears later and matches', async () => {
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockResolvedValue(true);
+            const context = createTestContext(comparatorService);
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                undefined,
+            );
+            const send = vi.fn();
+            const done = vi.fn();
+
+            await submitInput(context, {
+                parsedMessage: parsedMessageWithCurrentState(context),
+                send,
+                done,
+            });
+            expect(done).toHaveBeenCalledOnce();
+
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                currentState,
+            );
+            const eventHandler =
+                context.clientEvents.addListener.mock.calls.at(-1)?.[1];
+            await eventHandler?.(matchingEvent);
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledOnce();
+        });
+
+        it.each([
+            {
+                outcome: 'match',
+                finish: async (
+                    eventHandler: (evt: typeof matchingEvent) => unknown,
+                ) => {
+                    await eventHandler(matchingEvent);
+                },
+            },
+            {
+                outcome: 'timeout',
+                finish: async () => {
+                    await vi.advanceTimersByTimeAsync(1000);
+                },
+            },
+        ])(
+            'keeps the previous wait able to $outcome when the entity is missing',
+            async ({ outcome, finish }) => {
+                const comparatorService = mock<ComparatorService>();
+                comparatorService.getComparatorResult.mockResolvedValue(true);
+                const context = createTestContext(comparatorService);
+                const firstMessage = {
+                    payload: { entity_id: 'light.kitchen' },
+                };
+                const firstSend = vi.fn();
+                const firstDone = vi.fn();
+                await submitInput(context, {
+                    message: firstMessage,
+                    parsedMessage: context.parsedMessage('1'),
+                    send: firstSend,
+                    done: firstDone,
+                });
+
+                const secondSend = vi.fn();
+                const secondDone = vi.fn();
+                await submitInput(context, {
+                    parsedMessage: parsedMessageWithCurrentState(context, '5'),
+                    send: secondSend,
+                    done: secondDone,
+                });
+
+                expect(secondDone).toHaveBeenCalledOnce();
+                expect(secondDone.mock.calls[0][0]).toBeInstanceOf(InputError);
+                expect(secondSend).not.toHaveBeenCalled();
+
+                await finish(getStateChangeHandler(context.clientEvents));
+
+                expect(firstSend).toHaveBeenCalledExactlyOnceWith(
+                    outcome === 'match'
+                        ? [firstMessage, null]
+                        : [null, firstMessage],
+                );
+                expect(firstDone).toHaveBeenCalledOnce();
+            },
+        );
+
+        it('ends once with the comparison error when the current state comparison throws', async () => {
+            const error = new Error('comparison failed');
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult
+                .mockRejectedValueOnce(error)
+                .mockResolvedValue(true);
+            const context = createTestContext(comparatorService);
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                currentState,
+            );
+            const send = vi.fn();
+            const done = vi.fn();
+
+            await submitInput(context, {
+                parsedMessage: parsedMessageWithCurrentState(context),
+                send,
+                done,
+            });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(error);
+            expect(send).not.toHaveBeenCalled();
+
+            await getStateChangeHandler(context.clientEvents)(matchingEvent);
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(
+                comparatorService.getComparatorResult,
+            ).toHaveBeenCalledOnce();
+            expect(send).not.toHaveBeenCalled();
+            expect(done).toHaveBeenCalledOnce();
+        });
+
+        it('ignores a comparison error after a reset ended the wait', async () => {
+            let rejectComparison: (e: unknown) => void = () => {};
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockImplementationOnce(
+                () =>
+                    new Promise((_resolve, reject) => {
+                        rejectComparison = reject;
+                    }),
+            );
+            const context = createTestContext(comparatorService);
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                currentState,
+            );
+            const send = vi.fn();
+            const done = vi.fn();
+
+            const input = submitInput(context, {
+                parsedMessage: parsedMessageWithCurrentState(context),
+                send,
+                done,
+            });
+            await vi.waitFor(() =>
+                expect(
+                    comparatorService.getComparatorResult,
+                ).toHaveBeenCalledOnce(),
+            );
+
+            const resetDone = vi.fn();
+            context.node.emit('input', { reset: true }, vi.fn(), resetDone);
+            await vi.waitFor(() => expect(resetDone).toHaveBeenCalled());
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+
+            rejectComparison(new Error('comparison failed'));
+            await input;
+            await vi.advanceTimersByTimeAsync(0);
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(send).not.toHaveBeenCalled();
+            expect(context.status.setFailed).not.toHaveBeenCalled();
+        });
+
+        it('ignores a comparison error after a newer input replaced the wait', async () => {
+            let rejectComparison: (e: unknown) => void = () => {};
+            const comparatorService = mock<ComparatorService>();
+            comparatorService.getComparatorResult.mockImplementationOnce(
+                () =>
+                    new Promise((_resolve, reject) => {
+                        rejectComparison = reject;
+                    }),
+            );
+            const context = createTestContext(comparatorService);
+            vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
+                currentState,
+            );
+            const firstSend = vi.fn();
+            const firstDone = vi.fn();
+
+            const firstInput = submitInput(context, {
+                parsedMessage: parsedMessageWithCurrentState(context, '1'),
+                send: firstSend,
+                done: firstDone,
+            });
+            await vi.waitFor(() =>
+                expect(
+                    comparatorService.getComparatorResult,
+                ).toHaveBeenCalledOnce(),
+            );
+
+            const secondMessage = {
+                payload: { entity_id: 'light.kitchen' },
+            };
+            const secondSend = vi.fn();
+            const secondDone = vi.fn();
+            await submitInput(context, {
+                message: secondMessage,
+                parsedMessage: context.parsedMessage('2'),
+                send: secondSend,
+                done: secondDone,
+            });
+            expect(firstDone).toHaveBeenCalledExactlyOnceWith();
+            expect(firstSend).not.toHaveBeenCalled();
+
+            rejectComparison(new Error('comparison failed'));
+            await firstInput;
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(firstDone).toHaveBeenCalledExactlyOnceWith();
+            expect(firstSend).not.toHaveBeenCalled();
+            expect(secondSend).not.toHaveBeenCalled();
+            expect(secondDone).not.toHaveBeenCalled();
+            expect(context.status.setFailed).not.toHaveBeenCalled();
+
+            await vi.advanceTimersByTimeAsync(1000);
+
+            expect(secondSend).toHaveBeenCalledExactlyOnceWith([
+                null,
+                secondMessage,
+            ]);
+            expect(secondDone).toHaveBeenCalledOnce();
         });
     });
 });
