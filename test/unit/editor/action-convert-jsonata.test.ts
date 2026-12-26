@@ -19,6 +19,9 @@ const field = (name: string, selector?: FieldSelector): FieldDef => ({
 const FIELDS: FieldDef[] = [
     field('text', { text: {} }),
     field('number', { number: {} }),
+    field('date', { date: {} }),
+    field('time', { time: {} }),
+    field('datetime', { datetime: {} }),
     field('flag', { boolean: {} }),
     field('object', { object: {} }),
     field('list', { text: { multiple: true } }),
@@ -113,7 +116,23 @@ describe('convertData, JSONata Data', () => {
         });
     });
 
-    it('holds a literal for a field without a widget as an expression', async () => {
+    it('leaves a date or time the box cannot show in Data', async () => {
+        const result = await converted(
+            `{"date": "tomorrow", "time": "5pm",
+              "datetime": "2026-02-31 10:00:00", "number": 1}`,
+        );
+
+        expect(result).toEqual({
+            fields: { number: value(1) },
+            data: `{
+  "date": "tomorrow",
+  "time": "5pm",
+  "datetime": "2026-02-31 10:00:00"
+}`,
+        });
+    });
+
+    it('holds a literal for a field without a field kind as an expression', async () => {
         const result = await converted('{"raw": {"a": "b"}}');
 
         expect(result.fields).toEqual({ raw: expression('{"a":"b"}') });

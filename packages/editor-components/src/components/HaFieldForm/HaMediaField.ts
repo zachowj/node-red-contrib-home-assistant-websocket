@@ -2,7 +2,8 @@ import { css, html } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
-import { isPlainObject, mediaIsEditable } from '../../utils/field-schema.js';
+import { mediaIsEditable } from '../../utils/field-schema.js';
+import { isPlainObject } from '../../utils/selectors.js';
 import { t } from '../../utils/translate.js';
 import { formRowStyles } from '../FormRow/form-row-styles.js';
 import { FormRow } from '../FormRow/FormRow.js';

@@ -1,11 +1,14 @@
+import { accepts } from '@ha-websocket/editor-components/field-kind';
 import {
     type FieldSection,
     type FieldValue,
     fixedEntryFor,
-    isPlainObject,
+    JSONATA,
 } from '@ha-websocket/editor-components/field-schema';
+import { isPlainObject } from '@ha-websocket/editor-components/selectors';
 import { parse } from 'yaml';
 
+import { ACTION_QUIRKS } from '../quirks';
 import type { FixedTargets } from '../shared';
 
 /** The target kinds, by the key Home Assistant gives each. */
@@ -65,6 +68,12 @@ export const isTemplated = (value: unknown): boolean => {
     return text.includes('{{') || text.includes('{%');
 };
 
+/** Whether the form would send `value`, a one-item list, as the item itself. */
+export const sendsAsItem = (action: string, key: string, value: unknown) =>
+    Boolean(ACTION_QUIRKS[action]?.singleValue?.includes(key)) &&
+    Array.isArray(value) &&
+    value.length === 1;
+
 /** An action's fields by name, the keys a data key can match. */
 export const fieldsByName = (schema: FieldSection[] | undefined) =>
     new Map(
@@ -121,8 +130,10 @@ function readStep(
 /**
  * Reads one action step copied from Home Assistant (YAML or JSON, `action` or
  * `service`) into the values for the node. Data keys that match a field of
- * the action become fixed values in their real type; unmatched and templated
- * keys stay in data. `schemaFor` gives the fields of an action, or
+ * the action become fixed values where the field accepts them (see `accepts`);
+ * other values, unmatched keys and templated ones stay in data. JSONata data
+ * can't take keys, so there a value a field doesn't accept becomes its JSONata
+ * value, and `null` is left out. `schemaFor` gives the fields of an action, or
  * `undefined` when none are known, and then all of `data:` goes to data.
  */
 export function parseActionCall(
@@ -196,13 +207,21 @@ export function parseActionCall(
     if (isPlainObject(stepKeys.data)) {
         for (const [key, value] of Object.entries(stepKeys.data)) {
             const field = known.get(key);
-            if (field && !isTemplated(value)) {
-                fields[key] = fixedEntryFor(field, value);
-                summary.fields.push(key);
+            const matched = field && !isTemplated(value) ? field : undefined;
+            const fixed =
+                matched && !sendsAsItem(name.toLowerCase(), key, value)
+                    ? accepts(matched, value)
+                    : undefined;
+            if (matched && fixed !== undefined) {
+                fields[key] = fixedEntryFor(matched, fixed);
+            } else if (matched && summary.jsonata && value !== null) {
+                fields[key] = { type: JSONATA, value: JSON.stringify(value) };
             } else {
                 put(data, key, value);
                 summary.data.push(key);
+                continue;
             }
+            summary.fields.push(key);
         }
     }
 

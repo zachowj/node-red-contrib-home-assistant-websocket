@@ -1,10 +1,12 @@
+import { startingValue } from '@ha-websocket/editor-components/field-kind';
 import {
     entityConfig,
     type FieldSelector,
+} from '@ha-websocket/editor-components/field-schema';
+import {
     selectOptions,
     selectorKind,
-    startingValue,
-} from '@ha-websocket/editor-components/field-schema';
+} from '@ha-websocket/editor-components/selectors';
 
 /** A fake id, so no entity acts. */
 export const FAKE_OBJECT_ID = 'ha_check_fake';
@@ -19,7 +21,7 @@ export const entityDomain = (selector: FieldSelector, fallback: string) =>
 
 /*
  * Whether a value is sent as a list. A field of the form takes the shape of its
- * widget, which gives one value for some selectors that take several.
+ * field kind, which gives one value for some selectors that take several.
  * A field inside an object is typed by hand, so it takes the selector's shape.
  */
 export const formTakesList = (selector: FieldSelector) =>
@@ -112,7 +114,7 @@ export const SAMPLE_VALUES: SampleTable = {
     duration: () => ({ seconds: 1 }),
     color_rgb: () => [255, 0, 0],
     color_temp: ({ config }) =>
-        config.min ?? (config.unit === 'mired' ? 300 : 3000),
+        config.min ?? (config.unit === 'kelvin' ? 3000 : 300),
     media: () => ({
         media_content_id: 'http://example.com/ha_check.mp3',
         media_content_type: 'music',

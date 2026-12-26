@@ -249,6 +249,116 @@ data:
     });
 });
 
+describe('parseActionCall values a field cannot show', () => {
+    const field = (name: string, selector: Record<string, unknown>) => ({
+        name,
+        label: name,
+        selector,
+    });
+    const kinds: FieldSection[] = [
+        {
+            label: '',
+            fields: [
+                field('flash', { boolean: {} }),
+                field('duration', { duration: {} }),
+                field('brightness', { number: {} }),
+                field('date', { date: {} }),
+                field('time', { time: {} }),
+                field('at', { datetime: {} }),
+                field('mode', { select: { options: ['a', 'b'] } }),
+                field('message', { text: {} }),
+                field('tags', { text: { multiple: true } }),
+                field('media', { media: {} }),
+                field('novel', { something_new: {} }),
+                field('chat_id', { text: { multiple: true } }),
+            ],
+        },
+    ];
+    const read = (
+        data: Record<string, unknown>,
+        jsonata = false,
+        action = 'test.run',
+    ) =>
+        ok(JSON.stringify({ action, data }), () => kinds, {
+            jsonata,
+        });
+
+    const unshowable: [string, unknown][] = [
+        ['flash', 'on'],
+        ['duration', '00:05:00'],
+        ['brightness', null],
+        ['date', 'tomorrow'],
+        ['time', '5pm'],
+        ['at', 'tomorrow 5pm'],
+        ['mode', 'c'],
+        ['message', 5],
+        ['tags', 'a,b'],
+        ['media', 'media-source://x'],
+        ['media', ['media-source://x']],
+    ];
+
+    it.each(unshowable)('leaves %s: %j in data', (key, value) => {
+        const call = read({ [key]: value });
+        expect(call.fields).toEqual({});
+        expect(call.data).toEqual({ [key]: value });
+        expect(call.summary.fields).toEqual([]);
+        expect(call.summary.data).toEqual([key]);
+    });
+
+    it('turns a number written as a string into the number', () => {
+        const call = read({ brightness: '50' });
+        expect(call.fields).toEqual({
+            brightness: { type: 'value', value: 50 },
+        });
+        expect(call.data).toEqual({});
+        expect(call.summary.fields).toEqual(['brightness']);
+    });
+
+    it('leaves null for a field without a field kind in data', () => {
+        const call = read({ novel: null });
+        expect(call.fields).toEqual({});
+        expect(call.data).toEqual({ novel: null });
+    });
+
+    it('leaves a one-item list in data where the action takes one value', () => {
+        const call = read(
+            { chat_id: ['1'] },
+            false,
+            'telegram_bot.delete_message',
+        );
+        expect(call.fields).toEqual({});
+        expect(call.data).toEqual({ chat_id: ['1'] });
+    });
+
+    it.each(unshowable.filter(([, value]) => value !== null))(
+        'makes %s: %j a JSONata field value beside JSONata data',
+        (key, value) => {
+            const call = read({ [key]: value }, true);
+            expect(call.fields).toEqual({
+                [key]: { type: 'jsonata', value: JSON.stringify(value) },
+            });
+            expect(call.summary.fields).toEqual([key]);
+            expect(call.summary.skipped).toEqual([]);
+        },
+    );
+
+    it('lists null, templated and unmatched keys as not imported beside JSONata data', () => {
+        const call = read(
+            { flash: null, novel: null, message: '{{ m }}', other: 1 },
+            true,
+        );
+        expect(call.fields).toEqual({});
+        expect(call.summary.fields).toEqual([]);
+        expect(call.summary.data).toEqual([]);
+        expect(call.summary.skipped).toEqual([
+            'flash',
+            'novel',
+            'message',
+            'other',
+        ]);
+    });
+});
+
 describe('hasExistingValues', () => {
     const empty = {
         action: '',

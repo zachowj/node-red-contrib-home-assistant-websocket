@@ -11,11 +11,11 @@ import {
     type SelectLike,
     shadow,
 } from '../../test-helpers/play.js';
+import { initialValue } from '../../utils/field-kind.js';
 import {
     type FieldDef,
     type FieldSection,
     type FieldValue,
-    initialValue,
 } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
 

@@ -1,10 +1,10 @@
 import {
-    type FieldDef,
+    fieldKind,
     initialValue,
-    selectorKind,
     startingValue,
-    widgetFor,
-} from '@ha-websocket/editor-components/field-schema';
+} from '@ha-websocket/editor-components/field-kind';
+import { type FieldDef } from '@ha-websocket/editor-components/field-schema';
+import { selectorKind } from '@ha-websocket/editor-components/selectors';
 
 import { buildActionCall } from '../../src/nodes/action/buildActionCall';
 import { buildFieldSchema } from '../../src/nodes/action/editor/field-schema';
@@ -67,7 +67,7 @@ function fieldValue(
         field: field.name,
         selector,
     });
-    if (!field.selector || !widgetFor(field.selector)) {
+    if (!field.selector || !fieldKind(field.selector)) {
         return skipped('jsonata-only');
     }
     const domain = domainOf(action);

@@ -382,5 +382,46 @@
     "y": 540,
     "wires": [[]],
     "id": "action-media-list"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "unshowable values",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {
+      "names": {
+        "type": "value",
+        "value": "Alex,Sam"
+      },
+      "wait": {
+        "type": "value",
+        "value": "00:05:00"
+      },
+      "flag": {
+        "type": "value",
+        "value": "on"
+      }
+    },
+    "debugenabled": false,
+    "action": "e2e.fields",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": [],
+    "labelId": [],
+    "data": "",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "e2e",
+    "service": "fields",
+    "x": 200,
+    "y": 600,
+    "wires": [[]],
+    "id": "action-unshowable"
   }
 ]

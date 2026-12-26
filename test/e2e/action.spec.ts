@@ -5,6 +5,7 @@ import {
     done,
     expectAligned,
     expectFullWidth,
+    expectRoundTrip,
     expectTrayClosed,
     exportNode,
     openNode,
@@ -214,6 +215,26 @@ test('action shows the fields of its action and saves the ones included', async 
     expect(await exportNode(editor, 'action-default')).toMatchObject({
         actionFields: { brightness: { type: 'value', value: 120 } },
     });
+});
+
+test('action warns of a stored value its field cannot show and keeps it', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'action-unshowable');
+    await expect(editor.locator('#action-fields .problem.value')).toHaveText([
+        /Sends "Alex,Sam" as text, not as a list/,
+        /Sends "00:05:00", which this field can't show/,
+        /Sends "on", which this field can't show/,
+    ]);
+    await cancel(editor);
+    // Done changes neither the node nor the flow
+    await expectRoundTrip(editor, 'action-unshowable', 'api-call-service');
+    expect(
+        await editor.evaluate(
+            () => (window as any).RED.nodes.node('action-unshowable').valid,
+        ),
+    ).toBe(true);
 });
 
 test('action shows what the picked action does', async ({ editor }) => {

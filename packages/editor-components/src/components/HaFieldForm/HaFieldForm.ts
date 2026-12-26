@@ -27,6 +27,13 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 import { getHaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
+import {
+    colorTempUnit,
+    fieldKind,
+    fieldRange,
+    startingValue,
+    suggests,
+} from '../../utils/field-kind.js';
 import { applyLabels, type FieldLabels } from '../../utils/field-labels.js';
 import {
     dataSets,
@@ -34,9 +41,6 @@ import {
     fieldProblems,
 } from '../../utils/field-problems.js';
 import {
-    acceptsString,
-    constantConfig,
-    durationConfig,
     DYNAMIC_SOURCES,
     entityConfig,
     type FieldDef,
@@ -46,21 +50,23 @@ import {
     type FieldValue,
     FIXED_VALUE,
     hasIncludeCheckbox,
-    isMultiple,
     JSONATA,
-    numberConfig,
     rangeText,
     sectionIsOpen,
-    selectOptions,
     startingEntry,
-    startingValue,
     suggestConfig,
-    suggests,
     textConfig,
-    widgetFor,
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
+import {
+    acceptsString,
+    constantConfig,
+    durationConfig,
+    isMultiple,
+    numberConfig,
+    selectOptions,
+} from '../../utils/selectors.js';
 import {
     fieldSuggestions,
     nameOf,
@@ -457,7 +463,7 @@ export class HaFieldForm extends LitElement {
     }
 
     private _onFixed(field: FieldDef, value: unknown, number = false): void {
-        if (number || widgetFor(field.selector) === 'number') {
+        if (number || fieldKind(field.selector) === 'number') {
             if (value === '' || value === undefined) {
                 // an empty number box is not a number to send
                 if (field.required) {
@@ -474,7 +480,7 @@ export class HaFieldForm extends LitElement {
     private _renderWidget(field: FieldDef, entry: FieldEntry | undefined) {
         // a field with no entry shows what Home Assistant applies
         const value = entry ? entry.value : field.default;
-        switch (widgetFor(field.selector)) {
+        switch (fieldKind(field.selector)) {
             case 'boolean':
                 return html`<ha-ws-checkbox
                     bare
@@ -485,7 +491,8 @@ export class HaFieldForm extends LitElement {
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-checkbox>`;
             case 'number': {
-                const { min, max, step, unit } = numberConfig(field.selector);
+                const { step, unit } = numberConfig(field.selector);
+                const { min, max } = fieldRange(field.selector);
                 return html`<ha-ws-number-field
                     bare
                     data-control=${field.name}
@@ -561,7 +568,7 @@ export class HaFieldForm extends LitElement {
                     data-control=${field.name}
                     .label=${field.label}
                     .kind=${
-                        widgetFor(field.selector) as
+                        fieldKind(field.selector) as
                             'date' | 'time' | 'datetime'
                     }
                     .value=${value}
@@ -593,13 +600,8 @@ export class HaFieldForm extends LitElement {
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-color-field>`;
             case 'color_temp': {
-                const config = field.selector?.color_temp as
-                    Record<string, unknown> | undefined;
-                const mired = config?.unit === 'mired';
-                const min = (config?.min ?? config?.min_mireds) as
-                    number | undefined;
-                const max = (config?.max ?? config?.max_mireds) as
-                    number | undefined;
+                const mired = colorTempUnit(field.selector) === 'mired';
+                const { min, max } = fieldRange(field.selector);
                 return html`<ha-ws-number-field
                     bare
                     data-control=${field.name}
@@ -637,7 +639,7 @@ export class HaFieldForm extends LitElement {
             case 'device':
             case 'floor':
             case 'label': {
-                const kind = widgetFor(field.selector) as
+                const kind = fieldKind(field.selector) as
                     'area' | 'device' | 'floor' | 'label';
                 const multiple = isMultiple(field.selector);
                 const tag = unsafeStatic(`ha-ws-${kind}-selector`);
@@ -759,7 +761,7 @@ export class HaFieldForm extends LitElement {
 
     private _renderDynamic(field: FieldDef, entry: FieldEntry) {
         const types: (string | TypedInputType)[] = [
-            ...(widgetFor(field.selector)
+            ...(fieldKind(field.selector)
                 ? [
                       {
                           value: FIXED_VALUE,
@@ -798,22 +800,22 @@ export class HaFieldForm extends LitElement {
 
     private _renderControl(field: FieldDef) {
         const entry = this.value[field.name];
-        const fixed = widgetFor(field.selector);
+        const kind = fieldKind(field.selector);
         if (entry && entry.type !== FIXED_VALUE) {
             return this._renderDynamic(field, entry);
         }
-        if (fixed) {
+        if (kind) {
             return html`<div class="widget">
                     ${this._renderWidget(field, entry)}
                 </div>
                 ${this._renderSourceButton(field)}`;
         }
-        // no fixed widget: a field with no entry starts on JSONata
+        // no field kind: a field with no entry starts on JSONata
         return this._renderDynamic(field, entry ?? startingEntry(field));
     }
 
     private _isStacked(field: FieldDef): boolean {
-        const kind = widgetFor(field.selector);
+        const kind = fieldKind(field.selector);
         const entry = this.value[field.name];
         if (entry && entry.type !== FIXED_VALUE) return false;
         return (

@@ -1,5 +1,7 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { mockRedTranslate } from '../test-helpers/red-i18n.js';
+import { fieldRange } from './field-kind.js';
 import {
     dataSets,
     expressionIsBalanced,
@@ -50,7 +52,7 @@ describe('dataSets', () => {
 });
 
 describe('fieldProblems', () => {
-    it('flags structured text that did not parse, and nothing else', () => {
+    it('flags structured text that did not parse, and no object', () => {
         const field = { name: 'o', label: 'O', selector: { location: {} } };
         const problem = (value: unknown) =>
             fieldProblems(schema(field), { o: { type: 'value', value } });
@@ -320,4 +322,208 @@ describe('fieldProblems', () => {
             }),
         ).toEqual([]);
     });
+
+    const messages = (selector: object, value: unknown, extra = {}) =>
+        fieldProblems(schema({ name: 'f', label: 'F', selector, ...extra }), {
+            f: { type: 'value', value },
+        }).map((p) => p.message);
+    const UNSHOWN = 'fieldForm.problem.value';
+
+    it.each([
+        ['a duration', { duration: {} }, '00:05:00'],
+        ['a boolean', { boolean: {} }, 'on'],
+        ['a date', { date: {} }, 'tomorrow'],
+    ])('warns of a stored value %s field cannot show', (_, selector, value) => {
+        expect(messages(selector, value)).toEqual([UNSHOWN]);
+        expect(messages(selector, value, { required: true })).toEqual([
+            `${UNSHOWN}Required`,
+        ]);
+    });
+
+    it.each(['number', 'color_temp'])(
+        'does not warn of a string, which a %s box shows',
+        (kind) => {
+            for (const value of ['50', '50.0', '050', '1e2', 'abc']) {
+                expect(messages({ [kind]: {} }, value)).toEqual([]);
+            }
+        },
+    );
+
+    it.each(['number', 'color_temp'])(
+        'checks a numeric string against the range of a %s field',
+        (kind) => {
+            const selector = { [kind]: { min: 200, max: 400 } };
+            for (const value of ['199', '401.0', '1e3', '050']) {
+                expect(messages(selector, value)).toEqual([
+                    'fieldForm.problem.range',
+                ]);
+            }
+            expect(messages(selector, '3e2')).toEqual([]);
+            // not numbers, though `Number` reads a blank one as zero
+            expect(messages(selector, ' ')).toEqual([]);
+            expect(messages(selector, 'abc')).toEqual([]);
+        },
+    );
+
+    it.each(['location', 'target', 'file'])(
+        'does not warn of a value the JSON box of a %s field shows',
+        (kind) => {
+            for (const value of [5, [1], false]) {
+                expect(messages({ [kind]: {} }, value)).toEqual([]);
+            }
+        },
+    );
+
+    it.each([
+        ['a boolean', { boolean: {} }],
+        ['a media', { media: { multiple: true } }],
+    ])('says nothing more of an empty value of %s field', (_, selector) => {
+        for (const value of [undefined, null, '', []]) {
+            expect(messages(selector, value)).toEqual([]);
+            expect(messages(selector, value, { required: true })).toEqual([
+                'fieldForm.problem.required',
+            ]);
+        }
+    });
+
+    it.each([
+        ['in kelvin', { unit: 'kelvin', min: 2000, max: 6500 }, 1999, 6501],
+        ['in mired', { unit: 'mired', min: 200, max: 400 }, 199, 401],
+        ['by the mired keys', { min_mireds: 153, max_mireds: 500 }, 152, 501],
+    ])(
+        'warns of a colour temperature outside its limits %s',
+        (_, config, below, above) => {
+            const field = {
+                name: 'c',
+                label: 'C',
+                selector: { color_temp: config },
+            };
+            const kinds = (value: number) =>
+                fieldProblems(schema(field), {
+                    c: { type: 'value', value },
+                }).map((p) => p.kind);
+            const { min, max } = fieldRange(field.selector);
+            expect(kinds(below)).toEqual(['value']);
+            expect(kinds(above)).toEqual(['value']);
+            expect(kinds(min!)).toEqual([]);
+            expect(kinds(max!)).toEqual([]);
+        },
+    );
+
+    it('checks only the limits a colour temperature has', () => {
+        const kinds = (config: object, value: number) =>
+            fieldProblems(
+                schema({
+                    name: 'c',
+                    label: 'C',
+                    selector: { color_temp: config },
+                }),
+                { c: { type: 'value', value } },
+            ).map((p) => p.kind);
+        expect(kinds({ min: 2000, unit: 'kelvin' }, 1)).toEqual(['value']);
+        expect(kinds({ min: 2000, unit: 'kelvin' }, 99999)).toEqual([]);
+        expect(kinds({ max_mireds: 500 }, 1)).toEqual([]);
+        expect(kinds({ max_mireds: 500 }, 501)).toEqual(['value']);
+        expect(kinds({ unit: 'kelvin' }, 1)).toEqual([]);
+        expect(kinds({ unit: 'kelvin', max_mireds: 500 }, 3000)).toEqual([]);
+    });
+});
+
+describe('the warning of a value a field cannot show', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (selector: object, value: unknown, extra = {}) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, ...extra }),
+            { f: { type: 'value', value } },
+        )[0].message;
+    };
+
+    it('says what is sent, and how to replace or drop it', () => {
+        expect(message({ duration: {} }, '00:05:00')).toBe(
+            'Sends "00:05:00", which this field can\'t show. Change the field to replace it, or untick it to stop sending it.',
+        );
+    });
+
+    it('offers no untick for a field without a checkbox', () => {
+        expect(message({ boolean: {} }, 'on', { required: true })).toBe(
+            'Sends "on", which this field can\'t show. Change the field to replace it.',
+        );
+    });
+
+    it('cuts a long value short', () => {
+        expect(message({ date: {} }, 'x'.repeat(100))).toContain(
+            `Sends "${'x'.repeat(59)}…, which`,
+        );
+    });
+});
+
+describe('the warning of text in a field that takes a list', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (required: boolean) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        const selector = { text: { multiple: true } };
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, required }),
+            { f: { type: 'value', value: 'Alex,Sam' } },
+        )[0].message;
+    };
+
+    it('says it is sent as text, not as a list', () => {
+        expect(message(false)).toBe(
+            'Sends "Alex,Sam" as text, not as a list. Change the field to replace it, or untick it to stop sending it.',
+        );
+        expect(message(true)).toBe(
+            'Sends "Alex,Sam" as text, not as a list. Change the field to replace it.',
+        );
+    });
+});
+
+describe('the warning of a value of the wrong type, or one out of reach', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (selector: object, value: unknown, required = false) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, required }),
+            { f: { type: 'value', value } },
+        )[0].message;
+    };
+    const CHANGE =
+        'Change the field to replace it, or untick it to stop sending it.';
+
+    it.each([
+        [{ text: {} }, 5, 'Sends 5 as a number, not as text.'],
+        [{ template: {} }, true, 'Sends true as a boolean, not as text.'],
+        [
+            { select: { options: ['5'] } },
+            5,
+            'Sends 5 as a number, not as text.',
+        ],
+        [{ color_rgb: {} }, 'red', 'Sends "red", which is not an RGB colour.'],
+    ])('says what is wrong with %j holding %j', (selector, value, says) => {
+        expect(message(selector, value)).toBe(`${says} ${CHANGE}`);
+        expect(message(selector, value, true)).toBe(
+            `${says} Change the field to replace it.`,
+        );
+    });
+
+    it.each([
+        [{ constant: { value: true } }, false],
+        [{ select: { multiple: true, options: ['a'] } }, ['gone']],
+        [{ select: { multiple: true, options: ['a'] } }, 'a,b'],
+    ])(
+        'offers another source where %j cannot replace %j itself',
+        (selector, value) => {
+            const says = `Sends ${JSON.stringify(value)}, which this field can't show.`;
+            expect(message(selector, value)).toBe(
+                `${says} Untick it to stop sending it, or choose another source to replace it.`,
+            );
+            expect(message(selector, value, true)).toBe(
+                `${says} Choose another source to replace it.`,
+            );
+        },
+    );
 });

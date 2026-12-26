@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import type { FieldKind } from '../../utils/field-kind.js';
+import { FIELD_KIND_SAMPLES } from '../../utils/field-kind-samples.js';
 import type { FieldDef, FieldValue } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
 
@@ -418,6 +420,16 @@ describe('colour and colour temperature', () => {
         picker.value = '#ff0000';
         picker.dispatchEvent(new Event('input', { bubbles: true }));
         expect(last(changes)?.value).toEqual([255, 0, 0]);
+    });
+
+    it.each([
+        ['mired', {}],
+        ['mired', { unit: 'mired' }],
+        ['K', { unit: 'kelvin' }],
+    ])('labels a colour temperature box %s for %o', async (unit, config) => {
+        const { widget } = await mount({ selector: { color_temp: config } });
+        const box = widget('ha-ws-number-field').shadowRoot!;
+        expect(box.querySelector('.unit')!.textContent).toBe(unit);
     });
 
     it('stores a number for colour temperature, with unit and range', async () => {
@@ -1206,4 +1218,153 @@ describe('include checkbox', () => {
             control.getBoundingClientRect().left,
         );
     });
+});
+
+/** Every element under `root`, through the shadow roots. */
+const deep = (root: ParentNode): Element[] =>
+    Array.from(root.querySelectorAll('*')).flatMap((el) => [
+        el,
+        ...(el.shadowRoot ? deep(el.shadowRoot) : []),
+    ]);
+
+const boxes = (all: Element[]) =>
+    all.filter(
+        (el): el is HTMLInputElement | HTMLTextAreaElement =>
+            el instanceof HTMLTextAreaElement ||
+            (el instanceof HTMLInputElement &&
+                el.type !== 'checkbox' &&
+                el.type !== 'color'),
+    );
+
+const checkboxes = (all: Element[]) =>
+    all.filter(
+        (el): el is HTMLInputElement =>
+            el instanceof HTMLInputElement && el.type === 'checkbox',
+    );
+
+/** Whether some box holds text. */
+const filled = (all: Element[]) => boxes(all).some((box) => box.value !== '');
+
+/** A picker's field is a button naming each id it holds. */
+const names = (all: Element[], value: unknown) =>
+    [value as string | string[]]
+        .flat()
+        .every((id) =>
+            all.some(
+                (el) => el.matches('button') && el.textContent?.includes(id),
+            ),
+        );
+
+/** How the controls of a kind show a value, where a filled box isn't it. */
+const SHOWS: Partial<
+    Record<FieldKind, (all: Element[], value: unknown) => boolean>
+> = {
+    entity: names,
+    area: names,
+    device: names,
+    floor: names,
+    label: names,
+    boolean: (all, value) => checkboxes(all)[0]?.checked === value,
+    checkboxes: (all) => checkboxes(all).some((box) => box.checked),
+    constant: (all) =>
+        all.some((el) => el.matches('.constant') && !!el.textContent?.trim()),
+    select: (all) =>
+        all.some(
+            (el) => el.matches('[part~="button"]') && !!el.textContent?.trim(),
+        ),
+    // a value of several units is the amount box's placeholder
+    duration: (all) =>
+        boxes(all).some((box) => box.value !== '' || box.placeholder !== ''),
+};
+
+/** A value with something in it, which a control must not show as blank. */
+const isFilled = (value: unknown) =>
+    value !== '' && JSON.stringify(value) !== '[]';
+
+describe('accepted values', () => {
+    const rows = Object.entries(FIELD_KIND_SAMPLES).flatMap(([kind, samples]) =>
+        samples.flatMap(({ selector, accepted, converted, flagged }) =>
+            [
+                ...accepted,
+                ...(converted ?? []).map(([, stored]) => stored),
+                ...(flagged ?? []),
+            ]
+                .filter(isFilled)
+                .map((value) => ({
+                    kind: kind as FieldKind,
+                    selector,
+                    value,
+                    name: `${kind} ${JSON.stringify(value)}`,
+                })),
+        ),
+    );
+
+    it.each(rows)('shows $name', async ({ kind, selector, value }) => {
+        const { widget } = await mount(
+            { selector },
+            { f: { type: 'value', value } },
+        );
+        const shows = SHOWS[kind] ?? filled;
+        await expect
+            .poll(() => shows(deep(widget('.widget')), value))
+            .toBe(true);
+    });
+});
+
+// the other way round: a rejected date or time is one the box can't show
+describe('rejected dates and times', () => {
+    const rows = (['date', 'time', 'datetime'] as const).flatMap((kind) =>
+        FIELD_KIND_SAMPLES[kind].flatMap(({ selector, rejected }) =>
+            rejected
+                .filter((value) => typeof value === 'string')
+                .map((value) => ({
+                    selector,
+                    value,
+                    name: `${kind} ${JSON.stringify(value)}`,
+                })),
+        ),
+    );
+
+    it.each(rows)('leaves $name blank', async ({ selector, value }) => {
+        const { input } = await mount(
+            { selector },
+            { f: { type: 'value', value } },
+        );
+        expect(input('ha-ws-datetime-field').value).toBe('');
+    });
+});
+
+// no warning, so the control has to show what is sent
+describe('values shown as stored', () => {
+    const rows = Object.entries(FIELD_KIND_SAMPLES).flatMap(([kind, samples]) =>
+        samples.flatMap(({ selector, shown = [] }) =>
+            shown.map((value) => ({
+                selector,
+                value,
+                name: `${kind} ${JSON.stringify(value)}`,
+            })),
+        ),
+    );
+
+    it.each(rows)(
+        'shows $name without a warning',
+        async ({ selector, value }) => {
+            const { el, widget, changes } = await mount(
+                { selector },
+                { f: { type: 'value', value } },
+            );
+            // a JSON box writes JSON, a number box the text of the value
+            const text =
+                typeof value !== 'object'
+                    ? String(value)
+                    : JSON.stringify(value);
+            await expect
+                .poll(() =>
+                    boxes(deep(widget('.widget'))).map((box) => box.value),
+                )
+                .toContain(text);
+            expect(el.shadowRoot!.querySelector('.problem.value')).toBeNull();
+            expect(changes).toEqual([]);
+        },
+    );
 });

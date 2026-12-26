@@ -1,4 +1,4 @@
-import { isPlainObject } from '@ha-websocket/editor-components/field-schema';
+import { isPlainObject } from '@ha-websocket/editor-components/selectors';
 import type jsonata from 'jsonata';
 
 /** The editor passes Node-RED's own, so the bundle doesn't carry a second. */
