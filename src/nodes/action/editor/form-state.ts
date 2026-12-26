@@ -2,9 +2,9 @@ import type {
     FieldSection,
     FieldValue,
 } from '@ha-websocket/editor-components/field-schema';
-import type { HassServices } from 'home-assistant-js-websocket';
+import type { HassService, HassServices } from 'home-assistant-js-websocket';
 
-import { type ActionTargets, parseActionName } from '../shared';
+import { type ActionTargets, findService, parseActionName } from '../shared';
 import {
     convertData,
     type ConvertResult,
@@ -20,8 +20,11 @@ import { actionTargetFilters, takesTargets } from './targets';
 export interface ActionFormInputs {
     action: string;
     targets: ActionTargets;
-    /** Whether there were targets at the last action or server change. */
-    targetsHeld: boolean;
+    /**
+     * Whether the target row stays when the action takes no targets: there were
+     * some at the last action or server change, or at a services push since.
+     */
+    keepTargetRow: boolean;
     fields: FieldValue;
     data: string;
     dataType: string;
@@ -37,8 +40,8 @@ export interface ActionFormInputs {
 export interface ActionFormView {
     /** The action's fields; empty when it has none or isn't known. */
     schema: FieldSection[];
-    /** Whether the server has the action. */
-    known: boolean;
+    /** The server's description of the action; `undefined` when not known. */
+    service: HassService | undefined;
     targetRowShown: boolean;
     /** The targets to offer; `undefined` offers them all. */
     allowedIds: ReturnType<typeof allowedTargetIds>;
@@ -70,7 +73,7 @@ type ConvertInputs = Pick<
 function fieldSchema(action: string, services: HassServices): FieldSection[] {
     const { domain, service } = parseActionName(action);
     return withQuirks(
-        buildFieldSchema(services[domain]?.[service]) ?? [],
+        buildFieldSchema(findService(action, services)) ?? [],
         `${domain}.${service}`,
     );
 }
@@ -111,7 +114,6 @@ function convertRow(inputs: ConvertInputs): ActionFormView['convert'] {
  */
 export function actionFormState(inputs: ActionFormInputs): ActionFormView {
     const { action, targets, services, registries } = inputs;
-    const { domain, service } = parseActionName(action);
     const takes = takesTargets(action, services);
     const entityIds = expandTargets(targets, registries);
     // a group target can't be expanded before the registries arrive
@@ -122,9 +124,9 @@ export function actionFormState(inputs: ActionFormInputs): ActionFormView {
 
     return {
         schema: fieldSchema(action, services),
-        known: services[domain]?.[service] !== undefined,
+        service: findService(action, services),
         // leftover targets stay in view, to be seen and removed
-        targetRowShown: takes || inputs.targetsHeld,
+        targetRowShown: takes || inputs.keepTargetRow,
         allowedIds: allowedTargetIds(
             actionTargetFilters(action, services),
             registries,

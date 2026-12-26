@@ -60,7 +60,7 @@ const view = (inputs: Partial<ActionFormInputs> = {}) =>
     actionFormState({
         action: 'light.turn_on',
         targets: {},
-        targetsHeld: false,
+        keepTargetRow: false,
         fields: {},
         data: '',
         dataType: 'jsonata',
@@ -154,7 +154,7 @@ describe('actionFormState', () => {
         });
 
         it('stays for leftover targets, also once the last is removed', () => {
-            const held = { action: 'backup.create', targetsHeld: true };
+            const held = { action: 'backup.create', keepTargetRow: true };
             expect(
                 shown({ ...held, targets: { entity: ['light.desk'] } }),
             ).toBe(true);
@@ -183,7 +183,7 @@ describe('actionFormState', () => {
     describe('the action', () => {
         it('has its fields in the schema, whatever its case', () => {
             expect(view({ action: 'Light.Turn_On' })).toMatchObject({
-                known: true,
+                service: services.light.turn_on,
                 schema: [{ fields: [{ name: 'brightness' }] }],
             });
         });
@@ -199,7 +199,7 @@ describe('actionFormState', () => {
             'has no fields when it is not known: "%s"',
             (action) => {
                 expect(view({ action })).toMatchObject({
-                    known: false,
+                    service: undefined,
                     schema: [],
                 });
             },
@@ -207,7 +207,7 @@ describe('actionFormState', () => {
 
         it('can be known and have no fields', () => {
             expect(view({ action: 'homeassistant.restart' })).toMatchObject({
-                known: true,
+                service: services.homeassistant.restart,
                 schema: [],
             });
         });

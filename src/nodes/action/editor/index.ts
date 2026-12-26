@@ -38,7 +38,12 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
-import { type ActionName, JSONATA, parseActionName } from '../shared';
+import {
+    type ActionName,
+    findService,
+    JSONATA,
+    parseActionName,
+} from '../shared';
 import { buildFieldSchema } from './field-schema';
 import {
     type ActionFormInputs,
@@ -312,13 +317,13 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const heldTargets = () => cleanTargets(targets.value, types);
         const holdsTargets = () =>
             Object.values(heldTargets()).some((ids) => ids.length > 0);
-        // as of the last action or server change, so that the row doesn't go
-        // while its last target is being removed
-        let targetsHeld = false;
+        // set at an action or server change, or at a services push, and not as
+        // targets are removed, so that the row doesn't go with its last target
+        let keepTargetRow = false;
         const formInputs = (): ActionFormInputs => ({
             action: String(action.value ?? ''),
             targets: heldTargets(),
-            targetsHeld,
+            keepTargetRow,
             fields: fields.value,
             data: String(data.value ?? ''),
             dataType: data.type,
@@ -351,17 +356,11 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
 
             const name = parseActionName(inputs.action);
             updateLabels(fields.serverId, name);
-            updateInfo(
-                fields.serverId,
-                name,
-                view.known
-                    ? inputs.services[name.domain][name.service]
-                    : undefined,
-            );
+            updateInfo(fields.serverId, name, view.service);
         };
         /** `update`, once the action or the server is another one. */
         const updateForPick = () => {
-            targetsHeld = holdsTargets();
+            keepTargetRow = holdsTargets();
             update();
         };
         const setServer = (serverId: string) => {
@@ -373,7 +372,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 watchServer(serverId, ['services'], () => {
                     // the push may say that the action takes no targets, which
                     // must not hide any added since the last pick
-                    targetsHeld ||= holdsTargets();
+                    keepTargetRow ||= holdsTargets();
                     update();
                 }),
                 watchServer(serverId, TARGET_DATA, update),
@@ -428,12 +427,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         });
         element('ha-action-import').addEventListener('click', () =>
             openImportDialog({
-                schemaFor: (name) => {
-                    const { domain, service } = parseActionName(name);
-                    return buildFieldSchema(
-                        haServer.getServices()?.[domain]?.[service],
-                    );
-                },
+                schemaFor: (name) =>
+                    buildFieldSchema(findService(name, haServer.getServices())),
                 hasJsonata: () =>
                     data.type === TypedInputTypes.JSONata &&
                     String(data.value ?? '').trim() !== '',
