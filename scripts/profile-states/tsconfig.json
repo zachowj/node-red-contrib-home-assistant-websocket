@@ -1,0 +1,4 @@
+{
+  "extends": "../check-ha/tsconfig.json",
+  "include": ["./**/*.ts"]
+}
