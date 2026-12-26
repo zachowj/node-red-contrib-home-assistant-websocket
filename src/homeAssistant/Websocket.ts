@@ -8,6 +8,7 @@ import {
     ERR_HASS_HOST_REQUIRED,
     ERR_INVALID_AUTH,
     ERR_INVALID_HTTPS_TO_HTTP,
+    getEntityStatesStore,
     getUser,
     HassConfig,
     HassEntityState,
@@ -19,7 +20,6 @@ import {
     HaWebSocket,
     MessageBase,
     subscribeConfig,
-    subscribeEntityStates,
     subscribeServices,
 } from 'home-assistant-js-websocket';
 
@@ -129,6 +129,9 @@ export default class Websocket {
     #isAllRegistriesLoaded = false;
     #states: HassEntityStates = {};
     #stateUpdates = new Map<string, HassEntityState>();
+    #entityStateCache?: Map<string, HassEntityState>;
+    #entityStateSnapshot?: HassEntityStates;
+    #ignoredEmptyStateMap = false;
 
     areas: HassAreas = [];
     client!: Connection;
@@ -163,6 +166,16 @@ export default class Websocket {
 
     // Reading the full map materializes pending updates; avoid this on the event path.
     get states(): HassEntityStates {
+        if (this.#entityStateCache) {
+            if (!this.#entityStateSnapshot) {
+                const snapshot = Object.fromEntries(this.#entityStateCache);
+                for (const [entityId, state] of this.#stateUpdates) {
+                    snapshot[entityId] = state;
+                }
+                this.#entityStateSnapshot = snapshot;
+            }
+            return this.#entityStateSnapshot;
+        }
         if (this.#stateUpdates.size > 0) {
             const snapshot = { ...this.#states };
             for (const [entityId, state] of this.#stateUpdates) {
@@ -175,6 +188,9 @@ export default class Websocket {
     }
 
     set states(states: HassEntityStates) {
+        this.#entityStateCache = undefined;
+        this.#entityStateSnapshot = undefined;
+        this.#ignoredEmptyStateMap = false;
         this.#states = states;
         this.#stateUpdates.clear();
     }
@@ -291,7 +307,43 @@ export default class Websocket {
         subscribeConfig(this.client, (config) =>
             this.onClientConfigUpdate(config),
         );
-        subscribeEntityStates(this.client, this.onClientStates.bind(this));
+        getEntityStatesStore(this.client, { batchUpdates: false }).subscribe(
+            (states, change) => {
+                // Match onClientStates: ignore empty maps, including reconnects.
+                if (!states.size) {
+                    this.#ignoredEmptyStateMap = true;
+                    return;
+                }
+                if (
+                    change.replace ||
+                    !this.#entityStateCache ||
+                    this.#ignoredEmptyStateMap
+                ) {
+                    this.#entityStateCache = new Map(states);
+                } else {
+                    for (const id of change.changed.keys()) {
+                        const state = states.get(id);
+                        if (state) {
+                            this.#entityStateCache.set(id, state);
+                        } else {
+                            this.#entityStateCache.delete(id);
+                        }
+                    }
+                }
+                this.#ignoredEmptyStateMap = false;
+                this.#stateUpdates.clear();
+                this.#entityStateSnapshot = undefined;
+                // Global context and other listeners still receive full snapshots.
+                if (this.#eventBus.listenerCount(ClientEvent.StatesUpdated)) {
+                    this.#emitEvent(ClientEvent.StatesUpdated, this.states);
+                }
+                if (!this.#statesLoaded) {
+                    this.#statesLoaded = true;
+                    this.#emitEvent(ClientEvent.StatesLoaded, this.states);
+                    this.#checkIfAllRegistriesLoaded();
+                }
+            },
+        );
         subscribeServices(this.client, this.onClientServices.bind(this));
 
         subscribeAreaRegistry(this.client, (areas) => {
@@ -627,6 +679,7 @@ export default class Websocket {
             if (state && entityId) {
                 // Subscription maps and previously returned snapshots may be shared.
                 this.#stateUpdates.set(entityId, state);
+                this.#entityStateSnapshot = undefined;
             } else {
                 debug(
                     `Not processing ${HaEvent.StateChanged} event: ${JSON.stringify(
@@ -877,7 +930,12 @@ export default class Websocket {
     }
 
     getState(entityId: string): DeepReadonly<HassEntityState> | undefined {
-        return this.#stateUpdates.get(entityId) ?? this.#states[entityId];
+        return (
+            this.#stateUpdates.get(entityId) ??
+            (this.#entityStateCache
+                ? this.#entityStateCache.get(entityId)
+                : this.#states[entityId])
+        );
     }
 
     getServices(): DeepReadonly<HassServices> {
