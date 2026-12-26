@@ -408,6 +408,9 @@ describe('ha-ws-conditions-editor drag', () => {
     const root = (el: HaConditionsEditor) =>
         (el.getConditions() as LogicalCondition).conditions;
 
+    const list = (el: HaConditionsEditor, path: string) =>
+        all<HTMLElement>(el, `[data-sortable-path="${path}"]`)[0];
+
     const groupHandle = (operator: string) =>
         `${editor} .logical-group.${operator} > .logical-group-header .drag-handle`;
 
@@ -419,12 +422,9 @@ describe('ha-ws-conditions-editor drag', () => {
             context('a'),
             { condition: 'or', conditions: [] },
         ]);
-        const list = (path: string) =>
-            all<HTMLElement>(el, `[data-sortable-path="${path}"]`)[0];
-
-        Sortable.get(list(''))!.options.onAdd!({
-            from: list(''),
-            to: list('1'),
+        Sortable.get(list(el, ''))!.options.onAdd!({
+            from: list(el, ''),
+            to: list(el, '1'),
             item: document.createElement('div'),
             oldIndex: 0,
             newIndex: 1,
@@ -442,13 +442,13 @@ describe('ha-ws-conditions-editor drag', () => {
             context('a'),
             { condition: 'or', conditions: [] },
         ]);
-        const list = (path: string) =>
-            all<HTMLElement>(el, `[data-sortable-path="${path}"]`)[0];
-        const { onMove, onEnd } = Sortable.get(list(''))!.options;
-        const drag = { from: list(''), to: list('1') };
+        const { onMove, onEnd } = Sortable.get(list(el, ''))!.options;
+        const drag = { from: list(el, ''), to: list(el, '1') };
 
         onMove!(drag as unknown as Sortable.MoveEvent, new Event('dragover'));
-        expect([...list('1').classList]).toContain('sortable-drag-over-empty');
+        expect([...list(el, '1').classList]).toContain(
+            'sortable-drag-over-empty',
+        );
 
         onEnd!(drag as unknown as Sortable.SortableEvent);
         expect(all(el, '.sortable-drag-over-empty')).toHaveLength(0);
@@ -504,11 +504,11 @@ describe('ha-ws-conditions-editor drag', () => {
                 .spyOn(console, 'error')
                 .mockImplementation(() => {});
             const { el, changes } = await mountWatched([context('a')]);
-            const list = all<HTMLElement>(el, '[data-sortable-path=""]')[0];
+            const from = list(el, '');
 
-            Sortable.get(list)!.options[handler]!({
-                from: list,
-                to: list,
+            Sortable.get(from)!.options[handler]!({
+                from,
+                to: from,
                 item: document.createElement('div'),
                 oldIndex: 5,
                 newIndex: 0,
