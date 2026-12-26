@@ -37,7 +37,7 @@ Comment one of these on an issue. The command must be the whole comment.
 6. Push to the branch (`git push origin feat/amazing_feature`)
 7. [Open a Pull Request](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare?expand=1) and fill in the template. Delete the sections that don't apply.
 
-Use conventional commits for the pull request's title too, such as `fix(action): keep the label visible`. The changelog is built from the title when the pull request is squashed, and from the commit messages when it is rebased. Add `!` before the colon for a breaking change. A check on the pull request fails if the title doesn't match, and runs again when you edit it.
+Use conventional commits for the pull request's title too, such as `fix(action): keep the label visible`. The changelog is built from the title when the pull request is squashed, and from the commit messages when it is rebased. Add `!` before the colon for a breaking change. A check on the pull request fails if the title doesn't match, and runs again when you edit it. It also warns about commit messages that don't match.
 
 ## Coding standards
 
