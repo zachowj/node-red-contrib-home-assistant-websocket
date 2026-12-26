@@ -230,6 +230,48 @@ describe('ha-ws-conditions-editor drag', () => {
         `${editor} .condition-row .drag-handle >> nth=${n}`;
     const row = (n: number) => `${editor} .condition-row >> nth=${n}`;
 
+    const entity = (id: string): ConditionNode => ({
+        condition: 'entity',
+        entity: id,
+        property: 'state',
+        operator: 'is',
+        values: [{ value: 'on', valueType: 'str' }],
+    });
+
+    const entityOf = (row: Element) =>
+        (
+            row.querySelector('ha-ws-entity-selector') as
+                (HTMLElement & { value?: string }) | null
+        )?.value;
+
+    const rowEntities = (el: HaConditionsEditor) =>
+        all(el, '.condition-row').map(entityOf);
+
+    const leafEntities = (node: ConditionNode): string[] =>
+        'conditions' in node
+            ? node.conditions.flatMap(leafEntities)
+            : [(node as BaseCondition).entity ?? ''];
+
+    const castEntities = (el: HaConditionsEditor) =>
+        all(el, '.condition-row')
+            .filter((r) => r.querySelector('.condition-field.cast'))
+            .map(entityOf)
+            .sort();
+
+    const highlightedEntities = (el: HaConditionsEditor) =>
+        all(el, '.condition-row.recently-inserted').map(entityOf);
+
+    async function addUnpickedCast(el: HaConditionsEditor, index: number) {
+        const button = all(el, '.condition-row')[
+            index
+        ].querySelector<HTMLButtonElement>('.menu-button')!;
+        button.focus();
+        await press(el, '{Enter}');
+        expect(focusedItem(el)).toBe('Add cast');
+        await press(el, '{Enter}');
+        await settle(el);
+    }
+
     async function mountWatched(conditions: ConditionNode[]) {
         const el = await mount(conditions);
         const changes: unknown[] = [];
@@ -273,6 +315,92 @@ describe('ha-ws-conditions-editor drag', () => {
         );
         expect(changes).toHaveLength(1);
         expect(all(el, '.condition-row')).toHaveLength(3);
+    });
+
+    it('keeps the highlight and unpicked cast after a reorder within a group', async () => {
+        const { el, changes } = await mountWatched([
+            entity('a'),
+            entity('b'),
+            entity('c'),
+        ]);
+        await addUnpickedCast(el, 0);
+        expect(castEntities(el)).toEqual(['a']);
+
+        await commands.dragSlowly(handle(0), row(2));
+        await el.updateComplete;
+
+        expect(rowEntities(el)).toEqual(['b', 'c', 'a']);
+        expect(rowEntities(el)).toEqual(leafEntities(el.getConditions()));
+        expect(highlightedEntities(el)).toEqual(['a']);
+        expect(castEntities(el)).toEqual(['a']);
+        expect(changes).toHaveLength(1);
+        await expect
+            .poll(() => all(el, '.condition-row.recently-inserted').length)
+            .toBe(0);
+    });
+
+    it('keeps the highlight and unpicked casts after dropping into another group', async () => {
+        const { el, changes } = await mountWatched([
+            entity('a'),
+            { condition: 'or', conditions: [entity('b')] },
+            entity('c'),
+        ]);
+        await addUnpickedCast(el, 0);
+        await addUnpickedCast(el, 1);
+
+        await commands.dragSlowly(handle(0), row(1), { steps: 10 });
+        await el.updateComplete;
+
+        await expect
+            .poll(
+                () =>
+                    (
+                        (el.getConditions() as LogicalCondition)
+                            .conditions[0] as LogicalCondition | undefined
+                    )?.conditions?.length,
+            )
+            .toBe(2);
+        const [group, rest] = (el.getConditions() as LogicalCondition)
+            .conditions;
+        expect((group as LogicalCondition).condition).toBe('or');
+        expect(leafEntities(group).sort()).toEqual(['a', 'b']);
+        expect((rest as BaseCondition).entity).toBe('c');
+        expect(rowEntities(el)).toEqual(leafEntities(el.getConditions()));
+        expect(rowEntities(el)).toHaveLength(3);
+        expect(highlightedEntities(el)).toEqual(['a']);
+        expect(castEntities(el)).toEqual(['a', 'b']);
+        expect(changes).toHaveLength(1);
+        await expect
+            .poll(() => all(el, '.condition-row.recently-inserted').length)
+            .toBe(0);
+    });
+
+    it('keeps the highlight and unpicked casts when a group is dragged', async () => {
+        const { el, changes } = await mountWatched([
+            { condition: 'or', conditions: [entity('b'), entity('c')] },
+            entity('a'),
+        ]);
+        await addUnpickedCast(el, 0);
+        await addUnpickedCast(el, 1);
+
+        await commands.dragSlowly(
+            `${editor} .logical-group.or > .logical-group-header .drag-handle`,
+            row(2),
+            { steps: 10 },
+        );
+        await el.updateComplete;
+
+        await expect
+            .poll(() => leafEntities(el.getConditions()))
+            .toEqual(['a', 'b', 'c']);
+        expect(rowEntities(el)).toEqual(['a', 'b', 'c']);
+        expect(all(el, '.logical-group.or.recently-inserted')).toHaveLength(1);
+        expect(highlightedEntities(el)).toEqual([]);
+        expect(castEntities(el)).toEqual(['b', 'c']);
+        expect(changes).toHaveLength(1);
+        await expect
+            .poll(() => all(el, '.logical-group.recently-inserted').length)
+            .toBe(0);
     });
 });
 
