@@ -267,7 +267,10 @@ export default abstract class Integration {
             await this.homeAssistant.websocket.send(payload);
         } catch (err) {
             if (isHomeAssistantApiError(err)) {
-                throw new HomeAssistantError(err, 'home-assistant.error.error');
+                throw new HomeAssistantError(
+                    err,
+                    'home-assistant.status.error',
+                );
             }
 
             throw err;

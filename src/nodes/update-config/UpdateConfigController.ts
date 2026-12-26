@@ -56,7 +56,7 @@ export default class UpdateConfig<
         if (!(await this.integration?.waitForIntegration())) {
             throw new InputError(
                 'home-assistant.error.integration_not_loaded',
-                'home-assistant.error.error',
+                'home-assistant.status.error',
             );
         }
 

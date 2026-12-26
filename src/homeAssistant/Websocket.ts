@@ -210,7 +210,7 @@ export default class Websocket {
             let message: string | undefined;
             switch (e) {
                 case ERR_CANNOT_CONNECT:
-                    message = RED._('home-assistant.error.cannot-connect');
+                    message = RED._('home-assistant.error.cannot_connect');
                     break;
                 case ERR_INVALID_AUTH:
                     message = RED._('home-assistant.error.invalid_auth');

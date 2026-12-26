@@ -88,7 +88,7 @@ export default abstract class SensorBase<
         if (!(await this.integration.waitForIntegration())) {
             throw new InputError(
                 'home-assistant.error.integration_not_loaded',
-                'home-assistant.error.error',
+                'home-assistant.status.error',
             );
         }
 
@@ -186,7 +186,10 @@ export default abstract class SensorBase<
             );
         } catch (err) {
             if (isHomeAssistantApiError(err)) {
-                throw new HomeAssistantError(err, 'home-assistant.error.error');
+                throw new HomeAssistantError(
+                    err,
+                    'home-assistant.status.error',
+                );
             }
 
             if (err instanceof Error) {
