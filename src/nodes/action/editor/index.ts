@@ -18,6 +18,7 @@ import {
 } from '@ha-websocket/editor-components/field-problems';
 import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
 import { getCurrentVersion } from '@ha-websocket/migrations';
+import type { HassService } from 'home-assistant-js-websocket';
 import type jsonata from 'jsonata';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -38,15 +39,15 @@ import {
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import { type ActionName, JSONATA, parseActionName } from '../shared';
-import { convertData } from './convert-data';
-import { dataKeys } from './data-keys';
-import { allTargetsFixed, expandTargets } from './expand-targets';
-import { buildFieldSchema, withQuirks } from './field-schema';
+import { buildFieldSchema } from './field-schema';
+import {
+    type ActionFormInputs,
+    actionFormState,
+    convertFormData,
+} from './form-state';
 import { type ImportedCall } from './import-action';
 import { openImportDialog } from './import-dialog';
 import { pickAction } from './pick-action';
-import { allowedTargetIds } from './target-filter';
-import { actionTargetFilters, takesTargets } from './targets';
 import { createLabelLoader, loadActionDescription } from './translations';
 
 /** The data the offered targets are filtered from. */
@@ -79,6 +80,23 @@ function watchServer(
     return () =>
         events.forEach((event) => changes.removeEventListener(event, listener));
 }
+
+/**
+ * Sets a property only when its content differs: most pushes from Home
+ * Assistant change nothing here, and a new object would render the form again.
+ */
+function setIfChanged<T extends object, K extends keyof T>(
+    target: T,
+    key: K,
+    value: T[K],
+): void {
+    if (JSON.stringify(target[key]) !== JSON.stringify(value)) {
+        target[key] = value;
+    }
+}
+
+const show = (target: HTMLElement, shown: boolean) =>
+    setIfChanged(target.style, 'display', shown ? '' : 'none');
 
 interface ActionEditorNodeProperties extends EditorNodeProperties {
     server: any;
@@ -193,24 +211,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             entity: this.entityId,
             label: this.labelId,
         };
-        const actionText = () => String(action.value ?? '');
-        const actionTakesTargets = () =>
-            takesTargets(actionText(), haServer.getServices());
-        const filterTargets = () => {
-            const allowed = allowedTargetIds(
-                actionTargetFilters(actionText(), haServer.getServices()),
-                haServer.getRegistries(),
-            );
-            // most pushes change states, which leave the same ids
-            if (
-                JSON.stringify(allowed) !== JSON.stringify(targets.allowedIds)
-            ) {
-                targets.allowedIds = allowed;
-            }
-        };
         const fields = element<HaFieldForm>('action-fields');
         fields.value = this.actionFields ?? {};
-        fields.dataKeys = dataKeys(this.data, this.dataType, window.jsonata);
         // a broken expression is flagged on the node as soon as it is typed
         fields.addEventListener('validity-change', (e) => {
             const { problems } = (
@@ -229,51 +231,23 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             ),
         );
         const updateLabels = (serverId: string, action: ActionName) => {
-            const key = `${serverId}|${action.domain}.${action.service}`;
+            const key =
+                serverId && fields.schema.length
+                    ? `${serverId}|${action.domain}.${action.service}`
+                    : '';
             if (key === labelledFor) return;
             labelledFor = key;
             fields.labels = undefined;
+            if (!key) {
+                labelLoader.cancel();
+                return;
+            }
             labelLoader.load(
                 fields.schema,
                 action,
                 (labels) => (fields.labels = labels),
             );
         };
-        const updateFields = () => {
-            const { domain, service } = parseActionName(actionText());
-            fields.schema = withQuirks(
-                buildFieldSchema(haServer.getServices()?.[domain]?.[service]) ??
-                    [],
-                `${domain}.${service}`,
-            );
-            if (fields.serverId && fields.schema.length) {
-                updateLabels(fields.serverId, { domain, service });
-            } else {
-                labelledFor = '';
-                labelLoader.cancel();
-                fields.labels = undefined;
-            }
-            fields.style.display = fields.schema.length ? '' : 'none';
-        };
-        // the targets as entity ids, which the form filters its fields by;
-        // with none picked, or one that isn't fixed, every field shows
-        const updateEntityIds = () => {
-            const current = cleanTargets(targets.value, types);
-            const registries = haServer.getRegistries();
-            const picked = expandTargets(current, registries);
-            // a group target can't be expanded before the registries arrive
-            const grouped = Object.entries(current).some(
-                ([type, ids]) => type !== 'entity' && ids.length > 0,
-            );
-            const loaded = !grouped || registries.entityRegistry.length > 0;
-            fields.targetsFixed =
-                picked !== undefined &&
-                allTargetsFixed(current) &&
-                loaded &&
-                actionTakesTargets();
-            fields.entityIds = picked ?? [];
-        };
-        targets.addEventListener('change', updateEntityIds);
         const dataRow = element<NRCompoundField>('action-data');
         dataRow.label = i18n('ha-action.label.data');
         const data = element<NRTypedInput>('node-input-data');
@@ -283,62 +257,17 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const convertButton = element<HTMLButtonElement>('ha-action-convert');
         const convertReason = element('ha-action-convert-reason');
         const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
-        const convertCurrentData = () => {
-            const { domain, service } = parseActionName(actionText());
-            return convertData(String(data.value ?? ''), {
-                schema: fields.schema,
-                fields: fields.value,
-                action: `${domain}.${service}`,
-                altTags: altTags.checked,
-                jsonata:
-                    data.type === TypedInputTypes.JSONata
-                        ? window.jsonata
-                        : undefined,
-            });
-        };
-        const updateConvert = () => {
-            convertRow.hidden = !String(data.value ?? '').trim();
-            if (convertRow.hidden) return;
-            const result = convertCurrentData();
-            convertButton.disabled = !result.ok;
-            convertReason.textContent = result.ok
-                ? ''
-                : i18n(`ha-action.convert.${result.reason}`);
-        };
-        // fired as the data is typed and as its type changes
-        const updateDataKeys = () => {
-            fields.dataKeys = dataKeys(
-                String(data.value ?? ''),
-                data.type,
-                window.jsonata,
-            );
-            updateConvert();
-        };
-        const refresh = () => {
-            updateFields();
-            updateConvert();
-            updateInfo();
-            updateEntityIds();
-            filterTargets();
-            // stored targets stay in view, to be seen and removed
-            const held = Object.values(cleanTargets(targets.value, types)).some(
-                (ids) => ids.length > 0,
-            );
-            // the list's row, so that no gap is left behind
-            $(targets)
-                .parent()
-                .toggle(actionTakesTargets() || held);
-        };
         // under the picker: what the action does, then a "?" to the
         // integration's documentation
         const info = element('ha-action-info');
         const description = element('ha-action-description');
         const docs = element<HTMLAnchorElement>('ha-action-docs');
         let docsFor = '';
-        const updateInfo = () => {
-            const { domain, service } = parseActionName(actionText());
-            const serverId = fields.serverId ?? '';
-            const known = haServer.getServices()?.[domain]?.[service];
+        const updateInfo = (
+            serverId: string,
+            { domain, service }: ActionName,
+            known?: HassService,
+        ) => {
             const key = known ? `${serverId}|${domain}.${service}` : '';
             if (key !== docsFor) {
                 docsFor = key;
@@ -380,32 +309,95 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             }
             info.hidden = !description.textContent && docs.hidden;
         };
+        const heldTargets = () => cleanTargets(targets.value, types);
+        const holdsTargets = () =>
+            Object.values(heldTargets()).some((ids) => ids.length > 0);
+        // as of the last action or server change, so that the row doesn't go
+        // while its last target is being removed
+        let targetsHeld = false;
+        const formInputs = (): ActionFormInputs => ({
+            action: String(action.value ?? ''),
+            targets: heldTargets(),
+            targetsHeld,
+            fields: fields.value,
+            data: String(data.value ?? ''),
+            dataType: data.type,
+            altTags: altTags.checked,
+            services: haServer.getServices(),
+            registries: haServer.getRegistries(),
+            jsonata: window.jsonata,
+        });
+        /** Brings all the form shows in line with what it holds. */
+        const update = () => {
+            const inputs = formInputs();
+            const view = actionFormState(inputs);
+            setIfChanged(fields, 'schema', view.schema);
+            setIfChanged(fields, 'dataKeys', view.dataKeys);
+            setIfChanged(fields, 'entityIds', view.entityIds);
+            setIfChanged(fields, 'targetsFixed', view.targetsFixed);
+            show(fields, view.schema.length > 0);
+            setIfChanged(targets, 'allowedIds', view.allowedIds);
+            // the list's row, so that no gap is left behind
+            show(targets.parentElement as HTMLElement, view.targetRowShown);
+            setIfChanged(convertRow, 'hidden', !view.convert.shown);
+            setIfChanged(convertButton, 'disabled', !view.convert.enabled);
+            setIfChanged(
+                convertReason,
+                'textContent',
+                view.convert.reason
+                    ? i18n(`ha-action.convert.${view.convert.reason}`)
+                    : '',
+            );
+
+            const name = parseActionName(inputs.action);
+            updateLabels(fields.serverId, name);
+            updateInfo(
+                fields.serverId,
+                name,
+                view.known
+                    ? inputs.services[name.domain][name.service]
+                    : undefined,
+            );
+        };
+        /** `update`, once the action or the server is another one. */
+        const updateForPick = () => {
+            targetsHeld = holdsTargets();
+            update();
+        };
         const setServer = (serverId: string) => {
             action.serverId = serverId;
             targets.serverId = serverId;
             fields.serverId = serverId;
             stopWatching?.();
             const stops = [
-                watchServer(serverId, ['services'], refresh),
-                watchServer(serverId, TARGET_DATA, () => {
-                    filterTargets();
-                    updateEntityIds();
+                watchServer(serverId, ['services'], () => {
+                    // the push may say that the action takes no targets, which
+                    // must not hide any added since the last pick
+                    targetsHeld ||= holdsTargets();
+                    update();
                 }),
+                watchServer(serverId, TARGET_DATA, update),
             ];
             stopWatching = () => stops.forEach((stop) => stop());
-            refresh();
+            updateForPick();
         };
         action.addEventListener('value-changed', () => {
             // only a user's pick prunes and fills; loading never emits this
             const picked = pickAction(
-                actionText(),
+                String(action.value ?? ''),
                 { targets: targets.value, fields: fields.value },
                 haServer.getServices(),
             );
             targets.value = picked.targets;
             fields.value = picked.fields;
-            refresh();
+            updateForPick();
         });
+        targets.addEventListener('change', update);
+        // what a field holds completes a media key that Data sets
+        fields.addEventListener('change', update);
+        // fired as the data is typed and as its type changes
+        data.addEventListener('change', update);
+        altTags.addEventListener('change', update);
         haServer.init(this, '#node-input-server', setServer);
         setServer(haServer.getSelectedServerId());
 
@@ -418,28 +410,22 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             action.value = call.action;
             targets.value = { ...call.targets };
             fields.value = call.fields;
-            if (call.summary.jsonata) {
-                refresh();
-                return;
+            if (!call.summary.jsonata) {
+                // the call's data replaces the old, as JSON for one to read
+                data.type = TypedInputTypes.JSON;
+                data.value = Object.keys(call.data).length
+                    ? JSON.stringify(call.data, null, 2)
+                    : '';
             }
-            // the call's data replaces the old, as JSON for one to read
-            data.type = TypedInputTypes.JSON;
-            data.value = Object.keys(call.data).length
-                ? JSON.stringify(call.data, null, 2)
-                : '';
-            updateDataKeys();
-            refresh();
+            updateForPick();
         };
         convertButton.addEventListener('click', () => {
-            const result = convertCurrentData();
+            const result = convertFormData(formInputs());
             if (!result.ok) return;
             fields.value = result.fields;
             data.value = result.data;
-            updateDataKeys();
+            update();
         });
-        // what the field holds completes a media key, and `<%` may template
-        fields.addEventListener('change', updateConvert);
-        altTags.addEventListener('change', updateConvert);
         element('ha-action-import').addEventListener('click', () =>
             openImportDialog({
                 schemaFor: (name) => {
@@ -451,12 +437,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 hasJsonata: () =>
                     data.type === TypedInputTypes.JSONata &&
                     String(data.value ?? '').trim() !== '',
-                current: () => ({
-                    action: actionText(),
-                    targets: cleanTargets(targets.value, types),
-                    fields: fields.value,
-                    data: String(data.value ?? ''),
-                }),
+                current: formInputs,
                 apply: applyImport,
             }),
         );
@@ -466,7 +447,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             );
         data.addEventListener('change', updateDataType);
         updateDataType();
-        data.addEventListener('change', updateDataKeys);
 
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',

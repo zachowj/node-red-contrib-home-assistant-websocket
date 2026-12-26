@@ -1,0 +1,141 @@
+import type {
+    FieldSection,
+    FieldValue,
+} from '@ha-websocket/editor-components/field-schema';
+import type { HassServices } from 'home-assistant-js-websocket';
+
+import { type ActionTargets, parseActionName } from '../shared';
+import {
+    convertData,
+    type ConvertResult,
+    type ConvertStop,
+} from './convert-data';
+import { dataKeys, type Jsonata } from './data-keys';
+import { allTargetsFixed, expandTargets } from './expand-targets';
+import { buildFieldSchema, withQuirks } from './field-schema';
+import { allowedTargetIds, type TargetRegistries } from './target-filter';
+import { actionTargetFilters, takesTargets } from './targets';
+
+/** What the node holds, and what is known about its server. */
+export interface ActionFormInputs {
+    action: string;
+    targets: ActionTargets;
+    /** Whether there were targets at the last action or server change. */
+    targetsHeld: boolean;
+    fields: FieldValue;
+    data: string;
+    dataType: string;
+    /** The node renders its data with `<%` and `%>`. */
+    altTags: boolean;
+    services: HassServices;
+    registries: TargetRegistries;
+    /** Node-RED's own parser. */
+    jsonata: Jsonata;
+}
+
+/** What the action form shows. */
+export interface ActionFormView {
+    /** The action's fields; empty when it has none or isn't known. */
+    schema: FieldSection[];
+    /** Whether the server has the action. */
+    known: boolean;
+    targetRowShown: boolean;
+    /** The targets to offer; `undefined` offers them all. */
+    allowedIds: ReturnType<typeof allowedTargetIds>;
+    /** The entities the fixed targets stand for. */
+    entityIds: string[];
+    /** Whether `entityIds` is all the action acts on, to filter fields by. */
+    targetsFixed: boolean;
+    /** The keys that Data sets. */
+    dataKeys: string[];
+    convert: {
+        shown: boolean;
+        enabled: boolean;
+        /** Why Data can't be converted. */
+        reason?: ConvertStop;
+    };
+}
+
+type ConvertInputs = Pick<
+    ActionFormInputs,
+    | 'action'
+    | 'fields'
+    | 'data'
+    | 'dataType'
+    | 'altTags'
+    | 'services'
+    | 'jsonata'
+>;
+
+function fieldSchema(action: string, services: HassServices): FieldSection[] {
+    const { domain, service } = parseActionName(action);
+    return withQuirks(
+        buildFieldSchema(services[domain]?.[service]) ?? [],
+        `${domain}.${service}`,
+    );
+}
+
+/** The fields and Data to hold once Data is converted to fields. */
+export function convertFormData({
+    action,
+    fields,
+    data,
+    dataType,
+    altTags,
+    services,
+    jsonata,
+}: ConvertInputs): ConvertResult {
+    const { domain, service } = parseActionName(action);
+    return convertData(data, {
+        schema: fieldSchema(action, services),
+        fields,
+        action: `${domain}.${service}`,
+        altTags,
+        jsonata: dataType === 'jsonata' ? jsonata : undefined,
+    });
+}
+
+function convertRow(inputs: ConvertInputs): ActionFormView['convert'] {
+    if (!inputs.data.trim()) return { shown: false, enabled: false };
+    const result = convertFormData(inputs);
+    return {
+        shown: true,
+        enabled: result.ok,
+        reason: result.ok ? undefined : result.reason,
+    };
+}
+
+/**
+ * Everything the action form shows, worked out from what the node holds and
+ * its server's data. The same inputs always give the same view.
+ */
+export function actionFormState(inputs: ActionFormInputs): ActionFormView {
+    const { action, targets, services, registries } = inputs;
+    const { domain, service } = parseActionName(action);
+    const takes = takesTargets(action, services);
+    const entityIds = expandTargets(targets, registries);
+    // a group target can't be expanded before the registries arrive
+    const grouped = Object.entries(targets).some(
+        ([type, ids]) => type !== 'entity' && ids.length > 0,
+    );
+    const loaded = !grouped || registries.entityRegistry.length > 0;
+
+    return {
+        schema: fieldSchema(action, services),
+        known: services[domain]?.[service] !== undefined,
+        // leftover targets stay in view, to be seen and removed
+        targetRowShown: takes || inputs.targetsHeld,
+        allowedIds: allowedTargetIds(
+            actionTargetFilters(action, services),
+            registries,
+        ),
+        entityIds: entityIds ?? [],
+        targetsFixed:
+            entityIds !== undefined &&
+            allTargetsFixed(targets) &&
+            loaded &&
+            takes,
+        dataKeys: dataKeys(inputs.data, inputs.dataType, inputs.jsonata),
+        convert: convertRow(inputs),
+    };
+}
