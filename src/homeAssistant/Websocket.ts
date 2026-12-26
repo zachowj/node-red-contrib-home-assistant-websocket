@@ -69,6 +69,10 @@ import { startHeartbeat, StopHeartbeat } from './heartbeat';
 
 const debug = Debug('home-assistant:ws');
 
+type EntityStatesListener = Parameters<
+    ReturnType<typeof getEntityStatesStore>['subscribe']
+>[0];
+
 export type WebsocketConfig = Credentials & {
     rejectUnauthorizedCerts: boolean;
     connectionDelay: boolean;
@@ -129,9 +133,10 @@ export default class Websocket {
     #isAllRegistriesLoaded = false;
     #states: HassEntityStates = {};
     #stateUpdates = new Map<string, HassEntityState>();
+    // Preserve the last known states when the library store becomes empty.
     #entityStateCache?: Map<string, HassEntityState>;
     #entityStateSnapshot?: HassEntityStates;
-    #ignoredEmptyStateMap = false;
+    #rebuildCacheOnNextUpdate = false;
 
     areas: HassAreas = [];
     client!: Connection;
@@ -168,7 +173,10 @@ export default class Websocket {
     get states(): HassEntityStates {
         if (this.#entityStateCache) {
             if (!this.#entityStateSnapshot) {
-                const snapshot = Object.fromEntries(this.#entityStateCache);
+                const snapshot: HassEntityStates = {};
+                for (const [entityId, state] of this.#entityStateCache) {
+                    snapshot[entityId] = state;
+                }
                 for (const [entityId, state] of this.#stateUpdates) {
                     snapshot[entityId] = state;
                 }
@@ -190,7 +198,7 @@ export default class Websocket {
     set states(states: HassEntityStates) {
         this.#entityStateCache = undefined;
         this.#entityStateSnapshot = undefined;
-        this.#ignoredEmptyStateMap = false;
+        this.#rebuildCacheOnNextUpdate = false;
         this.#states = states;
         this.#stateUpdates.clear();
     }
@@ -308,41 +316,7 @@ export default class Websocket {
             this.onClientConfigUpdate(config),
         );
         getEntityStatesStore(this.client, { batchUpdates: false }).subscribe(
-            (states, change) => {
-                // Match onClientStates: ignore empty maps, including reconnects.
-                if (!states.size) {
-                    this.#ignoredEmptyStateMap = true;
-                    return;
-                }
-                if (
-                    change.replace ||
-                    !this.#entityStateCache ||
-                    this.#ignoredEmptyStateMap
-                ) {
-                    this.#entityStateCache = new Map(states);
-                } else {
-                    for (const id of change.changed.keys()) {
-                        const state = states.get(id);
-                        if (state) {
-                            this.#entityStateCache.set(id, state);
-                        } else {
-                            this.#entityStateCache.delete(id);
-                        }
-                    }
-                }
-                this.#ignoredEmptyStateMap = false;
-                this.#stateUpdates.clear();
-                this.#entityStateSnapshot = undefined;
-                // Global context and other listeners still receive full snapshots.
-                if (this.#eventBus.listenerCount(ClientEvent.StatesUpdated)) {
-                    this.#emitEvent(ClientEvent.StatesUpdated, this.states);
-                }
-                if (!this.#statesLoaded) {
-                    this.#statesLoaded = true;
-                    this.#emitEvent(ClientEvent.StatesLoaded, this.states);
-                    this.#checkIfAllRegistriesLoaded();
-                }
-            },
+            this.onEntityStates.bind(this),
         );
         subscribeServices(this.client, this.onClientServices.bind(this));
 
@@ -580,14 +554,38 @@ export default class Websocket {
         );
     }
 
-    onClientStates(entities: HassEntityStates): void {
-        if (!entities || Object.keys(entities).length === 0) {
+    onEntityStates(
+        states: Parameters<EntityStatesListener>[0],
+        change: Parameters<EntityStatesListener>[1],
+    ): void {
+        // Ignore empty maps, including those received after reconnecting.
+        if (!states.size) {
+            this.#rebuildCacheOnNextUpdate = true;
             return;
         }
-
-        this.states = entities;
-        this.#emitEvent(ClientEvent.StatesUpdated, this.states);
-
+        if (
+            change.replace ||
+            !this.#entityStateCache ||
+            this.#rebuildCacheOnNextUpdate
+        ) {
+            this.#entityStateCache = new Map(states);
+        } else {
+            for (const id of change.changed.keys()) {
+                const state = states.get(id);
+                if (state) {
+                    this.#entityStateCache.set(id, state);
+                } else {
+                    this.#entityStateCache.delete(id);
+                }
+            }
+        }
+        this.#rebuildCacheOnNextUpdate = false;
+        this.#stateUpdates.clear();
+        this.#entityStateSnapshot = undefined;
+        // Global context and other listeners still receive full snapshots.
+        if (this.#eventBus.listenerCount(ClientEvent.StatesUpdated)) {
+            this.#emitEvent(ClientEvent.StatesUpdated, this.states);
+        }
         if (!this.#statesLoaded) {
             this.#statesLoaded = true;
             this.#emitEvent(ClientEvent.StatesLoaded, this.states);
