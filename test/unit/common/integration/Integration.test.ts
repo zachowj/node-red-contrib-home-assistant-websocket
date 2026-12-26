@@ -1,6 +1,7 @@
 import { EventEmitter } from 'events';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import HomeAssistantError from '../../../../src/common/errors/HomeAssistantError';
 import {
     IntegrationState,
     MessageType,
@@ -234,6 +235,34 @@ describe.each(kinds)('statuses: $name', function (kind) {
             expect(late.shown).not.toHaveBeenCalled();
         },
     );
+});
+
+describe.each(kinds)('sendUpdateConfig: $name', function (kind) {
+    beforeAll(setupGlobals);
+
+    it('wraps a Home Assistant API error in a HomeAssistantError', async function () {
+        const setup = createSetup(kind);
+        setup.websocket.send.mockRejectedValueOnce({
+            code: 'unknown',
+            message: 'Nope',
+        });
+
+        await expect(
+            setup.integration.sendUpdateConfig('server_1', 'node_id', {
+                key: 'value',
+            }),
+        ).rejects.toBeInstanceOf(HomeAssistantError);
+    });
+
+    it('rethrows an error that is not a Home Assistant API error', async function () {
+        const setup = createSetup(kind);
+        const error = new Error('Nope');
+        setup.websocket.send.mockRejectedValueOnce(error);
+
+        await expect(
+            setup.integration.sendUpdateConfig('server_1', 'node_id', {}),
+        ).rejects.toBe(error);
+    });
 });
 
 const entityKinds = kinds.filter((kind) => kind.Integration);
