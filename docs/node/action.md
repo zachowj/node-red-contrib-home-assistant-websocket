@@ -115,7 +115,7 @@ A source that gives no value (a missing path, an empty expression, an unset envi
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
 
-A stored fixed value that its field can't show, such as `"00:05:00"` in a duration field or `"on"` in a boolean field, gets a warning. The value is kept and sent as it is, and the node stays valid.
+A stored fixed value that its field can't show, such as `"00:05:00"` in a duration field or `"on"` in a boolean field, gets a warning that quotes the value. Change the field to replace it, or untick the field to stop sending it. Otherwise the value is kept and sent as it is, and the node stays valid.
 
 A required field is marked with an asterisk on its label. One that data sets counts as filled. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node warns, once per action and field, and still sends the call. Home Assistant has the final say and answers with its own error. An invalid JSONata expression in a field marks the node invalid.
 

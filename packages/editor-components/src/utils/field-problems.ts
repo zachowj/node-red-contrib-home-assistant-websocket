@@ -3,10 +3,12 @@
 
 import { fieldKind, valueProblem } from './field-kind.js';
 import {
+    type FieldDef,
     type FieldSection,
     type FieldSelector,
     type FieldValue,
     FIXED_VALUE,
+    hasIncludeCheckbox,
     JSONATA,
     mediaIsEditable,
     mediaListIsEditable,
@@ -89,6 +91,21 @@ function noMediaId(
     return isEmpty(value?.[id]);
 }
 
+/** How much of a stored value a warning quotes. */
+const QUOTED_LENGTH = 60;
+
+/** The form can't show the value, so the warning says it and what to do. */
+function unshownMessage(field: FieldDef, value: unknown): string {
+    const json = JSON.stringify(value);
+    const key = hasIncludeCheckbox(field) ? 'value' : 'valueRequired';
+    return t(`fieldForm.problem.${key}`, {
+        value:
+            json.length > QUOTED_LENGTH
+                ? `${json.slice(0, QUOTED_LENGTH)}…`
+                : json,
+    });
+}
+
 /** What is wrong with the form's value, field by field. */
 export function fieldProblems(
     schema: readonly FieldSection[],
@@ -125,7 +142,13 @@ export function fieldProblems(
             }
             const addValueProblem = () => {
                 const problem = valueProblem(field, entry.value, dataKeys);
-                if (problem) add('value', t(`fieldForm.problem.${problem}`));
+                if (!problem) return;
+                add(
+                    'value',
+                    problem === 'value'
+                        ? unshownMessage(field, entry.value)
+                        : t(`fieldForm.problem.${problem}`),
+                );
             };
             if (media) {
                 addValueProblem();

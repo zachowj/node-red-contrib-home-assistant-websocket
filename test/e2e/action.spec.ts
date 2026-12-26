@@ -223,9 +223,9 @@ test('action warns of a stored value its field cannot show and keeps it', async 
     await seedCommsStores(editor);
     await openNode(editor, 'action-unshowable');
     await expect(editor.locator('#action-fields .problem.value')).toHaveText([
-        /can't show the stored value/,
-        /can't show the stored value/,
-        /can't show the stored value/,
+        /Sends "Alex,Sam", which this field can't show/,
+        /Sends "00:05:00", which this field can't show/,
+        /Sends "on", which this field can't show/,
     ]);
     await cancel(editor);
     // Done changes neither the node nor the flow

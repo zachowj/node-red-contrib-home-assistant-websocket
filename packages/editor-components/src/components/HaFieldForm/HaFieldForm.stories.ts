@@ -185,14 +185,14 @@ export const UnshowableValues: Story = {
     },
     play: async ({ args, canvasElement }) => {
         const el = form(canvasElement);
-        const warning =
-            "This field can't show the stored value, which is sent as it is";
+        const warning = (value: string) =>
+            `Sends "${value}", which this field can't show. Change the field to replace it, or untick it to stop sending it.`;
         await waitFor(() =>
             expect(
                 shadowAll(el, '.problem.value').map((p) =>
                     p.textContent?.trim(),
                 ),
-            ).toEqual([warning, warning]),
+            ).toEqual([warning('00:05:00'), warning('on')]),
         );
         await expect(args.onChange).not.toHaveBeenCalled();
     },

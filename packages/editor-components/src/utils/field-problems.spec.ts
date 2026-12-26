@@ -1,5 +1,6 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { mockRedTranslate } from '../test-helpers/red-i18n.js';
 import { fieldRange } from './field-kind.js';
 import {
     dataSets,
@@ -335,7 +336,7 @@ describe('fieldProblems', () => {
     ])('warns of a stored value %s field cannot show', (_, selector, value) => {
         expect(messages(selector, value)).toEqual([UNSHOWN]);
         expect(messages(selector, value, { required: true })).toEqual([
-            UNSHOWN,
+            `${UNSHOWN}Required`,
         ]);
     });
 
@@ -425,5 +426,35 @@ describe('fieldProblems', () => {
         expect(kinds({ max_mireds: 500 }, 501)).toEqual(['value']);
         expect(kinds({ unit: 'kelvin' }, 1)).toEqual([]);
         expect(kinds({ unit: 'kelvin', max_mireds: 500 }, 3000)).toEqual([]);
+    });
+});
+
+describe('the warning of a value a field cannot show', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (selector: object, value: unknown, extra = {}) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, ...extra }),
+            { f: { type: 'value', value } },
+        )[0].message;
+    };
+
+    it('says what is sent, and how to replace or drop it', () => {
+        expect(message({ duration: {} }, '00:05:00')).toBe(
+            'Sends "00:05:00", which this field can\'t show. Change the field to replace it, or untick it to stop sending it.',
+        );
+    });
+
+    it('offers no untick for a field without a checkbox', () => {
+        expect(message({ boolean: {} }, 'on', { required: true })).toBe(
+            'Sends "on", which this field can\'t show. Change the field to replace it.',
+        );
+    });
+
+    it('cuts a long value short', () => {
+        expect(message({ date: {} }, 'x'.repeat(100))).toContain(
+            `Sends "${'x'.repeat(59)}…, which`,
+        );
     });
 });
