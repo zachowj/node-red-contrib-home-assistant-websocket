@@ -1,6 +1,6 @@
 # Contributing
 
-When contributing to this repository, please first discuss the change you wish to make via [GitHub Discussions](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions/categories/feature-request).
+For a new feature or a larger change, please discuss it first in [GitHub Discussions](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions/categories/feature-request). Bug fixes and small improvements can go straight to a pull request.
 
 ## Issues and feature requests
 
@@ -33,8 +33,11 @@ Comment one of these on an issue. The command must be the whole comment.
 3. Create your feature branch (`git checkout -b feat/amazing_feature`)
 4. Commit your changes (`git commit -m 'feat: add amazing_feature'`)  
    node-red-contrib-home-assistant-websocket uses [conventional commits](https://www.conventionalcommits.org), so please follow the specification in your commit messages.
-5. Push to the branch (`git push origin feat/amazing_feature`)
-6. [Open a Pull Request](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare?expand=1)
+5. Run `pnpm lint` and `pnpm test`, and update the docs in `docs/` if behaviour or options changed
+6. Push to the branch (`git push origin feat/amazing_feature`)
+7. [Open a Pull Request](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/compare?expand=1) and fill in the template. Delete the sections that don't apply.
+
+The pull request's title becomes its changelog entry, so it must be a conventional commit too, such as `fix(action): keep the label visible`. Add `!` before the colon for a breaking change. A check on the pull request fails if the title doesn't match, and runs again when you edit it.
 
 ## Coding standards
 
