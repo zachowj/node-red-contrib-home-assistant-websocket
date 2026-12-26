@@ -24,9 +24,9 @@ import Websocket, {
 vi.mock('home-assistant-js-websocket', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     createConnection: vi.fn(),
+    getEntityStatesStore: vi.fn(() => ({ subscribe: vi.fn() })),
     getUser: vi.fn(),
     subscribeConfig: vi.fn(),
-    subscribeEntityStates: vi.fn(),
     subscribeServices: vi.fn(),
 }));
 
@@ -41,6 +41,13 @@ vi.mock('../../../src/homeAssistant/collections', () => ({
 vi.mock('../../../src/homeAssistant/heartbeat', () => ({
     startHeartbeat: vi.fn(),
 }));
+
+function replaceStates(websocket: Websocket, states: HassEntityStates) {
+    websocket.onEntityStates(new Map(Object.entries(states)), {
+        replace: true,
+        changed: new Map(),
+    });
+}
 
 const states = {
     'sun.sun': { entity_id: 'sun.sun', state: 'above_horizon' },
@@ -90,7 +97,7 @@ describe('Websocket reconnecting', function () {
     });
 
     async function becomeReady() {
-        websocket.onClientStates(states);
+        replaceStates(websocket, states);
         websocket.onClientServices(services);
         await websocket.onClientConfigUpdate(running);
     }
@@ -168,7 +175,7 @@ describe('Websocket reconnecting', function () {
         clientListeners.disconnected();
         clientListeners.ready();
 
-        websocket.onClientStates({
+        replaceStates(websocket, {
             'light.kitchen': { entity_id: 'light.kitchen', state: 'on' },
         } as unknown as HassEntityStates);
 
@@ -252,10 +259,22 @@ describe('Websocket reconnecting', function () {
             const onStatesLoaded = vi.fn();
             eventBus.on(ClientEvent.StatesLoaded, onStatesLoaded);
 
-            websocket.onClientStates({});
+            replaceStates(websocket, {});
 
             expect(websocket.isStatesLoaded).toBe(false);
             expect(onStatesLoaded).not.toHaveBeenCalled();
+            expect(websocket.getState('sun.sun')?.state).toBe('above_horizon');
+
+            const next = {
+                'light.new': { entity_id: 'light.new', state: 'on' },
+            } as unknown as HassEntityStates;
+            websocket.onEntityStates(new Map(Object.entries(next)), {
+                replace: false,
+                changed: new Map([['light.new', undefined]]),
+            });
+            expect(websocket.getState('sun.sun')).toBeUndefined();
+            expect(websocket.getState('light.new')?.state).toBe('on');
+            expect(onStatesLoaded).toHaveBeenCalledOnce();
         });
 
         it('takes a registry update from the same subscription after a reconnect', async function () {

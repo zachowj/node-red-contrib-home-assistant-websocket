@@ -24,9 +24,9 @@ import Websocket, {
 vi.mock('home-assistant-js-websocket', async (importOriginal) => ({
     ...(await importOriginal<object>()),
     createConnection: vi.fn(),
+    getEntityStatesStore: vi.fn(() => ({ subscribe: vi.fn() })),
     getUser: vi.fn(),
     subscribeConfig: vi.fn(),
-    subscribeEntityStates: vi.fn(),
     subscribeServices: vi.fn(),
 }));
 
@@ -37,6 +37,13 @@ vi.mock('../../../src/homeAssistant/collections', () => ({
     subscribeFloorRegistry: vi.fn(),
     subscribeLabelRegistry: vi.fn(),
 }));
+
+function replaceStates(websocket: Websocket, states: HassEntityStates) {
+    websocket.onEntityStates(new Map(Object.entries(states)), {
+        replace: true,
+        changed: new Map(),
+    });
+}
 
 // The registry callback a collection was subscribed with
 function registryCallback(subscribe: unknown) {
@@ -57,7 +64,7 @@ describe('Websocket registries loaded', function () {
         floors: () => registryCallback(subscribeFloorRegistry)([]),
         labels: () => registryCallback(subscribeLabelRegistry)([]),
         states: () =>
-            websocket.onClientStates({
+            replaceStates(websocket, {
                 'sun.sun': { entity_id: 'sun.sun', state: 'above_horizon' },
             } as unknown as HassEntityStates),
         services: () =>
@@ -123,7 +130,7 @@ describe('Websocket registries loaded', function () {
     it('does not count an empty states update', async function () {
         await load('areas', 'devices', 'entities', 'floors', 'labels');
         await load('services', 'running');
-        websocket.onClientStates({});
+        replaceStates(websocket, {});
 
         expect(websocket.isAllRegistriesLoaded).toBe(false);
     });
