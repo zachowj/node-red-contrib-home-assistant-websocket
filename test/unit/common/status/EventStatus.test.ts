@@ -19,6 +19,7 @@ describe('EventsStatus', function () {
     let stateStub: MockProxy<State>;
     let clientEvents: ClientEvents;
     let eventEmitter: EventEmitter;
+    let status: EventsStatus;
 
     beforeAll(function () {
         nodeApiStub = mock<NodeAPI>();
@@ -40,8 +41,7 @@ describe('EventsStatus', function () {
             emitter: eventEmitter,
         });
 
-        // eslint-disable-next-line no-new
-        new EventsStatus({
+        status = new EventsStatus({
             node: nodeStub,
             config: serverNodeConfigStub,
             clientEvents,
@@ -114,6 +114,36 @@ describe('EventsStatus', function () {
                 shape: 'ring',
                 text: 'home-assistant.status.running',
             });
+        });
+    });
+
+    describe('setRegistered', function () {
+        beforeEach(function () {
+            serverNodeConfigStub.statusSeparator = 'at ';
+            serverNodeConfigStub.statusYear = 'hidden';
+            serverNodeConfigStub.statusMonth = 'short';
+            serverNodeConfigStub.statusDay = 'numeric';
+            serverNodeConfigStub.statusHourCycle = 'h23';
+            serverNodeConfigStub.statusTimeFormat = 'h:m';
+        });
+
+        it('should show registered', function () {
+            status.setRegistered();
+            expect(nodeApiStub._).toHaveBeenLastCalledWith(
+                'home-assistant.status.registered',
+                undefined,
+            );
+            expect(nodeStub.status).toHaveBeenLastCalledWith(
+                expect.objectContaining({ fill: 'green' }),
+            );
+        });
+
+        it('should keep showing a config error', function () {
+            status.setConfigError();
+            status.setRegistered();
+            expect(nodeStub.status).toHaveBeenLastCalledWith(
+                expect.objectContaining({ fill: 'red', shape: 'ring' }),
+            );
         });
     });
 });
