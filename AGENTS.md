@@ -18,7 +18,7 @@ pnpm test               # vitest --run (all tests); failures are appended to tes
 pnpm vitest run test/unit/nodes/action          # one directory
 pnpm vitest run test/unit/helpers/url.test.ts -t "name"   # one file / one test
 pnpm test:coverage
-pnpm coverage:patch [base]   # before pushing a PR branch: changed lines Codecov will report as uncovered (runs both coverage suites, Chromium for editor-components; base defaults to origin/main)
+pnpm coverage:patch [base]   # changed lines Codecov will report as uncovered (runs both coverage suites, Chromium for editor-components; base defaults to origin/main)
 pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
 pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
 pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 7 minutes)
@@ -32,11 +32,11 @@ pnpm docs:dev           # VuePress docs site in docs/
 pnpm docs:integration   # copy hass-node-red docs into docs/custom-integration (gitignored); optional arg: local checkout path
 ```
 
-Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
+Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. It checks the commit message the way release-please reads it (`fixup!` and `WIP` commits pass). Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
+
+Before you push a pull request branch, run `pnpm coverage:patch` and cover the lines it reports.
 
 When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. The title and every commit message must be Conventional Commits, with `!` for a breaking change: a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
-
-Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and double quotes in JSON/MD/YAML. Imports are sorted by `eslint-plugin-simple-import-sort`.
 
 ## Coding standards
 
@@ -75,7 +75,7 @@ Each of those files exports an ordered array of `{ version, up }`. `migrate()` b
 
 ### Home Assistant layer (`src/homeAssistant/`)
 
-`createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services. Recent work makes state snapshots lazy, so avoid patterns that force a full-state copy on hot paths (see `pnpm bench:states` and `docs/contributing/development.md`).
+`createHomeAssistantClient()` creates one `HomeAssistant` instance per server config node, cached in `homeAssistantConnections`. It wraps `Http.ts` (REST via axios) and `Websocket.ts` (home-assistant-js-websocket), with a shared `EventEmitter` event bus. `Websocket.ts` holds the in-memory entity states, registries (areas, devices, floors, labels, entities) and services.
 
 The editor never talks to Home Assistant directly: it gets Home Assistant data only through two server-controlled, read-only channels: allowlisted admin routes (pull) and `homeassistant/<type>/<serverId>` comms topics published by `src/nodes/config-server/Comms.ts` (push). It never uses a generic proxy. Follow `agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md` when adding a Home Assistant resource to the editor.
 
