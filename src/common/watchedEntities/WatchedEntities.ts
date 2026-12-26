@@ -1,5 +1,7 @@
+import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
     DeepReadonly,
+    HassEntity,
     HassStateChangedEvent,
 } from '../../types/home-assistant';
 import { IdSelectorType } from '../const';
@@ -12,8 +14,10 @@ type StateChangeHandler = (
     evt: DeepReadonly<HassStateChangedEvent>,
 ) => void | Promise<void>;
 
-const withoutBlanksOrRepeats = (list: string[]) => [
-    ...new Set(list.filter((entry) => entry.trim() !== '')),
+// Flows upgraded from old versions can lack a list, or have an entry that was
+// never set
+const withoutBlanksOrRepeats = (list?: (string | undefined)[]) => [
+    ...new Set(list?.filter((entry): entry is string => !!entry?.trim())),
 ];
 
 export default class WatchedEntities {
@@ -26,8 +30,8 @@ export default class WatchedEntities {
 
     constructor(config: WatchedEntitiesConfig) {
         this.#entityIds = new Set(
-            withoutBlanksOrRepeats(
-                config[IdSelectorType.Entity].map((id) => id.trim()),
+            withoutBlanksOrRepeats(config[IdSelectorType.Entity]).map((id) =>
+                id.trim(),
             ),
         );
         // Substrings and regexes keep their spaces: trimming `foo| ` would
@@ -93,5 +97,20 @@ export default class WatchedEntities {
         );
 
         return () => removers.forEach((remove) => remove());
+    }
+
+    // Entities with no state are left out
+    currentStates(homeAssistant: HomeAssistant): DeepReadonly<HassEntity>[] {
+        const { websocket } = homeAssistant;
+        if (this.#hasPatterns) {
+            return Object.values(websocket.getStates()).filter((entity) =>
+                this.matches(entity.entity_id),
+            );
+        }
+
+        // Read one by one, because getStates() can copy every state
+        return [...this.#entityIds].flatMap(
+            (id) => websocket.getState(id) ?? [],
+        );
     }
 }
