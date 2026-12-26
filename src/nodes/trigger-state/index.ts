@@ -12,20 +12,20 @@ import State from '../../common/State';
 import EventsStatus from '../../common/status/EventStatus';
 import { StatusColor, StatusShape } from '../../common/status/Status';
 import TransformState, { TransformType } from '../../common/TransformState';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
 import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
 import { BaseNode, BaseNodeProperties } from '../../types/nodes';
-import { EntitySelectorList } from '../events-state';
 import { Constraint, CustomOutput, DISABLE, ENABLE } from './const';
 import { createStateChangeEvents } from './helpers';
 import TriggerStateController from './TriggerStateController';
 import TriggerStateStatus from './TriggerStateStatus';
 
 export interface TriggerStateProperties extends BaseNodeProperties {
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     debugEnabled: boolean;
     constraints: Constraint[];
     customOutputs: CustomOutput[];

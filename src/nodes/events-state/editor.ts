@@ -13,6 +13,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import {
     EntityStateCastType,
     EntityType,
@@ -42,13 +43,12 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-import { EntitySelectorList } from './index';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     server: string;
     version: number;
     exposeAsEntityConfig: string;
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     outputInitially: boolean;
     conditions: ConditionGroup;
     outputOnlyOnStateChange: boolean;

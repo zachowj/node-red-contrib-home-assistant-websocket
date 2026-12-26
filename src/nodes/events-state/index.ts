@@ -5,6 +5,7 @@ import ConfigError from '../../common/errors/ConfigError';
 import ClientEvents from '../../common/events/ClientEvents';
 import EventsStatus from '../../common/status/EventStatus';
 import { StatusColor, StatusShape } from '../../common/status/Status';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -18,16 +19,10 @@ import {
 import { startListeners } from './events';
 import EventsStateController from './EventsStateController';
 
-export type EntitySelectorList = {
-    [IdSelectorType.Entity]: string[];
-    [IdSelectorType.Substring]: string[];
-    [IdSelectorType.Regex]: string[];
-};
-
 export interface EventsStateNodeProperties extends BaseNodeProperties {
     exposeAsEntityConfig: string;
     outputInitially: boolean;
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     conditions: ConditionGroup;
     outputOnlyOnStateChange: boolean;
     for: string;

@@ -33,6 +33,14 @@ The `timeSinceChangedMs` property is no longer added to entity objects (`msg.dat
 
 Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are listed with the Home Assistant issues.
 
+### Blank entities and invalid regexes
+
+_wait until_ handles its list of entities differently:
+
+- A template that renders blank no longer matches every entity. With nothing else to wait for, the input fails instead of waiting or timing out.
+- An invalid regex fails the input.
+- A message that narrows the list to one entity now gets the [current state check](/node/wait-until.md#check-against-the-current-state), so it can pass at once or fail with "not found".
+
 ### Removed State Type
 
 The **State Type** option has been removed from the _current state_, _events: state_, and _poll state_ nodes. You can now cast the state value using **Output Properties**, and the conditions that test an entity's state ([current state](/node/current-state.md#conditions), [events: state](/node/events-state.md#conditions), [poll state](/node/poll-state.md#conditions)) can cast the value being tested before it is checked. Choose **Add cast** in the condition's three-dot (⋮) menu.

@@ -11,9 +11,14 @@ The node waits for one message at a time. If a new message arrives while it is w
 - Type: `string`
 - Accepts [Mustache Templates](/guides/mustache-templates.md) only for entity type
 
-A list of entities to wait for the condition to be met. The node will wait for any of the entities to meet the condition. If the entity is not found it will be ignored.
+A list of entities to wait for the condition to be met. The node will wait for any of the entities to meet the condition. If the entity is not found it will be ignored, unless [Check against the current state](#check-against-the-current-state) applies.
 
 The types that can be used are: entity id, substring, and regex.
+
+Spaces around an entity id, blank entries, and repeated entries are ignored. The input fails with an error, and a previous message keeps waiting, when:
+
+- nothing is left to wait for, for example because the only entry is a template that renders blank
+- a regex is invalid
 
 #### Examples
 
@@ -41,10 +46,10 @@ If using a Node-RED global or flow context variable in the timeout field it will
 
 - Type: `boolean`
 
-When an input is received it will check the comparator against the current state instead of waiting for a state change.
+When an input is received it will check the comparator against the current state first, and only wait for a state change if it doesn't match. If the entity is not found, the input fails with an error and a previous message keeps waiting.
 
 ::: tip INFO
-This is only available when there is only one entity selected
+This only applies when the node waits for exactly one entity id, with no substrings or regexes. If the message overrides the entities, the message's list counts, not the configured one.
 :::
 
 ## Input
@@ -98,6 +103,6 @@ If the received message has this property set to any value, the node stops waiti
 
 Value types:
 
-- `entity`: entity data of the triggered entity. Will be `undefined` if multiple entities are selected and the timeout occurs.
+- `entity`: entity data of the triggered entity. When the timeout occurs, it is the entity's current state if the node was waiting for exactly one entity id, from the configuration or the message, and `undefined` otherwise.
 - `config`: config properties of the node
 - `timed out`: `true` when the message is sent from the timed out output, `false` when the condition was met.
