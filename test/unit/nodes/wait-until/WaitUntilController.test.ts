@@ -396,6 +396,31 @@ describe('WaitUntilController', () => {
         expect(done).toHaveBeenCalledWith();
     });
 
+    it('compares a removed entity as having no state', async () => {
+        const comparatorService = mock<ComparatorService>();
+        comparatorService.getComparatorResult.mockResolvedValue(false);
+        const { clientEvents, onInput, parsedMessage } =
+            createTestContext(comparatorService);
+
+        await onInput({
+            message: { payload: { entity_id: 'light.kitchen' } },
+            parsedMessage: parsedMessage(),
+            send: vi.fn(),
+            done: vi.fn(),
+        });
+        await getStateChangeHandler(clientEvents)({
+            event: { entity_id: 'light.kitchen', new_state: null },
+        });
+
+        expect(comparatorService.getComparatorResult).toHaveBeenCalledWith(
+            ComparatorType.Is,
+            'off',
+            undefined,
+            TypedInputTypes.String,
+            expect.objectContaining({ entity: undefined }),
+        );
+    });
+
     describe('when the timeout is building its output', () => {
         beforeEach(() => {
             vi.useFakeTimers();
