@@ -1196,7 +1196,7 @@ export class HaConditionsEditor extends LitElement {
                             return;
                         }
 
-                        const draggedId = draggedCondition.id;
+                        const draggedId = draggedCondition.id as string;
 
                         // Remove the DOM node Sortable inserted so Lit re-renders it
                         // Close any nested floating UI before removing
@@ -1252,12 +1252,8 @@ export class HaConditionsEditor extends LitElement {
                             );
                         }
 
-                        // Force Lit to re-render by stripping and regenerating all IDs
-                        const withoutIds = removeIds(updated);
-                        this._internalConditions = ensureIds(
-                            withoutIds,
-                        ) as LogicalCondition;
-                        this.requestUpdate('_internalConditions');
+                        // Force Lit to re-render by regenerating all IDs
+                        const ids = this._applyRegeneratedIds(updated);
 
                         // Verify the condition was actually inserted
                         const verifyPath = [...destinationPath, newIndex];
@@ -1286,21 +1282,16 @@ export class HaConditionsEditor extends LitElement {
                         this.requestUpdate();
                         this._emitChange();
                         // Mark newly inserted for visual animation
-                        const insertedId = draggedCondition.id;
-                        if (insertedId) {
-                            this._justInsertedId = insertedId;
-                            if (this._justInsertedClearTimeout) {
-                                clearTimeout(this._justInsertedClearTimeout);
-                            }
-                            this._justInsertedClearTimeout = window.setTimeout(
-                                () => {
-                                    this._justInsertedId = null;
-                                    this.requestUpdate();
-                                    this._justInsertedClearTimeout = null;
-                                },
-                                420,
-                            );
-                        }
+                        this._justInsertedId = ids.get(draggedId) as string;
+                        clearTimeout(this._justInsertedClearTimeout as number);
+                        this._justInsertedClearTimeout = window.setTimeout(
+                            () => {
+                                this._justInsertedId = null;
+                                this.requestUpdate();
+                                this._justInsertedClearTimeout = null;
+                            },
+                            420,
+                        );
 
                         // Add a short-lived visual placeholder in the destination container
                         try {
@@ -1361,7 +1352,7 @@ export class HaConditionsEditor extends LitElement {
                             return;
                         }
 
-                        const draggedId = draggedCondition.id;
+                        const draggedId = draggedCondition.id as string;
 
                         // Close nested floating UI before removing DOM node
                         this._closeTypedInputFloatingUI(
@@ -1400,12 +1391,8 @@ export class HaConditionsEditor extends LitElement {
                             draggedCondition,
                         );
 
-                        // Force Lit to re-render by stripping and regenerating all IDs
-                        const withoutIds = removeIds(updated);
-                        this._internalConditions = ensureIds(
-                            withoutIds,
-                        ) as LogicalCondition;
-                        this.requestUpdate('_internalConditions');
+                        // Force Lit to re-render by regenerating all IDs
+                        const ids = this._applyRegeneratedIds(updated);
 
                         // Verify the condition was actually inserted
                         const verifyPath = [...destinationPath, newIndex];
@@ -1444,21 +1431,16 @@ export class HaConditionsEditor extends LitElement {
                             // ignore
                         }
                         // Mark newly inserted for visual animation
-                        const insertedId = draggedCondition.id;
-                        if (insertedId) {
-                            this._justInsertedId = insertedId;
-                            if (this._justInsertedClearTimeout) {
-                                clearTimeout(this._justInsertedClearTimeout);
-                            }
-                            this._justInsertedClearTimeout = window.setTimeout(
-                                () => {
-                                    this._justInsertedId = null;
-                                    this.requestUpdate();
-                                    this._justInsertedClearTimeout = null;
-                                },
-                                420,
-                            );
-                        }
+                        this._justInsertedId = ids.get(draggedId) as string;
+                        clearTimeout(this._justInsertedClearTimeout as number);
+                        this._justInsertedClearTimeout = window.setTimeout(
+                            () => {
+                                this._justInsertedId = null;
+                                this.requestUpdate();
+                                this._justInsertedClearTimeout = null;
+                            },
+                            420,
+                        );
                     },
                 });
             } catch (_e) {
@@ -1473,6 +1455,48 @@ export class HaConditionsEditor extends LitElement {
                 this._sortableInstances.set(pathKey, sortable);
             }
         });
+    }
+
+    /**
+     * Gives the tree fresh internal IDs for a clean re-render after Sortable
+     * moved DOM nodes. Returns the old-to-new ID map so state already keyed by
+     * the old IDs (the drop highlight and unpicked cast fields) follows its
+     * conditions.
+     */
+    private _applyRegeneratedIds(updated: ConditionNode): Map<string, string> {
+        const regenerate = (
+            node: ConditionNode,
+        ): { node: ConditionNode; ids: Map<string, string> } => {
+            const id = generateId();
+            const ids = new Map<string, string>([[node.id as string, id]]);
+            if (!isLogicalCondition(node)) {
+                return { node: { ...node, id }, ids };
+            }
+            const children = node.conditions.map(regenerate);
+            for (const child of children) {
+                for (const [oldId, newId] of child.ids) {
+                    ids.set(oldId, newId);
+                }
+            }
+            return {
+                node: {
+                    ...node,
+                    id,
+                    conditions: children.map((child) => child.node),
+                },
+                ids,
+            };
+        };
+
+        const { node, ids } = regenerate(updated);
+        this._internalConditions = node as LogicalCondition;
+        this._addedCasts = new Set(
+            [...this._addedCasts]
+                .map((id) => ids.get(id))
+                .filter(Boolean) as string[],
+        );
+        this.requestUpdate('_internalConditions');
+        return ids;
     }
 
     private _insertConditionBeforePath(
