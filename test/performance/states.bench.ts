@@ -142,7 +142,10 @@ it(`${entityCount} entities: current Websocket event handler`, async ({
                 {} as WebsocketConfig,
                 new EventEmitter(),
             );
-            websocket.onClientStates(makeStates(entityCount));
+            websocket.onEntityStates(
+                new Map(Object.entries(makeStates(entityCount))),
+                { replace: true, changed: new Map() },
+            );
             return websocket;
         };
         const writeOnly = makeWebsocket();
