@@ -159,6 +159,19 @@ describe('ActionController input errors', () => {
         },
     );
 
+    it('calls an action named in any case by its lowercase name', async () => {
+        const { callService, input } = setup({ action: 'Light.Turn_ON' });
+
+        await input();
+
+        expect(callService).toHaveBeenCalledExactlyOnceWith(
+            'light',
+            'turn_on',
+            undefined,
+            {},
+        );
+    });
+
     it('fails on invalid JSON data', async () => {
         const { callService, done, input } = setup({
             config: { data: '{"brightness": }' },

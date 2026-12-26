@@ -17,7 +17,7 @@ import { NodeMessage } from '../../types/nodes';
 import { ActionNode, ActionNodeProperties } from '.';
 import { ActionCallSources, buildActionCall } from './buildActionCall';
 import { Queue, QueueItem } from './const';
-import { FIXED_VALUE, ServiceField } from './shared';
+import { FIXED_VALUE, parseActionName, ServiceField } from './shared';
 
 export default class ActionController extends InputOutputController<
     ActionNode,
@@ -61,7 +61,7 @@ export default class ActionController extends InputOutputController<
             action = render(action);
         }
 
-        const [domain, service] = action.toLowerCase().split('.');
+        const { domain, service } = parseActionName(action);
         if (!domain || !service) {
             throw new InputError([
                 'ha-action.error.invalid_action_format',

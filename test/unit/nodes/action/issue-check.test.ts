@@ -170,4 +170,27 @@ describe('action issueCheck', () => {
             }),
         ]);
     });
+
+    it.each(['Light.Turn_ON', 'light .turn_on ', ' light. turn_on'])(
+        'accepts the known action %j',
+        (action) => {
+            const issues = issueCheck(makeConfig({ action, entityId: [] }));
+
+            expect(issues).toEqual([]);
+        },
+    );
+
+    it.each(['light', 'light.', '.turn_on'])(
+        'reports the action %j as invalid',
+        (action) => {
+            const issues = issueCheck(makeConfig({ action, entityId: [] }));
+
+            expect(issues).toEqual([
+                expect.objectContaining({
+                    type: IssueType.InvalidAction,
+                    identity: action,
+                }),
+            ]);
+        },
+    );
 });

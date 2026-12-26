@@ -8,7 +8,7 @@ import { NodeType } from '../../const';
 import { RED } from '../../globals';
 import { NodeProperties } from '../../types/nodes';
 import { ActionFieldEntry, ActionNodeProperties } from '.';
-import { FIXED_VALUE } from './shared';
+import { FIXED_VALUE, parseActionName } from './shared';
 
 interface Target {
     idsProperty: 'entityId' | 'areaId' | 'deviceId' | 'floorId' | 'labelId';
@@ -72,10 +72,9 @@ export default function issueCheck(config: ActionNodeProperties): Issue[] {
     if (config.action && !isDynamicValue(config.action)) {
         const ha = getHomeAssistant(config);
         const services = ha?.websocket.getServices();
-        const [domain, service] = config.action
-            .toLocaleLowerCase()
-            .split('.')
-            .map((part) => part.trim());
+        const name = parseActionName(config.action);
+        const domain = name.domain.trim();
+        const service = name.service.trim();
         if (!services?.[domain]?.[service]) {
             const message = RED._(
                 'home-assistant.service.issue.invalid_action',
