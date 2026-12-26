@@ -1410,3 +1410,36 @@ describe('values shown as stored', () => {
         },
     );
 });
+
+describe('a label that wraps', () => {
+    it('leaves the description right under the input', async () => {
+        // a value over the maximum adds a warning above the description
+        const { el, widget } = await mount(
+            {
+                selector: { number: { max: 300 } },
+                label: 'Minimum recommended nozzle temperature',
+                description: 'The lowest temperature to print at.',
+            },
+            { f: { type: 'value', value: 999 } },
+        );
+        // the label column of a wide tray: the test viewport is narrow, and
+        // WebKit doesn't always resize it on request
+        const wide = document.createElement('style');
+        wide.textContent = `.line { flex-direction: row !important }
+            .name { flex-basis: 100px !important }`;
+        el.shadowRoot!.append(wide);
+        const rect = (selector: string) =>
+            el.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
+        const input = widget('ha-ws-number-field').getBoundingClientRect();
+        const description = rect('.description');
+        expect(rect('.name').height).toBeGreaterThan(input.height * 2);
+        const warning = rect('.problem.value');
+        expect(warning.top - input.bottom).toBeLessThanOrEqual(4);
+        expect(description.top - warning.bottom).toBeLessThanOrEqual(4);
+        expect(description.left).toBe(input.left);
+        // the label still keeps the next field below it
+        expect(rect('.field').bottom).toBeGreaterThanOrEqual(
+            rect('.name').bottom,
+        );
+    });
+});
