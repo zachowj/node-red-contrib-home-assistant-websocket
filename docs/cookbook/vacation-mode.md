@@ -28,7 +28,7 @@ input_boolean:
 ## Step 2
 
 Create a flow that will automatically change the vacation mode to off if we
-come home. Secondly will send our phone an actionable notification for android asking
+come home. Secondly will send our phone an actionable notification asking
 if we want to turn on vacation mode if we have been gone longer than 24
 hours.
 
@@ -38,7 +38,7 @@ hours.
 
 **Also See**
 
-- [Actionable notifactions subflow for android](./actionable-notifications-subflow-for-android.md)
+- [Actionable notifications subflow](./actionable-notifications-subflow.md)
 
 ## Step 3
 
