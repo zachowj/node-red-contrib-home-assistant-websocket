@@ -70,7 +70,7 @@ describe('Websocket entity state store', function () {
         });
     });
 
-    it('applies rapid messages separately without rebuilding snapshots until read', function () {
+    it('applies rapid messages separately and caches snapshots between reads', function () {
         const loaded = vi.fn();
         eventBus.on(ClientEvent.StatesLoaded, loaded);
         onEntityMessage({ a: { 'sensor.a': fullState('off') } });
@@ -131,6 +131,29 @@ describe('Websocket entity state store', function () {
         expect(observed).toHaveReturnedWith('off');
         expect(websocket.getStates()['sensor.a'].state).toBe('off');
         expect(before['sensor.a'].state).toBe('on');
+    });
+
+    it('clears pending state_changed updates when an incremental subscription update arrives', function () {
+        onEntityMessage({ a: { 'sensor.a': fullState('on') } });
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: {
+                entity_id: 'sensor.a',
+                new_state: {
+                    entity_id: 'sensor.a',
+                    state: 'pending',
+                    attributes: {},
+                },
+            },
+        } as unknown as HassEvent);
+        const pending = websocket.getStates();
+        expect(pending['sensor.a'].state).toBe('pending');
+
+        update('sensor.a', 'off');
+
+        expect(websocket.getState('sensor.a')?.state).toBe('off');
+        expect(websocket.getStates()['sensor.a'].state).toBe('off');
+        expect(pending['sensor.a'].state).toBe('pending');
     });
 
     it('retains the last state during disconnect and replaces it on reconnect', function () {
