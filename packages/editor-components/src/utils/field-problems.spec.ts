@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { fieldRange } from './field-kind.js';
 import {
     dataSets,
     expressionIsBalanced,
@@ -319,5 +320,47 @@ describe('fieldProblems', () => {
                 s: { type: 'value', value: 'a' },
             }),
         ).toEqual([]);
+    });
+
+    it.each([
+        ['in kelvin', { unit: 'kelvin', min: 2000, max: 6500 }, 1999, 6501],
+        ['in mired', { unit: 'mired', min: 200, max: 400 }, 199, 401],
+        ['by the mired keys', { min_mireds: 153, max_mireds: 500 }, 152, 501],
+    ])(
+        'warns of a colour temperature outside its limits %s',
+        (_, config, below, above) => {
+            const field = {
+                name: 'c',
+                label: 'C',
+                selector: { color_temp: config },
+            };
+            const kinds = (value: number) =>
+                fieldProblems(schema(field), {
+                    c: { type: 'value', value },
+                }).map((p) => p.kind);
+            const { min, max } = fieldRange(field.selector);
+            expect(kinds(below)).toEqual(['value']);
+            expect(kinds(above)).toEqual(['value']);
+            expect(kinds(min!)).toEqual([]);
+            expect(kinds(max!)).toEqual([]);
+        },
+    );
+
+    it('checks only the limits a colour temperature has', () => {
+        const kinds = (config: object, value: number) =>
+            fieldProblems(
+                schema({
+                    name: 'c',
+                    label: 'C',
+                    selector: { color_temp: config },
+                }),
+                { c: { type: 'value', value } },
+            ).map((p) => p.kind);
+        expect(kinds({ min: 2000, unit: 'kelvin' }, 1)).toEqual(['value']);
+        expect(kinds({ min: 2000, unit: 'kelvin' }, 99999)).toEqual([]);
+        expect(kinds({ max_mireds: 500 }, 1)).toEqual([]);
+        expect(kinds({ max_mireds: 500 }, 501)).toEqual(['value']);
+        expect(kinds({ unit: 'kelvin' }, 1)).toEqual([]);
+        expect(kinds({ unit: 'kelvin', max_mireds: 500 }, 3000)).toEqual([]);
     });
 });

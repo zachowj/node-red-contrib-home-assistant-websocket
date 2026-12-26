@@ -124,6 +124,18 @@ interface FieldKindRules {
 const noRange = (): FieldRange => ({});
 const noProblem = () => undefined;
 
+/** A number beyond one of the limits its field has. */
+function rangeProblem(
+    value: unknown,
+    { min, max }: FieldRange,
+): 'range' | undefined {
+    if (typeof value !== 'number') return undefined;
+    return (min !== undefined && value < min) ||
+        (max !== undefined && value > max)
+        ? 'range'
+        : undefined;
+}
+
 /** A kind with no range and nothing that can be wrong with its value. */
 const plain = (start: FieldKindRules['start']): FieldKindRules => ({
     start,
@@ -136,10 +148,15 @@ const emptyList = plain(() => []);
 /** A picker that holds one id, or a list of them. */
 const picker = plain((selector) => (isMultiple(selector) ? [] : ''));
 
-/** Kelvin unless the unit says mired; the old mired keys have no unit. */
+/** Mired unless the selector says kelvin, as in Home Assistant. */
+export function colorTempUnit(selector?: FieldSelector): 'mired' | 'kelvin' {
+    return selectorConfig(selector).unit === 'kelvin' ? 'kelvin' : 'mired';
+}
+
+/** The `min_mireds` and `max_mireds` keys stand in only in mired. */
 function colorTempRange(selector?: FieldSelector): FieldRange {
     const config = selectorConfig(selector);
-    const mireds = config.unit !== 'kelvin';
+    const mireds = colorTempUnit(selector) === 'mired';
     return {
         min: (config.min ?? (mireds ? config.min_mireds : undefined)) as
             number | undefined,
@@ -182,14 +199,8 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
             const { min, max } = numberConfig(selector);
             return { min, max };
         },
-        problem: (value, { selector }) => {
-            if (typeof value !== 'number') return undefined;
-            const { min, max } = numberConfig(selector);
-            return (min !== undefined && value < min) ||
-                (max !== undefined && value > max)
-                ? 'range'
-                : undefined;
-        },
+        problem: (value, { selector }) =>
+            rangeProblem(value, numberConfig(selector)),
     },
     text: emptyText,
     text_list: emptyList,
@@ -223,14 +234,13 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     color: plain(() => [255, 255, 255]),
     color_temp: {
         start: (selector) => {
-            const mired = selectorConfig(selector).unit === 'mired';
             const { min } = colorTempRange(selector);
-            // without the unit, the mired keys don't say where to start
-            const own = mired ? min : selectorConfig(selector).min;
-            return typeof own === 'number' ? own : mired ? 153 : 2000;
+            if (typeof min === 'number') return min;
+            return colorTempUnit(selector) === 'mired' ? 153 : 2000;
         },
         range: colorTempRange,
-        problem: noProblem,
+        problem: (value, { selector }) =>
+            rangeProblem(value, colorTempRange(selector)),
     },
     constant: plain((selector) => selectorConfig(selector).value),
     checkboxes: emptyList,

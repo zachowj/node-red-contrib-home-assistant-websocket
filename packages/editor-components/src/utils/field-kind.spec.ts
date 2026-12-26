@@ -26,8 +26,10 @@ describe('startingValue', () => {
             startingValue(field({ color_temp: config }));
         expect(start({ unit: 'mired', min_mireds: 200 })).toBe(200);
         expect(start({ unit: 'kelvin', min_mireds: 200 })).toBe(2000);
-        // with no unit, the mired keys do not move the start
-        expect(start({ min_mireds: 200 })).toBe(2000);
+        // no unit is mired, as in Home Assistant
+        expect(start({ min_mireds: 200 })).toBe(200);
+        expect(start({})).toBe(153);
+        expect(start({ unit: 'kelvin' })).toBe(2000);
     });
 });
 
@@ -93,10 +95,10 @@ describe('valueProblem', () => {
         ).toBe('mediaId');
     });
 
-    it('gives no range problem for a colour temperature', () => {
-        expect(
-            problem({ color_temp: { min: 2000, max: 6500 } }, 1),
-        ).toBeUndefined();
+    it('checks a colour temperature against its range', () => {
+        const selector = { color_temp: { min: 2000, max: 6500 } };
+        expect(problem(selector, 1)).toBe('range');
+        expect(problem(selector, 3000)).toBeUndefined();
     });
 
     it('finds nothing wrong in a field without a kind', () => {

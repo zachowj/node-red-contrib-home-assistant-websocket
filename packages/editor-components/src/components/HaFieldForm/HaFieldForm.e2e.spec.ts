@@ -420,6 +420,16 @@ describe('colour and colour temperature', () => {
         expect(last(changes)?.value).toEqual([255, 0, 0]);
     });
 
+    it.each([
+        ['mired', {}],
+        ['mired', { unit: 'mired' }],
+        ['K', { unit: 'kelvin' }],
+    ])('labels a colour temperature box %s for %o', async (unit, config) => {
+        const { widget } = await mount({ selector: { color_temp: config } });
+        const box = widget('ha-ws-number-field').shadowRoot!;
+        expect(box.querySelector('.unit')!.textContent).toBe(unit);
+    });
+
     it('stores a number for colour temperature, with unit and range', async () => {
         const { widget, input, type, changes } = await mount({
             selector: { color_temp: { min: 2000, max: 6500 } },

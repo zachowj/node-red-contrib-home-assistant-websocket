@@ -321,7 +321,7 @@ describe('starting values of the remaining widgets', () => {
         expect(start({ color_rgb: null })).toEqual([255, 255, 255]);
         expect(start({ color_temp: { min: 2200 } })).toBe(2200);
         expect(start({ color_temp: { unit: 'mired' } })).toBe(153);
-        expect(start({ color_temp: {} })).toBe(2000);
+        expect(start({ color_temp: {} })).toBe(153);
         expect(start({ constant: { value: 'x' } })).toBe('x');
         expect(start({ select: { multiple: true } })).toEqual([]);
         expect(start({ area: { multiple: true } })).toEqual([]);

@@ -28,6 +28,7 @@ import { getHaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import {
+    colorTempUnit,
     fieldKind,
     fieldRange,
     startingValue,
@@ -64,7 +65,6 @@ import {
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
-import { selectorConfig } from '../../utils/selectors.js';
 import {
     fieldSuggestions,
     nameOf,
@@ -598,7 +598,7 @@ export class HaFieldForm extends LitElement {
                         this._onFixed(field, e.detail.value)}
                 ></ha-ws-color-field>`;
             case 'color_temp': {
-                const mired = selectorConfig(field.selector).unit === 'mired';
+                const mired = colorTempUnit(field.selector) === 'mired';
                 const { min, max } = fieldRange(field.selector);
                 return html`<ha-ws-number-field
                     bare

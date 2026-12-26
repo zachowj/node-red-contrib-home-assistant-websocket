@@ -112,7 +112,7 @@ export const SAMPLE_VALUES: SampleTable = {
     duration: () => ({ seconds: 1 }),
     color_rgb: () => [255, 0, 0],
     color_temp: ({ config }) =>
-        config.min ?? (config.unit === 'mired' ? 300 : 3000),
+        config.min ?? (config.unit === 'kelvin' ? 3000 : 300),
     media: () => ({
         media_content_id: 'http://example.com/ha_check.mp3',
         media_content_type: 'music',
