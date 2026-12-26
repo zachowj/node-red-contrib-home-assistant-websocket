@@ -790,7 +790,7 @@ export const CustomTypes: Story = {
 
 // ─── Validation ─────────────────────────────────────────────────────────────
 
-/** Validation errors: invalid number and malformed JSON; JSONata needs Node-RED's parser. */
+/** Validation errors: invalid number, malformed JSON, and invalid JSONata on load. */
 export const Validation: Story = {
     render: () => html`
         <div
@@ -827,7 +827,7 @@ export const Validation: Story = {
                 <label
                     style="display: block; margin-bottom: 4px; font-weight: bold;"
                 >
-                    JSONata (parser unavailable in Storybook — no error):
+                    JSONata (unbalanced brackets — shows error on load):
                 </label>
                 <ha-ws-typed-input
                     .types=${['jsonata']}
@@ -843,19 +843,12 @@ export const Validation: Story = {
             typedInput(canvasElement, i),
         );
 
-        await step(
-            'invalid number and JSON show errors without a JSONata parser',
-            async () => {
-                for (const el of [num, json]) {
-                    await waitFor(() =>
-                        expect(errorTooltip(el)).not.toBeNull(),
-                    );
-                    await expect(el.validate()).toBe(false);
-                }
-                expect(errorTooltip(jsonata)).toBeNull();
-                await expect(jsonata.validate()).toBe(true);
-            },
-        );
+        await step('invalid initial values show an error on load', async () => {
+            for (const el of [num, json, jsonata]) {
+                await waitFor(() => expect(errorTooltip(el)).not.toBeNull());
+                await expect(el.validate()).toBe(false);
+            }
+        });
 
         await step(
             'fixing the JSON clears its error and leaves the others',

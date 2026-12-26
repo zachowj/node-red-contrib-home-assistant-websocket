@@ -73,6 +73,7 @@
     "font-awesome": "4.7.0",
     "jquery": "^3.8.0",
     "jsdom": "^29.1.1",
+    "jsonata": "2.3.0",
     "playwright": "^1.66.1",
     "storybook": "^11.0.7",
     "typescript": "^6.0.3",

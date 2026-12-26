@@ -871,6 +871,18 @@ export const DynamicSources: Story = {
             bad_jsonata: { type: 'jsonata', value: 'payload.(level' },
         },
     },
+    play: async ({ canvasElement }) => {
+        const el = form(canvasElement);
+        await ready(el);
+        await waitFor(() =>
+            expect(
+                shadow<HTMLElement>(
+                    el,
+                    '.problem.expression',
+                ).textContent?.trim(),
+            ).toBe('Invalid expression'),
+        );
+    },
 };
 
 export const Sections: Story = {

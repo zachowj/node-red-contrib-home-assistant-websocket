@@ -3,6 +3,7 @@ import './node-red-theme.css';
 import '../src/styles/nrwc-variables.css';
 
 import type { Preview } from '@storybook/web-components-vite';
+import jsonata from 'jsonata';
 
 import { installRedTranslate } from '../src/test-helpers/red-i18n.js';
 
@@ -190,6 +191,9 @@ function applyContextPreset(presetKey: string) {
 }
 
 installRedTranslate();
+
+// Node-RED exposes JSONata's parser here, which typed inputs use to validate expressions
+(window as { jsonata?: typeof jsonata }).jsonata = jsonata;
 
 // The context endpoint, which the typed input reads through jQuery
 (window as { jQuery?: unknown }).jQuery ??= {
