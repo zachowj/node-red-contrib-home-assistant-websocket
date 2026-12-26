@@ -358,6 +358,52 @@ test('action without target support hides an empty target list', async ({
     await expect(editor.locator('#target-list')).toBeHidden();
 });
 
+test('action without target support keeps the row of its last removed target', async ({
+    editor,
+}) => {
+    const services = { light: { turn_on: { fields: {} } } };
+    await seedCommsStores(editor);
+    await publishServices(editor, services);
+    await openNode(editor, 'action-dynamic-target');
+    const targets = editor.locator('#target-list');
+    const remove = targets.getByRole('button', { name: 'Remove' });
+    await expect(remove).toHaveCount(2);
+    await remove.first().click();
+    await remove.first().click();
+    await expect(remove).toHaveCount(0);
+    await expect(targets).toBeVisible();
+    await publishServices(editor, services);
+    await expect(targets).toBeVisible();
+    // the next pick takes the empty row away
+    const action = editor.locator('#ha-action');
+    await publishServices(editor, {
+        ...services,
+        homeassistant: { restart: { fields: {} } },
+    });
+    await action.locator('.field').click();
+    await action.getByRole('option', { name: /homeassistant.restart/ }).click();
+    await expect(targets).toBeHidden();
+});
+
+test('action keeps showing a target added before the action turned out to take none', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, { light: {} });
+    await openNode(editor, 'action-default');
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await entity.locator('.field').click();
+    await entity.getByRole('option', { name: /Front door/ }).click();
+    await publishServices(editor, {
+        light: { turn_on: { fields: { effect: { selector: { text: {} } } } } },
+    });
+    await expect(editor.locator('#include-effect')).toBeVisible();
+    await expect(targets).toBeVisible();
+});
+
 test('action can be cleared with the mouse', async ({ editor }) => {
     await openNode(editor, 'action-default');
     await editor
@@ -389,6 +435,49 @@ data:
   brightness_pct: 80
   effect: "{{ x }}"
 `;
+
+test('action form is given nothing new by a push that changes nothing', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-targets');
+    await expect(editor.locator('#include-brightness_pct')).toBeVisible();
+    const unchanged = await editor.evaluate(async (services) => {
+        const form = document.getElementById('action-fields') as any;
+        const targets = document.getElementById('target-list') as any;
+        const given = () => [
+            form.schema,
+            form.dataKeys,
+            form.entityIds,
+            targets.allowedIds,
+        ];
+        const before = given();
+        (window as any).e2eComms.socket.dispatchEvent(
+            new MessageEvent('message', {
+                data: JSON.stringify([
+                    {
+                        topic: 'homeassistant/services/e2e-server',
+                        data: services,
+                    },
+                    {
+                        topic: 'homeassistant/entity/e2e-server',
+                        data: [
+                            {
+                                entity_id: 'sensor.kitchen_temperature',
+                                state: '99',
+                                attributes: {},
+                            },
+                        ],
+                    },
+                ]),
+            }),
+        );
+        await form.updateComplete;
+        return given().map((value, i) => value === before[i]);
+    }, LIGHT_SERVICES);
+    expect(unchanged).toEqual([true, true, true, true]);
+});
 
 test('action imports a pasted step into an empty node', async ({ editor }) => {
     await seedCommsStores(editor);

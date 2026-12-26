@@ -38,18 +38,18 @@ export interface ConvertContext {
     jsonata?: Jsonata;
 }
 
+/**
+ * Why Data stays as it is. `parse`, `parseJsonata`: it isn't JSON, or isn't
+ * JSONata. `notObject`: the expression isn't a plain object literal. `assigns`:
+ * it assigns a variable, which another value may read. `nothing`: no key can
+ * move.
+ */
+export type ConvertStop =
+    'parse' | 'parseJsonata' | 'notObject' | 'assigns' | 'nothing';
+
 export type ConvertResult =
     | { ok: true; fields: FieldValue; data: string }
-    /**
-     * `parse`, `parseJsonata`: Data isn't JSON, or isn't JSONata. `notObject`:
-     * the expression isn't a plain object literal. `assigns`: it assigns a
-     * variable, which another value may read. `nothing`: no key can move.
-     */
-    | {
-          ok: false;
-          reason:
-              'parse' | 'parseJsonata' | 'notObject' | 'assigns' | 'nothing';
-      };
+    | { ok: false; reason: ConvertStop };
 
 /** The Data being moved, and what deciding about each of its keys takes. */
 interface Move extends ConvertContext {
