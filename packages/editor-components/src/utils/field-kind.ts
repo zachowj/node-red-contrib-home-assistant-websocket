@@ -6,6 +6,9 @@ import {
     DEFAULT_DURATION_UNIT,
     DURATION_UNITS,
     type DurationUnit,
+    isDateText,
+    isDatetimeText,
+    isTimeText,
     rgbToHex,
 } from './field-values.js';
 import {
@@ -183,6 +186,12 @@ const plain = (
 });
 
 const emptyText = plain(() => '', string);
+/** A box that shows only the text `test` passes, and no text at all. */
+const dateTime = (test: (text: string) => boolean) =>
+    plain(
+        () => '',
+        only((value) => isString(value) && (value === '' || test(value))),
+    );
 /** A picker that holds one id, or a list of them. */
 const picker = plain(
     (selector) => (isMultiple(selector) ? [] : ''),
@@ -270,9 +279,9 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     },
     combobox: emptyText,
     entity: picker,
-    date: emptyText,
-    time: emptyText,
-    datetime: emptyText,
+    date: dateTime(isDateText),
+    time: dateTime(isTimeText),
+    datetime: dateTime(isDatetimeText),
     duration: {
         start: () => ({ [DEFAULT_DURATION_UNIT]: 0 }),
         accepts: only(

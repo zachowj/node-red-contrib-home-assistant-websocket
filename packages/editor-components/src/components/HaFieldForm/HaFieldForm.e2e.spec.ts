@@ -1310,3 +1310,26 @@ describe('accepted values', () => {
             .toBe(true);
     });
 });
+
+// the other way round: a rejected date or time is one the box can't show
+describe('rejected dates and times', () => {
+    const rows = (['date', 'time', 'datetime'] as const).flatMap((kind) =>
+        FIELD_KIND_SAMPLES[kind].flatMap(({ selector, rejected }) =>
+            rejected
+                .filter((value) => typeof value === 'string')
+                .map((value) => ({
+                    selector,
+                    value,
+                    name: `${kind} ${JSON.stringify(value)}`,
+                })),
+        ),
+    );
+
+    it.each(rows)('leaves $name blank', async ({ selector, value }) => {
+        const { input } = await mount(
+            { selector },
+            { f: { type: 'value', value } },
+        );
+        expect(input('ha-ws-datetime-field').value).toBe('');
+    });
+});

@@ -154,6 +154,7 @@ These keys stay in data:
 - A string for a number field that isn't a number, or would be written differently as one, such as `"50.0"`.
 - A value that isn't one of a dropdown's options, unless it takes custom values.
 - A value of another type than the field takes, such as a number for a text field.
+- A date, time or date-time that its box can't show, such as `tomorrow`, `5pm` or `2026-02-31`. The boxes show a date as `2026-03-04`, a time as `17:00` or `17:00:00` and a date-time as `2026-03-04 17:00:00`.
 - A list holding one item for a field the action takes a single value for, such as `chat_id` of `telegram_bot.delete_message`.
 - `media` together with `media_content_id` or `media_content_type`.
 

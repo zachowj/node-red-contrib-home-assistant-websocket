@@ -133,6 +133,33 @@ export function toDatetimeLocal(value: unknown): string {
     return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(text) ? text : '';
 }
 
+/** A day of the calendar, written as a date input takes it. */
+export function isDateText(text: string): boolean {
+    const parts = /^(\d{4,})-(\d{2})-(\d{2})$/.exec(text);
+    if (!parts) return false;
+    const [year, month, day] = parts.slice(1).map(Number);
+    // `Date` rolls an impossible day over, and ends where Chromium and WebKit
+    // end their date inputs
+    const date = new Date(0);
+    date.setUTCFullYear(year, month - 1, day);
+    return (
+        year > 0 &&
+        date.getUTCMonth() === month - 1 &&
+        date.getUTCDate() === day
+    );
+}
+
+/** A time of day a time input shows: `HH:MM`, maybe seconds and a fraction. */
+export function isTimeText(text: string): boolean {
+    return /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,3})?)?$/.test(text);
+}
+
+/** A date and time the datetime box shows: four-digit year, no fraction. */
+export function isDatetimeText(text: string): boolean {
+    const [date, time = ''] = toDatetimeLocal(text).split('T');
+    return isDateText(date) && isTimeText(time);
+}
+
 export type StructuredResult = { ok: true; value: unknown } | { ok: false };
 
 /**
