@@ -6,6 +6,7 @@ import { mock } from 'vitest-mock-extended';
 import { IdSelectorType } from '../../../../src/common/const';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
 import WatchedEntities from '../../../../src/common/watchedEntities/WatchedEntities';
+import { entity, seed } from '../../../helpers/controllerTestUtils';
 
 const STATE_CHANGED = 'ha_events:state_changed';
 
@@ -91,6 +92,15 @@ describe('WatchedEntities', () => {
         ['a regex', { regex: ['a'] }, false],
     ])('isEmpty with %s', (_name, lists, expected) => {
         expect(watched(lists).isEmpty).toBe(expected);
+    });
+
+    it('treats a list or an ID missing from the stored config as blank', () => {
+        const entities = new WatchedEntities({
+            [IdSelectorType.Entity]: [undefined, 'light.a'],
+        } as any);
+
+        expect(entities.singleEntityId).toBe('light.a');
+        expect(new WatchedEntities({} as any).isEmpty).toBe(true);
     });
 
     it('lists each regex that does not compile once', () => {
@@ -209,5 +219,44 @@ describe('WatchedEntities', () => {
                 expect(other).toHaveBeenCalledTimes(2);
             },
         );
+    });
+
+    describe('currentStates', () => {
+        const states = {
+            'light.a': entity('light.a', 'on'),
+            'light.b': entity('light.b', 'off'),
+            'sensor.c': entity('sensor.c', '1'),
+        };
+
+        function currentStates(lists: Parameters<typeof watched>[0]) {
+            const { homeAssistant, websocket } = seed(states);
+            const getStates = vi.spyOn(websocket, 'getStates');
+            const ids = watched(lists)
+                .currentStates(homeAssistant)
+                .map(({ entity_id: id }) => id);
+
+            return { getStates, ids };
+        }
+
+        it('reads only the listed IDs, in list order', () => {
+            const { getStates, ids } = currentStates({
+                entity: ['sensor.c', 'light.gone', ' light.a', 'sensor.c'],
+                regex: ['['],
+            });
+
+            expect(ids).toEqual(['sensor.c', 'light.a']);
+            expect(getStates).not.toHaveBeenCalled();
+        });
+
+        it('scans all states once, in their order, with a substring or regex', () => {
+            const { getStates, ids } = currentStates({
+                entity: ['sensor.c'],
+                substring: ['.b'],
+                regex: ['^light'],
+            });
+
+            expect(ids).toEqual(['light.a', 'light.b', 'sensor.c']);
+            expect(getStates).toHaveBeenCalledOnce();
+        });
     });
 });

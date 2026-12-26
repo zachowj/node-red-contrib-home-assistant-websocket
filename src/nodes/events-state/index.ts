@@ -1,11 +1,12 @@
 import type { ConditionGroup } from '../../common/conditions/types';
-import { IdSelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ConfigError from '../../common/errors/ConfigError';
 import ClientEvents from '../../common/events/ClientEvents';
 import EventsStatus from '../../common/status/EventStatus';
 import { StatusColor, StatusShape } from '../../common/status/Status';
+import outputInitially from '../../common/watchedEntities/outputInitially';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
+import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -16,7 +17,6 @@ import {
     BaseNodeProperties,
     OutputProperty,
 } from '../../types/nodes';
-import { startListeners } from './events';
 import EventsStateController from './EventsStateController';
 
 export interface EventsStateNodeProperties extends BaseNodeProperties {
@@ -48,14 +48,16 @@ export default function eventsStateNode(
 
     this.config = migrate(config);
 
-    if (
-        !this.config?.entities[IdSelectorType.Entity]?.length &&
-        !this.config?.entities[IdSelectorType.Substring]?.length &&
-        !this.config?.entities[IdSelectorType.Regex]?.length
-    ) {
-        const error = new ConfigError(
-            'server-state-changed.error.entity_required',
-        );
+    const entities = new WatchedEntities(this.config.entities);
+    const { invalidRegexes } = entities;
+    const invalidRegexError = (regex: string) =>
+        new ConfigError(['home-assistant.error.invalid_regex', { regex }]);
+
+    if (entities.isEmpty) {
+        const error =
+            invalidRegexes.length > 0
+                ? invalidRegexError(invalidRegexes.join(', '))
+                : new ConfigError('server-state-changed.error.entity_required');
         this.status({
             fill: StatusColor.Red,
             shape: StatusShape.Ring,
@@ -90,5 +92,24 @@ export default function eventsStateNode(
     });
     controller.setExposeAsConfigNode(exposeAsConfigNode);
 
-    startListeners(clientEvents, controller, homeAssistant, this, status);
+    if (invalidRegexes.length > 0) {
+        invalidRegexes.forEach((regex) => this.error(invalidRegexError(regex)));
+        status.setError();
+    }
+
+    entities.watch(clientEvents, (evt) =>
+        controller.onHaEventsStateChanged(evt),
+    );
+
+    if (this.config.outputInitially) {
+        outputInitially({
+            clientEvents,
+            entities,
+            handler: (evt) => controller.onHaEventsStateChanged(evt, true),
+            homeAssistant,
+            node: this,
+            state: exposeAsConfigNode?.state,
+            status,
+        });
+    }
 }

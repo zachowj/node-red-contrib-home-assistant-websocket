@@ -16,6 +16,10 @@ Example:
 - `^light.*` (regex) listens for state changes of all entities that start with `light.`
 - `light` (substring) listens for state changes of all entities that contain `light` in the entity ID
 
+Spaces around an entity ID, blank entries, and repeated entries are ignored. At least one entry has to be left, or the node reports an error and doesn't start.
+
+An invalid regex is reported as an error when the flow is deployed, and the node listens for the other entries. If there are no other entries, the node doesn't start.
+
 ### Conditions
 
 - Type: `condition tree`
@@ -70,7 +74,7 @@ A list of possible states that will be ignored.
 
 - Type: `boolean`
 
-Output once on startup/deploy
+Output the current state of each entity once on startup/deploy. Entities that don't exist are skipped. If the node lists only entity IDs, the messages are sent in the order of the list.
 
 <!-- @include: @snippets/node/expose-as.md -->
 

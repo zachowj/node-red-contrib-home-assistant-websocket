@@ -1,5 +1,3 @@
-import { HassEntityStates } from 'home-assistant-js-websocket';
-
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
 import { hasConditions } from '../../common/conditions/hasConditions';
 import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
@@ -9,11 +7,7 @@ import OutputController, {
 import ConfigError from '../../common/errors/ConfigError';
 import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import { Provides } from '../../common/services/TypedInputService';
-import {
-    getTimeInMilliseconds,
-    getWaitStatusText,
-    shouldIncludeEvent,
-} from '../../helpers/utils';
+import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import {
     DeepReadonly,
     HassStateChangedEvent,
@@ -73,18 +67,6 @@ export default class EventsStateController extends ExposeAsController {
     #isEventValid(evt: DeepReadonly<HassStateChangedEvent>) {
         const oldState = evt.event?.old_state?.state;
         const newState = evt.event?.new_state?.state;
-
-        const valid = Object.entries(this.node.config.entities).some(
-            ([type, ids]) => {
-                return ids?.some((id) =>
-                    shouldIncludeEvent(evt.entity_id, id, type),
-                );
-            },
-        );
-
-        if (!valid) {
-            return false;
-        }
 
         if (
             (this.node.config.ignorePrevStateNull && !evt.event.old_state) ||
@@ -233,31 +215,5 @@ export default class EventsStateController extends ExposeAsController {
 
         this.status.setSuccess(statusMessage);
         this.node.send([message, null]);
-    }
-
-    public onDeploy() {
-        const entities = this.homeAssistant.websocket.getStates();
-        this.onStatesLoaded(entities);
-    }
-
-    onStatesLoaded(entities: HassEntityStates) {
-        if (!this.isEnabled) return;
-
-        for (const entityId in entities) {
-            const eventMessage = {
-                event_type: 'state_changed',
-                entity_id: entityId,
-                event: {
-                    entity_id: entityId,
-                    old_state: entities[entityId],
-                    new_state: entities[entityId],
-                },
-            };
-
-            this.onHaEventsStateChanged(
-                eventMessage as HassStateChangedEvent,
-                true,
-            );
-        }
     }
 }
