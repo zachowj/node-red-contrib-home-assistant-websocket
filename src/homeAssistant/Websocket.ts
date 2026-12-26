@@ -804,8 +804,6 @@ export default class Websocket {
         const results = await this.send<HassDeviceActions>({
             type: 'device_automation/action/list',
             device_id: deviceId,
-        }).catch((e) => {
-            throw e;
         });
 
         return results;
@@ -819,8 +817,6 @@ export default class Websocket {
         const results = await this.send<HassDeviceCapabilitiesResponse>({
             type: 'device_automation/action/capabilities',
             action,
-        }).catch((e) => {
-            throw e;
         });
 
         return results.extra_fields;
@@ -832,8 +828,6 @@ export default class Websocket {
         const results = await this.send<HassDeviceTriggers>({
             type: 'device_automation/trigger/list',
             device_id: deviceId,
-        }).catch((e) => {
-            throw e;
         });
 
         return results;
@@ -847,8 +841,6 @@ export default class Websocket {
         const results = await this.send<HassDeviceCapabilitiesResponse>({
             type: 'device_automation/trigger/capabilities',
             trigger,
-        }).catch((e) => {
-            throw e;
         });
 
         return results.extra_fields;

@@ -9,6 +9,7 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ClientEvents from '../../../src/common/events/ClientEvents';
+import { NO_VERSION } from '../../../src/const';
 import { Credentials } from '../../../src/homeAssistant';
 import Websocket, {
     ClientEvent,
@@ -510,5 +511,171 @@ describe('Websocket ready events', function () {
         await flushEvents();
 
         expect(ready).toHaveBeenCalledOnce();
+    });
+});
+
+describe('Websocket ignored messages', function () {
+    let eventBus: EventEmitter;
+    let websocket: Websocket;
+
+    beforeEach(function () {
+        eventBus = new EventEmitter();
+        websocket = new Websocket({} as WebsocketConfig, eventBus);
+    });
+
+    it('keeps the last services when an empty update arrives', function () {
+        const onServices = vi.fn();
+        const services = { light: {} };
+        websocket.onClientServices(services);
+        eventBus.on('services_updated', onServices);
+
+        websocket.onClientServices({});
+
+        expect(websocket.getServices()).toEqual(services);
+        expect(onServices).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        { name: 'an event without data', event: { event_type: 'my_event' } },
+        {
+            name: 'a state_changed event without new_state',
+            event: {
+                event_type: 'state_changed',
+                data: { entity_id: 'sensor.a', new_state: null },
+            },
+        },
+    ])('drops $name', function ({ event }) {
+        const onAll = vi.fn();
+        eventBus.on('ha_events:all', onAll);
+        const state = entity('sensor.a', 'on');
+        websocket.states = {
+            'sensor.a': state,
+        } as unknown as HassEntityStates;
+
+        websocket.onClientEvents(event as unknown as HassEvent);
+
+        expect(onAll).not.toHaveBeenCalled();
+        expect(websocket.getState('sensor.a')).toBe(state);
+    });
+});
+
+describe('Websocket integration unloading', function () {
+    it('forgets the integration version', function () {
+        const eventBus = new EventEmitter();
+        const websocket = new Websocket({} as WebsocketConfig, eventBus);
+        websocket.createIntegrationEvent('loaded', '5.1.0');
+        const onIntegration = vi.fn();
+        eventBus.on('integration', onIntegration);
+
+        websocket.createIntegrationEvent('unloaded');
+
+        expect(websocket.integrationVersion).toBe(NO_VERSION);
+        expect(onIntegration).toHaveBeenCalledExactlyOnceWith('unloaded');
+    });
+});
+
+describe('Websocket tag list', function () {
+    const tags = [{ id: 'abc', name: 'Front door' }];
+    let websocket: Websocket;
+    let sendMessagePromise: ReturnType<typeof vi.fn>;
+
+    beforeEach(function () {
+        websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
+        websocket.connectionState = ClientState.Connected;
+        sendMessagePromise = vi.fn().mockResolvedValue(tags);
+        websocket.client = { sendMessagePromise } as unknown as Connection;
+    });
+
+    it('fetches the tags and finds them by id', async function () {
+        await expect(websocket.updateTagList()).resolves.toEqual(tags);
+
+        expect(sendMessagePromise).toHaveBeenCalledExactlyOnceWith({
+            type: 'tag/list',
+        });
+        expect(websocket.getTag('abc')).toEqual(tags[0]);
+    });
+
+    it('returns no tags when the first fetch fails', async function () {
+        sendMessagePromise.mockRejectedValue(new Error('unknown command'));
+
+        await expect(websocket.updateTagList()).resolves.toEqual([]);
+        expect(websocket.getTag('abc')).toBeUndefined();
+    });
+
+    it('keeps the last tags when a later fetch fails', async function () {
+        await websocket.updateTagList();
+        sendMessagePromise.mockRejectedValue(new Error('timeout'));
+
+        await expect(websocket.updateTagList()).resolves.toEqual(tags);
+    });
+});
+
+describe('Websocket device automation', function () {
+    const methods = [
+        'getDeviceActions',
+        'getDeviceActionCapabilities',
+        'getDeviceTriggers',
+        'getDeviceTriggerCapabilities',
+    ] as const;
+    let websocket: Websocket;
+    let sendMessagePromise: ReturnType<typeof vi.fn>;
+
+    beforeEach(function () {
+        websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
+        websocket.connectionState = ClientState.Connected;
+        sendMessagePromise = vi.fn();
+        websocket.client = { sendMessagePromise } as unknown as Connection;
+    });
+
+    it.each(methods)(
+        '%s returns nothing without an argument',
+        async function (method) {
+            await expect(
+                websocket[method](undefined as never),
+            ).resolves.toEqual([]);
+            expect(sendMessagePromise).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each(methods)(
+        '%s returns nothing when disconnected',
+        async function (method) {
+            websocket.connectionState = ClientState.Disconnected;
+
+            await expect(websocket[method]('abc' as never)).resolves.toEqual(
+                [],
+            );
+            expect(sendMessagePromise).not.toHaveBeenCalled();
+        },
+    );
+
+    it.each(methods)(
+        '%s rejects with the error from Home Assistant',
+        async function (method) {
+            const error = { code: 'not_found', message: 'Unknown device' };
+            sendMessagePromise.mockRejectedValue(error);
+
+            await expect(websocket[method]('abc' as never)).rejects.toBe(error);
+        },
+    );
+});
+
+describe('Websocket without a connection', function () {
+    let websocket: Websocket;
+
+    beforeEach(function () {
+        websocket = new Websocket({} as WebsocketConfig, new EventEmitter());
+    });
+
+    it('has no floors, labels or tags', function () {
+        expect(websocket.getFloors()).toEqual([]);
+        expect(websocket.getLabels()).toEqual([]);
+        expect(websocket.getTag('abc')).toBeUndefined();
+    });
+
+    it('refuses to send', function () {
+        expect(() => websocket.send({ type: 'test' })).toThrow(
+            'Client is not connected',
+        );
     });
 });

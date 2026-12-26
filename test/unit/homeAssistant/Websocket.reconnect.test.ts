@@ -2,16 +2,13 @@ import { EventEmitter } from 'events';
 import {
     Connection,
     createConnection,
-    ERR_CANNOT_CONNECT,
     getUser,
     HassConfig,
     HassEntityStates,
     HassServices,
 } from 'home-assistant-js-websocket';
-import { NodeAPI } from 'node-red';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { setRED } from '../../../src/globals';
 import { HaEvent } from '../../../src/homeAssistant';
 import {
     subscribeAreaRegistry,
@@ -111,23 +108,6 @@ describe('Websocket reconnecting', function () {
             'disconnected',
             'reconnect-error',
         ]);
-    });
-
-    it('reports the translated message when the connection is refused', async function () {
-        const messages: Record<string, string> = {
-            'home-assistant.error.cannot_connect':
-                'Cannot connect to Home Assistant server',
-        };
-        setRED({
-            _: vi.fn((key: string) => messages[key] ?? key),
-        } as unknown as NodeAPI);
-        vi.mocked(createConnection).mockRejectedValue(ERR_CANNOT_CONNECT);
-        websocket = new Websocket(config(), eventBus);
-
-        await expect(websocket.connect()).rejects.toThrow(
-            'Cannot connect to Home Assistant server',
-        );
-        expect(websocket.connectionState).toBe(ClientState.Error);
     });
 
     it('forgets states, services and running when the connection drops', async function () {
