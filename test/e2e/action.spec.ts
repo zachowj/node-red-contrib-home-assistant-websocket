@@ -180,6 +180,26 @@ test('action data follows its type', async ({ editor }) => {
     await data.locator('.type-select button').click();
     await data.getByRole('option', { name: 'JSON', exact: true }).click();
     await expect(tags).toBeVisible();
+    await data.locator('.type-select button').click();
+    await data.getByRole('option', { name: 'expression' }).click();
+    await expect(tags).toBeHidden();
+});
+
+test('action offers alternate tags once an import makes Data JSON', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await openAdvanced(editor);
+    const tags = editor.locator('#mustacheAltTags');
+    await expect(tags).toBeHidden();
+    await editor.locator('#ha-action-import').click();
+    const dialog = editor.locator('dialog.ha-action-import');
+    await dialog.getByRole('textbox').fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Close' }).click();
+    await expect(tags).toBeVisible();
 });
 
 test('action shows the fields of its action and saves the ones included', async ({
@@ -559,6 +579,8 @@ test('action keeps JSONata data on import and lists what it left out', async ({
     await expect(dialog).toContainText('Your JSONata data was kept');
     await expect(dialog).toContainText('effect');
     await dialog.getByRole('button', { name: 'Close' }).click();
+    await openAdvanced(editor);
+    await expect(editor.locator('#mustacheAltTags')).toBeHidden();
     await done(editor);
     expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
         action: 'light.turn_on',

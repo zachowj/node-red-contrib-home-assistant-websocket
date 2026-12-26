@@ -262,6 +262,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const convertButton = element<HTMLButtonElement>('ha-action-convert');
         const convertReason = element('ha-action-convert-reason');
         const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
+        const altTagsRow = element('mustacheAltTags');
         // under the picker: what the action does, then a "?" to the
         // integration's documentation
         const info = element('ha-action-info');
@@ -354,6 +355,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                     : '',
             );
 
+            show(altTagsRow, inputs.dataType === TypedInputTypes.JSON);
             const name = parseActionName(inputs.action);
             updateLabels(fields.serverId, name);
             updateInfo(fields.serverId, name, view.service);
@@ -436,13 +438,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 apply: applyImport,
             }),
         );
-        const updateDataType = () =>
-            $('#mustacheAltTags').toggle(
-                $('#node-input-dataType').val() === TypedInputTypes.JSON,
-            );
-        data.addEventListener('change', updateDataType);
-        updateDataType();
-
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',
             'results',
