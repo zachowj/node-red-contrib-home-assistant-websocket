@@ -113,7 +113,7 @@ Not supported, by choice: the number slider mode, the `list` and `box` modes of 
 
 A source that gives no value (a missing path, an empty expression, an unset environment variable) leaves the field out of the call. An empty string is sent.
 
-When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
+When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A target is not fixed when it is a template (`{{payload.id}}`), an environment variable (`${LIGHT}`) or the entity `all`; with any of these among the targets, every field shows. A field you have included stays visible, with a note, and is still sent.
 
 A stored fixed value that its field can't show, such as `"00:05:00"` in a duration field or `"on"` in a boolean field, gets a warning that quotes the value and says how to replace it. Untick an optional field to stop sending it. Otherwise the value is kept and sent as it is, and the node stays valid.
 

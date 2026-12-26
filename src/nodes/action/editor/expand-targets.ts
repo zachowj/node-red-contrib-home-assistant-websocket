@@ -1,10 +1,16 @@
+import { isDynamicValue } from '@ha-websocket/editor-components/dynamic-value';
+
 import type { FixedTargets } from '../shared';
 import type { TargetRegistries } from './target-filter';
 
+/** The entity target that names every entity. */
+const ALL_ENTITIES = 'all';
+
 /**
- * The entity ids a set of fixed targets stands for: the entities themselves,
+ * The entity ids a set of targets stands for: the entities themselves,
  * and the entities of the devices, areas, floors and labels, found through the
  * registries as Home Assistant does. `undefined` when nothing is targeted.
+ * Dynamic targets and `all` name no entity here, so they are left out.
  */
 export function expandTargets(
     targets: FixedTargets,
@@ -33,7 +39,9 @@ export function expandTargets(
     }
     const deviceArea = new Map(devices.map((d) => [d.id, d.area_id]));
 
-    const ids = new Set(entity);
+    const ids = new Set(
+        entity.filter((id) => id !== ALL_ENTITIES && !isDynamicValue(id)),
+    );
     for (const e of entityRegistry) {
         // an entity with its own area follows that area, not its device's
         const areaId = e.area_id ?? deviceArea.get(e.device_id ?? '');
@@ -46,4 +54,15 @@ export function expandTargets(
         }
     }
     return [...ids];
+}
+
+/**
+ * Whether the targets name particular entities. A dynamic target is only filled
+ * in when the node runs, and `all` stands for every entity.
+ */
+export function allTargetsFixed(targets: FixedTargets): boolean {
+    return (
+        !targets.entity?.includes(ALL_ENTITIES) &&
+        !Object.values(targets).flat().some(isDynamicValue)
+    );
 }

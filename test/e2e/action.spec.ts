@@ -702,3 +702,37 @@ test('action suggests config entries by title and stores the id', async ({
         actionFields: { entry: { type: 'value', value: 'e1' } },
     });
 });
+
+test('action shows every field while a target is dynamic', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: {
+                    effect: {
+                        name: 'Effect',
+                        filter: { supported_features: [4] },
+                        selector: { text: {} },
+                    },
+                    transition: { selector: { number: {} } },
+                },
+                target: {},
+            },
+        },
+    });
+    // a template, then a sensor that doesn't support the effect
+    await openNode(editor, 'action-dynamic-target');
+    const form = editor.locator('#action-fields');
+    await expect(form.locator('#include-transition')).toBeVisible();
+    await expect(form.locator('#include-effect')).toBeVisible();
+    // with only the sensor left, the field is filtered again
+    await editor
+        .locator('#target-list')
+        .getByRole('button', { name: 'Remove' })
+        .first()
+        .click();
+    await expect(form.locator('#include-effect')).toHaveCount(0);
+    await expect(form.locator('#include-transition')).toBeVisible();
+});
