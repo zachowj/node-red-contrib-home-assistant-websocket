@@ -11,6 +11,7 @@ import {
 import { FIELD_KIND_SAMPLES } from './field-kind-samples.js';
 import { fieldProblems } from './field-problems.js';
 import type { FieldDef, FieldSelector } from './field-schema.js';
+import { isEmpty } from './selectors.js';
 
 const field = (
     selector: FieldSelector,
@@ -151,6 +152,15 @@ describe('accepts', () => {
         it('takes nothing else', () => {
             const rejected = [...row.rejected, null, undefined];
             expect(rejected.filter((v) => stored(v) !== undefined)).toEqual([]);
+        });
+
+        it('has one warning on a stored value it does not take', () => {
+            const kinds = row.rejected
+                .filter((v) => !isEmpty(v))
+                .map((v) => wrong(of, v).map((p) => p.kind));
+            // the form shows such a media value read-only, and says so itself
+            const expected = row.kind === 'media' ? [] : ['value'];
+            expect(kinds).toEqual(kinds.map(() => expected));
         });
 
         it('takes its own starting value, with nothing wrong', () => {

@@ -115,7 +115,14 @@ export interface FieldRange {
 
 /** What can be wrong with a fixed value, named after its message. */
 export type ValueProblem =
-    'range' | 'negative' | 'structured' | 'option' | 'mediaId' | 'mediaType';
+    | 'range'
+    | 'negative'
+    | 'structured'
+    | 'option'
+    | 'mediaId'
+    | 'mediaType'
+    // the control can't show the value, and no problem above says why
+    | 'value';
 
 /** The rules of one field kind. */
 interface FieldKindRules {
@@ -124,7 +131,10 @@ interface FieldKindRules {
     /** The value to store for a `value` other than `null`, or `undefined`. */
     accepts(value: unknown, selector?: FieldSelector): unknown;
     range(selector?: FieldSelector): FieldRange;
-    /** For a value that isn't empty; a media value may be. */
+    /**
+     * What the kind says about a value. It isn't empty, though a media value
+     * may be.
+     */
     problem(
         value: unknown,
         field: FieldDef,
@@ -434,11 +444,16 @@ export function accepts(
     return rules ? rules.accepts(value, selector) : value;
 }
 
-/** What is wrong with a fixed value of the field. */
+/**
+ * What is wrong with a fixed value of the field, one thing at most. An empty
+ * value is never one the field can't show.
+ */
 export function valueProblem(
     field: FieldDef,
     value: unknown,
     dataKeys: readonly string[] = [],
 ): ValueProblem | undefined {
-    return rulesOf(field.selector)?.problem(value, field, dataKeys);
+    const problem = rulesOf(field.selector)?.problem(value, field, dataKeys);
+    if (problem || isEmpty(value)) return problem;
+    return accepts(field, value) === undefined ? 'value' : undefined;
 }

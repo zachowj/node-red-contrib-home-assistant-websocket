@@ -165,6 +165,7 @@
       "setInData": "Set in Data",
       "problem": {
         "required": "Required",
+        "value": "This field can't show the stored value, which is sent as it is",
         "expression": "The expression has unbalanced brackets or quotes",
         "range": "Home Assistant may reject a value outside the allowed range",
         "negative": "Home Assistant may reject a negative duration here",

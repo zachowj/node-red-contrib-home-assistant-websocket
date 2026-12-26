@@ -51,13 +51,16 @@ describe('dataSets', () => {
 });
 
 describe('fieldProblems', () => {
-    it('flags structured text that did not parse, and nothing else', () => {
+    it('flags structured text that did not parse, and no object', () => {
         const field = { name: 'o', label: 'O', selector: { location: {} } };
         const problem = (value: unknown) =>
             fieldProblems(schema(field), { o: { type: 'value', value } });
         expect(problem('{"a": ')).toMatchObject([{ name: 'o', kind: 'value' }]);
         expect(problem({ a: 1 })).toEqual([]);
-        expect(problem([1])).toEqual([]);
+        // a location holds an object, so a list is not one of its values
+        expect(problem([1])).toMatchObject([
+            { message: 'fieldForm.problem.value' },
+        ]);
         expect(problem({})).toEqual([]);
     });
 
@@ -320,6 +323,40 @@ describe('fieldProblems', () => {
                 s: { type: 'value', value: 'a' },
             }),
         ).toEqual([]);
+    });
+
+    const messages = (selector: object, value: unknown, extra = {}) =>
+        fieldProblems(schema({ name: 'f', label: 'F', selector, ...extra }), {
+            f: { type: 'value', value },
+        }).map((p) => p.message);
+    const UNSHOWN = 'fieldForm.problem.value';
+
+    it.each([
+        ['a duration', { duration: {} }, '00:05:00'],
+        ['a boolean', { boolean: {} }, 'on'],
+        ['a date', { date: {} }, 'tomorrow'],
+    ])('warns of a stored value %s field cannot show', (_, selector, value) => {
+        expect(messages(selector, value)).toEqual([UNSHOWN]);
+        expect(messages(selector, value, { required: true })).toEqual([
+            UNSHOWN,
+        ]);
+    });
+
+    it('does not warn of a numeric string, which the number box shows', () => {
+        expect(messages({ number: {} }, '50')).toEqual([]);
+        expect(messages({ color_temp: {} }, '300')).toEqual([]);
+    });
+
+    it.each([
+        ['a boolean', { boolean: {} }],
+        ['a media', { media: { multiple: true } }],
+    ])('says nothing more of an empty value of %s field', (_, selector) => {
+        for (const value of [undefined, null, '', []]) {
+            expect(messages(selector, value)).toEqual([]);
+            expect(messages(selector, value, { required: true })).toEqual([
+                'fieldForm.problem.required',
+            ]);
+        }
     });
 
     it.each([

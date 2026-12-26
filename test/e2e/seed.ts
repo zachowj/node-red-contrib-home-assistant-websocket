@@ -148,6 +148,10 @@ export function seedData() {
                                 },
                             },
                         },
+                        flag: {
+                            name: 'Flag',
+                            selector: { boolean: {} },
+                        },
                         unknown: {
                             name: 'Unknown',
                             selector: { made_up: {} },
