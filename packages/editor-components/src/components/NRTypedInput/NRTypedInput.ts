@@ -14,6 +14,7 @@ import {
 } from '../../utils/context-keys.js';
 import { defineElement } from '../../utils/define-element.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
+import { expressionIsValid } from '../../utils/field-problems.js';
 import { isSvgIcon } from '../../utils/icons.js';
 import { hasMustacheTags } from '../../utils/mustache-tags.js';
 import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
@@ -822,32 +823,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             value: 'jsonata',
             label: 'typedInput.type.jsonata',
             icon: NR_TYPE_ICONS.jsonata,
-            validate: (v: string) => {
-                // Basic JSONata validation: check balanced brackets/parens/quotes
-                let depth = 0;
-                let inStr: string | false = false;
-                for (let i = 0; i < v.length; i++) {
-                    const ch = v[i];
-                    if (inStr) {
-                        if (ch === '\\') {
-                            i++;
-                            continue;
-                        }
-                        if (ch === inStr) inStr = false;
-                        continue;
-                    }
-                    if (ch === '"' || ch === "'") {
-                        inStr = ch;
-                        continue;
-                    }
-                    if (ch === '(' || ch === '[' || ch === '{') depth++;
-                    if (ch === ')' || ch === ']' || ch === '}') depth--;
-                    if (depth < 0) return t('typedInput.error.expression');
-                }
-                if (inStr) return t('typedInput.error.string');
-                if (depth !== 0) return t('typedInput.error.brackets');
-                return true;
-            },
+            validate: (v: string) =>
+                expressionIsValid(v) || t('typedInput.error.expression'),
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;

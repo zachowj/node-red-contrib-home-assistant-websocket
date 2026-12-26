@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 /* eslint-disable vitest/expect-expect -- `unchanged()` asserts */
 import jQuery from 'jquery';
+import jsonata from 'jsonata';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
@@ -85,6 +86,7 @@ const errorText = (el: NRTypedInput) =>
 
 beforeAll(() => {
     installRedTranslate();
+    (window as unknown as { jsonata?: typeof jsonata }).jsonata = jsonata;
     // jsdom has none; the listbox inside ha-ws-select creates one
     globalThis.ResizeObserver ??= class {
         observe() {}
@@ -903,14 +905,31 @@ describe('validation messages', () => {
     };
 
     it.each([
+        ['$contains(payload, /\\(/)', ''],
+        ["payload /* don't */", ''],
         ['$string("a\\"(")', ''],
         ["'a(b'", ''],
         ['(a)[0]{"b": 1}', ''],
+        ['', ''],
+        ['   ', ''],
         ['a)', 'Invalid expression'],
-        ['"abc', 'Unterminated string'],
-        ['(a', 'Unbalanced brackets'],
+        ['(payload]', 'Invalid expression'],
+        ['$a +', 'Invalid expression'],
+        ['"abc', 'Invalid expression'],
+        ['(a', 'Invalid expression'],
     ])('checks the JSONata %s', async (value, error) => {
         expect(await message('jsonata', value)).toBe(error);
+    });
+
+    it('shows no error when no JSONata parser is available', async () => {
+        const w = window as unknown as { jsonata?: typeof jsonata };
+        const saved = w.jsonata;
+        delete w.jsonata;
+        try {
+            expect(await message('jsonata', '$a +')).toBe('');
+        } finally {
+            w.jsonata = saved;
+        }
     });
 
     it('rejects a number that is not one', async () => {
