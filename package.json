@@ -69,6 +69,7 @@
     "ws": "^8.23.4"
   },
   "devDependencies": {
+    "@conventional-commits/parser": "^0.4.1",
     "@ha-websocket/editor-components": "workspace:*",
     "@ha-websocket/migrations": "workspace:*",
     "@playwright/test": "^1.66.1",
