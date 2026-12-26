@@ -94,10 +94,15 @@ function noMediaId(
 /** How much of a stored value a warning quotes. */
 const QUOTED_LENGTH = 60;
 
-/** The form can't show the value, so the warning says it and what to do. */
+/**
+ * The form can't show the value, so the warning says it and what to do. Text
+ * in a field that takes a list may be on show, so that one says what differs.
+ */
 function unshownMessage(field: FieldDef, value: unknown): string {
     const json = JSON.stringify(value);
-    const key = hasIncludeCheckbox(field) ? 'value' : 'valueRequired';
+    const listAsText = isMultiple(field.selector) && typeof value === 'string';
+    const wording = listAsText ? 'text' : 'value';
+    const key = hasIncludeCheckbox(field) ? wording : `${wording}Required`;
     return t(`fieldForm.problem.${key}`, {
         value:
             json.length > QUOTED_LENGTH

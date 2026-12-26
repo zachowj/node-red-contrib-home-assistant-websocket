@@ -458,3 +458,25 @@ describe('the warning of a value a field cannot show', () => {
         );
     });
 });
+
+describe('the warning of text in a field that takes a list', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (required: boolean) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        const selector = { text: { multiple: true } };
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, required }),
+            { f: { type: 'value', value: 'Alex,Sam' } },
+        )[0].message;
+    };
+
+    it('says it is sent as text, not as a list', () => {
+        expect(message(false)).toBe(
+            'Sends "Alex,Sam" as text, not as a list. Change the field to replace it, or untick it to stop sending it.',
+        );
+        expect(message(true)).toBe(
+            'Sends "Alex,Sam" as text, not as a list. Change the field to replace it.',
+        );
+    });
+});
