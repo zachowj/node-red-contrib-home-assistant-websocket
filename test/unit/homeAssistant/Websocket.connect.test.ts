@@ -28,7 +28,6 @@ vi.mock('home-assistant-js-websocket', async (importOriginal) => ({
     getEntityStatesStore: vi.fn(() => ({ subscribe: vi.fn() })),
     getUser: vi.fn(),
     subscribeConfig: vi.fn(),
-    subscribeEntityStates: vi.fn(),
     subscribeServices: vi.fn(),
 }));
 
