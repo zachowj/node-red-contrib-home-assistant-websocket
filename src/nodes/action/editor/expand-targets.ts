@@ -1,6 +1,6 @@
 import { isDynamicValue } from '@ha-websocket/editor-components/dynamic-value';
 
-import type { FixedTargets } from '../shared';
+import type { ActionTargets } from '../shared';
 import type { TargetRegistries } from './target-filter';
 
 /** The entity target that names every entity. */
@@ -13,7 +13,7 @@ const ALL_ENTITIES = 'all';
  * Dynamic targets and `all` name no entity here, so they are left out.
  */
 export function expandTargets(
-    targets: FixedTargets,
+    targets: ActionTargets,
     { entityRegistry, devices, areas }: TargetRegistries,
 ): string[] | undefined {
     const {
@@ -60,7 +60,7 @@ export function expandTargets(
  * Whether the targets name particular entities. A dynamic target is only filled
  * in when the node runs, and `all` stands for every entity.
  */
-export function allTargetsFixed(targets: FixedTargets): boolean {
+export function allTargetsFixed(targets: ActionTargets): boolean {
     return (
         !targets.entity?.includes(ALL_ENTITIES) &&
         !Object.values(targets).flat().some(isDynamicValue)

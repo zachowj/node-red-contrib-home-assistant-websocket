@@ -1,6 +1,7 @@
-import * as haServer from '../../../editor/haserver';
+import type { HassServices } from 'home-assistant-js-websocket';
+
 import { containsMustache } from '../../../helpers/utils';
-import { getNormalizedDomainServices } from './utils';
+import { parseActionName } from '../shared';
 
 type ServiceEntityFilter = {
     integration?: string;
@@ -19,11 +20,6 @@ export type ActionTargetFilter = {
     device_class?: string[];
     supported_features?: (number | number[])[];
 };
-
-export enum ValidTarget {
-    All = 'all',
-    None = 'none',
-}
 
 export function convertServiceEntityFilter(
     filter: ServiceEntityFilter,
@@ -64,27 +60,22 @@ export function getActionTargetFilter(
  Entity selector parameters will automatically be applied to device and area, and 
  device selector parameters will automatically be applied to area.
  */
-export function getValidTargets(action: string): ValidTarget {
-    if (containsMustache(action)) {
-        return ValidTarget.All;
-    }
+export function takesTargets(action: string, services: HassServices): boolean {
+    if (containsMustache(action)) return true;
 
-    const services = haServer.getServices();
-    const [domain, service] = getNormalizedDomainServices();
-    if (
-        Object.keys(services).length === 0 ||
-        !services?.[domain]?.[service] ||
-        services?.[domain]?.[service]?.target !== undefined
-    )
-        return ValidTarget.All;
-
-    return ValidTarget.None;
+    const { domain, service } = parseActionName(action);
+    const known = services[domain]?.[service];
+    // nothing says that an action which isn't known takes none
+    return !known || known.target !== undefined;
 }
 
-export function getTargetFilters(): ActionTargetFilter[] {
-    const services = haServer.getServices();
-    const [domain, service] = getNormalizedDomainServices();
-    const filter = services?.[domain]?.[service]?.target as ServiceFilter;
+/** What an action's target accepts; empty when it accepts anything. */
+export function actionTargetFilters(
+    action: string,
+    services: HassServices,
+): ActionTargetFilter[] {
+    const { domain, service } = parseActionName(action);
+    const target = services[domain]?.[service]?.target;
 
-    return filter ? getActionTargetFilter(filter) : [];
+    return target ? getActionTargetFilter(target as ServiceFilter) : [];
 }

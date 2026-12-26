@@ -9,7 +9,7 @@ import { isPlainObject } from '@ha-websocket/editor-components/selectors';
 import { parse } from 'yaml';
 
 import { ACTION_QUIRKS } from '../quirks';
-import type { FixedTargets } from '../shared';
+import type { ActionTargets } from '../shared';
 
 /** The target kinds, by the key Home Assistant gives each. */
 const TARGET_KEYS = {
@@ -22,7 +22,7 @@ const TARGET_KEYS = {
 
 type TargetKey = keyof typeof TARGET_KEYS;
 
-export type ImportedTargets = Required<FixedTargets>;
+export type ImportedTargets = Required<ActionTargets>;
 
 /** Why a paste was turned down; the dialog words each one. */
 export type ImportError =
