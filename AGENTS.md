@@ -34,7 +34,7 @@ pnpm docs:integration   # copy hass-node-red docs into docs/custom-integration (
 
 Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vitest related` on the staged files. Before each push it runs `pnpm run lint` and `pnpm run test`. Commit without `--no-verify`: a failing hook is a failing check. Commits follow Conventional Commits (release-please builds the changelog and versions from them).
 
-When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. The title and every commit message must be Conventional Commits, with `!` for a breaking change: a squash merge uses the title, a rebase merge the commits. CI checks only the title.
+When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. The title and every commit message must be Conventional Commits, with `!` for a breaking change: a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
 
 Code style (Prettier): 4-space indent and single quotes in TS/JS; 2 spaces and double quotes in JSON/MD/YAML. Imports are sorted by `eslint-plugin-simple-import-sort`.
 

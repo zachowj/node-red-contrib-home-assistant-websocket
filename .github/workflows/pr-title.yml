@@ -1,32 +1,15 @@
 name: PR title
 
-# release-please builds the changelog and version from the PR title on a squash merge,
-# and from the commit messages on a rebase merge. This checks only the title. The types
-# match changelog-sections in release-please-config.json.
+# Checks the PR title and commit messages, shared with zachowj/hass-node-red. See
+# the workflow there.
 
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize]
 
-permissions: {}
-
-concurrency:
-  group: pr-title-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+permissions:
+  pull-requests: read
 
 jobs:
   pr-title:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Check the title is a Conventional Commit
-        env:
-          # Through env, not inlined in the script: the title is untrusted input
-          TITLE: ${{ github.event.pull_request.title }}
-        run: |
-          pattern='^(feat|feature|fix|perf|revert|docs|style|refactor|test|build|ci|chore)(\([^()]+\))?!?: [^ ]'
-          if [[ $TITLE =~ $pattern ]]; then
-            echo "Title OK"
-          else
-            echo "::error::The PR title must be a Conventional Commit, such as 'fix(action): keep the label visible'. Edit the title and this check runs again. Types: feat, fix, perf, revert, docs, style, refactor, test, build, ci, chore."
-            exit 1
-          fi
+    uses: zachowj/hass-node-red/.github/workflows/pr-title.yml@main
