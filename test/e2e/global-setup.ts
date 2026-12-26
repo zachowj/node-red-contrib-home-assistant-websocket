@@ -1,3 +1,4 @@
+import { execFileSync } from 'child_process';
 import * as esbuild from 'esbuild';
 import { existsSync } from 'fs';
 import fs from 'fs/promises';
@@ -112,6 +113,14 @@ async function startNodeRed() {
 export default async function globalSetup() {
     const release = await browserLock();
     try {
+        // `pnpm tray-shot` builds here, holding the lock: a build before it
+        // would rewrite dist/ under the run it waits for
+        if (process.env.TRAY_SHOT) {
+            execFileSync(process.execPath, ['build.mjs', 'build'], {
+                cwd: ROOT_DIR,
+                stdio: 'inherit',
+            });
+        }
         const stop = await startNodeRed();
         return async () => {
             await stop();

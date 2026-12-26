@@ -19,12 +19,11 @@ done
 [ ${#ids[@]} -gt 0 ] || { sed -n '2,8p' "$0" >&2; exit 2; }
 
 cd "$(dirname "$0")/.."
-pnpm -s build >/dev/null
 log=$(mktemp)
 trap 'rm -f "$log"' EXIT
 if TRAY_SHOT=$(IFS=,; echo "${ids[*]}") TRAY_SHOT_SEEDED=$seeded \
     pnpm -s exec playwright test -c test/e2e/playwright.config.ts \
-    tray-shot.spec.ts --reporter=line >"$log" 2>&1; then
+    tray-shot.spec.ts --reporter=line --output=test-results/tray-run >"$log" 2>&1; then
     grep -E '\.png$' "$log"
 else
     tail -40 "$log" >&2

@@ -3,7 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
     testDir: __dirname,
     testMatch: '*.spec.ts',
-    outputDir: '../../test-results',
+    // Playwright empties this before it waits for the browser lock, so a run
+    // that may queue behind another needs its own folder (--output)
+    outputDir: '../../test-results/e2e',
     globalSetup: './global-setup.ts',
     // One Node-RED serves every test, and none of them deploys
     fullyParallel: true,
