@@ -77,4 +77,15 @@ describe('BidirectionalIntegration', function () {
         expect(setup.integration.isRegistered).toBe(true);
         expect(setup.error).not.toHaveBeenCalled();
     });
+
+    it('logs a rejection that is not an error object', async function () {
+        const setup = await createRegistering();
+
+        setup.replies[0].reject(3);
+        await flush();
+
+        expect(setup.error).toHaveBeenCalledWith(
+            'Error registering entity. Error Message: 3',
+        );
+    });
 });
