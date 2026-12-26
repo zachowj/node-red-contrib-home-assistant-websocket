@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { RED } from '../../../../src/globals';
 import waitUntilNode from '../../../../src/nodes/wait-until';
 import {
     buildNode,
@@ -42,6 +43,50 @@ afterEach(async () => {
 });
 
 describe('wait-until node input', function () {
+    it('shows the translated error status for a negative payload timeout', async function () {
+        createServer();
+        const node = buildNode(waitUntilNode, config());
+        node.emit('input', {
+            payload: { entity_id: 'light.kitchen', timeout: -1 },
+        });
+        await new Promise((resolve) => setImmediate(resolve));
+
+        expect(node.status).toHaveBeenCalledWith(
+            expect.objectContaining({
+                text: expect.stringMatching(/^error\b/),
+            }),
+        );
+    });
+
+    it('shows the translated error status for a negative JSONata timeout', async function () {
+        createServer();
+        const prepare = vi.fn(() => ({ assign: vi.fn() }));
+        const evaluate = vi.fn((_expression, _message, callback) =>
+            callback(null, -1),
+        );
+        const previousPrepare = RED.util.prepareJSONataExpression;
+        const previousEvaluate = RED.util.evaluateJSONataExpression;
+        RED.util.prepareJSONataExpression = prepare as never;
+        RED.util.evaluateJSONataExpression = evaluate as never;
+        try {
+            const node = buildNode(
+                waitUntilNode,
+                config({ timeout: '$timeout', timeoutType: 'jsonata' }),
+            );
+            node.emit('input', { payload: { entity_id: 'light.kitchen' } });
+            await new Promise((resolve) => setImmediate(resolve));
+
+            expect(node.status).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    text: expect.stringMatching(/^error\b/),
+                }),
+            );
+        } finally {
+            RED.util.prepareJSONataExpression = previousPrepare;
+            RED.util.evaluateJSONataExpression = previousEvaluate;
+        }
+    });
+
     it.each([['entity_id'], ['entityId']])(
         'waits for the entity in payload.%s',
         async function (key) {
