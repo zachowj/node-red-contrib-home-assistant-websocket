@@ -1,19 +1,24 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import storageService from '../../../../src/common/services/StorageService';
 import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import eventsStateNode from '../../../../src/nodes/events-state';
 import { entity } from '../../../helpers/controllerTestUtils';
 import {
     buildNode,
     closeAllNodes,
-    createEntityConfig,
     createServer,
     fixtureConfig,
     RuntimeNode,
     SERVER_ID,
     setupNodeHarnessGlobals,
 } from '../../../helpers/nodeHarness';
+import {
+    createWatchedEntitiesHarness,
+    errors,
+    flush,
+    redStatus,
+    watching,
+} from '../../../helpers/watchedEntitiesHarness';
 
 setupNodeHarnessGlobals();
 
@@ -23,74 +28,23 @@ const states = {
     'sensor.kitchen': entity('sensor.kitchen', '21.5'),
 };
 
-function config({
-    entities,
-    ...overrides
-}: {
-    entities?: { entity?: string[]; substring?: string[]; regex?: string[] };
-    [key: string]: any;
-} = {}) {
+function config(overrides: Record<string, any> = {}) {
     return fixtureConfig('events-state', 'events-state-default', {
         server: SERVER_ID,
-        entities: {
-            entity: entities ? [] : ['light.hall'],
-            substring: [],
-            regex: [],
-            ...entities,
-        },
+        ...watching({ entity: ['light.hall'] }),
         ...overrides,
     });
 }
 
-async function flush() {
-    for (let i = 0; i < 5; i++) {
-        await new Promise((resolve) => setImmediate(resolve));
-    }
-}
+const { setup, setupLoading, start } = createWatchedEntitiesHarness({
+    config,
+    constructor: eventsStateNode,
+    states,
+});
 
 // The entity id of each message sent, from the fixture's `topic` output
 const topics = (node: RuntimeNode) =>
     node.send.mock.calls.map(([[message]]) => message.topic);
-
-const errors = (node: RuntimeNode) =>
-    node.error.mock.calls.map(([error]) => error.message);
-
-const redStatus = expect.objectContaining({ fill: 'red', shape: 'ring' });
-
-function setup(overrides?: Parameters<typeof config>[0]) {
-    const { eventBus, websocket } = createServer(states);
-    const node = buildNode(eventsStateNode, config(overrides));
-
-    return {
-        // Sends a state change the way Home Assistant does
-        change: async (entityId: string) => {
-            websocket.onClientEvents({
-                event_type: 'state_changed',
-                data: {
-                    entity_id: entityId,
-                    old_state: entity(entityId, 'before'),
-                    new_state: entity(entityId, 'after'),
-                },
-            } as never);
-            await flush();
-        },
-        eventBus,
-        node,
-    };
-}
-
-// Runs the constructor on a node that is expected not to start
-function start(entities: { entity?: string[]; regex?: string[] }) {
-    const { eventBus } = createServer(states);
-    const node = new RuntimeNode();
-
-    return {
-        eventBus,
-        node,
-        run: () =>
-            eventsStateNode.call(node as any, config({ entities }) as any),
-    };
-}
 
 afterEach(async () => {
     await closeAllNodes();
@@ -104,7 +58,7 @@ describe('events-state node', function () {
         ['a regex', { regex: ['^light'] }],
         ['an ID with spaces', { entity: [' light.hall', 'light.kitchen '] }],
     ])('sends changes of the entities named by %s', async (_name, entities) => {
-        const { change, node } = setup({ entities });
+        const { change, node } = setup(watching(entities));
 
         await change('light.hall');
         await change('sensor.kitchen');
@@ -114,9 +68,9 @@ describe('events-state node', function () {
     });
 
     it('sends one message for a repeated ID', async function () {
-        const { change, node } = setup({
-            entities: { entity: ['light.hall', 'light.hall'] },
-        });
+        const { change, node } = setup(
+            watching({ entity: ['light.hall', 'light.hall'] }),
+        );
 
         await change('light.hall');
 
@@ -124,9 +78,9 @@ describe('events-state node', function () {
     });
 
     it('ignores a blank entry next to an entity', async function () {
-        const { change, node } = setup({
-            entities: { entity: ['light.hall', ''], substring: [''] },
-        });
+        const { change, node } = setup(
+            watching({ entity: ['light.hall', ''], substring: [''] }),
+        );
 
         await change('light.kitchen');
         await change('light.hall');
@@ -160,9 +114,9 @@ describe('events-state node', function () {
     });
 
     it('reports each invalid regex once and watches the rest', async function () {
-        const { change, node } = setup({
-            entities: { entity: ['light.hall'], regex: ['[', '^sensor', '('] },
-        });
+        const { change, node } = setup(
+            watching({ entity: ['light.hall'], regex: ['[', '^sensor', '('] }),
+        );
 
         expect(errors(node)).toEqual(['Invalid regex: [', 'Invalid regex: (']);
         expect(node.status).toHaveBeenLastCalledWith(redStatus);
@@ -186,9 +140,9 @@ describe('events-state node', function () {
     describe('output initially', function () {
         it('sends the current states in list order, once each', async function () {
             const { node } = setup({
-                entities: {
+                ...watching({
                     entity: ['sensor.kitchen', 'light.hall', 'sensor.kitchen'],
-                },
+                }),
                 outputInitially: true,
             });
             await flush();
@@ -198,7 +152,7 @@ describe('events-state node', function () {
 
         it('sends the current states of entities that match a regex', async function () {
             const { node } = setup({
-                entities: { regex: ['kitchen$'] },
+                ...watching({ regex: ['kitchen$'] }),
                 outputInitially: true,
             });
             await flush();
@@ -252,40 +206,15 @@ describe('events-state node', function () {
         });
 
         describe('while the enabled state of its exposed entity is loading', function () {
-            function setupLoading({ enabled }: { enabled: boolean }) {
-                let resolveStorage = () => {};
-                const isReady = vi
-                    .spyOn(storageService, 'isReady')
-                    .mockReturnValue(false);
-                vi.spyOn(storageService, 'attach').mockReturnValue(
-                    new Promise((resolve) => (resolveStorage = resolve)),
-                );
-                vi.spyOn(storageService, 'getNodeData').mockImplementation(((
-                    _id: string,
-                    key: string,
-                ) => (key === 'isEnabled' ? enabled : undefined)) as any);
-                createServer(states);
-                createEntityConfig('webhook', 'webhook-switch');
-                const node = buildNode(
-                    eventsStateNode,
-                    config({
-                        outputInitially: true,
-                        exposeAsEntityConfig: 'webhook-switch',
-                    }),
-                );
-
-                return {
-                    load: async () => {
-                        isReady.mockReturnValue(true);
-                        resolveStorage();
-                        await flush();
-                    },
-                    node,
-                };
-            }
+            const loading = (enabled: boolean) =>
+                setupLoading({
+                    enabled,
+                    exposeAsEntityConfig: 'webhook-switch',
+                    outputInitially: true,
+                });
 
             it('sends once it is known to be enabled', async function () {
-                const { load, node } = setupLoading({ enabled: true });
+                const { load, node } = loading(true);
                 await flush();
                 expect(node.send).not.toHaveBeenCalled();
 
@@ -295,7 +224,7 @@ describe('events-state node', function () {
             });
 
             it('sends nothing when it turns out to be disabled', async function () {
-                const { load, node } = setupLoading({ enabled: false });
+                const { load, node } = loading(false);
 
                 await load();
 
@@ -303,7 +232,7 @@ describe('events-state node', function () {
             });
 
             it('sends nothing when the node closed meanwhile', async function () {
-                const { load, node } = setupLoading({ enabled: true });
+                const { load, node } = loading(true);
                 node.emit('close', false, () => {});
 
                 await load();

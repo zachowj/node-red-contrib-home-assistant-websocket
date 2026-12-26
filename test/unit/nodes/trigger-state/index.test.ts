@@ -13,11 +13,21 @@ import {
     SERVER_ID,
     setupNodeHarnessGlobals,
 } from '../../../helpers/nodeHarness';
+import {
+    createWatchedEntitiesHarness,
+    errors,
+    flush,
+    redStatus,
+    watching,
+} from '../../../helpers/watchedEntitiesHarness';
 
 setupNodeHarnessGlobals();
 
 const ENTITY_ID = 'sensor.kitchen_temperature';
-const states = { [ENTITY_ID]: entity(ENTITY_ID, '21.5') };
+const states = {
+    'light.kitchen': entity('light.kitchen', 'off'),
+    [ENTITY_ID]: entity(ENTITY_ID, '21.5'),
+};
 
 function config(overrides: Record<string, any> = {}) {
     return fixtureConfig('trigger-state', 'trigger-state-default', {
@@ -25,6 +35,12 @@ function config(overrides: Record<string, any> = {}) {
         ...overrides,
     });
 }
+
+const { setup, setupLoading, start } = createWatchedEntitiesHarness({
+    config,
+    constructor: triggerStateNode,
+    states,
+});
 
 const testingMessage = {
     payload: {
@@ -34,14 +50,15 @@ const testingMessage = {
     },
 };
 
-async function flush() {
-    for (let i = 0; i < 5; i++) {
-        await new Promise((resolve) => setImmediate(resolve));
-    }
-}
+// The entity id of each message sent
+const topics = (node: RuntimeNode) =>
+    node.send.mock.calls.map(
+        ([outputs]) => outputs.find((message: any) => message).topic,
+    );
 
 afterEach(async () => {
     await closeAllNodes();
+    vi.restoreAllMocks();
 });
 
 describe('trigger-state node', function () {
@@ -83,21 +100,75 @@ describe('trigger-state node', function () {
         },
     );
 
-    it('sets an error status and throws without entities', function () {
-        createServer(states);
-        const node = new RuntimeNode();
+    it.each([
+        ['IDs', { entity: [ENTITY_ID, 'light.kitchen'] }],
+        ['a substring', { substring: ['kitchen'] }],
+        ['a regex', { regex: ['kitchen'] }],
+        ['an ID with spaces', { entity: [` ${ENTITY_ID}`, 'light.kitchen '] }],
+    ])('sends changes of the entities named by %s', async (_name, entities) => {
+        const { change, node } = setup(watching(entities));
 
-        expect(() =>
-            triggerStateNode.call(
-                node as any,
-                config({
-                    entities: { entity: [], substring: [], regex: [] },
-                }) as any,
-            ),
-        ).toThrow('An entity is required');
-        expect(node.status).toHaveBeenCalledWith(
-            expect.objectContaining({ fill: 'red', shape: 'ring' }),
+        await change(ENTITY_ID);
+        await change('light.hall');
+        await change('light.kitchen');
+
+        expect(topics(node)).toEqual([ENTITY_ID, 'light.kitchen']);
+    });
+
+    it('sends one message for a repeated ID', async function () {
+        const { change, node } = setup(
+            watching({ entity: [ENTITY_ID, ENTITY_ID] }),
         );
+
+        await change(ENTITY_ID);
+
+        expect(topics(node)).toEqual([ENTITY_ID]);
+    });
+
+    it('ignores a blank entry next to an entity', async function () {
+        const { change, node } = setup(
+            watching({ entity: [ENTITY_ID, ''], substring: [''] }),
+        );
+
+        await change('light.kitchen');
+        await change(ENTITY_ID);
+
+        expect(topics(node)).toEqual([ENTITY_ID]);
+    });
+
+    it.each([
+        ['no entries', {}],
+        ['only blanks', { entity: ['', ' '], substring: [''], regex: [' '] }],
+    ])('requires an entity with %s', (_name, entities) => {
+        const { eventBus, node, run } = start(entities);
+
+        expect(run).toThrow('An entity is required');
+        expect(node.status).toHaveBeenCalledWith(redStatus);
+        expect(eventBus.listenerCount('ha_events:state_changed')).toBe(0);
+    });
+
+    it('reports each invalid regex once and watches the rest', async function () {
+        const { change, node } = setup(
+            watching({ entity: [ENTITY_ID], regex: ['[', '^light', '('] }),
+        );
+
+        expect(errors(node)).toEqual(['Invalid regex: [', 'Invalid regex: (']);
+        expect(node.status).toHaveBeenLastCalledWith(redStatus);
+
+        await change(ENTITY_ID);
+        await change('light.kitchen');
+        await change('switch.kitchen');
+
+        expect(topics(node)).toEqual([ENTITY_ID, 'light.kitchen']);
+        expect(node.error).toHaveBeenCalledTimes(2);
+    });
+
+    it('does not start with only invalid regexes', function () {
+        const { eventBus, node, run } = start({ regex: ['[', '('] });
+
+        expect(run).toThrow('Invalid regex: [, (');
+        expect(node.status).toHaveBeenCalledWith(redStatus);
+        expect(eventBus.listenerCount('ha_events:state_changed')).toBe(0);
     });
 
     describe('with input enabled', function () {
@@ -112,6 +183,31 @@ describe('trigger-state node', function () {
 
             await vi.waitFor(() => expect(node.send).toHaveBeenCalledOnce());
         });
+
+        it.each([
+            ['an ID with spaces', { entity: [` ${ENTITY_ID} `] }],
+            ['an ID next to a blank', { entity: [ENTITY_ID, ''] }],
+            ['a regex', { regex: ['^sensor'] }],
+        ])(
+            'runs a testing message only for the entities named by %s',
+            async (_name, entities) => {
+                const { node } = setup({
+                    ...watching(entities),
+                    enableInput: true,
+                });
+
+                node.emit('input', {
+                    payload: {
+                        ...testingMessage.payload,
+                        entity_id: 'light.kitchen',
+                    },
+                });
+                node.emit('input', testingMessage);
+                await flush();
+
+                expect(topics(node)).toEqual([ENTITY_ID]);
+            },
+        );
 
         it('stops sending while disabled', async function () {
             createServer(states);
@@ -180,6 +276,58 @@ describe('trigger-state node', function () {
             );
 
             await vi.waitFor(() => expect(node.send).toHaveBeenCalledOnce());
+        });
+
+        it('sends the current states in list order, once each', async function () {
+            const { node } = setup({
+                ...watching({
+                    entity: [ENTITY_ID, 'light.kitchen', ENTITY_ID],
+                }),
+                outputInitially: true,
+            });
+            await flush();
+
+            expect(topics(node)).toEqual([ENTITY_ID, 'light.kitchen']);
+        });
+
+        it('sends the current states of entities that match a regex', async function () {
+            const { node } = setup({
+                ...watching({ regex: ['^light'] }),
+                outputInitially: true,
+            });
+            await flush();
+
+            expect(topics(node)).toEqual(['light.kitchen']);
+        });
+
+        describe.each([
+            ['its own enabled state', ''],
+            ["its exposed entity's enabled state", 'webhook-switch'],
+        ])('while %s is loading', (_name, exposeAsEntityConfig) => {
+            const loading = (enabled: boolean) =>
+                setupLoading({
+                    enabled,
+                    exposeAsEntityConfig,
+                    outputInitially: true,
+                });
+
+            it('sends once it is known to be enabled', async function () {
+                const { load, node } = loading(true);
+                await flush();
+                expect(node.send).not.toHaveBeenCalled();
+
+                await load();
+
+                expect(topics(node)).toEqual([ENTITY_ID]);
+            });
+
+            it('sends nothing when it turns out to be disabled', async function () {
+                const { load, node } = loading(false);
+
+                await load();
+
+                expect(node.send).not.toHaveBeenCalled();
+            });
         });
 
         it('sends nothing when the node is disabled', async function () {

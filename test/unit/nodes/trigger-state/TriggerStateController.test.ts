@@ -9,6 +9,7 @@ import Status from '../../../../src/common/status/Status';
 import TransformState, {
     TransformType,
 } from '../../../../src/common/TransformState';
+import WatchedEntities from '../../../../src/common/watchedEntities/WatchedEntities';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
@@ -103,6 +104,7 @@ function createTestContext(overrides: Partial<TriggerStateProperties> = {}) {
         node: node as unknown as TriggerStateNode,
         status,
         comparatorService,
+        entities: new WatchedEntities(config.entities),
         transformState,
         ...deps,
     });

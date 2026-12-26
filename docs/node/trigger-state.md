@@ -20,6 +20,10 @@ Example:
 - `^light.*` (regex) listens for state changes of all entities that start with `light.`
 - `light` (substring) listens for state changes of all entities that contain `light` in the entity ID
 
+Spaces around an entity ID, blank entries, and repeated entries are ignored. At least one entry has to be left, or the node reports an error and doesn't start.
+
+An invalid regex is reported as an error when the flow is deployed, and the node listens for the other entries. Its status shows an error instead of connected or running, until it has something else to show. If there are no other entries, the node doesn't start.
+
 ### State Type
 
 - Type: `string`
@@ -57,7 +61,7 @@ on whether or not to be sent.
 
 - Type: `boolean`
 
-Output once on startup/deployment.
+Output the current state of each entity once on startup/deployment. Entities that don't exist are skipped. If the node lists only entity IDs, the messages are sent in the order of the list.
 
 ### Enable input
 
@@ -106,7 +110,7 @@ The original home assistant event containing `entity_id` `new_state` and `old_st
 
 ## Testing
 
-To test automation without having to manually change the state in home assistant send an input `payload` as an object which contains `entity_id`, `new_state`, and `old_state` properties. This will trigger the node as if the event came from Home Assistant.
+To test automation without having to manually change the state in home assistant send an input `payload` as an object which contains `entity_id`, `new_state`, and `old_state` properties. This will trigger the node as if the event came from Home Assistant. The message is ignored if the node doesn't listen for the entity in `entity_id`.
 
 ```json
 {

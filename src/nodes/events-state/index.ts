@@ -1,12 +1,13 @@
 import type { ConditionGroup } from '../../common/conditions/types';
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ConfigError from '../../common/errors/ConfigError';
 import ClientEvents from '../../common/events/ClientEvents';
 import EventsStatus from '../../common/status/EventStatus';
-import { StatusColor, StatusShape } from '../../common/status/Status';
 import outputInitially from '../../common/watchedEntities/outputInitially';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
-import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
+import {
+    reportInvalidRegexes,
+    requireWatchedEntities,
+} from '../../common/watchedEntities/validation';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -48,23 +49,11 @@ export default function eventsStateNode(
 
     this.config = migrate(config);
 
-    const entities = new WatchedEntities(this.config.entities);
-    const { invalidRegexes } = entities;
-    const invalidRegexError = (regex: string) =>
-        new ConfigError(['home-assistant.error.invalid_regex', { regex }]);
-
-    if (entities.isEmpty) {
-        const error =
-            invalidRegexes.length > 0
-                ? invalidRegexError(invalidRegexes.join(', '))
-                : new ConfigError('server-state-changed.error.entity_required');
-        this.status({
-            fill: StatusColor.Red,
-            shape: StatusShape.Ring,
-            text: error.statusMessage,
-        });
-        throw error;
-    }
+    const entities = requireWatchedEntities(
+        this,
+        this.config.entities,
+        'server-state-changed.error.entity_required',
+    );
 
     const serverConfigNode = getServerConfigNode(this.config.server);
     const homeAssistant = getHomeAssistant(serverConfigNode);
@@ -92,10 +81,7 @@ export default function eventsStateNode(
     });
     controller.setExposeAsConfigNode(exposeAsConfigNode);
 
-    if (invalidRegexes.length > 0) {
-        invalidRegexes.forEach((regex) => this.error(invalidRegexError(regex)));
-        status.setError();
-    }
+    reportInvalidRegexes(this, entities, status);
 
     entities.watch(clientEvents, (evt) =>
         controller.onHaEventsStateChanged(evt),

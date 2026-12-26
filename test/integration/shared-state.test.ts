@@ -7,6 +7,7 @@ import ComparatorService from '../../src/common/services/ComparatorService';
 import InputService from '../../src/common/services/InputService';
 import Status from '../../src/common/status/Status';
 import TransformState from '../../src/common/TransformState';
+import WatchedEntities from '../../src/common/watchedEntities/WatchedEntities';
 import { TAGS_ALL, TypedInputTypes } from '../../src/const';
 import CurrentStateController from '../../src/nodes/current-state/CurrentStateController';
 import EventsAllController from '../../src/nodes/events-all/EventsAllController';
@@ -298,8 +299,13 @@ describe('shared websocket state is never changed by nodes', function () {
     describe('trigger-state', function () {
         function setup(configOverrides: Record<string, unknown> = {}) {
             const { homeAssistant, websocket } = seed({});
+            const entities = {
+                entity: ['sensor.list'],
+                substring: [],
+                regex: [],
+            };
             const node = new FakeNode({
-                entities: { entity: ['sensor.list'], substring: [], regex: [] },
+                entities,
                 stateType: 'list',
                 constraints: [],
                 customOutputs: [],
@@ -312,6 +318,7 @@ describe('shared websocket state is never changed by nodes', function () {
                 status: mock<Status>(),
                 inputService: mock<InputService<any>>(),
                 comparatorService,
+                entities: new WatchedEntities(entities),
                 transformState: new TransformState(),
                 ...createControllerDependencies(node as any, homeAssistant),
             });
