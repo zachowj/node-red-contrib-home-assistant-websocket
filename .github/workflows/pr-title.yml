@@ -1,7 +1,8 @@
 name: PR title
 
-# PRs are squashed under their title, and release-please builds the changelog and
-# version from it. The types match changelog-sections in release-please-config.json.
+# release-please builds the changelog and version from the PR title on a squash merge,
+# and from the commit messages on a rebase merge. This checks only the title. The types
+# match changelog-sections in release-please-config.json.
 
 on:
   pull_request:

@@ -1,5 +1,6 @@
 <!--
-Title: Conventional Commits, e.g. "fix(action): ...". It becomes the changelog entry.
+Title and commit messages: Conventional Commits, e.g. "fix(action): ...". The changelog is
+built from the title (squash merge) or the commits (rebase merge).
 Breaking change? Add "!" before the colon: "feat(action)!: ..."
 Delete any section that doesn't apply.
 -->
