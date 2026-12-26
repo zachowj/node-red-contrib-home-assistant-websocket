@@ -6,7 +6,7 @@ import {
 } from '@ha-websocket/editor-components/field-schema';
 import type { HassServices } from 'home-assistant-js-websocket';
 
-import { type ActionTargets, parseActionName } from '../shared';
+import { type ActionTargets, findService } from '../shared';
 import { buildFieldSchema } from './field-schema';
 import { takesTargets } from './targets';
 
@@ -54,12 +54,11 @@ export function pickAction(
     { targets, fields }: ActionValues,
     services: HassServices,
 ): ActionValues {
-    const { domain, service } = parseActionName(action);
     return {
         targets: takesTargets(action, services) ? targets : {},
         fields: entriesForPickedAction(
             fields,
-            buildFieldSchema(services[domain]?.[service]),
+            buildFieldSchema(findService(action, services)),
         ),
     };
 }

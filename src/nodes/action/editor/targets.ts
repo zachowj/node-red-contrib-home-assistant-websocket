@@ -1,7 +1,7 @@
 import type { HassServices } from 'home-assistant-js-websocket';
 
 import { containsMustache } from '../../../helpers/utils';
-import { parseActionName } from '../shared';
+import { findService } from '../shared';
 
 type ServiceEntityFilter = {
     integration?: string;
@@ -63,10 +63,9 @@ export function getActionTargetFilter(
 export function takesTargets(action: string, services: HassServices): boolean {
     if (containsMustache(action)) return true;
 
-    const { domain, service } = parseActionName(action);
-    const known = services[domain]?.[service];
+    const service = findService(action, services);
     // nothing says that an action which isn't known takes none
-    return !known || known.target !== undefined;
+    return !service || service.target !== undefined;
 }
 
 /** What an action's target accepts; empty when it accepts anything. */
@@ -74,8 +73,7 @@ export function actionTargetFilters(
     action: string,
     services: HassServices,
 ): ActionTargetFilter[] {
-    const { domain, service } = parseActionName(action);
-    const target = services[domain]?.[service]?.target;
+    const target = findService(action, services)?.target;
 
     return target ? getActionTargetFilter(target as ServiceFilter) : [];
 }
