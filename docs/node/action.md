@@ -66,9 +66,9 @@ The `Data Override` property can override action fields. If data has a key with 
 
 The form marks each such field **Set in Data**; you can still edit it, but data's value is the one sent. A `media` field is also marked when data holds `media_content_id` or `media_content_type`. The mark follows the keys of JSON data, and of a JSONata expression only when it is a plain object with literal keys, such as `{"brightness_pct": payload}`; other expressions mark nothing. Values from `Merge Context` and `msg.payload.data` are only known when a message arrives, so they aren't marked.
 
-A media field takes a content ID and a content type. The editor warns when either is missing from a ticked field, except where the action takes the ID alone, but the call is still sent as written. In a field that takes one value, a list or a string, as an import may bring, is shown read-only and sent as it is; to replace it, switch the field to JSONata or untick it and use `data`.
+A media field takes a content ID and a content type. The editor warns when either is missing from a ticked field, except where the action takes the ID alone, but the call is still sent as written. In a field that takes one value, a stored list or string is shown read-only and sent as it is; to replace it, switch the field to JSONata or untick it and use `data`.
 
-A field that takes several media values, such as `attachments` of the `ai_task` actions, is a list: one row per value, each with its own content ID and content type, with buttons to add and remove rows, so no JSONata is needed. An imported list can be edited row by row, and keys the boxes don't show, such as `metadata`, stay with their row. A single stored value shows as one row and is saved as a list once you edit it. The warning covers every row. A value the rows can't hold, such as a string or a list of strings, is shown read-only and sent as it is.
+A field that takes several media values, such as `attachments` of the `ai_task` actions, is a list: one row per value, each with its own content ID and content type, with buttons to add and remove rows, so no JSONata is needed. An imported list of media objects can be edited row by row, and keys the boxes don't show, such as `metadata`, stay with their row. A single stored value shows as one row and is saved as a list once you edit it. The warning covers every row. A value the rows can't hold, such as a string or a list of strings, is shown read-only and sent as it is.
 
 A dropdown whose description ships a default that isn't one of its options starts on the first option instead. The `chat_id` field of the `telegram_bot` actions that edit, delete or react to a message takes one chat ID although Home Assistant describes a list, so a list holding one ID is sent as that ID.
 
@@ -123,11 +123,12 @@ The button beside the action picker opens a dialog. Paste one action step copied
 
 The import sets the action, the targets (a top-level `entity_id` counts as a target), the action fields and the data:
 
-- Keys under `data:` that match a field of the action become fixed values, in their real type.
+- Keys under `data:` that match a field of the action become fixed values, in their real type, when the field can show the value and send it unchanged. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression.
 - Other keys, and any value containing `{{` or `{%`, go to data so templates keep working.
+- A value the field can't show goes to data too, the same values that **Convert to fields** leaves there, such as `"on"` for a boolean field, `"00:05:00"` for a duration, `null`, `tomorrow` for a date or a string for a media field.
 - Without the action's description (the server isn't connected or the action is unknown), all of `data:` goes to data.
 - A templated `target:` value (for example `area_id: "{{ area }}"`) goes to data under its target key and is listed as `target.<key>` under data.
-- When the node's data is a JSONata expression, the import keeps it. Matched keys still become action fields; keys that would have gone to data are listed as not imported.
+- When the node's data is a JSONata expression, the import keeps it. Matched keys still become action fields, and a value a field can't show becomes its JSONata expression, written as JSON. `null`, templated values and keys that match no field are listed as not imported.
 - Other step keys, such as `alias`, `enabled`, `continue_on_error`, `response_variable` and `metadata`, are skipped and listed as not imported.
 
 If the node already has values, the dialog asks before it replaces them. It then lists where each key went. Use Node-RED's undo to revert an import. The node never reads the clipboard by itself.

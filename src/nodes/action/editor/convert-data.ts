@@ -15,7 +15,7 @@ import {
 
 import { ACTION_QUIRKS } from '../quirks';
 import type { Jsonata } from './data-keys';
-import { fieldsByName, isTemplated } from './import-action';
+import { fieldsByName, isTemplated, sendsAsItem } from './import-action';
 import {
     Expression,
     namesMsg,
@@ -127,9 +127,9 @@ function entryFor(
         // it may yield a one-item list, which the form sends as the item
         return single ? undefined : { type: JSONATA, value: value.source };
     }
-    // the form sends a one-item list of these as the item itself
-    const unwrapped = single && Array.isArray(value) && value.length === 1;
-    if (unwrapped || isRendered(value, altTags)) return undefined;
+    if (sendsAsItem(action, key, value) || isRendered(value, altTags)) {
+        return undefined;
+    }
     const fixed = accepts(field, value);
     return fixed === undefined ? undefined : fixedEntryFor(field, fixed);
 }
