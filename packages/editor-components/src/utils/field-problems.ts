@@ -1,7 +1,7 @@
 // The problems the field form finds in its own value. The host decides which
 // of them make a node invalid.
 
-import { fieldKind, valueProblem } from './field-kind.js';
+import { type FieldKind, fieldKind, valueProblem } from './field-kind.js';
 import {
     type FieldDef,
     type FieldSection,
@@ -94,14 +94,37 @@ function noMediaId(
 /** How much of a stored value a warning quotes. */
 const QUOTED_LENGTH = 60;
 
+/** The kinds whose control writes text, and shows a number or boolean as it. */
+const TEXT_KINDS: readonly (FieldKind | undefined)[] = [
+    'text',
+    'text_list',
+    'template',
+    'select',
+    'combobox',
+    'suggest',
+];
+
+/** What the warning of a value its control doesn't take says is wrong. */
+function unshownWording(field: FieldDef, value: unknown) {
+    const kind = fieldKind(field.selector);
+    // these controls can't overwrite every value they're given
+    if (kind === 'constant' || kind === 'checkboxes') return 'fixed';
+    if (isMultiple(field.selector) && typeof value === 'string') return 'text';
+    if (kind === 'color') return 'color';
+    if (TEXT_KINDS.includes(kind)) {
+        if (typeof value === 'number') return 'number';
+        if (typeof value === 'boolean') return 'boolean';
+    }
+    return 'value';
+}
+
 /**
- * The form can't show the value, so the warning says it and what to do. Text
- * in a field that takes a list may be on show, so that one says what differs.
+ * The warning quotes the value, which the control may not show, and says what
+ * to do about it.
  */
 function unshownMessage(field: FieldDef, value: unknown): string {
     const json = JSON.stringify(value);
-    const listAsText = isMultiple(field.selector) && typeof value === 'string';
-    const wording = listAsText ? 'text' : 'value';
+    const wording = unshownWording(field, value);
     const key = hasIncludeCheckbox(field) ? wording : `${wording}Required`;
     return t(`fieldForm.problem.${key}`, {
         value:

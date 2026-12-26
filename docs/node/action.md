@@ -115,7 +115,7 @@ A source that gives no value (a missing path, an empty expression, an unset envi
 
 When all targets are fixed, fields that none of the targeted entities support are hidden, as in Home Assistant. A field you have included stays visible, with a note, and is still sent.
 
-A stored fixed value that its field can't show, such as `"00:05:00"` in a duration field or `"on"` in a boolean field, gets a warning that quotes the value. Change the field to replace it, or untick the field to stop sending it. Otherwise the value is kept and sent as it is, and the node stays valid.
+A stored fixed value that its field can't show, such as `"00:05:00"` in a duration field or `"on"` in a boolean field, gets a warning that quotes the value and says how to replace it. Untick an optional field to stop sending it. Otherwise the value is kept and sent as it is, and the node stays valid.
 
 A required field is marked with an asterisk on its label. One that data sets counts as filled. Without a value it shows no hint and doesn't make the node invalid, because `data` or the message can still supply it. Whenever the action's description is known when the message arrives and a required field is still missing after merging fields, data and targets, the node warns, once per action and field, and still sends the call. Home Assistant has the final say and answers with its own error. An invalid JSONata expression in a field marks the node invalid.
 
@@ -125,7 +125,7 @@ The button beside the action picker opens a dialog. Paste one action step copied
 
 The import sets the action, the targets (a top-level `entity_id` counts as a target), the action fields and the data:
 
-- Keys under `data:` that match a field of the action become fixed values, in their real type, when the field can show the value and send it unchanged. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression.
+- Keys under `data:` that match a field of the action become fixed values, in their real type, when the field can show the value and send it unchanged. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A field whose selector the form does not support takes the value as a JSONata expression.
 - Other keys, and any value containing `{{` or `{%`, go to data so templates keep working.
 - A value the field can't show goes to data too, the same values that **Convert to fields** leaves there, such as `"on"` for a boolean field, `"00:05:00"` for a duration, `null`, `tomorrow` for a date or a string for a media field.
 - Without the action's description (the server isn't connected or the action is unknown), all of `data:` goes to data.
@@ -146,7 +146,7 @@ JSON object to pass along, on top of the action fields. A key set in data overri
 
 #### Convert to fields
 
-When data isn't empty, a **Convert to fields** button shows under it. It moves each key that names a field of the action into that field, ticks it, and replaces the value the form held, so the node sends the same call as before. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A selector without a widget takes the value as a JSONata expression. `media_content_id` and `media_content_type` move into the `media` field when data, or data with the field's fixed value, gives both. Use Cancel to undo.
+When data isn't empty, a **Convert to fields** button shows under it. It moves each key that names a field of the action into that field, ticks it, and replaces the value the form held, so the node sends the same call as before. The one change is that a number written as a string, such as `"50"`, goes into a number field as `50`. A field whose selector the form does not support takes the value as a JSONata expression. `media_content_id` and `media_content_type` move into the `media` field when data, or data with the field's fixed value, gives both. Use Cancel to undo.
 
 These keys stay in data:
 

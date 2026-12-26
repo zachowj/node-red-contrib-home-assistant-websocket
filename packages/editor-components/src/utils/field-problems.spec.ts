@@ -480,3 +480,50 @@ describe('the warning of text in a field that takes a list', () => {
         );
     });
 });
+
+describe('the warning of a value of the wrong type, or one out of reach', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    const message = (selector: object, value: unknown, required = false) => {
+        vi.stubGlobal('window', { RED: { _: mockRedTranslate } });
+        return fieldProblems(
+            schema({ name: 'f', label: 'F', selector, required }),
+            { f: { type: 'value', value } },
+        )[0].message;
+    };
+    const CHANGE =
+        'Change the field to replace it, or untick it to stop sending it.';
+
+    it.each([
+        [{ text: {} }, 5, 'Sends 5 as a number, not as text.'],
+        [{ template: {} }, true, 'Sends true as a boolean, not as text.'],
+        [
+            { select: { options: ['5'] } },
+            5,
+            'Sends 5 as a number, not as text.',
+        ],
+        [{ color_rgb: {} }, 'red', 'Sends "red", which is not an RGB colour.'],
+    ])('says what is wrong with %j holding %j', (selector, value, says) => {
+        expect(message(selector, value)).toBe(`${says} ${CHANGE}`);
+        expect(message(selector, value, true)).toBe(
+            `${says} Change the field to replace it.`,
+        );
+    });
+
+    it.each([
+        [{ constant: { value: true } }, false],
+        [{ select: { multiple: true, options: ['a'] } }, ['gone']],
+        [{ select: { multiple: true, options: ['a'] } }, 'a,b'],
+    ])(
+        'offers another source where %j cannot replace %j itself',
+        (selector, value) => {
+            const says = `Sends ${JSON.stringify(value)}, which this field can't show.`;
+            expect(message(selector, value)).toBe(
+                `${says} Untick it to stop sending it, or choose another source to replace it.`,
+            );
+            expect(message(selector, value, true)).toBe(
+                `${says} Choose another source to replace it.`,
+            );
+        },
+    );
+});

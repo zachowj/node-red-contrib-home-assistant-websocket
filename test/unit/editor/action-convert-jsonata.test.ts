@@ -132,7 +132,7 @@ describe('convertData, JSONata Data', () => {
         });
     });
 
-    it('holds a literal for a field without a widget as an expression', async () => {
+    it('holds a literal for a field without a field kind as an expression', async () => {
         const result = await converted('{"raw": {"a": "b"}}');
 
         expect(result.fields).toEqual({ raw: expression('{"a":"b"}') });

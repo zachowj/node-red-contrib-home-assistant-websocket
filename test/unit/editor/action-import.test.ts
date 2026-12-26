@@ -314,7 +314,7 @@ describe('parseActionCall values a field cannot show', () => {
         expect(call.summary.fields).toEqual(['brightness']);
     });
 
-    it('leaves null for a field without a widget in data', () => {
+    it('leaves null for a field without a field kind in data', () => {
         const call = read({ novel: null });
         expect(call.fields).toEqual({});
         expect(call.data).toEqual({ novel: null });

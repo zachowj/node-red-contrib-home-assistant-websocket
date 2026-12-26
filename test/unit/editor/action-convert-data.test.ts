@@ -140,7 +140,7 @@ describe('convertData', () => {
             value(['1', '2']),
         ],
         [
-            'a value without a widget',
+            'a value without a field kind',
             'raw',
             { a: 'b' },
             { type: 'jsonata', value: '{"a":"b"}' },
