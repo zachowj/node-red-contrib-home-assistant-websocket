@@ -3,7 +3,8 @@ import './HaMediaField.js';
 import { html } from 'lit';
 
 import { defineElement } from '../../utils/define-element.js';
-import { mediaListIsEditable, toList } from '../../utils/field-schema.js';
+import { mediaListIsEditable } from '../../utils/field-schema.js';
+import { toList } from '../../utils/selectors.js';
 import { HaListField } from './HaListField.js';
 
 /**

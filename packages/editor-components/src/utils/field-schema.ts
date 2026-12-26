@@ -9,20 +9,6 @@ import {
     toList,
 } from './selectors.js';
 
-export {
-    acceptsString,
-    constantConfig,
-    durationConfig,
-    isMultiple,
-    isPlainObject,
-    MEDIA_KEYS,
-    numberConfig,
-    selectOptions,
-    selectorKind,
-    takesMediaKeys,
-    toList,
-} from './selectors.js';
-
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
 

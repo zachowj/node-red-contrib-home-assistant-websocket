@@ -41,9 +41,6 @@ import {
     fieldProblems,
 } from '../../utils/field-problems.js';
 import {
-    acceptsString,
-    constantConfig,
-    durationConfig,
     DYNAMIC_SOURCES,
     entityConfig,
     type FieldDef,
@@ -53,18 +50,23 @@ import {
     type FieldValue,
     FIXED_VALUE,
     hasIncludeCheckbox,
-    isMultiple,
     JSONATA,
-    numberConfig,
     rangeText,
     sectionIsOpen,
-    selectOptions,
     startingEntry,
     suggestConfig,
     textConfig,
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
+import {
+    acceptsString,
+    constantConfig,
+    durationConfig,
+    isMultiple,
+    numberConfig,
+    selectOptions,
+} from '../../utils/selectors.js';
 import {
     fieldSuggestions,
     nameOf,

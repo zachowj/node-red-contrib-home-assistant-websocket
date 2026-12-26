@@ -3,9 +3,9 @@ import {
     type FieldSection,
     type FieldValue,
     fixedEntryFor,
-    isPlainObject,
     JSONATA,
 } from '@ha-websocket/editor-components/field-schema';
+import { isPlainObject } from '@ha-websocket/editor-components/selectors';
 import { parse } from 'yaml';
 
 import { ACTION_QUIRKS } from '../quirks';

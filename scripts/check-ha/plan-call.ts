@@ -3,10 +3,8 @@ import {
     initialValue,
     startingValue,
 } from '@ha-websocket/editor-components/field-kind';
-import {
-    type FieldDef,
-    selectorKind,
-} from '@ha-websocket/editor-components/field-schema';
+import { type FieldDef } from '@ha-websocket/editor-components/field-schema';
+import { selectorKind } from '@ha-websocket/editor-components/selectors';
 
 import { buildActionCall } from '../../src/nodes/action/buildActionCall';
 import { buildFieldSchema } from '../../src/nodes/action/editor/field-schema';

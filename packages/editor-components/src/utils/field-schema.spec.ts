@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import { fieldKind, initialValue, startingValue } from './field-kind.js';
 import {
-    durationConfig,
     entityConfig,
     entityMatchesFilters,
     type FieldDef,
@@ -12,12 +11,12 @@ import {
     hasIncludeCheckbox,
     rangeText,
     sectionIsOpen,
-    selectOptions,
     startingEntry,
     textConfig,
     withEntry,
     withoutEntry,
 } from './field-schema.js';
+import { durationConfig, selectOptions } from './selectors.js';
 
 const field = (partial: Partial<FieldDef>): FieldDef => ({
     name: 'f',

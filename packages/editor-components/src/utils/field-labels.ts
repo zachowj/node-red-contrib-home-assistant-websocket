@@ -5,11 +5,8 @@ import {
     type DescriptionPlaceholders,
     fillPlaceholders,
 } from './description-placeholders.js';
-import {
-    type FieldDef,
-    type FieldSection,
-    selectorKind,
-} from './field-schema.js';
+import { type FieldDef, type FieldSection } from './field-schema.js';
+import { selectorKind } from './selectors.js';
 
 /** Labels that replace the schema's own; what is missing keeps the fallback. */
 export interface FieldLabels {

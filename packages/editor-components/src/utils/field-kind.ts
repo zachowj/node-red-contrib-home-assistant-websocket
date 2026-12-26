@@ -145,11 +145,17 @@ interface FieldKindRules {
      * there is nothing to warn about.
      */
     shows(value: unknown): boolean;
+    /** Whether a field's `default`, which may be `undefined`, can be used. */
+    takesDefault(value: unknown, selector?: FieldSelector): boolean;
+    /** What fills a new field with no usable `default`, if anything does. */
+    prefill(selector?: FieldSelector): unknown;
 }
 
 const noRange = (): FieldRange => ({});
 const noProblem = () => undefined;
 const never = () => false;
+const always = () => true;
+const nothing = () => undefined;
 /** A box writes a string, number or boolean as it is, but no list or object. */
 const inNumberBox = (value: unknown) => typeof value !== 'object';
 
@@ -175,7 +181,7 @@ function numericRangeProblem(
 }
 
 /** Accepts the values that pass `test`, as they are. */
-const only =
+const acceptsIf =
     (
         test: (value: unknown, selector?: FieldSelector) => boolean,
     ): FieldKindRules['accepts'] =>
@@ -187,8 +193,8 @@ const isString = (value: unknown): value is string => typeof value === 'string';
 const isStringList = (value: unknown): boolean =>
     Array.isArray(value) && value.every(isString);
 
-const string = only(isString);
-const stringList = only(isStringList);
+const acceptsAnyString = acceptsIf(isString);
+const acceptsStringList = acceptsIf(isStringList);
 
 /** A number, or a string that writes one the way it would be written back. */
 const numeric: FieldKindRules['accepts'] = (value) => {
@@ -202,7 +208,7 @@ const numeric: FieldKindRules['accepts'] = (value) => {
 };
 
 /** A kind with no range and nothing that can be wrong with its value. */
-const plain = (
+const uncheckedKind = (
     start: FieldKindRules['start'],
     accepts: FieldKindRules['accepts'],
 ): FieldKindRules => ({
@@ -211,22 +217,33 @@ const plain = (
     range: noRange,
     problem: noProblem,
     shows: never,
+    takesDefault: always,
+    prefill: nothing,
 });
 
-const emptyText = plain(() => '', string);
+const emptyText = uncheckedKind(() => '', acceptsAnyString);
 /** A box that shows only the text `test` passes, and no text at all. */
 const dateTime = (test: (text: string) => boolean) =>
-    plain(
+    uncheckedKind(
         () => '',
-        only((value) => isString(value) && (value === '' || test(value))),
+        acceptsIf((value) => isString(value) && (value === '' || test(value))),
     );
 /** A picker that holds one id, or a list of them. */
-const picker = plain(
+const picker = uncheckedKind(
     (selector) => (isMultiple(selector) ? [] : ''),
-    only((value, selector) =>
+    acceptsIf((value, selector) =>
         isMultiple(selector) ? isStringList(value) : isString(value),
     ),
 );
+
+/** Whether a dropdown offers `value`; one with no options holds any. */
+function offersOption(selector: FieldSelector | undefined, value: unknown) {
+    const options = selectOptions(selector);
+    return !options.length || options.some((o) => o.value === String(value));
+}
+
+const firstOption = (selector?: FieldSelector): string | undefined =>
+    selectOptions(selector)[0]?.value;
 
 /** Mired unless the selector says kelvin, as in Home Assistant. */
 export function colorTempUnit(selector?: FieldSelector): 'mired' | 'kelvin' {
@@ -269,9 +286,9 @@ function missingMediaPart(
 }
 
 const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
-    boolean: plain(
+    boolean: uncheckedKind(
         () => false,
-        only((value) => typeof value === 'boolean'),
+        acceptsIf((value) => typeof value === 'boolean'),
     ),
     number: {
         start: (selector) => {
@@ -286,26 +303,26 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
         problem: (value, { selector }) =>
             numericRangeProblem(value, numberConfig(selector)),
         shows: inNumberBox,
+        takesDefault: always,
+        prefill: nothing,
     },
     text: emptyText,
-    text_list: plain(() => [], stringList),
+    text_list: uncheckedKind(() => [], acceptsStringList),
     select: {
-        start: (selector) => selectOptions(selector)[0]?.value ?? '',
+        start: (selector) => firstOption(selector) ?? '',
         // a string names an option by its text; another value has to be its own
-        accepts: only((value, selector) =>
+        accepts: acceptsIf((value, selector) =>
             selectOptions(selector).some((o) =>
                 isString(value) ? o.value === value : o.raw === value,
             ),
         ),
         range: noRange,
-        problem: (value, { selector }) => {
-            const options = selectOptions(selector);
-            return options.length &&
-                !options.some((o) => o.value === String(value))
-                ? 'option'
-                : undefined;
-        },
+        problem: (value, { selector }) =>
+            offersOption(selector, value) ? undefined : 'option',
         shows: never,
+        // some integrations ship a default their action refuses
+        takesDefault: (value, selector) => offersOption(selector, value),
+        prefill: firstOption,
     },
     combobox: emptyText,
     entity: picker,
@@ -314,7 +331,7 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     datetime: dateTime(isDatetimeText),
     duration: {
         start: () => ({ [DEFAULT_DURATION_UNIT]: 0 }),
-        accepts: only(
+        accepts: acceptsIf(
             (value) =>
                 isPlainObject(value) &&
                 Object.entries(value).every(
@@ -332,10 +349,12 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 ? 'negative'
                 : undefined,
         shows: never,
+        takesDefault: always,
+        prefill: nothing,
     },
-    color: plain(
+    color: uncheckedKind(
         () => [255, 255, 255],
-        only((value) => rgbToHex(value) !== undefined),
+        acceptsIf((value) => rgbToHex(value) !== undefined),
     ),
     color_temp: {
         start: (selector) => {
@@ -348,15 +367,19 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
         problem: (value, { selector }) =>
             numericRangeProblem(value, colorTempRange(selector)),
         shows: inNumberBox,
+        takesDefault: always,
+        prefill: nothing,
     },
     // the control shows the constant, so another value would be hidden
-    constant: plain(
+    constant: uncheckedKind(
         (selector) => constantConfig(selector).value,
-        only((value, selector) => value === constantConfig(selector).value),
+        acceptsIf(
+            (value, selector) => value === constantConfig(selector).value,
+        ),
     ),
-    checkboxes: plain(
+    checkboxes: uncheckedKind(
         () => [],
-        only((value, selector) => {
+        acceptsIf((value, selector) => {
             if (selectorConfig(selector).custom_value) {
                 return isStringList(value);
             }
@@ -375,7 +398,7 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     template: emptyText,
     media: {
         start: (selector) => (isMultiple(selector) ? [] : {}),
-        accepts: only(
+        accepts: acceptsIf(
             (value, selector) =>
                 isPlainObject(value) ||
                 (isMultiple(selector) &&
@@ -390,11 +413,13 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 .find(Boolean);
         },
         shows: never,
+        takesDefault: always,
+        prefill: nothing,
     },
     structured: {
         start: () => ({}),
         // an object field takes anything, another one an object
-        accepts: only(
+        accepts: acceptsIf(
             (value, selector) =>
                 acceptsString(selector) || isPlainObject(value),
         ),
@@ -407,6 +432,8 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 : undefined,
         // the JSON box writes any value out
         shows: () => true,
+        takesDefault: always,
+        prefill: nothing,
     },
 };
 
@@ -415,17 +442,10 @@ function rulesOf(selector?: FieldSelector): FieldKindRules | undefined {
     return kind && FIELD_KINDS[kind];
 }
 
-/**
- * The field's `default`, unless a dropdown doesn't offer it: some integrations
- * ship one their action refuses.
- */
-function usableDefault(field: FieldDef): unknown {
-    if (fieldKind(field.selector) !== 'select') return field.default;
-    const options = selectOptions(field.selector);
-    return !options.length ||
-        options.some((o) => o.value === String(field.default))
-        ? field.default
-        : undefined;
+/** The field's `default`, unless its kind can't use it. */
+function usableDefault({ selector, default: preset }: FieldDef): unknown {
+    const rules = rulesOf(selector);
+    return !rules || rules.takesDefault(preset, selector) ? preset : undefined;
 }
 
 /** The fixed value a field starts with when ticked, or picked on a new action. */
@@ -443,8 +463,7 @@ export function startingValue(field: FieldDef): unknown {
 export function initialValue(field: FieldDef): unknown {
     const preset = usableDefault(field);
     if (preset !== undefined) return preset;
-    if (fieldKind(field.selector) !== 'select') return undefined;
-    return selectOptions(field.selector)[0]?.value;
+    return rulesOf(field.selector)?.prefill(field.selector);
 }
 
 /** The range a field's control shows and its value is checked against. */

@@ -2,9 +2,11 @@ import { startingValue } from '@ha-websocket/editor-components/field-kind';
 import {
     entityConfig,
     type FieldSelector,
+} from '@ha-websocket/editor-components/field-schema';
+import {
     selectOptions,
     selectorKind,
-} from '@ha-websocket/editor-components/field-schema';
+} from '@ha-websocket/editor-components/selectors';
 
 /** A fake id, so no entity acts. */
 export const FAKE_OBJECT_ID = 'ha_check_fake';

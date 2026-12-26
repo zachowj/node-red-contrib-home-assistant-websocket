@@ -17,6 +17,9 @@
       "template": [
         "./src/utils/template.ts"
       ],
+      "selectors": [
+        "./src/utils/selectors.ts"
+      ],
       "field-values": [
         "./src/utils/field-values.ts"
       ],
@@ -32,6 +35,7 @@
     "./field-kind": "./src/utils/field-kind.ts",
     "./field-schema": "./src/utils/field-schema.ts",
     "./field-values": "./src/utils/field-values.ts",
+    "./selectors": "./src/utils/selectors.ts",
     "./field-labels": "./src/utils/field-labels.ts",
     "./field-problems": "./src/utils/field-problems.ts",
     "./define-element": "./src/utils/define-element.ts",

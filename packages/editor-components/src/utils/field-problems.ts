@@ -7,14 +7,16 @@ import {
     type FieldSelector,
     type FieldValue,
     FIXED_VALUE,
-    isMultiple,
     JSONATA,
-    MEDIA_KEYS,
     mediaIsEditable,
     mediaListIsEditable,
-    takesMediaKeys,
 } from './field-schema.js';
-import { isEmpty } from './selectors.js';
+import {
+    isEmpty,
+    isMultiple,
+    MEDIA_KEYS,
+    takesMediaKeys,
+} from './selectors.js';
 import { t } from './translate.js';
 
 export type FieldProblemKind = 'required' | 'value' | 'expression';
@@ -83,7 +85,8 @@ function noMediaId(
         return false;
     }
     const value = entry.value as Record<string, unknown> | null | undefined;
-    return isEmpty(value?.media_content_id);
+    const [id] = MEDIA_KEYS;
+    return isEmpty(value?.[id]);
 }
 
 /** What is wrong with the form's value, field by field. */

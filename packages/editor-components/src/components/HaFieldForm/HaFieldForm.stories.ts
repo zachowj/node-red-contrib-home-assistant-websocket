@@ -5,7 +5,7 @@ import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
-import { host, retype, shadow } from '../../test-helpers/play.js';
+import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
 import type { FieldSection, FieldValue } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
 
@@ -155,5 +155,102 @@ export const SetInData: Story = {
                 }),
             ),
         );
+    },
+};
+
+/** A stored value its control can't show is warned about, and kept. */
+export const UnshowableValues: Story = {
+    args: {
+        schema: [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'wait',
+                        label: 'Wait',
+                        selector: { duration: {} },
+                    },
+                    {
+                        name: 'flash',
+                        label: 'Flash',
+                        selector: { boolean: null },
+                    },
+                ],
+            },
+        ],
+        value: {
+            wait: { type: 'value', value: '00:05:00' },
+            flash: { type: 'value', value: 'on' },
+        },
+    },
+    play: async ({ args, canvasElement }) => {
+        const el = form(canvasElement);
+        const warning =
+            "This field can't show the stored value, which is sent as it is";
+        await waitFor(() =>
+            expect(
+                shadowAll(el, '.problem.value').map((p) =>
+                    p.textContent?.trim(),
+                ),
+            ).toEqual([warning, warning]),
+        );
+        await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};
+
+/**
+ * A colour temperature shows its field's unit and limits, in mired unless the
+ * selector says kelvin, and a value outside them is warned about.
+ */
+export const ColorTemperature: Story = {
+    args: {
+        schema: [
+            {
+                label: '',
+                fields: [
+                    {
+                        name: 'mired',
+                        label: 'Mired',
+                        selector: {
+                            color_temp: { min_mireds: 153, max_mireds: 500 },
+                        },
+                    },
+                    {
+                        name: 'kelvin',
+                        label: 'Kelvin',
+                        selector: {
+                            color_temp: {
+                                unit: 'kelvin',
+                                min: 2000,
+                                max: 6500,
+                            },
+                        },
+                    },
+                ],
+            },
+        ],
+        value: {
+            mired: { type: 'value', value: 300 },
+            kelvin: { type: 'value', value: 9000 },
+        },
+    },
+    play: async ({ canvasElement }) => {
+        const el = form(canvasElement);
+        const box = (name: string) => {
+            const field = shadow(el, `[data-control="${name}"]`);
+            return [
+                shadow(field, '.unit').textContent,
+                shadow<HTMLInputElement>(field, 'input').placeholder,
+            ];
+        };
+        await waitFor(() =>
+            expect(box('mired')).toEqual(['mired', '153 – 500']),
+        );
+        await expect(box('kelvin')).toEqual(['K', '2000 – 6500']);
+        await expect(
+            shadowAll(el, '.problem.value').map((p) => p.textContent?.trim()),
+        ).toEqual([
+            'Home Assistant may reject a value outside the allowed range',
+        ]);
     },
 };

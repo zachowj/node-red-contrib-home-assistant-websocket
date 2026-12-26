@@ -6,12 +6,14 @@ import {
     type FieldValue,
     FIXED_VALUE,
     fixedEntryFor,
+    JSONATA,
+} from '@ha-websocket/editor-components/field-schema';
+import {
     isMultiple,
     isPlainObject,
-    JSONATA,
     MEDIA_KEYS,
     takesMediaKeys,
-} from '@ha-websocket/editor-components/field-schema';
+} from '@ha-websocket/editor-components/selectors';
 
 import { ACTION_QUIRKS } from '../quirks';
 import type { Jsonata } from './data-keys';
