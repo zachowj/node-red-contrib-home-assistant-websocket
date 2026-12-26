@@ -1,6 +1,7 @@
 import './HaConditionsEditor.js';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import Sortable from 'sortablejs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { commands, userEvent } from 'vitest/browser';
 
 import { setHaDataSource } from '../../data/ha-data-source.js';
@@ -90,6 +91,7 @@ const properties = (el: HaConditionsEditor) =>
 
 afterEach(() => {
     document.body.innerHTML = '';
+    vi.restoreAllMocks();
 });
 
 describe('ha-ws-conditions-editor menus', () => {
@@ -402,6 +404,100 @@ describe('ha-ws-conditions-editor drag', () => {
             .poll(() => all(el, '.logical-group.recently-inserted').length)
             .toBe(0);
     });
+
+    const root = (el: HaConditionsEditor) =>
+        (el.getConditions() as LogicalCondition).conditions;
+
+    const groupHandle = (operator: string) =>
+        `${editor} .logical-group.${operator} > .logical-group-header .drag-handle`;
+
+    // Sortable's index counts the empty group's placeholder, so it can be past
+    // the end of the group
+    it('drops into an empty group without logging an error', async () => {
+        const error = vi.spyOn(console, 'error');
+        const { el } = await mountWatched([
+            context('a'),
+            { condition: 'or', conditions: [] },
+        ]);
+        const list = (path: string) =>
+            all<HTMLElement>(el, `[data-sortable-path="${path}"]`)[0];
+
+        Sortable.get(list(''))!.options.onAdd!({
+            from: list(''),
+            to: list('1'),
+            item: document.createElement('div'),
+            oldIndex: 0,
+            newIndex: 1,
+        } as unknown as Sortable.SortableEvent);
+
+        expect(root(el)).toEqual([
+            { condition: 'or', conditions: [context('a')] },
+        ]);
+        expect(error).not.toHaveBeenCalled();
+    });
+
+    it('drops a condition into a "not" group that has one already', async () => {
+        const { el, changes } = await mountWatched([
+            context('a'),
+            { condition: 'not', conditions: [context('b')] },
+        ]);
+
+        await commands.dragSlowly(handle(0), row(1), { steps: 10 });
+
+        await expect.poll(() => root(el)).toHaveLength(1);
+        expect((root(el)[0] as LogicalCondition).conditions).toEqual(
+            expect.arrayContaining([context('a'), context('b')]),
+        );
+        expect(changes).toHaveLength(1);
+    });
+
+    it('does not move a group into itself', async () => {
+        const conditions: ConditionNode[] = [
+            {
+                condition: 'or',
+                conditions: [
+                    context('a'),
+                    { condition: 'not', conditions: [context('b')] },
+                ],
+            },
+        ];
+        const { el, changes } = await mountWatched(conditions);
+
+        await commands.dragSlowly(groupHandle('or'), row(1), { steps: 10 });
+        await el.updateComplete;
+
+        expect(root(el)).toEqual(conditions);
+        expect(changes).toHaveLength(0);
+        expect(all(el, '.condition-row')).toHaveLength(2);
+    });
+
+    // Sortable reports a drop from the DOM, which a tree set mid-drag has left
+    // behind, so the handlers are called with such a report
+    it.each(['onAdd', 'onEnd'] as const)(
+        '%s ignores a row that is no longer in the tree',
+        async (handler) => {
+            const error = vi
+                .spyOn(console, 'error')
+                .mockImplementation(() => {});
+            const { el, changes } = await mountWatched([context('a')]);
+            const list = all<HTMLElement>(el, '[data-sortable-path=""]')[0];
+
+            Sortable.get(list)!.options[handler]!({
+                from: list,
+                to: list,
+                item: document.createElement('div'),
+                oldIndex: 5,
+                newIndex: 0,
+            } as unknown as Sortable.SortableEvent);
+
+            expect(error).toHaveBeenCalledWith(
+                `${handler}: draggedCondition not found at path`,
+                [5],
+            );
+            expect(root(el)).toEqual([context('a')]);
+            expect(changes).toHaveLength(0);
+        },
+    );
 });
 
 const nodeEntityType: ConditionType = {

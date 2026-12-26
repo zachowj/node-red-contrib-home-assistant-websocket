@@ -710,7 +710,6 @@ describe('ha-ws-conditions-editor clipboard', () => {
 describe('ha-ws-conditions-editor path helpers', () => {
     type Internals = {
         _pathsEqual(a: number[], b: number[]): boolean;
-        _isDescendant(d: number[], a: number[]): boolean;
         _isSameParent(a: number[], b: number[]): boolean;
         _adjustPathAfterRemoval(t: number[], r: number[]): number[];
         _getPathForConditionId(id: string): number[] | null;
@@ -739,17 +738,6 @@ describe('ha-ws-conditions-editor path helpers', () => {
         expect(e._pathsEqual([1, 2], [1, 2])).toBe(true);
         expect(e._pathsEqual([1, 2], [1, 3])).toBe(false);
         expect(e._pathsEqual([1], [1, 2])).toBe(false);
-    });
-
-    it('treats only a longer path with the same start as a descendant', async () => {
-        const e = await internals(tree());
-        expect(e._isDescendant([1, 0], [1])).toBe(true);
-        expect(e._isDescendant([1, 0, 2], [1])).toBe(true);
-        expect(e._isDescendant([1], [1])).toBe(false);
-        expect(e._isDescendant([2, 0], [1])).toBe(false);
-        expect(e._isDescendant([0], [1, 0])).toBe(false);
-        // everything below the root
-        expect(e._isDescendant([0], [])).toBe(true);
     });
 
     it('treats equal-length paths with the same parent as siblings', async () => {

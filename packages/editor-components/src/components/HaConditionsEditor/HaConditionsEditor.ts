@@ -607,39 +607,9 @@ export class HaConditionsEditor extends LitElement {
         super.disconnectedCallback();
         this._sortableInstances.forEach((instance) => instance.destroy());
         this._sortableInstances.clear();
-        this._closeTypedInputFloatingUI();
     }
 
     // ===== Helper Methods =====
-
-    /**
-     * Closes all typed-input floating UI elements in the shadow root and document
-     */
-    private _closeTypedInputFloatingUI(
-        container?: Element | Document | ShadowRoot,
-    ): void {
-        try {
-            const containers = container
-                ? [container]
-                : [this.shadowRoot, document];
-
-            containers.forEach((root) => {
-                if (!root) return;
-                root.querySelectorAll('ha-ws-typed-input').forEach((el) => {
-                    try {
-                        const typedInput = el as { closeFloating?: () => void };
-                        if (typeof typedInput.closeFloating === 'function') {
-                            typedInput.closeFloating();
-                        }
-                    } catch (_e) {
-                        // Ignore errors
-                    }
-                });
-            });
-        } catch (_e) {
-            // Ignore errors
-        }
-    }
 
     /**
      * Converts a ConditionPath to string for data attributes
@@ -1056,404 +1026,216 @@ export class HaConditionsEditor extends LitElement {
 
             if (!container) return;
 
-            // Destroy existing instance if it exists
-            const existingInstance = this._sortableInstances.get(pathKey);
-            if (existingInstance) {
-                // If a drag is currently in progress (Sortable inserts a ghost), do not destroy
-                // the instance immediately as this can leave internal mappings null while
-                // Sortable is processing events. Postpone destroy until the ghost is removed.
-                const ghostCheck = () =>
-                    !!document.querySelector('.sortable-ghost');
-                if (ghostCheck()) {
-                    const intervalId = window.setInterval(() => {
-                        if (!ghostCheck()) {
-                            try {
-                                existingInstance.destroy();
-                            } catch (_e) {
-                                // ignore
-                            }
-                            clearInterval(intervalId);
-                        }
-                    }, 50);
-                } else {
-                    try {
-                        existingInstance.destroy();
-                    } catch (_e) {
-                        // ignore
-                    }
-                }
-            }
+            this._sortableInstances.get(pathKey)?.destroy();
 
-            let sortable: Sortable | null = null;
-            try {
-                sortable = new Sortable(container as HTMLElement, {
-                    group: 'nested-conditions',
-                    animation: 150,
-                    fallbackOnBody: true,
-                    swapThreshold: 0.65,
-                    handle: '.drag-handle',
-                    ghostClass: 'sortable-ghost',
-                    chosenClass: 'sortable-chosen',
-                    dragClass: 'sortable-drag',
-                    emptyInsertThreshold: 40,
+            const sortable = new Sortable(container as HTMLElement, {
+                group: 'nested-conditions',
+                animation: 150,
+                fallbackOnBody: true,
+                swapThreshold: 0.65,
+                handle: '.drag-handle',
+                ghostClass: 'sortable-ghost',
+                chosenClass: 'sortable-chosen',
+                dragClass: 'sortable-drag',
+                emptyInsertThreshold: 40,
 
-                    onMove: (evt) => {
-                        // Add class to container when dragging over it
-                        const toContainer = evt.to;
-                        if (toContainer) {
-                            toContainer.classList.add('sortable-drag-over');
-                            // Add an explicit class when container is empty so UI can show clear drop area
-                            if (toContainer.querySelector('.empty-state')) {
-                                toContainer.classList.add(
-                                    'sortable-drag-over-empty',
-                                );
-                            } else {
-                                toContainer.classList.remove(
-                                    'sortable-drag-over-empty',
-                                );
-                            }
-                        }
-                        // Remove class from previous container when leaving
-                        const fromContainer = evt.from;
-                        if (fromContainer && fromContainer !== toContainer) {
-                            fromContainer.classList.remove(
-                                'sortable-drag-over',
+                onMove: (evt) => {
+                    // Add class to container when dragging over it
+                    const toContainer = evt.to;
+                    if (toContainer) {
+                        toContainer.classList.add('sortable-drag-over');
+                        // Add an explicit class when container is empty so UI can show clear drop area
+                        if (toContainer.querySelector('.empty-state')) {
+                            toContainer.classList.add(
+                                'sortable-drag-over-empty',
                             );
-                            fromContainer.classList.remove(
+                        } else {
+                            toContainer.classList.remove(
                                 'sortable-drag-over-empty',
                             );
                         }
-                        return true;
-                    },
-                    onStart: (_evt) => {
-                        // Close editor-level floating menus when a drag starts to prevent errors
-                        this._closeMenu();
-
-                        // Close all typed input floating UIs
-                        this._closeTypedInputFloatingUI();
-
-                        // Emit document event for nested components
-                        try {
-                            document.dispatchEvent(
-                                new CustomEvent('nr-conditions-dragstart', {
-                                    bubbles: true,
-                                    composed: true,
-                                }),
-                            );
-                        } catch (_e) {
-                            // ignore
-                        }
-                    },
-
-                    onAdd: (evt) => {
-                        // Handle cross-list add events (drop into a different group)
-                        const { oldIndex, newIndex, from, to } = evt;
-                        if (oldIndex === undefined || newIndex === undefined)
-                            return;
-
-                        const fromPath = this._parsePathString(
-                            from?.getAttribute('data-sortable-path') || '',
-                        ) as ConditionPath;
-                        const toPath = this._parsePathString(
-                            to?.getAttribute('data-sortable-path') || '',
-                        ) as ConditionPath;
-                        const sourcePath = [...fromPath, oldIndex as number];
-                        const destinationPath = this._adjustPathAfterRemoval(
-                            toPath,
-                            sourcePath as ConditionPath,
+                    }
+                    // Remove class from previous container when leaving
+                    const fromContainer = evt.from;
+                    if (fromContainer && fromContainer !== toContainer) {
+                        fromContainer.classList.remove('sortable-drag-over');
+                        fromContainer.classList.remove(
+                            'sortable-drag-over-empty',
                         );
+                    }
+                    return true;
+                },
+                onStart: (_evt) => {
+                    // Close editor-level floating menus when a drag starts to prevent errors
+                    this._closeMenu();
 
-                        // If the destination is inside the node being moved (i.e., a parent is being
-                        // dragged into one of its descendants), ignore the drop and revert. Sortable
-                        // may expose containers or indices that are descendants of the dragged node
-                        // — this case would lead to inconsistent state where the node is removed but
-                        // never inserted, making the node appear to 'disappear'. Silently abort.
-                        const destFullPath = [...toPath, newIndex as number];
-                        if (
-                            this._isDescendant(
-                                destFullPath as number[],
-                                sourcePath as ConditionPath,
-                            ) ||
-                            this._isDescendant(
-                                toPath as number[],
-                                sourcePath as ConditionPath,
-                            )
-                        ) {
-                            // Remove the DOM node Sortable inserted and do not mutate the state
-                            evt.item?.remove();
-                            return;
-                        }
-                        const draggedCondition = getConditionAtPath(
-                            this._internalConditions,
-                            sourcePath as ConditionPath,
+                    // Emit document event for nested components
+                    document.dispatchEvent(
+                        new CustomEvent('nr-conditions-dragstart', {
+                            bubbles: true,
+                            composed: true,
+                        }),
+                    );
+                },
+
+                onAdd: (evt) => {
+                    // Handle cross-list add events (drop into a different group)
+                    const { oldIndex, newIndex, from, to } = evt;
+                    if (oldIndex === undefined || newIndex === undefined)
+                        return;
+
+                    const fromPath = this._parsePathString(
+                        from?.getAttribute('data-sortable-path') || '',
+                    ) as ConditionPath;
+                    const toPath = this._parsePathString(
+                        to?.getAttribute('data-sortable-path') || '',
+                    ) as ConditionPath;
+                    const sourcePath = [...fromPath, oldIndex as number];
+                    const destinationPath = this._adjustPathAfterRemoval(
+                        toPath,
+                        sourcePath as ConditionPath,
+                    );
+
+                    const draggedCondition = getConditionAtPath(
+                        this._internalConditions,
+                        sourcePath as ConditionPath,
+                    );
+
+                    if (!draggedCondition) {
+                        console.error(
+                            'onAdd: draggedCondition not found at path',
+                            sourcePath,
                         );
+                        return;
+                    }
 
-                        if (!draggedCondition) {
-                            console.error(
-                                'onAdd: draggedCondition not found at path',
-                                sourcePath,
-                            );
-                            return;
-                        }
+                    const draggedId = draggedCondition.id as string;
 
-                        const draggedId = draggedCondition.id as string;
+                    // Remove the DOM node Sortable inserted so Lit re-renders it
+                    this.updateComplete.then(() => {
+                        if (this.isConnected) evt.item?.remove();
+                    });
 
-                        // Remove the DOM node Sortable inserted so Lit re-renders it
-                        // Close any nested floating UI before removing
-                        this._closeTypedInputFloatingUI(
-                            evt.item as HTMLElement,
-                        );
+                    let updated = deleteConditionAtPath(
+                        this._internalConditions,
+                        sourcePath as ConditionPath,
+                    ) as LogicalCondition;
+                    updated = this._insertConditionAtIndex(
+                        updated,
+                        destinationPath as ConditionPath,
+                        newIndex as number,
+                        draggedCondition,
+                    );
 
-                        // Defer removal until after Lit re-renders
-                        this.updateComplete
-                            .then(() => {
-                                try {
-                                    if (this.isConnected) evt.item?.remove();
-                                } catch (_err) {
-                                    // ignore
-                                }
-                            })
-                            .catch(() => {
-                                // ignore
-                            });
+                    // Force Lit to re-render by regenerating all IDs
+                    const ids = this._applyRegeneratedIds(updated);
 
-                        let updated = deleteConditionAtPath(
-                            this._internalConditions,
-                            sourcePath as ConditionPath,
-                        ) as LogicalCondition;
-                        // If the destination cannot accept additional children (e.g. a filled 'not' group),
-                        // fall back to inserting after that group in its parent.
-                        const destParentNode = getLogicalGroupAtPath(
-                            updated,
-                            destinationPath as ConditionPath,
-                        );
-                        if (!destParentNode) {
-                            const parentOfDest = (
-                                destinationPath as ConditionPath
-                            ).slice(0, -1);
-                            const indexOfDest = (
-                                destinationPath as ConditionPath
-                            )[(destinationPath as ConditionPath).length - 1];
-                            const insertAfterPath = [
-                                ...parentOfDest,
-                                indexOfDest,
-                            ];
-                            updated = insertConditionAfterPath(
-                                updated,
-                                insertAfterPath,
-                                draggedCondition,
-                            ) as LogicalCondition;
-                        } else {
-                            updated = this._insertConditionAtIndex(
-                                updated,
-                                destinationPath as ConditionPath,
-                                newIndex as number,
-                                draggedCondition,
-                            );
-                        }
-
-                        // Force Lit to re-render by regenerating all IDs
-                        const ids = this._applyRegeneratedIds(updated);
-
-                        // Verify the condition was actually inserted
-                        const verifyPath = [...destinationPath, newIndex];
-                        const verifyCondition = getConditionAtPath(
-                            updated,
-                            verifyPath,
-                        );
-                        if (!verifyCondition) {
-                            console.error(
-                                'onAdd: Condition not found after insert!',
-                                {
-                                    draggedId,
-                                    expectedPath: verifyPath,
-                                    destinationPath,
-                                    newIndex,
-                                },
-                            );
-                        } else if (verifyCondition.id !== draggedId) {
-                            console.error('onAdd: Wrong condition at path!', {
-                                expected: draggedId,
-                                found: verifyCondition.id,
-                                path: verifyPath,
-                            });
-                        }
-
+                    this.requestUpdate();
+                    this._emitChange();
+                    // Mark newly inserted for visual animation
+                    this._justInsertedId = ids.get(draggedId) as string;
+                    clearTimeout(this._justInsertedClearTimeout as number);
+                    this._justInsertedClearTimeout = window.setTimeout(() => {
+                        this._justInsertedId = null;
                         this.requestUpdate();
-                        this._emitChange();
-                        // Mark newly inserted for visual animation
-                        this._justInsertedId = ids.get(draggedId) as string;
-                        clearTimeout(this._justInsertedClearTimeout as number);
-                        this._justInsertedClearTimeout = window.setTimeout(
-                            () => {
-                                this._justInsertedId = null;
-                                this.requestUpdate();
-                                this._justInsertedClearTimeout = null;
-                            },
-                            420,
-                        );
+                        this._justInsertedClearTimeout = null;
+                    }, 420);
 
-                        // Add a short-lived visual placeholder in the destination container
-                        try {
-                            const destContainer = evt.to as HTMLElement | null;
-                            if (destContainer) {
-                                destContainer.classList.add('post-drop');
-                                window.setTimeout(() => {
-                                    destContainer.classList.remove('post-drop');
-                                }, 300);
-                            }
-                        } catch (_e) {
-                            // ignore if not in DOM
-                        }
-                    },
+                    // Add a short-lived visual placeholder in the destination container
+                    evt.to.classList.add('post-drop');
+                    window.setTimeout(() => {
+                        evt.to.classList.remove('post-drop');
+                    }, 300);
+                },
 
-                    onEnd: (evt) => {
-                        // Remove drag-over class from all containers
-                        this.shadowRoot
-                            ?.querySelectorAll(
-                                '.sortable-drag-over, .sortable-drag-over-empty',
-                            )
-                            .forEach((el) => {
-                                el.classList.remove('sortable-drag-over');
-                                el.classList.remove('sortable-drag-over-empty');
-                            });
+                onEnd: (evt) => {
+                    // Remove drag-over class from all containers
+                    this.shadowRoot
+                        ?.querySelectorAll(
+                            '.sortable-drag-over, .sortable-drag-over-empty',
+                        )
+                        .forEach((el) => {
+                            el.classList.remove('sortable-drag-over');
+                            el.classList.remove('sortable-drag-over-empty');
+                        });
 
-                        const { oldIndex, newIndex, from, to } = evt;
+                    const { oldIndex, newIndex, from, to } = evt;
 
-                        if (oldIndex === undefined || newIndex === undefined)
-                            return;
-                        // If the item was moved to a different container, it is handled by onAdd; skip here
-                        if (from !== to) return;
-                        if (oldIndex === newIndex && from === to) return;
+                    if (oldIndex === undefined || newIndex === undefined)
+                        return;
+                    // If the item was moved to a different container, it is handled by onAdd; skip here
+                    if (from !== to) return;
+                    if (oldIndex === newIndex && from === to) return;
 
-                        const fromPath = this._parsePathString(
-                            from?.getAttribute('data-sortable-path') || '',
-                        );
-                        const toPath = this._parsePathString(
-                            to?.getAttribute('data-sortable-path') || '',
-                        );
+                    const fromPath = this._parsePathString(
+                        from?.getAttribute('data-sortable-path') || '',
+                    );
+                    const toPath = this._parsePathString(
+                        to?.getAttribute('data-sortable-path') || '',
+                    );
 
-                        // Get the condition being moved (same-container reorder)
-                        const sourcePath = [...fromPath, oldIndex];
-                        const destinationPath = this._adjustPathAfterRemoval(
-                            toPath,
+                    // Get the condition being moved (same-container reorder)
+                    const sourcePath = [...fromPath, oldIndex];
+                    const destinationPath = this._adjustPathAfterRemoval(
+                        toPath,
+                        sourcePath,
+                    );
+                    const draggedCondition = getConditionAtPath(
+                        this._internalConditions,
+                        sourcePath,
+                    );
+
+                    if (!draggedCondition) {
+                        console.error(
+                            'onEnd: draggedCondition not found at path',
                             sourcePath,
                         );
-                        const draggedCondition = getConditionAtPath(
-                            this._internalConditions,
-                            sourcePath,
-                        );
+                        return;
+                    }
 
-                        if (!draggedCondition) {
-                            console.error(
-                                'onEnd: draggedCondition not found at path',
-                                sourcePath,
-                            );
-                            return;
-                        }
+                    const draggedId = draggedCondition.id as string;
 
-                        const draggedId = draggedCondition.id as string;
+                    // Defer removal until Lit re-renders
+                    this.updateComplete.then(() => {
+                        if (this.isConnected) evt.item?.remove();
+                    });
 
-                        // Close nested floating UI before removing DOM node
-                        this._closeTypedInputFloatingUI(
-                            evt.item as HTMLElement,
-                        );
-                        if (from)
-                            this._closeTypedInputFloatingUI(
-                                from as HTMLElement,
-                            );
-                        if (to)
-                            this._closeTypedInputFloatingUI(to as HTMLElement);
+                    // Remove from source
+                    let updated = deleteConditionAtPath(
+                        this._internalConditions,
+                        sourcePath,
+                    ) as LogicalCondition;
 
-                        // Defer removal until Lit re-renders
-                        this.updateComplete
-                            .then(() => {
-                                try {
-                                    if (this.isConnected) evt.item?.remove();
-                                } catch (_err) {
-                                    // ignore
-                                }
-                            })
-                            .catch(() => {
-                                // ignore
-                            });
+                    updated = this._insertConditionAtIndex(
+                        updated,
+                        destinationPath,
+                        newIndex,
+                        draggedCondition,
+                    );
 
-                        // Remove from source
-                        let updated = deleteConditionAtPath(
-                            this._internalConditions,
-                            sourcePath,
-                        ) as LogicalCondition;
+                    // Force Lit to re-render by regenerating all IDs
+                    const ids = this._applyRegeneratedIds(updated);
 
-                        updated = this._insertConditionAtIndex(
-                            updated,
-                            destinationPath,
-                            newIndex,
-                            draggedCondition,
-                        );
-
-                        // Force Lit to re-render by regenerating all IDs
-                        const ids = this._applyRegeneratedIds(updated);
-
-                        // Verify the condition was actually inserted
-                        const verifyPath = [...destinationPath, newIndex];
-                        const verifyCondition = getConditionAtPath(
-                            updated,
-                            verifyPath,
-                        );
-                        if (!verifyCondition) {
-                            console.error(
-                                'onEnd: Condition not found after insert!',
-                                {
-                                    draggedId,
-                                    expectedPath: verifyPath,
-                                    destinationPath,
-                                    newIndex,
-                                },
-                            );
-                        } else if (verifyCondition.id !== draggedId) {
-                            console.error('onEnd: Wrong condition at path!', {
-                                expected: draggedId,
-                                found: verifyCondition.id,
-                                path: verifyPath,
-                            });
-                        }
-
+                    this.requestUpdate();
+                    this._emitChange();
+                    document.dispatchEvent(
+                        new CustomEvent('nr-conditions-dragend', {
+                            bubbles: true,
+                            composed: true,
+                        }),
+                    );
+                    // Mark newly inserted for visual animation
+                    this._justInsertedId = ids.get(draggedId) as string;
+                    clearTimeout(this._justInsertedClearTimeout as number);
+                    this._justInsertedClearTimeout = window.setTimeout(() => {
+                        this._justInsertedId = null;
                         this.requestUpdate();
-                        this._emitChange();
-                        try {
-                            document.dispatchEvent(
-                                new CustomEvent('nr-conditions-dragend', {
-                                    bubbles: true,
-                                    composed: true,
-                                }),
-                            );
-                        } catch (_e) {
-                            // ignore
-                        }
-                        // Mark newly inserted for visual animation
-                        this._justInsertedId = ids.get(draggedId) as string;
-                        clearTimeout(this._justInsertedClearTimeout as number);
-                        this._justInsertedClearTimeout = window.setTimeout(
-                            () => {
-                                this._justInsertedId = null;
-                                this.requestUpdate();
-                                this._justInsertedClearTimeout = null;
-                            },
-                            420,
-                        );
-                    },
-                });
-            } catch (_e) {
-                // In case Sortable initialization throws, log and continue without crashing the app.
-                // This can occur if DOM nodes are in an unexpected state during render; we
-                // prefer to avoid a hard crash and allow the editor to remain functional.
+                        this._justInsertedClearTimeout = null;
+                    }, 420);
+                },
+            });
 
-                console.warn('Sortable init failed for path', pathKey, _e);
-            }
-
-            if (sortable) {
-                this._sortableInstances.set(pathKey, sortable);
-            }
+            this._sortableInstances.set(pathKey, sortable);
         });
     }
 
@@ -1534,7 +1316,7 @@ export class HaConditionsEditor extends LitElement {
         path: number[],
         newCondition: ConditionNode,
     ) {
-        const updated = this._insertConditionAfterPathHelper(
+        const updated = insertConditionAfterPath(
             this._internalConditions,
             path,
             newCondition,
@@ -1542,41 +1324,6 @@ export class HaConditionsEditor extends LitElement {
         this._internalConditions = updated as LogicalCondition;
         this.requestUpdate();
         this._emitChange();
-    }
-
-    private _insertConditionAfterPathHelper(
-        condition: ConditionNode,
-        path: number[],
-        newCondition: ConditionNode,
-    ): ConditionNode {
-        if (isLogicalCondition(condition)) {
-            if (path.length === 1) {
-                const index = path[0];
-                return {
-                    ...condition,
-                    conditions: [
-                        ...condition.conditions.slice(0, index + 1),
-                        newCondition,
-                        ...condition.conditions.slice(index + 1),
-                    ],
-                };
-            }
-
-            const [index, ...rest] = path;
-            return {
-                ...condition,
-                conditions: condition.conditions.map((c, i) =>
-                    i === index
-                        ? this._insertConditionAfterPathHelper(
-                              c,
-                              rest,
-                              newCondition,
-                          )
-                        : c,
-                ),
-            };
-        }
-        return condition;
     }
 
     // ===== Context Menu Methods =====
@@ -1921,14 +1668,6 @@ export class HaConditionsEditor extends LitElement {
         return path1.every((val, idx) => val === path2[idx]);
     }
 
-    private _isDescendant(
-        potentialDescendant: number[],
-        ancestor: number[],
-    ): boolean {
-        if (potentialDescendant.length <= ancestor.length) return false;
-        return ancestor.every((val, idx) => val === potentialDescendant[idx]);
-    }
-
     /**
      * Checks if two paths have the same parent
      */
@@ -1984,27 +1723,15 @@ export class HaConditionsEditor extends LitElement {
         path: number[],
         isRoot: boolean,
     ): TemplateResult {
-        // Always get the fresh group from _internalConditions to ensure reactivity
-        const freshGroup = (
-            path.length === 0
-                ? this._internalConditions
-                : getConditionAtPath(this._internalConditions, path)
-        ) as LogicalCondition;
-
-        if (!freshGroup || !isLogicalCondition(freshGroup)) {
-            console.warn('_renderLogicalGroup: Invalid group at path', path);
-            return html``;
-        }
-
         // An empty tree takes no room beyond the ways to fill it. It is the
         // same template, so the add buttons keep focus when it fills.
-        const bare = isRoot && freshGroup.conditions.length === 0;
+        const bare = isRoot && group.conditions.length === 0;
 
         const classes = {
             'logical-group': true,
-            [freshGroup.condition]: true,
+            [group.condition]: true,
             bare,
-            'recently-inserted': freshGroup.id === this._justInsertedId,
+            'recently-inserted': group.id === this._justInsertedId,
         };
 
         const headerClasses = {
@@ -2016,7 +1743,7 @@ export class HaConditionsEditor extends LitElement {
         };
 
         return html`
-      <div class=${classMap(classes)} data-condition-id="${freshGroup.id}">
+      <div class=${classMap(classes)} data-condition-id="${group.id}">
         ${
             bare
                 ? nothing
@@ -2035,7 +1762,7 @@ export class HaConditionsEditor extends LitElement {
                                   (operator) =>
                                       html`<option
                                           value=${operator}
-                                          ?selected=${freshGroup.condition === operator}
+                                          ?selected=${group.condition === operator}
                                       >
                                           ${t(`conditions.group.${operator}`)}
                                       </option>`,
@@ -2062,12 +1789,12 @@ export class HaConditionsEditor extends LitElement {
                           data-sortable-path="${path.join('-')}"
                       >
                           ${
-                              freshGroup.conditions.length === 0
+                              group.conditions.length === 0
                                   ? html`<div class="empty-state">
                                         ${t('conditions.empty')}
                                     </div>`
                                   : repeat(
-                                        freshGroup.conditions,
+                                        group.conditions,
                                         (c) =>
                                             c.id || `fallback-${Math.random()}`,
                                         (c, index) => {
