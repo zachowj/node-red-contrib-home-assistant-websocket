@@ -78,6 +78,8 @@ export default class WaitUntil extends InputOutputController<
     #jsonataService: JSONataService;
     #hasDeprecatedWarned = false;
     #wait?: Wait;
+    // Each removes one of the current wait's state listeners
+    #stateListenerRemovers: (() => void)[] = [];
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -141,6 +143,20 @@ export default class WaitUntil extends InputOutputController<
         clearTimeout(wait.timeoutId);
         wait.state = 'ended';
         wait.config.done();
+    }
+
+    #addStateListener(eventTopic: string) {
+        this.#stateListenerRemovers.push(
+            this.#clientEvents.addListener(
+                eventTopic,
+                this.#onEntityChange.bind(this),
+            ),
+        );
+    }
+
+    #removeStateListeners() {
+        this.#stateListenerRemovers.forEach((remove) => remove());
+        this.#stateListenerRemovers = [];
     }
 
     #validateAndConvertTimeout(result: unknown): number {
@@ -327,23 +343,17 @@ export default class WaitUntil extends InputOutputController<
         // Replace the previous wait only once the new input is valid
         const replaced = this.#wait;
         clearTimeout(replaced?.timeoutId);
-        this.#clientEvents.removeListeners();
+        this.#removeStateListeners();
         if (
             config.entities[IdSelectorType.Substring].length === 0 &&
             config.entities[IdSelectorType.Regex].length === 0
         ) {
             for (const entity of config.entities[IdSelectorType.Entity]) {
                 const eventTopic = `ha_events:state_changed:${entity?.trim()}`;
-                this.#clientEvents.addListener(
-                    eventTopic,
-                    this.#onEntityChange.bind(this),
-                );
+                this.#addStateListener(eventTopic);
             }
         } else {
-            this.#clientEvents.addListener(
-                'ha_events:state_changed',
-                this.#onEntityChange.bind(this),
-            );
+            this.#addStateListener('ha_events:state_changed');
         }
 
         // The new input replaces a wait that is still waiting, so complete that

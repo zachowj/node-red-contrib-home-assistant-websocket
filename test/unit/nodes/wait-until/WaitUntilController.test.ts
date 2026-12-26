@@ -85,6 +85,7 @@ function createTestContext(
         },
     });
     const clientEvents = mock<ClientEvents>();
+    clientEvents.addListener.mockReturnValue(vi.fn());
     const status = mock<Status>();
     const controller = new WaitUntilController({
         node: node as unknown as WaitUntilNode,
