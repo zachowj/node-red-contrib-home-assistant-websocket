@@ -50,6 +50,11 @@ jobs:
         run: pnpm test:coverage --reporter=default --reporter=junit --outputFile.junit=test-report.junit.xml
         env:
           CI: true
+      # Only checks that the benchmark still runs the real event handler. Its
+      # timings aren't compared with anything
+      - name: State benchmark smoke test
+        if: matrix.node-version == 24 && matrix.node-red-version == '^5'
+        run: pnpm bench:states -t "current Websocket event handler"
       - name: Upload coverage to Codecov
         if: matrix.node-version == 24 && matrix.node-red-version == '^5'
         uses: codecov/codecov-action@v7
