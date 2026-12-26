@@ -165,9 +165,7 @@ describe('EntityIntegration', function () {
                     sw_version: '2.0',
                 },
             });
-            expect(setup.status.setSuccess).toHaveBeenCalledWith(
-                'home-assistant.status.registered',
-            );
+            expect(setup.status.setRegistered).toHaveBeenCalledOnce();
             expect(integration.isRegistered).toBe(true);
             expect(setup.homeAssistant.entityRefCount).toBe(1);
         });
@@ -402,9 +400,7 @@ describe('BidirectionalEntityIntegration', function () {
             expect(setup.websocket.subscribeMessage.mock.calls[0][2]).toEqual({
                 resubscribe: false,
             });
-            expect(setup.status.setSuccess).toHaveBeenCalledWith(
-                'home-assistant.status.registered',
-            );
+            expect(setup.status.setRegistered).toHaveBeenCalledOnce();
             expect(setup.integration.isRegistered).toBe(true);
         });
 

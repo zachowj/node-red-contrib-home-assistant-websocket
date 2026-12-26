@@ -83,7 +83,13 @@ const serverNodes: [string, string, any, Record<string, any>?][] = [
     ['tag', 'tag-lists', tagNode],
     ['time', 'time-default', timeNode],
     ['trigger-state', 'trigger-state-default', triggerStateNode],
-    ['trigger-state', 'trigger-state-targets', triggerStateNode],
+    [
+        'trigger-state',
+        'trigger-state-targets',
+        triggerStateNode,
+        // The fixture has an invalid regex for the editor, which is reported
+        { entities: { entity: [], substring: ['kitchen'], regex: ['^door'] } },
+    ],
     ['wait-until', 'wait-until-default', waitUntilNode],
     ['webhook', 'webhook-default', webhookNode],
     ['zone', 'zone-default', zoneNode],

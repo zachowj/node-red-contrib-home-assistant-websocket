@@ -208,9 +208,7 @@ export default abstract class Integration {
 
         this.#unsubscribe = registered.unsubscribe;
         registered.onRegistered?.();
-        this.#setResult((status) =>
-            status.setSuccess('home-assistant.status.registered'),
-        );
+        this.#setResult((status) => status.setRegistered());
         this.registered = true;
     }
 

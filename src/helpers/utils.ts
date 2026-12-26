@@ -34,29 +34,6 @@ export function shouldInclude(
     return shouldIncludeTest && !shouldExcludeTest;
 }
 
-export function shouldIncludeEvent(
-    eventId: string,
-    filter: string | string[],
-    filterType: string,
-): boolean {
-    if (!filter) return true;
-
-    if (typeof filter === 'string') {
-        if (filterType === 'substring') {
-            return eventId.includes(filter);
-        }
-        if (filterType === 'regex') {
-            return new RegExp(filter).test(eventId);
-        }
-    }
-
-    if (Array.isArray(filter)) {
-        return filter.includes(eventId);
-    }
-
-    return eventId === filter;
-}
-
 /**
  * Converts a string to camel case.
  * @param str - The string to convert.

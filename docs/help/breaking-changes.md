@@ -35,7 +35,7 @@ Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are 
 
 ### Blank, repeated and invalid entities
 
-_events: state_ handles its list of entities differently:
+_events: state_ and _trigger: state_ handle their list of entities differently:
 
 - A blank entry no longer matches every entity. A node with only blank entries reports that an entity is required and doesn't start.
 - An entity ID that is listed more than once sends one message, not one for each time it is listed.

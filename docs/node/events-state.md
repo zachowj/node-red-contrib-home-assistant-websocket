@@ -18,7 +18,7 @@ Example:
 
 Spaces around an entity ID, blank entries, and repeated entries are ignored. At least one entry has to be left, or the node reports an error and doesn't start.
 
-An invalid regex is reported as an error when the flow is deployed, and the node listens for the other entries. If there are no other entries, the node doesn't start.
+An invalid regex is reported as an error when the flow is deployed, and the node listens for the other entries. Its status shows an error instead of connected or running, until it has something else to show. If there are no other entries, the node doesn't start.
 
 ### Conditions
 

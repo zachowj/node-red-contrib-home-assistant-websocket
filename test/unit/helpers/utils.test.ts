@@ -17,7 +17,6 @@ import {
     parseValueToBoolean,
     removeEventListeners,
     shouldInclude,
-    shouldIncludeEvent,
     toCamelCase,
     validEntityId,
 } from '../../../src/helpers/utils';
@@ -116,52 +115,6 @@ describe('utils', function () {
             expect(isNodeRedEnvVar('envVar')).toEqual(false);
             expect(isNodeRedEnvVar('${envVar')).toEqual(false);
             expect(isNodeRedEnvVar('envVar}')).toEqual(false);
-        });
-    });
-
-    describe('shouldIncludeEvent', function () {
-        it('should return true when filter is empty', function () {
-            expect(shouldIncludeEvent('test', '', 'exact')).toEqual(true);
-        });
-
-        it('should match a substring', function () {
-            expect(shouldIncludeEvent('test', 'es', 'substring')).toEqual(true);
-        });
-
-        it('should match regex', function () {
-            expect(shouldIncludeEvent('test', 't[ea]st', 'regex')).toEqual(
-                true,
-            );
-        });
-
-        it('should match exactly', function () {
-            expect(shouldIncludeEvent('test', 'test', 'exact')).toEqual(true);
-        });
-
-        it('should match a string in a array', function () {
-            expect(
-                shouldIncludeEvent('test', ['test', 'test2'], 'list'),
-            ).toEqual(true);
-        });
-
-        it('should not match a substring', function () {
-            expect(shouldIncludeEvent('test', 'abc', 'substring')).toEqual(
-                false,
-            );
-        });
-
-        it('should not match regex', function () {
-            expect(shouldIncludeEvent('test', 'a[b]c', 'regex')).toEqual(false);
-        });
-
-        it('should not match exactly', function () {
-            expect(shouldIncludeEvent('test', 'abc', 'exact')).toEqual(false);
-        });
-
-        it('should not match a string in a array', function () {
-            expect(
-                shouldIncludeEvent('test', ['abc', 'test2'], 'list'),
-            ).toEqual(false);
         });
     });
 

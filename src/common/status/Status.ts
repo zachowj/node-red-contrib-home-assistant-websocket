@@ -147,6 +147,11 @@ export default class Status<T extends BaseNode = BaseNode> {
         });
     }
 
+    /** Home Assistant accepted the registration of the node or its entity */
+    public setRegistered(): void {
+        this.setSuccess('home-assistant.status.registered');
+    }
+
     public setWaiting(text: i18nKeyandParams): void {
         this.set({
             fill: StatusColor.Yellow,

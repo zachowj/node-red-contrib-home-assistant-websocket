@@ -11,9 +11,10 @@ import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
 import State from '../../common/State';
 import TransformState from '../../common/TransformState';
+import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { isRecord } from '../../helpers/assert';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
-import { containsMustache, shouldIncludeEvent } from '../../helpers/utils';
+import { containsMustache } from '../../helpers/utils';
 import { HaEvent } from '../../homeAssistant';
 import {
     DeepReadonly,
@@ -69,6 +70,7 @@ export interface TriggerStateControllerConstructor extends InputOutputController
     TriggerStateProperties
 > {
     comparatorService: ComparatorService;
+    entities: WatchedEntities;
     state?: State;
     transformState: TransformState;
 }
@@ -78,6 +80,7 @@ const ExposeAsController = ExposeAsMixin(
 );
 export default class TriggerStateController extends ExposeAsController {
     #comparatorService: ComparatorService;
+    #entities: WatchedEntities;
     // Events for the same entity are processed one at a time, in arrival
     // order, so messages and status updates can't overtake each other.
     #entityQueue = new KeyedSerialQueue();
@@ -87,6 +90,7 @@ export default class TriggerStateController extends ExposeAsController {
     constructor(props: TriggerStateControllerConstructor) {
         super(props);
         this.#comparatorService = props.comparatorService;
+        this.#entities = props.entities;
         this.#state = props.state;
         this.#transformState = props.transformState;
     }
@@ -352,7 +356,13 @@ export default class TriggerStateController extends ExposeAsController {
             new_state: newState,
             old_state: oldState,
         } = message.payload as TriggerEvent;
-        if (entityId && newState && oldState) {
+        // Testing messages skip the listeners, which only pass on watched entities
+        if (
+            entityId &&
+            newState &&
+            oldState &&
+            this.#entities.matches(entityId)
+        ) {
             const evt = {
                 event_type: HaEvent.StateChanged,
                 entity_id: entityId,
@@ -381,20 +391,6 @@ export default class TriggerStateController extends ExposeAsController {
         }
 
         if (!evt.event.new_state) {
-            return;
-        }
-
-        // Check if the entity_id is in the list of entities to watch
-        const valid = Object.entries(this.node.config.entities).some(
-            ([type, ids]) => {
-                return ids?.some((id) =>
-                    shouldIncludeEvent(evt.entity_id, id, type),
-                );
-            },
-        );
-
-        // If the entity_id is not in the list of entities to watch, return
-        if (!valid) {
             return;
         }
 
