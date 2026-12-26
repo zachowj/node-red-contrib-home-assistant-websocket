@@ -136,6 +136,19 @@ export class HaFieldForm extends LitElement {
             overflow-wrap: anywhere;
         }
 
+        /* the control's column, with its messages under it, so a label that
+           wraps doesn't push them down */
+        .body {
+            flex: 1 1 0;
+            min-width: 0;
+        }
+
+        .row {
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
         /* the include checkbox: a column of its own after the control, only on
            a field that can be left out, so a required field's input runs
            to the row's edge */
@@ -214,7 +227,7 @@ export class HaFieldForm extends LitElement {
         }
 
         .problem {
-            margin: 2px 0 0 104px;
+            margin: 2px 0 0;
             font-size: 0.85em;
         }
 
@@ -250,9 +263,13 @@ export class HaFieldForm extends LitElement {
         }
 
         .description {
-            margin: 2px 0 0 104px;
+            margin: 2px 0 0;
             font-size: 0.85em;
             opacity: 0.8;
+        }
+
+        .section-description {
+            margin-left: 104px;
         }
 
         @media (max-width: 480px) {
@@ -276,12 +293,11 @@ export class HaFieldForm extends LitElement {
                 right: 0;
             }
 
-            .control {
+            .body {
                 width: 100%;
             }
 
-            .description,
-            .problem {
+            .section-description {
                 margin-left: 0;
             }
         }
@@ -847,74 +863,80 @@ export class HaFieldForm extends LitElement {
                             : nothing
                     }
                 </div>
-                ${
-                    checkbox
-                        ? html`<div class="tick">
-                              <input
-                                  type="checkbox"
-                                  id=${`include-${field.name}`}
-                                  aria-label=${t('fieldForm.include', {
-                                      name: field.label,
-                                  })}
-                                  .checked=${included}
-                                  @change=${(e: Event) =>
-                                      this._toggle(
-                                          field,
-                                          (e.target as HTMLInputElement)
-                                              .checked,
-                                      )}
-                              />
-                          </div>`
-                        : nothing
-                }
-                <div
-                    class="control ${showControl ? '' : 'off'} ${
-                        this._isStacked(field) ? 'stacked' : ''
-                    }"
-                    ?inert=${!showControl}
-                >
-                    ${this._renderControl(field)}
+                <div class="body">
+                    <div class="row">
+                        ${
+                            checkbox
+                                ? html`<div class="tick">
+                                      <input
+                                          type="checkbox"
+                                          id=${`include-${field.name}`}
+                                          aria-label=${t('fieldForm.include', {
+                                              name: field.label,
+                                          })}
+                                          .checked=${included}
+                                          @change=${(e: Event) =>
+                                              this._toggle(
+                                                  field,
+                                                  (e.target as HTMLInputElement)
+                                                      .checked,
+                                              )}
+                                      />
+                                  </div>`
+                                : nothing
+                        }
+                        <div
+                            class="control ${showControl ? '' : 'off'} ${
+                                this._isStacked(field) ? 'stacked' : ''
+                            }"
+                            ?inert=${!showControl}
+                        >
+                            ${this._renderControl(field)}
+                        </div>
+                    </div>
+                    ${
+                        unsupported
+                            ? html`<div class="description unsupported">
+                                  ${t('fieldForm.unsupported')}
+                              </div>`
+                            : nothing
+                    }
+                    ${
+                        dataSets(this.dataKeys, field)
+                            ? html`<div class="description set-in-data">
+                                  ${t('fieldForm.setInData')}
+                              </div>`
+                            : nothing
+                    }
+                    ${this._problems
+                        // a missing required value is marked by the label's asterisk
+                        .filter(
+                            (problem) =>
+                                problem.name === field.name &&
+                                problem.kind !== 'required',
+                        )
+                        .map(
+                            (problem) =>
+                                html`<div
+                                    class="problem ${problem.kind}"
+                                    role=${
+                                        problem.kind === 'expression'
+                                            ? 'alert'
+                                            : nothing
+                                    }
+                                >
+                                    ${problem.message}
+                                </div>`,
+                        )}
+                    ${
+                        field.description
+                            ? html`<div class="description">
+                                  ${field.description}
+                              </div>`
+                            : nothing
+                    }
                 </div>
             </div>
-            ${
-                unsupported
-                    ? html`<div class="description unsupported">
-                          ${t('fieldForm.unsupported')}
-                      </div>`
-                    : nothing
-            }
-            ${
-                dataSets(this.dataKeys, field)
-                    ? html`<div class="description set-in-data">
-                          ${t('fieldForm.setInData')}
-                      </div>`
-                    : nothing
-            }
-            ${this._problems
-                // a missing required value is marked by the label's asterisk
-                .filter(
-                    (problem) =>
-                        problem.name === field.name &&
-                        problem.kind !== 'required',
-                )
-                .map(
-                    (problem) =>
-                        html`<div
-                            class="problem ${problem.kind}"
-                            role=${
-                                problem.kind === 'expression'
-                                    ? 'alert'
-                                    : nothing
-                            }
-                        >
-                            ${problem.message}
-                        </div>`,
-                )}
-            ${
-                field.description
-                    ? html`<div class="description">${field.description}</div>`
-                    : nothing
-            }
         </div>`;
     }
 
