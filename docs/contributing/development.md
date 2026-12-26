@@ -131,3 +131,24 @@ To run the state-map benchmarks, use:
 ```sh
 pnpm bench:states
 ```
+
+They time the state map on its own. To measure the CPU that Node-RED spends on state updates before and after a change, use:
+
+```sh
+pnpm profile:states                 # origin/main and the working tree
+pnpm profile:states main pr/2499    # main and a pull request
+```
+
+For each git ref it starts Node-RED with that ref's server code and connects it to a fake Home Assistant, which sends every ref the same state changes. It does this with the global context store off and on. It fails if a ref drops or batches entity updates.
+
+| Column                                         | Measured                                                                                                                                                          |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `process CPU`, `CPU range`                     | The whole Node-RED process, without the profiler running: median, lowest and highest run                                                                          |
+| `main thread busy`, `GC`, `busy ms per change` | From a CPU profile taken after that                                                                                                                               |
+| `state updates`                                | From the same profile: time in the library's `applyUpdates` (`processEvent` up to 9.9.0), with the listeners it calls. In 9.10.0 the listeners run outside of it. |
+
+- Run it with nothing else busy on the machine, and compare refs only within one run: the numbers depend on the hardware.
+- `--entities` sets the size of the state map; 100 of the entities change, in turn. `--rate`, `--seconds` and `--runs` change the load. Raise `--runs` when the CPU ranges of two refs overlap.
+- Each ref runs with the `home-assistant-js-websocket` version in its lockfile. An installed release can have a newer one.
+- `pr/<number>` runs that pull request's code on your machine, so read its diff first.
+- The profiles are saved in `test-results/state-profiles/`.
