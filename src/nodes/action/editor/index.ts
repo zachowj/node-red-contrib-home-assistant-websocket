@@ -37,18 +37,17 @@ import {
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
-import { type ActionName, JSONATA } from '../shared';
+import { type ActionName, JSONATA, parseActionName } from '../shared';
 import { convertData } from './convert-data';
 import { dataKeys } from './data-keys';
 import { allTargetsFixed, expandTargets } from './expand-targets';
 import { buildFieldSchema, withQuirks } from './field-schema';
 import { type ImportedCall } from './import-action';
 import { openImportDialog } from './import-dialog';
-import { entriesForPickedAction } from './pick-action';
+import { pickAction } from './pick-action';
 import { allowedTargetIds } from './target-filter';
-import { getTargetFilters, getValidTargets, ValidTarget } from './targets';
+import { actionTargetFilters, takesTargets } from './targets';
 import { createLabelLoader, loadActionDescription } from './translations';
-import { getNormalizedDomainServices } from './utils';
 
 /** The data the offered targets are filtered from. */
 const TARGET_DATA: StoreKind[] = [
@@ -194,11 +193,12 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             entity: this.entityId,
             label: this.labelId,
         };
-        const takesTargets = () =>
-            getValidTargets(action.value as string) === ValidTarget.All;
+        const actionText = () => String(action.value ?? '');
+        const actionTakesTargets = () =>
+            takesTargets(actionText(), haServer.getServices());
         const filterTargets = () => {
             const allowed = allowedTargetIds(
-                getTargetFilters(),
+                actionTargetFilters(actionText(), haServer.getServices()),
                 haServer.getRegistries(),
             );
             // most pushes change states, which leave the same ids
@@ -240,7 +240,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             );
         };
         const updateFields = () => {
-            const [domain, service] = getNormalizedDomainServices();
+            const { domain, service } = parseActionName(actionText());
             fields.schema = withQuirks(
                 buildFieldSchema(haServer.getServices()?.[domain]?.[service]) ??
                     [],
@@ -270,7 +270,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 picked !== undefined &&
                 allTargetsFixed(current) &&
                 loaded &&
-                takesTargets();
+                actionTakesTargets();
             fields.entityIds = picked ?? [];
         };
         targets.addEventListener('change', updateEntityIds);
@@ -284,7 +284,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const convertReason = element('ha-action-convert-reason');
         const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
         const convertCurrentData = () => {
-            const [domain, service] = getNormalizedDomainServices();
+            const { domain, service } = parseActionName(actionText());
             return convertData(String(data.value ?? ''), {
                 schema: fields.schema,
                 fields: fields.value,
@@ -327,7 +327,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             // the list's row, so that no gap is left behind
             $(targets)
                 .parent()
-                .toggle(takesTargets() || held);
+                .toggle(actionTakesTargets() || held);
         };
         // under the picker: what the action does, then a "?" to the
         // integration's documentation
@@ -336,7 +336,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const docs = element<HTMLAnchorElement>('ha-action-docs');
         let docsFor = '';
         const updateInfo = () => {
-            const [domain, service] = getNormalizedDomainServices();
+            const { domain, service } = parseActionName(actionText());
             const serverId = fields.serverId ?? '';
             const known = haServer.getServices()?.[domain]?.[service];
             const key = known ? `${serverId}|${domain}.${service}` : '';
@@ -396,13 +396,14 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             refresh();
         };
         action.addEventListener('value-changed', () => {
-            if (!takesTargets()) targets.value = {};
             // only a user's pick prunes and fills; loading never emits this
-            const [domain, service] = getNormalizedDomainServices();
-            fields.value = entriesForPickedAction(
-                fields.value,
-                buildFieldSchema(haServer.getServices()?.[domain]?.[service]),
+            const picked = pickAction(
+                actionText(),
+                { targets: targets.value, fields: fields.value },
+                haServer.getServices(),
             );
+            targets.value = picked.targets;
+            fields.value = picked.fields;
             refresh();
         });
         haServer.init(this, '#node-input-server', setServer);
@@ -442,7 +443,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         element('ha-action-import').addEventListener('click', () =>
             openImportDialog({
                 schemaFor: (name) => {
-                    const [domain, service] = name.toLowerCase().split('.');
+                    const { domain, service } = parseActionName(name);
                     return buildFieldSchema(
                         haServer.getServices()?.[domain]?.[service],
                     );
@@ -451,7 +452,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                     data.type === TypedInputTypes.JSONata &&
                     String(data.value ?? '').trim() !== '',
                 current: () => ({
-                    action: String(action.value ?? ''),
+                    action: actionText(),
                     targets: cleanTargets(targets.value, types),
                     fields: fields.value,
                     data: String(data.value ?? ''),

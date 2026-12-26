@@ -30,6 +30,12 @@ export interface ActionName {
     service: string;
 }
 
+/** Splits `domain.service`, in any case, into its lowercase parts. */
+export function parseActionName(action: string): ActionName {
+    const [domain, service = ''] = action.toLowerCase().split('.');
+    return { domain, service };
+}
+
 /** The names of the required fields of a service, nested sections included. */
 export function requiredFieldNames(
     fields: Record<string, ServiceField>,
@@ -43,7 +49,7 @@ export function requiredFieldNames(
     );
 }
 
-/** The fixed targets of an action, by kind. */
-export type FixedTargets = Partial<
+/** The targets of an action, fixed or dynamic, by kind. */
+export type ActionTargets = Partial<
     Record<'entity' | 'device' | 'area' | 'floor' | 'label', string[]>
 >;
