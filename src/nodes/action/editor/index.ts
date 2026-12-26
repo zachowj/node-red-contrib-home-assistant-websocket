@@ -13,7 +13,7 @@ import {
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import {
-    expressionIsBalanced,
+    expressionIsValid,
     type FieldProblem,
 } from '@ha-websocket/editor-components/field-problems';
 import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
@@ -144,7 +144,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                     (entry) =>
                         entry.type !== JSONATA ||
                         typeof entry.value !== 'string' ||
-                        expressionIsBalanced(entry.value),
+                        expressionIsValid(entry.value),
                 ),
         },
         data: {

@@ -1,6 +1,7 @@
 import './HaFieldForm.js';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import jsonata from 'jsonata';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
@@ -962,6 +963,20 @@ describe('filtering by targets', () => {
 });
 
 describe('validation', () => {
+    let savedJsonata: typeof jsonata | undefined;
+
+    beforeAll(() => {
+        const w = window as unknown as { jsonata?: typeof jsonata };
+        savedJsonata = w.jsonata;
+        w.jsonata = jsonata;
+    });
+
+    afterAll(() => {
+        const w = window as unknown as { jsonata?: typeof jsonata };
+        if (savedJsonata === undefined) delete w.jsonata;
+        else w.jsonata = savedJsonata;
+    });
+
     async function mountValidated(
         fields: Partial<FieldDef>[],
         value: FieldValue = {},
@@ -1045,6 +1060,33 @@ describe('validation', () => {
         const { events, el } = await mountValidated(
             [{ selector: { text: {} } }],
             { f0: { type: 'jsonata', value: 'foo(' } },
+        );
+        expect(events.at(-1)).toMatchObject([{ kind: 'expression' }]);
+        expect(
+            el.shadowRoot!.querySelector('.problem.expression'),
+        ).not.toBeNull();
+    });
+
+    it('accepts valid JSONata with a regex or comment', async () => {
+        for (const value of [
+            '$contains(payload, /\\(/)',
+            "payload /* don't */",
+        ]) {
+            const { events, el } = await mountValidated(
+                [{ selector: { text: {} } }],
+                { f0: { type: 'jsonata', value } },
+            );
+            expect(events.flat()).toEqual([]);
+            expect(
+                el.shadowRoot!.querySelector('.problem.expression'),
+            ).toBeNull();
+        }
+    });
+
+    it('flags a syntactically invalid JSONata expression', async () => {
+        const { events, el } = await mountValidated(
+            [{ selector: { text: {} } }],
+            { f0: { type: 'jsonata', value: '(payload]' } },
         );
         expect(events.at(-1)).toMatchObject([{ kind: 'expression' }]);
         expect(

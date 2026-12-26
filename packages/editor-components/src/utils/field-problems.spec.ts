@@ -1,10 +1,19 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import jsonata from 'jsonata';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
 
 import { mockRedTranslate } from '../test-helpers/red-i18n.js';
 import { fieldRange } from './field-kind.js';
 import {
     dataSets,
-    expressionIsBalanced,
+    expressionIsValid,
     fieldProblems,
 } from './field-problems.js';
 import type { FieldSection } from './field-schema.js';
@@ -13,19 +22,54 @@ const schema = (...fields: FieldSection['fields']): FieldSection[] => [
     { label: '', fields },
 ];
 
-describe('expressionIsBalanced', () => {
-    it('accepts balanced brackets and closed quotes', () => {
-        expect(expressionIsBalanced('$a[0].b & "x)"')).toBe(true);
-        expect(expressionIsBalanced("{'a': [1, (2)]}")).toBe(true);
+beforeAll(() => {
+    vi.stubGlobal('window', { jsonata });
+});
+
+afterAll(() => {
+    vi.unstubAllGlobals();
+});
+
+describe('expressionIsValid', () => {
+    it.each([
+        '$contains(payload, /\\(/)',
+        "payload /* don't */",
+        '$a[0].b & "x)"',
+        "{'a': [1, (2)]}",
+        '"a\\"b"',
+        '',
+        '   ',
+    ])('accepts %j', (expression) => {
+        expect(expressionIsValid(expression)).toBe(true);
     });
-    it('rejects open brackets, stray closers and open quotes', () => {
-        expect(expressionIsBalanced('foo(')).toBe(false);
-        expect(expressionIsBalanced('a]')).toBe(false);
-        expect(expressionIsBalanced('[(])')).toBe(false);
-        expect(expressionIsBalanced('"abc')).toBe(false);
+
+    it.each(['foo(', 'a]', '[(])', '"abc', '(payload]', '$a +'])(
+        'rejects %j',
+        (expression) => {
+            expect(expressionIsValid(expression)).toBe(false);
+        },
+    );
+
+    it('does not report errors when no parser is available', () => {
+        const w = window as unknown as { jsonata?: typeof jsonata };
+        const saved = w.jsonata;
+        delete w.jsonata;
+        try {
+            expect(() => expressionIsValid('$a +')).not.toThrow();
+            expect(expressionIsValid('$a +')).toBe(true);
+        } finally {
+            w.jsonata = saved;
+        }
     });
-    it('honours escapes in quotes', () => {
-        expect(expressionIsBalanced('"a\\"b"')).toBe(true);
+
+    it('does not report errors when window is unavailable', () => {
+        vi.unstubAllGlobals();
+        try {
+            expect(() => expressionIsValid('$a +')).not.toThrow();
+            expect(expressionIsValid('$a +')).toBe(true);
+        } finally {
+            vi.stubGlobal('window', { jsonata });
+        }
     });
 });
 
@@ -270,11 +314,50 @@ describe('fieldProblems', () => {
         ).toEqual([]);
     });
 
-    it('flags unbalanced JSONata as an expression problem', () => {
-        const problems = fieldProblems(schema(required), {
-            r: { type: 'jsonata', value: 'foo(' },
-        });
-        expect(problems).toMatchObject([{ name: 'r', kind: 'expression' }]);
+    it('accepts valid JSONata expressions with regex and comments', () => {
+        for (const value of [
+            '$contains(payload, /\\(/)',
+            "payload /* don't */",
+            '   ',
+        ]) {
+            expect(
+                fieldProblems(schema(required), {
+                    r: { type: 'jsonata', value },
+                }),
+            ).toEqual([]);
+        }
+    });
+
+    it('flags invalid JSONata as an expression problem', () => {
+        for (const value of ['foo(', '(payload]', '$a +']) {
+            const problems = fieldProblems(schema(required), {
+                r: { type: 'jsonata', value },
+            });
+            expect(problems).toMatchObject([{ name: 'r', kind: 'expression' }]);
+        }
+    });
+
+    it('reports an empty required JSONata field as required', () => {
+        expect(
+            fieldProblems(schema(required), {
+                r: { type: 'jsonata', value: '' },
+            }),
+        ).toMatchObject([{ name: 'r', kind: 'required' }]);
+    });
+
+    it('shows no expression error when no parser is available', () => {
+        const w = window as unknown as { jsonata?: typeof jsonata };
+        const saved = w.jsonata;
+        delete w.jsonata;
+        try {
+            expect(
+                fieldProblems(schema(required), {
+                    r: { type: 'jsonata', value: '$a +' },
+                }),
+            ).toEqual([]);
+        } finally {
+            w.jsonata = saved;
+        }
     });
 
     it('warns of a negative duration unless the selector allows it', () => {

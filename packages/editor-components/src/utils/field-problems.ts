@@ -40,26 +40,29 @@ export interface FieldProblemOptions {
     hidden?: ReadonlySet<string>;
 }
 
-const CLOSERS: Record<string, string> = { ')': '(', ']': '[', '}': '{' };
+type JsonataParser = (expression: string) => unknown;
 
-/** Whether the brackets pair up and the quotes close. It parses nothing. */
-export function expressionIsBalanced(expression: string): boolean {
-    const stack: string[] = [];
-    let quote = '';
-    for (let i = 0; i < expression.length; i++) {
-        const char = expression[i];
-        if (quote) {
-            if (char === '\\') i++;
-            else if (char === quote) quote = '';
-        } else if (char === '"' || char === "'" || char === '`') {
-            quote = char;
-        } else if ('([{'.includes(char)) {
-            stack.push(char);
-        } else if (char in CLOSERS) {
-            if (stack.pop() !== CLOSERS[char]) return false;
-        }
+/**
+ * Whether Node-RED's JSONata parser can parse the expression. Blank values
+ * are valid, and without a parser loaded the check does not block the field.
+ */
+export function expressionIsValid(expression: string): boolean {
+    if (expression.trim() === '') return true;
+    const parser =
+        typeof window === 'undefined'
+            ? undefined
+            : (
+                  window as unknown as {
+                      jsonata?: JsonataParser;
+                  }
+              ).jsonata;
+    if (typeof parser !== 'function') return true;
+    try {
+        parser(expression);
+        return true;
+    } catch {
+        return false;
     }
-    return !quote && stack.length === 0;
 }
 
 /**
@@ -185,7 +188,7 @@ export function fieldProblems(
             if (entry.type === JSONATA) {
                 if (
                     typeof entry.value === 'string' &&
-                    !expressionIsBalanced(entry.value)
+                    !expressionIsValid(entry.value)
                 ) {
                     add('expression', t('fieldForm.problem.expression'));
                 }
