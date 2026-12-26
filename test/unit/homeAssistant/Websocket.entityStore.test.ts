@@ -44,6 +44,7 @@ describe('Websocket entity state store', function () {
 
     beforeEach(async function () {
         vi.clearAllMocks();
+        onEntityMessage = undefined!;
         eventBus = new EventEmitter();
         clientEvents = new EventEmitter();
         vi.mocked(createConnection).mockResolvedValue({
@@ -62,7 +63,11 @@ describe('Websocket entity state store', function () {
             eventBus,
         );
         await websocket.connect();
-        await vi.waitFor(() => expect(onEntityMessage).toBeDefined());
+        await vi.waitFor(() => {
+            if (!onEntityMessage) {
+                throw new Error('Entity subscription not ready');
+            }
+        });
     });
 
     it('applies rapid messages separately without rebuilding snapshots until read', function () {
