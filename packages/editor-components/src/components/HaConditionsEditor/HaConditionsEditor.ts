@@ -1042,19 +1042,12 @@ export class HaConditionsEditor extends LitElement {
                 onMove: (evt) => {
                     // Add class to container when dragging over it
                     const toContainer = evt.to;
-                    if (toContainer) {
-                        toContainer.classList.add('sortable-drag-over');
-                        // Add an explicit class when container is empty so UI can show clear drop area
-                        if (toContainer.querySelector('.empty-state')) {
-                            toContainer.classList.add(
-                                'sortable-drag-over-empty',
-                            );
-                        } else {
-                            toContainer.classList.remove(
-                                'sortable-drag-over-empty',
-                            );
-                        }
-                    }
+                    toContainer.classList.add('sortable-drag-over');
+                    // Add an explicit class when container is empty so UI can show clear drop area
+                    toContainer.classList.toggle(
+                        'sortable-drag-over-empty',
+                        !!toContainer.querySelector('.empty-state'),
+                    );
                     // Remove class from previous container when leaving
                     const fromContainer = evt.from;
                     if (fromContainer && fromContainer !== toContainer) {
@@ -1080,9 +1073,10 @@ export class HaConditionsEditor extends LitElement {
 
                 onAdd: (evt) => {
                     // Handle cross-list add events (drop into a different group)
-                    const { oldIndex, newIndex, from, to } = evt;
-                    if (oldIndex === undefined || newIndex === undefined)
-                        return;
+                    const { from, to } = evt;
+                    // Sortable always sets both on a drop
+                    const oldIndex = evt.oldIndex!;
+                    const newIndex = evt.newIndex!;
 
                     const fromPath = this._parsePathString(
                         from?.getAttribute('data-sortable-path') || '',
@@ -1090,7 +1084,7 @@ export class HaConditionsEditor extends LitElement {
                     const toPath = this._parsePathString(
                         to?.getAttribute('data-sortable-path') || '',
                     ) as ConditionPath;
-                    const sourcePath = [...fromPath, oldIndex as number];
+                    const sourcePath = [...fromPath, oldIndex];
                     const destinationPath = this._adjustPathAfterRemoval(
                         toPath,
                         sourcePath as ConditionPath,
@@ -1112,9 +1106,7 @@ export class HaConditionsEditor extends LitElement {
                     const draggedId = draggedCondition.id as string;
 
                     // Remove the DOM node Sortable inserted so Lit re-renders it
-                    this.updateComplete.then(() => {
-                        if (this.isConnected) evt.item?.remove();
-                    });
+                    this.updateComplete.then(() => evt.item?.remove());
 
                     let updated = deleteConditionAtPath(
                         this._internalConditions,
@@ -1123,7 +1115,7 @@ export class HaConditionsEditor extends LitElement {
                     updated = this._insertConditionAtIndex(
                         updated,
                         destinationPath as ConditionPath,
-                        newIndex as number,
+                        newIndex,
                         draggedCondition,
                     );
 
@@ -1159,10 +1151,10 @@ export class HaConditionsEditor extends LitElement {
                             el.classList.remove('sortable-drag-over-empty');
                         });
 
-                    const { oldIndex, newIndex, from, to } = evt;
+                    const { from, to } = evt;
+                    const oldIndex = evt.oldIndex!;
+                    const newIndex = evt.newIndex!;
 
-                    if (oldIndex === undefined || newIndex === undefined)
-                        return;
                     // If the item was moved to a different container, it is handled by onAdd; skip here
                     if (from !== to) return;
                     if (oldIndex === newIndex && from === to) return;
@@ -1196,9 +1188,7 @@ export class HaConditionsEditor extends LitElement {
                     const draggedId = draggedCondition.id as string;
 
                     // Defer removal until Lit re-renders
-                    this.updateComplete.then(() => {
-                        if (this.isConnected) evt.item?.remove();
-                    });
+                    this.updateComplete.then(() => evt.item?.remove());
 
                     // Remove from source
                     let updated = deleteConditionAtPath(

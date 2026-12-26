@@ -436,6 +436,24 @@ describe('ha-ws-conditions-editor drag', () => {
         expect(error).not.toHaveBeenCalled();
     });
 
+    // a real drag misses an empty group in Firefox, so the handlers are called
+    it('highlights an empty group while a condition is dragged over it', async () => {
+        const { el } = await mountWatched([
+            context('a'),
+            { condition: 'or', conditions: [] },
+        ]);
+        const list = (path: string) =>
+            all<HTMLElement>(el, `[data-sortable-path="${path}"]`)[0];
+        const { onMove, onEnd } = Sortable.get(list(''))!.options;
+        const drag = { from: list(''), to: list('1') };
+
+        onMove!(drag as unknown as Sortable.MoveEvent, new Event('dragover'));
+        expect([...list('1').classList]).toContain('sortable-drag-over-empty');
+
+        onEnd!(drag as unknown as Sortable.SortableEvent);
+        expect(all(el, '.sortable-drag-over-empty')).toHaveLength(0);
+    });
+
     it('drops a condition into a "not" group that has one already', async () => {
         const { el, changes } = await mountWatched([
             context('a'),
