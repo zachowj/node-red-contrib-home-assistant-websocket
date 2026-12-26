@@ -28,6 +28,7 @@ import { createRequire } from 'module';
 import { join } from 'path';
 import { it } from 'vitest';
 
+import { dependencies } from '../../package.json';
 import type Websocket from '../../src/homeAssistant/Websocket';
 import type { WebsocketConfig } from '../../src/homeAssistant/Websocket';
 import {
@@ -122,7 +123,9 @@ it(`${entityCount} entities: current Websocket event handler`, async ({
         bundle: true,
         format: 'cjs',
         platform: 'node',
-        packages: 'external',
+        // Not `packages: 'external'`: Node can't load the workspace packages'
+        // TypeScript, so they go into the bundle
+        external: Object.keys(dependencies),
         write: false,
     });
     const directory = await mkdtemp(
