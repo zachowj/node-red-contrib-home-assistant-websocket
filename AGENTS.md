@@ -112,6 +112,8 @@ A `@playwright/test` suite against a real Node-RED that loads this package from 
 
 Issues live in GitHub Issues for `zachowj/node-red-contrib-home-assistant-websocket`; use the `gh` CLI. Large builds can use local markdown under `.scratch/<feature>/` (gitignored) instead, when asked. See `agents/issue-tracker.md`.
 
+Before you start work on a GitHub issue, check its assignees. If someone else is assigned, stop and tell the user. If nobody is, claim it by commenting `/take` (nothing else in the comment), which works without write access.
+
 ### Triage labels
 
 Default roles mapped to this repo's existing labels (`needs-triage`, `needs-info`, `wontfix`) plus `ready-for-agent` / `ready-for-human`. See `agents/triage-labels.md`.

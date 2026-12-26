@@ -15,6 +15,8 @@ Please try to create bug reports that are:
 
 **Even better: Submit a pull request with a fix or new feature!**
 
+Before you start work on an issue, check that nobody is assigned to it, then comment `/take` to claim it (see [Issue commands](#issue-commands)). If you stop working on it, say so in a comment so someone else can pick it up.
+
 ## Issue commands
 
 Comment one of these on an issue. The command must be the whole comment.
