@@ -14,14 +14,14 @@ pnpm install
 ./scripts/setup.sh      # first time only: creates ./.node-red for `pnpm dev`
 pnpm build              # node build.mjs build -> dist/
 pnpm dev                # watch + Node-RED at :1880, browser-sync reload at :3000
-pnpm test               # vitest --run (all tests)
+pnpm test               # vitest --run (all tests); failures are appended to test-logs/vitest-failures.log
 pnpm vitest run test/unit/nodes/action          # one directory
 pnpm vitest run test/unit/helpers/url.test.ts -t "name"   # one file / one test
 pnpm test:coverage
 pnpm coverage:patch [base]   # before pushing a PR branch: changed lines Codecov will report as uncovered (runs both coverage suites, Chromium for editor-components; base defaults to origin/main)
 pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
 pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
-pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 5 minutes)
+pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 7 minutes)
 pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm check:ha           # check the action form's values against a Home Assistant image (Docker): every shipped field, and calls to a throwaway container; --latest, --layer selector|service; takes about 5 minutes; CI runs it weekly with --latest; known differences in scripts/check-ha/exceptions.ts, per-field samples and undeclared required fields in field-samples.ts
 pnpm tray-shot [--seeded] <node id>...   # build, then save a PNG of each fixture node's edit tray (test-results/tray-shots/)

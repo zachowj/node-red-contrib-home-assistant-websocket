@@ -9,6 +9,7 @@ _scratchpad_flows
 *.log
 coverage
 test-results/
+test-logs/
 test-report.junit.xml
 .nyc_output
 dist/
