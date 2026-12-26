@@ -601,6 +601,11 @@ export class HaConditionsEditor extends LitElement {
     connectedCallback() {
         super.connectedCallback();
         this._applyConditions();
+        // Disconnecting destroyed the Sortables, and an unchanged tree does not
+        // render again. The first connect has nothing rendered yet.
+        if (this.hasUpdated) {
+            this._initializeAllSortables(this._internalConditions, []);
+        }
     }
 
     disconnectedCallback() {
@@ -661,8 +666,23 @@ export class HaConditionsEditor extends LitElement {
     updated(changedProperties: PropertyValues) {
         // Initialize Sortable for all logical groups after rendering
         if (changedProperties.has('_internalConditions')) {
+            this._destroyStaleSortables();
             this._initializeAllSortables(this._internalConditions, []);
         }
+    }
+
+    // Drops the Sortables whose path no longer points at their list. This runs
+    // before new ones are made, so that destroying an old instance can't
+    // detach a new one on the same element.
+    private _destroyStaleSortables() {
+        this._sortableInstances.forEach((instance, pathKey) => {
+            const container = this.shadowRoot?.querySelector(
+                `[data-sortable-path="${pathKey}"]`,
+            );
+            if (container === instance.el) return;
+            instance.destroy();
+            this._sortableInstances.delete(pathKey);
+        });
     }
 
     /**
@@ -1020,6 +1040,9 @@ export class HaConditionsEditor extends LitElement {
     private _initSortable(path: ConditionPath) {
         // Wait for next frame to ensure DOM is ready
         requestAnimationFrame(() => {
+            // Disconnected since this was scheduled
+            if (!this.isConnected) return;
+
             const pathKey = this._pathToString(path);
             const selector = `[data-sortable-path="${pathKey}"]`;
             const container = this.shadowRoot?.querySelector(selector);
