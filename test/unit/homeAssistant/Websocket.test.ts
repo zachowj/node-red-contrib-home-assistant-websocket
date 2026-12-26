@@ -673,6 +673,16 @@ describe('Websocket without a connection', function () {
         expect(websocket.getTag('abc')).toBeUndefined();
     });
 
+    it('returns the floors and labels it holds', function () {
+        const floors = [{ floor_id: 'ground' }] as Websocket['floors'];
+        const labels = [{ label_id: 'critical' }] as Websocket['labels'];
+        websocket.floors = floors;
+        websocket.labels = labels;
+
+        expect(websocket.getFloors()).toBe(floors);
+        expect(websocket.getLabels()).toBe(labels);
+    });
+
     it('refuses to send', function () {
         expect(() => websocket.send({ type: 'test' })).toThrow(
             'Client is not connected',
