@@ -110,6 +110,25 @@ describe('actionFormState', () => {
             });
         });
 
+        it.each([
+            ['json', '{"entity_id": "sensor.door"}'],
+            ['jsonata', '{"entity_id": "sensor.door"}'],
+            ['jsonata', '{"entity_id": payload}'],
+        ])('stay as configured when %s Data is %s', (dataType, data) => {
+            const targets = { entity: ['light.desk'] };
+            const withData = view({ targets, data, dataType });
+            const without = view({ targets, dataType });
+
+            // Data was read, so it had the chance to change the targets
+            expect(withData.dataKeys).toEqual(['entity_id']);
+            expect(withData.entityIds).toEqual(without.entityIds);
+            expect(withData.targetsFixed).toBe(without.targetsFixed);
+            expect(without).toMatchObject({
+                entityIds: ['light.desk'],
+                targetsFixed: true,
+            });
+        });
+
         it('are not fixed when there are none', () => {
             expect(view({ targets: { entity: [], area: [] } })).toMatchObject({
                 entityIds: [],
