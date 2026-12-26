@@ -20,6 +20,8 @@ function config(overrides: Record<string, any> = {}) {
         server: SERVER_ID,
         blockInputOverrides: false,
         timeout: '0',
+        // These tests seed no entity state; they only check listener routing.
+        checkCurrentState: false,
         ...overrides,
     });
 }

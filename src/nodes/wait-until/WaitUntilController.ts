@@ -283,6 +283,41 @@ export default class WaitUntil extends InputOutputController<
             );
         }
 
+        // Only check current state when filter type is exact. Look it up
+        // before replacing the previous wait, so a missing entity leaves that
+        // wait's listeners and timeout running.
+        let currentStateEvent:
+            | {
+                  event: {
+                      entity_id: string;
+                      new_state: DeepReadonly<HassEntity>;
+                  };
+              }
+            | undefined;
+
+        if (
+            config.checkCurrentState === true &&
+            this.#isSingleEntitySelected()
+        ) {
+            const entityId = config.entities[IdSelectorType.Entity][0];
+            const currentState =
+                this.#homeAssistant.websocket.getState(entityId);
+
+            if (!currentState) {
+                throw new InputError(
+                    ['ha-wait-until.error.entity_not_found', { entityId }],
+                    'ha-wait-until.error.not_found',
+                );
+            }
+
+            currentStateEvent = {
+                event: {
+                    entity_id: entityId,
+                    new_state: currentState,
+                },
+            };
+        }
+
         const wait: Wait = {
             config,
             message,
@@ -333,28 +368,19 @@ export default class WaitUntil extends InputOutputController<
         }
         this.status.setText(statusText);
 
-        // Only check current state when filter type is exact
-        if (
-            config.checkCurrentState === true &&
-            this.#isSingleEntitySelected()
-        ) {
-            const entityId = config.entities[IdSelectorType.Entity][0];
-            const currentState =
-                this.#homeAssistant.websocket.getState(entityId);
-
-            if (!currentState) {
-                throw new InputError(
-                    ['ha-wait-until.error.entity_not_found', { entityId }],
-                    'ha-wait-until.error.not_found',
-                );
+        if (currentStateEvent) {
+            try {
+                await this.#onEntityChange(currentStateEvent);
+            } catch (e) {
+                // A reset or a newer input already completed this input
+                if (!this.#isWaiting(wait) || this.#wait !== wait) return;
+                clearTimeout(wait.timeoutId);
+                wait.state = 'ended';
+                inputErrorHandler(e, {
+                    done: wait.config.done,
+                    status: this.status,
+                });
             }
-
-            await this.#onEntityChange({
-                event: {
-                    entity_id: entityId,
-                    new_state: currentState,
-                },
-            });
         }
     }
 
