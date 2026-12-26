@@ -442,7 +442,13 @@ describe('ha-ws-conditions-editor drag', () => {
             { condition: 'not', conditions: [context('b')] },
         ]);
 
-        await commands.dragSlowly(handle(0), row(1), { steps: 10 });
+        // the list, not its row: the row's position among the rows changes if
+        // the groups swap on the way
+        await commands.dragSlowly(
+            handle(0),
+            `${editor} [data-sortable-path="1"]`,
+            { steps: 10 },
+        );
 
         await expect.poll(() => root(el)).toHaveLength(1);
         expect((root(el)[0] as LogicalCondition).conditions).toEqual(

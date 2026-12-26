@@ -26,13 +26,17 @@ export const dragSlowly: BrowserCommand<
     await page.waitForTimeout(PAUSE);
     if (steps) {
         // SortableJS moves a row into another list on a later `dragover`
-        // than the first one over it
-        const target = (await frame.locator(to).boundingBox())!;
-        await page.mouse.move(
-            target.x + target.width / 2,
-            target.y + target.height / 2,
-            { steps },
-        );
+        // than the first one over it. That can move the target, by an amount
+        // that depends on the fonts, so aim again where it is now
+        for (let aim = 0; aim < 2; aim++) {
+            const target = (await frame.locator(to).boundingBox())!;
+            await page.mouse.move(
+                target.x + target.width / 2,
+                target.y + target.height / 2,
+                { steps },
+            );
+            await page.waitForTimeout(PAUSE * 2);
+        }
     } else {
         await frame.locator(to).hover();
     }
