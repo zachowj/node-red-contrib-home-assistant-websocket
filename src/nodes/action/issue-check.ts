@@ -7,7 +7,8 @@ import {
 import { NodeType } from '../../const';
 import { RED } from '../../globals';
 import { NodeProperties } from '../../types/nodes';
-import { ActionNodeProperties } from '.';
+import { ActionFieldEntry, ActionNodeProperties } from '.';
+import { FIXED_VALUE } from './shared';
 
 interface Target {
     idsProperty: 'entityId' | 'areaId' | 'deviceId' | 'floorId' | 'labelId';
@@ -55,6 +56,15 @@ const targets: Target[] = [
     },
 ];
 
+function hasEntityIdActionField(
+    actionFields: Record<string, ActionFieldEntry> | undefined,
+): boolean {
+    const entry = actionFields?.entity_id;
+    if (!entry) return false;
+    if (entry.type === FIXED_VALUE) return Boolean(entry.value);
+    return String(entry.value ?? '').trim().length > 0;
+}
+
 export default function issueCheck(config: ActionNodeProperties): Issue[] {
     const issues: Issue[] = [];
 
@@ -86,7 +96,11 @@ export default function issueCheck(config: ActionNodeProperties): Issue[] {
                 try {
                     data = JSON.parse(config.data || '{}');
 
-                    if (config.entityId?.length && !data.entity_id) {
+                    if (
+                        config.entityId?.length &&
+                        !data.entity_id &&
+                        !hasEntityIdActionField(config.actionFields)
+                    ) {
                         const ids = config.entityId.join(', ');
                         issues.push({
                             type: IssueType.EntityId,
