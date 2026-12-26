@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { fieldKind, initialValue, startingValue } from './field-kind.js';
 import {
     durationConfig,
     entityConfig,
@@ -9,14 +10,11 @@ import {
     filterEntityIds,
     fixedEntryFor,
     hasIncludeCheckbox,
-    initialValue,
     rangeText,
     sectionIsOpen,
     selectOptions,
     startingEntry,
-    startingValue,
     textConfig,
-    widgetFor,
     withEntry,
     withoutEntry,
 } from './field-schema.js';
@@ -27,13 +25,13 @@ const field = (partial: Partial<FieldDef>): FieldDef => ({
     ...partial,
 });
 
-describe('widgetFor', () => {
+describe('fieldKind', () => {
     it('maps the basic selectors to a widget', () => {
-        expect(widgetFor({ boolean: {} })).toBe('boolean');
-        expect(widgetFor({ number: { min: 0 } })).toBe('number');
-        expect(widgetFor({ text: {} })).toBe('text');
-        expect(widgetFor({ select: { options: ['a'] } })).toBe('select');
-        expect(widgetFor({ entity: {} })).toBe('entity');
+        expect(fieldKind({ boolean: {} })).toBe('boolean');
+        expect(fieldKind({ number: { min: 0 } })).toBe('number');
+        expect(fieldKind({ text: {} })).toBe('text');
+        expect(fieldKind({ select: { options: ['a'] } })).toBe('select');
+        expect(fieldKind({ entity: {} })).toBe('entity');
     });
 
     it('never drops a Home Assistant selector from the form', () => {
@@ -91,40 +89,40 @@ describe('widgetFor', () => {
     });
 
     it('has none for unknown and missing selectors', () => {
-        expect(widgetFor({ some_new: {} })).toBeUndefined();
-        expect(widgetFor({ nonsense: null })).toBeUndefined();
-        expect(widgetFor(undefined)).toBeUndefined();
+        expect(fieldKind({ some_new: {} })).toBeUndefined();
+        expect(fieldKind({ nonsense: null })).toBeUndefined();
+        expect(fieldKind(undefined)).toBeUndefined();
     });
 
     it('maps the remaining selectors to a widget', () => {
-        expect(widgetFor({ date: null })).toBe('date');
-        expect(widgetFor({ time: {} })).toBe('time');
-        expect(widgetFor({ datetime: {} })).toBe('datetime');
-        expect(widgetFor({ duration: {} })).toBe('duration');
-        expect(widgetFor({ color_rgb: null })).toBe('color');
-        expect(widgetFor({ color_temp: {} })).toBe('color_temp');
-        expect(widgetFor({ constant: { value: 1 } })).toBe('constant');
-        expect(widgetFor({ select: { multiple: true } })).toBe('checkboxes');
-        expect(widgetFor({ area: {} })).toBe('area');
-        expect(widgetFor({ device: {} })).toBe('device');
-        expect(widgetFor({ floor: {} })).toBe('floor');
-        expect(widgetFor({ label: {} })).toBe('label');
-        expect(widgetFor({ template: null })).toBe('template');
-        expect(widgetFor({ text: { multiline: true } })).toBe('template');
+        expect(fieldKind({ date: null })).toBe('date');
+        expect(fieldKind({ time: {} })).toBe('time');
+        expect(fieldKind({ datetime: {} })).toBe('datetime');
+        expect(fieldKind({ duration: {} })).toBe('duration');
+        expect(fieldKind({ color_rgb: null })).toBe('color');
+        expect(fieldKind({ color_temp: {} })).toBe('color_temp');
+        expect(fieldKind({ constant: { value: 1 } })).toBe('constant');
+        expect(fieldKind({ select: { multiple: true } })).toBe('checkboxes');
+        expect(fieldKind({ area: {} })).toBe('area');
+        expect(fieldKind({ device: {} })).toBe('device');
+        expect(fieldKind({ floor: {} })).toBe('floor');
+        expect(fieldKind({ label: {} })).toBe('label');
+        expect(fieldKind({ template: null })).toBe('template');
+        expect(fieldKind({ text: { multiline: true } })).toBe('template');
     });
 
     it('suggests for string-id selectors', () => {
         for (const kind of ['state', 'config_entry', 'theme', 'language']) {
-            expect(widgetFor({ [kind]: {} })).toBe('suggest');
+            expect(fieldKind({ [kind]: {} })).toBe('suggest');
         }
-        expect(widgetFor({ icon: {} })).toBe('suggest');
-        expect(widgetFor({ addon: {} })).toBe('suggest');
-        expect(widgetFor({ app: {} })).toBe('suggest');
-        expect(widgetFor({ statistic: { multiple: true } })).toBe('text_list');
+        expect(fieldKind({ icon: {} })).toBe('suggest');
+        expect(fieldKind({ addon: {} })).toBe('suggest');
+        expect(fieldKind({ app: {} })).toBe('suggest');
+        expect(fieldKind({ statistic: { multiple: true } })).toBe('text_list');
     });
 
     it('uses the media widget for the media selector', () => {
-        expect(widgetFor({ media: {} })).toBe('media');
+        expect(fieldKind({ media: {} })).toBe('media');
         expect(startingEntry(field({ selector: { media: {} } }))).toEqual({
             type: 'value',
             value: {},
@@ -134,7 +132,7 @@ describe('widgetFor', () => {
     it('uses the structured widget for object-like selectors', () => {
         for (const kind of ['object', 'target', 'location', 'file']) {
             const selector = { [kind]: {} };
-            expect(widgetFor(selector)).toBe('structured');
+            expect(fieldKind(selector)).toBe('structured');
             expect(startingEntry(field({ selector }))).toEqual({
                 type: 'value',
                 value: {},
@@ -147,12 +145,12 @@ describe('widgetFor', () => {
     });
 
     it('has none for a selector it does not know', () => {
-        expect(widgetFor({ something_new: {} })).toBeUndefined();
+        expect(fieldKind({ something_new: {} })).toBeUndefined();
     });
 
     it('lists the strings of a multiple text, even a multiline one', () => {
-        expect(widgetFor({ text: { multiple: true } })).toBe('text_list');
-        expect(widgetFor({ text: { multiple: true, multiline: true } })).toBe(
+        expect(fieldKind({ text: { multiple: true } })).toBe('text_list');
+        expect(fieldKind({ text: { multiple: true, multiline: true } })).toBe(
             'text_list',
         );
     });
@@ -161,7 +159,7 @@ describe('widgetFor', () => {
 describe('select options', () => {
     it('renders button_toggle as a select with its options', () => {
         const selector = { button_toggle: { options: ['a', 'b'] } };
-        expect(widgetFor(selector)).toBe('select');
+        expect(fieldKind(selector)).toBe('select');
         expect(selectOptions(selector).map((o) => o.value)).toEqual(['a', 'b']);
         expect(startingEntry(field({ selector }))).toEqual({
             type: 'value',
@@ -171,14 +169,14 @@ describe('select options', () => {
 
     it('uses a combobox for custom_value and starts empty', () => {
         const selector = { select: { custom_value: true, options: ['a'] } };
-        expect(widgetFor(selector)).toBe('combobox');
+        expect(fieldKind(selector)).toBe('combobox');
         expect(startingValue(field({ selector }))).toBe('');
         expect(initialValue(field({ selector }))).toBeUndefined();
     });
 
     it('keeps multiple as checkboxes even with custom_value', () => {
         expect(
-            widgetFor({ select: { multiple: true, custom_value: true } }),
+            fieldKind({ select: { multiple: true, custom_value: true } }),
         ).toBe('checkboxes');
     });
 

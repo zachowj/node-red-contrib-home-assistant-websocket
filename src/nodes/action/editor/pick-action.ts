@@ -1,8 +1,8 @@
+import { initialValue } from '@ha-websocket/editor-components/field-kind';
 import {
     type FieldSection,
     type FieldValue,
     fixedEntryFor,
-    initialValue,
 } from '@ha-websocket/editor-components/field-schema';
 
 /**

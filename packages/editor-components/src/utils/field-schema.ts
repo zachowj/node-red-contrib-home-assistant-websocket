@@ -1,8 +1,27 @@
 // The schema the field form is built from, and the pure rules over its value.
 
 import type { DescriptionPlaceholders } from './description-placeholders.js';
-import { DEFAULT_DURATION_UNIT } from './field-values.js';
-import { hasSuggestions } from './suggestions.js';
+import { fieldKind, startingValue } from './field-kind.js';
+import {
+    isPlainObject,
+    selectorConfig,
+    selectorKind,
+    toList,
+} from './selectors.js';
+
+export {
+    acceptsString,
+    constantConfig,
+    durationConfig,
+    isMultiple,
+    isPlainObject,
+    MEDIA_KEYS,
+    numberConfig,
+    selectOptions,
+    selectorKind,
+    takesMediaKeys,
+    toList,
+} from './selectors.js';
 
 /** Home Assistant's own selector shape, e.g. `{ number: { min: 0 } }`. */
 export type FieldSelector = Record<string, unknown>;
@@ -65,200 +84,12 @@ export const DYNAMIC_SOURCES: readonly FieldSource[] = [
     JSONATA,
 ];
 
-/** The widgets this form has a fixed-value control for. */
-export type WidgetKind =
-    | 'boolean'
-    | 'number'
-    | 'text'
-    | 'text_list'
-    | 'select'
-    | 'combobox'
-    | 'entity'
-    | 'date'
-    | 'time'
-    | 'datetime'
-    | 'duration'
-    | 'color'
-    | 'color_temp'
-    | 'constant'
-    | 'checkboxes'
-    | 'area'
-    | 'device'
-    | 'floor'
-    | 'label'
-    | 'suggest'
-    | 'template'
-    | 'media'
-    | 'structured';
-
-/** The selector's name: the single key of its object. */
-export function selectorKind(selector?: FieldSelector): string | undefined {
-    if (!selector || typeof selector !== 'object') return undefined;
-    return Object.keys(selector)[0];
-}
-
-/** Whether a field's fixed value may be a plain string besides JSON. */
-export function acceptsString(selector?: FieldSelector): boolean {
-    return selectorKind(selector) === 'object';
-}
-
-function selectorConfig(selector?: FieldSelector): Record<string, unknown> {
-    const kind = selectorKind(selector);
-    const config = kind ? selector?.[kind] : undefined;
-    return config && typeof config === 'object'
-        ? (config as Record<string, unknown>)
-        : {};
-}
-
-/** Whether the field's boxes, one or a list of them, suggest values. */
-export function suggests(selector?: FieldSelector): boolean {
-    return hasSuggestions(selectorKind(selector));
-}
-
-/**
- * The widget for a field's fixed value, or `undefined` when it has none and
- * starts on JSONata (unknown, missing and not yet supported selectors).
- */
-export function widgetFor(selector?: FieldSelector): WidgetKind | undefined {
-    const kind = selectorKind(selector);
-    const config = selectorConfig(selector);
-    if (suggests(selector)) return config.multiple ? 'text_list' : 'suggest';
-    switch (kind) {
-        case 'boolean':
-        case 'number':
-            return kind;
-        case 'text':
-            if (config.multiple) return 'text_list';
-            return config.multiline ? 'template' : 'text';
-        case 'select':
-            if (config.multiple) return 'checkboxes';
-            return config.custom_value ? 'combobox' : 'select';
-        case 'button_toggle':
-            return 'select';
-        case 'entity':
-        case 'date':
-        case 'time':
-        case 'datetime':
-        case 'duration':
-        case 'constant':
-        case 'area':
-        case 'device':
-        case 'floor':
-        case 'label':
-            return kind;
-        case 'color_rgb':
-            return 'color';
-        case 'color_temp':
-            return 'color_temp';
-        case 'template':
-            return 'template';
-        case 'media':
-            return 'media';
-        case 'object':
-        case 'target':
-        case 'location':
-        case 'file':
-            return 'structured';
-        default:
-            return undefined;
-    }
-}
-
 /** Whether the field gets an include checkbox. */
 export function hasIncludeCheckbox(field: FieldDef): boolean {
     if (field.required || !field.selector) return false;
     return !(
         selectorKind(field.selector) === 'boolean' && field.default === true
     );
-}
-
-/**
- * The field's `default`, unless a dropdown doesn't offer it: some integrations
- * ship one their action refuses.
- */
-function usableDefault(field: FieldDef): unknown {
-    if (widgetFor(field.selector) !== 'select') return field.default;
-    const options = selectOptions(field.selector);
-    return !options.length ||
-        options.some((o) => o.value === String(field.default))
-        ? field.default
-        : undefined;
-}
-
-/** The fixed value a field starts with when ticked, or picked on a new action. */
-export function startingValue(field: FieldDef): unknown {
-    const preset = usableDefault(field);
-    if (preset !== undefined) return preset;
-    const config = selectorConfig(field.selector);
-    switch (widgetFor(field.selector)) {
-        case 'boolean':
-            return false;
-        case 'number':
-            return typeof config.min === 'number' ? config.min : 0;
-        case 'duration':
-            return { [DEFAULT_DURATION_UNIT]: 0 };
-        case 'color':
-            return [255, 255, 255];
-        case 'color_temp': {
-            const mired = config.unit === 'mired';
-            const min = mired ? (config.min ?? config.min_mireds) : config.min;
-            return typeof min === 'number' ? min : mired ? 153 : 2000;
-        }
-        case 'constant':
-            return config.value;
-        case 'media':
-            return isMultiple(field.selector) ? [] : {};
-        case 'structured':
-            return {};
-        case 'checkboxes':
-        case 'text_list':
-            return [];
-        case 'select':
-            return selectOptions(field.selector)[0]?.value ?? '';
-        case 'entity':
-        case 'area':
-        case 'device':
-        case 'floor':
-        case 'label':
-            return config.multiple ? [] : '';
-        default:
-            return '';
-    }
-}
-
-/**
- * What a new field is filled with before the user touches it: its `default`,
- * else the first option of a dropdown. `undefined` when it starts empty.
- */
-export function initialValue(field: FieldDef): unknown {
-    const preset = usableDefault(field);
-    if (preset !== undefined) return preset;
-    if (widgetFor(field.selector) !== 'select') return undefined;
-    return selectOptions(field.selector)[0]?.value;
-}
-
-/** Whether `value` is an object with keys: not `null` and not a list. */
-export function isPlainObject(
-    value: unknown,
-): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** The keys Home Assistant splits a `media` object into. */
-export const MEDIA_KEYS: readonly string[] = [
-    'media_content_id',
-    'media_content_type',
-];
-
-/**
- * Whether `field` is the `media` field that takes what Home Assistant also
- * takes as the `MEDIA_KEYS`.
- */
-export function takesMediaKeys(field: {
-    name: string;
-    selector?: FieldSelector;
-}): boolean {
-    return field.name === 'media' && selectorKind(field.selector) === 'media';
 }
 
 /**
@@ -286,17 +117,17 @@ export function mediaListIsEditable(value: unknown): boolean {
 
 /** The entry a ticked field starts with. */
 export function startingEntry(field: FieldDef): FieldEntry {
-    return widgetFor(field.selector)
+    return fieldKind(field.selector)
         ? { type: FIXED_VALUE, value: startingValue(field) }
         : { type: JSONATA, value: '' };
 }
 
 /**
  * The entry that holds a known `value` for a field: a fixed value where the
- * field has a widget, otherwise a JSONata expression that yields it.
+ * field has a kind, otherwise a JSONata expression that yields it.
  */
 export function fixedEntryFor(field: FieldDef, value: unknown): FieldEntry {
-    return widgetFor(field.selector)
+    return fieldKind(field.selector)
         ? { type: FIXED_VALUE, value }
         : { type: JSONATA, value: JSON.stringify(value) };
 }
@@ -323,46 +154,6 @@ export function sectionIsOpen(
 ): boolean {
     if (section.collapsed !== true) return true;
     return section.fields.some((field) => field.name in entries);
-}
-
-/** The `{ label, value }` items of a select selector's options. */
-export function selectOptions(
-    selector?: FieldSelector,
-): { value: string; label: string; raw: unknown }[] {
-    const options = selectorConfig(selector).options;
-    if (!Array.isArray(options)) return [];
-    const items = options.map((option) =>
-        typeof option === 'object' && option !== null
-            ? {
-                  raw: (option as { value: unknown }).value,
-                  value: String((option as { value: unknown }).value),
-                  label: String(
-                      (option as { label?: unknown }).label ??
-                          (option as { value: unknown }).value,
-                  ),
-              }
-            : { raw: option, value: String(option), label: String(option) },
-    );
-    if (selectorConfig(selector).sort === true) {
-        items.sort((a, b) => a.label.localeCompare(b.label));
-    }
-    return items;
-}
-
-export function numberConfig(selector?: FieldSelector) {
-    const config = selectorConfig(selector);
-    return {
-        min: config.min as number | undefined,
-        max: config.max as number | undefined,
-        step: config.step as number | 'any' | undefined,
-        unit: config.unit_of_measurement as string | undefined,
-    };
-}
-
-/** A value Home Assistant allows as one or a list, as a list. */
-export function toList(value: unknown): unknown[] {
-    if (Array.isArray(value)) return value;
-    return value === undefined || value === null || value === '' ? [] : [value];
 }
 
 function stringList(value: unknown): string[] {
@@ -499,15 +290,6 @@ export function rangeText({
     return '';
 }
 
-export function durationConfig(selector?: FieldSelector) {
-    const config = selectorConfig(selector);
-    return {
-        enableDay: config.enable_day === true,
-        enableMillisecond: config.enable_millisecond === true,
-        allowNegative: config.allow_negative === true,
-    };
-}
-
 /** The input `type`, `prefix` and `suffix` of a text selector. */
 export function textConfig(selector?: FieldSelector) {
     const config = selectorConfig(selector);
@@ -518,16 +300,6 @@ export function textConfig(selector?: FieldSelector) {
         prefix: text(config.prefix),
         suffix: text(config.suffix),
     };
-}
-
-export function constantConfig(selector?: FieldSelector) {
-    const config = selectorConfig(selector);
-    return { value: config.value, label: config.label as string | undefined };
-}
-
-/** The `multiple` flag of an area, device, floor, label, entity or media selector. */
-export function isMultiple(selector?: FieldSelector): boolean {
-    return selectorConfig(selector).multiple === true;
 }
 
 /** The suggestion config of a field: its selector kind's own config. */

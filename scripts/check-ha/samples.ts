@@ -1,9 +1,9 @@
+import { startingValue } from '@ha-websocket/editor-components/field-kind';
 import {
     entityConfig,
     type FieldSelector,
     selectOptions,
     selectorKind,
-    startingValue,
 } from '@ha-websocket/editor-components/field-schema';
 
 /** A fake id, so no entity acts. */
@@ -19,7 +19,7 @@ export const entityDomain = (selector: FieldSelector, fallback: string) =>
 
 /*
  * Whether a value is sent as a list. A field of the form takes the shape of its
- * widget, which gives one value for some selectors that take several.
+ * field kind, which gives one value for some selectors that take several.
  * A field inside an object is typed by hand, so it takes the selector's shape.
  */
 export const formTakesList = (selector: FieldSelector) =>

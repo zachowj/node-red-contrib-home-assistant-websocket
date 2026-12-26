@@ -1,9 +1,8 @@
 // The problems the field form finds in its own value. The host decides which
 // of them make a node invalid.
 
+import { fieldKind, valueProblem } from './field-kind.js';
 import {
-    acceptsString,
-    durationConfig,
     type FieldSection,
     type FieldSelector,
     type FieldValue,
@@ -13,12 +12,9 @@ import {
     MEDIA_KEYS,
     mediaIsEditable,
     mediaListIsEditable,
-    numberConfig,
-    selectOptions,
     takesMediaKeys,
-    toList,
-    widgetFor,
 } from './field-schema.js';
+import { isEmpty } from './selectors.js';
 import { t } from './translate.js';
 
 export type FieldProblemKind = 'required' | 'value' | 'expression';
@@ -78,46 +74,16 @@ export function dataSets(
     );
 }
 
-/**
- * The part a fixed media value lacks: Home Assistant mostly wants both its
- * content ID and its content type. The data's keys complete a `media` field.
- */
-function missingMediaPart(
-    field: FieldSection['fields'][number],
-    value: unknown,
-    dataKeys: readonly string[],
-): 'mediaId' | 'mediaType' | undefined {
-    if (dataKeys.includes(field.name)) return undefined;
-    const media = (value ?? {}) as Record<string, unknown>;
-    const lacks = (key: string) =>
-        isEmpty(media[key]) &&
-        !(field.name === 'media' && dataKeys.includes(key));
-    if (lacks('media_content_id')) return 'mediaId';
-    if (!field.mediaTypeOptional && lacks('media_content_type')) {
-        return 'mediaType';
-    }
-    return undefined;
-}
-
 /** A fixed media value that holds no content ID is as empty as no value. */
 function noMediaId(
     field: { selector?: FieldSelector },
     entry: { type: string; value?: unknown },
 ): boolean {
-    if (entry.type !== FIXED_VALUE || widgetFor(field.selector) !== 'media') {
+    if (entry.type !== FIXED_VALUE || fieldKind(field.selector) !== 'media') {
         return false;
     }
     const value = entry.value as Record<string, unknown> | null | undefined;
     return isEmpty(value?.media_content_id);
-}
-
-function isEmpty(value: unknown): boolean {
-    return (
-        value === undefined ||
-        value === null ||
-        value === '' ||
-        (Array.isArray(value) && value.length === 0)
-    );
 }
 
 /** What is wrong with the form's value, field by field. */
@@ -136,7 +102,7 @@ export function fieldProblems(
 
             const media =
                 entry?.type === FIXED_VALUE &&
-                widgetFor(field.selector) === 'media';
+                fieldKind(field.selector) === 'media';
             const list = media && isMultiple(field.selector);
             const editable = list ? mediaListIsEditable : mediaIsEditable;
             // the form shows such a value and leaves it to the user
@@ -154,12 +120,12 @@ export function fieldProblems(
                 }
                 if (!media) continue;
             }
+            const addValueProblem = () => {
+                const problem = valueProblem(field, entry.value, dataKeys);
+                if (problem) add('value', t(`fieldForm.problem.${problem}`));
+            };
             if (media) {
-                const rows = list ? toList(entry.value) : [entry.value];
-                const part = rows
-                    .map((row) => missingMediaPart(field, row, dataKeys))
-                    .find(Boolean);
-                if (part) add('value', t(`fieldForm.problem.${part}`));
+                addValueProblem();
                 continue;
             }
             if (entry.type === JSONATA) {
@@ -171,45 +137,7 @@ export function fieldProblems(
                 }
                 continue;
             }
-            if (entry.type !== FIXED_VALUE) continue;
-
-            const widget = widgetFor(field.selector);
-            if (widget === 'number' && typeof entry.value === 'number') {
-                const { min, max } = numberConfig(field.selector);
-                if (
-                    (min !== undefined && entry.value < min) ||
-                    (max !== undefined && entry.value > max)
-                ) {
-                    add('value', t('fieldForm.problem.range'));
-                }
-            } else if (widget === 'duration') {
-                const { allowNegative } = durationConfig(field.selector);
-                if (
-                    !allowNegative &&
-                    Object.values(entry.value ?? {}).some(
-                        (n) => typeof n === 'number' && n < 0,
-                    )
-                ) {
-                    add('value', t('fieldForm.problem.negative'));
-                }
-            } else if (widget === 'structured') {
-                // text that did not parse is kept as typed, as a string; an
-                // object field may hold a string on purpose
-                if (
-                    typeof entry.value === 'string' &&
-                    !acceptsString(field.selector)
-                ) {
-                    add('value', t('fieldForm.problem.structured'));
-                }
-            } else if (widget === 'select') {
-                const options = selectOptions(field.selector);
-                if (
-                    options.length &&
-                    !options.some((o) => o.value === String(entry.value))
-                ) {
-                    add('value', t('fieldForm.problem.option'));
-                }
-            }
+            if (entry.type === FIXED_VALUE) addValueProblem();
         }
     }
     return problems;

@@ -1,0 +1,314 @@
+// What each kind of action field starts with, its range, and what is wrong with
+// a value of it. It needs no DOM.
+
+import type { FieldDef, FieldSelector } from './field-schema.js';
+import { DEFAULT_DURATION_UNIT } from './field-values.js';
+import {
+    acceptsString,
+    durationConfig,
+    isEmpty,
+    isMultiple,
+    isPlainObject,
+    MEDIA_KEYS,
+    numberConfig,
+    selectOptions,
+    selectorConfig,
+    selectorKind,
+    toList,
+} from './selectors.js';
+import { hasSuggestions } from './suggestions.js';
+
+/** The kinds of field the form has a fixed-value control for. */
+export type FieldKind =
+    | 'boolean'
+    | 'number'
+    | 'text'
+    | 'text_list'
+    | 'select'
+    | 'combobox'
+    | 'entity'
+    | 'date'
+    | 'time'
+    | 'datetime'
+    | 'duration'
+    | 'color'
+    | 'color_temp'
+    | 'constant'
+    | 'checkboxes'
+    | 'area'
+    | 'device'
+    | 'floor'
+    | 'label'
+    | 'suggest'
+    | 'template'
+    | 'media'
+    | 'structured';
+
+/** Whether the field's boxes, one or a list of them, suggest values. */
+export function suggests(selector?: FieldSelector): boolean {
+    return hasSuggestions(selectorKind(selector));
+}
+
+/**
+ * The kind of a field, or `undefined` when it has no control for a fixed value
+ * and starts on JSONata (unknown, missing and not yet supported selectors).
+ */
+export function fieldKind(selector?: FieldSelector): FieldKind | undefined {
+    const kind = selectorKind(selector);
+    const config = selectorConfig(selector);
+    if (suggests(selector)) return config.multiple ? 'text_list' : 'suggest';
+    switch (kind) {
+        case 'boolean':
+        case 'number':
+            return kind;
+        case 'text':
+            if (config.multiple) return 'text_list';
+            return config.multiline ? 'template' : 'text';
+        case 'select':
+            if (config.multiple) return 'checkboxes';
+            return config.custom_value ? 'combobox' : 'select';
+        case 'button_toggle':
+            return 'select';
+        case 'entity':
+        case 'date':
+        case 'time':
+        case 'datetime':
+        case 'duration':
+        case 'constant':
+        case 'area':
+        case 'device':
+        case 'floor':
+        case 'label':
+            return kind;
+        case 'color_rgb':
+            return 'color';
+        case 'color_temp':
+            return 'color_temp';
+        case 'template':
+            return 'template';
+        case 'media':
+            return 'media';
+        case 'object':
+        case 'target':
+        case 'location':
+        case 'file':
+            return 'structured';
+        default:
+            return undefined;
+    }
+}
+
+/** The limits of a field's value; a missing one is no limit. */
+export interface FieldRange {
+    min?: number;
+    max?: number;
+}
+
+/** What can be wrong with a fixed value, named after its message. */
+export type ValueProblem =
+    'range' | 'negative' | 'structured' | 'option' | 'mediaId' | 'mediaType';
+
+/** The rules of one field kind. */
+interface FieldKindRules {
+    /** The fixed value of a field with no usable `default`. */
+    start(selector?: FieldSelector): unknown;
+    range(selector?: FieldSelector): FieldRange;
+    /** For a value that isn't empty; a media value may be. */
+    problem(
+        value: unknown,
+        field: FieldDef,
+        dataKeys: readonly string[],
+    ): ValueProblem | undefined;
+}
+
+const noRange = (): FieldRange => ({});
+const noProblem = () => undefined;
+
+/** A kind with no range and nothing that can be wrong with its value. */
+const plain = (start: FieldKindRules['start']): FieldKindRules => ({
+    start,
+    range: noRange,
+    problem: noProblem,
+});
+
+const emptyText = plain(() => '');
+const emptyList = plain(() => []);
+/** A picker that holds one id, or a list of them. */
+const picker = plain((selector) => (isMultiple(selector) ? [] : ''));
+
+/** Kelvin unless the unit says mired; the old mired keys have no unit. */
+function colorTempRange(selector?: FieldSelector): FieldRange {
+    const config = selectorConfig(selector);
+    const mireds = config.unit !== 'kelvin';
+    return {
+        min: (config.min ?? (mireds ? config.min_mireds : undefined)) as
+            number | undefined,
+        max: (config.max ?? (mireds ? config.max_mireds : undefined)) as
+            number | undefined,
+    };
+}
+
+/**
+ * The part a fixed media value lacks: Home Assistant mostly wants both its
+ * content ID and its content type. The data's keys complete a `media` field.
+ */
+function missingMediaPart(
+    field: FieldDef,
+    value: unknown,
+    dataKeys: readonly string[],
+): 'mediaId' | 'mediaType' | undefined {
+    if (dataKeys.includes(field.name)) return undefined;
+    const media = (isPlainObject(value) ? value : {}) as Record<
+        string,
+        unknown
+    >;
+    const lacks = (key: string) =>
+        isEmpty(media[key]) &&
+        !(field.name === 'media' && dataKeys.includes(key));
+    const [id, type] = MEDIA_KEYS;
+    if (lacks(id)) return 'mediaId';
+    if (!field.mediaTypeOptional && lacks(type)) return 'mediaType';
+    return undefined;
+}
+
+const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
+    boolean: plain(() => false),
+    number: {
+        start: (selector) => {
+            const { min } = numberConfig(selector);
+            return typeof min === 'number' ? min : 0;
+        },
+        range: (selector) => {
+            const { min, max } = numberConfig(selector);
+            return { min, max };
+        },
+        problem: (value, { selector }) => {
+            if (typeof value !== 'number') return undefined;
+            const { min, max } = numberConfig(selector);
+            return (min !== undefined && value < min) ||
+                (max !== undefined && value > max)
+                ? 'range'
+                : undefined;
+        },
+    },
+    text: emptyText,
+    text_list: emptyList,
+    select: {
+        start: (selector) => selectOptions(selector)[0]?.value ?? '',
+        range: noRange,
+        problem: (value, { selector }) => {
+            const options = selectOptions(selector);
+            return options.length &&
+                !options.some((o) => o.value === String(value))
+                ? 'option'
+                : undefined;
+        },
+    },
+    combobox: emptyText,
+    entity: picker,
+    date: emptyText,
+    time: emptyText,
+    datetime: emptyText,
+    duration: {
+        start: () => ({ [DEFAULT_DURATION_UNIT]: 0 }),
+        range: noRange,
+        problem: (value, { selector }) =>
+            !durationConfig(selector).allowNegative &&
+            Object.values(value ?? {}).some(
+                (n) => typeof n === 'number' && n < 0,
+            )
+                ? 'negative'
+                : undefined,
+    },
+    color: plain(() => [255, 255, 255]),
+    color_temp: {
+        start: (selector) => {
+            const mired = selectorConfig(selector).unit === 'mired';
+            const { min } = colorTempRange(selector);
+            // without the unit, the mired keys don't say where to start
+            const own = mired ? min : selectorConfig(selector).min;
+            return typeof own === 'number' ? own : mired ? 153 : 2000;
+        },
+        range: colorTempRange,
+        problem: noProblem,
+    },
+    constant: plain((selector) => selectorConfig(selector).value),
+    checkboxes: emptyList,
+    area: picker,
+    device: picker,
+    floor: picker,
+    label: picker,
+    suggest: emptyText,
+    template: emptyText,
+    media: {
+        start: (selector) => (isMultiple(selector) ? [] : {}),
+        range: noRange,
+        problem: (value, field, dataKeys) => {
+            const rows = isMultiple(field.selector) ? toList(value) : [value];
+            return rows
+                .map((row) => missingMediaPart(field, row, dataKeys))
+                .find(Boolean);
+        },
+    },
+    structured: {
+        start: () => ({}),
+        range: noRange,
+        // text that did not parse is kept as typed, as a string; an object
+        // field may hold a string on purpose
+        problem: (value, { selector }) =>
+            typeof value === 'string' && !acceptsString(selector)
+                ? 'structured'
+                : undefined,
+    },
+};
+
+function rulesOf(selector?: FieldSelector): FieldKindRules | undefined {
+    const kind = fieldKind(selector);
+    return kind && FIELD_KINDS[kind];
+}
+
+/**
+ * The field's `default`, unless a dropdown doesn't offer it: some integrations
+ * ship one their action refuses.
+ */
+function usableDefault(field: FieldDef): unknown {
+    if (fieldKind(field.selector) !== 'select') return field.default;
+    const options = selectOptions(field.selector);
+    return !options.length ||
+        options.some((o) => o.value === String(field.default))
+        ? field.default
+        : undefined;
+}
+
+/** The fixed value a field starts with when ticked, or picked on a new action. */
+export function startingValue(field: FieldDef): unknown {
+    const preset = usableDefault(field);
+    if (preset !== undefined) return preset;
+    const rules = rulesOf(field.selector);
+    return rules ? rules.start(field.selector) : '';
+}
+
+/**
+ * What a new field is filled with before the user touches it: its `default`,
+ * else the first option of a dropdown. `undefined` when it starts empty.
+ */
+export function initialValue(field: FieldDef): unknown {
+    const preset = usableDefault(field);
+    if (preset !== undefined) return preset;
+    if (fieldKind(field.selector) !== 'select') return undefined;
+    return selectOptions(field.selector)[0]?.value;
+}
+
+/** The range a field's control shows and its value is checked against. */
+export function fieldRange(selector?: FieldSelector): FieldRange {
+    return rulesOf(selector)?.range(selector) ?? {};
+}
+
+/** What is wrong with a fixed value of the field. */
+export function valueProblem(
+    field: FieldDef,
+    value: unknown,
+    dataKeys: readonly string[] = [],
+): ValueProblem | undefined {
+    return rulesOf(field.selector)?.problem(value, field, dataKeys);
+}

@@ -1,3 +1,4 @@
+import { fieldKind } from '@ha-websocket/editor-components/field-kind';
 import {
     constantConfig,
     type FieldDef,
@@ -13,7 +14,6 @@ import {
     selectOptions,
     selectorKind,
     takesMediaKeys,
-    widgetFor,
 } from '@ha-websocket/editor-components/field-schema';
 import {
     DURATION_UNITS,
@@ -81,15 +81,15 @@ function isRendered(value: unknown, altTags?: boolean): boolean {
  * same, or `undefined` when the field has no way to.
  */
 function valueFor(field: FieldDef, value: unknown): unknown {
-    const widget = widgetFor(field.selector);
+    const kind = fieldKind(field.selector);
     const multiple = isMultiple(field.selector);
     // a string is one value: it isn't split on commas
     if (multiple && isString(value)) return undefined;
     const options = () => selectOptions(field.selector);
     const isOption = (item: unknown) => options().some((o) => o.raw === item);
 
-    switch (widget) {
-        // no widget: the form holds it as an expression
+    switch (kind) {
+        // no field kind: the form holds it as an expression
         case undefined:
             return value;
         case 'boolean':

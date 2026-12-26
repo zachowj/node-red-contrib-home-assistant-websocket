@@ -1,0 +1,105 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+    fieldKind,
+    fieldRange,
+    startingValue,
+    valueProblem,
+} from './field-kind.js';
+import type { FieldDef, FieldSelector } from './field-schema.js';
+
+const field = (
+    selector: FieldSelector,
+    extra: Partial<FieldDef> = {},
+): FieldDef => ({ name: 'f', label: 'F', selector, ...extra });
+
+describe('fieldKind', () => {
+    it('names the kind of a selector, if it has one', () => {
+        expect(fieldKind({ color_rgb: null })).toBe('color');
+        expect(fieldKind({ some_new: {} })).toBeUndefined();
+    });
+});
+
+describe('startingValue', () => {
+    it('starts a colour temperature at its minimum, in its unit', () => {
+        const start = (config: object) =>
+            startingValue(field({ color_temp: config }));
+        expect(start({ unit: 'mired', min_mireds: 200 })).toBe(200);
+        expect(start({ unit: 'kelvin', min_mireds: 200 })).toBe(2000);
+        // with no unit, the mired keys do not move the start
+        expect(start({ min_mireds: 200 })).toBe(2000);
+    });
+});
+
+describe('fieldRange', () => {
+    const range = (selector: FieldSelector) => fieldRange(selector);
+
+    it('is the limits of a number', () => {
+        expect(range({ number: { min: 1, max: 9 } })).toEqual({
+            min: 1,
+            max: 9,
+        });
+    });
+
+    it('reads the mired keys of a colour temperature', () => {
+        const mireds = { min_mireds: 153, max_mireds: 500 };
+        const bounds = { min: 153, max: 500 };
+        expect(range({ color_temp: { unit: 'mired', ...mireds } })).toEqual(
+            bounds,
+        );
+        expect(range({ color_temp: mireds })).toEqual(bounds);
+        expect(
+            range({ color_temp: { unit: 'mired', min: 200, ...mireds } }),
+        ).toEqual({ min: 200, max: 500 });
+    });
+
+    it('ignores the mired keys of a colour temperature in kelvin', () => {
+        expect(
+            range({
+                color_temp: { unit: 'kelvin', min_mireds: 153, max: 6500 },
+            }),
+        ).toEqual({ min: undefined, max: 6500 });
+    });
+
+    it('is empty for a kind with no limits', () => {
+        expect(range({ text: {} })).toEqual({});
+        expect(range({ some_new: {} })).toEqual({});
+    });
+});
+
+describe('valueProblem', () => {
+    const problem = (
+        selector: FieldSelector,
+        value: unknown,
+        dataKeys: string[] = [],
+        extra: Partial<FieldDef> = {},
+    ) => valueProblem(field(selector, extra), value, dataKeys);
+
+    it('names what is wrong with a value of its kind', () => {
+        expect(problem({ number: { max: 9 } }, 10)).toBe('range');
+        expect(problem({ duration: {} }, { seconds: -1 })).toBe('negative');
+        expect(problem({ object: null }, 'x')).toBeUndefined();
+        expect(problem({ location: {} }, 'x')).toBe('structured');
+        expect(problem({ select: { options: ['a'] } }, 'b')).toBe('option');
+        expect(problem({ media: {} }, {})).toBe('mediaId');
+        expect(problem({ media: {} }, { media_content_id: 'a' })).toBe(
+            'mediaType',
+        );
+        expect(
+            problem({ media: { multiple: true } }, [
+                { media_content_id: 'a', media_content_type: 'b' },
+                {},
+            ]),
+        ).toBe('mediaId');
+    });
+
+    it('gives no range problem for a colour temperature', () => {
+        expect(
+            problem({ color_temp: { min: 2000, max: 6500 } }, 1),
+        ).toBeUndefined();
+    });
+
+    it('finds nothing wrong in a field without a kind', () => {
+        expect(problem({ some_new: {} }, 'x')).toBeUndefined();
+    });
+});

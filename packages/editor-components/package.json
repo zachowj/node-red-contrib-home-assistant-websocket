@@ -29,6 +29,7 @@
     ".": "./src/index.ts",
     "./components/*": "./src/components/*.ts",
     "./styles": "./src/styles/nrwc-variables.css",
+    "./field-kind": "./src/utils/field-kind.ts",
     "./field-schema": "./src/utils/field-schema.ts",
     "./field-values": "./src/utils/field-values.ts",
     "./field-labels": "./src/utils/field-labels.ts",
