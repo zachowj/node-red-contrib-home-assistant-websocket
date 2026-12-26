@@ -1,7 +1,10 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 
+import failureLogReporter from './test/helpers/failureLogReporter';
+
 export default defineConfig({
     test: {
+        reporters: [...configDefaults.reporters, failureLogReporter()],
         // Browser (Playwright) specs run elsewhere: `test/e2e/` under
         // `pnpm test:e2e`, and packages/ through that package's own vitest
         // config (`pnpm --filter @ha-websocket/editor-components test:browser`).
@@ -13,7 +16,8 @@ export default defineConfig({
         coverage: {
             provider: 'v8',
             reporter: ['html', 'lcov', 'text-summary'],
-            include: ['src/**', 'packages/*/src/**'],
+            // Only TypeScript: the coverage parser fails on templates
+            include: ['src/**/*.ts', 'packages/*/src/**/*.ts'],
             // editor-components coverage comes from its own browser run
             exclude: ['packages/editor-components/**'],
         },
