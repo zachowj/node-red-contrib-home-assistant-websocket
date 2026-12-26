@@ -296,8 +296,8 @@ export const cookbookGroups: NavGroup[] = [
         text: 'Notifications & Media',
         items: [
             {
-                link: '/cookbook/actionable-notifications-subflow-for-android',
-                title: 'Actionable Notifications Subflow for Android',
+                link: '/cookbook/actionable-notifications-subflow',
+                title: 'Actionable Notifications Subflow',
             },
             {
                 link: '/cookbook/play-jellyfin-show-using-sentence-node',

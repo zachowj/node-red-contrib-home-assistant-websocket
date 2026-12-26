@@ -18,6 +18,8 @@ const moved: Record<string, string> = {
         '/custom-integration/troubleshooting.html',
     '/node/API.html': '/node/api.html',
     '/FAQ.html': '/faq.html',
+    '/cookbook/actionable-notifications-subflow-for-android.html':
+        '/cookbook/actionable-notifications-subflow.html',
 };
 
 for (const page of [
