@@ -9,6 +9,7 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import {
@@ -25,10 +26,9 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { EntitySelectorList } from '../events-state';
 
 interface WaitUntilEditorNodeProperties extends HassNodeProperties {
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     property: string;
     comparator: string;
     value: string;

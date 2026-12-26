@@ -22,6 +22,16 @@ testSchema(
         ['substring selector', { entities: { substring: ['light'] } }],
         ['regex selector', { entities: { regex: ['^light'] } }],
         [
+            'blank and unset entries',
+            {
+                entities: {
+                    entity: ['', 'light.a'],
+                    substring: [undefined],
+                    regex: [null],
+                },
+            },
+        ],
+        [
             'options and unknown top-level field',
             {
                 property: 'state',

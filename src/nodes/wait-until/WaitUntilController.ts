@@ -17,14 +17,12 @@ import ComparatorService from '../../common/services/ComparatorService';
 import { DataSource } from '../../common/services/InputService';
 import JSONataService from '../../common/services/JSONataService';
 import { Provides } from '../../common/services/TypedInputService';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
+import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
-import {
-    getTimeInMilliseconds,
-    getWaitStatusText,
-    shouldIncludeEvent,
-} from '../../helpers/utils';
+import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeDone, NodeSend } from '../../types/nodes';
@@ -42,7 +40,7 @@ interface WaitUntilControllerConstructor extends InputOutputControllerOptions<
 
 interface SavedConfig extends Omit<
     WaitUntilProperties,
-    'timeoutType' | 'blockInputOverrides' | 'outputProperties'
+    'entities' | 'timeoutType' | 'blockInputOverrides' | 'outputProperties'
 > {
     send: NodeSend;
     done: NodeDone;
@@ -59,6 +57,9 @@ type WaitState = 'waiting' | 'settling' | 'ended';
 interface Wait {
     config: SavedConfig;
     message: NodeMessage;
+    entities: WatchedEntities;
+    // Removes the wait's state listeners
+    stopWatching: () => void;
     timeoutId?: NodeJS.Timeout;
     state: WaitState;
 }
@@ -78,8 +79,6 @@ export default class WaitUntil extends InputOutputController<
     #jsonataService: JSONataService;
     #hasDeprecatedWarned = false;
     #wait?: Wait;
-    // Each removes one of the current wait's state listeners
-    #stateListenerRemovers: (() => void)[] = [];
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -145,18 +144,26 @@ export default class WaitUntil extends InputOutputController<
         wait.config.done();
     }
 
-    #addStateListener(eventTopic: string) {
-        this.#stateListenerRemovers.push(
-            this.#clientEvents.addListener(
-                eventTopic,
-                this.#onEntityChange.bind(this),
-            ),
-        );
-    }
+    #createWatchedEntities(config: WatchedEntitiesConfig): WatchedEntities {
+        const entities = new WatchedEntities(config);
 
-    #removeStateListeners() {
-        this.#stateListenerRemovers.forEach((remove) => remove());
-        this.#stateListenerRemovers = [];
+        if (entities.invalidRegexes.length > 0) {
+            throw new InputError(
+                [
+                    'home-assistant.error.invalid_regex',
+                    { regex: entities.invalidRegexes.join(', ') },
+                ],
+                'home-assistant.status.error',
+            );
+        }
+        if (entities.isEmpty) {
+            throw new InputError(
+                'ha-wait-until.error.no_entities_provided',
+                'home-assistant.status.error',
+            );
+        }
+
+        return entities;
     }
 
     #validateAndConvertTimeout(result: unknown): number {
@@ -175,43 +182,21 @@ export default class WaitUntil extends InputOutputController<
         return timeout;
     }
 
-    async #onEntityChange(evt: {
-        event: {
-            entity_id: string;
-            new_state?: DeepReadonly<HassEntity>;
-            old_state?: DeepReadonly<HassEntity>;
-        };
-    }) {
-        const { event } = evt;
-        // Capture the wait this event is compared against, so a new input
-        // that replaces it while the comparison is pending isn't resolved by it
-        const wait = this.#wait;
-
+    async #onEntityChange(wait: Wait, entity?: DeepReadonly<HassEntity>) {
         if (!this.#isWaiting(wait) || !this.#homeAssistant.isConnected) {
             return;
         }
 
         const { config, message } = wait;
 
-        // Check if the event should be included
-        const valid = Object.entries(config.entities).some(([type, ids]) => {
-            return ids?.some((id) =>
-                shouldIncludeEvent(event.entity_id, id, type),
-            );
-        });
-
-        if (!valid) {
-            return;
-        }
-
         const result = await this.#comparatorService.getComparatorResult(
             config.comparator,
             config.value,
-            selectn(config.property, event.new_state),
+            selectn(config.property, entity),
             config.valueType,
             {
                 message,
-                entity: event.new_state,
+                entity,
             },
         );
 
@@ -223,7 +208,7 @@ export default class WaitUntil extends InputOutputController<
         clearTimeout(wait.timeoutId);
         this.status.setSuccess('ha-wait-until.status.true');
 
-        await this.#finish(wait, 'match', event.new_state);
+        await this.#finish(wait, 'match', entity);
     }
 
     protected async onInput({
@@ -233,12 +218,6 @@ export default class WaitUntil extends InputOutputController<
         done,
     }: InputProperties) {
         const config: SavedConfig = {
-            entities: {
-                ...parsedMessage.entities.value,
-                [IdSelectorType.Entity]: [
-                    ...parsedMessage.entities.value[IdSelectorType.Entity],
-                ],
-            },
             property: parsedMessage.property.value,
             comparator: parsedMessage.comparator.value,
             value: parsedMessage.value.value,
@@ -260,19 +239,25 @@ export default class WaitUntil extends InputOutputController<
             }
         }
 
+        let entitiesConfig: WatchedEntitiesConfig =
+            parsedMessage.entities.value;
         if (parsedMessage.entities.source === DataSource.Config) {
             // Render mustache templates in the entity id field when it's from the config
-            config.entities[IdSelectorType.Entity] =
-                parsedMessage.entities.value[IdSelectorType.Entity].map(
-                    (e: string) =>
-                        renderTemplate(
-                            e,
-                            message,
-                            this.node.context(),
-                            entityLookup(this.#homeAssistant.websocket),
-                        ),
-                );
+            entitiesConfig = {
+                ...entitiesConfig,
+                [IdSelectorType.Entity]: entitiesConfig[
+                    IdSelectorType.Entity
+                ].map((e) =>
+                    renderTemplate(
+                        e,
+                        message,
+                        this.node.context(),
+                        entityLookup(this.#homeAssistant.websocket),
+                    ),
+                ),
+            };
         }
+        const entities = this.#createWatchedEntities(entitiesConfig);
 
         // If the timeout field is jsonata type evaluate the expression and
         // it to timeout
@@ -299,62 +284,41 @@ export default class WaitUntil extends InputOutputController<
             );
         }
 
-        // Only check current state when filter type is exact. Look it up
-        // before replacing the previous wait, so a missing entity leaves that
-        // wait's listeners and timeout running.
-        let currentStateEvent:
-            | {
-                  event: {
-                      entity_id: string;
-                      new_state: DeepReadonly<HassEntity>;
-                  };
-              }
-            | undefined;
+        // Only check current state when waiting for a single entity. Look it
+        // up before replacing the previous wait, so a missing entity leaves
+        // that wait's listeners and timeout running.
+        let currentState: DeepReadonly<HassEntity> | undefined;
+        const { singleEntityId } = entities;
 
-        if (
-            config.checkCurrentState === true &&
-            this.#isSingleEntitySelected()
-        ) {
-            const entityId = config.entities[IdSelectorType.Entity][0];
-            const currentState =
-                this.#homeAssistant.websocket.getState(entityId);
+        if (config.checkCurrentState === true && singleEntityId) {
+            currentState =
+                this.#homeAssistant.websocket.getState(singleEntityId);
 
             if (!currentState) {
                 throw new InputError(
-                    ['ha-wait-until.error.entity_not_found', { entityId }],
+                    [
+                        'ha-wait-until.error.entity_not_found',
+                        { entityId: singleEntityId },
+                    ],
                     'ha-wait-until.error.not_found',
                 );
             }
-
-            currentStateEvent = {
-                event: {
-                    entity_id: entityId,
-                    new_state: currentState,
-                },
-            };
         }
 
         const wait: Wait = {
             config,
             message,
+            entities,
+            stopWatching: entities.watch(this.#clientEvents, ({ event }) =>
+                this.#onEntityChange(wait, event.new_state ?? undefined),
+            ),
             state: 'waiting',
         };
 
         // Replace the previous wait only once the new input is valid
         const replaced = this.#wait;
         clearTimeout(replaced?.timeoutId);
-        this.#removeStateListeners();
-        if (
-            config.entities[IdSelectorType.Substring].length === 0 &&
-            config.entities[IdSelectorType.Regex].length === 0
-        ) {
-            for (const entity of config.entities[IdSelectorType.Entity]) {
-                const eventTopic = `ha_events:state_changed:${entity?.trim()}`;
-                this.#addStateListener(eventTopic);
-            }
-        } else {
-            this.#addStateListener('ha_events:state_changed');
-        }
+        replaced?.stopWatching();
 
         // The new input replaces a wait that is still waiting, so complete that
         // wait's message. A wait whose match or timeout has already started
@@ -378,9 +342,9 @@ export default class WaitUntil extends InputOutputController<
         }
         this.status.setText(statusText);
 
-        if (currentStateEvent) {
+        if (currentState) {
             try {
-                await this.#onEntityChange(currentStateEvent);
+                await this.#onEntityChange(wait, currentState);
             } catch (e) {
                 // A reset or a newer input already completed this input
                 if (!this.#isWaiting(wait) || this.#wait !== wait) return;
@@ -398,14 +362,12 @@ export default class WaitUntil extends InputOutputController<
         if (!this.#isWaiting(wait)) return;
         wait.state = 'settling';
 
-        let state: DeepReadonly<HassEntity> | undefined;
-        if (this.#isSingleEntitySelected()) {
-            state = this.#homeAssistant.websocket.getState(
-                wait.config.entities[IdSelectorType.Entity][0],
-            );
-        }
+        const { singleEntityId } = wait.entities;
+        const entity = singleEntityId
+            ? this.#homeAssistant.websocket.getState(singleEntityId)
+            : undefined;
 
-        await this.#finish(wait, 'timeout', state);
+        await this.#finish(wait, 'timeout', entity);
     }
 
     protected onClose(removed: boolean, done?: NodeDone): void {
@@ -422,13 +384,5 @@ export default class WaitUntil extends InputOutputController<
         this.status.setText('reset');
 
         return true;
-    }
-
-    #isSingleEntitySelected(): boolean {
-        return (
-            this.node.config.entities[IdSelectorType.Entity].length === 1 &&
-            this.node.config.entities[IdSelectorType.Substring].length === 0 &&
-            this.node.config.entities[IdSelectorType.Regex].length === 0
-        );
     }
 }

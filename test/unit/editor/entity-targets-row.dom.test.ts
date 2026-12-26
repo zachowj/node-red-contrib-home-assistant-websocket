@@ -2,12 +2,12 @@
 import type { HaTargetList } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import { beforeEach, describe, expect, it } from 'vitest';
 
+import type { WatchedEntitiesConfig } from '../../../src/common/watchedEntities/types';
 import {
     getEntityTargets,
     setEntityTargets,
     setEntityTargetsServer,
 } from '../../../src/editor/entity-targets-row';
-import type { EntitySelectorList } from '../../../src/nodes/events-state';
 
 const list = () => document.querySelector('ha-ws-target-list') as HaTargetList;
 
@@ -49,7 +49,7 @@ describe('entity target list', () => {
             {
                 entity: ['light.kitchen', '', 'light.kitchen'],
                 substring: [''],
-            } as unknown as EntitySelectorList,
+            } as unknown as WatchedEntitiesConfig,
             'server1',
         );
 

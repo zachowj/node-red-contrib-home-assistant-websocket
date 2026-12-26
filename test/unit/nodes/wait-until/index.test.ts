@@ -241,3 +241,344 @@ describe('wait-until node listeners', function () {
         expect(errorListeners()).toBe(0);
     });
 });
+
+describe('wait-until node watched entities', function () {
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    function start(
+        overrides: Record<string, any> = {},
+        states: Record<string, string> = {},
+    ) {
+        const toEntity = (entityId: string, state: string) => ({
+            entity_id: entityId,
+            state,
+            attributes: {},
+        });
+        const { eventBus } = createServer(
+            Object.fromEntries(
+                Object.entries(states).map(([id, state]) => [
+                    id,
+                    toEntity(id, state),
+                ]),
+            ),
+        );
+        const node = buildNode(
+            waitUntilNode,
+            config({
+                property: 'state',
+                comparator: 'is',
+                value: 'on',
+                valueType: 'str',
+                outputProperties: [
+                    {
+                        property: 'entity',
+                        propertyType: 'msg',
+                        value: '',
+                        valueType: 'entity',
+                    },
+                ],
+                ...overrides,
+            }),
+        );
+
+        return {
+            input: async (message: Record<string, any> = {}) => {
+                const send = vi.fn();
+                const done = vi.fn();
+                node.emit('input', message, send, done);
+                await settle();
+                return { send, done };
+            },
+            // Emits on both topics, as the websocket client does
+            change: async (entityId: string, state = 'on') => {
+                const event = {
+                    event_type: 'state_changed',
+                    entity_id: entityId,
+                    event: {
+                        entity_id: entityId,
+                        old_state: null,
+                        new_state: toEntity(entityId, state),
+                    },
+                };
+                eventBus.emit(STATE_CHANGED, event);
+                eventBus.emit(`${STATE_CHANGED}:${entityId}`, event);
+                await settle();
+            },
+        };
+    }
+
+    const lists = (
+        entity: string[],
+        substring: string[] = [],
+        regex: string[] = [],
+    ) => ({ entity, substring, regex });
+    const matched = (entityId: string) => [
+        expect.objectContaining({
+            entity: expect.objectContaining({ entity_id: entityId }),
+        }),
+        null,
+    ];
+    const timedOut = (entity: unknown) => [
+        null,
+        expect.objectContaining({ entity }),
+    ];
+
+    it.each([
+        ['configured', { entities: lists(['light.kitchen ']) }, {}],
+        [
+            'templated',
+            { entities: lists(['{{ topic }}']) },
+            { topic: ' light.kitchen\n' },
+        ],
+        [
+            'from the message',
+            { entities: lists(['light.hall']) },
+            { payload: { entities: ' light.kitchen' } },
+        ],
+    ])(
+        'matches an ID with a stray space, %s',
+        async function (_name, overrides, message) {
+            const { change, input } = start(overrides);
+            const { done, send } = await input(message);
+
+            await change('light.kitchen');
+
+            expect(send).toHaveBeenCalledExactlyOnceWith(
+                matched('light.kitchen'),
+            );
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        },
+    );
+
+    it.each([
+        ['regex', '^light\\.k'],
+        ['substring', 'kitchen'],
+    ])(
+        'waits for a %s from the message over one configured entity with the current state check on',
+        async function (type, value) {
+            const { change, input } = start(
+                { entities: lists(['light.hall']), checkCurrentState: true },
+                { 'light.hall': 'on', 'light.kitchen': 'on' },
+            );
+            const { done, send } = await input({
+                payload: { entities: { [type]: [value] } },
+            });
+            expect(done).not.toHaveBeenCalled();
+
+            await change('light.kitchen');
+
+            expect(send).toHaveBeenCalledExactlyOnceWith(
+                matched('light.kitchen'),
+            );
+        },
+    );
+
+    it('checks the current state when the message narrows the list to one entity', async function () {
+        const { input } = start(
+            {
+                entities: lists(['light.hall', 'light.porch']),
+                checkCurrentState: true,
+            },
+            { 'light.kitchen': 'on' },
+        );
+
+        const found = await input({ payload: { entities: 'light.kitchen' } });
+        const missing = await input({ payload: { entities: 'light.attic' } });
+
+        expect(found.send).toHaveBeenCalledExactlyOnceWith(
+            matched('light.kitchen'),
+        );
+        expect(missing.done).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                message: 'Entity (light.attic) could not be found',
+            }),
+        );
+    });
+
+    it.each([
+        [
+            'the entity when the message narrows the list to one',
+            lists(['light.hall', 'light.porch']),
+            { entities: 'light.kitchen ' },
+            expect.objectContaining({ entity_id: 'light.kitchen' }),
+        ],
+        [
+            'no entity when the message replaces the one entity with a regex',
+            lists(['light.hall']),
+            { entities: { regex: ['kitchen'] } },
+            undefined,
+        ],
+        [
+            'no entity when the message widens the list',
+            lists(['light.hall']),
+            { entities: ['light.hall', 'light.kitchen'] },
+            undefined,
+        ],
+    ])(
+        'has %s in the timeout output',
+        async function (_name, entities, payload, expected) {
+            const { input } = start(
+                { entities, timeout: '10', timeoutUnits: 'milliseconds' },
+                { 'light.hall': 'off', 'light.kitchen': 'off' },
+            );
+
+            const { send } = await input({ payload });
+            await vi.waitFor(() => expect(send).toHaveBeenCalled());
+
+            expect(send).toHaveBeenCalledExactlyOnceWith(timedOut(expected));
+        },
+    );
+
+    it('ignores a template that renders blank beside other entries', async function () {
+        const { change, input } = start({
+            entities: lists(['{{ topic }}'], ['kitchen']),
+        });
+        const { done, send } = await input();
+
+        await change('light.hall');
+        expect(send).not.toHaveBeenCalled();
+        expect(done).not.toHaveBeenCalled();
+
+        await change('light.kitchen');
+        expect(send).toHaveBeenCalledExactlyOnceWith(matched('light.kitchen'));
+    });
+
+    // A cleared entry is '', and one that was never set is undefined, or null
+    // once the flow is saved
+    const blanks = ['', undefined, null] as string[];
+
+    it.each([
+        [
+            'the config',
+            {
+                entities: lists(
+                    [...blanks, 'light.kitchen'],
+                    [...blanks, 'porch'],
+                    [...blanks, 'attic$'],
+                ),
+            },
+            {},
+        ],
+        [
+            'the message',
+            {},
+            {
+                payload: {
+                    entities: lists(
+                        [...blanks, 'light.kitchen'],
+                        [...blanks, 'porch'],
+                        [...blanks, 'attic$'],
+                    ),
+                },
+            },
+        ],
+        [
+            'the deprecated entity id list',
+            {},
+            {
+                payload: {
+                    entityId: [...blanks, 'light.kitchen'],
+                    entityIdFilterType: 'list',
+                },
+            },
+        ],
+    ])(
+        'ignores blank entries from %s',
+        async function (_name, overrides, message) {
+            const { change, input } = start(overrides);
+            const { done, send } = await input(message);
+
+            await change('light.hall');
+            expect(send).not.toHaveBeenCalled();
+            expect(done).not.toHaveBeenCalled();
+
+            await change('light.kitchen');
+            expect(send).toHaveBeenCalledExactlyOnceWith(
+                matched('light.kitchen'),
+            );
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+        },
+    );
+
+    it.each([
+        ['the config', { entities: lists(blanks, blanks, blanks) }, {}],
+        [
+            'the message',
+            {},
+            { payload: { entities: lists(blanks, blanks, blanks) } },
+        ],
+        ['a blank message string', {}, { payload: { entities: '' } }],
+        [
+            'an old node that never had an entity',
+            { entities: undefined, entityIdFilterType: 'exact', version: 2 },
+            {},
+        ],
+    ])(
+        'asks for an entity when only blanks come from %s',
+        async function (_name, overrides, message) {
+            const { input } = start(overrides);
+
+            const { done } = await input(message);
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message: 'At least one entity must be provided',
+                }),
+            );
+        },
+    );
+
+    it.each([
+        [
+            'a template that renders blank',
+            {},
+            'At least one entity must be provided',
+        ],
+        [
+            'an invalid regex',
+            { payload: { entities: { regex: ['light['] } } },
+            'Invalid regex: light[',
+        ],
+        [
+            'invalid regexes beside a valid entry',
+            {
+                payload: {
+                    entities: { entity: ['light.a'], regex: ['light[', '('] },
+                },
+            },
+            'Invalid regex: light[, (',
+        ],
+        [
+            'a missing entity',
+            { topic: 'light.attic' },
+            'Entity (light.attic) could not be found',
+        ],
+    ])(
+        'fails once for %s and leaves the previous wait running',
+        async function (_name, message, error) {
+            const { change, input } = start({
+                entities: lists(['{{ topic }}']),
+            });
+            const previous = await input({ topic: 'light.kitchen' });
+
+            const failed = await input({
+                ...message,
+                payload: {
+                    checkCurrentState: true,
+                    ...(message as Record<string, any>).payload,
+                },
+            });
+            expect(previous.done).not.toHaveBeenCalled();
+            await change('light.kitchen');
+
+            expect(failed.done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({ message: error }),
+            );
+            expect(failed.send).not.toHaveBeenCalled();
+            expect(previous.send).toHaveBeenCalledExactlyOnceWith(
+                matched('light.kitchen'),
+            );
+            expect(previous.done).toHaveBeenCalledExactlyOnceWith();
+        },
+    );
+});

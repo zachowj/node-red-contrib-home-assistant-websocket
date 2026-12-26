@@ -10,6 +10,7 @@ import InputService, {
 } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
 import TransformState from '../../common/TransformState';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import {
     ComparatorType,
     EntityFilterType,
@@ -25,11 +26,10 @@ import {
     BaseNodeProperties,
     OutputProperty,
 } from '../../types/nodes';
-import { EntitySelectorList } from '../events-state';
 import WaitUntilController from './WaitUntilController';
 
 export interface WaitUntilProperties {
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     property: string;
     comparator: ComparatorType;
     value: string;
@@ -98,7 +98,7 @@ function transformInput(
 ): ParsedMessage {
     // If no entities are provided, use entityId
     if (parsedMessage.entityId.value) {
-        const entities: EntitySelectorList = {
+        const entities: WatchedEntitiesConfig = {
             [IdSelectorType.Entity]: [],
             [IdSelectorType.Substring]: [],
             [IdSelectorType.Regex]: [],
@@ -155,11 +155,15 @@ function transformInput(
     return parsedMessage;
 }
 
+// Lets blank entries through, because the watched entities drop them: a cleared
+// entry is '', and one that was never set is undefined, or null in a saved flow
+const entriesSchema = Joi.array().items(Joi.string().allow('', null)).sparse();
+
 export const defaultInputSchema = Joi.object({
     entities: Joi.object({
-        entity: Joi.array().items(Joi.string()),
-        substring: Joi.array().items(Joi.string()),
-        regex: Joi.array().items(Joi.string()),
+        entity: entriesSchema,
+        substring: entriesSchema,
+        regex: entriesSchema,
     })
         .custom((value, helpers) => {
             const { entity, substring, regex } = value;
@@ -187,10 +191,7 @@ export const defaultInputSchema = Joi.object({
     checkCurrentState: Joi.boolean(),
 
     // Only used for input overrides
-    entityId: Joi.alternatives().try(
-        Joi.string(),
-        Joi.array().items(Joi.string()),
-    ),
+    entityId: Joi.alternatives().try(Joi.string(), entriesSchema),
     entityIdFilterType: Joi.string().valid(...Object.values(EntityFilterType)),
 }).unknown(true);
 

@@ -6,7 +6,7 @@ import {
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 
 import { IdSelectorType } from '../common/const';
-import type { EntitySelectorList } from '../nodes/events-state';
+import type { WatchedEntitiesConfig } from '../common/watchedEntities/types';
 import { element } from './element';
 import { i18n } from './i18n';
 
@@ -23,7 +23,7 @@ export function setEntityTargetsServer(id: string, serverId: string): void {
  */
 export function setEntityTargets(
     id: string,
-    entities: EntitySelectorList | undefined,
+    entities: WatchedEntitiesConfig | undefined,
     serverId: string,
 ): void {
     const types: TargetType[] = [
@@ -38,7 +38,7 @@ export function setEntityTargets(
 }
 
 /** What a node saves of the list, without blanks or repeats, for `oneditsave`. */
-export function getEntityTargets(id: string): EntitySelectorList {
+export function getEntityTargets(id: string): WatchedEntitiesConfig {
     const { value, types } = list(id);
-    return cleanTargets(value, types) as unknown as EntitySelectorList;
+    return cleanTargets(value, types) as unknown as WatchedEntitiesConfig;
 }

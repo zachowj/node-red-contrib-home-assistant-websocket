@@ -4,6 +4,7 @@ import { EditorNodeDef } from 'node-red';
 
 import { IdSelectorType } from '../../common/const';
 import { TransformType } from '../../common/TransformState';
+import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import {
     ComparatorType,
     EntityType,
@@ -22,7 +23,6 @@ import * as haServer from '../../editor/haserver';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-import { EntitySelectorList } from '../events-state';
 import {
     ComparatorPropertyType,
     Constraint,
@@ -34,7 +34,7 @@ import { getConditions, setupConditions } from './editor/conditions';
 import { getOutputs, type OutputRow, setupOutputs } from './editor/outputs';
 
 interface TriggerStateEditorNodeProperties extends HassNodeProperties {
-    entities: EntitySelectorList;
+    entities: WatchedEntitiesConfig;
     constraints: Constraint[];
     customOutputs: CustomOutput[];
     outputInitially: boolean;
