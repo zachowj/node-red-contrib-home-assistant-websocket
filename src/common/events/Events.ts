@@ -53,11 +53,12 @@ export default class Events {
         done();
     }
 
+    // Returns a function that removes only this listener
     public addListener(
         event: string | symbol,
         handler: EventHandler,
         options = { once: false },
-    ): void {
+    ): () => void {
         const handlerWrapper = this.#errorHandler(handler);
 
         this.#listeners.push([event, handlerWrapper]);
@@ -67,6 +68,13 @@ export default class Events {
         } else {
             this.emitter.on(event, handlerWrapper);
         }
+
+        return () => {
+            this.emitter.removeListener(event, handlerWrapper);
+            this.#listeners = this.#listeners.filter(
+                ([, listener]) => listener !== handlerWrapper,
+            );
+        };
     }
 
     public addListeners(bind: unknown, eventsList: EventsList) {

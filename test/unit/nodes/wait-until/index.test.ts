@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { RED } from '../../../../src/globals';
+import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import waitUntilNode from '../../../../src/nodes/wait-until';
 import {
     buildNode,
@@ -164,5 +165,79 @@ describe('wait-until node input', function () {
                 `${STATE_CHANGED}:sensor.kitchen_temperature`,
             ),
         ).toBe(1);
+    });
+});
+
+describe('wait-until node listeners', function () {
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    async function inputs(...entityIds: (string | string[])[]) {
+        const { eventBus } = createServer();
+        // Listeners that belong to the server config node, not to this one
+        const serverErrorListeners = eventBus.listenerCount(ClientEvent.Error);
+        const node = buildNode(waitUntilNode, config());
+        for (const entityId of entityIds) {
+            node.emit('input', {
+                payload: {
+                    entityId,
+                    entityIdFilterType: Array.isArray(entityId)
+                        ? 'list'
+                        : 'exact',
+                },
+            });
+            await settle();
+        }
+
+        return {
+            eventBus,
+            node,
+            errorListeners: () =>
+                eventBus.listenerCount(ClientEvent.Error) -
+                serverErrorListeners,
+            entityListeners: (entityId: string) =>
+                eventBus.listenerCount(`${STATE_CHANGED}:${entityId}`),
+        };
+    }
+
+    it.each([
+        ['one input', ['light.kitchen']],
+        ['several inputs', ['light.kitchen', 'light.hall', 'light.porch']],
+    ])(
+        'reports a connection error once after %s',
+        async function (_name, entityIds) {
+            const { errorListeners, eventBus, node } = await inputs(
+                ...entityIds,
+            );
+
+            eventBus.emit(ClientEvent.Error, new Error('lost'));
+            await settle();
+
+            expect(node.error).toHaveBeenCalledExactlyOnceWith('lost');
+            expect(errorListeners()).toBe(1);
+        },
+    );
+
+    it("removes the previous wait's state listeners on a new input", async function () {
+        const { entityListeners } = await inputs(
+            ['light.kitchen', 'light.porch'],
+            'light.hall',
+        );
+
+        expect(entityListeners('light.kitchen')).toBe(0);
+        expect(entityListeners('light.porch')).toBe(0);
+        expect(entityListeners('light.hall')).toBe(1);
+    });
+
+    it('removes every listener when the node closes', async function () {
+        const { entityListeners, errorListeners, node } = await inputs(
+            'light.kitchen',
+            'light.hall',
+        );
+
+        node.emit('close', false, vi.fn());
+        await settle();
+
+        expect(entityListeners('light.hall')).toBe(0);
+        expect(errorListeners()).toBe(0);
     });
 });
