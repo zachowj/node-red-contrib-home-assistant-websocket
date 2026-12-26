@@ -1333,3 +1333,38 @@ describe('rejected dates and times', () => {
         expect(input('ha-ws-datetime-field').value).toBe('');
     });
 });
+
+// no warning, so the control has to show what is sent
+describe('values shown as stored', () => {
+    const rows = Object.entries(FIELD_KIND_SAMPLES).flatMap(([kind, samples]) =>
+        samples.flatMap(({ selector, shown = [] }) =>
+            shown.map((value) => ({
+                selector,
+                value,
+                name: `${kind} ${JSON.stringify(value)}`,
+            })),
+        ),
+    );
+
+    it.each(rows)(
+        'shows $name without a warning',
+        async ({ selector, value }) => {
+            const { el, widget, changes } = await mount(
+                { selector },
+                { f: { type: 'value', value } },
+            );
+            // a JSON box writes JSON, a number box the text of the value
+            const text =
+                typeof value !== 'object'
+                    ? String(value)
+                    : JSON.stringify(value);
+            await expect
+                .poll(() =>
+                    boxes(deep(widget('.widget'))).map((box) => box.value),
+                )
+                .toContain(text);
+            expect(el.shadowRoot!.querySelector('.problem.value')).toBeNull();
+            expect(changes).toEqual([]);
+        },
+    );
+});

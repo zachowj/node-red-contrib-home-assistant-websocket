@@ -150,7 +150,8 @@ describe('accepts', () => {
         });
 
         it('takes nothing else', () => {
-            const rejected = [...row.rejected, null, undefined];
+            const shown = row.shown ?? [];
+            const rejected = [...row.rejected, ...shown, null, undefined];
             expect(rejected.filter((v) => stored(v) !== undefined)).toEqual([]);
         });
 
@@ -161,6 +162,10 @@ describe('accepts', () => {
             // the form shows such a media value read-only, and says so itself
             const expected = row.kind === 'media' ? [] : ['value'];
             expect(kinds).toEqual(kinds.map(() => expected));
+        });
+
+        it('has no warning on a stored value the control shows', () => {
+            expect((row.shown ?? []).flatMap((v) => wrong(of, v))).toEqual([]);
         });
 
         it('takes its own starting value, with nothing wrong', () => {

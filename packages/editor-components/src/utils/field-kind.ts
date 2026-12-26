@@ -140,10 +140,18 @@ interface FieldKindRules {
         field: FieldDef,
         dataKeys: readonly string[],
     ): ValueProblem | undefined;
+    /**
+     * Whether the control shows a value it doesn't accept as it is stored, so
+     * there is nothing to warn about.
+     */
+    shows(value: unknown): boolean;
 }
 
 const noRange = (): FieldRange => ({});
 const noProblem = () => undefined;
+const never = () => false;
+/** A box writes a string, number or boolean as it is, but no list or object. */
+const inNumberBox = (value: unknown) => typeof value !== 'object';
 
 /** A number beyond one of the limits its field has. */
 function rangeProblem(
@@ -155,6 +163,15 @@ function rangeProblem(
         (max !== undefined && value > max)
         ? 'range'
         : undefined;
+}
+
+/** `rangeProblem` of a number, or of the number a string writes. */
+function numericRangeProblem(
+    value: unknown,
+    range: FieldRange,
+): 'range' | undefined {
+    const written = typeof value === 'string' && value.trim();
+    return rangeProblem(written ? Number(value) : value, range);
 }
 
 /** Accepts the values that pass `test`, as they are. */
@@ -193,6 +210,7 @@ const plain = (
     accepts,
     range: noRange,
     problem: noProblem,
+    shows: never,
 });
 
 const emptyText = plain(() => '', string);
@@ -266,7 +284,8 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
             return { min, max };
         },
         problem: (value, { selector }) =>
-            rangeProblem(value, numberConfig(selector)),
+            numericRangeProblem(value, numberConfig(selector)),
+        shows: inNumberBox,
     },
     text: emptyText,
     text_list: plain(() => [], stringList),
@@ -286,6 +305,7 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 ? 'option'
                 : undefined;
         },
+        shows: never,
     },
     combobox: emptyText,
     entity: picker,
@@ -311,6 +331,7 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
             )
                 ? 'negative'
                 : undefined,
+        shows: never,
     },
     color: plain(
         () => [255, 255, 255],
@@ -325,7 +346,8 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
         accepts: numeric,
         range: colorTempRange,
         problem: (value, { selector }) =>
-            rangeProblem(value, colorTempRange(selector)),
+            numericRangeProblem(value, colorTempRange(selector)),
+        shows: inNumberBox,
     },
     // the control shows the constant, so another value would be hidden
     constant: plain(
@@ -367,6 +389,7 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 .map((row) => missingMediaPart(field, row, dataKeys))
                 .find(Boolean);
         },
+        shows: never,
     },
     structured: {
         start: () => ({}),
@@ -382,6 +405,8 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
             typeof value === 'string' && !acceptsString(selector)
                 ? 'structured'
                 : undefined,
+        // the JSON box writes any value out
+        shows: () => true,
     },
 };
 
@@ -446,14 +471,16 @@ export function accepts(
 
 /**
  * What is wrong with a fixed value of the field, one thing at most. An empty
- * value is never one the field can't show.
+ * value is never one the field can't show, and neither is one its control
+ * shows as stored, though `accepts` turns it away.
  */
 export function valueProblem(
     field: FieldDef,
     value: unknown,
     dataKeys: readonly string[] = [],
 ): ValueProblem | undefined {
-    const problem = rulesOf(field.selector)?.problem(value, field, dataKeys);
-    if (problem || isEmpty(value)) return problem;
+    const rules = rulesOf(field.selector);
+    const problem = rules?.problem(value, field, dataKeys);
+    if (problem || isEmpty(value) || rules?.shows(value)) return problem;
     return accepts(field, value) === undefined ? 'value' : undefined;
 }

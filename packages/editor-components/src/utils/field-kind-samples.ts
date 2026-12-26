@@ -13,6 +13,8 @@ export interface KindSample {
     /** Accepted as they are: the control shows them, a warning covers them. */
     flagged?: unknown[];
     rejected: unknown[];
+    /** Not accepted, yet the control shows them as stored: no warning. */
+    shown?: unknown[];
 }
 
 const media = {
@@ -46,7 +48,8 @@ export const FIELD_KIND_SAMPLES: Record<FieldKind, KindSample[]> = {
             accepted: [0, 50, 100, 2.5],
             converted: [['50', 50]],
             flagged: [-5, 500],
-            rejected: ['', 'abc', '050', '1e2', ' 5', 'Infinity', true, [5]],
+            rejected: ['', 'Infinity', [5], { a: 1 }],
+            shown: ['abc', '050', '50.0', '1e2', ' 5', true],
         },
     ],
     text: [
@@ -181,7 +184,8 @@ export const FIELD_KIND_SAMPLES: Record<FieldKind, KindSample[]> = {
             accepted: [2700],
             converted: [['2700', 2700]],
             flagged: [1000, 9000],
-            rejected: ['', 'warm', true],
+            rejected: ['', [2700]],
+            shown: ['warm', '2700.0', true],
         },
         // no unit is mired, with the mired keys as its limits
         {
@@ -189,7 +193,8 @@ export const FIELD_KIND_SAMPLES: Record<FieldKind, KindSample[]> = {
             accepted: [200, 300],
             converted: [['300', 300]],
             flagged: [100, 500],
-            rejected: ['300K'],
+            rejected: [[300]],
+            shown: ['300K'],
         },
     ],
     constant: [
@@ -258,7 +263,8 @@ export const FIELD_KIND_SAMPLES: Record<FieldKind, KindSample[]> = {
         {
             selector: { location: {} },
             accepted: [{ latitude: 1, longitude: 2 }],
-            rejected: ['1,2', [1, 2], 5],
+            rejected: ['1,2'],
+            shown: [[1, 2], [1], 5, false],
         },
     ],
 };

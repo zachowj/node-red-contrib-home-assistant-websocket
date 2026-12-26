@@ -57,10 +57,7 @@ describe('fieldProblems', () => {
             fieldProblems(schema(field), { o: { type: 'value', value } });
         expect(problem('{"a": ')).toMatchObject([{ name: 'o', kind: 'value' }]);
         expect(problem({ a: 1 })).toEqual([]);
-        // a location holds an object, so a list is not one of its values
-        expect(problem([1])).toMatchObject([
-            { message: 'fieldForm.problem.value' },
-        ]);
+        expect(problem([1])).toEqual([]);
         expect(problem({})).toEqual([]);
     });
 
@@ -342,10 +339,39 @@ describe('fieldProblems', () => {
         ]);
     });
 
-    it('does not warn of a numeric string, which the number box shows', () => {
-        expect(messages({ number: {} }, '50')).toEqual([]);
-        expect(messages({ color_temp: {} }, '300')).toEqual([]);
-    });
+    it.each(['number', 'color_temp'])(
+        'does not warn of a string, which a %s box shows',
+        (kind) => {
+            for (const value of ['50', '50.0', '050', '1e2', 'abc']) {
+                expect(messages({ [kind]: {} }, value)).toEqual([]);
+            }
+        },
+    );
+
+    it.each(['number', 'color_temp'])(
+        'checks a numeric string against the range of a %s field',
+        (kind) => {
+            const selector = { [kind]: { min: 200, max: 400 } };
+            for (const value of ['199', '401.0', '1e3', '050']) {
+                expect(messages(selector, value)).toEqual([
+                    'fieldForm.problem.range',
+                ]);
+            }
+            expect(messages(selector, '3e2')).toEqual([]);
+            // not numbers, though `Number` reads a blank one as zero
+            expect(messages(selector, ' ')).toEqual([]);
+            expect(messages(selector, 'abc')).toEqual([]);
+        },
+    );
+
+    it.each(['location', 'target', 'file'])(
+        'does not warn of a value the JSON box of a %s field shows',
+        (kind) => {
+            for (const value of [5, [1], false]) {
+                expect(messages({ [kind]: {} }, value)).toEqual([]);
+            }
+        },
+    );
 
     it.each([
         ['a boolean', { boolean: {} }],
