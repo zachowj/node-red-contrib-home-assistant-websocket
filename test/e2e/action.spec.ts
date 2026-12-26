@@ -847,3 +847,42 @@ test('action shows every field while a target is dynamic', async ({
     await expect(form.locator('#include-effect')).toHaveCount(0);
     await expect(form.locator('#include-transition')).toBeVisible();
 });
+
+test('action filters fields by its targets with input overrides allowed', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, {
+        light: {
+            turn_on: {
+                fields: {
+                    effect: {
+                        filter: { supported_features: [4] },
+                        selector: { text: {} },
+                    },
+                    transition: { selector: { number: {} } },
+                },
+                target: {},
+            },
+        },
+    });
+    await openNode(editor, 'action-default');
+    await editor.locator('#node-input-blockInputOverrides').uncheck();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        blockInputOverrides: false,
+    });
+
+    await openNode(editor, 'action-default');
+    const form = editor.locator('#action-fields');
+    await expect(form.locator('#include-effect')).toBeVisible();
+    const targets = editor.locator('#target-list');
+    await targets.getByRole('button', { name: /add target/i }).click();
+    await targets.getByRole('menuitem', { name: 'Entity' }).click();
+    const entity = targets.locator('ha-ws-entity-selector');
+    await entity.locator('.field').click();
+    // a binary sensor, which doesn't support the effect
+    await entity.getByRole('option', { name: /Front door/ }).click();
+    await expect(form.locator('#include-effect')).toHaveCount(0);
+    await expect(form.locator('#include-transition')).toBeVisible();
+});
