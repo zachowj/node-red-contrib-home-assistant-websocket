@@ -423,5 +423,33 @@
     "y": 600,
     "wires": [[]],
     "id": "action-unshowable"
+  },
+  {
+    "type": "api-call-service",
+    "z": "flow-action",
+    "name": "dynamic target",
+    "server": "e2e-server",
+    "version": 8,
+    "actionFields": {},
+    "debugenabled": false,
+    "action": "light.turn_on",
+    "floorId": [],
+    "areaId": [],
+    "deviceId": [],
+    "entityId": ["{{payload.id}}", "sensor.kitchen_temperature"],
+    "labelId": [],
+    "data": "",
+    "dataType": "jsonata",
+    "mergeContext": "",
+    "mustacheAltTags": false,
+    "queue": "none",
+    "outputProperties": [],
+    "blockInputOverrides": true,
+    "domain": "light",
+    "service": "turn_on",
+    "x": 200,
+    "y": 660,
+    "wires": [[]],
+    "id": "action-dynamic-target"
   }
 ]

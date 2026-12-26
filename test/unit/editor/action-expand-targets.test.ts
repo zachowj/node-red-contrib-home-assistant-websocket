@@ -1,6 +1,10 @@
+/* eslint-disable no-template-curly-in-string */
 import { describe, expect, it } from 'vitest';
 
-import { expandTargets } from '../../../src/nodes/action/editor/expand-targets';
+import {
+    allTargetsFixed,
+    expandTargets,
+} from '../../../src/nodes/action/editor/expand-targets';
 
 const registries: any = {
     entities: [],
@@ -58,5 +62,48 @@ describe('expandTargets', () => {
         expect(
             expandTargets({ label: ['tag', 'x'] }, registries)?.sort(),
         ).toEqual(['light.b', 'light.c', 'light.d']);
+    });
+
+    it.each(['{{payload.id}}', '${LIGHT}', 'all'])(
+        'leaves out %s and keeps what the real targets stand for',
+        (id) => {
+            expect(
+                expandTargets(
+                    { entity: [id, 'light.z'], area: ['kitchen', '{{area}}'] },
+                    registries,
+                ),
+            ).toEqual(['light.z', 'light.a']);
+        },
+    );
+});
+
+describe('allTargetsFixed', () => {
+    it.each([
+        ['a template', { entity: ['{{payload.id}}'] }],
+        ['an environment variable', { entity: ['${LIGHT}'] }],
+        ['all', { entity: ['all'] }],
+        ['a template beside a real id', { entity: ['light.a', '{{id}}'] }],
+        ['a variable beside a real id', { entity: ['light.a', '${LIGHT}'] }],
+        ['all beside a real id', { entity: ['light.a', 'all'] }],
+        ['a dynamic device', { device: ['{{id}}'] }],
+        ['a dynamic area', { area: ['${AREA}'] }],
+        ['a dynamic floor', { floor: ['{{id}}'] }],
+        ['a dynamic label', { label: ['{{id}}'] }],
+        [
+            'a dynamic area beside a real entity',
+            {
+                entity: ['light.a'],
+                area: ['{{id}}'],
+            },
+        ],
+    ])('is false for %s', (_name, targets) => {
+        expect(allTargetsFixed(targets)).toBe(false);
+    });
+
+    it.each([
+        ['real ids', { entity: ['light.a'], area: ['kitchen'] }],
+        ['an area whose id is all', { area: ['all'] }],
+    ])('is true for %s', (_name, targets) => {
+        expect(allTargetsFixed(targets)).toBe(true);
     });
 });

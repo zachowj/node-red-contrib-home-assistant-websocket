@@ -40,7 +40,7 @@ import { OutputProperty } from '../../../editor/types';
 import { type ActionName, JSONATA } from '../shared';
 import { convertData } from './convert-data';
 import { dataKeys } from './data-keys';
-import { expandTargets } from './expand-targets';
+import { allTargetsFixed, expandTargets } from './expand-targets';
 import { buildFieldSchema, withQuirks } from './field-schema';
 import { type ImportedCall } from './import-action';
 import { openImportDialog } from './import-dialog';
@@ -256,18 +256,21 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             fields.style.display = fields.schema.length ? '' : 'none';
         };
         // the targets as entity ids, which the form filters its fields by;
-        // with none picked every field shows
+        // with none picked, or one that isn't fixed, every field shows
         const updateEntityIds = () => {
-            const fixed = cleanTargets(targets.value, types);
+            const current = cleanTargets(targets.value, types);
             const registries = haServer.getRegistries();
-            const picked = expandTargets(fixed, registries);
+            const picked = expandTargets(current, registries);
             // a group target can't be expanded before the registries arrive
-            const grouped = Object.entries(fixed).some(
+            const grouped = Object.entries(current).some(
                 ([type, ids]) => type !== 'entity' && ids.length > 0,
             );
             const loaded = !grouped || registries.entityRegistry.length > 0;
             fields.targetsFixed =
-                picked !== undefined && loaded && takesTargets();
+                picked !== undefined &&
+                allTargetsFixed(current) &&
+                loaded &&
+                takesTargets();
             fields.entityIds = picked ?? [];
         };
         targets.addEventListener('change', updateEntityIds);

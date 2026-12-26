@@ -38,6 +38,7 @@
     "./selectors": "./src/utils/selectors.ts",
     "./field-labels": "./src/utils/field-labels.ts",
     "./field-problems": "./src/utils/field-problems.ts",
+    "./dynamic-value": "./src/utils/dynamic-value.ts",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",
     "./mustache-tags": "./src/utils/mustache-tags.ts",

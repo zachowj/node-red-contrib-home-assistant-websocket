@@ -82,6 +82,10 @@ _Avoid_: service field, parameter, property
 The free-form object an action node sends with its action, on top of its action fields. A key set in data overrides the action field of the same name.
 _Avoid_: service data, payload
 
+**Dynamic target**:
+A target of an action that is filled in when the node runs: a template or an environment variable. Until then it names no entity, device, area, floor or label. `all` is not one: it names every entity.
+_Avoid_: templated target (leaves out environment variables), unknown target
+
 **Fixed value**:
 A value typed or picked for an action field, as opposed to one taken from a message, context, environment or expression.
 _Avoid_: static value, literal value
