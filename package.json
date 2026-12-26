@@ -24,13 +24,14 @@
     "lint:fix": "eslint . --fix && prettier --write {docs,scripts,src,test,packages}/**/*.{css,js,ts,md,html}",
     "prepare": "husky",
     "prepack": "pnpm run build",
+    "profile:states": "node scripts/profile-states.mjs",
     "test": "vitest --run",
     "test:browser": "pnpm --filter @ha-websocket/editor-components test:browser && pnpm build && pnpm test:e2e",
     "test:coverage": "vitest run --coverage",
     "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
     "test:watch": "vitest",
     "tray-shot": "bash scripts/tray-shot.sh",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha && tsc -p scripts/profile-states"
   },
   "repository": {
     "type": "git",
