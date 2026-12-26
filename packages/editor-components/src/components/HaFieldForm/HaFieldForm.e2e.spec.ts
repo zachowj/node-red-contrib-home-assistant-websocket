@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
+import type { FieldKind } from '../../utils/field-kind.js';
+import { FIELD_KIND_SAMPLES } from '../../utils/field-kind-samples.js';
 import type { FieldDef, FieldValue } from '../../utils/field-schema.js';
 import type { HaFieldForm } from './HaFieldForm.js';
 
@@ -1215,5 +1217,96 @@ describe('include checkbox', () => {
         expect(tick.getBoundingClientRect().left).toBeGreaterThan(
             control.getBoundingClientRect().left,
         );
+    });
+});
+
+/** Every element under `root`, through the shadow roots. */
+const deep = (root: ParentNode): Element[] =>
+    Array.from(root.querySelectorAll('*')).flatMap((el) => [
+        el,
+        ...(el.shadowRoot ? deep(el.shadowRoot) : []),
+    ]);
+
+const boxes = (all: Element[]) =>
+    all.filter(
+        (el): el is HTMLInputElement | HTMLTextAreaElement =>
+            el instanceof HTMLTextAreaElement ||
+            (el instanceof HTMLInputElement &&
+                el.type !== 'checkbox' &&
+                el.type !== 'color'),
+    );
+
+const checkboxes = (all: Element[]) =>
+    all.filter(
+        (el): el is HTMLInputElement =>
+            el instanceof HTMLInputElement && el.type === 'checkbox',
+    );
+
+/** Whether some box holds text. */
+const filled = (all: Element[]) => boxes(all).some((box) => box.value !== '');
+
+/** A picker's field is a button naming each id it holds. */
+const names = (all: Element[], value: unknown) =>
+    [value as string | string[]]
+        .flat()
+        .every((id) =>
+            all.some(
+                (el) => el.matches('button') && el.textContent?.includes(id),
+            ),
+        );
+
+/** How the controls of a kind show a value, where a filled box isn't it. */
+const SHOWS: Partial<
+    Record<FieldKind, (all: Element[], value: unknown) => boolean>
+> = {
+    entity: names,
+    area: names,
+    device: names,
+    floor: names,
+    label: names,
+    boolean: (all, value) => checkboxes(all)[0]?.checked === value,
+    checkboxes: (all) => checkboxes(all).some((box) => box.checked),
+    constant: (all) =>
+        all.some((el) => el.matches('.constant') && !!el.textContent?.trim()),
+    select: (all) =>
+        all.some(
+            (el) => el.matches('[part~="button"]') && !!el.textContent?.trim(),
+        ),
+    // a value of several units is the amount box's placeholder
+    duration: (all) =>
+        boxes(all).some((box) => box.value !== '' || box.placeholder !== ''),
+};
+
+/** A value with something in it, which a control must not show as blank. */
+const isFilled = (value: unknown) =>
+    value !== '' && JSON.stringify(value) !== '[]';
+
+describe('accepted values', () => {
+    const rows = Object.entries(FIELD_KIND_SAMPLES).flatMap(([kind, samples]) =>
+        samples.flatMap(({ selector, accepted, converted, flagged }) =>
+            [
+                ...accepted,
+                ...(converted ?? []).map(([, stored]) => stored),
+                ...(flagged ?? []),
+            ]
+                .filter(isFilled)
+                .map((value) => ({
+                    kind: kind as FieldKind,
+                    selector,
+                    value,
+                    name: `${kind} ${JSON.stringify(value)}`,
+                })),
+        ),
+    );
+
+    it.each(rows)('shows $name', async ({ kind, selector, value }) => {
+        const { widget } = await mount(
+            { selector },
+            { f: { type: 'value', value } },
+        );
+        const shows = SHOWS[kind] ?? filled;
+        await expect
+            .poll(() => shows(deep(widget('.widget')), value))
+            .toBe(true);
     });
 });

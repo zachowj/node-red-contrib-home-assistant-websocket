@@ -1,6 +1,5 @@
-import { fieldKind } from '@ha-websocket/editor-components/field-kind';
+import { accepts } from '@ha-websocket/editor-components/field-kind';
 import {
-    constantConfig,
     type FieldDef,
     type FieldEntry,
     type FieldSection,
@@ -11,15 +10,8 @@ import {
     isPlainObject,
     JSONATA,
     MEDIA_KEYS,
-    selectOptions,
-    selectorKind,
     takesMediaKeys,
 } from '@ha-websocket/editor-components/field-schema';
-import {
-    DURATION_UNITS,
-    type DurationUnit,
-    rgbToHex,
-} from '@ha-websocket/editor-components/field-values';
 
 import { ACTION_QUIRKS } from '../quirks';
 import type { Jsonata } from './data-keys';
@@ -74,96 +66,6 @@ function isRendered(value: unknown, altTags?: boolean): boolean {
         isTemplated(value) ||
         Boolean(altTags && JSON.stringify(value).includes('<%'))
     );
-}
-
-/**
- * The value the field takes for a `value` of Data, so that the node sends the
- * same, or `undefined` when the field has no way to.
- */
-function valueFor(field: FieldDef, value: unknown): unknown {
-    const kind = fieldKind(field.selector);
-    const multiple = isMultiple(field.selector);
-    // a string is one value: it isn't split on commas
-    if (multiple && isString(value)) return undefined;
-    const options = () => selectOptions(field.selector);
-    const isOption = (item: unknown) => options().some((o) => o.raw === item);
-
-    switch (kind) {
-        // no field kind: the form holds it as an expression
-        case undefined:
-            return value;
-        case 'boolean':
-            return typeof value === 'boolean' ? value : undefined;
-        case 'number':
-        case 'color_temp': {
-            if (typeof value === 'number') return value;
-            const number = Number(value);
-            return isString(value) &&
-                Number.isFinite(number) &&
-                String(number) === value
-                ? number
-                : undefined;
-        }
-        case 'select':
-            return options().some((o) =>
-                isString(value) ? o.value === value : o.raw === value,
-            )
-                ? value
-                : undefined;
-        case 'checkboxes': {
-            const custom = Boolean(
-                (field.selector?.select as { custom_value?: boolean })
-                    .custom_value,
-            );
-            return Array.isArray(value) &&
-                value.every((item) =>
-                    custom ? isString(item) : isOption(item),
-                )
-                ? value
-                : undefined;
-        }
-        case 'text_list':
-            return Array.isArray(value) && value.every(isString)
-                ? value
-                : undefined;
-        case 'entity':
-        case 'area':
-        case 'device':
-        case 'floor':
-        case 'label':
-            if (!multiple) return isString(value) ? value : undefined;
-            return Array.isArray(value) && value.every(isString)
-                ? value
-                : undefined;
-        case 'constant':
-            // the form shows the constant, so another value would be hidden
-            return value === constantConfig(field.selector).value
-                ? value
-                : undefined;
-        case 'duration':
-            return isPlainObject(value) &&
-                Object.entries(value).every(
-                    ([unit, amount]) =>
-                        DURATION_UNITS.includes(unit as DurationUnit) &&
-                        typeof amount === 'number',
-                )
-                ? value
-                : undefined;
-        case 'color':
-            return rgbToHex(value) ? value : undefined;
-        case 'media':
-            if (isPlainObject(value)) return value;
-            return multiple &&
-                Array.isArray(value) &&
-                value.every(isPlainObject)
-                ? value
-                : undefined;
-        case 'structured':
-            if (selectorKind(field.selector) === 'object') return value;
-            return isPlainObject(value) ? value : undefined;
-        default:
-            return isString(value) ? value : undefined;
-    }
 }
 
 /**
@@ -227,10 +129,8 @@ function entryFor(
     }
     // the form sends a one-item list of these as the item itself
     const unwrapped = single && Array.isArray(value) && value.length === 1;
-    if (value === null || unwrapped || isRendered(value, altTags)) {
-        return undefined;
-    }
-    const fixed = valueFor(field, value);
+    if (unwrapped || isRendered(value, altTags)) return undefined;
+    const fixed = accepts(field, value);
     return fixed === undefined ? undefined : fixedEntryFor(field, fixed);
 }
 

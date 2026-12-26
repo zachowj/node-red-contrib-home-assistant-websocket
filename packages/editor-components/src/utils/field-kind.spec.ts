@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    accepts,
+    type FieldKind,
     fieldKind,
     fieldRange,
     startingValue,
     valueProblem,
 } from './field-kind.js';
+import { FIELD_KIND_SAMPLES } from './field-kind-samples.js';
+import { fieldProblems } from './field-problems.js';
 import type { FieldDef, FieldSelector } from './field-schema.js';
 
 const field = (
@@ -103,5 +107,63 @@ describe('valueProblem', () => {
 
     it('finds nothing wrong in a field without a kind', () => {
         expect(problem({ some_new: {} }, 'x')).toBeUndefined();
+    });
+});
+
+describe('accepts', () => {
+    const rows = Object.entries(FIELD_KIND_SAMPLES).flatMap(([kind, samples]) =>
+        samples.map((sample) => ({
+            kind: kind as FieldKind,
+            ...sample,
+            name: `${kind} ${JSON.stringify(sample.selector)}`,
+        })),
+    );
+
+    /** The problems the form finds, `required` apart. */
+    const wrong = (of: FieldDef, value: unknown) =>
+        fieldProblems([{ label: '', fields: [of] }], {
+            f: { type: 'value', value },
+        }).filter((p) => p.kind !== 'required');
+
+    describe.each(rows)('$name', (row) => {
+        const of = field(row.selector, { required: true });
+        const stored = (value: unknown) => accepts(of, value);
+
+        it('takes what the field can show, as it is', () => {
+            expect(fieldKind(row.selector)).toBe(row.kind);
+            expect(row.accepted.map(stored)).toEqual(row.accepted);
+            expect(row.accepted.flatMap((v) => wrong(of, v))).toEqual([]);
+        });
+
+        it('turns a numeric string into its number', () => {
+            const converted = row.converted ?? [];
+            const numbers = converted.map(([, number]) => number);
+            expect(converted.map(([given]) => stored(given))).toEqual(numbers);
+            expect(numbers.flatMap((v) => wrong(of, v))).toEqual([]);
+        });
+
+        it('takes what the field warns about itself', () => {
+            const flagged = row.flagged ?? [];
+            expect(flagged.map(stored)).toEqual(flagged);
+            expect(flagged.filter((v) => !wrong(of, v).length)).toEqual([]);
+        });
+
+        it('takes nothing else', () => {
+            const rejected = [...row.rejected, null, undefined];
+            expect(rejected.filter((v) => stored(v) !== undefined)).toEqual([]);
+        });
+
+        it('takes its own starting value, with nothing wrong', () => {
+            const value = startingValue(of);
+            expect(stored(value)).toEqual(value);
+            expect(wrong(of, value)).toEqual([]);
+        });
+    });
+
+    it('takes any value but null for a field without a kind', () => {
+        const of = field({ some_new: {} });
+        const values = ['x', 5, false, [1], { a: 1 }];
+        expect(values.map((v) => accepts(of, v))).toEqual(values);
+        expect(accepts(of, null)).toBeUndefined();
     });
 });

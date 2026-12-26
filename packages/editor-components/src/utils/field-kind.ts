@@ -1,10 +1,16 @@
-// What each kind of action field starts with, its range, and what is wrong with
-// a value of it. It needs no DOM.
+// What each kind of action field starts with, which values it accepts, its range,
+// and what is wrong with a value of it. It needs no DOM.
 
 import type { FieldDef, FieldSelector } from './field-schema.js';
-import { DEFAULT_DURATION_UNIT } from './field-values.js';
+import {
+    DEFAULT_DURATION_UNIT,
+    DURATION_UNITS,
+    type DurationUnit,
+    rgbToHex,
+} from './field-values.js';
 import {
     acceptsString,
+    constantConfig,
     durationConfig,
     isEmpty,
     isMultiple,
@@ -112,6 +118,8 @@ export type ValueProblem =
 interface FieldKindRules {
     /** The fixed value of a field with no usable `default`. */
     start(selector?: FieldSelector): unknown;
+    /** The value to store for a `value` other than `null`, or `undefined`. */
+    accepts(value: unknown, selector?: FieldSelector): unknown;
     range(selector?: FieldSelector): FieldRange;
     /** For a value that isn't empty; a media value may be. */
     problem(
@@ -136,17 +144,52 @@ function rangeProblem(
         : undefined;
 }
 
+/** Accepts the values that pass `test`, as they are. */
+const only =
+    (
+        test: (value: unknown, selector?: FieldSelector) => boolean,
+    ): FieldKindRules['accepts'] =>
+    (value, selector) =>
+        test(value, selector) ? value : undefined;
+
+const isString = (value: unknown): value is string => typeof value === 'string';
+
+const isStringList = (value: unknown): boolean =>
+    Array.isArray(value) && value.every(isString);
+
+const string = only(isString);
+const stringList = only(isStringList);
+
+/** A number, or a string that writes one the way it would be written back. */
+const numeric: FieldKindRules['accepts'] = (value) => {
+    if (typeof value === 'number') return value;
+    const number = Number(value);
+    return isString(value) &&
+        Number.isFinite(number) &&
+        String(number) === value
+        ? number
+        : undefined;
+};
+
 /** A kind with no range and nothing that can be wrong with its value. */
-const plain = (start: FieldKindRules['start']): FieldKindRules => ({
+const plain = (
+    start: FieldKindRules['start'],
+    accepts: FieldKindRules['accepts'],
+): FieldKindRules => ({
     start,
+    accepts,
     range: noRange,
     problem: noProblem,
 });
 
-const emptyText = plain(() => '');
-const emptyList = plain(() => []);
+const emptyText = plain(() => '', string);
 /** A picker that holds one id, or a list of them. */
-const picker = plain((selector) => (isMultiple(selector) ? [] : ''));
+const picker = plain(
+    (selector) => (isMultiple(selector) ? [] : ''),
+    only((value, selector) =>
+        isMultiple(selector) ? isStringList(value) : isString(value),
+    ),
+);
 
 /** Mired unless the selector says kelvin, as in Home Assistant. */
 export function colorTempUnit(selector?: FieldSelector): 'mired' | 'kelvin' {
@@ -189,12 +232,16 @@ function missingMediaPart(
 }
 
 const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
-    boolean: plain(() => false),
+    boolean: plain(
+        () => false,
+        only((value) => typeof value === 'boolean'),
+    ),
     number: {
         start: (selector) => {
             const { min } = numberConfig(selector);
             return typeof min === 'number' ? min : 0;
         },
+        accepts: numeric,
         range: (selector) => {
             const { min, max } = numberConfig(selector);
             return { min, max };
@@ -203,9 +250,15 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
             rangeProblem(value, numberConfig(selector)),
     },
     text: emptyText,
-    text_list: emptyList,
+    text_list: plain(() => [], stringList),
     select: {
         start: (selector) => selectOptions(selector)[0]?.value ?? '',
+        // a string names an option by its text; another value has to be its own
+        accepts: only((value, selector) =>
+            selectOptions(selector).some((o) =>
+                isString(value) ? o.value === value : o.raw === value,
+            ),
+        ),
         range: noRange,
         problem: (value, { selector }) => {
             const options = selectOptions(selector);
@@ -222,6 +275,15 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     datetime: emptyText,
     duration: {
         start: () => ({ [DEFAULT_DURATION_UNIT]: 0 }),
+        accepts: only(
+            (value) =>
+                isPlainObject(value) &&
+                Object.entries(value).every(
+                    ([unit, amount]) =>
+                        DURATION_UNITS.includes(unit as DurationUnit) &&
+                        typeof amount === 'number',
+                ),
+        ),
         range: noRange,
         problem: (value, { selector }) =>
             !durationConfig(selector).allowNegative &&
@@ -231,19 +293,39 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
                 ? 'negative'
                 : undefined,
     },
-    color: plain(() => [255, 255, 255]),
+    color: plain(
+        () => [255, 255, 255],
+        only((value) => rgbToHex(value) !== undefined),
+    ),
     color_temp: {
         start: (selector) => {
             const { min } = colorTempRange(selector);
             if (typeof min === 'number') return min;
             return colorTempUnit(selector) === 'mired' ? 153 : 2000;
         },
+        accepts: numeric,
         range: colorTempRange,
         problem: (value, { selector }) =>
             rangeProblem(value, colorTempRange(selector)),
     },
-    constant: plain((selector) => selectorConfig(selector).value),
-    checkboxes: emptyList,
+    // the control shows the constant, so another value would be hidden
+    constant: plain(
+        (selector) => constantConfig(selector).value,
+        only((value, selector) => value === constantConfig(selector).value),
+    ),
+    checkboxes: plain(
+        () => [],
+        only((value, selector) => {
+            if (selectorConfig(selector).custom_value) {
+                return isStringList(value);
+            }
+            const options = selectOptions(selector);
+            return (
+                Array.isArray(value) &&
+                value.every((item) => options.some((o) => o.raw === item))
+            );
+        }),
+    ),
     area: picker,
     device: picker,
     floor: picker,
@@ -252,6 +334,13 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     template: emptyText,
     media: {
         start: (selector) => (isMultiple(selector) ? [] : {}),
+        accepts: only(
+            (value, selector) =>
+                isPlainObject(value) ||
+                (isMultiple(selector) &&
+                    Array.isArray(value) &&
+                    value.every(isPlainObject)),
+        ),
         range: noRange,
         problem: (value, field, dataKeys) => {
             const rows = isMultiple(field.selector) ? toList(value) : [value];
@@ -262,6 +351,11 @@ const FIELD_KINDS: Record<FieldKind, FieldKindRules> = {
     },
     structured: {
         start: () => ({}),
+        // an object field takes anything, another one an object
+        accepts: only(
+            (value, selector) =>
+                acceptsString(selector) || isPlainObject(value),
+        ),
         range: noRange,
         // text that did not parse is kept as typed, as a string; an object
         // field may hold a string on purpose
@@ -312,6 +406,23 @@ export function initialValue(field: FieldDef): unknown {
 /** The range a field's control shows and its value is checked against. */
 export function fieldRange(selector?: FieldSelector): FieldRange {
     return rulesOf(selector)?.range(selector) ?? {};
+}
+
+/**
+ * The value to store for `value`, when the field's control can show it and the
+ * node sends the same call, else `undefined`. A field without a kind holds any
+ * value as JSONata. `null` is never accepted.
+ */
+export function accepts(
+    field: { selector?: FieldSelector },
+    value: unknown,
+): unknown {
+    if (value === null || value === undefined) return undefined;
+    const { selector } = field;
+    // a string is one value for a field that takes several: it isn't split
+    if (isMultiple(selector) && isString(value)) return undefined;
+    const rules = rulesOf(selector);
+    return rules ? rules.accepts(value, selector) : value;
 }
 
 /** What is wrong with a fixed value of the field. */
