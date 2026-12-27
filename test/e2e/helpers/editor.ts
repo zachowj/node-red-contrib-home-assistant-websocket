@@ -300,3 +300,12 @@ export async function expectFullWidth(
         ).toBeLessThanOrEqual(1);
     }
 }
+
+/**
+ * An open `ha-ws-dialog`, by its title. The element and not its `dialog` role:
+ * the content is slotted, which a locator doesn't count as inside the latter.
+ */
+export const libDialog = (page: Page, name: string) =>
+    page
+        .locator('ha-ws-dialog')
+        .filter({ has: page.getByRole('dialog', { name }) });

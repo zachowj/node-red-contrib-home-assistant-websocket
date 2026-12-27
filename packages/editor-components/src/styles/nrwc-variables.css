@@ -78,6 +78,50 @@
     );
     --nrwc-action-color: var(--red-ui-workspace-button-color-primary, #eee);
 
+    /* --- Dialogs --- */
+    --nrwc-dialog-backdrop: var(--red-ui-shade-color, rgba(160, 160, 160, 0.5));
+    --nrwc-dialog-text-color: var(--red-ui-primary-text-color, #555);
+    --nrwc-dialog-title-background: var(--red-ui-primary-background, #f3f3f3);
+    --nrwc-dialog-title-color: var(--red-ui-header-text-color, #444);
+    --nrwc-dialog-button-background: var(
+        --red-ui-workspace-button-background,
+        #fff
+    );
+    --nrwc-dialog-button-background-hover: var(
+        --red-ui-workspace-button-background-hover,
+        #e6e6e6
+    );
+    --nrwc-dialog-button-background-active: var(
+        --red-ui-workspace-button-background-active,
+        #efefef
+    );
+    --nrwc-dialog-button-color: var(--red-ui-workspace-button-color, #888);
+    --nrwc-dialog-button-color-hover: var(
+        --red-ui-workspace-button-color-hover,
+        #666
+    );
+    --nrwc-dialog-button-color-focus: var(
+        --red-ui-workspace-button-color-focus,
+        #666
+    );
+    --nrwc-dialog-button-color-active: var(
+        --red-ui-workspace-button-color-active,
+        #666
+    );
+    --nrwc-dialog-button-color-disabled: var(
+        --red-ui-workspace-button-color-disabled,
+        #bbb
+    );
+    --nrwc-dialog-button-focus-ring: var(
+        --red-ui-workspace-button-color-focus-outline,
+        rgba(85, 150, 230, 0.8)
+    );
+
+    /* --- Alert boxes: like jQuery UI's .ui-state-error, which has no tokens --- */
+    --nrwc-alert-background: #fddfdf;
+    --nrwc-alert-border-color: #f1a899;
+    --nrwc-alert-color: #5f3f3f;
+
     /* --- Borders --- */
     --nrwc-border-color: var(--red-ui-form-input-border-color, #ccc);
     --nrwc-border-color-strong: var(--red-ui-primary-border-color, #bbbbbb);

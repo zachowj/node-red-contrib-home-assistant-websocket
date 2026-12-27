@@ -1,0 +1,196 @@
+import './HaDialog.js';
+
+import { css, html, LitElement, nothing } from 'lit';
+import { property } from 'lit/decorators.js';
+
+import { defineElement } from '../../utils/define-element.js';
+
+export interface UpgradeDialogNode {
+    id: string;
+    label: string;
+    typeLabel: string;
+    /** The flow the node is on. Without one there is nothing to reveal. */
+    flowId?: string;
+    /** What else upgrading does to the node, already translated */
+    conversion?: string;
+}
+
+export interface UpgradeDialogGroup {
+    heading: string;
+    nodes: UpgradeDialogNode[];
+}
+
+/** The texts of the dialog, already translated. */
+export interface UpgradeDialogLabels {
+    /** Each line is a paragraph */
+    message: string;
+    attention: string;
+    warning: string;
+    upgrade: string;
+    cancel: string;
+}
+
+/**
+ * The dialog that lists the outdated nodes and asks to upgrade them. Cancel and
+ * Escape close it. On its events it stays open: the owner closes it.
+ *
+ * Tag: `<ha-ws-upgrade-dialog>`
+ *
+ * @fires upgrade-nodes - when the user agrees to upgrade
+ * @fires reveal-node - `{id}` when a node on a flow is pressed
+ * @fires dialog-close - after it closed
+ */
+export class HaUpgradeDialog extends LitElement {
+    static override styles = css`
+        :host {
+            display: contents;
+        }
+
+        p {
+            margin: 0 0 10px;
+        }
+
+        .list {
+            max-height: 300px;
+            margin-bottom: 12px;
+            overflow-y: auto;
+        }
+
+        h3 {
+            margin: 8px 0 0;
+            font-size: inherit;
+            line-height: inherit;
+        }
+
+        ul {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        li > * {
+            box-sizing: border-box;
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            padding: 0 8px;
+        }
+
+        button {
+            margin: 0;
+            border: 0;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+            font: inherit;
+            text-align: start;
+        }
+
+        button:hover {
+            background: var(--nrwc-background-hover, #e6e6e6);
+        }
+
+        button:focus-visible {
+            outline: 1px solid var(--nrwc-focus-ring-color, #5596e6);
+            outline-offset: -1px;
+        }
+
+        .type {
+            color: var(--nrwc-text-color-secondary, #888);
+        }
+
+        .conversion {
+            margin-inline-start: auto;
+            white-space: nowrap;
+        }
+
+        .alert {
+            border: 1px solid var(--nrwc-alert-border-color, #f1a899);
+            background: var(--nrwc-alert-background, #fddfdf);
+            color: var(--nrwc-alert-color, #5f3f3f);
+        }
+    `;
+
+    @property() heading = '';
+
+    @property({ attribute: false }) labels?: UpgradeDialogLabels;
+
+    @property({ attribute: false }) groups: UpgradeDialogGroup[] = [];
+
+    @property({ type: Boolean, reflect: true }) open = false;
+
+    private _fire(type: string, detail?: { id: string }): void {
+        this.dispatchEvent(
+            new CustomEvent(type, { detail, bubbles: true, composed: true }),
+        );
+    }
+
+    private _onAction(e: CustomEvent<{ action: string }>): void {
+        e.stopPropagation();
+        if (e.detail.action === 'cancel') this.open = false;
+        else this._fire('upgrade-nodes');
+    }
+
+    private _renderNode(node: UpgradeDialogNode) {
+        const content = html`<span>${node.label}</span>
+            <span class="type">${node.typeLabel}</span>
+            ${
+                node.conversion
+                    ? html`<span class="conversion">${node.conversion}</span>`
+                    : nothing
+            }`;
+        return html`<li>
+            ${
+                node.flowId
+                    ? html`<button
+                          type="button"
+                          @click=${() =>
+                              this._fire('reveal-node', { id: node.id })}
+                      >
+                          ${content}
+                      </button>`
+                    : html`<div>${content}</div>`
+            }
+        </li>`;
+    }
+
+    override render() {
+        const { labels } = this;
+        return html`<ha-ws-dialog
+            .heading=${this.heading}
+            .buttons=${[
+                {
+                    action: 'upgrade',
+                    label: labels?.upgrade ?? '',
+                    initialFocus: true,
+                },
+                { action: 'cancel', label: labels?.cancel ?? '' },
+            ]}
+            .open=${this.open}
+            @dialog-action=${this._onAction}
+            @dialog-close=${() => (this.open = false)}
+        >
+            ${labels?.message.split('\n').map((line) => html`<p>${line}</p>`)}
+            <div class="list">
+                ${this.groups.map(
+                    ({ heading, nodes }) =>
+                        html`<h3>${heading}</h3>
+                            <ul>
+                                ${nodes.map((node) => this._renderNode(node))}
+                            </ul>`,
+                )}
+            </div>
+            <p class="alert">
+                <strong>${labels?.attention}:</strong> ${labels?.warning}
+            </p>
+        </ha-ws-dialog>`;
+    }
+}
+
+defineElement('ha-ws-upgrade-dialog', HaUpgradeDialog);
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'ha-ws-upgrade-dialog': HaUpgradeDialog;
+    }
+}

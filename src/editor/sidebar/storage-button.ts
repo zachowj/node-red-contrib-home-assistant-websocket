@@ -1,29 +1,40 @@
+import '@ha-websocket/editor-components/components/HaDialog/HaStorageDialog';
+
+import type {
+    ContextStores,
+    HaStorageDialog,
+    StoreChoice,
+} from '@ha-websocket/editor-components/components/HaDialog/HaStorageDialog';
 import { EditorRED } from 'node-red';
 
+import { openDialog, whenNoDialog } from '../dialog';
 import { i18n } from '../i18n';
+import { adminGet, adminPost } from '../node-red/requests';
 
 declare const RED: EditorRED;
 
-interface StoreInfo {
-    stores: string[];
-    selectedStore: string;
-    defaultStore: string;
+interface StoreInfo extends ContextStores {
     ready: boolean;
     failed: boolean;
     legacyImported: boolean;
     migrationNotificationPending: boolean;
     migrationPending: boolean;
     persistenceConfirmed: boolean;
-    persistentStores: string[];
-    acknowledgedStores: string[];
-    confirmableStores: string[];
 }
 
+const storagePath = 'homeassistant/storage';
 const contextStorageDocsUrl =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/getting-started.html#context-storage';
 let startupNotificationShown = false;
 const persistenceWarningKey =
     'node-red-contrib-home-assistant-websocket.persistence-warning-dismissed';
+
+const text = (key: string) => i18n(`home-assistant.sidebar.storage.${key}`);
+
+/** Shows a passing message, after a dialog that would cover it. */
+function notify(key: string, ...type: ['success' | 'error'] | []) {
+    whenNoDialog(() => RED.notify(text(key), ...type));
+}
 
 function showPersistenceWarning(store: string, key: string) {
     const dismissalKey = `${persistenceWarningKey}.${key}.${store}`;
@@ -42,27 +53,29 @@ function showPersistenceWarning(store: string, key: string) {
     }
     if (dismissed) return;
 
-    const titleKey = `${key}_title`;
-    const message = $('<div>').append(
-        $('<strong>').text(textForStorage(titleKey)),
-        $('<p>').text(textForStorage(key)),
-    );
+    const title = document.createElement('strong');
+    title.textContent = text(`${key}_title`);
+    const body = document.createElement('p');
+    body.textContent = text(key);
+    const message = document.createElement('div');
+    message.append(title, body);
 
+    // @ts-expect-error - Any element works, not only a jQuery one
     const notification = RED.notify(message, {
         type: 'warning',
         fixed: true,
         buttons: [
             {
-                text: textForStorage('choose_store'),
+                text: text('choose_store'),
                 click: () => {
                     rememberDismissal();
                     notification.close();
                     RED.sidebar.show('ha_sidebar');
-                    $('#home-assistant-storage-button').trigger('click');
+                    openStorageDialog();
                 },
             },
             {
-                text: textForStorage('read_setup_guide'),
+                text: text('read_setup_guide'),
                 click: () => {
                     window.open(
                         contextStorageDocsUrl,
@@ -72,7 +85,7 @@ function showPersistenceWarning(store: string, key: string) {
                 },
             },
             {
-                text: textForStorage('ignore'),
+                text: text('ignore'),
                 click: () => {
                     rememberDismissal();
                     notification.close();
@@ -87,247 +100,90 @@ function showPersistenceWarning(store: string, key: string) {
     });
 }
 
-function textForStorage(key: string) {
-    return i18n(`home-assistant.sidebar.storage.${key}`);
+function notifyOnStartup(data: StoreInfo) {
+    if (startupNotificationShown) return;
+    if (data.legacyImported && data.migrationPending) {
+        startupNotificationShown = true;
+        showPersistenceWarning(data.selectedStore, 'migration_pending');
+    } else if (!data.persistenceConfirmed) {
+        startupNotificationShown = true;
+        showPersistenceWarning(data.selectedStore, 'persistence_warning');
+    } else if (data.migrationNotificationPending && !data.migrationPending) {
+        startupNotificationShown = true;
+        adminPost<{ show: boolean }>(
+            'homeassistant/storage/migration-notification',
+        ).then(
+            ({ show }) => {
+                if (show) notify('migration_completed', 'success');
+            },
+            () => notify('migration_notification_failed', 'error'),
+        );
+    }
+}
+
+function openStorageDialog() {
+    const dialog = document.createElement('ha-ws-storage-dialog');
+    dialog.heading = text('title');
+    dialog.docsUrl = contextStorageDocsUrl;
+    dialog.labels = {
+        store: text('label'),
+        default: text('default'),
+        unavailable: text('unavailable'),
+        generalWarning: text('warning'),
+        resetsWarning: text('persistence_warning'),
+        persistentWarning: text('persistent_warning'),
+        confirmPersistence: text('confirm_persistence'),
+        confirmPersistenceHelp: text('confirm_persistence_help'),
+        docs: text('context_docs'),
+        save: text('save'),
+        cancel: text('cancel'),
+    };
+    dialog.addEventListener('save-store', (event) =>
+        saveStore(dialog, (event as CustomEvent<StoreChoice>).detail),
+    );
+    openDialog(dialog);
+
+    adminGet<StoreInfo>(storagePath).then(
+        (data) => {
+            dialog.stores = data;
+            if (data.failed) dialog.status = text('failed');
+            else if (!data.ready) dialog.status = text('waiting');
+        },
+        () => (dialog.status = text('failed_fetch')),
+    );
+}
+
+function saveStore(dialog: HaStorageDialog, choice: StoreChoice) {
+    if (
+        choice.store !== dialog.stores?.selectedStore &&
+        !window.confirm(text('confirm'))
+    ) {
+        return;
+    }
+    dialog.saving = true;
+    adminPost<StoreInfo>(storagePath, choice).then(
+        ({ failed, ready }) => {
+            dialog.open = false;
+            notify(failed ? 'failed' : ready ? 'saved' : 'waiting');
+        },
+        () => {
+            dialog.saving = false;
+            if (dialog.open) dialog.status = text('failed_save');
+            else notify('failed_save', 'error');
+        },
+    );
 }
 
 export function setupStorageButton() {
-    const text = textForStorage;
-    $.get('homeassistant/storage').done((data: StoreInfo) => {
-        if (!startupNotificationShown) {
-            if (data.legacyImported && data.migrationPending) {
-                startupNotificationShown = true;
-                showPersistenceWarning(data.selectedStore, 'migration_pending');
-            } else if (!data.persistenceConfirmed) {
-                startupNotificationShown = true;
-                showPersistenceWarning(
-                    data.selectedStore,
-                    'persistence_warning',
-                );
-            } else if (
-                data.migrationNotificationPending &&
-                !data.migrationPending
-            ) {
-                startupNotificationShown = true;
-                $.ajax({
-                    url: 'homeassistant/storage/migration-notification',
-                    method: 'POST',
-                })
-                    .done((result: { show: boolean }) => {
-                        if (result.show)
-                            RED.notify(text('migration_completed'), 'success');
-                    })
-                    .fail(() =>
-                        RED.notify(
-                            text('migration_notification_failed'),
-                            'error',
-                        ),
-                    );
-            }
-        }
+    // Without the stores there is nothing to tell
+    adminGet<StoreInfo>(storagePath).then(notifyOnStartup, () => {});
+
+    const button = document.getElementById('home-assistant-storage-button');
+    if (!button) return;
+    button.title = text('title');
+    button.setAttribute('aria-label', text('title'));
+    button.addEventListener('click', (event) => {
+        event.preventDefault();
+        openStorageDialog();
     });
-
-    $('#home-assistant-storage-button')
-        .attr('title', text('title'))
-        .attr('aria-label', text('title'))
-        .on('click', (event) => {
-            event.preventDefault();
-            const dialog = $('<div>');
-            const select = $('<select>')
-                .attr('id', 'home-assistant-context-store')
-                .css('width', '100%')
-                .prop('disabled', true);
-            const label = $('<label>')
-                .attr('for', 'home-assistant-context-store')
-                .text(text('label'));
-            const warning = $('<p>').text(text('warning'));
-            const persistenceCheckbox = $('<input>')
-                .attr('type', 'checkbox')
-                .attr('id', 'home-assistant-persistence-confirmation');
-            const persistenceLabel = $('<label>')
-                .attr('for', 'home-assistant-persistence-confirmation')
-                .append(persistenceCheckbox, ` ${text('confirm_persistence')}`);
-            const persistenceHelp = $('<p>').text(
-                text('confirm_persistence_help'),
-            );
-            const persistenceConfirmation = $('<div>').append(
-                persistenceLabel,
-                persistenceHelp,
-            );
-            const docsLink = $('<a>')
-                .attr('href', contextStorageDocsUrl)
-                .attr('target', '_blank')
-                .attr('rel', 'noopener noreferrer')
-                .text(text('context_docs'));
-            const docs = $('<p>').append(docsLink);
-            const status = $('<p>').attr('role', 'status');
-            dialog.append(
-                label,
-                select,
-                warning,
-                persistenceConfirmation,
-                docs,
-                status,
-            );
-            let selectedStore: string | undefined;
-            let persistentStores: string[] = [];
-            let acknowledgedStores: string[] = [];
-            let confirmableStores: string[] = [];
-            let open = true;
-            let saving = false;
-
-            const updatePersistenceWarning = () => {
-                const store = select.val();
-                if (typeof store !== 'string') return;
-                const persistenceConfirmed =
-                    persistentStores.includes(store) ||
-                    (confirmableStores.includes(store)
-                        ? persistenceCheckbox.is(':checked')
-                        : acknowledgedStores.includes(store));
-                warning.text(
-                    persistenceConfirmed
-                        ? text('persistent_warning')
-                        : text('persistence_warning'),
-                );
-            };
-
-            const updatePersistenceControl = () => {
-                const store = select.val();
-                if (typeof store !== 'string') return;
-                const canConfirm = confirmableStores.includes(store);
-                persistenceConfirmation.toggle(canConfirm);
-                persistenceCheckbox
-                    .prop('checked', acknowledgedStores.includes(store))
-                    .prop('disabled', !canConfirm);
-                updatePersistenceWarning();
-            };
-
-            select.on('change', updatePersistenceControl);
-            persistenceCheckbox.on('change', updatePersistenceWarning);
-
-            // @ts-expect-error - DefinitelyTyped is wrong
-            RED.keyboard.disable();
-            dialog.dialog({
-                classes: {
-                    'ui-dialog': 'red-ui-editor-dialog',
-                    'ui-widget-overlay': 'red-ui-editor-dialog',
-                },
-                modal: true,
-                width: Math.min(460, window.innerWidth - 32),
-                resizable: false,
-                title: text('title'),
-                close: function () {
-                    open = false;
-                    dialog.dialog('destroy').remove();
-                    // @ts-expect-error - DefinitelyTyped is wrong
-                    RED.keyboard.enable();
-                },
-                buttons: [
-                    {
-                        text: text('save'),
-                        click: function () {
-                            if (saving) return;
-                            const store = select.val();
-                            if (
-                                typeof store !== 'string' ||
-                                selectedStore === undefined
-                            ) {
-                                return;
-                            }
-                            const persistentAcknowledged =
-                                persistenceCheckbox.is(':checked');
-                            if (
-                                store === selectedStore &&
-                                (!confirmableStores.includes(store) ||
-                                    persistentAcknowledged ===
-                                        acknowledgedStores.includes(store))
-                            ) {
-                                dialog.dialog('close');
-                                return;
-                            }
-                            if (
-                                store !== selectedStore &&
-                                !window.confirm(text('confirm'))
-                            )
-                                return;
-                            saving = true;
-                            select.prop('disabled', true);
-                            $.ajax({
-                                url: 'homeassistant/storage',
-                                method: 'POST',
-                                contentType: 'application/json',
-                                data: JSON.stringify({
-                                    store,
-                                    persistentAcknowledged,
-                                }),
-                            })
-                                .done((data: StoreInfo) => {
-                                    selectedStore = data.selectedStore;
-                                    persistentStores = data.persistentStores;
-                                    acknowledgedStores =
-                                        data.acknowledgedStores;
-                                    confirmableStores = data.confirmableStores;
-                                    RED.notify(
-                                        data.failed
-                                            ? text('failed')
-                                            : data.ready
-                                              ? text('saved')
-                                              : text('waiting'),
-                                    );
-                                    if (open) dialog.dialog('close');
-                                })
-                                .fail(() => {
-                                    saving = false;
-                                    if (open) {
-                                        status.text(text('failed_save'));
-                                        select.prop('disabled', false);
-                                    } else {
-                                        RED.notify(
-                                            text('failed_save'),
-                                            'error',
-                                        );
-                                    }
-                                });
-                        },
-                    },
-                    {
-                        text: text('cancel'),
-                        click: function () {
-                            dialog.dialog('close');
-                        },
-                    },
-                ],
-            });
-            $.get('homeassistant/storage')
-                .done((data: StoreInfo) => {
-                    selectedStore = data.selectedStore;
-                    persistentStores = data.persistentStores;
-                    acknowledgedStores = data.acknowledgedStores;
-                    confirmableStores = data.confirmableStores;
-                    data.stores.forEach((store) =>
-                        $('<option>')
-                            .val(store)
-                            .text(
-                                store === data.defaultStore
-                                    ? `${store} (${text('default')})`
-                                    : store,
-                            )
-                            .appendTo(select),
-                    );
-                    if (!data.stores.includes(data.selectedStore)) {
-                        $('<option>')
-                            .val(data.selectedStore)
-                            .text(
-                                `${data.selectedStore} (${text('unavailable')})`,
-                            )
-                            .prop('disabled', true)
-                            .prependTo(select);
-                    }
-                    select.val(data.selectedStore).prop('disabled', false);
-                    updatePersistenceControl();
-                    if (data.failed) status.text(text('failed'));
-                    else if (!data.ready) status.text(text('waiting'));
-                })
-                .fail(() => status.text(text('failed_fetch')));
-        });
 }
