@@ -1,20 +1,25 @@
 import { EditorRED } from 'node-red';
 
+import { prependAlert } from './alert';
 import { changeEvent, changes, getStore } from './data';
 import { i18n } from './i18n';
+import { onFieldChange } from './node-red/fields';
 
 declare const RED: EditorRED;
 
 let unsubscribe: (() => void) | undefined;
+let stopFields: (() => void)[] = [];
+
+const fieldValue = (selector: string) =>
+    document.querySelector<HTMLInputElement>(selector)?.value;
 
 /** The open dialog's server: its server row's, or its entity config's. */
 function getServerId(): string | undefined {
-    const entityConfigId = $('#node-input-entityConfig').val() as
-        string | undefined;
+    const entityConfigId = fieldValue('#node-input-entityConfig');
     const serverId = entityConfigId
         ? (RED.nodes.node(entityConfigId) as { server?: string } | undefined)
               ?.server
-        : ($('#node-input-server').val() as string | undefined);
+        : fieldValue('#node-input-server');
 
     return serverId === '_ADD_' ? undefined : serverId;
 }
@@ -25,31 +30,31 @@ function getServerId(): string | undefined {
  * the same dialog replaces the warning.
  */
 export function initNoDataAlert() {
-    $('#noDataAlert').remove();
+    document.getElementById('noDataAlert')?.remove();
     // Updates go to this element only, never to a later dialog's
-    const $alert = $('<div />', {
-        id: 'noDataAlert',
-        class: 'ui-state-error ha-alert-box',
-    }).text(i18n('home-assistant.ui.no_data'));
-    $('#dialog-form').prepend($alert);
+    const alert = prependAlert('noDataAlert');
+    alert.textContent = i18n('home-assistant.ui.no_data');
 
     const update = () => {
         unsubscribe?.();
         unsubscribe = undefined;
         const serverId = getServerId();
         if (!serverId) {
-            $alert.hide();
+            alert.hidden = true;
             return;
         }
         const type = changeEvent(serverId, 'entities');
-        const toggle = () => $alert.toggle(!getStore(serverId, 'entities'));
+        const toggle = () => {
+            alert.hidden = !!getStore(serverId, 'entities');
+        };
         changes.addEventListener(type, toggle);
         unsubscribe = () => changes.removeEventListener(type, toggle);
         toggle();
     };
 
-    $('#node-input-server, #node-input-entityConfig')
-        .off('change.noData')
-        .on('change.noData', update);
+    stopFields.forEach((stop) => stop());
+    stopFields = ['#node-input-server', '#node-input-entityConfig'].map(
+        (field) => onFieldChange(field, update),
+    );
     update();
 }

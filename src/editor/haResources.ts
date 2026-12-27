@@ -6,11 +6,12 @@ import {
     HassIcons,
     HassTranslations,
 } from '../types/home-assistant';
+import { adminGet } from './node-red/requests';
 
 declare const RED: EditorRED;
 
-// Results for this editor session, keyed by request URL. Pending requests are
-// shared so callers asking at the same time send one request.
+// Results for this editor session, keyed by path and parameters. Pending
+// requests are shared so callers asking at the same time send one request.
 const cache = new Map<string, Promise<Record<string, unknown>>>();
 
 function fetchResource<T extends Record<string, unknown>>(
@@ -18,20 +19,20 @@ function fetchResource<T extends Record<string, unknown>>(
     serverId: string,
     params: Record<string, string>,
 ): Promise<T> {
-    const url = `homeassistant/${type}/${serverId}?${$.param(params)}`;
-    let request = cache.get(url);
+    const path = `homeassistant/${type}/${serverId}`;
+    const key = `${path}?${new URLSearchParams(params)}`;
+    let request = cache.get(key);
     if (!request) {
-        request = new Promise<Record<string, unknown>>((resolve) => {
-            $.getJSON(url)
-                .done((results) => resolve(results ?? {}))
-                // Translations and icons are optional: fail quietly
-                .fail(() => resolve({}));
-        }).then((results) => {
-            // Don't keep empty results, so the next call asks again
-            if (Object.keys(results).length === 0) cache.delete(url);
-            return results;
-        });
-        cache.set(url, request);
+        request = adminGet<Record<string, unknown> | undefined>(path, params)
+            // Translations and icons are optional: fail quietly
+            .catch(() => undefined)
+            .then((answer) => {
+                const results = answer ?? {};
+                // Don't keep empty results, so the next call asks again
+                if (Object.keys(results).length === 0) cache.delete(key);
+                return results;
+            });
+        cache.set(key, request);
     }
     return request as Promise<T>;
 }

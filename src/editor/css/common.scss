@@ -18,15 +18,6 @@
     }
 }
 
-#integrationAlert,
-#noDataAlert {
-    box-sizing: border-box;
-    // Keep the alert's text from setting the tray's initial minimum width.
-    width: 0;
-    min-width: 100%;
-    overflow-wrap: anywhere;
-}
-
 .home-assistant {
     .form-row {
         &.checkbox-option {
@@ -119,18 +110,6 @@
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 4px;
-    }
-
-    .ha-alpha-box {
-        @extend .ha-alert-box;
-        color: variables.$alpha-text-color;
-        background-color: variables.$alpha-background-color;
-    }
-
-    .ha-beta-box {
-        @extend .ha-alert-box;
-        color: variables.$beta-text-color;
-        background-color: variables.$beta-background-color;
     }
 
     // Information, not an error: a node that stays available but is not the

@@ -20,12 +20,6 @@ const jqueryMessage =
 // add none.
 const jqueryAllowlist = [
     'src/editor/entity-value-rows.ts',
-    'src/editor/exposenode.ts',
-    'src/editor/ha.ts',
-    'src/editor/haResources.ts',
-    'src/editor/haserver.ts',
-    'src/editor/noDataAlert.ts',
-    'src/editor/socialbar.ts',
     'src/editor/utils.ts',
     'src/nodes/api/editor.ts',
     'src/nodes/config-server/editor.ts',

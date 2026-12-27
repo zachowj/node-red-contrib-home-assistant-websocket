@@ -35,7 +35,7 @@ function alert() {
 }
 
 function isAlertShown() {
-    return alert().length === 1 && alert().css('display') !== 'none';
+    return alert().length === 1 && !alert().prop('hidden');
 }
 
 function initWebhookNode() {
@@ -225,7 +225,7 @@ describe('integration alert', () => {
         beforeEach(() => setIntegrationVersion('server1', '4.1.3'));
 
         function isAvailableAlertShown() {
-            return jQuery('#availableCompanionAlert').css('display') !== 'none';
+            return !document.getElementById('availableCompanionAlert')!.hidden;
         }
 
         it.each([

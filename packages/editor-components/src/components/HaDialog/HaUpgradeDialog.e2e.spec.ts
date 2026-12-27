@@ -55,7 +55,9 @@ describe('ha-ws-upgrade-dialog', () => {
 
     it('explains what it does, a paragraph per line', async () => {
         const { root } = await mount();
-        expect([...root.querySelectorAll('p')].map(textOf)).toEqual([
+        expect(
+            [...root.querySelectorAll('p, ha-ws-alert')].map(textOf),
+        ).toEqual([
             'This updates all nodes.',
             'Nodes with yellow labels need to be updated.',
             'Attention: Back up your flows first.',
@@ -66,7 +68,7 @@ describe('ha-ws-upgrade-dialog', () => {
         const { el, root, button } = await mount();
         el.labels = undefined;
         await el.updateComplete;
-        expect(root.querySelectorAll('p')).toHaveLength(1);
+        expect(root.querySelectorAll('p, ha-ws-alert')).toHaveLength(1);
         await expect.poll(() => button('Update Nodes')).toBeUndefined();
     });
 

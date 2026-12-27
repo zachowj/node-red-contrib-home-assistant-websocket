@@ -324,12 +324,15 @@ export const showRuntimeValues = (
 
 type EntityTypeSelector = 'entityConfig' | 'exposeAsEntityConfig';
 
+// The type for the entity config being added, until its tray takes it
+let savedEntityType: EntityType | undefined;
+
 export const saveEntityType = (
     type: EntityType,
     selector: EntityTypeSelector = 'entityConfig',
 ) => {
     $(`#node-input-btn-${selector}-add`).on('click', function () {
-        $('body').data('haEntityType', type);
+        savedEntityType = type;
     });
 };
 
@@ -338,9 +341,8 @@ export const saveEntityType = (
  * @returns Whether there was one
  */
 export const setEntityType = (): boolean => {
-    const type = $('body').data('haEntityType');
-    if (!type) return false;
-    $('#node-config-input-entityType').val(type);
-    $('body').data('haEntityType', null);
+    if (!savedEntityType) return false;
+    $('#node-config-input-entityType').val(savedEntityType);
+    savedEntityType = undefined;
     return true;
 };

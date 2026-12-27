@@ -2,6 +2,7 @@
 import jQuery from 'jquery';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { EntityType } from '../../../../src/const';
 import type * as ExposeNode from '../../../../src/editor/exposenode';
 import type EntityConfigEditorType from '../../../../src/nodes/entity-config/editor/editor';
 
@@ -79,8 +80,14 @@ describe('entity config editor', () => {
         expect(isTypeShown()).toBe(true);
     });
 
-    it('hides the type set by the node a new config is added from', () => {
-        jQuery('body').data('haEntityType', 'sensor');
+    it('hides the type set by the node a new config is added from', async () => {
+        const { saveEntityType } =
+            await import('../../../../src/nodes/entity-config/editor/helpers');
+        const addButton = document.createElement('a');
+        addButton.id = 'node-input-btn-entityConfig-add';
+        document.body.append(addButton);
+        saveEntityType(EntityType.Sensor);
+        addButton.click();
 
         openEditor([]);
 

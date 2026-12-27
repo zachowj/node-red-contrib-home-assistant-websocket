@@ -1,3 +1,5 @@
+import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
+
 import { EditorNodeInstance } from 'node-red';
 
 import { HassNodeProperties } from './types';
@@ -22,62 +24,31 @@ export enum NodeColor {
 }
 
 const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
-    $('#dialog-form, #node-config-dialog-edit-form').addClass('home-assistant');
+    document
+        .querySelectorAll('#dialog-form, #node-config-dialog-edit-form')
+        .forEach((form) => form.classList.add('home-assistant'));
     versionCheckOnEditPrepare(node);
 };
 
-const alphaWarning = (id: number) => {
-    const alert = $.parseHTML(`
-            <div class="ui-state-error ha-alpha-box">
-                Alpha version: At this point anything could change or not work.
-                <br />
-                Found an issue? Post it in
-                <a
-                    href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    issues
-                </a>
-                . Have questions or comments? Post them
-                <a
-                    href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions/${id}"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    here
-                </a>
-                .
-            </div>
-        `);
-
-    return alert;
-};
+const repositoryUrl =
+    'https://github.com/zachowj/node-red-contrib-home-assistant-websocket';
 
 const betaWarning = (id: number) => {
-    const alert = $.parseHTML(`
-            <div class="ui-state-error ha-beta-box">
-                Beta version: Config should be stable and hopefully not too many bugs.
-                <br />
-                Found an issue? Post it in
-                <a
-                    href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    issues
-                </a>
-                . Have questions or comments? Post them
-                <a
-                    href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions/${id}"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    here
-                </a>
-                .
-            </div>
-        `);
+    const alert = document.createElement('ha-ws-alert');
+    alert.type = 'warning';
+    alert.innerHTML = `
+        Beta version: Config should be stable and hopefully not too many bugs.
+        <br />
+        Found an issue? Post it in
+        <a href="${repositoryUrl}/issues" target="_blank" rel="noreferrer">
+            issues
+        </a>
+        . Have questions or comments? Post them
+        <a href="${repositoryUrl}/discussions/${id}" target="_blank" rel="noreferrer">
+            here
+        </a>
+        .
+    `;
 
     return alert;
 };
@@ -94,7 +65,6 @@ function labelStyle(this: EditorNodeInstance<HassNodeProperties>) {
 }
 
 export default {
-    alphaWarning,
     betaWarning,
     labelStyle,
     setup,
