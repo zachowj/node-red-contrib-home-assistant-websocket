@@ -11,6 +11,7 @@ import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import { PollStateNode } from '../../../../src/nodes/poll-state';
 import PollStateController from '../../../../src/nodes/poll-state/PollStateController';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
+import { fakeExposedNode } from '../../../helpers/controllerTestUtils';
 
 setupControllerTestHarnessGlobals();
 
@@ -47,7 +48,7 @@ function setup({
         jsonataService: mock<JSONataService>(),
         node,
         nodeRedContextService: mock<NodeRedContextService>(),
-        status,
+        exposedNode: fakeExposedNode(status),
         typedInputService,
     });
 

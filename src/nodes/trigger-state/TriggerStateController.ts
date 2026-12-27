@@ -1,15 +1,14 @@
 import { cloneDeep } from 'lodash';
 import selectn from 'selectn';
 
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
 import InputOutputController, {
     InputOutputControllerOptions,
 } from '../../common/controllers/InputOutputController';
 import ConfigError from '../../common/errors/ConfigError';
 import { getErrorData } from '../../common/errors/inputErrorHandler';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import ComparatorService from '../../common/services/ComparatorService';
-import State from '../../common/State';
 import TransformState from '../../common/TransformState';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { isRecord } from '../../helpers/assert';
@@ -65,42 +64,34 @@ interface ComparatorResult {
     comparatorResult: boolean;
 }
 
-export interface TriggerStateControllerConstructor extends InputOutputControllerOptions<
-    TriggerStateNode,
-    TriggerStateProperties
+export interface TriggerStateControllerConstructor extends Omit<
+    InputOutputControllerOptions<TriggerStateNode, TriggerStateProperties>,
+    'status'
 > {
     comparatorService: ComparatorService;
     entities: WatchedEntities;
-    state?: State;
+    exposedNode: ExposedNode;
     transformState: TransformState;
 }
 
-const ExposeAsController = ExposeAsMixin(
-    InputOutputController<TriggerStateNode, TriggerStateProperties>,
-);
-export default class TriggerStateController extends ExposeAsController {
+export default class TriggerStateController extends InputOutputController<
+    TriggerStateNode,
+    TriggerStateProperties
+> {
     #comparatorService: ComparatorService;
     #entities: WatchedEntities;
     // Events for the same entity are processed one at a time, in arrival
     // order, so messages and status updates can't overtake each other.
     #entityQueue = new KeyedSerialQueue();
-    #state?: State;
+    #exposedNode: ExposedNode;
     #transformState: TransformState;
 
     constructor(props: TriggerStateControllerConstructor) {
-        super(props);
+        super({ ...props, status: props.exposedNode.status });
         this.#comparatorService = props.comparatorService;
         this.#entities = props.entities;
-        this.#state = props.state;
+        this.#exposedNode = props.exposedNode;
         this.#transformState = props.transformState;
-    }
-
-    get isEnabled(): boolean {
-        if (this.exposeAsConfigNode) {
-            return super.isEnabled;
-        }
-
-        return this.#state?.isEnabled() ?? true;
     }
 
     #selectValue(path: string, source: unknown, castState: boolean) {
@@ -344,9 +335,7 @@ export default class TriggerStateController extends ExposeAsController {
     }
 
     public onInputEnabled(message: NodeMessage): boolean {
-        const enable = message.payload === ENABLE;
-        this.#state?.setEnabled(enable);
-        this.enableExposeAs(enable);
+        this.#exposedNode.setEnabled(message.payload === ENABLE);
         return true;
     }
 
@@ -384,7 +373,7 @@ export default class TriggerStateController extends ExposeAsController {
         evt: DeepReadonly<HassStateChangedEvent>,
     ): Promise<void> {
         if (
-            this.isEnabled === false ||
+            !this.#exposedNode.isEnabled ||
             !this.homeAssistant.isHomeAssistantRunning
         ) {
             return;

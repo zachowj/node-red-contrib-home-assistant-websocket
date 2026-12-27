@@ -12,6 +12,7 @@ import { EntityStateCastType, TypedInputTypes } from '../../src/const';
 import { setRED } from '../../src/globals';
 import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import { NodeMessage, OutputProperty } from '../../src/types/nodes';
+import { fakeExposedNode } from './controllerTestUtils';
 
 export const HA_BOOLEANS = ['on', 'yes'];
 
@@ -76,9 +77,11 @@ export function setupOutputPropertiesRed() {
 }
 
 export function createOutputControllerDeps(node: FakeOutputNode) {
+    const status = mock<Status>();
     return {
+        exposedNode: fakeExposedNode(status),
         node: node as any,
-        status: mock<Status>(),
+        status,
         ...createControllerDependencies(node as any, mock<HomeAssistant>()),
     };
 }

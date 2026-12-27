@@ -1,5 +1,4 @@
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { NodeMessage } from '../../types/nodes';
 import { DeviceNode } from '.';
@@ -8,10 +7,10 @@ interface DeviceTriggerEvent {
     description: string;
 }
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<DeviceNode, Provides<'eventData' | 'triggerId'>>,
-);
-export default class DeviceTriggerController extends ExposeAsController {
+export default class DeviceTriggerController extends ExposedOutputController<
+    DeviceNode,
+    Provides<'eventData' | 'triggerId'>
+> {
     public async onTrigger(data: DeviceTriggerEvent) {
         if (!this.isEnabled) return;
 

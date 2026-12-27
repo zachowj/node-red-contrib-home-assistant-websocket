@@ -3,15 +3,13 @@ import Joi from 'joi';
 import { ValueIntegrationMode } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getConfigNodes, getExposeAsConfigNode } from '../../helpers/node';
+import { getConfigNodes } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant/index';
 import { EntityConfigNode } from '../../nodes/entity-config';
-import {
-    createControllerDependencies,
-    createExposeAsControllerDependences,
-} from '../controllers/helpers';
+import { createControllerDependencies } from '../controllers/helpers';
 import { InputOutputControllerOptions } from '../controllers/InputOutputController';
 import Events from '../events/Events';
+import ExposedNode from '../exposedNode/ExposedNode';
 import { IntegrationEvent } from '../integration/Integration';
 import InputService, { NodeInputs } from '../services/InputService';
 import Status from '../status/Status';
@@ -105,27 +103,27 @@ export function createValueEntityNode<
                 break;
             case ValueIntegrationMode.Listen:
                 {
-                    const exposeAsConfigNode = getExposeAsConfigNode(
-                        this.config.exposeAsEntityConfig,
-                    );
-                    const controllerDeps = createExposeAsControllerDependences({
-                        exposeAsConfigNode,
-                        homeAssistant,
+                    const exposedNode = new ExposedNode({
                         node: this,
+                        homeAssistant,
                         serverConfigNode,
+                        statusDifferences: { hidesListenerErrors: true },
                     });
-
+                    const controllerDeps = createControllerDependencies(
+                        this,
+                        homeAssistant,
+                    );
                     const controller = new ValueEntityOutputController({
+                        exposedNode,
                         node: this,
                         ...controllerDeps,
                     });
-                    controller.setExposeAsConfigNode(exposeAsConfigNode);
 
                     const entityConfigEvents = new Events({
                         node: this,
                         emitter: entityConfigNode,
                     });
-                    entityConfigEvents.setStatus(controllerDeps.status);
+                    entityConfigEvents.setStatus(exposedNode.status);
                     entityConfigEvents.addListener(
                         IntegrationEvent.ValueChange,
                         controller.onValueChange.bind(controller),

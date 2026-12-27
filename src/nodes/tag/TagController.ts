@@ -1,5 +1,4 @@
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { TAGS_ALL } from '../../const';
 import { DeepReadonly, HassEvent } from '../../types/home-assistant';
@@ -13,10 +12,10 @@ interface HassTagScannedEvent extends HassEvent {
     };
 }
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<TagNode, Provides<'eventData' | 'triggerId'>>,
-);
-export default class TagController extends ExposeAsController {
+export default class TagController extends ExposedOutputController<
+    TagNode,
+    Provides<'eventData' | 'triggerId'>
+> {
     #isValidTag(tag: string): boolean {
         return this.node.config.tags.some((t) => {
             return t === TAGS_ALL || t === tag;

@@ -1,7 +1,6 @@
 import type { ConditionGroup } from '../../common/conditions/types';
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ClientEvents from '../../common/events/ClientEvents';
-import EventsStatus from '../../common/status/EventStatus';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import outputInitially from '../../common/watchedEntities/outputInitially';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import {
@@ -11,7 +10,7 @@ import {
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant';
 import {
     BaseNode,
@@ -57,45 +56,34 @@ export default function eventsStateNode(
 
     const serverConfigNode = getServerConfigNode(this.config.server);
     const homeAssistant = getHomeAssistant(serverConfigNode);
-    const exposeAsConfigNode = getExposeAsConfigNode(
-        this.config.exposeAsEntityConfig,
-    );
-    const clientEvents = new ClientEvents({
+    const exposedNode = new ExposedNode({
         node: this,
-        emitter: homeAssistant.eventBus,
+        homeAssistant,
+        serverConfigNode,
     });
-
-    const status = new EventsStatus({
-        clientEvents,
-        config: serverConfigNode.config,
-        exposeAsEntityConfigNode: exposeAsConfigNode,
-        node: this,
-    });
-    clientEvents.setStatus(status);
     const controllerDeps = createControllerDependencies(this, homeAssistant);
     const controller = new EventsStateController({
         haBooleans: serverConfigNode.config.ha_boolean,
+        exposedNode,
         node: this,
-        status,
         ...controllerDeps,
     });
-    controller.setExposeAsConfigNode(exposeAsConfigNode);
 
-    reportInvalidRegexes(this, entities, status);
+    reportInvalidRegexes(this, entities, exposedNode.status);
 
-    entities.watch(clientEvents, (evt) =>
+    entities.watch(exposedNode.clientEvents, (evt) =>
         controller.onHaEventsStateChanged(evt),
     );
 
     if (this.config.outputInitially) {
         outputInitially({
-            clientEvents,
+            clientEvents: exposedNode.clientEvents,
             entities,
             handler: (evt) => controller.onHaEventsStateChanged(evt, true),
             homeAssistant,
             node: this,
-            state: exposeAsConfigNode?.state,
-            status,
+            state: exposedNode.state,
+            status: exposedNode.status,
         });
     }
 }

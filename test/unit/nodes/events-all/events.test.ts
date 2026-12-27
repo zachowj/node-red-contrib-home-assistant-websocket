@@ -13,6 +13,7 @@ import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import { EventsAllNode, HA_CLIENT } from '../../../../src/nodes/events-all';
 import { startListeners } from '../../../../src/nodes/events-all/events';
 import EventsAllController from '../../../../src/nodes/events-all/EventsAllController';
+import { fakeExposedNode } from '../../../helpers/controllerTestUtils';
 
 /** Starts the node's real listeners on an event bus. */
 function startNode(eventType: string) {
@@ -45,7 +46,7 @@ function startNode(eventType: string) {
         jsonataService: mock<JSONataService>(),
         nodeRedContextService: mock<NodeRedContextService>(),
         typedInputService: mock<TypedInputService>(),
-        status: mock<Status>(),
+        exposedNode: fakeExposedNode(mock<Status>()),
     });
     const clientEvents = new ClientEvents({ node, emitter: eventBus });
     startListeners(clientEvents, controller, homeAssistant, node);

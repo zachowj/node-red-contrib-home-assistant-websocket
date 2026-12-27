@@ -30,6 +30,7 @@ export class RuntimeNode extends EventEmitter {
     z = 'flow';
     config: any;
     credentials: Record<string, any> = {};
+    wires: string[][] = [];
     log = vi.fn();
     debug = vi.fn();
     warn = vi.fn();
@@ -116,6 +117,7 @@ export function setupNodeHarnessGlobals() {
                 node.type = config.type;
                 node.name = config.name ?? '';
                 node.z = config.z ?? 'flow';
+                node.wires = config.wires ?? [];
             },
             getNode: (id: string) => registry.get(id),
         };

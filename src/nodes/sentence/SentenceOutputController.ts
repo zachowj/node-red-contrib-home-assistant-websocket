@@ -1,5 +1,4 @@
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { TypedInputTypes } from '../../const';
 import { NodeMessage } from '../../types/nodes';
@@ -12,13 +11,10 @@ interface SentenceResponse {
     responseId: number;
 }
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<
-        SentenceNode,
-        Provides<'triggerId' | 'results' | 'deviceId'>
-    >,
-);
-export default class SentenceController extends ExposeAsController {
+export default class SentenceController extends ExposedOutputController<
+    SentenceNode,
+    Provides<'triggerId' | 'results' | 'deviceId'>
+> {
     public async onReceivedMessage(data: SentenceResponse) {
         if (!this.isEnabled) return;
 

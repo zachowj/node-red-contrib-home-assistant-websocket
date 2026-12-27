@@ -1,11 +1,10 @@
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
 import { getConditionEntityIds } from '../../common/conditions/getConditionEntityIds';
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController, {
-    OutputControllerConstructor,
-} from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
 import { getErrorData } from '../../common/errors/inputErrorHandler';
+import ExposedOutputController, {
+    ExposedOutputControllerConstructor,
+} from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
@@ -13,17 +12,17 @@ import { getTimeInMilliseconds } from '../../helpers/utils';
 import { NodeMessage } from '../../types/nodes';
 import { PollStateNode } from '.';
 
-interface PollStateNodeConstructor extends OutputControllerConstructor<PollStateNode> {
+interface PollStateNodeConstructor extends ExposedOutputControllerConstructor<PollStateNode> {
     haBooleans: string[];
 }
 
 // Polling reads cached states, so anything faster only floods the flow
 const MIN_INTERVAL_MS = 1_000;
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<PollStateNode, Provides<'entity' | 'triggerId'>>,
-);
-export default class PollStateController extends ExposeAsController {
+export default class PollStateController extends ExposedOutputController<
+    PollStateNode,
+    Provides<'entity' | 'triggerId'>
+> {
     #haBooleans: string[];
     #timer: NodeJS.Timeout | undefined;
     #updateinterval?: number;

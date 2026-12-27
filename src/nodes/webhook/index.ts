@@ -1,12 +1,11 @@
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ClientEvents from '../../common/events/ClientEvents';
 import Events from '../../common/events/Events';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import { IntegrationEvent } from '../../common/integration/Integration';
 import State from '../../common/State';
-import Status from '../../common/status/Status';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant';
 import {
     BaseNode,
@@ -40,38 +39,33 @@ export default function webhookNode(
 
     const serverConfigNode = getServerConfigNode(this.config.server);
     const homeAssistant = getHomeAssistant(serverConfigNode);
-    const exposeAsConfigNode = getExposeAsConfigNode(
-        this.config.exposeAsEntityConfig,
-    );
-    const clientEvents = new ClientEvents({
+    const exposedNode = new ExposedNode({
         node: this,
-        emitter: homeAssistant.eventBus,
+        homeAssistant,
+        serverConfigNode,
+        statusDifferences: {
+            hidesConnection: true,
+            hidesListenerErrors: true,
+            showsSwitchRegistration: true,
+        },
     });
     const nodeEvents = new Events({ node: this, emitter: this });
-    const state = new State(this);
-    const status = new Status({
-        config: serverConfigNode.config,
-        exposeAsEntityConfigNode: exposeAsConfigNode,
-        node: this,
-    });
-    nodeEvents.setStatus(status);
-    exposeAsConfigNode?.integration.setStatus(status);
+    nodeEvents.setStatus(exposedNode.status);
 
     const controllerDeps = createControllerDependencies(this, homeAssistant);
     const integration = new WebhookIntegration({
         node: this,
-        clientEvents,
+        clientEvents: exposedNode.clientEvents,
         homeAssistant,
-        state,
+        state: new State(this),
     });
-    integration.setStatus(status);
+    integration.setStatus(exposedNode.status);
 
     const controller = new WebhookController({
+        exposedNode,
         node: this,
-        status,
         ...controllerDeps,
     });
-    controller.setExposeAsConfigNode(exposeAsConfigNode);
 
     nodeEvents.addListener(
         IntegrationEvent.Trigger,

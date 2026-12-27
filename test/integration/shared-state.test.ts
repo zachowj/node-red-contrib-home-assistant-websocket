@@ -21,6 +21,7 @@ import ZoneController from '../../src/nodes/zone/ZoneController';
 import { setupControllerTestHarnessGlobals } from '../helpers/controllerTestHarness';
 import {
     entity,
+    fakeExposedNode,
     FakeNode,
     inputService,
     seed,
@@ -150,7 +151,7 @@ describe('shared websocket state is never changed by nodes', function () {
         });
         const controller = new ZoneController({
             node: node as any,
-            status: mock<Status>(),
+            exposedNode: fakeExposedNode(mock<Status>()),
             ...createControllerDependencies(node as any, homeAssistant),
         });
         const event = {
@@ -204,7 +205,7 @@ describe('shared websocket state is never changed by nodes', function () {
         });
         const controller = new PollStateController({
             node: node as any,
-            status: mock<Status>(),
+            exposedNode: fakeExposedNode(mock<Status>()),
             haBooleans: [],
             ...createControllerDependencies(node as any, homeAssistant),
         });
@@ -238,7 +239,7 @@ describe('shared websocket state is never changed by nodes', function () {
             });
             const controller = new EventsStateController({
                 node: node as any,
-                status: mock<Status>(),
+                exposedNode: fakeExposedNode(mock<Status>()),
                 haBooleans: [],
                 ...createControllerDependencies(node as any, homeAssistant),
             });
@@ -315,7 +316,7 @@ describe('shared websocket state is never changed by nodes', function () {
             comparatorService.getComparatorResult.mockResolvedValue(true);
             const controller = new TriggerStateController({
                 node: node as any,
-                status: mock<Status>(),
+                exposedNode: fakeExposedNode(mock<Status>()),
                 inputService: mock<InputService<any>>(),
                 comparatorService,
                 entities: new WatchedEntities(entities),
@@ -492,7 +493,7 @@ describe('shared websocket state is never changed by nodes', function () {
             });
             const controller = new TagController({
                 node: node as any,
-                status: mock<Status>(),
+                exposedNode: fakeExposedNode(mock<Status>()),
                 ...createControllerDependencies(node as any, homeAssistant),
             });
             const evt = {
@@ -521,7 +522,7 @@ describe('shared websocket state is never changed by nodes', function () {
             });
             const controller = new EventsAllController({
                 node: node as any,
-                status: mock<Status>(),
+                exposedNode: fakeExposedNode(mock<Status>()),
                 ...createControllerDependencies(node as any, homeAssistant),
             });
             const evt = {

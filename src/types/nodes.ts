@@ -74,6 +74,8 @@ export interface BaseNodeConfig extends NodeProperties {
 export interface BaseNode extends Node {
     config: BaseNodeConfig;
     controller: any;
+    /** The ids of the nodes each output is wired to. Node-RED always sets it */
+    wires: string[][];
 }
 
 export interface DeviceNode extends BaseNode {

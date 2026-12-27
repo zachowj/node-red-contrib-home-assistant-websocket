@@ -1,11 +1,9 @@
 import Joi from 'joi';
 
-import {
-    createControllerDependencies,
-    createExposeAsControllerDependences,
-} from '../../common/controllers/helpers';
+import { createControllerDependencies } from '../../common/controllers/helpers';
 import ClientEvents from '../../common/events/ClientEvents';
 import Events from '../../common/events/Events';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import { IntegrationEvent } from '../../common/integration/Integration';
 import InputService, { NodeInputs } from '../../common/services/InputService';
 import State from '../../common/State';
@@ -13,7 +11,7 @@ import Status from '../../common/status/Status';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { Credentials, getHomeAssistant } from '../../homeAssistant/index';
 import {
@@ -100,28 +98,26 @@ function createTriggerNode(
     homeAssistant: HomeAssistant,
     serverConfigNode: ServerNode<Credentials>,
 ) {
-    const exposeAsConfigNode = getExposeAsConfigNode(
-        node.config.exposeAsEntityConfig,
-    );
-    const controllerDeps = createExposeAsControllerDependences({
-        exposeAsConfigNode,
-        homeAssistant,
+    const exposedNode = new ExposedNode({
         node,
+        homeAssistant,
         serverConfigNode,
+        statusDifferences: { hidesListenerErrors: true },
     });
+    const controllerDeps = createControllerDependencies(node, homeAssistant);
     const integration = new SentenceIntegration({
         node,
-        clientEvents: controllerDeps.clientEvents,
+        clientEvents: exposedNode.clientEvents,
         homeAssistant,
         state: new State(node),
     });
-    integration.setStatus(controllerDeps.status);
+    integration.setStatus(exposedNode.status);
 
     const controller = new SentenceOutputController({
+        exposedNode,
         node,
         ...controllerDeps,
     });
-    controller.setExposeAsConfigNode(exposeAsConfigNode);
     const nodeEvents = new Events({ node, emitter: node });
     nodeEvents.addListener(
         IntegrationEvent.Trigger,

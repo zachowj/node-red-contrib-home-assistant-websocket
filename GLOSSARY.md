@@ -54,6 +54,10 @@ _Avoid_: legacy node, deprecated, removed node
 An entity node with Get, Set and Listen modes: Get outputs the entity's last value, Set gives it a new one, Listen outputs each change. A value is a state, optionally with attributes. Which nodes are value entities can grow; the term is the three modes, not a list. One value entity module owns the modes, and each node family plugs in its own Set.
 _Avoid_: input entity (that is the Home Assistant side that holds the value), settable entity
 
+**Exposed node**:
+A node with its own switch entity in Home Assistant. Turning the switch off disables the node, and Home Assistant can trigger the node to send a message out of chosen outputs.
+_Avoid_: expose-as node, exposed entity (that is the switch)
+
 **Watched entities**:
 The entities whose state changes a node reacts to, named by any mix of entity IDs, substrings and regexes. An entity that appears later and matches is watched too.
 _Avoid_: entity selector (that is Home Assistant's form field), entity filter, target

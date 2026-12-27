@@ -1,12 +1,10 @@
 import Joi from 'joi';
 
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ClientEvents from '../../common/events/ClientEvents';
-import Events from '../../common/events/Events';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import ComparatorService from '../../common/services/ComparatorService';
 import InputService from '../../common/services/InputService';
 import State from '../../common/State';
-import EventsStatus from '../../common/status/EventStatus';
 import TransformState, { TransformType } from '../../common/TransformState';
 import outputInitially from '../../common/watchedEntities/outputInitially';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
@@ -16,12 +14,11 @@ import {
 } from '../../common/watchedEntities/validation';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant';
 import { BaseNode, BaseNodeProperties } from '../../types/nodes';
 import { Constraint, CustomOutput, DISABLE, ENABLE } from './const';
 import TriggerStateController from './TriggerStateController';
-import TriggerStateStatus from './TriggerStateStatus';
 
 export interface TriggerStateProperties extends BaseNodeProperties {
     entities: WatchedEntitiesConfig;
@@ -70,43 +67,14 @@ export default function triggerState(
 
     const serverConfigNode = getServerConfigNode(this.config.server);
     const homeAssistant = getHomeAssistant(serverConfigNode);
-    const exposeAsConfigNode = getExposeAsConfigNode(
-        this.config.exposeAsEntityConfig,
-    );
-
-    const clientEvents = new ClientEvents({
+    const exposedNode = new ExposedNode({
         node: this,
-        emitter: homeAssistant.eventBus,
+        homeAssistant,
+        serverConfigNode,
+        // The enable input works without a switch too
+        createOwnState: () => new State(this),
+        statusDifferences: { showsSwitchRegistration: true },
     });
-    let status: EventsStatus;
-    let state: State | undefined;
-
-    if (exposeAsConfigNode) {
-        status = new EventsStatus({
-            clientEvents,
-            config: serverConfigNode.config,
-            exposeAsEntityConfigNode: exposeAsConfigNode,
-            node: this,
-        });
-    } else {
-        // create a state to track the enabled state of the node
-        // only needed if the node is not exposed to HA
-        const events = new Events({
-            node: this,
-            emitter: this,
-        });
-        state = new State(this);
-        status = new TriggerStateStatus({
-            clientEvents,
-            config: serverConfigNode.config,
-            events,
-            exposeAsEntityConfigNode: exposeAsConfigNode,
-            node: this,
-            state,
-        });
-    }
-    clientEvents.setStatus(status);
-    exposeAsConfigNode?.integration.setStatus(status);
     const controllerDeps = createControllerDependencies(this, homeAssistant);
     const transformState = new TransformState(
         serverConfigNode.config.ha_boolean,
@@ -123,14 +91,12 @@ export default function triggerState(
     const controller = new TriggerStateController({
         comparatorService,
         entities,
+        exposedNode,
         inputService,
         node: this,
-        state,
-        status,
         transformState,
         ...controllerDeps,
     });
-    controller.setExposeAsConfigNode(exposeAsConfigNode);
 
     // register custom inputs if inputs are enabled
     if (this.config.enableInput) {
@@ -146,19 +112,21 @@ export default function triggerState(
         );
     }
 
-    reportInvalidRegexes(this, entities, status);
+    reportInvalidRegexes(this, entities, exposedNode.status);
 
-    entities.watch(clientEvents, (evt) => controller.onEntityStateChanged(evt));
+    entities.watch(exposedNode.clientEvents, (evt) =>
+        controller.onEntityStateChanged(evt),
+    );
 
     if (this.config.outputInitially) {
         outputInitially({
-            clientEvents,
+            clientEvents: exposedNode.clientEvents,
             entities,
             handler: (evt) => controller.onEntityStateChanged(evt),
             homeAssistant,
             node: this,
-            state: state ?? exposeAsConfigNode?.state,
-            status,
+            state: exposedNode.state,
+            status: exposedNode.status,
         });
     }
 }

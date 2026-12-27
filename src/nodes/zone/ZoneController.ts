@@ -1,5 +1,4 @@
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import {
     DeepReadonly,
     HassEntity,
@@ -20,8 +19,7 @@ enum ZoneEvent {
     Leave = 'leave',
 }
 
-const ExposeAsController = ExposeAsMixin(OutputController<ZoneNode>);
-export default class Zone extends ExposeAsController {
+export default class Zone extends ExposedOutputController<ZoneNode> {
     #getValidZones(
         fromState: DeepReadonly<HassEntity>,
         toState: DeepReadonly<HassEntity>,
