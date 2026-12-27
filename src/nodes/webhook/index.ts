@@ -43,11 +43,6 @@ export default function webhookNode(
         node: this,
         homeAssistant,
         serverConfigNode,
-        statusDifferences: {
-            hidesConnection: true,
-            hidesListenerErrors: true,
-            showsSwitchRegistration: true,
-        },
     });
     const nodeEvents = new Events({ node: this, emitter: this });
     nodeEvents.setStatus(exposedNode.status);

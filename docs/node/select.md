@@ -15,6 +15,8 @@ The Select node creates a select entity in Home Assistant that can be manipulate
 
 The mode of the node
 
+<!-- @include: @snippets/node/expose-as-listen.md -->
+
 ### value <Badge text="required"/>
 
 - Type: `string`

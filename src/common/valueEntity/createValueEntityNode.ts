@@ -107,7 +107,6 @@ export function createValueEntityNode<
                         node: this,
                         homeAssistant,
                         serverConfigNode,
-                        statusDifferences: { hidesListenerErrors: true },
                     });
                     const controllerDeps = createControllerDependencies(
                         this,

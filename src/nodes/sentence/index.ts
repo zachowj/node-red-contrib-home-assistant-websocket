@@ -102,7 +102,6 @@ function createTriggerNode(
         node,
         homeAssistant,
         serverConfigNode,
-        statusDifferences: { hidesListenerErrors: true },
     });
     const controllerDeps = createControllerDependencies(node, homeAssistant);
     const integration = new SentenceIntegration({
@@ -119,6 +118,7 @@ function createTriggerNode(
         ...controllerDeps,
     });
     const nodeEvents = new Events({ node, emitter: node });
+    nodeEvents.setStatus(exposedNode.status);
     nodeEvents.addListener(
         IntegrationEvent.Trigger,
         controller.onReceivedMessage.bind(controller),

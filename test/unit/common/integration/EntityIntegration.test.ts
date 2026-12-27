@@ -184,7 +184,7 @@ describe('EntityIntegration', function () {
             expect(setup.entityConfigNode.error).toHaveBeenCalledWith(
                 expect.stringContaining('custom integration needs to be'),
             );
-            expect(setup.status.setFailed).toHaveBeenCalledWith(
+            expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
                 'home-assistant.status.error',
             );
             expect(integration.isRegistered).toBe(false);
@@ -428,7 +428,7 @@ describe('BidirectionalEntityIntegration', function () {
                 BidirectionalEntityIntegration,
             );
 
-            expect(setup.status.setFailed).toHaveBeenCalledWith(
+            expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
                 'home-assistant.status.error_registering',
             );
             expect(setup.entityConfigNode.error).toHaveBeenCalledWith(

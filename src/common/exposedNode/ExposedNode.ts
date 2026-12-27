@@ -1,8 +1,7 @@
-import { EventEmitter } from 'events';
-
 import { getExposeAsConfigNode } from '../../helpers/node';
 import { Credentials, HaEvent } from '../../homeAssistant';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
+import { ClientState } from '../../homeAssistant/Websocket';
 import { EntityConfigNode } from '../../nodes/entity-config';
 import { BaseNode, NodeMessage, ServerNode } from '../../types/nodes';
 import { getErrorData } from '../errors/inputErrorHandler';
@@ -11,20 +10,6 @@ import Events from '../events/Events';
 import { TriggerPayload } from '../integration/BidirectionalEntityIntegration';
 import State from '../State';
 import EventsStatus from '../status/EventStatus';
-
-/**
- * Temporary: how a kind of node's status differs from the others'. Showing a
- * failed switch registration the same way on every exposed node ("Show a failed
- * switch registration on every exposed node", ticket 02) removes it.
- */
-export interface StatusDifferences {
-    /** The status shows nothing about the connection to Home Assistant */
-    hidesConnection?: boolean;
-    /** Errors in `clientEvents` listeners are only logged */
-    hidesListenerErrors?: boolean;
-    /** The switch's registration, successful or failed, shows on the status */
-    showsSwitchRegistration?: boolean;
-}
 
 export interface ExposedNodeOptions {
     node: BaseNode & { config: { exposeAsEntityConfig: string } };
@@ -35,7 +20,6 @@ export interface ExposedNodeOptions {
      * exposed. Without one, a node that isn't exposed is always enabled.
      */
     createOwnState?: () => State;
-    statusDifferences?: StatusDifferences;
 }
 
 /**
@@ -60,11 +44,6 @@ export default class ExposedNode {
         homeAssistant,
         serverConfigNode,
         createOwnState,
-        statusDifferences: {
-            hidesConnection = false,
-            hidesListenerErrors = false,
-            showsSwitchRegistration = false,
-        } = {},
     }: ExposedNodeOptions) {
         this.#node = node;
         this.#entityConfigNode = getExposeAsConfigNode(
@@ -79,14 +58,15 @@ export default class ExposedNode {
             emitter: homeAssistant.eventBus,
         });
         this.status = new EventsStatus({
-            clientEvents: hidesConnection
-                ? new ClientEvents({ node, emitter: new EventEmitter() })
-                : this.clientEvents,
+            clientEvents: this.clientEvents,
             config: serverConfigNode.config,
+            connectionState: homeAssistant.isHomeAssistantRunning
+                ? ClientState.Running
+                : homeAssistant.connectionState,
             enabledState: this,
             node,
         });
-        if (!hidesListenerErrors) this.clientEvents.setStatus(this.status);
+        this.clientEvents.setStatus(this.status);
 
         if (this.state) {
             // A state's changes are emitted on the node it belongs to
@@ -94,6 +74,7 @@ export default class ExposedNode {
                 node,
                 emitter: this.#entityConfigNode ?? node,
             });
+            stateEvents.setStatus(this.status);
             stateEvents.addListener(HaEvent.StateChanged, () =>
                 this.status.refresh(),
             );
@@ -105,9 +86,9 @@ export default class ExposedNode {
             }
         }
 
-        if (showsSwitchRegistration) {
-            this.#entityConfigNode?.integration.setStatus(this.status);
-        }
+        this.#entityConfigNode?.integration.setStatus(
+            this.status.switchRegistration,
+        );
     }
 
     get isEnabled(): boolean {

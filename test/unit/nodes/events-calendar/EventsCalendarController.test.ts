@@ -185,7 +185,9 @@ describe('EventsCalendarController', function () {
 
             await controller.startPolling();
 
-            expect(status.setSending).toHaveBeenCalledWith(expected);
+            expect(status.setSending).toHaveBeenCalledWith(expected, {
+                isIdle: true,
+            });
         });
 
         it('retries a failed fetch and recovers on the next poll', async function () {

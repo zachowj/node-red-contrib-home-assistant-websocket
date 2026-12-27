@@ -6,6 +6,7 @@ import ExposedOutputController from '../../common/exposedNode/ExposedOutputContr
 import { Provides } from '../../common/services/TypedInputService';
 import { RED } from '../../globals';
 import { getTimeInMilliseconds } from '../../helpers/utils';
+import { i18nKeyandParams } from '../../types/i18n';
 import { EventsCalendarNode } from '.';
 import CalendarItem, {
     createCalendarItem,
@@ -368,23 +369,18 @@ export default class EventsCalendarController extends ExposedOutputController<
      * - If the queue is empty, displays a message indicating no events are queued, including the poll interval in minutes.
      */
     #updateQueueStatus() {
-        const queueLength = this.#eventQueue.length;
-        if (queueLength > 1) {
-            this.status.setSending([
-                'ha-events-calendar.status.queued-multi',
-                {
-                    count: this.#eventQueue.length,
-                },
-            ]);
-        } else if (queueLength > 0) {
-            this.status.setSending('ha-events-calendar.status.queued-one');
+        const count = this.#eventQueue.length;
+        let text: i18nKeyandParams;
+        if (count > 1) {
+            text = ['ha-events-calendar.status.queued-multi', { count }];
+        } else if (count > 0) {
+            text = 'ha-events-calendar.status.queued-one';
         } else {
-            this.status.setSending([
+            text = [
                 'ha-events-calendar.status.queued-none',
-                {
-                    minutes: EventsCalendarController.POLL_INTERVAL_MS / 60000,
-                },
-            ]);
+                { minutes: EventsCalendarController.POLL_INTERVAL_MS / 60000 },
+            ];
         }
+        this.status.setSending(text, { isIdle: true });
     }
 }

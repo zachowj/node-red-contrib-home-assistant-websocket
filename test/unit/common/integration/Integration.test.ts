@@ -86,7 +86,7 @@ describe.each(kinds)('registering: $name', function (kind) {
 
         expect(setup.integration.isRegistered).toBe(true);
         expect(setup.error).not.toHaveBeenCalled();
-        expect(setup.status.setFailed).not.toHaveBeenCalled();
+        expect(setup.status.setRegistrationFailed).not.toHaveBeenCalled();
     });
 
     it('waits for the next load when unloaded while registering', async function () {
@@ -128,7 +128,7 @@ describe.each(kinds)('registering: $name', function (kind) {
         await flush();
 
         expect(setup.error).not.toHaveBeenCalled();
-        expect(setup.status.setFailed).not.toHaveBeenCalled();
+        expect(setup.status.setRegistrationFailed).not.toHaveBeenCalled();
     });
 
     it('reports a failed registration and can register later', async function () {
@@ -142,7 +142,7 @@ describe.each(kinds)('registering: $name', function (kind) {
                 ? 'Error registering entity. Error Message: Nope'
                 : 'Error registering entity. Error Message: "Nope"',
         );
-        expect(setup.status.setFailed).toHaveBeenCalledWith(
+        expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
             'home-assistant.status.error_registering',
         );
 

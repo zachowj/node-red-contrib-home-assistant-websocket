@@ -15,6 +15,8 @@ The Text node creates a text entity within Home Assistant that can be manipulate
 
 The mode of the node
 
+<!-- @include: @snippets/node/expose-as-listen.md -->
+
 ### Text <Badge text="required"/>
 
 - Type: `string`

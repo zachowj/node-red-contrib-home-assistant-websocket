@@ -15,6 +15,8 @@ The Number node creates a number entity in Home Assistant that can be manipulate
 
 The mode of the node
 
+<!-- @include: @snippets/node/expose-as-listen.md -->
+
 ### Value <Badge text="required"/>
 
 - Type: `number`

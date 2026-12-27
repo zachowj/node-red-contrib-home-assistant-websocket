@@ -1,8 +1,8 @@
-import { vi } from 'vitest';
+import { expect, vi } from 'vitest';
 
 import { TriggerPayload } from '../../src/common/integration/BidirectionalEntityIntegration';
 import { HaEvent } from '../../src/homeAssistant';
-import WebsocketAPI from '../../src/homeAssistant/Websocket';
+import WebsocketAPI, { ClientEvent } from '../../src/homeAssistant/Websocket';
 import binarySensorNode from '../../src/nodes/binary-sensor';
 import deviceNode from '../../src/nodes/device';
 import eventsAllNode from '../../src/nodes/events-all';
@@ -143,6 +143,19 @@ const states = () => ({
     'zone.home': entity('zone.home', '1'),
 });
 
+/** What registers with Home Assistant: the node's switch, or the node itself */
+export type Registrant = 'switch' | 'own';
+
+export interface RegistrationControls {
+    /** Home Assistant's reply to a registration that is waiting for one */
+    reply: (
+        registrant: Registrant,
+        result: 'succeed' | 'fail',
+    ) => Promise<void>;
+    /** Emits a connection event */
+    emit: (event: ClientEvent, ...args: unknown[]) => Promise<void>;
+}
+
 // Stored enabled states outlive a test, so each gets its own switch
 let switches = 0;
 
@@ -153,16 +166,48 @@ let switches = 0;
 export async function buildExposedNode(
     { fixture, constructor, overrides, entityConfig }: ExposedNodeKind,
     config: Record<string, any> = {},
+    {
+        beforeNode,
+        holdReplies = false,
+    }: {
+        /** Runs once the switch exists, before the node is built */
+        beforeNode?: (setup: RegistrationControls) => Promise<void>;
+        /** Leave registrations waiting for `reply` */
+        holdReplies?: boolean;
+    } = {},
 ) {
     const server = createServer(states());
+    const switchId = `exposed-switch-${++switches}`;
+    const waiting = new Map<Registrant, PromiseWithResolvers<any>>();
     const subscribe = vi
         .spyOn(server.websocket, 'subscribeMessage')
-        .mockResolvedValue(async () => {});
-    const switchId = `exposed-switch-${++switches}`;
+        .mockImplementation(async (_handler, payload) => {
+            if (!holdReplies) return async () => {};
+            const reply = Promise.withResolvers<any>();
+            const isSwitch = (payload as any).node_id === switchId;
+            waiting.set(isSwitch ? 'switch' : 'own', reply);
+            return reply.promise;
+        });
+    const controls: RegistrationControls = {
+        reply: async (registrant, result) => {
+            const reply = waiting.get(registrant);
+            if (!reply) throw new Error(`${registrant} is not registering`);
+            waiting.delete(registrant);
+            if (result === 'fail') reply.reject(new Error('Nope'));
+            else reply.resolve(async () => {});
+            await flush();
+        },
+        emit: async (event, ...args) => {
+            server.eventBus.emit(event, ...args);
+            await flush();
+        },
+    };
     const switchNode = createEntityConfig('webhook', 'webhook-switch', {
         id: switchId,
     });
     if (entityConfig) createEntityConfig(fixture[0], entityConfig);
+    await flush();
+    await beforeNode?.(controls);
     const node = buildNode(
         constructor,
         fixtureConfig(...fixture, {
@@ -186,6 +231,7 @@ export async function buildExposedNode(
 
     return {
         ...server,
+        ...controls,
         node,
         switchNode,
         subscribe,
@@ -198,6 +244,12 @@ export async function buildExposedNode(
     };
 }
 
+export const exposedNodeKind = (name: string): ExposedNodeKind => {
+    const kind = exposedNodeKinds.find((row) => row.name === name);
+    if (!kind) throw new Error(`No exposed node kind ${name}`);
+    return kind;
+};
+
 /** The status a node shows */
 export const shownStatus = (node: { status: any }) =>
     node.status.mock.lastCall?.[0];
@@ -207,3 +259,21 @@ export const disabledStatus = {
     shape: 'dot',
     text: 'home-assistant.status.disabled',
 };
+
+export const registrationFailedStatus = {
+    fill: 'red',
+    shape: 'ring',
+    text: expect.stringMatching(/^error registering/),
+};
+
+export const registeredStatus = {
+    fill: 'green',
+    shape: 'dot',
+    text: expect.stringMatching(/^registered/),
+};
+
+export const connectionStatus = (fill: string, name: string) => ({
+    fill,
+    shape: 'ring',
+    text: `home-assistant.status.${name}`,
+});

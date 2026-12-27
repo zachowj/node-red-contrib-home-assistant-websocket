@@ -26,6 +26,24 @@ export interface EnabledState {
     readonly isEnabled: boolean;
 }
 
+/** Shows the results of registering a node, or its entity, in Home Assistant */
+export interface RegistrationStatus {
+    /** Call `callback` when the node showing this status closes */
+    addNodeCloseListener(callback: () => void): void;
+    /** Home Assistant accepted the registration */
+    setRegistered(): void;
+    setRegistrationFailed(text: i18nKeyandParams): void;
+}
+
+export interface StatusOptions {
+    /**
+     * Says what the node waits for, such as its next run, and not something
+     * that happened. A lost connection or a standing problem shows instead.
+     * Setting no status says the node no longer waits.
+     */
+    isIdle?: boolean;
+}
+
 export interface StatusConstructor<T extends BaseNode = BaseNode> {
     config: ServerNodeConfig;
     /** Whether to show "disabled". Without one, the node is always enabled */
@@ -33,7 +51,9 @@ export interface StatusConstructor<T extends BaseNode = BaseNode> {
     node: T;
 }
 
-export default class Status<T extends BaseNode = BaseNode> {
+export default class Status<
+    T extends BaseNode = BaseNode,
+> implements RegistrationStatus {
     readonly #enabledState?: EnabledState;
 
     protected readonly config: ServerNodeConfig;
@@ -46,7 +66,6 @@ export default class Status<T extends BaseNode = BaseNode> {
         this.node = props.node;
     }
 
-    /** Call `callback` when the node showing this status closes */
     public addNodeCloseListener(callback: () => void): void {
         this.node.on(NodeEvent.Close, () => callback());
     }
@@ -76,6 +95,22 @@ export default class Status<T extends BaseNode = BaseNode> {
         return `${message} ${this.dateString}`;
     }
 
+    protected createErrorStatus(text: i18nKeyandParams): NodeStatus {
+        return {
+            fill: StatusColor.Red,
+            shape: StatusShape.Ring,
+            text: this.translateText(text),
+        };
+    }
+
+    protected createSuccessStatus(text: i18nKeyandParams): NodeStatus {
+        return {
+            fill: StatusColor.Green,
+            shape: StatusShape.Dot,
+            text: this.translateText(text),
+        };
+    }
+
     protected updateStatus(status: NodeStatus): void {
         if (!this.#isNodeEnabled) {
             status = {
@@ -88,7 +123,9 @@ export default class Status<T extends BaseNode = BaseNode> {
         this.node.status(status);
     }
 
-    public set(status: NodeStatus = {}): void {
+    // Only `EventsStatus` knows of the connection and standing problems
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    public set(status: NodeStatus = {}, _options?: StatusOptions): void {
         if (this.#isNodeEnabled) {
             this.lastStatus = status;
         }
@@ -96,53 +133,49 @@ export default class Status<T extends BaseNode = BaseNode> {
         this.updateStatus(status);
     }
 
-    public setText(text = ''): void {
-        this.set({ text });
+    public setText(text = '', options?: StatusOptions): void {
+        this.set({ text }, options);
     }
 
     public setError(
         text: i18nKeyandParams = 'home-assistant.status.error',
     ): void {
-        this.set({
-            fill: StatusColor.Red,
-            shape: StatusShape.Ring,
-            text: this.translateText(text),
-        });
+        this.set(this.createErrorStatus(text));
     }
 
     public setFailed(
         text: i18nKeyandParams = 'home-assistant.status.failed',
     ): void {
-        this.set({
-            fill: StatusColor.Red,
-            shape: StatusShape.Ring,
-            text: this.translateText(text),
-        });
+        this.set(this.createErrorStatus(text));
     }
 
     public setSending(
         text: i18nKeyandParams = 'home-assistant.status.sending',
+        options?: StatusOptions,
     ): void {
-        this.set({
-            fill: StatusColor.Yellow,
-            shape: StatusShape.Dot,
-            text: this.translateText(text),
-        });
+        this.set(
+            {
+                fill: StatusColor.Yellow,
+                shape: StatusShape.Dot,
+                text: this.translateText(text),
+            },
+            options,
+        );
     }
 
     public setSuccess(
         text: i18nKeyandParams = 'home-assistant.status.success',
+        options?: StatusOptions,
     ): void {
-        this.set({
-            fill: StatusColor.Green,
-            shape: StatusShape.Dot,
-            text: this.translateText(text),
-        });
+        this.set(this.createSuccessStatus(text), options);
     }
 
-    /** Home Assistant accepted the registration of the node or its entity */
     public setRegistered(): void {
         this.setSuccess('home-assistant.status.registered');
+    }
+
+    public setRegistrationFailed(text: i18nKeyandParams): void {
+        this.setFailed(text);
     }
 
     public setWaiting(text: i18nKeyandParams): void {
