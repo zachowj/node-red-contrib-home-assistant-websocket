@@ -19,6 +19,7 @@ import Websocket, {
 import EditorContext from '../../../src/nodes/config-server/EditorContext';
 import { HassEntityRegistryEntry } from '../../../src/types/home-assistant';
 import { ServerNode } from '../../../src/types/nodes';
+import { replaceStates } from '../../helpers/replaceStates';
 
 function entity(id: string, state: string) {
     return { entity_id: id, state, attributes: { list: [1] } };
@@ -70,7 +71,7 @@ describe('Websocket state access', function () {
             'sensor.a': entity('sensor.a', 'on'),
             'sensor.b': entity('sensor.b', 'on'),
         } as unknown as HassEntityStates;
-        websocket.onClientStates(initialStates);
+        replaceStates(websocket, initialStates);
         const before = websocket.getStates();
 
         for (const [id, state] of [
@@ -86,7 +87,8 @@ describe('Websocket state access', function () {
 
         expect(initialStates['sensor.a'].state).toBe('on');
         expect(initialStates['sensor.b'].state).toBe('on');
-        expect(before).toBe(initialStates);
+        expect(before).toEqual(initialStates);
+        expect(before).not.toBe(initialStates);
         expect(websocket.getState('sensor.a')?.state).toBe('unavailable');
         expect(websocket.getState('sensor.b')?.state).toBe('off');
         const after = websocket.getStates();
@@ -132,7 +134,7 @@ describe('Websocket state access', function () {
             'sensor.a': entity('sensor.a', 'on'),
             'sensor.b': entity('sensor.b', 'on'),
         } as unknown as HassEntityStates;
-        websocket.onClientStates(first);
+        replaceStates(websocket, first);
         websocket.onClientEvents({
             event_type: 'state_changed',
             data: {
@@ -152,9 +154,9 @@ describe('Websocket state access', function () {
         const replacement = {
             'sensor.a': entity('sensor.a', 'idle'),
         } as unknown as HassEntityStates;
-        websocket.onClientStates(replacement);
+        replaceStates(websocket, replacement);
 
-        expect(websocket.getStates()).toBe(replacement);
+        expect(websocket.getStates()).toEqual(replacement);
         expect(received).toHaveBeenLastCalledWith(replacement);
         expect(websocket.getState('sensor.a')?.state).toBe('idle');
         expect(websocket.getState('sensor.b')).toBeUndefined();
@@ -204,7 +206,7 @@ describe('Websocket state access', function () {
             'sensor.a': entity('sensor.a', 'off'),
         } as unknown as HassEntityStates;
 
-        websocket.onClientStates(initialStates);
+        replaceStates(websocket, initialStates);
         websocket.onClientEvents({
             event_type: 'state_changed',
             data: {
@@ -219,7 +221,7 @@ describe('Websocket state access', function () {
         );
         expect(initialStates['sensor.a'].state).toBe('on');
 
-        websocket.onClientStates(updatedStates);
+        replaceStates(websocket, updatedStates);
 
         expect(editorContext).toBeInstanceOf(EditorContext);
         expect(contextSet).toHaveBeenLastCalledWith(
