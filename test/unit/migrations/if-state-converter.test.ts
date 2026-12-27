@@ -1,4 +1,7 @@
-import { ifStateToConditions } from '@ha-websocket/migrations/common/conditions/ifStateToConditions';
+import {
+    comparisonToCondition,
+    ifStateToConditions,
+} from '@ha-websocket/migrations/common/conditions/ifStateToConditions';
 import { describe, expect, it } from 'vitest';
 
 const check = {
@@ -188,4 +191,41 @@ describe('If State converter', function () {
             );
         },
     );
+});
+
+describe('comparisonToCondition', function () {
+    const comparison = {
+        property: 'attributes.brightness',
+        operator: 'is',
+        value: '',
+        valueType: 'str',
+    };
+    const leafOn = (operator: string, values: unknown[]) => ({
+        condition: 'trigger_entity',
+        state: 'new',
+        property: 'attributes.brightness',
+        operator,
+        values,
+    });
+
+    it('should test the given property', function () {
+        expect(
+            comparisonToCondition({ ...comparison, operator: '>', value: '5' }),
+        ).toStrictEqual(leafOn('gt', [{ value: '5', valueType: 'str' }]));
+    });
+
+    it('should keep a blank value as a comparison', function () {
+        expect(comparisonToCondition(comparison)).toStrictEqual(
+            leafOn('is', [{ value: '', valueType: 'str' }]),
+        );
+    });
+
+    it('should add the cast it is given', function () {
+        expect(
+            comparisonToCondition({ ...comparison, cast: 'number' }),
+        ).toStrictEqual({
+            ...leafOn('is', [{ value: '', valueType: 'str' }]),
+            cast: 'number',
+        });
+    });
 });

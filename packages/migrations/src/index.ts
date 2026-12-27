@@ -1,3 +1,4 @@
+export { comparisonToCondition } from './common/conditions/ifStateToConditions';
 export * from './common/conditions/types';
 export * from './common/const';
 export * from './const';
