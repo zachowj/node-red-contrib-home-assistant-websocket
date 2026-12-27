@@ -19,6 +19,8 @@ install Node-RED see [here](https://nodered.org/docs/getting-started/installatio
 - [Node-RED](https://nodered.org/) v4.0.0+
 - [Home Assistant](https://home-assistant.io) v2024.3+
 
+See [supported versions](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/getting-started.html#supported-versions) for when these minimums can change.
+
 ### Installation
 
 Install via Node-RED Manage Palette

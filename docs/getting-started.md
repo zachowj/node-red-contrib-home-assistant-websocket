@@ -12,6 +12,21 @@ Ensure you have Node-RED installed and running. If not, follow the [installation
 - [Node-RED](https://nodered.org/): v4.0.0+
 - [Home Assistant](https://home-assistant.io): v2024.3+
 
+### Supported Versions
+
+Only the latest release of these nodes gets fixes. There are no backports to older releases.
+
+A **minor** release can raise the minimum version of Node.js, Node-RED, Home Assistant or the [custom integration](https://github.com/zachowj/hass-node-red). This isn't treated as a breaking change, and every raised minimum is listed in the release notes.
+
+- **Node.js and Node-RED:** a major version is only dropped after its end of life. The minimum within a supported major version can be raised at any time, for example to Node.js 22.12.
+- **Home Assistant:** the minimum is only raised to a version released at least 12 months earlier.
+- **Custom integration:** a node or feature can need a newer version of the integration. The other nodes keep working with an older one.
+
+A change needs a **major** release if, after you update and upgrade your flows, a deployed flow behaves differently or has to be edited by hand. There are two exceptions, which can arrive in a minor or patch release:
+
+- Bug fixes, even if a flow relied on the bug.
+- Changes needed because Home Assistant removed or changed something. These are listed in the release notes.
+
 ## Installation
 
 ### Using the Palette Manager
