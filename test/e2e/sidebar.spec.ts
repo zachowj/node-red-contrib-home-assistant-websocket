@@ -1,0 +1,617 @@
+import { expect, Page } from '@playwright/test';
+
+import { SERVER_ID } from './env';
+import {
+    expectTrayClosed,
+    exportNode,
+    loadEditor,
+    publishIssues,
+    recordComms,
+    test,
+    watchErrors,
+} from './helpers/editor';
+import { issueButtons, openSidebar, sidebar } from './helpers/sidebar';
+
+declare const RED: any;
+
+const STORAGE_TITLE = 'Home Assistant Context storage';
+const DIAGNOSTICS_TITLE = 'Environment data';
+const UPGRADE_TITLE = 'Update Home Assistant Nodes';
+
+/** What the server tells about its context stores. */
+const storeInfo = (selectedStore = 'memory') => ({
+    stores: ['memory', 'file'],
+    selectedStore,
+    defaultStore: 'memory',
+    ready: true,
+    failed: false,
+    legacyImported: false,
+    migrationNotificationPending: false,
+    migrationPending: false,
+    persistenceConfirmed: true,
+    persistentStores: ['file'],
+    acknowledgedStores: [],
+    confirmableStores: [],
+});
+
+// One Node-RED serves every test, so none of them may save to it. It also
+// keeps the startup notice about storage off the page.
+test.beforeEach(async ({ page }) => {
+    let selectedStore: string | undefined;
+    await page.route('**/homeassistant/storage', (route) => {
+        if (route.request().method() === 'POST') {
+            selectedStore = route.request().postDataJSON().store;
+        }
+        return route.fulfill({ json: storeInfo(selectedStore) });
+    });
+});
+
+const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
+
+/** Imports nodes onto a flow; config nodes go with any flow. */
+const importNodes = (page: Page, flow: string, nodes: object[]) =>
+    page.evaluate(
+        ({ flow, nodes }) => {
+            RED.workspaces.show(flow);
+            RED.nodes.import(nodes, { generateIds: false });
+        },
+        { flow, nodes },
+    );
+
+/** The node is on the open flow and scrolled into view. */
+async function expectRevealed(page: Page, flow: string, id: string) {
+    await expect
+        .poll(() => page.evaluate(() => RED.workspaces.active()))
+        .toBe(flow);
+    await expect(
+        page.locator(`#red-ui-workspace-chart [id="${id}"]`),
+    ).toBeInViewport();
+}
+
+test.describe('sidebar lists', () => {
+    test('show the configs, sorted, with their use counts', async ({
+        editor,
+    }) => {
+        await importNodes(editor, 'flow-switch', [
+            { id: 'garage', type: 'ha-device-config', name: 'Garage' },
+            { id: 'attic', type: 'ha-device-config', name: 'Attic' },
+            ...['one', 'two'].map((id) => ({
+                id,
+                type: 'ha-entity-config',
+                name: id,
+                version: 7,
+                server: SERVER_ID,
+                deviceConfig: 'garage',
+                entityType: 'switch',
+                haConfig: [],
+            })),
+        ]);
+        const { row, rows, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        for (const name of ['Server', 'Entity', 'Device', 'Issues'] as const) {
+            await expect(rows(name)).toHaveCount(0);
+        }
+
+        // Opening a section leaves the others as they are
+        await toggle('Server');
+        await toggle('Device');
+        await expect(rows('Server')).toHaveText([
+            /^Home Assistant\s*\d+$/,
+            /^Other server\s*1$/,
+            /^Round-trip Home Assistant\s*0$/,
+        ]);
+        await expect(rows('Device')).toHaveText([
+            /^Attic\s*0$/,
+            /^Garage\s*2$/,
+        ]);
+
+        await toggle('Server');
+        await expect(rows('Server')).toHaveCount(0);
+        await expect(row('Device', 'Garage')).toBeVisible();
+    });
+
+    test('open a config from its name', async ({ editor }) => {
+        const { row, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Entity');
+        await row('Entity', 'Options config')
+            .getByText('Options config')
+            .click();
+        await expect(editor.locator('#node-config-input-name')).toHaveValue(
+            'Options config',
+        );
+    });
+
+    test('search for the users of a config from its count', async ({
+        editor,
+    }) => {
+        const { row, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Entity');
+        await row('Entity', 'Options config')
+            .getByText('1', { exact: true })
+            .click();
+        await expect(
+            editor.getByRole('textbox', { name: 'search your flows' }),
+        ).toHaveValue('select-options');
+    });
+
+    test('filter the entity configs by type', async ({ editor }) => {
+        const { row, toggle, typeFilter } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Entity');
+        const sensor = row('Entity', 'sensor-entity name');
+        const binarySensor = row('Entity', 'binary-sensor-entity name');
+        const button = row('Entity', 'button-entity name');
+
+        await typeFilter.selectOption('sensor');
+        await expect(sensor).toBeVisible();
+        await expect(binarySensor).toBeHidden();
+        await expect(button).toBeHidden();
+
+        await typeFilter.selectOption('button');
+        await expect(sensor).toBeHidden();
+        await expect(button).toBeVisible();
+
+        // The first choice is all types
+        await typeFilter.selectOption({ index: 0 });
+        await expect(sensor).toBeVisible();
+        await expect(binarySensor).toBeVisible();
+        await expect(button).toBeVisible();
+    });
+});
+
+test.describe('sidebar issues', () => {
+    const ISSUES = [
+        {
+            nodeId: 'action-default',
+            messages: ['Entity light.gone', 'Area attic'],
+            hide: false,
+        },
+        // Below the fold of another flow
+        { nodeId: 'events-state-tree', messages: ['Label x'], hide: false },
+        { nodeId: 'tag-lists', messages: ['Tag old'], hide: true },
+    ];
+
+    async function openIssues(page: Page) {
+        const view = sidebar(page);
+        await publishIssues(page, ISSUES);
+        await openSidebar(page);
+        await view.toggle('Issues');
+        const issue = (name: string) => view.row('Issues', name);
+        return { ...view, issue };
+    }
+
+    test('are listed with their messages', async ({ editor }) => {
+        const { issue, section } = await openIssues(editor);
+        await expect(issue('default').getByRole('listitem')).toHaveText([
+            'Entity light.gone',
+            'Area attic',
+        ]);
+        await expect(issue('condition tree').getByRole('listitem')).toHaveText([
+            'Label x',
+        ]);
+
+        await publishIssues(editor, []);
+        await expect(section('Issues')).toContainText('No issues found');
+        await expect(issue('default')).toHaveCount(0);
+    });
+
+    test('reveal their node', async ({ editor }) => {
+        const { issue } = await openIssues(editor);
+        await issueButtons(issue('condition tree')).find.click();
+        await expectRevealed(editor, 'flow-events-state', 'events-state-tree');
+    });
+
+    test('open the editor of their node', async ({ editor }) => {
+        const { issue } = await openIssues(editor);
+        await issueButtons(issue('default')).edit.click();
+        await expect(editor.locator('#node-input-name')).toHaveValue('default');
+        await editor.locator('#node-dialog-cancel').click();
+        await expectTrayClosed(editor);
+    });
+
+    test('hide and show with the checkbox', async ({ editor }) => {
+        const { issue, showHidden } = await openIssues(editor);
+        await expect(showHidden).toBeChecked();
+        await expect(issue('tag-lists')).toBeVisible();
+
+        await showHidden.uncheck();
+        await expect(issue('tag-lists')).toBeHidden();
+        await expect(issue('default')).toBeVisible();
+
+        await showHidden.check();
+        await expect(issue('tag-lists')).toBeVisible();
+    });
+
+    test('can be hidden', async ({ editor }) => {
+        await editor.route('**/homeassistant/issues/hidden', (route) =>
+            route.fulfill({ status: 200 }),
+        );
+        const { issue, showHidden } = await openIssues(editor);
+        await showHidden.uncheck();
+        const request = editor.waitForRequest('**/homeassistant/issues/hidden');
+        await issueButtons(issue('default')).hide.click();
+        expect((await request).method()).toBe('POST');
+        expect((await request).postDataJSON()).toEqual({
+            issue: 'action-default',
+        });
+        await expect(
+            editor.getByText('Issue action-default hidden'),
+        ).toBeVisible();
+
+        // The server then sends the list again. The checkbox keeps its state
+        await publishIssues(
+            editor,
+            ISSUES.map((issue) => ({ ...issue, hide: true })),
+        );
+        await expect(issue('default')).toBeHidden();
+        await showHidden.check();
+        await expect(issue('default')).toBeVisible();
+    });
+
+    for (const [name, status, message] of [
+        ['the server fails', 500, 'Failed to hide issue action-default'],
+        ['there is no response', 0, 'No response from server'],
+        ['the request is refused', 403, 'Unexpected error (403)'],
+    ] as const) {
+        test(`stay listed when ${name}`, async ({ editor }) => {
+            await editor.route('**/homeassistant/issues/hidden', (route) =>
+                status ? route.fulfill({ status }) : route.abort(),
+            );
+            const { issue, showHidden } = await openIssues(editor);
+            await showHidden.uncheck();
+            await issueButtons(issue('default')).hide.click();
+            await expect(editor.getByText(message)).toBeVisible();
+            await expect(issue('default')).toBeVisible();
+        });
+    }
+
+    test('are counted in the header, which opens the list', async ({
+        editor,
+    }) => {
+        const { issueCount, row } = sidebar(editor);
+        const listed = row('Issues', 'default');
+        await publishIssues(editor, ISSUES);
+        // Hidden nodes don't count
+        await expect(issueCount).toHaveText(/^\s*2\s*$/);
+
+        await issueCount.click();
+        await expect(listed).toBeVisible();
+        // A second click leaves the section open
+        await issueCount.click();
+        await expect(listed).toBeVisible();
+
+        await publishIssues(
+            editor,
+            ISSUES.map((issue) => ({ ...issue, hide: true })),
+        );
+        await expect(issueCount).toBeHidden();
+        await publishIssues(editor, ISSUES.slice(0, 1));
+        await expect(issueCount).toHaveText(/^\s*1\s*$/);
+        await publishIssues(editor, []);
+        await expect(issueCount).toBeHidden();
+    });
+});
+
+test.describe('diagnostics dialog', () => {
+    test('shows the data, copies it and closes', async ({
+        editor,
+        context,
+    }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await openSidebar(editor);
+        await sidebar(editor).diagnosticsButton.click();
+        const diagnostics = dialog(editor, DIAGNOSTICS_TITLE);
+        const data = diagnostics.getByRole('textbox');
+        await expect(data).toHaveValue(/Node-RED version: \d/);
+        const text = await data.inputValue();
+        await diagnostics
+            .getByRole('button', { name: 'Copy to clipboard' })
+            .click();
+        await expect(diagnostics).toBeHidden();
+        await expect(editor.getByText('Copied!')).toBeVisible();
+        expect(
+            await editor.evaluate(() => navigator.clipboard.readText()),
+        ).toBe(text);
+
+        await sidebar(editor).diagnosticsButton.click();
+        await diagnostics.getByRole('button', { name: 'Close' }).click();
+        await expect(diagnostics).toBeHidden();
+    });
+
+    test('says when the data cannot be loaded', async ({ editor }) => {
+        await editor.route('**/homeassistant/diagnostics', (route) =>
+            route.fulfill({ status: 500 }),
+        );
+        await openSidebar(editor);
+        await sidebar(editor).diagnosticsButton.click();
+        await expect(
+            dialog(editor, DIAGNOSTICS_TITLE).getByRole('textbox'),
+        ).toHaveValue('Failed to fetch data');
+    });
+});
+
+async function openStorage(page: Page) {
+    await openSidebar(page);
+    await sidebar(page).storageButton.click();
+    const storage = dialog(page, STORAGE_TITLE);
+    const select = storage.getByRole('combobox', { name: 'Store' });
+    await expect(select).toBeEnabled();
+    return {
+        storage,
+        select,
+        save: storage.getByRole('button', { name: 'Save' }),
+        cancel: storage.getByRole('button', { name: 'Cancel' }),
+    };
+}
+
+test.describe('context storage dialog', () => {
+    test('lists the stores and saves the chosen one', async ({ editor }) => {
+        const { storage, select, save } = await openStorage(editor);
+        await expect(select.getByRole('option')).toHaveText([
+            'memory (default)',
+            'file',
+        ]);
+        await expect(select).toHaveValue('memory');
+        await expect(storage).toContainText('otherwise, they reset');
+        await select.selectOption('file');
+        await expect(storage).toContainText('across restarts');
+
+        const questions: string[] = [];
+        editor.once('dialog', (question) => {
+            questions.push(question.message());
+            return question.accept();
+        });
+        const request = editor.waitForRequest(
+            (request) => request.method() === 'POST',
+        );
+        await save.click();
+        expect((await request).url()).toMatch(/\/homeassistant\/storage$/);
+        expect((await request).postDataJSON()).toEqual({
+            store: 'file',
+            persistentAcknowledged: false,
+        });
+        expect(questions).toEqual([
+            expect.stringContaining('Copy current Home Assistant data'),
+        ]);
+        await expect(editor.getByText('Context store updated.')).toBeVisible();
+        await expect(storage).toBeHidden();
+
+        const reopened = await openStorage(editor);
+        await expect(reopened.select).toHaveValue('file');
+    });
+
+    test('stays open when a save fails', async ({ editor }) => {
+        const { storage, select, save } = await openStorage(editor);
+        await editor.route('**/homeassistant/storage', (route) =>
+            route.fulfill({ status: 500 }),
+        );
+        await select.selectOption('file');
+        editor.once('dialog', (question) => question.accept());
+        await save.click();
+        await expect(storage.getByRole('status')).toHaveText(
+            'Unable to change the context store.',
+        );
+        await expect(select).toBeEnabled();
+        await expect(select).toHaveValue('file');
+    });
+
+    test('saves nothing when declined or cancelled', async ({ editor }) => {
+        const posts: string[] = [];
+        editor.on('request', (request) => {
+            if (
+                request.method() === 'POST' &&
+                request.url().includes('/homeassistant/')
+            ) {
+                posts.push(request.url());
+            }
+        });
+        const { storage, select, save, cancel } = await openStorage(editor);
+        await select.selectOption('file');
+        editor.once('dialog', (question) => question.dismiss());
+        await save.click();
+        await expect(storage).toBeVisible();
+        await cancel.click();
+        await expect(storage).toBeHidden();
+
+        const reopened = await openStorage(editor);
+        await expect(reopened.select).toHaveValue('memory');
+        expect(posts).toEqual([]);
+    });
+});
+
+/** Adds three outdated nodes, on two flows and one a config node. */
+async function importOldNodes(page: Page) {
+    await importNodes(page, 'flow-switch', [
+        {
+            id: 'old-action',
+            type: 'api-call-service',
+            z: 'flow-switch',
+            name: 'Old action',
+            version: 8,
+            server: SERVER_ID,
+            x: 200,
+            y: 2000,
+            wires: [[]],
+        },
+        {
+            id: 'old-config',
+            type: 'ha-entity-config',
+            name: 'Old config',
+            version: 6,
+            server: SERVER_ID,
+            deviceConfig: '',
+            entityType: 'switch',
+            haConfig: [],
+        },
+    ]);
+    // A type of node that is replaced by another
+    await importNodes(page, 'flow-tag', [
+        {
+            id: 'old-sensor',
+            type: 'ha-entity',
+            z: 'flow-tag',
+            name: 'Old sensor',
+            version: 3,
+            server: SERVER_ID,
+            entityType: 'sensor',
+            config: [],
+            state: 'payload',
+            stateType: 'msg',
+            attributes: [],
+            x: 200,
+            y: 200,
+            wires: [[]],
+        },
+    ]);
+}
+
+const upgradeButton = (page: Page) =>
+    page.getByRole('button', { name: 'Update HA Nodes' });
+
+async function openUpgrade(page: Page) {
+    await importOldNodes(page);
+    await upgradeButton(page).click();
+    const upgrade = dialog(page, UPGRADE_TITLE);
+    await expect(upgrade).toBeVisible();
+    return upgrade;
+}
+
+test.describe('upgrade dialog', () => {
+    test('lists the outdated nodes by flow', async ({ editor }) => {
+        await expect(upgradeButton(editor)).toBeHidden();
+        const upgrade = await openUpgrade(editor);
+        await expect(upgradeButton(editor)).toContainText('(3)');
+        await expect(upgrade).toContainText(
+            /switch\s*Old action\s*action\s*tag\s*Old sensor\s*entity\s*→ sensor\s*Configuration nodes\s*Old config/,
+        );
+        await expect(upgrade.getByRole('listitem')).toHaveCount(3);
+        await expect(
+            upgrade.getByRole('button', { name: 'Update Nodes' }),
+        ).toBeFocused();
+
+        await upgrade.getByRole('button', { name: 'Cancel' }).click();
+        await expect(upgrade).toBeHidden();
+        await expect(upgradeButton(editor)).toContainText('(3)');
+        expect(await exportNode(editor, 'old-action')).toMatchObject({
+            version: 8,
+        });
+    });
+
+    test('reveals a node from its row', async ({ editor }) => {
+        const upgrade = await openUpgrade(editor);
+        await upgrade.getByText('Old action').click();
+        await expect(upgrade).toBeHidden();
+        await expectRevealed(editor, 'flow-switch', 'old-action');
+    });
+
+    test('upgrades the nodes', async ({ editor }) => {
+        const upgrade = await openUpgrade(editor);
+        await upgrade.getByRole('button', { name: 'Update Nodes' }).click();
+        await expect(upgrade).toBeHidden();
+        await expect(
+            editor.getByText('Home Assistant nodes have been updated.'),
+        ).toBeVisible();
+        await expect(upgradeButton(editor)).toBeHidden();
+        expect(await exportNode(editor, 'old-action')).toMatchObject({
+            version: 9,
+        });
+        expect(await exportNode(editor, 'old-config')).toMatchObject({
+            version: 7,
+        });
+        expect(
+            await editor.evaluate(() => {
+                const types: string[] = [];
+                RED.nodes.eachNode((node: any) => {
+                    if (node.name === 'Old sensor') types.push(node.type);
+                });
+                return types;
+            }),
+        ).toEqual(['ha-sensor']);
+    });
+});
+
+test.describe('dialog keys', () => {
+    const importDialog = (page: Page) => dialog(page, 'Import nodes');
+
+    async function openDiagnostics(page: Page) {
+        await openSidebar(page);
+        await sidebar(page).diagnosticsButton.click();
+        const diagnostics = dialog(page, DIAGNOSTICS_TITLE);
+        await expect(diagnostics).toBeVisible();
+        return diagnostics;
+    }
+
+    async function openStorageAndFocus(page: Page) {
+        const { storage, select } = await openStorage(page);
+        await select.focus();
+        return storage;
+    }
+
+    for (const [name, open] of [
+        ['diagnostics', openDiagnostics],
+        ['context storage', openStorageAndFocus],
+        ['upgrade', openUpgrade],
+    ] as const) {
+        test(`Escape closes the ${name} dialog`, async ({ page }) => {
+            const errors = watchErrors(page);
+            await recordComms(page);
+            await loadEditor(page);
+            const opened = await open(page);
+            await page.keyboard.press('Escape');
+            await expect(opened).toBeHidden();
+            await expect(importDialog(page)).toBeHidden();
+
+            // Node-RED's shortcuts work again
+            await page.keyboard.press('Control+i');
+            await expect(importDialog(page)).toBeVisible();
+
+            // The jQuery UI dialogs that are removed on close leave the key
+            // event with a target outside the page, which Node-RED trips over
+            expect(
+                errors.filter((error) => !error.includes("reading 'nodeName'")),
+            ).toEqual([]);
+        });
+    }
+
+    for (const [name, open, close] of [
+        ['diagnostics', openDiagnostics, 'Close'],
+        ['context storage', openStorageAndFocus, 'Cancel'],
+    ] as const) {
+        test(`Node-RED ignores keys in the ${name} dialog`, async ({
+            editor,
+        }) => {
+            const opened = await open(editor);
+            await editor.keyboard.press('Control+i');
+            await expect(opened).toBeVisible();
+            await expect(importDialog(editor)).toBeHidden();
+
+            await opened.getByRole('button', { name: close }).click();
+            await editor.keyboard.press('Control+i');
+            await expect(importDialog(editor)).toBeVisible();
+        });
+    }
+
+    // Known gaps. Once a dialog closes its gap, its test here fails for passing:
+    // drop the `.fail`
+    test.fail(
+        'Node-RED ignores keys in the upgrade dialog',
+        async ({ editor }) => {
+            await openUpgrade(editor);
+            await editor.keyboard.press('Control+i');
+            await expect(importDialog(editor)).toBeHidden();
+        },
+    );
+
+    // It opens with the focus on a checkbox that it then hides, which leaves
+    // the focus outside the dialog
+    test.fail(
+        'Escape closes the context storage dialog before anything in it is focused',
+        async ({ editor }) => {
+            const { storage } = await openStorage(editor);
+            await editor.keyboard.press('Escape');
+            await expect(storage).toBeHidden();
+        },
+    );
+});
