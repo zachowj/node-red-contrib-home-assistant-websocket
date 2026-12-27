@@ -13,6 +13,7 @@ corepack enable pnpm    # first time only
 pnpm install
 ./scripts/setup.sh      # first time only: creates ./.node-red for `pnpm dev`
 pnpm build              # node build.mjs build -> dist/
+pnpm locales:merge      # regenerate locales/en-US/index.json from every locale.json
 pnpm dev                # watch + Node-RED at :1880, browser-sync reload at :3000
 pnpm test               # vitest --run (all tests); failures are appended to test-logs/vitest-failures.log
 pnpm vitest run test/unit/nodes/action          # one directory
@@ -50,7 +51,9 @@ Before writing or reviewing code, read `CODING_STANDARDS.md`: the rules for edit
 - **Server (Node.js)**: `src/index.ts` is the Node-RED entry point (`dist/index.js`). It registers every node type from a `Record<NodeType, ...>` map and creates HTTP admin routes (`src/routes.ts`). Compiled with `tsconfig.json`, which excludes all editor code.
 - **Editor (browser)**: `src/editor.ts` imports each node's `editor.ts` / `editor/index.ts` plus shared editor code in `src/editor/`. Compiled with `tsconfig.editor.json`; no Node APIs. It uses the DOM and the lib components; jQuery is only in `src/editor/node-red/`, the functions for what Node-RED offers only through jQuery (ADR 0008).
 
-`build.mjs` (esbuild, Sass, cheerio, markdown-it) bundles the editor JS, compiles each node's `editor.scss`, merges each node's `editor.html` and `locale.json`, and **renders `docs/node/<doc>.md` into the node's in-editor help panel**. The `nodeMap` in `build.mjs` maps each node directory to its doc file and Node-RED type string (e.g. `action` -> `api-call-service`, `events-state` -> `server-state-changed`). Directory names and Node-RED type names often differ; the source of truth is `NodeType` in `packages/migrations/src/const.ts`.
+`build.mjs` (esbuild, Sass, cheerio, markdown-it) bundles the editor JS, compiles each node's `editor.scss`, merges each node's `editor.html`, and **renders `docs/node/<doc>.md` into the node's in-editor help panel**. The `nodeMap` in `build.mjs` maps each node directory to its doc file and Node-RED type string (e.g. `action` -> `api-call-service`, `events-state` -> `server-state-changed`). Directory names and Node-RED type names often differ; the source of truth is `NodeType` in `packages/migrations/src/const.ts`.
+
+English text is edited only in the `locale.json` files beside the code. `locales/en-US/index.json` is generated from them (`agents/adr/0009`): after changing one, run `pnpm locales:merge` and commit the result. `pnpm dev` does this by itself; `pnpm build` ships the committed file.
 
 ### Adding or changing a node
 

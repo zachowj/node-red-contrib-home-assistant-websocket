@@ -33,6 +33,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 ## Docs and commits
 
+- **Edit English text in a `locale.json`, never in `locales/en-US/index.json`,** which is generated: run `pnpm locales:merge` and commit both.
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
 - **Give a change users can see its own `fix` or `feat` commit**, also when it comes up during a refactor. A `refactor` commit is left out of the release notes.

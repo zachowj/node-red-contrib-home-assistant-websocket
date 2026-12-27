@@ -12,13 +12,13 @@ import htmlMinifier from 'html-minifier';
 import markdownIt from 'markdown-it';
 import markdownitContainer from 'markdown-it-container';
 import markdownitInlineComments from 'markdown-it-inline-comments';
-import mergeJson from 'merge-json';
 import { createRequire } from 'module';
 import path from 'path';
 import postcss from 'postcss';
 import * as sass from 'sass';
 
 import { includeSnippets } from './scripts/include-snippets.mjs';
+import { writeEnglishFile } from './scripts/merge-locales.mjs';
 
 // Constants
 const DOCS_URL =
@@ -446,20 +446,10 @@ const copyLocales = async () => {
     await copyFiles(LOCALES_DIR, `${DIST_DIR}/locales`);
 };
 
-const buildLocales = async () => {
-    const localeFiles = await fastGlob([
-        `${SRC_DIR}/**/locale.json`,
-        `${EDITOR_COMPONENTS_SRC_DIR}/**/locale.json`,
-    ]);
-    const mergedLocales = await localeFiles.reduce(async (accPromise, file) => {
-        const acc = await accPromise;
-        const content = JSON.parse(await fs.readFile(file, 'utf-8'));
-        return mergeJson.merge(acc, content);
-    }, Promise.resolve({}));
-
-    const outputPath = path.join(DIST_DIR, 'locales', 'en-US', 'index.json');
-    await fs.mkdir(path.dirname(outputPath), { recursive: true });
-    await fs.writeFile(outputPath, JSON.stringify(mergedLocales));
+// Only in dev: a build ships the committed English file as it is
+const updateLocales = async () => {
+    await writeEnglishFile(import.meta.dirname);
+    await copyLocales();
 };
 
 let nodeRedProcess;
@@ -564,7 +554,7 @@ const startDevServer = () => {
                         invalidateCache(['scss']);
                     }
                     if (filePath.endsWith('locale.json')) {
-                        await buildLocales();
+                        await updateLocales();
                     } else if (/\.(ts|css)$/.test(filePath)) {
                         await buildEditorFiles();
                     } else {
@@ -597,7 +587,7 @@ const startDevServer = () => {
                     // Pass only the changed icon files
                     await copyIcons([filePath]);
                 } else if (filePath.endsWith('locale.json')) {
-                    await buildLocales();
+                    await updateLocales();
                 } else if (filePath.endsWith('.md')) {
                     invalidateCache(['markdown']);
                     await buildEditorFiles();
@@ -661,7 +651,6 @@ const buildAll = async () => {
         { name: 'Source Files', task: buildSourceFiles },
         { name: 'Icons', task: copyIcons },
         { name: 'Locales', task: copyLocales },
-        { name: 'Merged Locales', task: buildLocales },
     ];
 
     await Promise.all(
@@ -682,6 +671,8 @@ const buildAll = async () => {
 
 const start = async () => {
     console.time('Total Start Time'); // Start total start time logging
+    // The watcher misses a locale.json changed while dev wasn't running
+    await writeEnglishFile(import.meta.dirname);
     await buildAll();
     startDevServer();
     console.timeEnd('Total Start Time'); // End total start time logging

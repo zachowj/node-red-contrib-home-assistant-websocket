@@ -2,6 +2,8 @@ import { lstatSync, readdirSync, readFileSync } from 'fs';
 import { join, relative } from 'path';
 import { describe, expect, it } from 'vitest';
 
+import { ENGLISH_FILE, mergeLocales } from '../../scripts/merge-locales.mjs';
+
 const root = process.cwd();
 const keyPattern =
     /['"`]((?:home-assistant|ha-[a-z0-9-]+|homeassistant)\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+)['"`]/g;
@@ -73,5 +75,16 @@ describe('translation keys', function () {
         }
 
         expect(missing).toEqual([]);
+    });
+});
+
+describe('committed English file', function () {
+    it('matches what the locale.json files merge into', async function () {
+        const committed = readFileSync(join(root, ENGLISH_FILE), 'utf8');
+
+        expect(
+            committed === (await mergeLocales(root)),
+            `${ENGLISH_FILE} is out of date: run \`pnpm locales:merge\``,
+        ).toBe(true);
     });
 });

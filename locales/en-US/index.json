@@ -1,0 +1,1379 @@
+{
+  "editor-components": {
+    "common": {
+      "add": "Add",
+      "cancel": "Cancel",
+      "done": "Done",
+      "remove": "Remove"
+    },
+    "menu": {
+      "addCast": "Add cast",
+      "copy": "Copy",
+      "cut": "Cut",
+      "delete": "Delete",
+      "deleteAll": "Delete all",
+      "duplicate": "Duplicate",
+      "more": "More options",
+      "paste": "Paste",
+      "pasteUnsupported": "Not supported by this node"
+    },
+    "list": {
+      "dragHandle": "Drag to reorder, or press Alt+Up or Alt+Down",
+      "empty": "No items",
+      "moved": "Moved to position __position__ of __count__"
+    },
+    "outputProperties": {
+      "property": "Property",
+      "title": "Output properties",
+      "value": "Value"
+    },
+    "picker": {
+      "add": "Add",
+      "addArea": "Add area",
+      "addDevice": "Add device",
+      "addEntity": "Add entity",
+      "addFloor": "Add floor",
+      "addLabel": "Add label",
+      "clear": "Clear",
+      "copy": "Copy ID",
+      "empty": "No items available.",
+      "name": "Picker",
+      "notFound": "not found on this server",
+      "remove": "Remove __name__",
+      "results": "Results: __count__",
+      "search": "Search",
+      "use": "Use “__value__”"
+    },
+    "combobox": {
+      "results": "Results: __count__"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (unavailable)",
+      "expand": "Expand editor",
+      "editCredential": "Edit credential",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "type": {
+        "str": "string",
+        "num": "number",
+        "bool": "boolean",
+        "json": "JSON",
+        "re": "regular expression",
+        "date": "timestamp",
+        "jsonata": "expression",
+        "bin": "buffer",
+        "env": "env variable",
+        "cred": "credential",
+        "node": "node",
+        "conf-types": "config node"
+      },
+      "date": {
+        "ms": "milliseconds since epoch",
+        "object": "JavaScript Date Object"
+      },
+      "error": {
+        "number": "Invalid number",
+        "json": "Invalid JSON",
+        "expression": "Invalid expression",
+        "property": "Invalid property expression",
+        "format": "Invalid format",
+        "value": "Invalid value"
+      }
+    },
+    "targets": {
+      "addMenu": "Add target",
+      "menuEmpty": "No targets available for this action",
+      "add": {
+        "entity": "Add entity",
+        "device": "Add device",
+        "area": "Add area",
+        "floor": "Add floor",
+        "label": "Add label",
+        "substring": "Add substring",
+        "regex": "Add regex"
+      },
+      "kind": {
+        "entity": "Entity",
+        "device": "Device",
+        "area": "Area",
+        "floor": "Floor",
+        "label": "Label",
+        "substring": "Substring",
+        "regex": "Regex"
+      },
+      "matches": "Matching entities: __count__",
+      "noMatches": "No matches found"
+    },
+    "conditions": {
+      "addCondition": "+ Add Condition",
+      "addGroup": "+ Add Group",
+      "addValue": "+ Add Value",
+      "cast": {
+        "raw": "none",
+        "string": "string",
+        "number": "number",
+        "boolean": "boolean",
+        "ha_boolean": "HA boolean"
+      },
+      "dragToMove": "Drag to move",
+      "empty": "No conditions. Add a condition or group below.",
+      "field": {
+        "cast": "Cast",
+        "entity": "Entity",
+        "expression": "Expression",
+        "operator": "Operator",
+        "property": "Property",
+        "value": "Value",
+        "values": "Values"
+      },
+      "group": {
+        "and": "AND",
+        "not": "NOT",
+        "operator": "Group operator",
+        "or": "OR"
+      },
+      "operator": {
+        "is": "is",
+        "is_not": "is not",
+        "gt": "greater than",
+        "gte": "greater than or equal",
+        "lt": "less than",
+        "lte": "less than or equal",
+        "between": "between",
+        "in": "in",
+        "not_in": "not in",
+        "contains": "contains",
+        "starts_with": "starts with",
+        "ends_with": "ends with",
+        "regex": "regex",
+        "is_true": "is true",
+        "is_false": "is false"
+      },
+      "removeValue": "Remove value",
+      "type": {
+        "context": "Context",
+        "entity": "Entity State",
+        "jsonata": "JSONata"
+      }
+    },
+    "fieldForm": {
+      "include": "Include __name__",
+      "requiredMark": "(required)",
+      "unsupported": "Not supported by the current targets",
+      "setInData": "Set in Data",
+      "problem": {
+        "required": "Required",
+        "value": "Sends __value__, which this field can't show. Change the field to replace it, or untick it to stop sending it.",
+        "valueRequired": "Sends __value__, which this field can't show. Change the field to replace it.",
+        "text": "Sends __value__ as text, not as a list. Change the field to replace it, or untick it to stop sending it.",
+        "textRequired": "Sends __value__ as text, not as a list. Change the field to replace it.",
+        "number": "Sends __value__ as a number, not as text. Change the field to replace it, or untick it to stop sending it.",
+        "numberRequired": "Sends __value__ as a number, not as text. Change the field to replace it.",
+        "boolean": "Sends __value__ as a boolean, not as text. Change the field to replace it, or untick it to stop sending it.",
+        "booleanRequired": "Sends __value__ as a boolean, not as text. Change the field to replace it.",
+        "color": "Sends __value__, which is not an RGB colour. Change the field to replace it, or untick it to stop sending it.",
+        "colorRequired": "Sends __value__, which is not an RGB colour. Change the field to replace it.",
+        "fixed": "Sends __value__, which this field can't show. Untick it to stop sending it, or choose another source to replace it.",
+        "fixedRequired": "Sends __value__, which this field can't show. Choose another source to replace it.",
+        "expression": "Invalid expression",
+        "range": "Home Assistant may reject a value outside the allowed range",
+        "negative": "Home Assistant may reject a negative duration here",
+        "option": "Home Assistant may reject a value that is not among the options",
+        "structured": "Not valid JSON: fix it, or Home Assistant gets this text as it is",
+        "mediaId": "Home Assistant may reject media without a content ID",
+        "mediaType": "Home Assistant may reject media without a content type"
+      },
+      "mediaReadOnly": "This value can't be edited here and is sent as it is",
+      "unit": {
+        "label": "Unit",
+        "days": "days",
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds",
+        "milliseconds": "milliseconds"
+      },
+      "mediaContentId": "Media content ID",
+      "mediaContentType": "Media content type",
+      "durationAmount": "Amount",
+      "durationMixed": "Stored as __value__. Type an amount to replace it.",
+      "colorPicker": "Pick a colour",
+      "source": {
+        "label": "Source",
+        "value": "Fixed value",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global.",
+        "env": "env variable",
+        "jsonata": "JSONata"
+      }
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "cannot_connect": "Cannot connect to Home Assistant server",
+      "condition_entity_not_found": "Condition entity __entity_id__ not found",
+      "connection_lost": "connection lost",
+      "hass_host_required": "Base URL not set in server config",
+      "integration_not_loaded": "Integration not loaded",
+      "invalid_auth": "Invalid access token for WebSocket",
+      "invalid_available": "Available value \"__value__\" is invalid; expected a boolean (true/false, yes/no, on/off, enable/disable, 0/1)",
+      "invalid_regex": "Invalid regex: __regex__",
+      "invalid_state": "Invalid state",
+      "state_not_finite": "State __value__ is not a finite number",
+      "companion_version_required": "Available needs Node-RED Companion __min_version__ or higher (connected: __version__). Upgrade the companion, or set Available to constant true.",
+      "no_connection": "No connection to Home Assistant",
+      "pattern_not_matched": "Pattern not matched",
+      "unknown_error": "Unknown error",
+      "unrecognized_error": "Unrecognized error: __error__",
+      "user_not_admin": "User required to have admin privileges in Home Assistant",
+      "ha_version_not_supported": "Home Assistant version __version__ is not supported, please upgrade to __min_version__ or higher",
+      "required": "Required"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "Device __device_id__ not found",
+        "entity_id_target_data": "Entity ID '__entity_id__' should be in the data, not the targets, for the selected action. The call will fail if the action takes a single entity.",
+        "entity_not_found": "Entity __entity_id__ not found",
+        "failed_to_hide": "Failed to hide issue __issue_id__",
+        "invalid_action": "Action __action__ not found",
+        "issue_hidden": "Issue __issue_id__ hidden",
+        "no-response": "No response from server",
+        "tag_not_found": "Tag __tag_id__ not found",
+        "target_area_not_found": "Target area __area_id__ not found",
+        "target_device_not_found": "Target device __device_id__ not found",
+        "target_entity_not_found": "Target entity __entity_id__ not found",
+        "target_floor_not_found": "Target floor __floor_id__ not found",
+        "target_label_not_found": "Target label __label_id__ not found",
+        "tooltip_description": "Home Assistant nodes with issues",
+        "unexpected": "Unexpected error (__status__) __message__",
+        "zone_not_found": "Zone __zone_id__ not found"
+      }
+    },
+    "status": {
+      "companion_version": "companion version",
+      "connected": "connected",
+      "connecting": "connecting",
+      "disabled": "DISABLED",
+      "disconnected": "disconnected",
+      "error": "error",
+      "error_registering": "error registering",
+      "failed": "failed",
+      "invalid_input": "invalid input",
+      "jsonata_error": "JSONata error",
+      "no_connection": "no connection",
+      "off": "off",
+      "on": "on",
+      "pressed": "pressed",
+      "received": "received",
+      "registered": "registered",
+      "running": "running",
+      "saved_not_sent": "saved, not sent",
+      "sending": "sending",
+      "state_change": "state change",
+      "success": "success",
+      "triggered": "triggered",
+      "unavailable": "Unavailable",
+      "updated": "updated",
+      "validation_error": "validation error",
+      "waiting_for_integration": "waiting for integration (__count__ queued)"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "as boolean",
+          "ha_boolean": "as Home Assistant Boolean",
+          "number": "as number",
+          "string": "as string"
+        }
+      }
+    },
+    "ui": {
+      "integration_alert": {
+        "diagnostics_link": "Include diagnostics when asking for help",
+        "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
+        "installation_link": "Installation steps",
+        "no_entity_config": "Select an entity config for this node or create one.",
+        "no_server": "Select a Home Assistant server for this node.",
+        "not_loaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
+        "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration.",
+        "update_link": "Node-RED Companion releases"
+      },
+      "migrations": {
+        "adds_entity_config": "+ entity config",
+        "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
+        "button_cancel": "Cancel",
+        "button_label": "Update HA Nodes",
+        "button_ok": "Update Nodes",
+        "config_nodes": "Configuration nodes",
+        "message": "This will update all Home Assistant nodes to the current schema. Updating is not required for the nodes to function.\nNodes with yellow labels need to be updated before they can be edited.",
+        "not_updated": "Home Assistant nodes left unchanged:",
+        "newer_release": "From a newer release, left unchanged",
+        "node_schema_updated": "Node schema has been updated.",
+        "shared_entity": "These nodes were converted inside a subflow. Home Assistant gets a new entity for each, shared by all instances of the subflow:",
+        "title": "Update Home Assistant Nodes",
+        "warning": "It is recommended to back up your flows before updating all Home Assistant nodes."
+      },
+      "no_data": "No data from Home Assistant yet: deploy the server config or check the connection",
+      "notifications": {
+        "attention": "Attention"
+      },
+      "text": {
+        "discord": "Join Discord",
+        "discussions": "Github Discussions",
+        "documentation": "Documentation",
+        "looking_for_help": "Looking for help?"
+      }
+    },
+    "conditions": {
+      "fail": "conditions fail",
+      "label": "Conditions",
+      "node_entity": "Node entity",
+      "pass": "conditions pass",
+      "property": "Property"
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Home Assistant Context storage",
+        "label": "Store",
+        "default": "default",
+        "warning": "Some Home Assistant nodes save enabled states, last entity values, and hidden issue settings so they can restore them after a Node-RED restart. Choose a persistent context store to preserve these values; otherwise, they reset on restart.",
+        "persistence_warning": "Some Home Assistant nodes rely on saved enabled states and last entity values to restore their behavior after Node-RED restarts. Choose a persistent context store to preserve these values; otherwise, they reset.",
+        "persistence_warning_title": "Home Assistant Data Persistence",
+        "migration_pending_title": "Home Assistant Data Migration",
+        "migration_pending": "Your Home Assistant integration data was loaded from a temporary storage location that will be lost when Node-RED restarts. To preserve your Home Assistant automation states, entity values, and settings, configure a persistent context store. The migration will automatically retry after each restart until you select a persistent filesystem store.",
+        "choose_store": "Choose storage",
+        "ignore": "Ignore for now",
+        "read_setup_guide": "Read setup guide",
+        "persistent_warning": "The selected local filesystem store preserves saved Home Assistant node data across restarts. Writes may still be buffered and delayed.",
+        "context_docs": "Home Assistant context storage setup and example",
+        "waiting": "Waiting for a Home Assistant node before storage can be initialized.",
+        "failed": "Storage could not be initialized. Select an available store and restart Node-RED; data could not be copied from the previous store.",
+        "unavailable": "unavailable",
+        "confirm": "Copy current Home Assistant data to this store? Existing Home Assistant data in the destination will be replaced.",
+        "confirm_persistence": "I confirm this custom context store persists data across Node-RED restarts.",
+        "confirm_persistence_help": "Only confirm this if the store or its provider guarantees data is retained across restarts. Memory stores cannot be marked persistent.",
+        "save": "Save",
+        "cancel": "Cancel",
+        "failed_fetch": "Unable to load context stores.",
+        "failed_save": "Unable to change the context store.",
+        "saved": "Context store updated.",
+        "migration_completed": "Existing Home Assistant data was imported into the configured persistent context store.",
+        "migration_notification_failed": "Unable to acknowledge the Home Assistant storage migration notification."
+      },
+      "diagnostics": {
+        "close": "Close",
+        "copied": "Copied!",
+        "copy": "Copy to clipboard",
+        "environment_data": "Environment data",
+        "failed_fetch": "Failed to fetch data",
+        "fetching_data": "Fetching data..."
+      },
+      "stacks": {
+        "device": "Device",
+        "entity": "Entity",
+        "information": "Information",
+        "issues": "Issues",
+        "no_issues": "No issues found",
+        "server": "Server"
+      },
+      "issues": {
+        "show_hidden": "Show Hidden",
+        "open_editor": "Open Editor",
+        "hide_issue": "Hide",
+        "show_issue": "Show",
+        "find_node": "Find in Workspace"
+      }
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "The expression in Data assigns a variable, which another value may read.",
+      "button": "Convert to fields",
+      "nothing": "No key in Data can move into an action field.",
+      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
+      "parseJsonata": "Data isn't a valid JSONata expression."
+    },
+    "error": {
+      "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",
+      "field_read_failed": "Could not read action field __field__: __error__",
+      "invalid_action_format": "Invalid action format: __action__",
+      "invalid_entity_id": "Invalid entity ID format",
+      "invalid_data_source": "__source__ must be an object",
+      "invalid_json": "Invalid JSON: __json__",
+      "invalid_merge_context": "Invalid merge context: __context__",
+      "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
+    },
+    "import": {
+      "button": "Import from Home Assistant",
+      "cancel": "Cancel",
+      "close": "Close",
+      "done": "Imported. Where each key went:",
+      "error": {
+        "empty": "Paste an action step first.",
+        "invalid": "The text is neither valid YAML nor valid JSON.",
+        "no_action": "The step has no action. Add an action: or service: key.",
+        "not_a_step": "Expected one action step, not a plain value.",
+        "not_one_step": "Paste exactly one action step. A list is accepted only with one step."
+      },
+      "help": "Paste one action step copied from a Home Assistant automation or script, as YAML or JSON.",
+      "import": "Import",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
+      "replace_button": "Replace",
+      "summary": {
+        "data": "Data",
+        "fields": "Action fields",
+        "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
+        "moved": "Moved to targets",
+        "skipped": "Not imported",
+        "targets": "Targets"
+      },
+      "title": "Import from Home Assistant"
+    },
+    "label": {
+      "action": "Action",
+      "advanced": "Advanced",
+      "alternate_tags": "Use alternate template tags for the data override",
+      "block_input_overrides": "Block input overrides",
+      "data": "Data override",
+      "documentation": "Documentation for __action__",
+      "merge_context": "Merge context",
+      "name": "Name",
+      "queue": "Queue",
+      "queue_option": {
+        "queue_all": "all messages",
+        "queue_first": "first message only",
+        "queue_last": "last message only",
+        "queue_none": "don't queue messages"
+      },
+      "server": "Server",
+      "show_debug": "Show debug information",
+      "targets": "Targets"
+    },
+    "status": {
+      "action_called": "__domain__.__service__ called"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTP request requires a valid path.",
+      "requires_type": "A WebSocket request requires a 'type' property in the data object."
+    },
+    "label": {
+      "data": "Data",
+      "method": "Method",
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "name": "Name",
+      "parameters": "Parameters",
+      "path": "Path",
+      "protocol": "Protocol",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "Return",
+      "response_type_option": {
+        "arraybuffer": "a binary buffer",
+        "json": "a parsed JSON object",
+        "text": "a UTF-8 string"
+      },
+      "server": "Server",
+      "show_debug": "Show debug information"
+    },
+    "status": {
+      "method_called": "__method__ called"
+    }
+  },
+  "ha-binary-sensor": {
+    "error": {
+      "api_error": "API error",
+      "integration_not_loaded": "Integration not loaded/enabled",
+      "invalid_state": "State must be defined",
+      "no_connection": "Sensor update attempted without connection to server"
+    },
+    "label": {
+      "attribute_key": "Attribute key",
+      "attribute_value": "Value",
+      "entity_config": "Entity config",
+      "input_override": "Input Override",
+      "input_override_option": {
+        "allow": "allow",
+        "block": "block",
+        "merge": "merge"
+      },
+      "name": "Name",
+      "resend": "Resend state, attributes, and available",
+      "state": "State",
+      "available": "Available",
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "listen": "listen for changes",
+        "set": "set value"
+      }
+    }
+  },
+  "ha-button": {
+    "label": {
+      "entity_config": "Entity Config",
+      "name": "Name"
+    }
+  },
+  "config-server": {
+    "errors": {
+      "empty_base_url": "Home Assistant base URL needs to be set",
+      "invalid_base_url": "Invalid base URL for Home Assistant: [__url__]",
+      "invalid_protocol": "Home Assistant base URL needs to begin with http:// or https://",
+      "no_server_selected": "No server selected and deployed.",
+      "server_deploy": "Deploy a valid server config for autocomplete to show results."
+    },
+    "label": {
+      "accept_all_certs": "Accept Unauthorized SSL Certificates",
+      "access_token": "Access token",
+      "area_selector": "Area Selector",
+      "base_url": "Base URL",
+      "cache_autocomplete_results": "Cache autocomplete results",
+      "config_settings": "Config Settings",
+      "connection_settings": "Connection Settings",
+      "date_option": {
+        "hidden": "hidden",
+        "long": "long",
+        "numeric": "numeric",
+        "short": "short",
+        "two_digit": "2-digit"
+      },
+      "day": "Day",
+      "delay_connection_attempts": "Delay connection attempts",
+      "device_selector": "Device Selector",
+      "enable_global_context_store": "Enable global context store",
+      "enable_heartbeat": "Enable heartbeat",
+      "entity_selector": "Entity Selector",
+      "heartbeat_interval": "Heartbeat interval",
+      "hour_cycle": "Hour cycle",
+      "hour_cycle_option": {
+        "12_hour_format": "12-hour format",
+        "24_hour_format": "24-hour format",
+        "default": "default"
+      },
+      "id_selector": "ID Selector",
+      "month": "Month",
+      "name": "Name",
+      "seconds": "Seconds",
+      "selector_option": {
+        "friendly_name": "friendly name",
+        "id": "id"
+      },
+      "separator": "Separator",
+      "state_boolean_list": "State boolean",
+      "status_title": "Status date format",
+      "time_format": "Time format",
+      "time_format_option": {
+        "hour_min": "hours and minutes",
+        "hour_min_sec": "hours, minutes and seconds",
+        "hour_min_sec_ms": "hours, minutes, seconds and milliseconds"
+      },
+      "ui_settings": "UI Settings",
+      "using_add_on": "Using the Home Assistant Add-on",
+      "year": "Year"
+    },
+    "status": {
+      "connected": "connected",
+      "connecting": "connecting",
+      "disabled": "DISABLED",
+      "disconnected": "disconnected",
+      "error": "error",
+      "registered": "registered",
+      "running": "running",
+      "triggered": "triggered"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "Block Input Overrides",
+      "entity_id": "Entity ID",
+      "for": "For",
+      "for_option": {
+        "days": "days",
+        "hours": "hours",
+        "milliseconds": "milliseconds",
+        "minutes": "minutes",
+        "seconds": "seconds"
+      },
+      "for_units": "For units",
+      "name": "Name",
+      "server": "Server"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "name": "Name",
+      "manufacturer": "Manufacturer",
+      "model": "Model",
+      "hw_version": "Hardware Version",
+      "sw_version": "Software Version"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "Failed to fetch capabilities for device: __event__",
+      "failed_to_fetch_triggers": "Failed to fetch triggers.",
+      "failed_to_fetch_actions": "Failed to fetch actions.",
+      "invalid_device_config": "Invalid config for device trigger",
+      "invalid_device_type": "Invalid device type: __type__",
+      "report": "Report",
+      "unknown_field_type": "Unknown field type: __type__"
+    },
+    "label": {
+      "action": "Action",
+      "device": "Device",
+      "hours": "hours",
+      "minutes": "minutes",
+      "name": "Name",
+      "seconds": "seconds",
+      "server": "Server",
+      "trigger": "Trigger",
+      "type": "Type"
+    },
+    "ui": {
+      "no_area": "No Area"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "Current value, changed at runtime:",
+        "device_class": "Device class",
+        "device_class_options": {
+          "apparent_power": "apparent power",
+          "aqi": "aqi",
+          "area": "area",
+          "atmospheric_pressure": "atmospheric pressure",
+          "battery": "battery",
+          "battery_charging": "battery charging",
+          "blood_glucose_concentration": "blood glucose concentration",
+          "carbon_dioxide": "carbon dioxide",
+          "carbon_monoxide": "carbon monoxide",
+          "co": "co",
+          "conductivity": "conductivity",
+          "cold": "cold",
+          "connectivity": "connectivity",
+          "current": "current",
+          "data_rate": "data rate",
+          "data_size": "data size",
+          "date": "date",
+          "distance": "distance",
+          "door": "door",
+          "duration": "duration",
+          "energy": "energy",
+          "energy_storage": "energy storage",
+          "enum": "enum",
+          "frequency": "frequency",
+          "garage_door": "garage door",
+          "glass_break": "glass break",
+          "gas": "gas",
+          "heat": "heat",
+          "humidity": "humidity",
+          "illuminance": "illuminance",
+          "irradiance": "irradiance",
+          "light": "light",
+          "lock": "lock",
+          "moisture": "moisture",
+          "monetary": "monetary",
+          "motion": "motion",
+          "moving": "moving",
+          "nitrogen_dioxide": "nitrogen dioxide",
+          "nitrogen_monoxide": "nitrogen monoxide",
+          "nitrous_oxide": "nitrous oxide",
+          "occupancy": "occupancy",
+          "opening": "opening",
+          "outlet": "outlet",
+          "ozone": "ozone",
+          "plug": "plug",
+          "pm1": "pm1",
+          "pm10": "pm10",
+          "pm25": "pm25",
+          "potential_hydrogen": "potential hydrogen",
+          "power": "power",
+          "power_factor": "power factor",
+          "precipitation": "precipitation",
+          "precipitation_intensity": "precipitation intensity",
+          "presence": "presence",
+          "pressure": "pressure",
+          "problem": "problem",
+          "reactive_power": "reactive power",
+          "restart": "restart",
+          "running": "running",
+          "safety": "safety",
+          "signal_strength": "signal strength",
+          "smoke": "smoke",
+          "sound": "sound",
+          "sound_pressure": "sound pressure",
+          "speed": "speed",
+          "sulphur_dioxide": "sulfur dioxide",
+          "switch": "switch",
+          "tamper": "tamper",
+          "temperature": "temperature",
+          "temperature_delta": "temperature delta",
+          "timestamp": "timestamp",
+          "update": "update",
+          "vibration": "vibration",
+          "volatile_organic_compounds": "volatile organic compounds",
+          "volatile_organic_compounds_parts": "volatile organic compounds parts",
+          "voltage": "voltage",
+          "volume": "volume",
+          "volume_flow_rate": "volume flow rate",
+          "volume_storage": "volume storage",
+          "water": "water",
+          "weight": "weight",
+          "wind_speed": "wind speed",
+          "window": "window"
+        },
+        "entity_category": "Category",
+        "entity_category_options": {
+          "config": "config",
+          "diagnostic": "diagnostic"
+        },
+        "entity_picture": "Entity picture",
+        "icon": "Icon",
+        "last_reset": "Last reset",
+        "max_length": "Max length",
+        "max_value": "Max value",
+        "min_length": "Min length",
+        "min_value": "Min value",
+        "mode": "Mode",
+        "mode_options": {
+          "auto": "auto",
+          "box": "box",
+          "password": "password",
+          "slider": "slider",
+          "text": "text"
+        },
+        "name": "Friendly name",
+        "object_id": "Entity ID",
+        "object_id_companion_alert": "Entity ID needs Node-RED custom integration __version__ or newer. Older versions ignore it.",
+        "object_id_help": "Used only when the entity is first created in Home Assistant. Rename existing entities in Home Assistant.",
+        "option": "Option",
+        "options": "Options",
+        "pattern": "Pattern",
+        "state_class": "State class",
+        "state_class_options": {
+          "measurement": "measurement",
+          "total": "total",
+          "total_increasing": "total increasing"
+        },
+        "step_value": "Step",
+        "unit_of_measurement": "Unit of measurement"
+      }
+    },
+    "label": {
+      "device": "Device",
+      "name": "Name",
+      "persist_config": "Keep runtime config changes in context",
+      "resend": "Resend state, attributes, and available",
+      "server": "Server",
+      "show_debug": "Show debug information",
+      "type": "Type",
+      "type_hint": "The type can't be changed once the config is added.",
+      "type_option": {
+        "binary_sensor": "binary sensor",
+        "button": "button",
+        "number": "number",
+        "select": "select",
+        "sensor": "sensor",
+        "switch": "switch",
+        "text": "text",
+        "time": "time"
+      }
+    }
+  },
+  "ha-entity": {
+    "label": {
+      "debug": "Show Debug Information",
+      "input_override": "Input Override",
+      "name": "Name",
+      "on_state_change": "Output on state change",
+      "output_location": "Output Location",
+      "payload": "Payload",
+      "server": "Server",
+      "state": "State",
+      "type": "Type"
+    },
+    "retired": {
+      "editor": "The Entity node is retired and does nothing. Convert it with <b>Update HA Nodes</b> in the toolbar, then deploy.",
+      "log": "The Entity node is retired and does nothing. Convert it with \"Update HA Nodes\" in the editor and deploy, or with the Scrubber: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "retired: convert this node"
+    }
+  },
+  "server-events": {
+    "alert": "Alert",
+    "alert_message": "Leaving Event Type empty and listening for all events may overload the WebSocket message queue.",
+    "error": {
+      "invalid_json": "Event data is not valid JSON"
+    },
+    "label": {
+      "event_data": "Event data",
+      "event_type": "Event type",
+      "name": "Name",
+      "output_only_after_running": "Output only after Home Assistant is running",
+      "server": "Server"
+    },
+    "placeholder": {
+      "all_events": "leave empty for all events"
+    }
+  },
+  "ha-events-calendar": {
+    "error": {
+      "event_type_required": "eventType is required in node configuration",
+      "retrieval": "calendar items could not be retrieved from entity_id \"__entity__\", __error__"
+    },
+    "label": {
+      "end": "End",
+      "entityId": "Calendar",
+      "eventType": "Relative To",
+      "filter": "Filter",
+      "hours": "hours",
+      "minutes": "minutes",
+      "name": "Name",
+      "offset": "Offset",
+      "offsetUnits": "Offset units",
+      "seconds": "seconds",
+      "server": "Server",
+      "start": "Start"
+    },
+    "status": {
+      "fetch_failed": "calendar fetch failed (attempt __attempt__/__max_attempts__), retrying in __delay__s",
+      "fetch_max_failed": "calendar fetch failed (max retries): __error_message__",
+      "queued-multi": "queued __count__ upcoming events",
+      "queued-none": "no events in the next __minutes__ minutes",
+      "queued-one": "queued 1 upcoming event",
+      "sent": "__summary__ sent"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "entity_required": "An entity is required",
+      "invalid_for": "Invalid config value for 'for': \"__for__\" (type: __type__)"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "Triggering entity",
+        "state": "State",
+        "state_option": {
+          "new": "current",
+          "old": "previous"
+        },
+        "property": "Property"
+      },
+      "entities": "Entities",
+      "entity": "Entity",
+      "entity_option": {
+        "exact": "exact",
+        "list": "list",
+        "regex": "regex",
+        "substring": "substring"
+      },
+      "for": "For",
+      "for_option": {
+        "days": "days",
+        "hours": "hours",
+        "milliseconds": "milliseconds",
+        "minutes": "minutes",
+        "seconds": "seconds"
+      },
+      "for_units": "For units",
+      "ignore_current_state_unavailable": "Current state is unavailable",
+      "ignore_current_state_unknown": "Current state is unknown",
+      "ignore_prev_state_null": "Previous state doesn't exist",
+      "ignore_prev_state_unavailable": "Previous state is unavailable",
+      "ignore_prev_state_unknown": "Previous state is unknown",
+      "ignore_state_change_event_when": "Ignore state change event when:",
+      "name": "Name",
+      "output_on_connect": "Output on Connect",
+      "output_only_on_state_change": "Current state equals previous state",
+      "server": "Server"
+    }
+  },
+  "ha-fire-event": {
+    "label": {
+      "data": "Data",
+      "event": "Event",
+      "name": "Name",
+      "server": "Server"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "Max number of results",
+      "name": "Name",
+      "output_location": "Output location",
+      "output_type": "Output Type",
+      "output_type_option": {
+        "array": "array",
+        "count": "count",
+        "random": "random",
+        "split": "split"
+      },
+      "send_empty_results": "Send empty results",
+      "server": "Server",
+      "operator": "Operator",
+      "value": "Value",
+      "add_rule": {
+        "area_registry": "add area",
+        "device_registry": "add device",
+        "floor_registry": "add floor",
+        "label_registry": "add label",
+        "state_object": "add entity"
+      },
+      "property": {
+        "area_registry": "Area Property",
+        "device_registry": "Device Property",
+        "floor_registry": "Floor Property",
+        "label_registry": "Label Property",
+        "state_object": "Entity Property"
+      }
+    },
+    "status": {
+      "no_results": "no results",
+      "number_of_results": "__count__ entities",
+      "number_of_random_resuls": "__count__ random"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "Invalid relative time",
+      "no_entity_ids_matched": "No entity IDs matched"
+    },
+    "label": {
+      "date_format": "dates must be in ISO format",
+      "end_date": "End date",
+      "entity_id": "Entity ID",
+      "entity_id_option": {
+        "regex": "regex",
+        "equal": "is"
+      },
+      "entity_id_type": "Entity ID type",
+      "example": "example",
+      "flatten_results": "Flatten results",
+      "in_the_last": "In the last",
+      "name": "Name",
+      "output_location": "Output location",
+      "output_type": "Output type",
+      "output_type_option": {
+        "array": "array",
+        "split": "split"
+      },
+      "server": "Server",
+      "start_date": "Start date",
+      "use_relative_time": "Use relative time"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "no_results": "no results",
+      "requesting": "requesting"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "The state is not a number",
+      "mode_not_supported": "Mode not supported"
+    },
+    "label": {
+      "available": "Available",
+      "entity_config": "Entity config",
+      "mode": "Mode",
+      "mode_option": {
+        "in": "listen for changes",
+        "out": "set value"
+      },
+      "name": "Name",
+      "value": "Value"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "could not find entity with entity ID: __entity_id__",
+      "entity_id_required": "An entity ID is required",
+      "interval_not_a_number": "Interval is not a number: __interval__",
+      "interval_too_short": "Update interval of __interval__ __units__ is less than 1 second, so polling every second instead"
+    },
+    "label": {
+      "entity_id": "Entity ID",
+      "name": "Name",
+      "output_on_change": "Output on change",
+      "output_on_connect": "Output on connect",
+      "server": "Server",
+      "update_interval": "Update Interval",
+      "update_interval_units": "Update interval units",
+      "update_interval_option": {
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds"
+      }
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "name": "Name",
+      "results": "Results",
+      "server": "Server",
+      "template": "Template"
+    },
+    "status": {
+      "requesting": "Requesting"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "Option value does not exist in the list of options",
+      "mode_not_supported": "Mode not supported"
+    },
+    "label": {
+      "available": "Available",
+      "entity_config": "Entity config",
+      "mode": "Mode",
+      "mode_option": {
+        "in": "listen for changes",
+        "out": "set value"
+      },
+      "name": "Name",
+      "value": "Value"
+    }
+  },
+  "ha-sensor": {
+    "error": {
+      "mode_not_supported": "Mode not supported"
+    },
+    "label": {
+      "available": "Available",
+      "entity_config": "Entity config",
+      "input_override": "Input Override",
+      "input_override_option": {
+        "allow": "allow",
+        "block": "block",
+        "merge": "merge"
+      },
+      "name": "Name",
+      "resend": "Resend state, attributes, and available",
+      "state": "State",
+      "attribute_key": "Attribute key",
+      "attribute_value": "Value",
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "listen": "listen for changes",
+        "set": "set value"
+      }
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "_sentence_response_id was not found in the message object"
+    },
+    "label": {
+      "fallback_response": "Fallback Response",
+      "mode": "Mode",
+      "mode_option": {
+        "response": "response",
+        "trigger": "trigger"
+      },
+      "name": "Name",
+      "response": "Response",
+      "response_type": "Response Type",
+      "response_type_option": {
+        "dynamic": "dynamic",
+        "fixed": "fixed"
+      },
+      "sentence": "Sentence",
+      "sentences": "Sentences",
+      "server": "Server",
+      "timeout": "Timeout"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "enable_input": "Enable input",
+      "entity_config": "Entity config",
+      "name": "Name",
+      "output_on_state_change": "Output on state change"
+    },
+    "status": {
+      "triggered": "triggered"
+    }
+  },
+  "ha-tag": {
+    "errors": {
+      "no_tags_found": "No tags found in Home Assistant"
+    },
+    "label": {
+      "all_tags": "ALL TAGS",
+      "device_id": "Device ID",
+      "devices": "Devices",
+      "expose_as": "Expose as",
+      "name": "Name",
+      "refresh": "Refresh",
+      "server": "Server",
+      "tag": "Tag",
+      "tags": "Tags",
+      "refresh_tag_list": "refresh tag list"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "mode_not_supported": "Mode not supported",
+      "value_null": "The value can't be null"
+    },
+    "label": {
+      "available": "Available",
+      "entity_config": "Entity config",
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "listen": "listen for changes",
+        "set": "set value"
+      },
+      "name": "Name",
+      "text": "Text"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "Time value must be in 24-hour format HH:MM[:SS]",
+      "mode_not_supported": "Mode not supported"
+    },
+    "label": {
+      "available": "Available",
+      "entity_config": "Entity config",
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "listen": "listen for changes",
+        "set": "set value"
+      },
+      "name": "Name",
+      "value": "Value"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "Date is in the past: __date__",
+      "invalid_date": "Invalid date: __date__",
+      "invalid_jsonata_payload": "Invalid JSONata sending entity state as payload",
+      "jsonata_error": "JSONata Error: __message__",
+      "no_days_selected": "No days selected",
+      "offset_nan": "Offset is not a number: __offset__"
+    },
+    "label": {
+      "entity_id": "Entity ID",
+      "friday": "Friday",
+      "ignore_past_date": "Ignore past date errors",
+      "monday": "Monday",
+      "name": "Name",
+      "offset": "Offset",
+      "offset_unit_option": {
+        "hours": "hours",
+        "minutes": "minutes",
+        "seconds": "seconds"
+      },
+      "offset_units": "Offset units",
+      "payload": "Payload",
+      "property": "Property",
+      "randomize_offset": "Randomize time within the offset",
+      "repeat_daily": "Repeat Daily",
+      "saturday": "Saturday",
+      "server": "Server",
+      "show_debug": "Show Debug Information",
+      "sunday": "Sunday",
+      "thursday": "Thursday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday"
+    },
+    "status": {
+      "error": "Error",
+      "in_the_past": "In the past",
+      "invalid_date": "Invalid date",
+      "invalid_property": "Invalid property",
+      "next_at": "Next at __nextTime__",
+      "sent": "Sent",
+      "sent_and_next": "Sent at __sentTime__ Next at __nextTime__",
+      "unavailable": "Unavailable"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "Custom output message needs to be an key/value object",
+      "entity_id_not_found": "Entity \"__entity_id__\" not found",
+      "entity_required": "An entity is required"
+    },
+    "issue": {
+      "habool_cast_state_condition": "Condition __row__: Home Assistant State Boolean doesn't work when State Type is boolean. Use \"is\" or \"is not\" with the boolean value true or false.",
+      "habool_cast_state_output": "Custom output __row__: Home Assistant State Boolean doesn't work when State Type is boolean. Use \"is\" or \"is not\" with the boolean value true or false.",
+      "habool_comparator_condition": "Condition __row__: Home Assistant State Boolean only works with \"in\" and \"not in\". Switch the comparator to one of them.",
+      "habool_comparator_output": "Custom output __row__: Home Assistant State Boolean only works with \"in\" and \"not in\". Switch the comparator to one of them."
+    },
+    "label": {
+      "comparator": "Comparator",
+      "comparator_option": {
+        "does_not_include": "not in",
+        "greater_than": ">",
+        "greater_than_or_equal_to": ">=",
+        "includes": "in",
+        "is": "is",
+        "is_not": "is not",
+        "jsonata": "JSONata",
+        "less_than": "<",
+        "less_than_or_equal_to": "<="
+      },
+      "comparator_property_value_option": {
+        "always": "always",
+        "if_prev_state": "if previous state",
+        "if_property": "if property",
+        "if_state": "if state"
+      },
+      "conditions": "Conditions",
+      "custom_outputs": "Custom outputs",
+      "enable_input": "Enable input",
+      "entity": "Entity",
+      "entity_filter_type_option": {
+        "exact": "exact",
+        "list": "list",
+        "regex": "regex",
+        "substring": "substring"
+      },
+      "message": "Message",
+      "message_value": "Message value",
+      "message_value_option": {
+        "custom": "custom message",
+        "custom_payload": "custom payload",
+        "default": "default message"
+      },
+      "name": "Name",
+      "output_on_connect": "Output on connect",
+      "property": "Property",
+      "property_type": "Property type",
+      "send_if": "Send if",
+      "server": "Server",
+      "show_debug": "Show debug information",
+      "state_type": "State Type",
+      "state_type_option": {
+        "boolean": "boolean",
+        "number": "number",
+        "string": "string"
+      },
+      "target": "Target",
+      "target_entity": "Target entity",
+      "target_type_option": {
+        "current_state": "current state",
+        "previous_state": "previous state",
+        "property": "property"
+      },
+      "target_value_option": {
+        "entity_id": "entity id",
+        "this_entity": "this entity"
+      },
+      "value": "Value"
+    },
+    "legacy": {
+      "text": "This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use Events: state for new flows.",
+      "link": "How to rebuild this node as an Events: state node"
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "The minimum (__min__) must be lower than the maximum (__max__)",
+      "reset_not_found": "There is no entity config with the ID __id__ to reset",
+      "wrong_entity_type": "\"__input__\" is only for __input_type__ entities, and this is a __type__ entity"
+    },
+    "label": {
+      "entity_config": "Entity Config",
+      "name": "Name",
+      "server": "Server"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_deprecated": "The `entityId` property is deprecated and will be removed in version 1.0. Please update your code to use the `entities` property instead.",
+      "entity_not_found": "Entity (__entityId__) could not be found",
+      "no_entities_provided": "At least one entity must be provided",
+      "not_found": "not found",
+      "invalid_timeout": "Invalid value for timeout: __timeout__"
+    },
+    "label": {
+      "block_input_overrides": "Block input overrides",
+      "check_current_state": "Check against current state",
+      "comparator_option": {
+        "does_not_include": "not in",
+        "greater_than": ">",
+        "greater_than_or_equal_to": ">=",
+        "includes": "in",
+        "is": "is",
+        "is_not": "is not",
+        "jsonata": "JSONata",
+        "less_than": "<",
+        "less_than_or_equal_to": "<="
+      },
+      "entity": "Entity",
+      "entity_filter_type_option": {
+        "exact": "exact",
+        "list": "list",
+        "regex": "regex",
+        "substring": "substring"
+      },
+      "name": "Name",
+      "server": "Server",
+      "timeout": "Timeout",
+      "timeout_units_option": {
+        "days": "days",
+        "hours": "hours",
+        "milliseconds": "milliseconds",
+        "minutes": "minutes",
+        "seconds": "seconds"
+      },
+      "wait_until": "Wait until"
+    },
+    "placeholder": {
+      "property": "property",
+      "value": "value"
+    },
+    "status": {
+      "timed_out": "timed out",
+      "true": "true",
+      "waiting": "waiting"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "Allowed Methods",
+      "get": "GET",
+      "head": "HEAD",
+      "id": "ID",
+      "name": "Name",
+      "post": "POST",
+      "put": "PUT",
+      "server": "Server"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "entities": "Entities",
+      "entity": "Entity",
+      "event": "Event",
+      "name": "Name",
+      "option": {
+        "enter": "enter",
+        "enter_or_leave": "enter or leave",
+        "leave": "leave"
+      },
+      "server": "Server",
+      "zone": "Zone",
+      "zones": "Zones"
+    }
+  }
+}
