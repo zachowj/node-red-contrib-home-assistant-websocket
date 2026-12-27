@@ -2,10 +2,8 @@ import Joi from 'joi';
 
 import { PropertySelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ComparatorService from '../../common/services/ComparatorService';
 import InputService, { NodeInputs } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
-import TransformState from '../../common/TransformState';
 import { ComparatorType, TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
@@ -116,19 +114,8 @@ export default function getEntitiesNode(
         schema: inputSchema,
     });
     const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const transformState = new TransformState(
-        serverConfigNode.config.ha_boolean,
-    );
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: controllerDeps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: controllerDeps.jsonataService,
-        transformState,
-    });
-
     // eslint-disable-next-line no-new
     new GetEntitiesController({
-        comparatorService,
         haBooleans: serverConfigNode.config.ha_boolean,
         inputService,
         node: this,
