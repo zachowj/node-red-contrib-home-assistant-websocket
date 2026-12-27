@@ -250,7 +250,7 @@ A flow with action fields imported into a release without this feature ignores t
 
 - Type: `string`
 
-Action to call
+Action to call, as `domain.service`. The older `domain` and `service` properties were removed in version 1.0: a message with one of them gives an error, unless `Block Input Overrides` is on.
 
 ### data
 

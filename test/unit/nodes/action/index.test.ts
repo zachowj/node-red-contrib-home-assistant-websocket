@@ -22,7 +22,12 @@ afterEach(async () => {
 });
 
 describe('action node', function () {
-    it('builds the action from payload.domain and payload.service', async function () {
+    it.each([
+        ['domain and service', { domain: 'light', service: 'turn_off' }],
+        ['only domain', { domain: 'light' }],
+        ['only service', { service: 'turn_off' }],
+        ['action as well', { action: 'light.turn_off', service: 'turn_off' }],
+    ])('fails a message with %s in the payload', async function (_, payload) {
         const { websocket } = createServer();
         const node = buildNode(
             actionNode,
@@ -33,16 +38,78 @@ describe('action node', function () {
             }),
         );
 
-        await sendInput(node as any, {
+        const { done, send } = await sendInput(node as any, { payload });
+
+        expect(websocket.send).not.toHaveBeenCalled();
+        expect(send).not.toHaveBeenCalled();
+        expect(done).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                message: expect.stringContaining(
+                    'Use msg.payload.action instead',
+                ),
+            }),
+        );
+    });
+
+    it('says to use payload.action when the node has no action either', async function () {
+        createServer();
+        const node = buildNode(
+            actionNode,
+            fixtureConfig('action', 'action-default', {
+                server: SERVER_ID,
+                action: '',
+                blockInputOverrides: false,
+            }),
+        );
+
+        const { done } = await sendInput(node as any, {
             payload: { domain: 'light', service: 'turn_off' },
         });
 
-        expect(websocket.send).toHaveBeenCalledWith(
-            expect.objectContaining({
-                type: 'call_service',
-                domain: 'light',
-                service: 'turn_off',
+        expect(done.mock.calls[0][0].message).toContain(
+            'Use msg.payload.action instead',
+        );
+    });
+
+    it('ignores payload.domain and payload.service with Block Input Overrides on', async function () {
+        const { websocket } = createServer();
+        const node = buildNode(
+            actionNode,
+            fixtureConfig('action', 'action-default', {
+                server: SERVER_ID,
+                action: 'switch.toggle',
+                blockInputOverrides: true,
             }),
+        );
+
+        const { done } = await sendInput(node as any, {
+            payload: { domain: 'light', service: 'turn_off' },
+        });
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(websocket.send).toHaveBeenCalledWith(
+            expect.objectContaining({ domain: 'switch', service: 'toggle' }),
+        );
+    });
+
+    it('accepts a node saved with a domain and service', async function () {
+        const { websocket } = createServer();
+        const node = buildNode(
+            actionNode,
+            fixtureConfig('action', 'action-default', {
+                server: SERVER_ID,
+                version: 8,
+                action: 'switch.toggle',
+                domain: 'switch',
+                service: 'toggle',
+                blockInputOverrides: false,
+            }),
+        );
+
+        await sendInput(node as any, { payload: {} });
+
+        expect(websocket.send).toHaveBeenCalledWith(
+            expect.objectContaining({ domain: 'switch', service: 'toggle' }),
         );
     });
 

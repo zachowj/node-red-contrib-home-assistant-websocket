@@ -2,11 +2,7 @@ import Joi from 'joi';
 
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ClientEvents from '../../common/events/ClientEvents';
-import InputService, {
-    DataSource,
-    NodeInputs,
-    ParsedMessage,
-} from '../../common/services/InputService';
+import InputService, { NodeInputs } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
@@ -43,10 +39,6 @@ export interface ActionNodeProperties extends BaseNodeProperties {
     queue: Queue;
     outputProperties: OutputProperty[];
     blockInputOverrides: boolean;
-
-    // TODO: Remove in version 1.0
-    domain?: string;
-    service?: string;
 }
 
 export interface ActionNode extends BaseNode {
@@ -67,38 +59,24 @@ const inputs: NodeInputs = {
         default: {},
     },
 
-    // deprecated
-    // TODO: Remove in version 1.0
+    // removed in 1.0, read so that the schema can reject them
     domain: {
         messageProp: 'payload.domain',
-        configProp: 'domain',
     },
     service: {
         messageProp: 'payload.service',
-        configProp: 'service',
     },
 };
 
-function transformInput(
-    this: InputService<ActionNodeProperties>,
-    parsedMessage: ParsedMessage,
-): ParsedMessage {
-    const { domain, service } = parsedMessage;
-
-    if (
-        (domain.source === DataSource.Message ||
-            service.source === DataSource.Message) &&
-        domain.value &&
-        service.value
-    ) {
-        parsedMessage.action.value = `${domain.value}.${service.value}`;
-        parsedMessage.action.source = DataSource.Transformed;
-    }
-
-    return parsedMessage;
-}
+// Ignoring these would call the configured action instead of the message's
+const removedInput = Joi.forbidden().messages({
+    'any.unknown': 'ha-action.error.domain_service_removed',
+});
 
 export const inputSchema: Joi.ObjectSchema = Joi.object({
+    // first, as only the first error is reported
+    domain: removedInput,
+    service: removedInput,
     action: Joi.string().required(),
     data: Joi.alternatives(Joi.string().allow(''), Joi.object()).required(),
     target: Joi.object().keys({
@@ -128,7 +106,6 @@ export default function actionNode(
         inputs,
         nodeConfig: this.config,
         schema: inputSchema,
-        transform: transformInput,
     });
     if (this.config.blockInputOverrides) {
         inputService.disableInputOverrides();

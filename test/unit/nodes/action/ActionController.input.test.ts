@@ -232,20 +232,6 @@ describe('ActionController action', () => {
             {},
         );
     });
-
-    it('warns once when the message uses domain and service', async () => {
-        const { callService, input, node } = setup({
-            actionSource: DataSource.Transformed,
-        });
-
-        await input();
-        await input();
-
-        expect(callService).toHaveBeenCalledTimes(2);
-        expect(node.warn).toHaveBeenCalledExactlyOnceWith(
-            'ha-action.error.domain_service_deprecated',
-        );
-    });
 });
 
 describe('ActionController entity_id in the target', () => {

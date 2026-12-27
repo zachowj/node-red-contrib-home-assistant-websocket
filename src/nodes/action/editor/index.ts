@@ -123,7 +123,7 @@ interface ActionEditorNodeProperties extends EditorNodeProperties {
     blockInputOverrides: boolean;
     actionFields: FieldValue;
 
-    // deprecated
+    // deprecated but needed for migration
     domain?: string;
     service?: string;
     target: undefined;
@@ -183,9 +183,9 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         queue: { value: 'none' },
         blockInputOverrides: { value: true },
 
-        // deprecated
-        domain: { value: '' },
-        service: { value: '' },
+        // deprecated but needed for migration
+        domain: { value: undefined },
+        service: { value: undefined },
         target: { value: undefined },
         output_location: { value: undefined },
         output_location_type: { value: undefined },
@@ -448,11 +448,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
     },
     oneditsave: function () {
         this.action = element<HaActionSelector>('ha-action').value as string;
-        // TODO: Remove with version 1.0
-        // Here so input overrides still work
-        if (this.action.indexOf('.') !== -1) {
-            [this.domain, this.service] = this.action.split('.');
-        }
 
         const list = element<HaTargetList>('target-list');
         const targets = cleanTargets(list.value, list.types);

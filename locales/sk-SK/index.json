@@ -150,7 +150,6 @@
   },
   "ha-action": {
     "error": {
-      "domain_service_deprecated": "Vstupné vlastnosti domény a služby sú zastarané a budú odstránené vo verzii 1.0. Prosím, použite namiesto toho vlastnosť akcie.",
       "entity_id_target_data": "ID entity je potrebné umiestniť do dátovej vlastnosti pre túto akciu. Prosím, pridajte ID entity do dátovej vlastnosti. Toto prestane fungovať vo verzii 1.0.",
       "invalid_action_format": "Neplatný formát akcie: __action__",
       "invalid_entity_id": "Neplatný formát ID entity",

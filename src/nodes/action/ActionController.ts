@@ -25,7 +25,6 @@ export default class ActionController extends InputOutputController<
     Provides<'data' | 'results' | 'context'>
 > {
     #queue: QueueItem[] = [];
-    #hasDeprecatedWarned = false;
     #hasDeprecatedWarnedTargetEntityId = false;
     #warnedMissingFields = new Set<string>();
 
@@ -49,15 +48,7 @@ export default class ActionController extends InputOutputController<
         );
 
         let action: string = parsedMessage.action.value;
-        // TODO: Remove in version 1.0
-        if (parsedMessage.action.source === DataSource.Transformed) {
-            if (!this.#hasDeprecatedWarned) {
-                this.#hasDeprecatedWarned = true;
-                this.node.warn(
-                    RED._('ha-action.error.domain_service_deprecated'),
-                );
-            }
-        } else if (parsedMessage.action.source === DataSource.Config) {
+        if (parsedMessage.action.source === DataSource.Config) {
             action = render(action);
         }
 
