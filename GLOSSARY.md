@@ -45,7 +45,7 @@ A node that is feature complete and gets bug fixes only, because a newer node co
 _Avoid_: deprecated, obsolete
 
 **Retired node**:
-A node type that no longer does anything: a stub that only reports an error until 1.0, then not registered. A flow upgrade converts it to a current node.
+A node type that no longer does anything: a stub that only reports an error, still registered so that a leftover one does not stop every flow. A flow upgrade converts it to a current node.
 _Avoid_: legacy node, deprecated, removed node
 
 ## Entities
