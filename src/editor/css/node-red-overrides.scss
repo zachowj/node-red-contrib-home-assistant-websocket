@@ -1,3 +1,16 @@
 .red-ui-editableList-container li:last-child {
     border-bottom: none;
 }
+
+// Node-RED spaces notification buttons with a right margin only, so buttons that
+// wrap (long or translated labels) end up touching and out of line.
+.ha-notification-wrap-buttons .ui-dialog-buttonset {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+
+    button {
+        margin: 0 !important;
+    }
+}

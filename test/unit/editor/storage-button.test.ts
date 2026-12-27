@@ -9,8 +9,16 @@ describe('storage startup notifications', () => {
         (
             message: unknown,
             options: unknown,
-        ) => { addEventListener: () => void; close: () => void }
-    >(() => ({ addEventListener: vi.fn(), close }));
+        ) => {
+            addEventListener: () => void;
+            classList: { add: () => void };
+            close: () => void;
+        }
+    >(() => ({
+        addEventListener: vi.fn(),
+        classList: { add: vi.fn() },
+        close,
+    }));
     let claimFailed: boolean;
     let alreadyClaimed: boolean;
     let data: {
