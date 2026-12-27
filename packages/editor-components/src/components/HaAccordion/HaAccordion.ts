@@ -4,6 +4,13 @@ import { live } from 'lit/directives/live.js';
 
 import { defineElement } from '../../utils/define-element.js';
 
+/**
+ * One section of a `<ha-ws-accordion>`: a header with `label`, and its content.
+ *
+ * Tag: `<ha-ws-accordion-item>`
+ *
+ * Parts: `header`, `panel`.
+ */
 export class HaWsAccordionItem extends LitElement {
     static override styles = css`
         :host {
@@ -105,14 +112,26 @@ export class HaWsAccordionItem extends LitElement {
 
     override render() {
         return html`<details ?open=${live(this.open)}>
-            <summary tabindex=${this._headerTabIndex}>${this.label}</summary>
-            <div class="panel"><slot></slot></div>
+            <summary part="header" tabindex=${this._headerTabIndex}>
+                ${this.label}
+            </summary>
+            <div class="panel" part="panel"><slot></slot></div>
         </details>`;
     }
 }
 
 defineElement('ha-ws-accordion-item', HaWsAccordionItem);
 
+/**
+ * Sections that open and close. It keeps exactly one open: the first marked
+ * `open`, or else the first. With `multiple`, each opens and closes by itself,
+ * and all can be closed.
+ *
+ * Its headers are one tab stop, or one each with `multiple`. The arrow keys,
+ * Home and End move between them.
+ *
+ * Tag: `<ha-ws-accordion>`
+ */
 export class HaWsAccordion extends LitElement {
     static override styles = css`
         :host {
@@ -123,6 +142,8 @@ export class HaWsAccordion extends LitElement {
             margin-bottom: 6px;
         }
     `;
+
+    @property({ type: Boolean, reflect: true }) multiple = false;
 
     private _activeItem?: HaWsAccordionItem;
 
@@ -143,7 +164,8 @@ export class HaWsAccordion extends LitElement {
         }
 
         event.preventDefault();
-        this._setActive(item);
+        if (this.multiple) item.open = !item.open;
+        else this._setActive(item);
     };
 
     private readonly _onKeyDown = (event: KeyboardEvent): void => {
@@ -201,6 +223,10 @@ export class HaWsAccordion extends LitElement {
 
     private _syncItems(): void {
         const items = this._items();
+        if (this.multiple) {
+            for (const item of items) item.setHeaderTabIndex(0);
+            return;
+        }
         if (items.length === 0) {
             this._activeItem = undefined;
             return;
@@ -237,3 +263,10 @@ export class HaWsAccordion extends LitElement {
 }
 
 defineElement('ha-ws-accordion', HaWsAccordion);
+
+declare global {
+    interface HTMLElementTagNameMap {
+        'ha-ws-accordion': HaWsAccordion;
+        'ha-ws-accordion-item': HaWsAccordionItem;
+    }
+}

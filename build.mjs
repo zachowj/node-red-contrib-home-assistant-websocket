@@ -27,7 +27,6 @@ const DOCS_DIR = 'docs';
 const DIST_DIR = 'dist';
 const ICONS_DIR = 'icons';
 const LOCALES_DIR = 'locales';
-const RESOURCES_DIR = 'resources';
 const SNIPPETS_DIR = `${DOCS_DIR}/.vuepress/snippets`;
 const SRC_DIR = 'src';
 const EDITOR_COMPONENTS_SRC_DIR = 'packages/editor-components/src';
@@ -35,10 +34,6 @@ const MIGRATIONS_SRC_DIR = 'packages/migrations/src';
 // The one server file that is bundled: it pulls in the migrations package,
 // which the published package doesn't ship as a dependency
 const BUNDLED_SOURCE_FILE = `${SRC_DIR}/helpers/migrate.ts`;
-const RESOURCE_PATH = 'resources/node-red-contrib-home-assistant-websocket';
-const RESOURCE_FILES = [
-    `<script src="${RESOURCE_PATH}/handlebars.min-v4.7.8.js"></script>`,
-];
 
 // NodeMap key is the directory name of the node, doc is the markdown file name (without .md), type is the Node-RED node type
 const nodeMap = {
@@ -84,9 +79,6 @@ const buildCache = {
     scss: null,
     html: null,
     markdown: null,
-    sidebar: null,
-    sidebarToolbar: null,
-    handlebars: null,
 };
 
 const require = createRequire(import.meta.url);
@@ -179,29 +171,6 @@ const buildMarkdown = async (isDevMode) => {
 
     buildCache.markdown = await Promise.all(markdownPromises);
     return buildCache.markdown;
-};
-
-const buildSidebarCached = async () => {
-    if (buildCache.sidebar) return buildCache.sidebar;
-    buildCache.sidebar = await buildSidebar();
-    return buildCache.sidebar;
-};
-
-const buildSidebarToolbarCached = async () => {
-    if (buildCache.sidebarToolbar) return buildCache.sidebarToolbar;
-    buildCache.sidebarToolbar = await buildSidebarToolbar();
-    return buildCache.sidebarToolbar;
-};
-
-const buildHandlebarsCached = async () => {
-    if (buildCache.handlebars) return buildCache.handlebars;
-
-    const handlebarsFiles = await fastGlob([`${SRC_DIR}/**/*.handlebars`]);
-    const handlebarsPromises = handlebarsFiles.map((file) =>
-        buildHandlebars(file),
-    );
-    buildCache.handlebars = await Promise.all(handlebarsPromises);
-    return buildCache.handlebars;
 };
 
 // Utility Functions
@@ -378,15 +347,7 @@ const buildEditorFiles = async () => {
     runTypeCheck(tsconfigPath);
 
     // Build all components in parallel, using cache when available
-    const [
-        css,
-        js,
-        html,
-        markdown,
-        sidebar,
-        sidebarToolbar,
-        handlebars,
-    ] = await Promise.all([
+    const [css, js, html, markdown] = await Promise.all([
         buildScss(),
         esbuild.build({
             entryPoints: [`${SRC_DIR}/editor.ts`],
@@ -403,19 +364,12 @@ const buildEditorFiles = async () => {
         }),
         buildNodeHtml(isDevMode),
         buildMarkdown(isDevMode),
-        buildSidebarCached(),
-        buildSidebarToolbarCached(),
-        buildHandlebarsCached(),
     ]);
 
     const combinedHtml = [
-        ...RESOURCE_FILES,
         css,
         ...html,
         ...markdown,
-        sidebar,
-        sidebarToolbar,
-        ...handlebars,
         `<script type="text/javascript">${js.outputFiles[0].text}</script>`,
     ].join('\n');
 
@@ -506,31 +460,6 @@ const buildLocales = async () => {
     const outputPath = path.join(DIST_DIR, 'locales', 'en-US', 'index.json');
     await fs.mkdir(path.dirname(outputPath), { recursive: true });
     await fs.writeFile(outputPath, JSON.stringify(mergedLocales));
-};
-
-const buildSidebar = async () => {
-    const html = await fs.readFile(
-        `${SRC_DIR}/editor/sidebar/index.html`,
-        'utf-8',
-    );
-    const minifiedHtml = minifyHtml(html);
-    return `<script type="text/html" data-template-name="ha_sidebar">${minifiedHtml}</script>`;
-};
-
-const buildSidebarToolbar = async () => {
-    const html = await fs.readFile(
-        `${SRC_DIR}/editor/sidebar/toolbar.html`,
-        'utf-8',
-    );
-    const minifiedHtml = minifyHtml(html);
-    return `<script type="text/html" data-template-name="ha_sidebar_toolbar">${minifiedHtml}</script>`;
-};
-
-const buildHandlebars = async (file) => {
-    const html = await fs.readFile(file, 'utf-8');
-    const minifiedHtml = minifyHtml(html);
-    const id = path.basename(file, path.extname(file));
-    return `<script type="text/html" id="handlebars-${id}" data-template-name="x-tmpl-handlebars">${minifiedHtml}</script>`;
 };
 
 let nodeRedProcess;
@@ -662,14 +591,7 @@ const startDevServer = () => {
                     invalidateCache(['scss']);
                     await buildEditorFiles();
                 } else if (filePath.endsWith('.html')) {
-                    if (filePath.includes('/editor/sidebar/')) {
-                        invalidateCache(['sidebar', 'sidebarToolbar']);
-                    } else {
-                        invalidateCache(['html']);
-                    }
-                    await buildEditorFiles();
-                } else if (filePath.endsWith('.handlebars')) {
-                    invalidateCache(['handlebars']);
+                    invalidateCache(['html']);
                     await buildEditorFiles();
                 } else if (filePath.startsWith(ICONS_DIR)) {
                     // Pass only the changed icon files
@@ -698,7 +620,6 @@ const startDevServer = () => {
     const watchPaths = [
         `${DOCS_DIR}/node`,
         ICONS_DIR,
-        RESOURCES_DIR,
         SRC_DIR,
         EDITOR_COMPONENTS_SRC_DIR,
         MIGRATIONS_SRC_DIR,
@@ -726,14 +647,7 @@ const startDevServer = () => {
 
 // Tasks
 const cleanAll = async () => {
-    invalidateCache([
-        'scss',
-        'html',
-        'markdown',
-        'sidebar',
-        'sidebarToolbar',
-        'handlebars',
-    ]);
+    invalidateCache(['scss', 'html', 'markdown']);
     await clean(DIST_DIR);
 };
 

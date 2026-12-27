@@ -1,10 +1,12 @@
+import '@ha-websocket/editor-components/components/HaIssueBadge/HaIssueBadge';
+
+import type { HaIssueBadge } from '@ha-websocket/editor-components/components/HaIssueBadge/HaIssueBadge';
 import { EditorRED } from 'node-red';
 
 import { HomeAssistantEditorEvent } from './const';
 import { i18n } from './i18n';
 
 declare const RED: EditorRED;
-declare const Handlebars: typeof import('handlebars');
 
 export interface Issue {
     color: string;
@@ -14,43 +16,34 @@ export interface Issue {
     hide: boolean;
 }
 
-const notificationBar = Handlebars.compile(
-    $('#handlebars-notification-bar').html(),
-);
 let issues: Issue[] = [];
-let notificationBarInitialized = false;
+let header: { item: HTMLLIElement; badge: HaIssueBadge } | undefined;
 
 export function getIssues(): readonly Issue[] {
     return issues;
 }
 
-let $notificationBar: JQuery<HTMLLIElement>;
-function initNotificationBar() {
-    $notificationBar = $(notificationBar({ issuesCount: issues.length }));
-    const $issues = $notificationBar
-        .find('#notification-issues')
-        .on('click', () => {
-            RED.events.emit(HomeAssistantEditorEvent.OpenIssues);
-        });
-    RED.popover.tooltip(
-        $issues,
-        i18n('home-assistant.service.issue.tooltip_description'),
-    );
+/** Adds the issue count to Node-RED's header, which is a list. */
+function addToHeader() {
+    const badge = document.createElement('ha-ws-issue-badge');
+    badge.label = i18n('home-assistant.service.issue.tooltip_description');
+    badge.addEventListener('issues-open', () => {
+        RED.events.emit(HomeAssistantEditorEvent.OpenIssues);
+    });
 
-    $notificationBar.prependTo('.red-ui-header-toolbar');
+    const item = document.createElement('li');
+    item.className = 'ha-notification';
+    item.append(badge);
+    document.querySelector('.red-ui-header-toolbar')?.prepend(item);
+    return { item, badge };
 }
 
 export function updateIssues(_: unknown, newIssues: Issue[]) {
     issues = newIssues;
     RED.events.emit(HomeAssistantEditorEvent.IssuesUpdated);
 
-    if (!notificationBarInitialized) {
-        notificationBarInitialized = true;
-        initNotificationBar();
-    }
-
-    const issueCount = issues.filter((issue) => !issue.hide).length;
-
-    $notificationBar.toggle(issueCount > 0);
-    $notificationBar.find('.ha-issue-count').text(issueCount);
+    header ??= addToHeader();
+    header.badge.count = issues.filter((issue) => !issue.hide).length;
+    // The item has its own room in the header, also around a hidden badge
+    header.item.hidden = header.badge.count === 0;
 }

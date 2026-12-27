@@ -24,10 +24,7 @@ const jqueryAllowlist = [
     'src/editor/ha.ts',
     'src/editor/haResources.ts',
     'src/editor/haserver.ts',
-    'src/editor/issues.ts',
     'src/editor/noDataAlert.ts',
-    'src/editor/sidebar/index.ts',
-    'src/editor/sidebar/stacks.ts',
     'src/editor/socialbar.ts',
     'src/editor/utils.ts',
     'src/nodes/api/editor.ts',
@@ -58,7 +55,6 @@ export default defineConfig([
         '**/dist/',
         '**/test-results/',
         '**/storybook-static/',
-        'resources/',
     ]),
     // Prettier handles formatting, so neostandard's style rules stay off.
     neostandard({ ts: true, noStyle: true, noJsx: true }),

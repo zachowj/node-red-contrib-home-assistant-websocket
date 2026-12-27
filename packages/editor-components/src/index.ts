@@ -61,6 +61,20 @@ export type {
 export { HaUpgradeDialog } from './components/HaDialog/HaUpgradeDialog.js';
 export type { ContextStores } from './utils/context-stores.js';
 
+// <ha-ws-issue-badge>
+export { HaIssueBadge } from './components/HaIssueBadge/HaIssueBadge.js';
+
+// <ha-ws-sidebar-panel> and its lists
+export type { ConfigListItem } from './components/HaSidebar/HaConfigList.js';
+export { HaConfigList } from './components/HaSidebar/HaConfigList.js';
+export type {
+    IssueListItem,
+    IssueListLabels,
+} from './components/HaSidebar/HaIssueList.js';
+export { HaIssueList } from './components/HaSidebar/HaIssueList.js';
+export type { SidebarPanelLabels } from './components/HaSidebar/HaSidebarPanel.js';
+export { HaSidebarPanel } from './components/HaSidebar/HaSidebarPanel.js';
+
 // <ha-ws-device-selector>, -area-, -floor-, -label- and -action-selector
 export { HaActionSelector } from './components/HaSelector/HaActionSelector.js';
 export { HaAreaSelector } from './components/HaSelector/HaAreaSelector.js';

@@ -1,0 +1,172 @@
+import '@ha-websocket/editor-components/components/HaSidebar/HaSidebarPanel';
+
+import type { ConfigListItem } from '@ha-websocket/editor-components/components/HaSidebar/HaConfigList';
+import type { IssueListItem } from '@ha-websocket/editor-components/components/HaSidebar/HaIssueList';
+import type {
+    HaSidebarPanel,
+    SidebarPanelLabels,
+} from '@ha-websocket/editor-components/components/HaSidebar/HaSidebarPanel';
+import { EditorRED } from 'node-red';
+
+import { NodeType } from '../../const';
+import { HomeAssistantEditorEvent } from '../const';
+import { i18n, i18nPlain } from '../i18n';
+import { getIssues, Issue } from '../issues';
+import { adminPost, AdminRequestError } from '../node-red/requests';
+
+declare const RED: EditorRED;
+
+const ICONS_URL = 'icons/node-red-contrib-home-assistant-websocket/';
+const FONT_AWESOME = 'font-awesome/';
+
+function getConfigs(type: NodeType): ConfigListItem[] {
+    const configs: ConfigListItem[] = [];
+    RED.nodes.eachConfig((node: any) => {
+        if (node.type === type) {
+            configs.push({
+                id: node.id,
+                name: node.name || node.id,
+                count: node.users.length,
+                type: node.entityType,
+            });
+        }
+        return true;
+    });
+
+    return configs.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+function getIcon(icon: unknown): IssueListItem['icon'] {
+    if (typeof icon !== 'string') return undefined;
+    if (!icon.startsWith(FONT_AWESOME)) return { url: ICONS_URL + icon };
+    // The icon classes don't reach into a component, but the font does
+    const character = RED.nodes.fontAwesome.getIconUnicode(
+        icon.slice(FONT_AWESOME.length),
+    );
+    return character ? { character } : undefined;
+}
+
+function toListItem({ nodeId, messages, hide }: Issue): IssueListItem {
+    // None when the node is deleted and that isn't deployed yet
+    const node = RED.nodes.node(nodeId) as any;
+    return {
+        id: nodeId,
+        name: node ? RED.utils.getNodeLabel(node, nodeId) : nodeId,
+        messages,
+        hidden: hide,
+        missing: !node,
+        color: node?._def.color,
+        icon: getIcon(node?._def.icon),
+    };
+}
+
+/** Shows `message` as text: `RED.notify` takes a string as HTML. */
+function notify(
+    message: string,
+    options: { type: string; id?: string; timeout?: number },
+) {
+    const text = document.createElement('p');
+    text.textContent = message;
+    RED.notify(text as any, options as any);
+}
+
+const issueText = (key: string, args?: Record<string, string | number>) =>
+    i18nPlain(`home-assistant.service.issue.${key}`, args);
+
+function failureText(error: AdminRequestError, nodeId: string): string {
+    switch (error.status) {
+        case 500:
+            return issueText('failed_to_hide', { issue_id: nodeId });
+        case 0:
+            return issueText('no-response');
+        default:
+            return issueText('unexpected', {
+                status: error.status,
+                message: error.textStatus,
+            });
+    }
+}
+
+/** Hides a node's issues, or shows them when they are hidden. */
+async function toggleHidden(panel: HaSidebarPanel, nodeId: string) {
+    try {
+        await adminPost('homeassistant/issues/hidden', { issue: nodeId });
+    } catch (error) {
+        notify(failureText(error as AdminRequestError, nodeId), {
+            type: 'error',
+        });
+        return;
+    }
+    notify(issueText('issue_hidden', { issue_id: nodeId }), {
+        type: 'success',
+        id: `issue${nodeId}`,
+        timeout: 2000,
+    });
+    panel.issues = panel.issues.map((item) =>
+        item.id === nodeId ? { ...item, hidden: true } : item,
+    );
+}
+
+function getLabels(): SidebarPanelLabels {
+    const text = (key: string) => i18n(`home-assistant.sidebar.${key}`);
+    return {
+        servers: text('stacks.server'),
+        entities: text('stacks.entity'),
+        devices: text('stacks.device'),
+        issues: text('stacks.issues'),
+        entityType: i18n('ha-entity-config.label.type'),
+        searchUsers: text('configs.search_users'),
+        issueList: {
+            empty: text('stacks.no_issues'),
+            showHidden: text('issues.show_hidden'),
+            edit: text('issues.open_editor'),
+            find: text('issues.find_node'),
+            hide: text('issues.hide_issue'),
+            show: text('issues.show_issue'),
+        },
+    };
+}
+
+/** The sidebar's content. `refresh` reads the config nodes again. */
+export function createPanel(): { panel: HaSidebarPanel; refresh: () => void } {
+    const panel = document.createElement('ha-ws-sidebar-panel');
+    panel.labels = getLabels();
+
+    const onId = <T extends { id: string }>(
+        event: string,
+        handler: (detail: T) => void,
+    ) =>
+        panel.addEventListener(event, (e) =>
+            handler((e as CustomEvent<T>).detail),
+        );
+    onId('config-edit', ({ id }) => {
+        const config = RED.nodes.node(id) as any;
+        if (config) RED.editor.editConfig('', config.type, id, '');
+    });
+    onId('config-search', ({ id }) => RED.search.show(id));
+    onId('issue-find', ({ id }) => RED.view.reveal(id));
+    onId('issue-edit', ({ id }) => {
+        const node = RED.nodes.node(id);
+        if (node) RED.editor.edit(node as any);
+    });
+    onId('issue-toggle', ({ id }) => toggleHidden(panel, id));
+
+    const refresh = () => {
+        panel.servers = getConfigs(NodeType.Server);
+        panel.entities = getConfigs(NodeType.EntityConfig);
+        panel.devices = getConfigs(NodeType.DeviceConfig);
+    };
+    const refreshIssues = () => {
+        panel.issues = getIssues().map(toListItem);
+    };
+    refresh();
+    refreshIssues();
+
+    RED.events.on(HomeAssistantEditorEvent.OpenIssues, () => {
+        RED.sidebar.show('ha_sidebar');
+        panel.openIssues();
+    });
+    RED.events.on(HomeAssistantEditorEvent.IssuesUpdated, refreshIssues);
+
+    return { panel, refresh };
+}
