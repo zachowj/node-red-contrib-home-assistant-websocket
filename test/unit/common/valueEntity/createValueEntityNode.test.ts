@@ -62,6 +62,16 @@ describe('createValueEntityNode', () => {
         expect(done).toHaveBeenCalledExactlyOnceWith();
     });
 
+    it('ignores invalid Set settings, hidden in the editor, in get mode', async () => {
+        const { node } = setup('get');
+        node.config.valueType = 'invalid';
+
+        const { send, done } = await input(node, 'anything');
+
+        expect(send).toHaveBeenCalledOnce();
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+    });
+
     it('sends Set input through the integration from getIntegration', async () => {
         const integration = mock<InputEntityIntegration>({
             isConnected: true,
