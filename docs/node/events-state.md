@@ -54,9 +54,13 @@ Existing **If State** checks are converted to conditions when a flow is upgraded
 
 - Type: `number`
 
-An amount of time an entity's state needs to be in that state before triggering.
+How long the conditions must have passed before the message is sent. Without conditions, how long the state must not have changed. Blank or `0` sends straight away.
 
-For is a timer: with conditions, it starts when they pass, and a change of state that fails them cancels it and is sent to the **conditions fail** output straight away. A change that leaves the state the same, such as of an attribute only, neither starts nor cancels the timer. The conditions aren't checked again when the timer ends, and changes to other entities or to context values don't cancel it.
+The timer starts when a change of the triggering entity, attributes included, passes the conditions. Later changes that still pass don't restart it, and nothing more is sent until the conditions have failed and passed again. A change that fails them cancels the timer and is sent to the **conditions fail** output.
+
+While the timer runs, conditions on the previous state use the one from before the timer started.
+
+Changes to other entities, context values or the time don't cancel the timer. Instead, the conditions are checked again when it ends, and the message goes to **conditions fail** if they no longer pass.
 
 This isn't the same check as [current state's For](/node/current-state.md#for), which doesn't wait: it looks once, when a message arrives, at how long ago the entity's state last changed.
 
@@ -69,6 +73,8 @@ Output on Connect state changes will not start a timer.
 - Type: `boolean`
 
 A list of possible states that will be ignored.
+
+With conditions and a **For** above `0`, **Current state equals previous state** doesn't stop a change of attributes only from starting or cancelling the timer.
 
 ### Output on Connect
 

@@ -9,7 +9,10 @@ import {
 } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
-import { ConditionGroup } from '../../../../src/common/conditions/types';
+import {
+    Condition,
+    ConditionGroup,
+} from '../../../../src/common/conditions/types';
 import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import Status from '../../../../src/common/status/Status';
@@ -295,8 +298,10 @@ describe('EventsStateController "for" timer', () => {
         expect(node.send).not.toHaveBeenCalled();
     });
 
-    it('ignores a change that keeps the same state', async () => {
-        const { controller, node } = createTestContext();
+    it('ignores a change that keeps the same state when there are no conditions', async () => {
+        const { controller, node } = createTestContext({
+            conditions: { condition: 'and', conditions: [] },
+        });
 
         controller.onHaEventsStateChanged(stateChanged('off', 'off'));
         await vi.advanceTimersByTimeAsync(10_000);
@@ -473,5 +478,393 @@ describe('EventsStateController conditions', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+});
+
+describe('EventsStateController "for" timer with conditions', () => {
+    const LIGHT = 'light.test';
+    const FOR = 4000;
+
+    const all = (...conditions: Condition[]): ConditionGroup => ({
+        condition: 'and',
+        conditions,
+    });
+    const isBright: Condition = {
+        condition: 'trigger_entity',
+        state: 'new',
+        property: 'attributes.brightness',
+        operator: 'gt',
+        values: [{ value: '100', valueType: 'num' }],
+    };
+    const isHome: Condition = {
+        condition: 'entity',
+        entity: 'person.a',
+        property: 'state',
+        operator: 'is',
+        values: [{ value: 'home', valueType: 'str' }],
+    };
+
+    type LightState = [state: string, brightness?: number];
+    const lightChanged = (from: LightState, to: LightState) => {
+        const light = ([state, brightness]: LightState) =>
+            entity(LIGHT, state, { brightness });
+        return {
+            event_type: 'state_changed',
+            entity_id: LIGHT,
+            event: {
+                entity_id: LIGHT,
+                old_state: light(from),
+                new_state: light(to),
+            },
+        } as unknown as HassStateChangedEvent;
+    };
+    // The payload is the brightness, to tell which event a message is from
+    const createLightContext = (
+        overrides: Partial<EventsStateNodeProperties> = {},
+    ) =>
+        createTestContext({
+            conditions: all(isBright),
+            outputProperties: [
+                {
+                    property: 'payload',
+                    propertyType: 'msg',
+                    value: 'new_state.attributes.brightness',
+                    valueType: 'eventData',
+                },
+            ],
+            ...overrides,
+        });
+    const sent = (node: FakeNode) =>
+        node.send.mock.calls.map(([[pass, fail]]) =>
+            pass
+                ? ['pass', pass.payload.new_state.attributes.brightness]
+                : ['fail', fail.payload.new_state.attributes.brightness],
+        );
+
+    beforeAll(() => {
+        setupOutputPropertiesRed();
+    });
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it('cancels the timer when only an attribute changes and fails', async () => {
+        const { controller, node } = createLightContext();
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        await vi.advanceTimersByTimeAsync(1000);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 10]),
+        );
+        expect(sent(node)).toEqual([['fail', 10]]);
+
+        await vi.advanceTimersByTimeAsync(FOR * 2);
+        expect(sent(node)).toEqual([['fail', 10]]);
+    });
+
+    it.each([true, false])(
+        'starts a timer when only an attribute changes and passes (output only on state change: %s)',
+        async (outputOnlyOnStateChange) => {
+            const { controller, node } = createLightContext({
+                outputOnlyOnStateChange,
+            });
+
+            await controller.onHaEventsStateChanged(
+                lightChanged(['on', 10], ['on', 150]),
+            );
+            await vi.advanceTimersByTimeAsync(FOR - 1);
+            expect(sent(node)).toEqual([]);
+
+            await vi.advanceTimersByTimeAsync(1);
+            expect(sent(node)).toEqual([['pass', 150]]);
+        },
+    );
+
+    it('neither restarts the timer nor sends again while the conditions pass', async () => {
+        const { controller, node } = createLightContext();
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 10], ['on', 150]),
+        );
+        await vi.advanceTimersByTimeAsync(3000);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 160]),
+        );
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(sent(node)).toEqual([['pass', 150]]);
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 160], ['on', 170]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR * 2);
+        expect(sent(node)).toEqual([['pass', 150]]);
+    });
+
+    it('can start again once the conditions have failed', async () => {
+        const { controller, node } = createLightContext();
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 10], ['on', 150]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        // Fails with no timer running, so nothing is sent
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 20]),
+        );
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 20], ['on', 180]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+
+        expect(sent(node)).toEqual([
+            ['pass', 150],
+            ['pass', 180],
+        ]);
+    });
+
+    it('sends a failing change with no timer running only when the state changed', async () => {
+        const { controller, node } = createLightContext({
+            outputOnlyOnStateChange: false,
+        });
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 10], ['on', 20]),
+        );
+        expect(sent(node)).toEqual([]);
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 30]),
+        );
+        expect(sent(node)).toEqual([['fail', 30]]);
+    });
+
+    it.each<[string, Condition, LightState]>([
+        [
+            'previous state is off',
+            {
+                condition: 'trigger_entity',
+                state: 'old',
+                property: 'state',
+                operator: 'is',
+                values: [{ value: 'off', valueType: 'str' }],
+            },
+            ['off'],
+        ],
+        [
+            'current state equals previous state',
+            {
+                condition: 'trigger_entity',
+                state: 'new',
+                property: 'state',
+                operator: 'is',
+                values: [{ value: 'state', valueType: 'prevEntity' }],
+            },
+            ['on', 10],
+        ],
+    ])(
+        'judges "%s" against the event that started the timer',
+        async (_name, condition, from) => {
+            const { controller, node } = createLightContext({
+                conditions: all(condition),
+            });
+
+            await controller.onHaEventsStateChanged(
+                lightChanged(from, ['on', 150]),
+            );
+            await controller.onHaEventsStateChanged(
+                lightChanged(['on', 150], ['on', 160]),
+            );
+            await vi.advanceTimersByTimeAsync(FOR);
+
+            expect(sent(node)).toEqual([['pass', 150]]);
+        },
+    );
+
+    it('checks the conditions again when the timer ends', async () => {
+        const { controller, node, homeAssistant } = createLightContext({
+            conditions: all(isBright, isHome),
+        });
+        const setPerson = (state: string) =>
+            homeAssistant.websocket.getState.mockReturnValue(
+                entity('person.a', state) as any,
+            );
+
+        setPerson('home');
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 160]),
+        );
+        setPerson('away');
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([['fail', 150]]);
+
+        setPerson('home');
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 160], ['on', 170]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([
+            ['fail', 150],
+            ['pass', 170],
+        ]);
+    });
+
+    it('uses the latest state it did not ignore when the timer ends', async () => {
+        const { controller, node, homeAssistant } = createLightContext({
+            ignoreCurrentStateUnavailable: true,
+            // Passes at the end only for the latest brightness
+            conditions: all(isBright, {
+                condition: 'entity',
+                entity: 'number.limit',
+                property: 'state',
+                cast: 'number',
+                operator: 'lt',
+                values: [
+                    { value: 'attributes.brightness', valueType: 'entity' },
+                ],
+            }),
+        });
+        const setLimit = (state: string) =>
+            homeAssistant.websocket.getState.mockReturnValue(
+                entity('number.limit', state) as any,
+            );
+
+        setLimit('120');
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 200]),
+        );
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 200], ['unavailable']),
+        );
+        setLimit('180');
+        await vi.advanceTimersByTimeAsync(FOR);
+
+        expect(sent(node)).toEqual([['pass', 150]]);
+    });
+
+    it('reports an error in the check when the timer ends, and can start again', async () => {
+        const { controller, node, status, homeAssistant } = createLightContext({
+            conditions: all(isBright, isHome),
+        });
+        const home = entity('person.a', 'home') as any;
+        const error = new Error('broken');
+
+        homeAssistant.websocket.getState.mockReturnValue(home);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        homeAssistant.websocket.getState.mockImplementation(() => {
+            throw error;
+        });
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(node.error).toHaveBeenCalledWith(error);
+        expect(status.setFailed).toHaveBeenCalledWith('Error');
+        expect(node.send).not.toHaveBeenCalled();
+
+        homeAssistant.websocket.getState.mockReturnValue(home);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['on', 160]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([['pass', 160]]);
+    });
+
+    it('sends nothing when the node closes during the check at the end', async () => {
+        const { controller, node, homeAssistant } = createLightContext({
+            conditions: all(isBright, isHome),
+        });
+        const home = entity('person.a', 'home') as any;
+
+        homeAssistant.websocket.getState.mockReturnValue(home);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        homeAssistant.websocket.getState.mockImplementation(() => {
+            node.emit('close', false, vi.fn());
+            return home;
+        });
+        await vi.advanceTimersByTimeAsync(FOR);
+
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('treats a node whose conditions are all disabled as having none', async () => {
+        const { controller, node } = createLightContext({
+            conditions: all({ ...isBright, enabled: false }),
+        });
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 10], ['on', 150]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([]);
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 20]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 30]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([
+            ['pass', 20],
+            ['pass', 30],
+        ]);
+    });
+
+    it.each(['', '0'])(
+        'still ignores a change of attributes only when For is "%s"',
+        async (value) => {
+            const { controller, node } = createLightContext({ for: value });
+
+            await controller.onHaEventsStateChanged(
+                lightChanged(['on', 10], ['on', 150]),
+            );
+            await vi.advanceTimersByTimeAsync(FOR);
+
+            expect(node.send).not.toHaveBeenCalled();
+        },
+    );
+
+    it('sends at once and stops the timer when For has become 0', async () => {
+        const { controller, node } = createLightContext();
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['off'], ['on', 150]),
+        );
+        // As a context value or JSONata can
+        node.config.for = '0';
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 150], ['dimmed', 160]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([['pass', 160]]);
+
+        await controller.onHaEventsStateChanged(
+            lightChanged(['dimmed', 160], ['on', 10]),
+        );
+        node.config.for = '4';
+        await controller.onHaEventsStateChanged(
+            lightChanged(['on', 10], ['on', 170]),
+        );
+        await vi.advanceTimersByTimeAsync(FOR);
+        expect(sent(node)).toEqual([
+            ['pass', 160],
+            ['fail', 10],
+            ['pass', 170],
+        ]);
     });
 });
