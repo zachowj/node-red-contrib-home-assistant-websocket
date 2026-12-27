@@ -132,8 +132,16 @@ function getLabels(): SidebarPanelLabels {
     };
 }
 
-/** The sidebar's content. `refresh` reads the config nodes again. */
-export function createPanel(): { panel: HaSidebarPanel; refresh: () => void } {
+// What changes the lists: a node's name, whether it exists, a config's users
+const WORKSPACE_EVENTS = [
+    'nodes:add',
+    'nodes:remove',
+    'nodes:change',
+    'workspace:clear',
+];
+
+/** The sidebar's content, which follows the workspace. */
+export function createPanel(): HaSidebarPanel {
     const panel = document.createElement('ha-ws-sidebar-panel');
     panel.labels = getLabels();
 
@@ -158,7 +166,7 @@ export function createPanel(): { panel: HaSidebarPanel; refresh: () => void } {
         toggleHidden(id, hide),
     );
 
-    const refresh = () => {
+    const refreshConfigs = () => {
         panel.servers = getConfigs(NodeType.Server);
         panel.entities = getConfigs(NodeType.EntityConfig);
         panel.devices = getConfigs(NodeType.DeviceConfig);
@@ -166,14 +174,25 @@ export function createPanel(): { panel: HaSidebarPanel; refresh: () => void } {
     const refreshIssues = () => {
         panel.issues = getIssues().map(toListItem);
     };
+    let refreshTimer: number | undefined;
+    const refresh = () => {
+        refreshTimer = undefined;
+        refreshConfigs();
+        refreshIssues();
+    };
     refresh();
-    refreshIssues();
 
     RED.events.on(HomeAssistantEditorEvent.OpenIssues, () => {
         RED.sidebar.show('ha_sidebar');
         panel.openIssues();
     });
     RED.events.on(HomeAssistantEditorEvent.IssuesUpdated, refreshIssues);
+    for (const event of WORKSPACE_EVENTS) {
+        // An import or a flow load has an event for every node
+        RED.events.on(event, () => {
+            refreshTimer ??= window.setTimeout(refresh, 50);
+        });
+    }
 
-    return { panel, refresh };
+    return panel;
 }

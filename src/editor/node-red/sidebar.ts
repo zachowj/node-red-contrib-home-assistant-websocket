@@ -9,8 +9,6 @@ export interface SidebarTab {
     /** Shown in the footer while the tab is open */
     toolbar: HTMLElement;
     iconClass: string;
-    /** Called when the tab opens */
-    onchange: () => void;
 }
 
 /**

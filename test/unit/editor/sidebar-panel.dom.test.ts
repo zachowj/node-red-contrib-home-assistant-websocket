@@ -97,7 +97,7 @@ describe('the config lists', () => {
     });
 
     it('hold the configs of each type, by name', () => {
-        const { panel } = createPanel();
+        const panel = createPanel();
         expect(panel.servers).toMatchObject([
             { id: 's1', name: 'Home', count: 2 },
         ]);
@@ -109,7 +109,7 @@ describe('the config lists', () => {
     });
 
     it('open the editor and the search', () => {
-        const { panel } = createPanel();
+        const panel = createPanel();
         fire(panel, 'config-edit', 'e1');
         expect(RED.editor.editConfig).toHaveBeenCalledExactlyOnceWith(
             '',
@@ -119,6 +119,72 @@ describe('the config lists', () => {
         );
         fire(panel, 'config-search', 'e1');
         expect(RED.search.show).toHaveBeenCalledExactlyOnceWith('e1');
+    });
+});
+
+describe('a change in the workspace', () => {
+    const eachConfig = vi.spyOn(RED.nodes, 'eachConfig');
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+        nodes = {
+            ...config('d1', NodeType.DeviceConfig, { name: 'Garage' }),
+            ...node('tag', 'My tag', 'ha-tag.svg'),
+        };
+        issues = [{ nodeId: 'tag', messages: ['Tag old'], hide: false }];
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it.each(['nodes:add', 'nodes:remove', 'nodes:change', 'workspace:clear'])(
+        'updates every list on %s',
+        (event) => {
+            const panel = createPanel();
+            nodes.d1.name = 'Shed';
+            nodes.d1.users.push('new');
+            nodes.tag.name = 'Renamed';
+            handlers[event]();
+            vi.runAllTimers();
+            expect(panel.devices).toMatchObject([{ name: 'Shed', count: 1 }]);
+            expect(panel.issues).toMatchObject([{ name: 'Renamed' }]);
+        },
+    );
+
+    it('tells whether the node of an issue is gone or back', () => {
+        const panel = createPanel();
+        const { tag } = nodes;
+        delete nodes.tag;
+        handlers['nodes:remove']();
+        vi.runAllTimers();
+        expect(panel.issues).toMatchObject([{ name: 'tag', missing: true }]);
+
+        nodes.tag = tag;
+        handlers['nodes:add']();
+        vi.runAllTimers();
+        expect(panel.issues).toMatchObject([
+            { name: 'My tag', missing: false },
+        ]);
+    });
+
+    it('updates them once for many changes in a row, and again later', () => {
+        eachConfig.mockClear();
+        const panel = createPanel();
+        const readsPerRefresh = eachConfig.mock.calls.length;
+        eachConfig.mockClear();
+
+        handlers['workspace:clear']();
+        for (let i = 0; i < 100; i++) handlers['nodes:add']();
+        nodes = {};
+        expect(eachConfig).not.toHaveBeenCalled();
+        vi.runAllTimers();
+        expect(eachConfig).toHaveBeenCalledTimes(readsPerRefresh);
+
+        handlers['nodes:remove']();
+        vi.runAllTimers();
+        expect(eachConfig).toHaveBeenCalledTimes(2 * readsPerRefresh);
+        expect(panel.devices).toEqual([]);
     });
 });
 
@@ -134,7 +200,7 @@ describe('the issue list', () => {
     });
 
     it('holds the nodes with issues, and follows an update', () => {
-        const { panel } = createPanel();
+        const panel = createPanel();
         expect(panel.issues).toEqual([]);
 
         issues = [TAG, { nodeId: 'zone', messages: ['a', 'b'], hide: true }];
@@ -168,7 +234,7 @@ describe('the issue list', () => {
             { ...TAG, nodeId: 'gone' },
             { ...TAG, nodeId: 'odd' },
         ];
-        const { panel } = createPanel();
+        const panel = createPanel();
         expect(panel.issues).toMatchObject([
             { id: 'gone', name: 'gone', messages: ['Tag old'], missing: true },
             { id: 'odd', name: 'Odd', icon: undefined, missing: false },
@@ -176,7 +242,7 @@ describe('the issue list', () => {
     });
 
     it('finds and edits a node', () => {
-        const { panel } = createPanel();
+        const panel = createPanel();
         fire(panel, 'issue-find', 'tag');
         expect(RED.view.reveal).toHaveBeenCalledExactlyOnceWith('tag');
         fire(panel, 'issue-edit', 'gone');
@@ -185,7 +251,7 @@ describe('the issue list', () => {
     });
 
     it('opens from the count in the header', async () => {
-        const { panel } = createPanel();
+        const panel = createPanel();
         const openIssues = vi.spyOn(panel, 'openIssues').mockResolvedValue();
         handlers[HomeAssistantEditorEvent.OpenIssues]();
         expect(RED.sidebar.show).toHaveBeenCalledExactlyOnceWith('ha_sidebar');
@@ -198,7 +264,7 @@ describe('the issue list', () => {
         reply: (scope: nock.Interceptor) => unknown,
     ) {
         issues = [TAG, { ...TAG, nodeId: '<b>', hide: !hide }];
-        const { panel } = createPanel();
+        const panel = createPanel();
         reply(
             nock(window.location.origin).post('/homeassistant/issues/hidden', {
                 issue: '<b>',

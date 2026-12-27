@@ -5,9 +5,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { initSidebar } from '../../../src/editor/sidebar';
 
 const panel = document.createElement('div');
-const refresh = vi.fn();
 vi.mock('../../../src/editor/sidebar/panel', () => ({
-    createPanel: () => ({ panel, refresh }),
+    createPanel: () => panel,
 }));
 // They look up their buttons on the page
 const setUp = vi.hoisted(() => vi.fn());
@@ -54,8 +53,4 @@ it('adds its tab once, with its buttons in the toolbar', () => {
         [expect.any(HTMLAnchorElement)],
         [expect.any(HTMLAnchorElement)],
     ]);
-
-    expect(refresh).not.toHaveBeenCalled();
-    options.onchange();
-    expect(refresh).toHaveBeenCalledOnce();
 });
