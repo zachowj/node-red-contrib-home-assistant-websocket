@@ -6,7 +6,7 @@
 
 ### Retired the Entity node
 
-The Entity node (`ha-entity`) no longer does anything, and 1.0.0 removes it. [Convert your Entity nodes](/help/migration.md#retired-entity-node) before then: once the node type is gone, one Entity node left in a flow stops every flow.
+The Entity node (`ha-entity`) no longer does anything: it only shows an error status and logs how to convert it. It stays installed so that a leftover one does not stop your other flows. [Convert your Entity nodes](/help/migration.md#retired-entity-node) to get their Home Assistant entities back.
 
 ### Dropped Node.js 20 and Node-RED 3
 

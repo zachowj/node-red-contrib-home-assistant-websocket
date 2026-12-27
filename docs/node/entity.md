@@ -1,7 +1,7 @@
 # Entity
 
 ::: danger RETIRED
-The Entity node (`ha-entity`) no longer does anything. It shows an error status, logs how to convert it and creates no entity in Home Assistant. Convert it to a sensor, binary sensor or switch node. It will be removed in 1.0.
+The Entity node (`ha-entity`) no longer does anything. It shows an error status, logs how to convert it and creates no entity in Home Assistant. Convert it to a sensor, binary sensor or switch node.
 :::
 
 ## Converting
