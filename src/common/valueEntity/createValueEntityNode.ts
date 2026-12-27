@@ -83,10 +83,13 @@ export function createValueEntityNode<
                         config: serverConfigNode.config,
                         node: this,
                     });
+                    // Get reads no inputs, so Set's hidden settings and the
+                    // message can't make it fail
+                    const isSet = this.config.mode === ValueIntegrationMode.Set;
                     const inputService = new InputService<P>({
-                        inputs: family.inputs,
+                        inputs: isSet ? family.inputs : undefined,
                         nodeConfig: this.config as P,
-                        schema: family.inputSchema,
+                        schema: isSet ? family.inputSchema : undefined,
                     });
                     const integration = getIntegration(entityConfigNode);
                     integration.setStatus(status);

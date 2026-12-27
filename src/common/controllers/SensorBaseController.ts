@@ -10,7 +10,6 @@ import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
-    ValueIntegrationMode,
 } from '../../const';
 import {
     assertCompanionSupportsAvailable,
@@ -74,11 +73,7 @@ export default abstract class SensorBase<
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);
 
-        // Get passes any message through, so Set's overrides mustn't apply
-        if (
-            this.node.config.inputOverride === 'block' ||
-            this.node.config.mode === ValueIntegrationMode.Get
-        ) {
+        if (this.node.config.inputOverride === 'block') {
             this.inputService.disableInputOverrides();
         }
     }

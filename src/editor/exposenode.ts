@@ -181,6 +181,7 @@ export function validateAvailableCompanion(
         entityConfig?: string;
         available?: string;
         availableType?: string;
+        mode?: string;
     },
 ): boolean {
     const $available = $('#node-input-available');
@@ -191,6 +192,14 @@ export function validateAvailableCompanion(
     } else if (editorNode) {
         available = available ?? editorNode.available;
         availableType = availableType ?? editorNode.availableType;
+    }
+
+    // Only set mode uses, and shows, Available
+    const mode = $available.length
+        ? $('#node-input-mode').val()
+        : editorNode?.mode;
+    if (mode && mode !== ValueIntegrationMode.Set) {
+        return true;
     }
 
     const value = available ?? 'true';
@@ -235,6 +244,7 @@ export function setupAvailableCompanionWarning(minVersion: string) {
 
     $available.on('change', update);
     $('#node-input-availableType').on('change', update);
+    $('#node-input-mode').on('change', update);
     update();
 }
 

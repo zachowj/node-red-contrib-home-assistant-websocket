@@ -218,4 +218,52 @@ describe('integration alert', () => {
             expect(alert().text()).toContain(`${ALERT_KEY}.no_entity_config`);
         });
     });
+
+    describe('available on an integration too old for it', () => {
+        const tooNew = '5.0.0';
+
+        beforeEach(() => setIntegrationVersion('server1', '4.1.3'));
+
+        function isAvailableAlertShown() {
+            return jQuery('#availableCompanionAlert').css('display') !== 'none';
+        }
+
+        it.each([
+            ['set', false],
+            ['get', true],
+            ['listen', true],
+            [undefined, false],
+        ])('of a closed node in %s mode is valid: %s', (mode, valid) => {
+            document.body.innerHTML = '';
+
+            expect(
+                exposeNode.validateAvailableCompanion(tooNew, 'x', 'msg', {
+                    server: 'server1',
+                    mode,
+                } as unknown as HassNodeProperties),
+            ).toBe(valid);
+        });
+
+        it('warns in the dialog only in set mode, where it is shown', () => {
+            document.body.innerHTML = `
+                <div id="dialog-form">
+                    <input id="node-input-entityConfig" value="withServer" />
+                    <select id="node-input-mode">
+                        <option value="get"></option>
+                        <option value="set" selected></option>
+                    </select>
+                    <input id="node-input-available" value="x" />
+                    <input id="node-input-availableType" value="msg" />
+                </div>`;
+            initSensorNode('withServer');
+            exposeNode.setupAvailableCompanionWarning(tooNew);
+            expect(isAvailableAlertShown()).toBe(true);
+
+            jQuery('#node-input-mode').val('get').trigger('change');
+            expect(isAvailableAlertShown()).toBe(false);
+
+            jQuery('#node-input-mode').val('set').trigger('change');
+            expect(isAvailableAlertShown()).toBe(true);
+        });
+    });
 });

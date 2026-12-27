@@ -386,6 +386,18 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         });
     });
 
+    it('ignores invalid Set settings, hidden in the editor, in a Get', async () => {
+        const { setNode, getNode } = setup({
+            get: {
+                state: '',
+                attributes: [{ property: '', value: '', valueType: 'str' }],
+            },
+        });
+        await input(setNode, { payload: { state: 'on' } });
+
+        expect(await read(getNode)).toMatchObject({ payload: 'on' });
+    });
+
     it('ignores Set overrides in the message of a Get', async () => {
         const { getNode } = setup({ get: { inputOverride: 'allow' } });
 
