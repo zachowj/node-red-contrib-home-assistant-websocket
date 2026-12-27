@@ -160,6 +160,140 @@ test.describe('sidebar lists', () => {
     });
 });
 
+test.describe('open sidebar lists', () => {
+    const DEVICE = { type: 'ha-device-config', z: '' };
+    const entity = (id: string, entityType: string) => ({
+        id,
+        type: 'ha-entity-config',
+        name: id,
+        version: 7,
+        server: SERVER_ID,
+        deviceConfig: '',
+        entityType,
+        haConfig: [],
+    });
+
+    test('follow a config that is added, renamed, deleted and restored', async ({
+        editor,
+    }) => {
+        const { row, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Device');
+        await importNodes(editor, 'flow-switch', [
+            { ...DEVICE, id: 'garage', name: 'Garage' },
+        ]);
+        await expect(row('Device', 'Garage')).toBeVisible();
+
+        await row('Device', 'Garage').getByText('Garage').click();
+        await editor.locator('#node-config-input-name').fill('Shed');
+        await editor.locator('#node-config-dialog-ok').click();
+        await expect(row('Device', 'Shed')).toBeVisible();
+        await expect(row('Device', 'Garage')).toHaveCount(0);
+
+        await row('Device', 'Shed').getByText('Shed').click();
+        await editor
+            .getByRole('button', { name: 'Delete', exact: true })
+            .click();
+        await expect(row('Device', 'Shed')).toHaveCount(0);
+
+        await editor.evaluate(() => RED.actions.invoke('core:undo'));
+        await expect(row('Device', 'Shed')).toBeVisible();
+        await editor.evaluate(() => RED.actions.invoke('core:undo'));
+        await expect(row('Device', 'Garage')).toBeVisible();
+    });
+
+    test('follow the use count', async ({ editor }) => {
+        const { row, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Device');
+        await importNodes(editor, 'flow-switch', [
+            { ...DEVICE, id: 'garage', name: 'Garage' },
+        ]);
+        const count = row('Device', 'Garage').getByRole('button').last();
+        await expect(count).toHaveText('0');
+        await importNodes(editor, 'flow-switch', [
+            { ...entity('one', 'switch'), deviceConfig: 'garage' },
+        ]);
+        await expect(count).toHaveText('1');
+        await editor.evaluate(() => RED.nodes.remove('one'));
+        await expect(count).toHaveText('0');
+    });
+
+    test('keep the filter while it has configs, and the open sections', async ({
+        editor,
+    }) => {
+        const { row, rows, toggle, typeFilter } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Entity');
+        await toggle('Device');
+        const all = await rows('Entity').count();
+        await importNodes(editor, 'flow-switch', [entity('odd', 'odd')]);
+        await typeFilter.selectOption('odd');
+        await expect(rows('Entity')).toHaveCount(1);
+
+        await importNodes(editor, 'flow-switch', [
+            entity('odd 2', 'odd'),
+            entity('plain', 'switch'),
+            { ...DEVICE, id: 'garage', name: 'Garage' },
+        ]);
+        await expect(rows('Entity')).toHaveCount(2);
+        await expect(row('Device', 'Garage')).toBeVisible();
+        await expect(rows('Server')).toHaveCount(0);
+        await expect(typeFilter).toHaveValue('odd');
+
+        await editor.evaluate(() => {
+            RED.nodes.remove('odd');
+            RED.nodes.remove('odd 2');
+        });
+        await expect(rows('Entity')).toHaveCount(all + 1);
+        await expect(typeFilter).toHaveValue('');
+    });
+
+    test('keep the filter through a delete and an undo of the last config of another type', async ({
+        editor,
+    }) => {
+        // Without the fixtures' configs, two types are left
+        await editor.evaluate(
+            (nodes) => {
+                RED.nodes.clear();
+                RED.nodes.import(nodes, { generateIds: false });
+            },
+            [entity('lamp', 'switch'), entity('door', 'sensor')],
+        );
+        const { row, rows, toggle, typeFilter } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Entity');
+        await expect(rows('Entity')).toHaveCount(2);
+        // An undo brings back only what was deleted from its editor
+        await row('Entity', 'door').getByText('door').click();
+        await typeFilter.selectOption('switch');
+        await editor
+            .getByRole('button', { name: 'Delete', exact: true })
+            .click();
+        await expect(typeFilter.getByRole('option')).toHaveCount(2);
+        await expect(typeFilter).toHaveValue('switch');
+        await expect(rows('Entity')).toHaveCount(1);
+        await expect(row('Entity', 'lamp')).toBeVisible();
+
+        await editor.evaluate(() => RED.actions.invoke('core:undo'));
+        await expect(typeFilter.getByRole('option')).toHaveCount(3);
+        await expect(typeFilter).toHaveValue('switch');
+        await expect(rows('Entity')).toHaveCount(1);
+
+        await typeFilter.selectOption('');
+        await expect(rows('Entity')).toHaveCount(2);
+    });
+
+    test('are empty after the workspace is cleared', async ({ editor }) => {
+        const { row, rows, toggle } = sidebar(editor);
+        await openSidebar(editor);
+        await toggle('Server');
+        await expect(row('Server', 'Home Assistant')).toBeVisible();
+        await editor.evaluate(() => RED.nodes.clear());
+        await expect(rows('Server')).toHaveCount(0);
+    });
+});
+
 test.describe('sidebar issues', () => {
     const ISSUES = [
         {
@@ -210,6 +344,36 @@ test.describe('sidebar issues', () => {
         await expect(find).toBeDisabled();
         await expect(hide).toBeEnabled();
         await expect(issueButtons(issue('default')).edit).toBeEnabled();
+    });
+
+    test('follow the name of their node', async ({ editor }) => {
+        const { issue } = await openIssues(editor);
+        await issueButtons(issue('default')).edit.click();
+        await editor.locator('#node-input-name').fill('Renamed');
+        await editor.locator('#node-dialog-ok').click();
+        await expect(issue('Renamed')).toBeVisible();
+        await expect(issue('default')).toHaveCount(0);
+
+        await editor.evaluate(() => RED.nodes.remove('action-default'));
+        await expect(issue('action-default')).toBeVisible();
+    });
+
+    test('can be edited and found again when an undo brings their node back', async ({
+        editor,
+    }) => {
+        const { issue } = await openIssues(editor);
+        await issueButtons(issue('default')).edit.click();
+        await editor.locator('#node-dialog-delete').click();
+        await expectTrayClosed(editor);
+        const gone = issueButtons(issue('action-default'));
+        await expect(gone.edit).toBeDisabled();
+        await expect(gone.find).toBeDisabled();
+
+        await editor.evaluate(() => RED.actions.invoke('core:undo'));
+        const { edit, find } = issueButtons(issue('default'));
+        await expect(find).toBeEnabled();
+        await edit.click();
+        await expect(editor.locator('#node-input-name')).toHaveValue('default');
     });
 
     test('reveal their node', async ({ editor }) => {

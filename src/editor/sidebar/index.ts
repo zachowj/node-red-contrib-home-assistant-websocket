@@ -21,7 +21,6 @@ function toolbarButton(id: string, icon: string): HTMLElement {
 export function initSidebar() {
     RED.events.off('runtime-state', initSidebar);
 
-    const { panel, refresh } = createPanel();
     const toolbar = document.createElement('div');
     toolbar.append(
         toolbarButton('home-assistant-storage-button', 'fa-database'),
@@ -31,10 +30,9 @@ export function initSidebar() {
     addSidebarTab({
         id: 'ha_sidebar',
         name: 'Home Assistant',
-        content: panel,
+        content: createPanel(),
         toolbar,
         iconClass: 'fa fa-home',
-        onchange: refresh,
     });
 
     setupDiagnosticButton();
