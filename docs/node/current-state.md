@@ -77,6 +77,8 @@ Stop `msg.payload` values from overriding local config
 
   Overrides or sets the entity id for which the current state is being fetched
 
+  `payload.entity_id` works too, and wins when both are set.
+
 ## Outputs
 
 Value types:
