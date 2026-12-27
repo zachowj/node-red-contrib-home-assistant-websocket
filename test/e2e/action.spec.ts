@@ -8,6 +8,7 @@ import {
     expectRoundTrip,
     expectTrayClosed,
     exportNode,
+    libDialog,
     openNode,
     seedCommsStores,
     test,
@@ -36,6 +37,10 @@ async function cancel(editor: Page) {
     await editor.locator('#node-dialog-cancel').click();
     await expectTrayClosed(editor);
 }
+
+/** The dialog that takes a pasted action step. */
+const importDialog = (editor: Page) =>
+    libDialog(editor, 'Import from Home Assistant');
 
 async function openAdvanced(editor: Page) {
     await editor.locator('#action-advanced > summary').click();
@@ -195,7 +200,7 @@ test('action offers alternate tags once an import makes Data JSON', async ({
     const tags = editor.locator('#mustacheAltTags');
     await expect(tags).toBeHidden();
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill(STEP);
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await dialog.getByRole('button', { name: 'Close' }).click();
@@ -499,12 +504,44 @@ test('action form is given nothing new by a push that changes nothing', async ({
     expect(unchanged).toEqual([true, true, true, true]);
 });
 
+test('Escape closes the action import dialog and leaves the tray open', async ({
+    editor,
+}) => {
+    await openNode(editor, 'action-empty');
+    const opener = editor.locator('#ha-action-import');
+    await opener.click();
+    const dialog = importDialog(editor);
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    await editor.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await expect(editor.locator('#node-dialog-ok')).toBeVisible();
+});
+
+test('Node-RED ignores keys in the action import dialog', async ({
+    editor,
+}) => {
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = importDialog(editor);
+    await expect(dialog.getByRole('textbox')).toBeFocused();
+    // Presses the tray's Done outside the dialog
+    await editor.keyboard.press('Control+Enter');
+    await expect(dialog).toBeVisible();
+    await expect(editor.locator('#node-dialog-ok')).toBeVisible();
+
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await editor.keyboard.press('Control+Enter');
+    await expectTrayClosed(editor);
+});
+
 test('action imports a pasted step into an empty node', async ({ editor }) => {
     await seedCommsStores(editor);
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-empty');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill('- action: a.b\n- action: c.d');
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await expect(dialog.getByRole('alert')).toContainText('exactly one');
@@ -533,7 +570,7 @@ test('action asks before an import replaces what is set', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-default');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill(STEP);
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await expect(dialog.getByRole('alert')).toContainText('Replace');
@@ -553,7 +590,7 @@ test('action replaces its values once the import is confirmed', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-default');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill(STEP);
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
@@ -572,7 +609,7 @@ test('action keeps JSONata data on import and lists what it left out', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-jsonata');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill(STEP);
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await dialog.getByRole('button', { name: 'Replace', exact: true }).click();
@@ -596,7 +633,7 @@ test('action shows where a templated target went', async ({ editor }) => {
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-empty');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog
         .getByRole('textbox')
         .fill('action: light.turn_on\ntarget:\n  area_id: "{{ area }}"\n');
@@ -618,7 +655,7 @@ test('action leaves the node unchanged when the paste cannot be read', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-jsonata');
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog.getByRole('textbox').fill('action: [unclosed');
     await dialog.getByRole('button', { name: 'Import', exact: true }).click();
     await expect(dialog.getByRole('alert')).not.toBeEmpty();
@@ -658,7 +695,7 @@ test('action marks the fields Data sets as it is typed, retyped and imported', a
     await expect(marker).toHaveCount(0);
 
     await editor.locator('#ha-action-import').click();
-    const dialog = editor.locator('dialog.ha-action-import');
+    const dialog = importDialog(editor);
     await dialog
         .getByRole('textbox')
         .fill(

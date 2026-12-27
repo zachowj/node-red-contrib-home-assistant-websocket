@@ -1,8 +1,12 @@
+import '@ha-websocket/editor-components/components/HaDialog/HaUpgradeDialog';
+
+import type { UpgradeDialogGroup } from '@ha-websocket/editor-components/components/HaDialog/HaUpgradeDialog';
 import { type FlowNode, getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
-import { i18n } from './i18n';
+import { openDialog, whenNoDialog } from './dialog';
+import { i18n, i18nPlain } from './i18n';
 import { HassNodeProperties } from './types';
 import { upgradeEditorNode, wasReplaced } from './upgrade-node';
 import {
@@ -15,7 +19,8 @@ import {
 type NodeCallback = (n: object) => boolean;
 
 declare const RED: EditorRED;
-let $upgradeHaNode: JQuery<HTMLElement>;
+let upgradeButton: HTMLButtonElement;
+let upgradeCount: HTMLElement;
 
 export function versionCheck() {
     const selection = RED.view.selection();
@@ -140,34 +145,31 @@ function migrateAllNodes() {
     RED.view.redraw();
 }
 
-export function migrateAllNodesConfirm() {
-    const namespace = 'home-assistant.ui.migrations';
-    const ok = i18n(`${namespace}.button_ok`);
-    const cancel = i18n(`${namespace}.button_cancel`);
-    renderUpgradeList($('#ha-upgrade-list'));
-    $('#ha-dialog-confirm').dialog({
-        resizable: false,
-        height: 'auto',
-        width: 500,
-        modal: true,
-        // keep the focus off the list, which would otherwise scroll to a row
-        open: function () {
-            $(this)
-                .parent()
-                .find('.ui-dialog-buttonpane button')
-                .first()
-                .focus();
-        },
-        buttons: {
-            [ok]: function () {
-                $(this).dialog('close');
-                migrateAllNodes();
-            },
-            [cancel]: function () {
-                $(this).dialog('close');
-            },
-        },
+function openUpgradeDialog() {
+    const text = (key: string) =>
+        i18nPlain(`home-assistant.ui.migrations.${key}`);
+    const dialog = document.createElement('ha-ws-upgrade-dialog');
+    dialog.heading = text('title');
+    dialog.labels = {
+        message: text('message'),
+        attention: i18nPlain('home-assistant.ui.notifications.attention'),
+        warning: text('warning'),
+        upgrade: text('button_ok'),
+        cancel: text('button_cancel'),
+    };
+    dialog.groups = getUpgradeGroups();
+    // Closing gives the focus back and uncovers the notifications, so both wait
+    // for it
+    const closeThen = (callback: () => void) => {
+        dialog.open = false;
+        whenNoDialog(callback);
+    };
+    dialog.addEventListener('upgrade-nodes', () => closeThen(migrateAllNodes));
+    dialog.addEventListener('reveal-node', (event) => {
+        const { id } = (event as CustomEvent<{ id: string }>).detail;
+        closeThen(() => RED.view.reveal(id));
     });
+    openDialog(dialog);
 }
 
 export function isCurrentVersion(node: EditorNodeInstance<HassNodeProperties>) {
@@ -211,10 +213,21 @@ function isHomeAssistantConfigNode(
 }
 
 export function setupMigrations() {
-    createElements();
-    $upgradeHaNode = $('#upgrade-ha-node');
-    $upgradeHaNode.hide();
-    $upgradeHaNode.on('click', migrateAllNodesConfirm);
+    upgradeButton = document.createElement('button');
+    upgradeButton.id = 'upgrade-ha-node';
+    upgradeButton.style.display = 'none';
+    upgradeButton.addEventListener('click', openUpgradeDialog);
+    const icon = document.createElement('i');
+    icon.className = 'fa fa-refresh';
+    upgradeCount = document.createElement('span');
+    const label = i18n('home-assistant.ui.migrations.button_label');
+    upgradeButton.append(icon, ` ${label} `, upgradeCount);
+
+    const item = document.createElement('li');
+    item.append(upgradeButton);
+    document
+        .querySelector('#red-ui-header .red-ui-header-toolbar')
+        ?.prepend(item);
 }
 
 export function onNodesAdd(node: EditorNodeInstance<HassNodeProperties>) {
@@ -239,8 +252,8 @@ function refreshUpgradeButton() {
     setTimeout(() => {
         refreshPending = false;
         const count = getOldNodes().length;
-        $upgradeHaNode.find('.ha-upgrade-count').text(`(${count})`);
-        $upgradeHaNode.toggle(count > 0);
+        upgradeCount.textContent = `(${count})`;
+        upgradeButton.style.display = count > 0 ? '' : 'none';
     });
 }
 
@@ -297,60 +310,15 @@ const conversionText = (conversion: Conversion) =>
         ? i18n('home-assistant.ui.migrations.adds_entity_config')
         : `→ ${conversion.replace('ha-', '').replace('-', ' ')}`;
 
-function renderUpgradeList($list: JQuery<HTMLElement>) {
-    $list.empty();
-    const groups = groupUpgradeNodes(
+function getUpgradeGroups(): UpgradeDialogGroup[] {
+    return groupUpgradeNodes(
         getOldNodes().map(toUpgradeListEntry),
         getFlows(),
-    );
-    for (const group of groups) {
-        $('<div class="ha-upgrade-heading">')
-            .text(
-                group.heading ??
-                    i18n('home-assistant.ui.migrations.config_nodes'),
-            )
-            .appendTo($list);
-        const $rows = $('<ul>').appendTo($list);
-        for (const node of group.nodes) {
-            const $row = node.flowId
-                ? $('<a href="#">').on('click', (event) => {
-                      event.preventDefault();
-                      $('#ha-dialog-confirm').dialog('close');
-                      RED.view.reveal(node.id);
-                  })
-                : $('<span>');
-            $row.append($('<span>').text(node.label));
-            $('<span class="ha-upgrade-type">')
-                .text(node.typeLabel)
-                .appendTo($row);
-            if (node.conversion) {
-                $('<span class="ha-upgrade-conversion">')
-                    .text(conversionText(node.conversion))
-                    .appendTo($row);
-            }
-            $('<li>').append($row).appendTo($rows);
-        }
-    }
-}
-
-function createElements() {
-    const namespace = 'home-assistant.ui.migrations';
-    const title = i18n(`${namespace}.title`);
-    const warning = i18n(`${namespace}.warning`);
-    const message = i18n(`${namespace}.message`);
-    const buttonLabel = i18n(`${namespace}.button_label`);
-    const attention = i18n('home-assistant.ui.notifications.attention');
-
-    const $dialogHtml = $.parseHTML(
-        `<div id="ha-dialog-confirm" title="${title}">
-            ${message}
-            <div id="ha-upgrade-list"></div>
-            <div class="ui-state-error ha-alert-box"><strong>${attention}:</strong> ${warning}</div>
-        </div>`,
-    );
-    const $buttonHtml = $.parseHTML(
-        `<li><button id="upgrade-ha-node"><i class="fa fa-refresh"></i> ${buttonLabel} <span class="ha-upgrade-count"></span></button></li>`,
-    );
-    $('body').append($dialogHtml);
-    $('#red-ui-header .red-ui-header-toolbar').prepend($buttonHtml);
+    ).map(({ heading, nodes }) => ({
+        heading: heading ?? i18n('home-assistant.ui.migrations.config_nodes'),
+        nodes: nodes.map((node) => ({
+            ...node,
+            conversion: node.conversion && conversionText(node.conversion),
+        })),
+    }));
 }

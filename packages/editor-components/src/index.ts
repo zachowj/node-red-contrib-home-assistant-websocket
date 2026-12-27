@@ -44,6 +44,23 @@ export {
     HaWsAccordionItem,
 } from './components/HaAccordion/HaAccordion.js';
 
+// <ha-ws-dialog> and the dialogs built on it
+export { HaDiagnosticsDialog } from './components/HaDialog/HaDiagnosticsDialog.js';
+export type { DialogButton } from './components/HaDialog/HaDialog.js';
+export { HaDialog } from './components/HaDialog/HaDialog.js';
+export type {
+    StorageDialogLabels,
+    StoreChoice,
+} from './components/HaDialog/HaStorageDialog.js';
+export { HaStorageDialog } from './components/HaDialog/HaStorageDialog.js';
+export type {
+    UpgradeDialogGroup,
+    UpgradeDialogLabels,
+    UpgradeDialogNode,
+} from './components/HaDialog/HaUpgradeDialog.js';
+export { HaUpgradeDialog } from './components/HaDialog/HaUpgradeDialog.js';
+export type { ContextStores } from './utils/context-stores.js';
+
 // <ha-ws-device-selector>, -area-, -floor-, -label- and -action-selector
 export { HaActionSelector } from './components/HaSelector/HaActionSelector.js';
 export { HaAreaSelector } from './components/HaSelector/HaAreaSelector.js';

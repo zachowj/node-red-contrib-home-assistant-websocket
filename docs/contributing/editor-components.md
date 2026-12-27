@@ -102,6 +102,22 @@ showRowsWhen(
 When the node's editor no longer uses jQuery, take its file off the allowlist in
 `eslint.config.mjs`.
 
+### Dialogs
+
+A dialog is a `<ha-ws-dialog>`, or a component built on one, opened with
+`openDialog(element)` from `src/editor/dialog.ts`, which removes it once it
+closes. A button only fires `dialog-action`: set `open = false` to close, or
+leave the dialog open to show that a save failed. It keeps keys from Node-RED
+and gives the focus back, so don't call `RED.keyboard.disable()`. For content
+that isn't in a component, the class `red-ui-editor-dialog` on the element gives
+Node-RED's text and field styles.
+
+An open dialog covers `RED.notify` messages. Put one that goes away by itself
+in `whenNoDialog(() => RED.notify(...))`, from the same file, when a dialog may
+be open by then.
+
+In an e2e test, find it with `libDialog(page, title)`.
+
 ### Rows
 
 - A selector is its own row. Replace the whole `.form-row` with it.

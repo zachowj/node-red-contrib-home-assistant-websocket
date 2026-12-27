@@ -4,6 +4,7 @@ import { SERVER_ID } from './env';
 import {
     expectTrayClosed,
     exportNode,
+    libDialog,
     loadEditor,
     publishIssues,
     recordComms,
@@ -45,8 +46,6 @@ test.beforeEach(async ({ page }) => {
         return route.fulfill({ json: storeInfo(selectedStore) });
     });
 });
-
-const dialog = (page: Page, name: string) => page.getByRole('dialog', { name });
 
 /** Imports nodes onto a flow; config nodes go with any flow. */
 const importNodes = (page: Page, flow: string, nodes: object[]) =>
@@ -302,7 +301,7 @@ test.describe('diagnostics dialog', () => {
         await context.grantPermissions(['clipboard-read', 'clipboard-write']);
         await openSidebar(editor);
         await sidebar(editor).diagnosticsButton.click();
-        const diagnostics = dialog(editor, DIAGNOSTICS_TITLE);
+        const diagnostics = libDialog(editor, DIAGNOSTICS_TITLE);
         const data = diagnostics.getByRole('textbox');
         await expect(data).toHaveValue(/Node-RED version: \d/);
         const text = await data.inputValue();
@@ -327,7 +326,7 @@ test.describe('diagnostics dialog', () => {
         await openSidebar(editor);
         await sidebar(editor).diagnosticsButton.click();
         await expect(
-            dialog(editor, DIAGNOSTICS_TITLE).getByRole('textbox'),
+            libDialog(editor, DIAGNOSTICS_TITLE).getByRole('textbox'),
         ).toHaveValue('Failed to fetch data');
     });
 });
@@ -335,7 +334,7 @@ test.describe('diagnostics dialog', () => {
 async function openStorage(page: Page) {
     await openSidebar(page);
     await sidebar(page).storageButton.click();
-    const storage = dialog(page, STORAGE_TITLE);
+    const storage = libDialog(page, STORAGE_TITLE);
     const select = storage.getByRole('combobox', { name: 'Store' });
     await expect(select).toBeEnabled();
     return {
@@ -395,6 +394,36 @@ test.describe('context storage dialog', () => {
         );
         await expect(select).toBeEnabled();
         await expect(select).toHaveValue('file');
+    });
+
+    test('tells of a save that fails after it closed', async ({ editor }) => {
+        const { storage, select, save, cancel } = await openStorage(editor);
+        let fail = () => {};
+        const closed = new Promise<void>((resolve) => (fail = resolve));
+        await editor.route('**/homeassistant/storage', async (route) => {
+            if (route.request().method() !== 'POST') return route.fallback();
+            await closed;
+            await route.fulfill({ status: 500 });
+        });
+        await select.selectOption('file');
+        editor.once('dialog', (question) => question.accept());
+        await save.click();
+        await cancel.click();
+        await expect(storage).toBeHidden();
+
+        // A dialog covers notifications, so this one waits
+        const reopened = await openStorage(editor);
+        const failed = editor.waitForResponse(
+            (response) => response.status() === 500,
+        );
+        fail();
+        await failed;
+        const message = editor
+            .locator('#red-ui-notifications')
+            .getByText('Unable to change the context store.');
+        await expect(message).toHaveCount(0);
+        await reopened.cancel.click();
+        await expect(message).toBeVisible();
     });
 
     test('saves nothing when declined or cancelled', async ({ editor }) => {
@@ -473,7 +502,7 @@ const upgradeButton = (page: Page) =>
 async function openUpgrade(page: Page) {
     await importOldNodes(page);
     await upgradeButton(page).click();
-    const upgrade = dialog(page, UPGRADE_TITLE);
+    const upgrade = libDialog(page, UPGRADE_TITLE);
     await expect(upgrade).toBeVisible();
     return upgrade;
 }
@@ -502,7 +531,7 @@ test.describe('upgrade dialog', () => {
     test('reveals a node from its row', async ({ editor }) => {
         const upgrade = await openUpgrade(editor);
         await upgrade.getByText('Old action').click();
-        await expect(upgrade).toBeHidden();
+        await expect(upgrade).toHaveCount(0);
         await expectRevealed(editor, 'flow-switch', 'old-action');
     });
 
@@ -533,12 +562,13 @@ test.describe('upgrade dialog', () => {
 });
 
 test.describe('dialog keys', () => {
-    const importDialog = (page: Page) => dialog(page, 'Import nodes');
+    const importDialog = (page: Page) =>
+        page.getByRole('dialog', { name: 'Import nodes' });
 
     async function openDiagnostics(page: Page) {
         await openSidebar(page);
         await sidebar(page).diagnosticsButton.click();
-        const diagnostics = dialog(page, DIAGNOSTICS_TITLE);
+        const diagnostics = libDialog(page, DIAGNOSTICS_TITLE);
         await expect(diagnostics).toBeVisible();
         return diagnostics;
     }
@@ -566,18 +596,14 @@ test.describe('dialog keys', () => {
             // Node-RED's shortcuts work again
             await page.keyboard.press('Control+i');
             await expect(importDialog(page)).toBeVisible();
-
-            // The jQuery UI dialogs that are removed on close leave the key
-            // event with a target outside the page, which Node-RED trips over
-            expect(
-                errors.filter((error) => !error.includes("reading 'nodeName'")),
-            ).toEqual([]);
+            expect(errors).toEqual([]);
         });
     }
 
     for (const [name, open, close] of [
         ['diagnostics', openDiagnostics, 'Close'],
         ['context storage', openStorageAndFocus, 'Cancel'],
+        ['upgrade', openUpgrade, 'Cancel'],
     ] as const) {
         test(`Node-RED ignores keys in the ${name} dialog`, async ({
             editor,
@@ -593,25 +619,12 @@ test.describe('dialog keys', () => {
         });
     }
 
-    // Known gaps. Once a dialog closes its gap, its test here fails for passing:
-    // drop the `.fail`
-    test.fail(
-        'Node-RED ignores keys in the upgrade dialog',
-        async ({ editor }) => {
-            await openUpgrade(editor);
-            await editor.keyboard.press('Control+i');
-            await expect(importDialog(editor)).toBeHidden();
-        },
-    );
-
-    // It opens with the focus on a checkbox that it then hides, which leaves
-    // the focus outside the dialog
-    test.fail(
-        'Escape closes the context storage dialog before anything in it is focused',
-        async ({ editor }) => {
-            const { storage } = await openStorage(editor);
-            await editor.keyboard.press('Escape');
-            await expect(storage).toBeHidden();
-        },
-    );
+    // It opens with the focus on a checkbox that it then hides
+    test('Escape closes the context storage dialog before anything in it is focused', async ({
+        editor,
+    }) => {
+        const { storage } = await openStorage(editor);
+        await editor.keyboard.press('Escape');
+        await expect(storage).toBeHidden();
+    });
 });

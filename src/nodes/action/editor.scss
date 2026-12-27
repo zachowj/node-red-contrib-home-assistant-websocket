@@ -59,50 +59,26 @@
     }
 }
 
-dialog.ha-action-import {
-    width: min(560px, 90vw);
-    padding: 16px;
-    border: 1px solid var(--red-ui-secondary-border-color, #ccc);
-    border-radius: 4px;
-    background: var(--red-ui-secondary-background, #fff);
-    color: var(--red-ui-primary-text-color, #333);
-
-    h3 {
-        margin: 0 0 8px;
-    }
+ha-ws-dialog.ha-action-import {
+    --dialog-width: 612px;
 
     textarea {
         width: 100%;
-        box-sizing: border-box;
-        font-family: monospace;
+        font-family: var(--red-ui-monospace-font, monospace);
         resize: vertical;
     }
 
-    .ha-action-import-message {
-        margin: 8px 0;
-
-        &.error {
-            color: var(--red-ui-text-color-error, #a00);
-        }
+    .ha-action-import-message.error {
+        color: var(--red-ui-text-color-error, #a00);
     }
 
     .ha-action-import-summary {
-        margin: 0 0 8px;
-
-        dt {
-            font-weight: bold;
-        }
+        margin: 0;
 
         dd {
             margin: 0 0 4px;
             overflow-wrap: anywhere;
         }
-    }
-
-    .ha-action-import-buttons {
-        display: flex;
-        justify-content: flex-end;
-        gap: 8px;
     }
 }
 

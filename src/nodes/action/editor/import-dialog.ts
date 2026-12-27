@@ -1,3 +1,8 @@
+import '@ha-websocket/editor-components/components/HaDialog/HaDialog';
+
+import type { DialogButton } from '@ha-websocket/editor-components/components/HaDialog/HaDialog';
+
+import { openDialog } from '../../../editor/dialog';
 import { i18n, i18nPlain } from '../../../editor/i18n';
 import {
     type CurrentValues,
@@ -60,45 +65,42 @@ const errorText = (error: ImportError) =>
  * fills the node from it. The text is read only from what the user pastes.
  */
 export function openImportDialog(options: ImportDialogOptions): void {
-    const dialog = element('dialog', { className: 'ha-action-import' });
-    dialog.setAttribute('aria-label', i18n('ha-action.import.title'));
+    const dialog = element('ha-ws-dialog', {
+        // Node-RED styles the text and the fields in its own dialogs by this
+        className: 'ha-action-import red-ui-editor-dialog',
+        heading: i18n('ha-action.import.title'),
+    });
     const text = element('textarea', {
         rows: 12,
+        autofocus: true,
         spellcheck: false,
         placeholder: i18nPlain('ha-action.import.placeholder'),
     });
     const message = element('p', { className: 'ha-action-import-message' });
     message.setAttribute('role', 'alert');
     const summary = element('dl', { className: 'ha-action-import-summary' });
-    const cancel = element('button', {
-        type: 'button',
-        className: 'red-ui-button',
-        textContent: i18n('ha-action.import.cancel'),
-    });
-    const confirm = element('button', {
-        type: 'button',
-        className: 'red-ui-button primary',
-        textContent: i18n('ha-action.import.import'),
-    });
-    const buttons = element('div', { className: 'ha-action-import-buttons' });
-    buttons.append(cancel, confirm);
     dialog.append(
-        element('h3', {}, i18n('ha-action.import.title')),
         element('p', {}, i18n('ha-action.import.help')),
         text,
         message,
         summary,
-        buttons,
     );
 
-    const close = () => {
-        dialog.close();
-        dialog.remove();
+    const cancel: DialogButton = {
+        action: 'cancel',
+        label: i18n('ha-action.import.cancel'),
     };
-    // Node-RED's own shortcuts must not act on what is typed here
-    dialog.addEventListener('keydown', (e) => e.stopPropagation());
-    dialog.addEventListener('cancel', () => dialog.remove());
-    cancel.addEventListener('click', close);
+    const setConfirm = (label: string, before: DialogButton[] = [cancel]) => {
+        dialog.buttons = [
+            ...before,
+            {
+                action: 'confirm',
+                label: i18n(`ha-action.import.${label}`),
+                primary: true,
+            },
+        ];
+    };
+    setConfirm('import');
 
     let pending: ImportedCall | undefined;
     let finished = false;
@@ -112,12 +114,11 @@ export function openImportDialog(options: ImportDialogOptions): void {
     };
     const applyAndFinish = (call: ImportedCall) => {
         options.apply(call);
-        text.hidden = true;
+        text.remove();
         message.textContent = i18n('ha-action.import.done');
         message.className = 'ha-action-import-message';
         showSummary(call);
-        cancel.hidden = true;
-        confirm.textContent = i18n('ha-action.import.close');
+        setConfirm('close', []);
         pending = undefined;
         finished = true;
     };
@@ -125,10 +126,14 @@ export function openImportDialog(options: ImportDialogOptions): void {
         pending = undefined;
         message.textContent = '';
         summary.replaceChildren();
-        confirm.textContent = i18n('ha-action.import.import');
+        setConfirm('import');
     });
-    confirm.addEventListener('click', () => {
-        if (finished) return close();
+    dialog.addEventListener('dialog-action', (event) => {
+        const { action } = (event as CustomEvent<{ action: string }>).detail;
+        if (action === 'cancel' || finished) {
+            dialog.open = false;
+            return;
+        }
         if (pending) return applyAndFinish(pending);
         const result = parseActionCall(text.value, options.schemaFor, {
             jsonata: options.hasJsonata(),
@@ -145,13 +150,11 @@ export function openImportDialog(options: ImportDialogOptions): void {
             message.className = 'ha-action-import-message warning';
             message.textContent = i18n('ha-action.import.replace');
             showSummary(result.call);
-            confirm.textContent = i18n('ha-action.import.replace_button');
+            setConfirm('replace_button');
             return;
         }
         applyAndFinish(result.call);
     });
 
-    document.body.append(dialog);
-    dialog.showModal();
-    text.focus();
+    openDialog(dialog);
 }
