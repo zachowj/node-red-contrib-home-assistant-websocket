@@ -6,7 +6,6 @@
     ".": {
       "release-type": "node",
       "include-commit-authors": true,
-      "bump-minor-pre-major": true,
       "extra-files": ["src/version.ts"],
       "changelog-sections": [
         { "type": "feat", "section": "Features" },
