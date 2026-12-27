@@ -57,11 +57,7 @@ The message sent to Home Assistant when a timeout occurs. This is used when the 
 
 Specifies the time in milliseconds to wait for a response before sending the **Fallback Response**. This option is used only when the **Response Type** is set to `dynamic`.
 
-### Expose As
-
-- **Type**: `string`
-
-Select an entity to create a switch in Home Assistant. Turning the switch on or off will enable or disable this node in Node-RED.
+<!-- @include: @snippets/node/expose-as.md -->
 
 ## Inputs
 

@@ -15,6 +15,8 @@ The Time Entity node creates a time entity within Home Assistant that can be con
 
 The mode of the node
 
+<!-- @include: @snippets/node/expose-as-listen.md -->
+
 ### Value <Badge text="required"/>
 
 - Type: `string`

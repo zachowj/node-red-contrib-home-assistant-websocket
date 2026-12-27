@@ -75,9 +75,9 @@ export default function neviceNode(
                 node: this,
                 homeAssistant,
                 serverConfigNode,
-                statusDifferences: { showsSwitchRegistration: true },
             });
             const nodeEvents = new Events({ node: this, emitter: this });
+            nodeEvents.setStatus(exposedNode.status);
             const integration = new DeviceIntegration({
                 node: this,
                 clientEvents: exposedNode.clientEvents,

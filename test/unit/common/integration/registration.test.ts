@@ -153,7 +153,7 @@ describe('registration with a stored state', function () {
         await register(integration);
 
         expect(setup.websocket.send).toHaveBeenCalledTimes(2);
-        expect(setup.status.setFailed).toHaveBeenCalledWith(
+        expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
             'home-assistant.status.error_registering',
         );
         expect(integration.isRegistered).toBe(false);
@@ -179,7 +179,7 @@ describe('registration with a stored state', function () {
 
         expect(setup.websocket.send).toHaveBeenCalledOnce();
         expect(setup.stored()).toEqual(lastPayload);
-        expect(setup.status.setFailed).toHaveBeenCalledWith(
+        expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
             'home-assistant.status.error_registering',
         );
         expect(setup.entityConfigNode.error).toHaveBeenCalledWith(

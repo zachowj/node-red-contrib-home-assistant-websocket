@@ -32,7 +32,6 @@ export default function tagNode(this: TagNode, config: TagNodeProperties) {
         node: this,
         homeAssistant,
         serverConfigNode,
-        statusDifferences: { showsSwitchRegistration: true },
     });
     const controllerDeps = createControllerDependencies(this, homeAssistant);
 

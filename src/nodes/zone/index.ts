@@ -28,7 +28,6 @@ export default function zoneNode(this: ZoneNode, config: ZoneNodeProperties) {
         node: this,
         homeAssistant,
         serverConfigNode,
-        statusDifferences: { showsSwitchRegistration: true },
     });
     const controllerDeps = createControllerDependencies(this, homeAssistant);
 

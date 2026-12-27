@@ -8,7 +8,7 @@ import HomeAssistantError, {
 import { getErrorData } from '../errors/inputErrorHandler';
 import ClientEvents from '../events/ClientEvents';
 import State from '../State';
-import Status from '../status/Status';
+import { RegistrationStatus } from '../status/Status';
 
 export enum IntegrationState {
     Loaded = 'loaded',
@@ -53,7 +53,7 @@ export interface Registered {
 }
 
 /** Shows the result of a registration (registered or failed) on a status */
-type ShowResult = (status: Status) => void;
+type ShowResult = (status: RegistrationStatus) => void;
 
 enum Registration {
     Idle,
@@ -75,7 +75,7 @@ export default abstract class Integration {
         'Node-RED custom integration needs to be installed in Home Assistant for this node to function correctly.';
 
     protected registered = false;
-    protected status: Status[] = [];
+    protected status: RegistrationStatus[] = [];
 
     public readonly state: State;
 
@@ -158,7 +158,7 @@ export default abstract class Integration {
         if (!this.isIntegrationLoaded) {
             this.logNode.error(this.notInstalledMessage);
             this.#setResult((status) =>
-                status.setFailed('home-assistant.status.error'),
+                status.setRegistrationFailed('home-assistant.status.error'),
             );
             return;
         }
@@ -192,7 +192,9 @@ export default abstract class Integration {
             if (this.#isStale) return;
 
             this.#setResult((status) =>
-                status.setFailed('home-assistant.status.error_registering'),
+                status.setRegistrationFailed(
+                    'home-assistant.status.error_registering',
+                ),
             );
             this.logNode.error(
                 `Error registering entity. Error Message: ${this.getRegistrationErrorMessage(err)}`,
@@ -242,7 +244,7 @@ export default abstract class Integration {
 
     protected abstract unregister(): Promise<void>;
 
-    public setStatus(status: Status) {
+    public setStatus(status: RegistrationStatus) {
         this.status.push(status);
         status.addNodeCloseListener(() => {
             this.status = this.status.filter((other) => other !== status);

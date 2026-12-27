@@ -36,11 +36,7 @@ With Resend on, the saved state, attributes and Available are sent once it is ba
 
 The custom integration's version isn't known while offline, so Available is accepted. If the integration turns out to be too old for it, only Available is left out. A warning is logged if that loses a saved `false`.
 
-### Expose as
-
-- Type: `switch entity config`
-
-Listen mode only. Adds a switch to Home Assistant that turns the node on and off.
+<!-- @include: @snippets/node/expose-as-listen.md -->
 
 ### State <Badge text="required"/>
 

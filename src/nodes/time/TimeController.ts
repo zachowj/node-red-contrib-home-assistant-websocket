@@ -141,7 +141,12 @@ export default class TimeController extends ExposedOutputController<
         if (!this.node.config.repeatDaily) {
             this.#destoryCronjob();
         }
-        if (this.isEnabled === false) return;
+        if (this.isEnabled === false) {
+            // The job moves on to its next run once this callback returns
+            await Promise.resolve();
+            this.#updateNextRun();
+            return;
+        }
 
         const now = new Date();
         this.#lastFiredAt = Math.floor(now.getTime() / 1000) * 1000;
@@ -157,18 +162,34 @@ export default class TimeController extends ExposedOutputController<
             const sentTime = this.#formatDate(now);
             // convert luxon to date
             const nextTime = this.#formatDate(this.#cronjob?.nextRun);
-            this.status.setSuccess([
-                'ha-time.status.sent_and_next',
-                {
-                    sentTime,
-                    nextTime,
-                },
-            ]);
+            this.status.setSuccess(
+                [
+                    'ha-time.status.sent_and_next',
+                    {
+                        sentTime,
+                        nextTime,
+                    },
+                ],
+                { isIdle: true },
+            );
         } else {
             this.status.setSuccess('ha-time.status.sent');
         }
 
         this.node.send(msg);
+    }
+
+    /** Shows the next run, if there is one */
+    #updateNextRun() {
+        if (!this.#cronjob) {
+            this.status.set(undefined, { isIdle: true });
+            return;
+        }
+
+        const nextTime = this.#formatDate(this.#cronjob.nextRun);
+        this.status.setText(RED._('ha-time.status.next_at', { nextTime }), {
+            isIdle: true,
+        });
     }
 
     protected onClose() {
@@ -263,10 +284,7 @@ export default class TimeController extends ExposedOutputController<
 
                 this.#createCronjob(crontab);
 
-                const nextTime = this.#formatDate(this.#cronjob?.nextRun);
-                this.status.setText(
-                    RED._('ha-time.status.next_at', { nextTime }),
-                );
+                this.#updateNextRun();
             } while (this.#shouldRunAgain);
         } catch (e) {
             if (e instanceof Error) {

@@ -146,6 +146,7 @@ describe('TimeController', function () {
 
                 expect(status.setText).toHaveBeenCalledWith(
                     expect.stringContaining('ha-time.status.next_at'),
+                    { isIdle: true },
                 );
                 expect(await firesAt(node, fires)).toBe(true);
             },
@@ -275,10 +276,13 @@ describe('TimeController', function () {
             await advanceTo(at(13, 0, 0, 1));
 
             expect(node.send).toHaveBeenCalledTimes(2);
-            expect(status.setSuccess).toHaveBeenLastCalledWith([
-                'ha-time.status.sent_and_next',
-                expect.objectContaining({ nextTime: expect.any(String) }),
-            ]);
+            expect(status.setSuccess).toHaveBeenLastCalledWith(
+                [
+                    'ha-time.status.sent_and_next',
+                    expect.objectContaining({ nextTime: expect.any(String) }),
+                ],
+                { isIdle: true },
+            );
         });
 
         it('uses only the time of a full date', async function () {

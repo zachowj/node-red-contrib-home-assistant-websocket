@@ -6,8 +6,7 @@ import { entity } from '../../../helpers/controllerTestUtils';
 import {
     buildExposedNode,
     disabledStatus,
-    ExposedNodeKind,
-    exposedNodeKinds,
+    exposedNodeKind,
     shownStatus,
 } from '../../../helpers/exposedNodes';
 import {
@@ -259,9 +258,7 @@ describe('trigger-state node', function () {
 
         it('updates its switch from disable and enable messages when exposed', async function () {
             const { node, switchNode, websocket } = await buildExposedNode(
-                exposedNodeKinds.find(
-                    ({ name }) => name === 'trigger-state',
-                ) as ExposedNodeKind,
+                exposedNodeKind('trigger-state'),
                 { enableInput: true },
             );
             const switchUpdates = () =>

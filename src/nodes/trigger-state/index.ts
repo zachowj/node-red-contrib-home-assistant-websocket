@@ -73,7 +73,6 @@ export default function triggerState(
         serverConfigNode,
         // The enable input works without a switch too
         createOwnState: () => new State(this),
-        statusDifferences: { showsSwitchRegistration: true },
     });
     const controllerDeps = createControllerDependencies(this, homeAssistant);
     const transformState = new TransformState(
