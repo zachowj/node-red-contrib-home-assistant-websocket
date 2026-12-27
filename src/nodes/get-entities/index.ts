@@ -129,6 +129,7 @@ export default function getEntitiesNode(
     // eslint-disable-next-line no-new
     new GetEntitiesController({
         comparatorService,
+        haBooleans: serverConfigNode.config.ha_boolean,
         inputService,
         node: this,
         status,
