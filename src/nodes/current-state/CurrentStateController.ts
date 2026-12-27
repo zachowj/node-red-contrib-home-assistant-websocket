@@ -50,8 +50,11 @@ export default class CurrentStateController extends InputOutputController<
         const state = this.#homeAssistant.websocket.getState(entityId);
         if (!state) {
             throw new InputError(
-                `Entity could not be found in cache for entityId: ${entityId}`,
-                'not found',
+                [
+                    'home-assistant.error.entity_not_in_cache',
+                    { entity_id: entityId },
+                ],
+                'home-assistant.status.not_found',
             );
         }
 
@@ -106,7 +109,7 @@ export default class CurrentStateController extends InputOutputController<
 
         if (isNaN(value) || value < 0) {
             throw new InputError(
-                `Invalid for value: ${value}`,
+                ['home-assistant.error.invalid_for_value', { value }],
                 'home-assistant.status.error',
             );
         }

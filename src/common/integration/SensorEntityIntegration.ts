@@ -1,5 +1,6 @@
 import { cloneDeep } from 'lodash';
 
+import { RED } from '../../globals';
 import { companionSupportsSensorEntityAvailable } from '../../helpers/entityAvailable';
 import { getErrorData } from '../errors/inputErrorHandler';
 import { LastPayloadData } from '../services/StorageService';
@@ -62,7 +63,7 @@ export default class SensorEntityIntegration extends EntityIntegration {
             return;
         }
         this.entityConfigNode.warn(
-            'The Node-RED custom integration is too old to set availability, registering without the saved available value',
+            RED._('home-assistant.error.too_old_for_availability'),
         );
         delete lastPayload.available;
         this.state.setLastPayload(lastPayload);
@@ -195,7 +196,9 @@ export default class SensorEntityIntegration extends EntityIntegration {
             await super.updateStateAndAttributes(state, attributes, available);
         } catch (err) {
             this.entityConfigNode.error(
-                `Error sending the saved state. Error Message: ${getErrorData(err).error.message}`,
+                RED._('home-assistant.error.sending_saved_state', {
+                    error: getErrorData(err).error.message,
+                }),
             );
         }
     }

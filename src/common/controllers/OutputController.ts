@@ -1,5 +1,6 @@
 import { cloneDeep } from 'lodash';
 
+import { RED } from '../../globals';
 import { debugToClient } from '../../helpers/node';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
@@ -88,7 +89,11 @@ export default class OutputController<
             const requiredProp = getRequiredProp(item.valueType);
             if (requiredProp && !(requiredProp in extras)) {
                 this.node.warn(
-                    `Custom Output Error (${item.propertyType}:${item.property}): "${item.valueType}" is not available for this node`,
+                    RED._('home-assistant.error.custom_output_value_type', {
+                        type: item.propertyType,
+                        property: item.property,
+                        value_type: item.valueType,
+                    }),
                 );
             }
 
@@ -112,7 +117,11 @@ export default class OutputController<
                 );
             } catch (e) {
                 this.node.warn(
-                    `Custom Ouput Error (${item.propertyType}:${item.property}): ${e}`,
+                    RED._('home-assistant.error.custom_output', {
+                        type: item.propertyType,
+                        property: item.property,
+                        error: String(e),
+                    }),
                 );
             }
         }

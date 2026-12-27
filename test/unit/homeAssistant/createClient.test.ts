@@ -28,6 +28,7 @@ import Comms from '../../../src/nodes/config-server/Comms';
 import ConnectionLog from '../../../src/nodes/config-server/ConnectionLog';
 import EditorContext from '../../../src/nodes/config-server/EditorContext';
 import { ServerNode, ServerNodeConfig } from '../../../src/types/nodes';
+import { translateKey } from '../../helpers/translate';
 
 vi.mock('../../../src/homeAssistant/Http', () => ({ default: vi.fn() }));
 vi.mock('../../../src/homeAssistant/Websocket', async (importOriginal) => ({
@@ -66,7 +67,7 @@ describe('homeAssistant client creation', function () {
     let close: ReturnType<typeof vi.fn>;
 
     beforeAll(function () {
-        setRED({ _: (key: string) => key } as unknown as NodeAPI);
+        setRED({ _: translateKey } as unknown as NodeAPI);
     });
 
     beforeEach(function () {
@@ -238,7 +239,7 @@ describe('homeAssistant client creation', function () {
             );
 
             expect(() => createHomeAssistantClient(node)).toThrow(
-                'config-server.errors.invalid_protocol',
+                'Home Assistant base URL needs to begin with http:// or https://',
             );
             expect(homeAssistantConnections.has('bad')).toBe(false);
             expect(websocketMock).not.toHaveBeenCalled();

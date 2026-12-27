@@ -1,3 +1,4 @@
+import { RED } from '../../globals';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
 import { SubscriptionUnsubscribe } from '../../types/home-assistant';
@@ -71,9 +72,6 @@ export default abstract class Integration {
 
     protected readonly clientEvents: ClientEvents;
     protected readonly homeAssistant: HomeAssistant;
-    protected notInstalledMessage =
-        'Node-RED custom integration needs to be installed in Home Assistant for this node to function correctly.';
-
     protected registered = false;
     protected status: RegistrationStatus[] = [];
 
@@ -156,7 +154,9 @@ export default abstract class Integration {
 
     protected async register(): Promise<void> {
         if (!this.isIntegrationLoaded) {
-            this.logNode.error(this.notInstalledMessage);
+            this.logNode.error(
+                RED._('home-assistant.error.integration_not_installed'),
+            );
             this.#setResult((status) =>
                 status.setRegistrationFailed('home-assistant.status.error'),
             );
@@ -197,7 +197,9 @@ export default abstract class Integration {
                 ),
             );
             this.logNode.error(
-                `Error registering entity. Error Message: ${this.getRegistrationErrorMessage(err)}`,
+                RED._('home-assistant.error.registering_entity', {
+                    error: this.getRegistrationErrorMessage(err),
+                }),
             );
             return;
         }

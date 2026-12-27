@@ -68,15 +68,24 @@ export function getWaitStatusText(
     const timeoutMs = getTimeInMilliseconds(timeout, timeoutUnits);
     switch (timeoutUnits) {
         case 'milliseconds':
-            return `waiting for ${timeout} milliseconds`;
+            return RED._('home-assistant.status.waiting_milliseconds', {
+                time: timeout,
+            });
         case 'hours':
         case 'days':
-            return `waiting until ${timeoutStatus(timeoutMs)}`;
+            return RED._('home-assistant.status.waiting_until', {
+                date: timeoutStatus(timeoutMs),
+            });
         case 'minutes':
+            return RED._('home-assistant.status.waiting_minutes', {
+                time: timeout,
+                date: timeoutStatus(timeoutMs),
+            });
         default:
-            return `waiting for ${timeout} ${timeoutUnits}: ${timeoutStatus(
-                timeoutMs,
-            )}`;
+            return RED._('home-assistant.status.waiting_seconds', {
+                time: timeout,
+                date: timeoutStatus(timeoutMs),
+            });
     }
 }
 
@@ -218,7 +227,7 @@ export function checkValidServerConfig(
             shape: 'dot',
             text: RED._('home-assistant.status.error'),
         });
-        throw new Error('Server config node not found');
+        throw new Error(RED._('config-server.errors.server_config_not_found'));
     }
 
     return true;

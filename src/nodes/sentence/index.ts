@@ -66,8 +66,7 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
         )
         .required(),
     responseId: Joi.number().required().messages({
-        'any.required':
-            '_sentence_response_id was not found in the message object',
+        'any.required': 'ha-sentence.error.missing_response_id',
     }),
 });
 

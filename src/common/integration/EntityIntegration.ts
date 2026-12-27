@@ -1,4 +1,5 @@
 import { EntityType } from '../../const';
+import { RED } from '../../globals';
 import { companionVersionAtLeast } from '../../helpers/companionVersion';
 import { debugToClient } from '../../helpers/node';
 import { DeviceConfigNode } from '../../nodes/device-config/index';
@@ -247,7 +248,9 @@ export default class EntityIntegration extends Integration {
                 throw err;
             }
             this.entityConfigNode.warn(
-                `Home Assistant rejected the saved state, registering without it: ${err.message}`,
+                RED._('home-assistant.error.rejected_saved_state', {
+                    error: err.message,
+                }),
             );
             await this.forgetRejectedState(payload.state);
             // Sending after a close would recreate a deleted entity
@@ -296,7 +299,9 @@ export default class EntityIntegration extends Integration {
             await this.homeAssistant?.websocket.send(payload);
         } catch (err) {
             this.entityConfigNode.error(
-                `Error unregistering entity. Error Message: ${err}`,
+                RED._('home-assistant.error.unregistering_entity', {
+                    error: String(err),
+                }),
             );
         }
     }
@@ -323,7 +328,9 @@ export default class EntityIntegration extends Integration {
             });
         } catch (err) {
             this.deviceConfigNode.error(
-                `Error removing device. Error Message: ${err}`,
+                RED._('home-assistant.error.removing_device', {
+                    error: String(err),
+                }),
             );
         }
     }

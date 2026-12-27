@@ -10,6 +10,7 @@ import {
     getExposeAsConfigNode,
     getServerConfigNode,
 } from '../../../src/helpers/node';
+import { translateKey } from '../../helpers/translate';
 
 describe('node helpers', function () {
     let red: DeepMockProxy<NodeAPI>;
@@ -19,7 +20,7 @@ describe('node helpers', function () {
         nodes = {};
         red = mockDeep<NodeAPI>();
         red.nodes.getNode.mockImplementation((id: string) => nodes[id]);
-        red._.mockReturnValue('error');
+        red._.mockImplementation(translateKey);
         setRED(red);
     });
 

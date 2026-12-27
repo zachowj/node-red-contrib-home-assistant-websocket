@@ -109,7 +109,11 @@ export default class ActionController extends InputOutputController<
                     data: mergedData,
                 })}`,
             );
-            this.status.setText(`${this.#queue.length} queued`);
+            this.status.setText(
+                RED._('ha-action.status.queued', {
+                    count: this.#queue.length,
+                }),
+            );
             return;
         }
 

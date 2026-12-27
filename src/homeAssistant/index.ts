@@ -48,7 +48,7 @@ export function createHomeAssistantClient(
     if (homeAssistant) return homeAssistant;
 
     if (!hasCredentials(node.credentials) && !node.config.addon) {
-        throw new Error('No credentials provided');
+        throw new Error(RED._('config-server.errors.no_credentials'));
     }
 
     const eventBus = new EventEmitter();
@@ -99,7 +99,7 @@ export function createCredentials(
 ): Credentials {
     let host;
     if (!credentials) {
-        throw new Error('No credentials');
+        throw new Error(RED._('config-server.errors.missing_credentials'));
     }
     // eslint-disable-next-line camelcase
     let accessToken = credentials.access_token;
@@ -112,7 +112,9 @@ export function createCredentials(
 
     if (config.addon || addonBaseUrls.includes(baseUrl)) {
         if (!process.env.SUPERVISOR_TOKEN) {
-            throw new Error('Supervisor token not found.');
+            throw new Error(
+                RED._('config-server.errors.supervisor_token_not_found'),
+            );
         }
         host = SUPERVISOR_URL;
         // eslint-disable-next-line camelcase

@@ -66,7 +66,8 @@
       "targets": "Targets"
     },
     "status": {
-      "action_called": "__domain__.__service__ called"
+      "action_called": "__domain__.__service__ called",
+      "queued": "__count__ queued"
     }
   }
 }

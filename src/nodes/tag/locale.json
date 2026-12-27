@@ -14,6 +14,9 @@
       "tag": "Tag",
       "tags": "Tags",
       "refresh_tag_list": "refresh tag list"
+    },
+    "status": {
+      "scanned": "__name__ scanned"
     }
   }
 }

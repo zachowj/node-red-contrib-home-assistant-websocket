@@ -22,7 +22,7 @@ import {
     TimeUnit,
     TypedInputTypes,
 } from '../../../../src/const';
-import { setRED } from '../../../../src/globals';
+import { RED, setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import {
     WaitUntilNode,
@@ -298,6 +298,12 @@ async function startMatchBuildingOutput() {
     };
 }
 
+beforeEach(() => {
+    const red = mockDeep<NodeAPI>();
+    red._.mockImplementation((key: string) => key);
+    setRED(red);
+});
+
 describe('WaitUntilController', () => {
     afterEach(() => {
         vi.useRealTimers();
@@ -507,6 +513,7 @@ describe('WaitUntilController', () => {
 
         it('completes the waiting input without sending', async () => {
             const { done, reset, send } = await startWaitWithPendingOutput();
+            const translate = vi.spyOn(RED, '_');
 
             await reset();
             await vi.runAllTimersAsync();
@@ -514,6 +521,9 @@ describe('WaitUntilController', () => {
             expect(send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledTimes(1);
             expect(done).toHaveBeenCalledWith();
+            expect(translate).toHaveBeenCalledWith(
+                'ha-wait-until.status.reset',
+            );
         });
     });
 

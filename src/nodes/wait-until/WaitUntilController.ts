@@ -20,6 +20,7 @@ import { Provides } from '../../common/services/TypedInputService';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
+import { RED } from '../../globals';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -369,7 +370,7 @@ export default class WaitUntil extends InputOutputController<
         if (wait && wait.state !== 'ended') {
             this.#end(wait);
         }
-        this.status.setText('reset');
+        this.status.setText(RED._('ha-wait-until.status.reset'));
 
         return true;
     }

@@ -18,6 +18,7 @@ import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
 import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
+import { translateKey } from '../../../helpers/translate';
 
 const REJECTED = { code: 'invalid_format', message: 'Not a number' };
 
@@ -83,7 +84,7 @@ function register(integration: EntityIntegration) {
 describe('registration with a stored state', function () {
     beforeAll(function () {
         const nodeApi = mock<NodeAPI>();
-        nodeApi._.mockImplementation((key: string) => key);
+        nodeApi._.mockImplementation(translateKey);
         setRED(nodeApi);
     });
 
@@ -191,7 +192,7 @@ describe('registration with a stored state', function () {
 describe('registration with an entity ID', function () {
     beforeAll(function () {
         const nodeApi = mock<NodeAPI>();
-        nodeApi._.mockImplementation((key: string) => key);
+        nodeApi._.mockImplementation(translateKey);
         setRED(nodeApi);
     });
 

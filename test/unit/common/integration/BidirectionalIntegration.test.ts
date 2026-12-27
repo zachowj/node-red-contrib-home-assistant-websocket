@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { RED } from '../../../../src/globals';
 import {
     createRegistering,
     flush,
@@ -85,7 +86,11 @@ describe('BidirectionalIntegration', function () {
         await flush();
 
         expect(setup.error).toHaveBeenCalledWith(
-            'Error registering entity. Error Message: 3',
+            'home-assistant.error.registering_entity',
+        );
+        expect(RED._).toHaveBeenCalledWith(
+            'home-assistant.error.registering_entity',
+            { error: '3' },
         );
     });
 });

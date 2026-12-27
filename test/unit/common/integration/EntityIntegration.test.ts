@@ -25,6 +25,7 @@ import WebsocketAPI, {
 import { DeviceConfigNode } from '../../../../src/nodes/device-config';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
 import { NodeDone } from '../../../../src/types/nodes';
+import { translateKey } from '../../../helpers/translate';
 
 type CloseHandler = (removed: boolean, done: NodeDone) => Promise<void>;
 
@@ -139,7 +140,7 @@ const removeDiscovery = {
 describe('EntityIntegration', function () {
     beforeAll(function () {
         const nodeApi = mock<NodeAPI>();
-        nodeApi._.mockImplementation((key: string) => key);
+        nodeApi._.mockImplementation(translateKey);
         setRED(nodeApi);
     });
 
@@ -362,7 +363,7 @@ describe('EntityIntegration', function () {
 describe('BidirectionalEntityIntegration', function () {
     beforeAll(function () {
         const nodeApi = mock<NodeAPI>();
-        nodeApi._.mockImplementation((key: string) => key);
+        nodeApi._.mockImplementation(translateKey);
         setRED(nodeApi);
     });
 

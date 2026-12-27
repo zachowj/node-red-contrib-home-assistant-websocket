@@ -45,6 +45,7 @@
       "value": "value"
     },
     "status": {
+      "reset": "reset",
       "timed_out": "timed out",
       "true": "true",
       "waiting": "waiting"

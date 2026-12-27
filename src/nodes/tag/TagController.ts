@@ -55,7 +55,10 @@ export default class TagController extends ExposedOutputController<
             triggerId: tagId,
         });
 
-        this.status.setSuccess(`${tagName || tagId} scanned`);
+        this.status.setSuccess([
+            'ha-tag.status.scanned',
+            { name: tagName || tagId },
+        ]);
         this.node.send(msg);
     }
 }

@@ -14,13 +14,13 @@ export function getNode<T extends BaseNode>(nodeId?: string): T | undefined {
 
 export function getServerConfigNode(nodeId?: string): ServerNode<Credentials> {
     if (!nodeId) {
-        throw new Error('Invalid server config');
+        throw new Error(RED._('config-server.errors.invalid_server_config'));
     }
 
     const node = RED.nodes.getNode(nodeId) as ServerNode<Credentials>;
 
     if (!node) {
-        throw new Error('Invalid server config');
+        throw new Error(RED._('config-server.errors.invalid_server_config'));
     }
 
     checkValidServerConfig(node);
@@ -34,7 +34,7 @@ function checkValidServerConfig(serverConfigNode: ServerNode<Credentials>) {
     }
 
     if (!hasCredentials(serverConfigNode.credentials)) {
-        throw new Error('Invalid server config');
+        throw new Error(RED._('config-server.errors.invalid_server_config'));
     }
 }
 
@@ -51,7 +51,7 @@ export function getConfigNodes(node: EntityNode) {
 
     if (!entityConfigNode) {
         node.status(status);
-        throw new Error('Invalid entity config');
+        throw new Error(RED._('config-server.errors.invalid_entity_config'));
     }
 
     const serverConfigNode = getServerConfigNode(
@@ -60,7 +60,7 @@ export function getConfigNodes(node: EntityNode) {
 
     if (!serverConfigNode) {
         node.status(status);
-        throw new Error('Invalid server config');
+        throw new Error(RED._('config-server.errors.invalid_server_config'));
     }
 
     checkValidServerConfig(serverConfigNode);
