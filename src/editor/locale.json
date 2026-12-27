@@ -18,6 +18,7 @@
         "button_label": "Update HA Nodes",
         "button_ok": "Update Nodes",
         "config_nodes": "Configuration nodes",
+        "locked_flow": "On a locked flow. Unlock the flow, then update the node",
         "message": "This will update all Home Assistant nodes to the current schema. Updating is not required for the nodes to function.\nNodes with yellow labels need to be updated before they can be edited.",
         "not_updated": "Home Assistant nodes left unchanged:",
         "newer_release": "From a newer release, left unchanged",

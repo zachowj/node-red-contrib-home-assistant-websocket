@@ -30,6 +30,13 @@ export interface EditorUpgrade {
     sharedEntity?: boolean;
 }
 
+/** Node-RED throws on a change to a node whose flow or subflow is locked. */
+function isLocked(flowId: string): boolean {
+    // @ts-expect-error - the types leave out the parameter
+    const flow = RED.nodes.workspace(flowId) ?? RED.nodes.subflow(flowId);
+    return Boolean((flow as { locked?: boolean } | undefined)?.locked);
+}
+
 const editorIds = {
     has: (id: string) =>
         Boolean(RED.nodes.node(id)) || Boolean(RED.nodes.group(id)),
@@ -41,6 +48,12 @@ const editorIds = {
  */
 export function upgradeEditorNode(node: EditorNode): EditorUpgrade {
     const data = RED.nodes.convertNode(node, false) as unknown as FlowNode;
+    if (isLocked(data.z)) {
+        return {
+            node,
+            warning: i18n('home-assistant.ui.migrations.locked_flow'),
+        };
+    }
     const inSubflow = Boolean(RED.nodes.subflow(data.z));
     const result = upgradeNode(data, editorIds);
 

@@ -27,6 +27,7 @@ function fakeEditor(
     flow: FlowNode[],
     ports: Port[] = [],
     subflows: string[] = [],
+    locked: string[] = [],
 ) {
     const nodes = new Map<string, any>();
     const groups = new Map<string, any>();
@@ -73,8 +74,14 @@ function fakeEditor(
         utils: { getNodeLabel: (node: any) => node.name ?? node.id },
         nodes: {
             convertNode,
+            workspace: (id: string) =>
+                subflows.includes(id)
+                    ? undefined
+                    : { id, locked: locked.includes(id) },
             subflow: (id: string) =>
-                subflows.includes(id) ? { id } : undefined,
+                subflows.includes(id)
+                    ? { id, locked: locked.includes(id) }
+                    : undefined,
             dirty: vi.fn(),
             registry: {
                 getNodeSetForType: () => ({
@@ -381,6 +388,53 @@ describe('upgradeEditorNode', () => {
 
         expect(result).toEqual({ node: editor.node('e1'), warning });
         expect(editor.flow()).toStrictEqual(before);
+    });
+});
+
+describe('a node on a locked flow', () => {
+    const timeEntity = (rest: Record<string, unknown> = {}): FlowNode => ({
+        id: 'a1',
+        type: 'ha-time-entity',
+        version: 0,
+        z: 'tab1',
+        x: 1,
+        y: 1,
+        wires: [[]],
+        ...rest,
+    });
+
+    it.each([
+        ['a flow', haEntity(), []],
+        ['a subflow', haEntity(), ['tab1']],
+        ['a flow, migrated in place', timeEntity({ id: 'e1' }), []],
+    ])('should be left unchanged on %s', (_, node, subflows) => {
+        const editor = fakeEditor(
+            [node, debug('d1', { wires: [] })],
+            [],
+            subflows,
+            ['tab1'],
+        );
+        const before = editor.flow();
+
+        const result = upgradeEditorNode(editor.node('e1'));
+
+        expect(result).toEqual({
+            node: editor.node('e1'),
+            warning: 'home-assistant.ui.migrations.locked_flow',
+        });
+        expect(editor.flow()).toStrictEqual(before);
+    });
+
+    it('should be upgraded once its flow is unlocked', () => {
+        const locked = ['tab1'];
+        const editor = fakeEditor([timeEntity()], [], [], locked);
+        upgradeEditorNode(editor.node('a1'));
+
+        locked.pop();
+        const result = upgradeEditorNode(editor.node('a1'));
+
+        expect(result).toEqual({ node: editor.node('a1') });
+        expect(editor.node('a1').version).toBe(1);
     });
 });
 
