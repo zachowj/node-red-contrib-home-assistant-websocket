@@ -2,6 +2,7 @@ import { cloneDeep } from 'lodash';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import { evaluateConditions } from '../../../../src/common/conditions/evaluateConditions';
 import { PropertySelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import ComparatorService from '../../../../src/common/services/ComparatorService';
@@ -10,6 +11,7 @@ import Status from '../../../../src/common/status/Status';
 import TransformState from '../../../../src/common/TransformState';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
+import { comparisonToCondition } from '../../../../src/helpers/migrate';
 import {
     GetEntitiesNode,
     inputs,
@@ -41,7 +43,7 @@ const rule = (
 function seedHouse() {
     const { homeAssistant, websocket } = seed({
         // Area from its device: bedroom, upstairs
-        'light.bedroom': entity('light.bedroom', 'on'),
+        'light.bedroom': entity('light.bedroom', 'on', { brightness: 200 }),
         // Its own area overrides the device's: kitchen, ground
         'light.kitchen': entity('light.kitchen', 'off'),
         // Area from its device: kitchen, ground
@@ -137,6 +139,7 @@ function createGetEntities(config: Record<string, unknown> = {}) {
             nodeRedContextService: deps.nodeRedContextService,
             transformState: new TransformState(['on', 'yes']),
         }),
+        haBooleans: ['on', 'yes'],
         inputService: new InputService({
             inputs,
             nodeConfig: node.config as any,
@@ -146,7 +149,7 @@ function createGetEntities(config: Record<string, unknown> = {}) {
         status,
     });
 
-    return { node, status, websocket };
+    return { deps, node, status, websocket };
 }
 
 async function sendInput(node: FakeOutputNode, message: NodeMessage = {}) {
@@ -159,17 +162,57 @@ async function sendInput(node: FakeOutputNode, message: NodeMessage = {}) {
     return { send, done };
 }
 
+const ids = (states: { entity_id: string }[]) =>
+    states.map((state) => state.entity_id);
+
 // The entity IDs a rule set finds, as an array output
 async function find(...rules: Rule[]) {
+    return findWith({ topic: 'on' }, ...rules);
+}
+
+async function findWith(message: NodeMessage, ...rules: Rule[]) {
     const { node } = createGetEntities({
         rules,
         outputEmptyResults: true,
     });
-    const { send, done } = await sendInput(node, { topic: 'on' });
+    const { send, done } = await sendInput(node, message);
     expect(done).toHaveBeenCalledExactlyOnceWith();
-    return send.mock.calls[0][0].payload.map(
-        (state: { entity_id: string }) => state.entity_id,
-    );
+    return ids(send.mock.calls[0][0].payload);
+}
+
+// The entity IDs that pass the condition a state rule becomes
+async function conditionFinds(
+    message: NodeMessage,
+    { property, logic, value, valueType }: Rule,
+) {
+    const { deps, node, websocket } = createGetEntities();
+    const found = [];
+    for (const state of Object.values(websocket.getStates())) {
+        const passed = await evaluateConditions(
+            {
+                condition: 'and',
+                conditions: [
+                    comparisonToCondition({
+                        property,
+                        operator: logic,
+                        value,
+                        valueType,
+                    }),
+                ],
+            },
+            {
+                node: node as any,
+                entity: state,
+                message,
+                getState: (id) => websocket.getState(id),
+                haBooleans: ['on', 'yes'],
+                jsonataService: deps.jsonataService,
+                typedInputService: deps.typedInputService,
+            },
+        );
+        if (passed) found.push(state.entity_id);
+    }
+    return found;
 }
 
 describe('GetEntitiesController', function () {
@@ -249,6 +292,127 @@ describe('GetEntitiesController', function () {
                     rule(P.State, 'entity_id', C.StartsWith, 'light.'),
                 ),
             ).toEqual(['light.bedroom']);
+        });
+    });
+
+    describe('state rules compare like conditions', function () {
+        const message = {
+            topic: 'on',
+            list: 'on,off',
+            items: ['on', 'off'],
+            count: 4,
+            cutoff: '2000-01-01T00:00:00+00:00',
+        };
+
+        it.each([
+            rule(P.State, 'state', C.Is, 'on'),
+            rule(P.State, 'state', C.IsNot, 'on'),
+            rule(P.State, 'state', C.Is, '4', T.Number),
+            rule(P.State, 'state', C.IsNot, '4', T.Number),
+            rule(P.State, 'state', C.Is, 'true', T.Boolean),
+            rule(P.State, 'state', C.Is, '^o', T.Regex),
+            rule(P.State, 'state', C.IsNot, '^o', T.Regex),
+            rule(P.State, 'state', C.IsLessThan, '4', T.Number),
+            rule(P.State, 'state', C.IsLessThanOrEqual, '4', T.Number),
+            rule(P.State, 'state', C.IsGreaterThan, '3', T.Number),
+            rule(
+                P.State,
+                'attributes.brightness',
+                C.IsGreaterThanOrEqual,
+                '200',
+                T.Number,
+            ),
+            rule(P.State, 'last_changed', C.IsGreaterThan, 'cutoff', T.Message),
+            rule(P.State, 'state', C.Includes, 'on, off'),
+            rule(P.State, 'state', C.DoesNotInclude, 'on, off'),
+            rule(P.State, 'state', C.Includes, 'list', T.Message),
+            rule(P.State, 'state', C.Includes, 'items', T.Message),
+            rule(P.State, 'state', C.DoesNotInclude, 'missing', T.Message),
+            rule(P.State, 'entity_id', C.StartsWith, 'light.'),
+            rule(P.State, 'attributes.brightness', C.StartsWith, '2'),
+            rule(P.State, 'state', C.Is, 'topic', T.Message),
+            rule(P.State, 'state', C.Is, 'count', T.Message),
+            rule(P.State, 'state', C.Is, '$string(4)', T.JSONata),
+            rule(P.State, 'state', C.Is, 'state', T.Entity),
+            rule(P.State, 'attributes.unit_of_measurement', C.IsNot, '°C'),
+            rule(P.State, 'state', C.Is, '', T.Regex),
+        ])(
+            'finds what the condition finds: $property $logic $value ($valueType)',
+            async function (stateRule) {
+                expect(await findWith(message, stateRule)).toEqual(
+                    await conditionFinds(message, stateRule),
+                );
+            },
+        );
+
+        it('compares order only for numbers, so a date always fails', async function () {
+            expect(
+                await findWith(
+                    message,
+                    rule(
+                        P.State,
+                        'last_changed',
+                        C.IsGreaterThan,
+                        'cutoff',
+                        T.Message,
+                    ),
+                ),
+            ).toEqual([]);
+        });
+
+        it('compares a msg number as a number', async function () {
+            expect(
+                await findWith(
+                    message,
+                    rule(P.State, 'state', C.Is, 'count', T.Message),
+                ),
+            ).toEqual(['sensor.fridge']);
+        });
+
+        it('starts with compares a number attribute as text', async function () {
+            expect(
+                await find(
+                    rule(P.State, 'attributes.brightness', C.StartsWith, '2'),
+                ),
+            ).toEqual(['light.bedroom']);
+        });
+
+        it('in and not in with an unset value fail and pass', async function () {
+            expect(
+                await find(
+                    rule(P.State, 'state', C.Includes, 'missing', T.Message),
+                ),
+            ).toEqual([]);
+            expect(
+                await find(
+                    rule(
+                        P.State,
+                        'state',
+                        C.DoesNotInclude,
+                        'missing',
+                        T.Message,
+                    ),
+                ),
+            ).toHaveLength(5);
+        });
+
+        it('an empty regex matches nothing', async function () {
+            expect(
+                await find(rule(P.State, 'state', C.Is, '', T.Regex)),
+            ).toEqual([]);
+        });
+
+        it('compares rules from msg.payload.rules the same way', async function () {
+            expect(
+                await findWith({
+                    count: 4,
+                    payload: {
+                        rules: [
+                            rule(P.State, 'state', C.Is, 'count', T.Message),
+                        ],
+                    },
+                }),
+            ).toEqual(['sensor.fridge']);
         });
     });
 

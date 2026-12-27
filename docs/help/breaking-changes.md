@@ -24,6 +24,10 @@ The `timeSinceChangedMs` property is no longer added to entity objects (`msg.dat
 
 **If State** and **State Type** are replaced by [conditions](/node/current-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/current-state.md#conditions).
 
+### _get entities_ state rules
+
+Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#search-criteria).
+
 ### _trigger: state_ Home Assistant State Boolean
 
 `is` with **Home Assistant State Boolean** never matched and `is not` always matched. The type is now only offered with `in` and `not in`, and saved conditions and custom outputs are migrated:

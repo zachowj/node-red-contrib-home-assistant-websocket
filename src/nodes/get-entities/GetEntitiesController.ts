@@ -1,6 +1,7 @@
 import { shuffle } from 'lodash';
 import selectn from 'selectn';
 
+import { evaluateConditions } from '../../common/conditions/evaluateConditions';
 import { PropertySelectorType } from '../../common/const';
 import InputOutputController, {
     InputOutputControllerOptions,
@@ -9,6 +10,7 @@ import InputOutputController, {
 import SendSplitMixin from '../../common/controllers/SendSplitMixin';
 import ComparatorService from '../../common/services/ComparatorService';
 import { ComparatorType, TypedInputTypes } from '../../const';
+import { comparisonToCondition } from '../../helpers/migrate';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
     DeepReadonly,
@@ -32,8 +34,26 @@ interface GetEntitiesControllerConstructor extends InputOutputControllerOptions<
     GetEntitiesNodeProperties
 > {
     comparatorService: ComparatorService;
+    haBooleans: string[];
     homeAssistant: HomeAssistant;
 }
+
+/** The state rule operators that are tested the way conditions test them. */
+const conditionOperators = new Set<string>([
+    ComparatorType.Is,
+    ComparatorType.IsNot,
+    ComparatorType.IsLessThan,
+    ComparatorType.IsLessThanOrEqual,
+    ComparatorType.IsGreaterThan,
+    ComparatorType.IsGreaterThanOrEqual,
+    ComparatorType.Includes,
+    ComparatorType.DoesNotInclude,
+    ComparatorType.Contains,
+    ComparatorType.StartsWith,
+    ComparatorType.Regex,
+    ComparatorType.IsTrue,
+    ComparatorType.IsFalse,
+]);
 
 /**
  * A number as its text, so a numeric registry property such as a floor's
@@ -47,6 +67,7 @@ const SendSplitController = SendSplitMixin(
 );
 export default class GetEntitiesController extends SendSplitController {
     #comparatorService: ComparatorService;
+    #haBooleans: string[];
     #homeAssistant: HomeAssistant;
     // Store the current device and area to avoid multiple lookups
     #currentDevice: DeepReadonly<HassDevice> | undefined;
@@ -56,6 +77,7 @@ export default class GetEntitiesController extends SendSplitController {
     constructor(params: GetEntitiesControllerConstructor) {
         super(params);
         this.#comparatorService = params.comparatorService;
+        this.#haBooleans = params.haBooleans;
         this.#homeAssistant = params.homeAssistant;
     }
 
@@ -201,24 +223,7 @@ export default class GetEntitiesController extends SendSplitController {
                 // If the condition is not set, it is a state condition
                 rule.condition === undefined
             ) {
-                const value = selectn(rule.property, entityState);
-                const result =
-                    await this.#comparatorService.getComparatorResult(
-                        rule.logic,
-                        rule.value,
-                        value,
-                        rule.valueType,
-                        {
-                            message,
-                            entity: entityState,
-                        },
-                    );
-
-                if (
-                    (rule.logic !== TypedInputTypes.JSONata &&
-                        value === undefined) ||
-                    !result
-                ) {
+                if (!(await this.#checkStateRule(rule, entityState, message))) {
                     return false;
                 }
             } else if (rule.condition === PropertySelectorType.Label) {
@@ -267,6 +272,55 @@ export default class GetEntitiesController extends SendSplitController {
         }
 
         return true;
+    }
+
+    async #checkStateRule(
+        rule: Rule,
+        entityState: DeepReadonly<HassEntity>,
+        message: NodeMessage,
+    ): Promise<boolean> {
+        if (conditionOperators.has(rule.logic)) {
+            return evaluateConditions(
+                {
+                    condition: 'and',
+                    conditions: [
+                        comparisonToCondition({
+                            property: rule.property,
+                            operator: rule.logic,
+                            value: rule.value,
+                            valueType: rule.valueType,
+                        }),
+                    ],
+                },
+                {
+                    node: this.node,
+                    entity: entityState,
+                    message,
+                    getState: (id) =>
+                        this.#homeAssistant.websocket.getState(id),
+                    haBooleans: this.#haBooleans,
+                    jsonataService: this.jsonataService,
+                    typedInputService: this.typedInputService,
+                },
+            );
+        }
+
+        const value = selectn(rule.property, entityState);
+        const result = await this.#comparatorService.getComparatorResult(
+            rule.logic,
+            rule.value,
+            value,
+            rule.valueType,
+            {
+                message,
+                entity: entityState,
+            },
+        );
+
+        return (
+            (rule.logic === TypedInputTypes.JSONata || value !== undefined) &&
+            result
+        );
     }
 
     async #checkLabelCondition(
