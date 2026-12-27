@@ -34,6 +34,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
+- **Commit a raised minimum version as `feat:`, without `!`**, such as `feat: require Node.js 24`, so the release notes list it under Features. It covers Node.js, Node-RED, Home Assistant and the custom integration. What may be raised, and what needs a major release, is in [Supported Versions](docs/getting-started.md#supported-versions) (ADR 0007).
 
 ## Accepted patterns
 
