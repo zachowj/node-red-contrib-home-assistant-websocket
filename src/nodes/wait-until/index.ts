@@ -11,12 +11,7 @@ import InputService, {
 import Status from '../../common/status/Status';
 import TransformState from '../../common/TransformState';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
-import {
-    ComparatorType,
-    EntityFilterType,
-    TimeUnit,
-    TypedInputTypes,
-} from '../../const';
+import { ComparatorType, TimeUnit, TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
 import { getServerConfigNode } from '../../helpers/node';
@@ -50,13 +45,12 @@ export interface WaitUntilNode extends BaseNode {
 }
 
 const inputs = {
+    // removed in 1.0, read so that the schema can reject them
     entityId: {
-        // TODO: Remove payload.entity_id in v1.0
         messageProp: ['payload.entity_id', 'payload.entityId'],
     },
     entityIdFilterType: {
         messageProp: 'payload.entityIdFilterType',
-        default: 'exact',
     },
     entities: {
         messageProp: 'payload.entities',
@@ -96,35 +90,6 @@ function transformInput(
     this: InputService<WaitUntilNodeProperties>,
     parsedMessage: ParsedMessage,
 ): ParsedMessage {
-    // If no entities are provided, use entityId
-    if (parsedMessage.entityId.value) {
-        const entities: WatchedEntitiesConfig = {
-            [IdSelectorType.Entity]: [],
-            [IdSelectorType.Substring]: [],
-            [IdSelectorType.Regex]: [],
-        };
-        switch (parsedMessage.entityIdFilterType.value) {
-            case EntityFilterType.Exact:
-                entities[IdSelectorType.Entity] = [
-                    parsedMessage.entityId.value,
-                ];
-                break;
-            case EntityFilterType.Substring:
-                entities[IdSelectorType.Substring] = [
-                    parsedMessage.entityId.value,
-                ];
-                break;
-            case EntityFilterType.Regex:
-                entities[IdSelectorType.Regex] = [parsedMessage.entityId.value];
-                break;
-            case EntityFilterType.List:
-                entities[IdSelectorType.Entity] = parsedMessage.entityId.value;
-                break;
-        }
-        parsedMessage.entities.value = entities;
-        parsedMessage.entities.source = DataSource.Transformed;
-    }
-
     // If entities is a string or array, convert to object
     if (
         parsedMessage.entities.source === DataSource.Message &&
@@ -159,7 +124,15 @@ function transformInput(
 // entry is '', and one that was never set is undefined, or null in a saved flow
 const entriesSchema = Joi.array().items(Joi.string().allow('', null)).sparse();
 
+// Ignoring these would wait on the configured entities instead of the message's
+const removedInput = Joi.forbidden().messages({
+    'any.unknown': 'ha-wait-until.error.entity_id_removed',
+});
+
 export const defaultInputSchema = Joi.object({
+    // first, as only the first error is reported
+    entityId: removedInput,
+    entityIdFilterType: removedInput,
     entities: Joi.object({
         entity: entriesSchema,
         substring: entriesSchema,
@@ -189,10 +162,6 @@ export const defaultInputSchema = Joi.object({
         .default('0'),
     timeoutUnits: Joi.string().valid(...Object.values(TimeUnit)),
     checkCurrentState: Joi.boolean(),
-
-    // Only used for input overrides
-    entityId: Joi.alternatives().try(Joi.string(), entriesSchema),
-    entityIdFilterType: Joi.string().valid(...Object.values(EntityFilterType)),
 }).unknown(true);
 
 export default function waitUntilNode(
