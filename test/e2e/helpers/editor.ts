@@ -48,9 +48,22 @@ export async function loadEditor(page: Page): Promise<void> {
  */
 export async function recordComms(page: Page): Promise<void> {
     await page.addInitScript(() => {
-        const comms: { socket?: WebSocket; topics: string[] } = { topics: [] };
+        const comms: {
+            socket?: WebSocket;
+            topics: string[];
+            received: string[];
+        } = { topics: [], received: [] };
         (window as any).e2eComms = comms;
         window.WebSocket = class extends WebSocket {
+            constructor(url: string | URL, protocols?: string | string[]) {
+                super(url, protocols);
+                this.addEventListener('message', ({ data }) => {
+                    for (const { topic } of [JSON.parse(data)].flat()) {
+                        if (topic) comms.received.push(topic);
+                    }
+                });
+            }
+
             send(data: string) {
                 const { subscribe } = JSON.parse(data);
                 if (subscribe) {
@@ -114,6 +127,33 @@ export async function setCompanionVersion(
 ): Promise<void> {
     await subscribed(page, ['integration']);
     await publishComms(page, { integration: { version } });
+}
+
+export interface SeedIssue {
+    nodeId: string;
+    messages: string[];
+    hide: boolean;
+}
+
+/** Delivers the server's issue list, which replaces the one before it. */
+export async function publishIssues(
+    page: Page,
+    issues: SeedIssue[],
+): Promise<void> {
+    // The server answers the subscription with its own list, which would
+    // otherwise replace this one
+    await page.waitForFunction(() =>
+        (window as any).e2eComms.received.includes('homeassistant/issues'),
+    );
+    await page.evaluate((issues) => {
+        (window as any).e2eComms.socket.dispatchEvent(
+            new MessageEvent('message', {
+                data: JSON.stringify([
+                    { topic: 'homeassistant/issues', data: issues },
+                ]),
+            }),
+        );
+    }, issues);
 }
 
 /** The node as it would be written to the flow file. */
