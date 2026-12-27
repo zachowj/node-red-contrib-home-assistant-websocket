@@ -40,6 +40,8 @@
 
     /* --- Text colors --- */
     --nrwc-text-color: var(--red-ui-form-text-color, #555);
+    /* Text outside a form field, such as links */
+    --nrwc-text-color-primary: var(--red-ui-primary-text-color, #555);
     --nrwc-text-color-secondary: var(--red-ui-secondary-text-color, #888);
     --nrwc-text-color-placeholder: var(
         --red-ui-secondary-text-color-focus,
@@ -121,6 +123,9 @@
     --nrwc-alert-background: #fddfdf;
     --nrwc-alert-border-color: #f1a899;
     --nrwc-alert-color: #5f3f3f;
+    /* ha-ws-alert's `warning`, the same in every theme */
+    --nrwc-alert-warning-background: #77dd77;
+    --nrwc-alert-warning-color: #853e3d;
 
     /* --- Sidebar --- */
     --nrwc-section-header-background: var(

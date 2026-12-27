@@ -130,11 +130,11 @@ describe('device editor', () => {
             }),
         };
         Object.assign(jQuery, {
-            getJSON: (url: string) => {
-                const [path, query = ''] = url.split('?');
+            ajax: ({ url: path, data }: { url: string; data?: object }) => {
+                const query = jQuery.param(data ?? {});
                 const type = path.split('/')[1];
                 const handler = handlers[type];
-                if (!handler) throw new Error(`Unexpected request: ${url}`);
+                if (!handler) throw new Error(`Unexpected request: ${path}`);
                 return handler(new URLSearchParams(query));
             },
         });

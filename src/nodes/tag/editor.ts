@@ -1,3 +1,4 @@
+import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 

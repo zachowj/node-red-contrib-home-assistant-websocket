@@ -1,3 +1,4 @@
+import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 

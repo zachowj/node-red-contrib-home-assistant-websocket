@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as HaResources from '../../../src/editor/haResources';
 
 let haResources: typeof HaResources;
-let getJSON: ReturnType<typeof vi.fn>;
+let ajax: ReturnType<typeof vi.fn>;
 let pending: { url: string; deferred: JQuery.Deferred<unknown> }[];
 
 function respond(index: number, results: unknown) {
@@ -13,7 +13,7 @@ function respond(index: number, results: unknown) {
 }
 
 function fail(index: number) {
-    pending[index].deferred.reject();
+    pending[index].deferred.reject({ status: 500 }, 'error', '');
 }
 
 function requestedUrl(index: number) {
@@ -24,16 +24,20 @@ describe('editor Home Assistant resources', () => {
     beforeEach(async () => {
         vi.resetModules();
         pending = [];
-        getJSON = vi.fn((url: string) => {
+        ajax = vi.fn(({ url, data }: JQuery.AjaxSettings) => {
             const deferred = jQuery.Deferred();
-            pending.push({ url, deferred });
+            // As jQuery builds a GET request's URL
+            pending.push({
+                url: `${url}?${jQuery.param(data as object)}`,
+                deferred,
+            });
             return deferred.promise();
         });
         Object.assign(globalThis, {
             $: Object.assign(
                 (...args: Parameters<typeof jQuery>) => jQuery(...args),
                 jQuery,
-                { getJSON },
+                { ajax },
             ),
             RED: { i18n: { lang: () => 'de-DE' } },
         });
@@ -78,7 +82,7 @@ describe('editor Home Assistant resources', () => {
         haResources.getIcons('server1', 'entity_component', []);
 
         expect(requestedUrl(0).searchParams.has('integration')).toBe(false);
-        expect(getJSON).toHaveBeenCalledOnce();
+        expect(ajax).toHaveBeenCalledOnce();
     });
 
     it('shares one request between callers asking at the same time', async () => {
@@ -88,7 +92,7 @@ describe('editor Home Assistant resources', () => {
 
         expect(await first).toEqual({ light: {} });
         expect(await second).toEqual({ light: {} });
-        expect(getJSON).toHaveBeenCalledOnce();
+        expect(ajax).toHaveBeenCalledOnce();
     });
 
     it('answers a later call from the remembered result', async () => {
@@ -99,14 +103,14 @@ describe('editor Home Assistant resources', () => {
         expect(
             await haResources.getIcons('server1', 'entity_component'),
         ).toEqual({ light: {} });
-        expect(getJSON).toHaveBeenCalledOnce();
+        expect(ajax).toHaveBeenCalledOnce();
     });
 
     it('asks separately for a different server', () => {
         haResources.getIcons('server1', 'entity_component');
         haResources.getIcons('server2', 'entity_component');
 
-        expect(getJSON).toHaveBeenCalledTimes(2);
+        expect(ajax).toHaveBeenCalledTimes(2);
     });
 
     it('does not remember an empty result', async () => {
@@ -118,7 +122,7 @@ describe('editor Home Assistant resources', () => {
         respond(1, { light: {} });
 
         expect(await second).toEqual({ light: {} });
-        expect(getJSON).toHaveBeenCalledTimes(2);
+        expect(ajax).toHaveBeenCalledTimes(2);
     });
 
     it('resolves a failed request to {} and asks again next time', async () => {
@@ -127,7 +131,7 @@ describe('editor Home Assistant resources', () => {
         expect(await first).toEqual({});
 
         haResources.getTranslations('server1', 'title');
-        expect(getJSON).toHaveBeenCalledTimes(2);
+        expect(ajax).toHaveBeenCalledTimes(2);
     });
 
     it('renders an icon as an SVG that follows the text color', () => {

@@ -1,3 +1,4 @@
+import '../HaAlert/HaAlert.js';
 import './HaDialog.js';
 
 import { css, html, LitElement, nothing } from 'lit';
@@ -103,12 +104,6 @@ export class HaUpgradeDialog extends LitElement {
             margin-inline-start: auto;
             white-space: nowrap;
         }
-
-        .alert {
-            border: 1px solid var(--nrwc-alert-border-color, #f1a899);
-            background: var(--nrwc-alert-background, #fddfdf);
-            color: var(--nrwc-alert-color, #5f3f3f);
-        }
     `;
 
     @property() heading = '';
@@ -180,9 +175,9 @@ export class HaUpgradeDialog extends LitElement {
                             </ul>`,
                 )}
             </div>
-            <p class="alert">
+            <ha-ws-alert>
                 <strong>${labels?.attention}:</strong> ${labels?.warning}
-            </p>
+            </ha-ws-alert>
         </ha-ws-dialog>`;
     }
 }

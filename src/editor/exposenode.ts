@@ -2,10 +2,12 @@ import { EditorRED } from 'node-red';
 
 import { NO_VERSION, NodeType, ValueIntegrationMode } from '../const';
 import { SentenceMode } from '../nodes/sentence/const';
+import { prependAlert } from './alert';
 import { changeEvent, changes, getStore } from './data';
 import { i18n } from './i18n';
 import { initNoDataAlert } from './noDataAlert';
-import { HassExposedConfig, HassNodeProperties } from './types';
+import { onFieldChange, showRowsWhen } from './node-red/fields';
+import { HassNodeProperties } from './types';
 import * as haUtils from './utils';
 
 declare const RED: EditorRED;
@@ -30,8 +32,10 @@ type IntegrationNodeType = keyof typeof NodeMinIntegraionVersion;
 // entity config) from the discovery config
 export const ENTITY_ID_MIN_INTEGRATION_VERSION = '5.2.0';
 
-// Triggered on document with the server id when a companion version arrives
+// Fires when a companion version arrives
+const versionChanges = new EventTarget();
 const INTEGRATION_VERSION_EVENT = 'haIntegrationVersion';
+const versionListeners = new Map<string, EventListener>();
 
 const version: { [serverId: string]: string } = {};
 // Node type whose integration alert is shown in the open edit dialog
@@ -43,11 +47,13 @@ export function updateIntegration(topic: string, msg: any) {
     const parts = topic.split('/');
     const serverId = parts[2];
     version[serverId] = msg.version;
-    $(document).trigger(INTEGRATION_VERSION_EVENT, [serverId]);
+    versionChanges.dispatchEvent(
+        new CustomEvent(INTEGRATION_VERSION_EVENT, { detail: serverId }),
+    );
 
     if (
         alertNodeType &&
-        $('#integrationAlert').length &&
+        document.getElementById('integrationAlert') &&
         getServerId() === serverId
     ) {
         renderAlert(alertNodeType);
@@ -70,13 +76,21 @@ function isEntityNode() {
     );
 }
 
+const findField = (id: string) =>
+    document.querySelector<HTMLInputElement>(`#node-input-${id}`);
+
+function showExposedAsRow(visible: boolean) {
+    const row = document.getElementById('exposed-as-row');
+    if (row) row.style.display = visible ? '' : 'none';
+}
+
 function getEntityConfigId(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string | undefined {
     // Prefer live edit-dialog fields when present
-    const $field = $('#node-input-entityConfig');
-    const entityConfigFromDialog = $field.val() as string | undefined;
+    const field = findField('entityConfig');
+    const entityConfigFromDialog = field?.value;
 
     if (entityConfigFromDialog && entityConfigFromDialog !== '_ADD_') {
         return entityConfigFromDialog;
@@ -86,7 +100,7 @@ function getEntityConfigId(editorNode?: {
     }
     // In an open dialog, an empty or "Add new" field means nothing is
     // selected; don't fall back to the saved entity config
-    if ($field.length && !editorNode) {
+    if (field && !editorNode) {
         return;
     }
     if (!editorNode?.server && node && isEntityNode()) {
@@ -101,7 +115,7 @@ function getServerId(editorNode?: {
     entityConfig?: string;
     server?: string;
 }): string | undefined {
-    let selectedServer = $('#node-input-server').val() as string | undefined;
+    let selectedServer = findField('server')?.value;
     const entityConfigId = getEntityConfigId(editorNode);
 
     if (entityConfigId) {
@@ -127,10 +141,14 @@ export function onIntegrationVersion(
     name: string,
     handler: (serverId: string) => void,
 ) {
-    const event = `${INTEGRATION_VERSION_EVENT}.${name}`;
-    $(document)
-        .off(event)
-        .on(event, (_e, serverId: string) => handler(serverId));
+    const previous = versionListeners.get(name);
+    if (previous) {
+        versionChanges.removeEventListener(INTEGRATION_VERSION_EVENT, previous);
+    }
+    const listener = (event: Event) =>
+        handler((event as CustomEvent<string>).detail);
+    versionListeners.set(name, listener);
+    versionChanges.addEventListener(INTEGRATION_VERSION_EVENT, listener);
 }
 
 function getServerIntegrationVersion(serverId?: string): string {
@@ -184,20 +202,17 @@ export function validateAvailableCompanion(
         mode?: string;
     },
 ): boolean {
-    const $available = $('#node-input-available');
-    if ($available.length) {
-        available = ($('#node-input-available').val() as string) ?? available;
-        availableType =
-            ($('#node-input-availableType').val() as string) ?? availableType;
+    const availableField = findField('available');
+    if (availableField) {
+        available = availableField.value ?? '';
+        availableType = findField('availableType')?.value ?? availableType;
     } else if (editorNode) {
         available = available ?? editorNode.available;
         availableType = availableType ?? editorNode.availableType;
     }
 
     // Only set mode uses, and shows, Available
-    const mode = $available.length
-        ? $('#node-input-mode').val()
-        : editorNode?.mode;
+    const mode = availableField ? findField('mode')?.value : editorNode?.mode;
     if (mode && mode !== ValueIntegrationMode.Set) {
         return true;
     }
@@ -222,29 +237,25 @@ export function validateAvailableCompanion(
  * for optional available / availability-only entity updates.
  */
 export function setupAvailableCompanionWarning(minVersion: string) {
-    const $available = $('#node-input-available');
     const update = () => {
         const companionOk = validateAvailableCompanion(minVersion);
 
-        if (!$('#availableCompanionAlert').length) {
-            const alertText = `
-            <div id="availableCompanionAlert" class="ui-state-error ha-alert-box">
+        let alert = document.getElementById('availableCompanionAlert');
+        if (!alert) {
+            alert = prependAlert('availableCompanionAlert');
+            alert.innerHTML = `
                 Available settings other than <code>bool</code>/<code>true</code> require the
                 <a href="https://github.com/zachowj/hass-node-red" target="_blank" rel="noopener noreferrer">
                 Node-RED custom integration version ${minVersion}+
-                <i class="fa fa-external-link external-link"></i></a>.
-            </div>`;
-            $('#dialog-form').prepend(alertText);
+                <i class="fa fa-external-link external-link"></i></a>.`;
         }
 
-        $('#availableCompanionAlert').toggle(
-            isIntegrationLoaded() && !companionOk,
-        );
+        alert.hidden = !isIntegrationLoaded() || companionOk;
     };
 
-    $available.on('change', update);
-    $('#node-input-availableType').on('change', update);
-    $('#node-input-mode').on('change', update);
+    for (const id of ['available', 'availableType', 'mode']) {
+        onFieldChange(`#node-input-${id}`, update);
+    }
     update();
 }
 
@@ -256,7 +267,7 @@ export function init(n: HassNodeProperties) {
     // Entity nodes have no server row, so `haServer.init` isn't called for them
     if (isEntityNode()) initNoDataAlert();
 
-    $('#node-input-server, #node-input-entityConfig').on('change', () => {
+    const onSourceChange = () => {
         switch (type) {
             case NodeType.BinarySensor:
             case NodeType.Button:
@@ -271,11 +282,10 @@ export function init(n: HassNodeProperties) {
                 renderAlert(type);
                 break;
             case NodeType.Sentence:
-                {
-                    const mode = $('#node-input-mode').val() as SentenceMode;
-                    $('#exposed-as-row').toggle(mode === SentenceMode.Trigger);
-                    renderAlert(type);
-                }
+                showExposedAsRow(
+                    findField('mode')?.value === SentenceMode.Trigger,
+                );
+                renderAlert(type);
                 break;
             case NodeType.EventsAll:
             case NodeType.EventsCalendar:
@@ -289,10 +299,16 @@ export function init(n: HassNodeProperties) {
                 toggleExposeAs();
                 break;
         }
-    });
+    };
+    onFieldChange('#node-input-server', onSourceChange);
+    onFieldChange('#node-input-entityConfig', onSourceChange);
 
     if (isEntityNode()) {
-        $('#node-input-mode').on('change', toggleExposeAsForListenMode);
+        showRowsWhen(
+            '#exposed-as-row',
+            '#node-input-mode',
+            (mode) => mode === ValueIntegrationMode.Listen,
+        );
     }
 }
 
@@ -322,90 +338,7 @@ function render() {
         case NodeType.TriggerState:
         case NodeType.Zone:
             break;
-        default:
-            renderEventNode();
     }
-}
-
-// TODO: Can be removed when all nodes are migrated to Typescript
-function renderEventNode() {
-    const $row = $('<div />', {
-        id: 'exposeToHa',
-        class: `form-row checkbox-option${
-            'type' in node && node.type === 'trigger-state' ? '-left' : ''
-        }`,
-    });
-    $('<input />', {
-        type: 'checkbox',
-        id: 'node-input-exposeToHomeAssistant',
-        checked: node.exposeToHomeAssistant,
-    })
-        .on('change', function () {
-            $('#haConfigRow').toggle(
-                $('#node-input-exposeToHomeAssistant').is(':checked') === true,
-            );
-        })
-        .appendTo($row);
-    $('<label />', {
-        for: 'node-input-exposeToHomeAssistant',
-        text: 'Expose to Home Assistant',
-    }).appendTo($row);
-    const $configRow = $('<div />', {
-        class: 'form-row',
-        id: 'haConfigRow',
-    });
-    const $configList = $('<ol />', { id: 'haConfig' }).appendTo($configRow);
-
-    // set default for nodes created before exposeToHomeAssistant was aded
-    const haConfig = node.haConfig || [
-        { property: 'name', value: '' },
-        { property: 'icon', value: '' },
-    ];
-    $configList
-        .editableList({
-            addButton: false,
-            header: $('<div>Home Assistant Config (optional)</div>'),
-            addItem: function (container, index, data: HassExposedConfig) {
-                const $row = $('<div />').appendTo(container);
-                const $label = $('<label>').appendTo($row);
-                $('<span>')
-                    .text(data.property.replace(/_/g, ' '))
-                    .appendTo($label);
-
-                $('<input />', {
-                    type: 'hidden',
-                    name: 'property',
-                    value: data.property,
-                }).appendTo($label);
-
-                $('<input />', {
-                    type: 'text',
-                    name: 'value',
-                    value: data.value,
-                })
-                    .attr('autocomplete', 'disable')
-                    .appendTo($label);
-            },
-        })
-        .editableList('addItems', haConfig);
-
-    $('#dialog-form').append($row).append($configRow);
-    $('#node-input-exposeToHomeAssistant').trigger('change');
-}
-
-export function getValues() {
-    const arr: { property: string; value: string }[] = [];
-    $('#haConfig')
-        .editableList('items')
-        .each(function () {
-            const $row = $(this);
-            arr.push({
-                property: $row.find('input[name=property]').val() as string,
-                value: $row.find('input[name=value]').val() as string,
-            });
-        });
-
-    return arr;
 }
 
 export enum IntegrationAlertState {
@@ -457,43 +390,48 @@ export function companionReleasesLink() {
     return alertLink(RELEASES_URL, 'update_link');
 }
 
-function alertLink(url: string, textId: string) {
-    return $('<a />', {
-        href: url,
-        target: '_blank',
-        rel: 'noopener noreferrer',
-    })
-        .text(i18n(`home-assistant.ui.integration_alert.${textId}`))
-        .append(' <i class="fa fa-external-link external-link"></i>');
+function alertLink(url: string, textId: string): HTMLAnchorElement {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    const icon = document.createElement('i');
+    icon.className = 'fa fa-external-link external-link';
+    link.append(
+        i18n(`home-assistant.ui.integration_alert.${textId}`),
+        ' ',
+        icon,
+    );
+
+    return link;
 }
 
 function buildAlertContent(
     state: IntegrationAlertState,
     minVersion: string,
     currentVersion: string,
-): JQuery[] {
-    const message = $('<span />').text(
-        i18n(
-            `home-assistant.ui.integration_alert.${state}`,
-            state === IntegrationAlertState.Outdated
-                ? { minVersion, currentVersion }
-                : undefined,
-        ),
+): (Node | string)[] {
+    const message = i18n(
+        `home-assistant.ui.integration_alert.${state}`,
+        state === IntegrationAlertState.Outdated
+            ? { minVersion, currentVersion }
+            : undefined,
     );
+    const lineBreak = () => document.createElement('br');
 
     switch (state) {
         case IntegrationAlertState.NotLoaded:
             return [
                 message,
-                $('<br />'),
+                lineBreak(),
                 alertLink(INSTALLATION_URL, 'installation_link'),
-                $('<span> · </span>'),
+                ' · ',
                 alertLink(DIAGNOSTICS_URL, 'diagnostics_link'),
             ];
         case IntegrationAlertState.Outdated:
             return [
                 message,
-                $('<br />'),
+                lineBreak(),
                 alertLink(RELEASES_URL, 'update_link'),
             ];
         default:
@@ -514,14 +452,9 @@ function renderAlert(type: IntegrationNodeType) {
             : undefined,
     });
 
-    let $alert = $('#integrationAlert');
-    if (!$alert.length) {
-        $alert = $('<div />', {
-            id: 'integrationAlert',
-            class: 'ui-state-error ha-alert-box',
-        });
-        $('#dialog-form').prepend($alert);
-    }
+    const alert =
+        document.getElementById('integrationAlert') ??
+        prependAlert('integrationAlert');
 
     // Without data there's no telling; the no-data warning stands in for it
     const serverId = getServerId();
@@ -538,33 +471,18 @@ function renderAlert(type: IntegrationNodeType) {
         unwatchData = () => changes.removeEventListener(event, rerender);
     }
 
-    if (state === IntegrationAlertState.Ok || awaitingData) {
-        $alert.empty().hide();
-        return;
-    }
-
-    $alert
-        .empty()
-        .append(buildAlertContent(state, minVersion, currentVersion))
-        .show();
-}
-
-export function toggleExposeAsForListenMode() {
-    const mode = $('#node-input-mode').val() as ValueIntegrationMode;
-    $('#exposed-as-row').toggle(mode === ValueIntegrationMode.Listen);
+    alert.hidden = state === IntegrationAlertState.Ok || awaitingData;
+    alert.replaceChildren(
+        ...(alert.hidden
+            ? []
+            : buildAlertContent(state, minVersion, currentVersion)),
+    );
 }
 
 // TODO: Can be removed when all nodes are migrated to Typescript
 function toggleExposeAs() {
-    $('#node-input-exposeAsEntityConfig')
-        .closest('div.form-row')
-        .toggle(isIntegrationLoaded());
-
-    // TODO: remove after typescript conversion done
-    if (!isIntegrationLoaded()) {
-        $('#node-input-exposeToHomeAssistant')
-            .prop('checked', false)
-            .trigger('change');
-    }
-    $('#exposeToHa').toggle(isIntegrationLoaded());
+    const row = findField('exposeAsEntityConfig')?.closest<HTMLElement>(
+        'div.form-row',
+    );
+    if (row) row.style.display = isIntegrationLoaded() ? '' : 'none';
 }

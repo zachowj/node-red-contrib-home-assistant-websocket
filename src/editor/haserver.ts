@@ -12,11 +12,13 @@ import {
 } from '../types/home-assistant';
 import * as haData from './data';
 import { initNoDataAlert } from './noDataAlert';
+import { onFieldChange } from './node-red/fields';
+import { adminGet, AdminRequestError } from './node-red/requests';
 import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
 
-let $server: JQuery;
+let serverField: HTMLSelectElement | null;
 let serverId: string;
 let node: EditorNodeInstance<HassNodeProperties>;
 let limitNotification = false;
@@ -28,7 +30,7 @@ function setDefault() {
 
         return true;
     });
-    if (defaultServer) $server.val(defaultServer);
+    if (defaultServer && serverField) serverField.value = defaultServer;
 }
 
 export function init(
@@ -36,38 +38,47 @@ export function init(
     server: string,
     onChange?: (serverId: string) => void,
 ) {
-    $server = $(server);
+    serverField = document.querySelector<HTMLSelectElement>(server);
     node = n;
 
     if (!node.server) {
         setDefault();
     }
-    serverId = $server.val() as string;
+    serverId = selectedValue();
     // While the editor fills the row it reports the server it already has
     let opening = true;
     setTimeout(() => (opening = false), 500);
-    $server.on('change', () => {
-        const selected = $server.val() as string;
+    onServerChange(() => {
+        const selected = selectedValue();
         if (opening && selected === serverId) return;
         serverId = selected;
         onChange?.(serverId);
     });
     initNoDataAlert();
 }
+/** The value of the server row */
+function selectedValue() {
+    return serverField?.value as string;
+}
+
+function onServerChange(handler: () => void) {
+    if (serverField) onFieldChange(serverField, handler);
+}
+
 export function getSelectedServerId() {
     return serverId;
 }
 
 export function autocomplete(type: string, callback: (items: any) => void) {
     // If a server is selected populate drop downs
-    let selectedServerId = $server.val() as string;
+    let selectedServerId = selectedValue();
     if (node.server || (selectedServerId && selectedServerId !== '_ADD_')) {
         serverId = node.server || selectedServerId;
         getItems(type, callback);
     }
 
-    $server.on('change', () => {
-        serverId = $server.val() as string;
+    onServerChange(() => {
+        serverId = selectedValue();
         if (serverId !== selectedServerId) {
             selectedServerId = serverId;
             getItems(type, callback);
@@ -79,17 +90,17 @@ function getItems(type: string, callback: (items: any) => void) {
     // If no server added yet just return
     if (serverId === '_ADD_') return;
 
-    $.getJSON(`homeassistant/${type}/${serverId}`)
-        .done((items) => {
-            callback(items);
-        })
-        .fail((jqxhr) => {
-            if (jqxhr.status === 503 && limitNotification === false) {
-                limitNotification = true;
-                RED.notify(node._('config-server.errors.server_deploy'));
-                setTimeout(() => (limitNotification = false), 2000);
-            }
-        });
+    adminGet(`homeassistant/${type}/${serverId}`).then(callback, (error) => {
+        if (
+            error instanceof AdminRequestError &&
+            error.status === 503 &&
+            limitNotification === false
+        ) {
+            limitNotification = true;
+            RED.notify(node._('config-server.errors.server_deploy'));
+            setTimeout(() => (limitNotification = false), 2000);
+        }
+    });
 }
 
 export function getJSON(
@@ -97,25 +108,12 @@ export function getJSON(
     type: string,
     { params = {} },
 ) {
-    let url = `homeassistant/${type}/${$server.val()}`;
-    if (!$.isEmptyObject(params)) {
-        url += `?${$.param(params)}`;
-    }
-    $.getJSON(url).done((results) => {
-        callback(results);
-    });
+    // A list that can't be refreshed stays as it is
+    fetch(type, params).then(callback, () => {});
 }
 
-export function fetch<T>(type: string, params: any = {}) {
-    let url = `homeassistant/${type}/${$server.val()}`;
-    if (!$.isEmptyObject(params)) {
-        url += `?${$.param(params)}`;
-    }
-    return new Promise<T>((resolve, reject) => {
-        $.getJSON(url)
-            .done((results) => resolve(results as T))
-            .fail((err) => reject(err));
-    });
+export function fetch<T>(type: string, params: Record<string, unknown> = {}) {
+    return adminGet<T>(`homeassistant/${type}/${selectedValue()}`, params);
 }
 
 export const getAreaById = (areaId: string): HassArea | undefined => {

@@ -29,8 +29,8 @@ export async function fetchDeviceData<T>(
             data: T;
             message?: string;
         }>(endpoint, data)
-        .catch((e) => {
-            throw new Error(`${i18n(errorKey)} ${e.message ?? ''}`);
+        .catch(() => {
+            throw new Error(i18n(errorKey));
         });
 
     if (!response.success) {

@@ -13,8 +13,8 @@ function setupDialog(serverId: string) {
 }
 
 function isShown() {
-    const $alert = jQuery('#noDataAlert');
-    return $alert.length === 1 && $alert.css('display') !== 'none';
+    const alert = document.getElementById('noDataAlert');
+    return !!alert && !alert.hidden;
 }
 
 function selectServer(serverId: string) {
@@ -55,6 +55,19 @@ describe('no data warning', () => {
         expect(isShown()).toBe(true);
         selectServer('_ADD_');
         expect(isShown()).toBe(false);
+    });
+
+    it("leaves an earlier dialog's warning alone", () => {
+        setupDialog('server1');
+        initNoDataAlert();
+        const earlier = document.getElementById('noDataAlert')!;
+
+        setupDialog('server2');
+        initNoDataAlert();
+        receiveData('server1');
+
+        expect(earlier.hidden).toBe(false);
+        expect(isShown()).toBe(true);
     });
 
     it('is added once', () => {
