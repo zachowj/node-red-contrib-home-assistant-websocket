@@ -72,7 +72,7 @@ Set to `true` to drop all the changes made by this node, and go back to the sett
 }
 ```
 
-A name, icon, entity picture or unit of measurement that's blank in the entity config isn't cleared straight away. It's cleared the next time the entity is registered, such as when you deploy the entity config or Home Assistant restarts.
+A name, icon, entity picture or unit of measurement that's blank in the entity config goes back to its default straight away. Requires the Node-RED custom integration 6.0.0 or newer. With older versions, it's cleared the next time the entity is registered, such as when you deploy the entity config or Home Assistant restarts.
 
 If the value of a number or select entity doesn't fit the default limits or options, it changes the same way as when you deploy.
 
