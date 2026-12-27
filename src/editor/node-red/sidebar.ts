@@ -8,6 +8,9 @@ export interface SidebarTab {
     content: HTMLElement;
     /** Shown in the footer while the tab is open */
     toolbar: HTMLElement;
+    /** URL of an image whose shape Node-RED fills with the theme's colour */
+    icon: string;
+    /** Used where Node-RED shows no `icon`, as in version 4's tab menu */
     iconClass: string;
 }
 

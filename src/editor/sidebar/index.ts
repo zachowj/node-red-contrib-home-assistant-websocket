@@ -32,7 +32,8 @@ export function initSidebar() {
         name: 'Home Assistant',
         content: createPanel(),
         toolbar,
-        iconClass: 'fa fa-home',
+        icon: 'icons/node-red-contrib-home-assistant-websocket/ha-logo.svg',
+        iconClass: 'ha-sidebar-icon',
     });
 
     setupDiagnosticButton();

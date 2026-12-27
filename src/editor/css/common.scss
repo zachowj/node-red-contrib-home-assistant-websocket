@@ -252,3 +252,14 @@
         }
     }
 }
+
+// The sidebar tab's icon, where Node-RED takes a class and not an image
+.ha-sidebar-icon {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+    background-color: currentColor;
+    mask: url('icons/node-red-contrib-home-assistant-websocket/ha-logo.svg')
+        center / contain no-repeat;
+}

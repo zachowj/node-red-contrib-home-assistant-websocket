@@ -46,7 +46,8 @@ it('adds its tab once, with its buttons in the toolbar', () => {
         id: 'ha_sidebar',
         label: 'Home Assistant',
         content: panel,
-        iconClass: 'fa fa-home',
+        icon: 'icons/node-red-contrib-home-assistant-websocket/ha-logo.svg',
+        iconClass: 'ha-sidebar-icon',
         disableOnEdit: true,
     });
     expect(setUp.mock.calls).toEqual([
