@@ -63,7 +63,7 @@ A node in `src/nodes/<name>/` usually has: `index.ts` (registration), a `*Contro
 1. `createNode(this, config)`, then `this.config = migrate(config)`.
 2. Resolve the server config node with `getServerConfigNode(this.config.server)` and the shared client with `getHomeAssistant(serverConfigNode)`.
 3. Build `Status` (`src/common/status/`), an `InputService` (declarative `NodeInputs` mapping `msg` props / config props / defaults, validated by a Joi schema), and `createControllerDependencies()` (`TypedInputService`, `JSONataService`, `NodeRedContextService`).
-4. Instantiate a controller from `src/common/controllers/` (`InputOutputController`, `OutputController`, `SensorBaseController`, with mixins such as `ExposeAsMixin`, `SendSplitMixin`). Input errors go through `inputErrorHandler` (`src/common/errors/`).
+4. Instantiate a controller from `src/common/controllers/` (`InputOutputController`, `OutputController`, `SensorBaseController`, with mixins such as `SendSplitMixin`). An exposed node (`GLOSSARY.md`) builds one `ExposedNode` (`src/common/exposedNode/`), which owns its `ClientEvents`, status and enabled state, and passes it to its controller, usually an `ExposedOutputController`. Input errors go through `inputErrorHandler` (`src/common/errors/`).
 5. Subscribe to connection/HA events with `ClientEvents` on `homeAssistant.eventBus` (`ClientEvent` in `homeAssistant/Websocket.ts`, `HaEvent` in `homeAssistant/index.ts`). `ClientEvents` removes listeners when the node closes.
 
 `ha-entity` (`src/nodes/entity/`) is a retired node: a stub that only reports an error.

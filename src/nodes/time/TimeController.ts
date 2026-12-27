@@ -1,9 +1,8 @@
 import { CronosTask, scheduleTask } from 'cronosjs';
 import selectn from 'selectn';
 
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
@@ -17,10 +16,10 @@ import { TimeNode, TimeNodeProperties } from '.';
 
 const DEFAULT_PROPERTY = 'state';
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<TimeNode, Provides<'entity' | 'triggerId'>>,
-);
-export default class TimeController extends ExposeAsController {
+export default class TimeController extends ExposedOutputController<
+    TimeNode,
+    Provides<'entity' | 'triggerId'>
+> {
     #cronjob: CronosTask | null = null;
     #isProcessing = false;
     #shouldRunAgain = false;

@@ -1,4 +1,3 @@
-import { EventEmitter } from 'events';
 import {
     afterEach,
     beforeAll,
@@ -24,6 +23,7 @@ import {
     parseCalendarDate,
     toLocalISOWithOffset,
 } from '../../../../src/nodes/events-calendar/helpers';
+import { fakeExposedNode } from '../../../helpers/controllerTestUtils';
 import {
     FakeOutputNode,
     outputProperty,
@@ -44,7 +44,10 @@ const timed = (summary: string, start: Date, end: Date, extra = {}) => ({
     ...extra,
 });
 
-function createCalendar(config: Record<string, unknown> = {}) {
+function createCalendar(
+    config: Record<string, unknown> = {},
+    { enabled = true }: { enabled?: boolean } = {},
+) {
     const node = new FakeOutputNode({
         name: 'calendar',
         server: 'server_1',
@@ -78,7 +81,7 @@ function createCalendar(config: Record<string, unknown> = {}) {
     const controller = new EventsCalendarController({
         ...createControllerDependencies(node as any, homeAssistant),
         node: node as unknown as EventsCalendarNode,
-        status,
+        exposedNode: fakeExposedNode(status, enabled),
     });
 
     return { calendar, controller, http, node, status };
@@ -381,11 +384,9 @@ describe('EventsCalendarController', function () {
         });
 
         it('sends nothing while the exposed switch is off', async function () {
-            const { calendar, controller, node } = createCalendar();
-            controller.setExposeAsConfigNode(
-                Object.assign(new EventEmitter(), {
-                    state: { isEnabled: () => false },
-                }) as never,
+            const { calendar, controller, node } = createCalendar(
+                {},
+                { enabled: false },
             );
             calendar.push(timed('Soon', at(12, 5), at(13)));
 

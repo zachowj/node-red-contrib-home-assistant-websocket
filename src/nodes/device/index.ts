@@ -1,15 +1,14 @@
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ConfigError from '../../common/errors/ConfigError';
-import ClientEvents from '../../common/events/ClientEvents';
 import Events from '../../common/events/Events';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import { IntegrationEvent } from '../../common/integration/Integration';
 import InputService from '../../common/services/InputService';
 import State from '../../common/State';
-import EventsStatus from '../../common/status/EventStatus';
 import Status from '../../common/status/Status';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant } from '../../homeAssistant';
 import {
     HassDeviceCapability,
@@ -51,10 +50,9 @@ export default function neviceNode(
     const controllerDeps = createControllerDependencies(this, homeAssistant);
 
     let controller: DeviceActionController | DeviceTriggerController;
-    let status: Status;
     switch (this.config.deviceType) {
         case DeviceType.Action: {
-            status = new Status({
+            const status = new Status({
                 config: serverConfigNode.config,
                 node: this,
             });
@@ -73,30 +71,24 @@ export default function neviceNode(
             break;
         }
         case DeviceType.Trigger: {
-            const clientEvents = new ClientEvents({
+            const exposedNode = new ExposedNode({
                 node: this,
-                emitter: homeAssistant.eventBus,
-            });
-            const exposeAsConfigNode = getExposeAsConfigNode(
-                this.config.exposeAsEntityConfig,
-            );
-            status = new EventsStatus({
-                clientEvents,
-                config: serverConfigNode.config,
-                exposeAsEntityConfigNode: exposeAsConfigNode,
-                node: this,
+                homeAssistant,
+                serverConfigNode,
+                statusDifferences: { showsSwitchRegistration: true },
             });
             const nodeEvents = new Events({ node: this, emitter: this });
             const integration = new DeviceIntegration({
                 node: this,
-                clientEvents,
+                clientEvents: exposedNode.clientEvents,
                 homeAssistant,
                 state: new State(this),
             });
+            integration.setStatus(exposedNode.status);
 
             controller = new DeviceTriggerController({
+                exposedNode,
                 node: this,
-                status,
                 ...controllerDeps,
             });
 
@@ -105,10 +97,6 @@ export default function neviceNode(
                 controller.onTrigger.bind(controller),
             );
 
-            clientEvents.setStatus(status);
-            exposeAsConfigNode?.integration.setStatus(status);
-            integration.setStatus(status);
-            controller.setExposeAsConfigNode(exposeAsConfigNode);
             integration.init();
             break;
         }

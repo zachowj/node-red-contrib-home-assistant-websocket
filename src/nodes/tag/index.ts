@@ -1,9 +1,8 @@
 import { createControllerDependencies } from '../../common/controllers/helpers';
-import ClientEvents from '../../common/events/ClientEvents';
-import EventsStatus from '../../common/status/EventStatus';
+import ExposedNode from '../../common/exposedNode/ExposedNode';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
-import { getExposeAsConfigNode, getServerConfigNode } from '../../helpers/node';
+import { getServerConfigNode } from '../../helpers/node';
 import { getHomeAssistant, HaEvent } from '../../homeAssistant';
 import {
     BaseNode,
@@ -29,32 +28,21 @@ export default function tagNode(this: TagNode, config: TagNodeProperties) {
     this.config = migrate(config);
     const serverConfigNode = getServerConfigNode(this.config.server);
     const homeAssistant = getHomeAssistant(serverConfigNode);
-    const exposeAsConfigNode = getExposeAsConfigNode(
-        this.config.exposeAsEntityConfig,
-    );
-    const clientEvents = new ClientEvents({
+    const exposedNode = new ExposedNode({
         node: this,
-        emitter: homeAssistant.eventBus,
+        homeAssistant,
+        serverConfigNode,
+        statusDifferences: { showsSwitchRegistration: true },
     });
-
-    const status = new EventsStatus({
-        clientEvents,
-        config: serverConfigNode.config,
-        exposeAsEntityConfigNode: exposeAsConfigNode,
-        node: this,
-    });
-    clientEvents.setStatus(status);
-    exposeAsConfigNode?.integration.setStatus(status);
     const controllerDeps = createControllerDependencies(this, homeAssistant);
 
     const controller = new TagController({
+        exposedNode,
         node: this,
-        status,
         ...controllerDeps,
     });
-    controller.setExposeAsConfigNode(exposeAsConfigNode);
 
-    clientEvents.addListener(
+    exposedNode.clientEvents.addListener(
         `ha_events:${HaEvent.TagScanned}`,
         controller.onTagScanned.bind(controller),
     );

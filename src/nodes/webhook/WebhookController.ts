@@ -1,5 +1,4 @@
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController from '../../common/controllers/OutputController';
+import ExposedOutputController from '../../common/exposedNode/ExposedOutputController';
 import { Provides } from '../../common/services/TypedInputService';
 import { NodeMessage } from '../../types/nodes';
 import { WebhookNode } from '.';
@@ -10,13 +9,10 @@ interface WebhookResponse {
     params: Record<string, any>;
 }
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<
-        WebhookNode,
-        Provides<'data' | 'headers' | 'params' | 'triggerId'>
-    >,
-);
-export default class WebhookController extends ExposeAsController {
+export default class WebhookController extends ExposedOutputController<
+    WebhookNode,
+    Provides<'data' | 'headers' | 'params' | 'triggerId'>
+> {
     public async onReceivedMessage(data: WebhookResponse) {
         if (!this.isEnabled) return;
 

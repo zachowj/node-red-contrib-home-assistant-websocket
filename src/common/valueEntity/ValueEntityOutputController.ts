@@ -1,18 +1,13 @@
 import { NodeMessage } from '../../types/nodes';
-import ExposeAsMixin from '../controllers/ExposeAsMixin';
-import OutputController from '../controllers/OutputController';
+import ExposedOutputController from '../exposedNode/ExposedOutputController';
 import { Provides } from '../services/TypedInputService';
 import { ValueChange, ValueEntityNode } from './types';
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<
-        ValueEntityNode,
-        Provides<'value' | 'previousValue' | 'attributes'>
-    >,
-);
-
 /** Listen mode of a value entity node. */
-export default class ValueEntityOutputController extends ExposeAsController {
+export default class ValueEntityOutputController extends ExposedOutputController<
+    ValueEntityNode,
+    Provides<'value' | 'previousValue' | 'attributes'>
+> {
     public async onValueChange(
         ...[value, previousValue, attributes]: ValueChange
     ) {

@@ -1,4 +1,3 @@
-import { EventEmitter } from 'events';
 import {
     afterEach,
     beforeAll,
@@ -16,7 +15,11 @@ import { TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import { TimeNode } from '../../../../src/nodes/time';
 import TimeController from '../../../../src/nodes/time/TimeController';
-import { entity, seed } from '../../../helpers/controllerTestUtils';
+import {
+    entity,
+    fakeExposedNode,
+    seed,
+} from '../../../helpers/controllerTestUtils';
 import {
     FakeOutputNode,
     outputProperty,
@@ -54,6 +57,7 @@ function createTime(
     state: string,
     config: Record<string, unknown> = {},
     attributes: Record<string, unknown> = {},
+    { enabled = true }: { enabled?: boolean } = {},
 ) {
     const node = new FakeOutputNode({
         name: 'time',
@@ -82,7 +86,7 @@ function createTime(
     const controller = new TimeController({
         ...createControllerDependencies(node as any, homeAssistant),
         node: node as unknown as TimeNode,
-        status,
+        exposedNode: fakeExposedNode(status, enabled),
     });
 
     return { controller, node, status, websocket };
@@ -485,11 +489,11 @@ describe('TimeController', function () {
         });
 
         it('sends nothing while the exposed switch is off', async function () {
-            const { controller, node } = createTime('13:00');
-            controller.setExposeAsConfigNode(
-                Object.assign(new EventEmitter(), {
-                    state: { isEnabled: () => false },
-                }) as never,
+            const { controller, node } = createTime(
+                '13:00',
+                {},
+                {},
+                { enabled: false },
             );
             await schedule(controller);
 

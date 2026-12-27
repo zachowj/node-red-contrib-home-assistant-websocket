@@ -2,7 +2,9 @@ import { EventEmitter } from 'events';
 import { vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
+import ExposedNode from '../../src/common/exposedNode/ExposedNode';
 import InputService from '../../src/common/services/InputService';
+import Status from '../../src/common/status/Status';
 import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../src/homeAssistant/Http';
 import WebsocketAPI, {
@@ -74,3 +76,7 @@ export async function sendInput(node: FakeNode, message: NodeMessage) {
 
     return { send, done };
 }
+
+/** What a controller uses of the exposed node module */
+export const fakeExposedNode = (status: Status, isEnabled = true) =>
+    ({ isEnabled, status }) as ExposedNode;

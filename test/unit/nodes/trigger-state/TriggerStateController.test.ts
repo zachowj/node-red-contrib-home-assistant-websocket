@@ -30,6 +30,7 @@ import TriggerStateController from '../../../../src/nodes/trigger-state/TriggerS
 import { HassStateChangedEvent } from '../../../../src/types/home-assistant';
 import {
     entity,
+    fakeExposedNode,
     FakeNode,
     sendInput,
 } from '../../../helpers/controllerTestUtils';
@@ -102,7 +103,7 @@ function createTestContext(overrides: Partial<TriggerStateProperties> = {}) {
     const status = mock<Status>();
     const controller = new TriggerStateController({
         node: node as unknown as TriggerStateNode,
-        status,
+        exposedNode: fakeExposedNode(status),
         comparatorService,
         entities: new WatchedEntities(config.entities),
         transformState,

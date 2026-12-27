@@ -2,12 +2,9 @@ import { NodeStatus } from 'node-red';
 
 import { RED } from '../../globals';
 import { formatDate } from '../../helpers/date';
-import { HaEvent } from '../../homeAssistant';
-import { EntityConfigNode } from '../../nodes/entity-config';
 import { i18nKeyandParams } from '../../types/i18n';
 import { BaseNode, ServerNodeConfig } from '../../types/nodes';
 import { isTranslationKey } from '../errors/BaseError';
-import ClientEvents from '../events/ClientEvents';
 import { NodeEvent } from '../events/Events';
 import { getStatusOptions } from './helpers';
 
@@ -24,34 +21,29 @@ export enum StatusShape {
     Ring = 'ring',
 }
 
+/** Says whether a node is enabled. An exposed node's is its `ExposedNode` */
+export interface EnabledState {
+    readonly isEnabled: boolean;
+}
+
 export interface StatusConstructor<T extends BaseNode = BaseNode> {
     config: ServerNodeConfig;
-    exposeAsEntityConfigNode?: EntityConfigNode;
+    /** Whether to show "disabled". Without one, the node is always enabled */
+    enabledState?: EnabledState;
     node: T;
 }
 
 export default class Status<T extends BaseNode = BaseNode> {
+    readonly #enabledState?: EnabledState;
+
     protected readonly config: ServerNodeConfig;
-    protected readonly exposeAsEntityConfigNode?: EntityConfigNode;
     protected lastStatus: NodeStatus = {};
     protected readonly node: T;
 
     constructor(props: StatusConstructor<T>) {
         this.config = props.config;
-        this.exposeAsEntityConfigNode = props.exposeAsEntityConfigNode;
+        this.#enabledState = props.enabledState;
         this.node = props.node;
-
-        if (this.exposeAsEntityConfigNode) {
-            const exposeAsConfigEvents = new ClientEvents({
-                node: this.node,
-                emitter: this.exposeAsEntityConfigNode,
-            });
-
-            exposeAsConfigEvents?.addListener(
-                HaEvent.StateChanged,
-                this.onStateChange.bind(this),
-            );
-        }
     }
 
     /** Call `callback` when the node showing this status closes */
@@ -59,12 +51,13 @@ export default class Status<T extends BaseNode = BaseNode> {
         this.node.on(NodeEvent.Close, () => callback());
     }
 
-    protected onStateChange() {
+    /** Shows "disabled" or the last status, after the enabled state changed */
+    public refresh(): void {
         this.updateStatus(this.lastStatus);
     }
 
-    protected get isExposeAsEnabled(): boolean {
-        return this.exposeAsEntityConfigNode?.state.isEnabled() ?? true;
+    get #isNodeEnabled(): boolean {
+        return this.#enabledState?.isEnabled ?? true;
     }
 
     protected get dateString(): string {
@@ -84,7 +77,7 @@ export default class Status<T extends BaseNode = BaseNode> {
     }
 
     protected updateStatus(status: NodeStatus): void {
-        if (this.isExposeAsEnabled === false) {
+        if (!this.#isNodeEnabled) {
             status = {
                 fill: StatusColor.Grey,
                 shape: StatusShape.Dot,
@@ -96,7 +89,7 @@ export default class Status<T extends BaseNode = BaseNode> {
     }
 
     public set(status: NodeStatus = {}): void {
-        if (this.isExposeAsEnabled) {
+        if (this.#isNodeEnabled) {
             this.lastStatus = status;
         }
 

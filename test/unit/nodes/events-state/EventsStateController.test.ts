@@ -21,7 +21,11 @@ import {
 } from '../../../../src/nodes/events-state';
 import EventsStateController from '../../../../src/nodes/events-state/EventsStateController';
 import { HassStateChangedEvent } from '../../../../src/types/home-assistant';
-import { entity, FakeNode } from '../../../helpers/controllerTestUtils';
+import {
+    entity,
+    fakeExposedNode,
+    FakeNode,
+} from '../../../helpers/controllerTestUtils';
 import { setupOutputPropertiesRed } from '../../../helpers/outputPropertiesHarness';
 
 const stateIs = (value: string): ConditionGroup => ({
@@ -88,7 +92,7 @@ function createTestContext(overrides: Partial<EventsStateNodeProperties> = {}) {
     const status = mock<Status>();
     const controller = new EventsStateController({
         node: node as unknown as EventsStateNode,
-        status,
+        exposedNode: fakeExposedNode(status),
         haBooleans: ['on', 'true'],
         ...deps,
     });

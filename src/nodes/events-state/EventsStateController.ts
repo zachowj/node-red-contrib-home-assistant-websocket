@@ -1,10 +1,9 @@
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
 import { hasConditions } from '../../common/conditions/hasConditions';
-import ExposeAsMixin from '../../common/controllers/ExposeAsMixin';
-import OutputController, {
-    OutputControllerConstructor,
-} from '../../common/controllers/OutputController';
 import ConfigError from '../../common/errors/ConfigError';
+import ExposedOutputController, {
+    ExposedOutputControllerConstructor,
+} from '../../common/exposedNode/ExposedOutputController';
 import KeyedSerialQueue from '../../common/KeyedSerialQueue';
 import { Provides } from '../../common/services/TypedInputService';
 import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
@@ -15,7 +14,7 @@ import {
 import { NodeMessage } from '../../types/nodes';
 import { EventsStateNode } from '.';
 
-interface EventsStateNodeConstructor extends OutputControllerConstructor<EventsStateNode> {
+interface EventsStateNodeConstructor extends ExposedOutputControllerConstructor<EventsStateNode> {
     haBooleans: string[];
 }
 
@@ -29,13 +28,10 @@ enum State {
     Unavailable = 'unavailable',
 }
 
-const ExposeAsController = ExposeAsMixin(
-    OutputController<
-        EventsStateNode,
-        Provides<'entity' | 'eventData' | 'prevEntity' | 'triggerId'>
-    >,
-);
-export default class EventsStateController extends ExposeAsController {
+export default class EventsStateController extends ExposedOutputController<
+    EventsStateNode,
+    Provides<'entity' | 'eventData' | 'prevEntity' | 'triggerId'>
+> {
     #haBooleans: string[];
     // Events for the same entity are processed one at a time, in arrival
     // order, so an older event can never undo the timer of a newer one.

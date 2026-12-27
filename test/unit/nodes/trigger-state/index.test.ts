@@ -4,6 +4,13 @@ import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import triggerStateNode from '../../../../src/nodes/trigger-state';
 import { entity } from '../../../helpers/controllerTestUtils';
 import {
+    buildExposedNode,
+    disabledStatus,
+    ExposedNodeKind,
+    exposedNodeKinds,
+    shownStatus,
+} from '../../../helpers/exposedNodes';
+import {
     buildNode,
     closeAllNodes,
     createEntityConfig,
@@ -49,6 +56,10 @@ const testingMessage = {
         new_state: { state: '22' },
     },
 };
+
+// Sends the node a message the way Node-RED does
+const input = (node: RuntimeNode, message: Record<string, any>) =>
+    node.emit('input', message, vi.fn(), vi.fn());
 
 // The entity id of each message sent
 const topics = (node: RuntimeNode) =>
@@ -224,6 +235,61 @@ describe('trigger-state node', function () {
             node.emit('input', { payload: 'enable' });
             node.emit('input', testingMessage);
             await vi.waitFor(() => expect(node.send).toHaveBeenCalledOnce());
+        });
+
+        it('shows "disabled" and sends nothing between disable and enable messages when not exposed', async function () {
+            const { change, eventBus, node } = setup({ enableInput: true });
+            eventBus.emit(ClientEvent.Running);
+            await flush();
+
+            input(node, { payload: 'disable' });
+            await flush();
+            expect(shownStatus(node)).toEqual(disabledStatus);
+            await change(ENTITY_ID);
+            expect(node.send).not.toHaveBeenCalled();
+
+            input(node, { payload: 'enable' });
+            await flush();
+            expect(shownStatus(node).text).toBe(
+                'home-assistant.status.running',
+            );
+            await change(ENTITY_ID);
+            expect(topics(node)).toEqual([ENTITY_ID]);
+        });
+
+        it('updates its switch from disable and enable messages when exposed', async function () {
+            const { node, switchNode, websocket } = await buildExposedNode(
+                exposedNodeKinds.find(
+                    ({ name }) => name === 'trigger-state',
+                ) as ExposedNodeKind,
+                { enableInput: true },
+            );
+            const switchUpdates = () =>
+                vi
+                    .mocked(websocket.send)
+                    .mock.calls.map(([payload]) => payload as any)
+                    .filter(({ node_id: id }) => id === switchNode.id)
+                    .map(({ state, type }) => ({ state, type }));
+
+            input(node, { payload: 'disable' });
+            await flush();
+            expect(switchUpdates()).toEqual([
+                { state: false, type: 'nodered/entity' },
+            ]);
+            expect(shownStatus(node)).toEqual(disabledStatus);
+            input(node, testingMessage);
+            await flush();
+            expect(node.send).not.toHaveBeenCalled();
+
+            input(node, { payload: 'enable' });
+            await flush();
+            expect(switchUpdates()).toEqual([
+                { state: false, type: 'nodered/entity' },
+                { state: true, type: 'nodered/entity' },
+            ]);
+            input(node, testingMessage);
+            await flush();
+            expect(topics(node)).toEqual([ENTITY_ID]);
         });
     });
 

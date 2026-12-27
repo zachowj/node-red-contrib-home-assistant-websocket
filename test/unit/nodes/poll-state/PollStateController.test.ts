@@ -35,7 +35,7 @@ import {
 import { startListeners } from '../../../../src/nodes/poll-state/events';
 import PollStateController from '../../../../src/nodes/poll-state/PollStateController';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
-import { entity } from '../../../helpers/controllerTestUtils';
+import { entity, fakeExposedNode } from '../../../helpers/controllerTestUtils';
 
 setupControllerTestHarnessGlobals();
 
@@ -83,7 +83,10 @@ const entityIsOn = (entityId: string, enabled?: boolean): Condition => ({
 
 function setup(
     config: Partial<PollStateNodeProperties> = {},
-    { running = true }: { running?: boolean } = {},
+    {
+        enabled = true,
+        running = true,
+    }: { enabled?: boolean; running?: boolean } = {},
 ) {
     const node = Object.assign(new EventEmitter(), {
         id: 'poll_state',
@@ -133,7 +136,7 @@ function setup(
     const controller = new PollStateController({
         haBooleans: ['on', 'true'],
         node,
-        status,
+        exposedNode: fakeExposedNode(status, enabled),
         ...controllerDeps,
     });
 
@@ -323,11 +326,7 @@ describe('PollStateController', () => {
         });
 
         it('sends nothing while the exposed entity is disabled', async () => {
-            harness.controller.setExposeAsConfigNode(
-                Object.assign(new EventEmitter(), {
-                    state: { isEnabled: () => false },
-                }) as never,
-            );
+            harness = setup({}, { enabled: false });
 
             await harness.controller.onTimer();
 
