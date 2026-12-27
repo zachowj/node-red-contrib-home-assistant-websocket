@@ -19,16 +19,10 @@ import Websocket, {
 import EditorContext from '../../../src/nodes/config-server/EditorContext';
 import { HassEntityRegistryEntry } from '../../../src/types/home-assistant';
 import { ServerNode } from '../../../src/types/nodes';
+import { replaceStates } from '../../helpers/replaceStates';
 
 function entity(id: string, state: string) {
     return { entity_id: id, state, attributes: { list: [1] } };
-}
-
-function replaceStates(websocket: Websocket, states: HassEntityStates) {
-    websocket.onEntityStates(new Map(Object.entries(states)), {
-        replace: true,
-        changed: new Map(),
-    });
 }
 
 describe('Websocket state access', function () {
