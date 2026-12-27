@@ -20,6 +20,7 @@ import Websocket, {
     ClientState,
     WebsocketConfig,
 } from '../../../src/homeAssistant/Websocket';
+import { replaceStates } from '../../helpers/replaceStates';
 
 vi.mock('home-assistant-js-websocket', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -41,13 +42,6 @@ vi.mock('../../../src/homeAssistant/collections', () => ({
 vi.mock('../../../src/homeAssistant/heartbeat', () => ({
     startHeartbeat: vi.fn(),
 }));
-
-function replaceStates(websocket: Websocket, states: HassEntityStates) {
-    websocket.onEntityStates(new Map(Object.entries(states)), {
-        replace: true,
-        changed: new Map(),
-    });
-}
 
 const states = {
     'sun.sun': { entity_id: 'sun.sun', state: 'above_horizon' },
