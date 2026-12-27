@@ -234,9 +234,11 @@ The data sent with the action is built from these sources. All are optional, and
 
 If the incoming message has a `payload.target`, each target type in it (`floor_id`, `area_id`, `device_id`, `entity_id` or `label_id`) <strong>replaces</strong> the config value for that type. An empty list clears it. Types that aren't in the message keep their config value.
 
+Targets are sent as targets. Some actions, such as `logbook.log`, take `entity_id` as an action field instead: set it in the action fields or the data, because a call with it as a target fails if the action takes a single entity.
+
 Data and `msg.payload.data` must be objects (or empty), otherwise the node reports an input error naming the source. A `Merge Context` value that isn't an object is ignored. A `null` value is sent as `null`. Each source replaces whole top-level properties. Nothing is merged deeper, so a colour list in data replaces the field's list entirely. Field names with dots are kept as they are, never read as a path.
 
-**Required check.** After merging, and whenever Home Assistant knows the action, the node warns, once per action and field, if a required field of the action is missing from the merged data and the targets. The call is still sent. A required field given by a target (such as `entity_id`), or by the deprecated `entity_id`-in-data form, counts as present. If Home Assistant doesn't know the action (a custom action, or one not loaded yet), the check is skipped and the call is sent as it is. The check doesn't depend on action fields: a node with no action fields, where `data` holds everything, is checked the same way.
+**Required check.** After merging, and whenever Home Assistant knows the action, the node warns, once per action and field, if a required field of the action is missing from the merged data and the targets. The call is still sent. A required field given by a target (such as `entity_id`) counts as present. If Home Assistant doesn't know the action (a custom action, or one not loaded yet), the check is skipped and the call is sent as it is. The check doesn't depend on action fields: a node with no action fields, where `data` holds everything, is checked the same way.
 
 **Hidden fields.** A hidden field that isn't included is never reported as missing in the editor. A field you included that the targets don't support stays visible with a note. The runtime sends every included field, even one the editor would hide.
 

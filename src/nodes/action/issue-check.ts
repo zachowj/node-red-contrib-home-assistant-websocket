@@ -88,8 +88,8 @@ export default function issueCheck(config: ActionNodeProperties): Issue[] {
                 identity: config.action,
             });
         } else {
-            // TODO: Remove in version 1.0 - Should no longer be needed
-            // check if target.entity_id should be in data.entity_id
+            // Home Assistant turns an entity_id target into a list, which an
+            // action that takes it as a field may reject
             if (services[domain]?.[service]?.fields?.entity_id !== undefined) {
                 let data: Record<string, unknown> = {};
                 try {

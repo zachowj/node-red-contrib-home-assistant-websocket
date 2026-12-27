@@ -26,7 +26,6 @@ export interface ActionCall {
     data: Data;
     target: Data;
     missingRequired: string[];
-    movedEntityIdToData: boolean;
 }
 
 /**
@@ -116,19 +115,6 @@ export function buildActionCall(
         if (target[key] === undefined) delete target[key];
     }
 
-    // TODO: Remove in version 1.0 - entity_id belongs in the data field of an
-    // action that lists it as a field, not in the target
-    let movedEntityIdToData = false;
-    if (
-        typeof target.entity_id === 'string' &&
-        service?.fields?.entity_id !== undefined &&
-        !data.entity_id
-    ) {
-        data.entity_id = target.entity_id;
-        delete target.entity_id;
-        movedEntityIdToData = true;
-    }
-
     const present = { ...target, ...data };
     const missingRequired = service?.fields
         ? requiredFieldNames(service.fields).filter(
@@ -142,5 +128,5 @@ export function buildActionCall(
           )
         : [];
 
-    return { data, target, missingRequired, movedEntityIdToData };
+    return { data, target, missingRequired };
 }

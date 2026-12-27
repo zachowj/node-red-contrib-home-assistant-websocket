@@ -311,23 +311,6 @@ describe('ActionController action fields', () => {
         });
     });
 
-    it('moves an entity_id target into data once and warns once', async () => {
-        const { callService, translate } = await run({
-            services: { light: { turn_on: { fields: { entity_id: {} } } } },
-            target: { entity_id: 'light.a' },
-            actions: ['light.turn_on', 'light.turn_on'],
-        });
-        expect(callService.mock.calls.map((call) => call[2])).toEqual([
-            { entity_id: 'light.a' },
-            { entity_id: 'light.a' },
-        ]);
-        expect(
-            translate.mock.calls.filter(
-                ([key]) => key === 'ha-action.error.entity_id_target_data',
-            ),
-        ).toHaveLength(1);
-    });
-
     it('queues values resolved from their own message', async () => {
         const { callService } = await run({
             connected: false,
