@@ -12,6 +12,10 @@ In versions prior to 0.62.0, the diagnostics flow was available as a separate fl
 
 ![Finding the Diagnostics Button](../images/diagnostics_05.gif)
 
+## Custom Integration Diagnostics
+
+The Node-RED custom integration has its own diagnostics file, which you download from Home Assistant. Attach it as well if the problem is with entities created by Node-RED. See [how to download it and what it contains](/custom-integration/troubleshooting.md#diagnostics). Requires the custom integration 6.0.0 or newer.
+
 ## For Versions Prior to 0.62.0
 
 Before version 0.62.0, the diagnostics flow was a separate tool for collecting runtime and system environment data. It can still be imported into Node-RED to gather essential information for troubleshooting.
