@@ -101,6 +101,8 @@ Conditions use these values for `is true`, `is false` and the HA boolean cast. S
 When enabled, Home Assistant connection data, states, and services are stored in the Node-RED **global context**.
 This allows other nodes or function nodes to access Home Assistant data directly.
 
+**Note:** Enabling this can increase CPU usage, because the full list of entity states is rebuilt each time an entity updates. The effect is greatest with thousands of entities or frequent state changes. Leave it off unless your flows read Home Assistant data from the global context.
+
 **Example:**
 
 ```js
