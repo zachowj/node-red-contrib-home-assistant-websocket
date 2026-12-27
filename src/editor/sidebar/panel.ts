@@ -73,10 +73,16 @@ function notify(
 const issueText = (key: string, args?: Record<string, string | number>) =>
     i18nPlain(`home-assistant.service.issue.${key}`, args);
 
-function failureText(error: AdminRequestError, nodeId: string): string {
+function failureText(
+    error: AdminRequestError,
+    nodeId: string,
+    hide: boolean,
+): string {
     switch (error.status) {
         case 500:
-            return issueText('failed_to_hide', { issue_id: nodeId });
+            return hide
+                ? issueText('failed_to_hide', { issue_id: nodeId })
+                : issueText('failed_to_show', { node_id: nodeId });
         case 0:
             return issueText('no-response');
         default:
@@ -87,24 +93,23 @@ function failureText(error: AdminRequestError, nodeId: string): string {
     }
 }
 
-/** Hides a node's issues, or shows them when they are hidden. */
-async function toggleHidden(panel: HaSidebarPanel, nodeId: string) {
+/**
+ * Hides a node, or shows it again. The server then sends the list of issues,
+ * and only that changes the panel.
+ */
+async function toggleHidden(nodeId: string, hide: boolean) {
     try {
         await adminPost('homeassistant/issues/hidden', { issue: nodeId });
     } catch (error) {
-        notify(failureText(error as AdminRequestError, nodeId), {
+        notify(failureText(error as AdminRequestError, nodeId, hide), {
             type: 'error',
         });
         return;
     }
-    notify(issueText('issue_hidden', { issue_id: nodeId }), {
-        type: 'success',
-        id: `issue${nodeId}`,
-        timeout: 2000,
-    });
-    panel.issues = panel.issues.map((item) =>
-        item.id === nodeId ? { ...item, hidden: true } : item,
-    );
+    const message = hide
+        ? issueText('issue_hidden', { issue_id: nodeId })
+        : issueText('issues_shown', { node_id: nodeId });
+    notify(message, { type: 'success', id: `issue${nodeId}`, timeout: 2000 });
 }
 
 function getLabels(): SidebarPanelLabels {
@@ -149,7 +154,9 @@ export function createPanel(): { panel: HaSidebarPanel; refresh: () => void } {
         const node = RED.nodes.node(id);
         if (node) RED.editor.edit(node as any);
     });
-    onId('issue-toggle', ({ id }) => toggleHidden(panel, id));
+    onId<{ id: string; hide: boolean }>('issue-toggle', ({ id, hide }) =>
+        toggleHidden(id, hide),
+    );
 
     const refresh = () => {
         panel.servers = getConfigs(NodeType.Server);

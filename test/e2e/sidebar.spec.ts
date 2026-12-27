@@ -265,6 +265,33 @@ test.describe('sidebar issues', () => {
         await expect(issue('default')).toBeVisible();
     });
 
+    test('can be shown again', async ({ editor }) => {
+        let status = 500;
+        await editor.route('**/homeassistant/issues/hidden', (route) =>
+            route.fulfill({ status, json: {} }),
+        );
+        const { issue } = await openIssues(editor);
+        const { hide } = issueButtons(issue('tag-lists'));
+        await expect(hide).toHaveAccessibleName('Show: tag-lists');
+        await hide.click();
+        await expect(
+            editor.getByText('Failed to show the issues of node tag-lists'),
+        ).toBeVisible();
+
+        status = 200;
+        await hide.click();
+        await expect(
+            editor.getByText('Issues of node tag-lists shown again'),
+        ).toBeVisible();
+        // Until the server sends the list, it is what it was
+        await expect(hide).toHaveAccessibleName('Show: tag-lists');
+        await publishIssues(
+            editor,
+            ISSUES.map((issue) => ({ ...issue, hide: false })),
+        );
+        await expect(hide).toHaveAccessibleName('Hide: tag-lists');
+    });
+
     for (const [name, status, message] of [
         ['the server fails', 500, 'Failed to hide issue action-default'],
         ['there is no response', 0, 'No response from server'],
