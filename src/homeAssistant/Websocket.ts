@@ -3,6 +3,7 @@ import { EventEmitter } from 'events';
 import {
     Connection,
     createConnection,
+    EntityStatesChange,
     ERR_CANNOT_CONNECT,
     ERR_CONNECTION_LOST,
     ERR_HASS_HOST_REQUIRED,
@@ -68,10 +69,6 @@ import createSocket, { atLeastHaVersion } from './createSocket';
 import { startHeartbeat, StopHeartbeat } from './heartbeat';
 
 const debug = Debug('home-assistant:ws');
-
-type EntityStatesListener = Parameters<
-    ReturnType<typeof getEntityStatesStore>['subscribe']
->[0];
 
 export type WebsocketConfig = Credentials & {
     rejectUnauthorizedCerts: boolean;
@@ -555,8 +552,8 @@ export default class Websocket {
     }
 
     onEntityStates(
-        states: Parameters<EntityStatesListener>[0],
-        change: Parameters<EntityStatesListener>[1],
+        states: ReadonlyMap<string, HassEntityState>,
+        change: EntityStatesChange,
     ): void {
         // Ignore empty maps, including those received after reconnecting.
         if (!states.size) {
