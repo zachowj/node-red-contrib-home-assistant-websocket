@@ -78,6 +78,30 @@ A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
 Stored values stay as they are.
 
+### Field changes and requests
+
+Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.
+Use its functions for what the DOM can't do:
+
+- `showRowsWhen(rows, field, test)` shows rows while `test` passes for the
+  field's value, or for its checked state if it is a checkbox. It works on plain
+  rows and lib rows.
+- `onFieldChange(field, handler)` is for any other handler on a field Node-RED
+  fills. Node-RED announces its own changes only through jQuery, so
+  `addEventListener('change')` misses them.
+- `adminGet`, `adminGetText` and `adminPost` make requests to the admin API.
+
+```ts
+showRowsWhen(
+  "#ha-custom-ouputs",
+  "#node-input-outputOnStateChange",
+  (checked) => checked === true,
+);
+```
+
+When the node's editor no longer uses jQuery, take its file off the allowlist in
+`eslint.config.mjs`.
+
 ### Rows
 
 - A selector is its own row. Replace the whole `.form-row` with it.

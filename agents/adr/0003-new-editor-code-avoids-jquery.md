@@ -1,5 +1,7 @@
 # New editor code avoids jQuery
 
+Superseded by [ADR 0008](0008-editor-uses-jquery-only-in-its-node-red-wrapper.md).
+
 New editor code uses DOM APIs and the Lit components in `packages/editor-components`, not jQuery. When we change code that uses jQuery, we convert the function or block we're changing, not the whole file.
 
 jQuery stays where Node-RED requires it:

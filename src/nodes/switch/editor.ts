@@ -2,8 +2,10 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import { showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -75,17 +77,19 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
             'entityState',
         ]);
 
-        $('#node-input-outputOnStateChange').on('change', function () {
-            $('#ha-custom-ouputs').toggle($(this).is(':checked'));
-        });
+        showRowsWhen(
+            '#ha-custom-ouputs',
+            '#node-input-outputOnStateChange',
+            (checked) => checked === true,
+        );
 
         insertSocialBar('switch');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('switch-outputs');
-        $('#node-input-inputs').val(
-            $('#node-input-enableInput').is(':checked') ? 1 : 0,
-        );
+        const enableInput = element<HTMLInputElement>('node-input-enableInput');
+        element<HTMLInputElement>('node-input-inputs').value =
+            enableInput.checked ? '1' : '0';
     },
 };
 

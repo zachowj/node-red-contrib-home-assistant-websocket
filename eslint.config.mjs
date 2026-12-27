@@ -12,6 +12,46 @@ import tseslint from 'typescript-eslint';
 const migrationsPackageMessage =
     'Take runtime values of the migrations package from src/helpers/migrate, or use `import type`.';
 
+// jQuery belongs in src/editor/node-red/ (agents/adr/0008)
+const jqueryMessage =
+    'Use the DOM, a lib component or a function of src/editor/node-red/ instead of jQuery.';
+
+// Editor files that still use jQuery. Take a file off when it is converted, and
+// add none.
+const jqueryAllowlist = [
+    'src/editor/entity-value-rows.ts',
+    'src/editor/exposenode.ts',
+    'src/editor/ha.ts',
+    'src/editor/haResources.ts',
+    'src/editor/haserver.ts',
+    'src/editor/issues.ts',
+    'src/editor/noDataAlert.ts',
+    'src/editor/sidebar/diagnostics-button.ts',
+    'src/editor/sidebar/index.ts',
+    'src/editor/sidebar/stacks.ts',
+    'src/editor/sidebar/storage-button.ts',
+    'src/editor/socialbar.ts',
+    'src/editor/utils.ts',
+    'src/editor/version.ts',
+    'src/nodes/api/editor.ts',
+    'src/nodes/config-server/editor.ts',
+    'src/nodes/device/editor/index.ts',
+    'src/nodes/device/editor/ui.ts',
+    'src/nodes/entity-config/editor/editor.ts',
+    'src/nodes/entity-config/editor/helpers.ts',
+    'src/nodes/events-all/editor.ts',
+    'src/nodes/get-entities/editor.ts',
+    'src/nodes/get-history/editor.ts',
+    'src/nodes/render-template/editor.ts',
+    'src/nodes/sentence/editor.ts',
+    'src/nodes/tag/editor.ts',
+    'src/nodes/time/editor.ts',
+    'src/nodes/trigger-state/editor.ts',
+    'src/nodes/update-config/editor.ts',
+    'src/nodes/wait-until/editor.ts',
+    'src/nodes/webhook/editor.ts',
+];
+
 export default defineConfig([
     globalIgnores([
         '**/.*',
@@ -124,6 +164,40 @@ export default defineConfig([
                     selector:
                         ':matches(ImportExpression > Literal.source, CallExpression[callee.name="require"] > Literal)[value=/migrations($|\\u002F(src|nodes))/][value=/^@ha-websocket|packages/]',
                     message: migrationsPackageMessage,
+                },
+            ],
+        },
+    },
+    {
+        files: [
+            'src/editor.ts',
+            'src/editor/**/*.ts',
+            'src/nodes/**/editor.ts',
+            'src/nodes/**/editor/**/*.ts',
+        ],
+        ignores: ['src/editor/node-red/**', ...jqueryAllowlist],
+        rules: {
+            'no-restricted-globals': [
+                'error',
+                {
+                    globals: ['$', 'jQuery'].map((name) => ({
+                        name,
+                        message: jqueryMessage,
+                    })),
+                    checkGlobalObject: true,
+                },
+            ],
+            '@typescript-eslint/no-restricted-imports': [
+                'error',
+                { paths: [{ name: 'jquery', message: jqueryMessage }] },
+            ],
+            // The types: JQuery, JQuery.TriggeredEvent, typeof jQuery...
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        ':matches(TSTypeReference, TSQualifiedName, TSTypeQuery, TSInterfaceHeritage) > Identifier[name=/^(jquery|\\$$)/i]',
+                    message: jqueryMessage,
                 },
             ],
         },
