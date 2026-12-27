@@ -11,6 +11,7 @@ import {
 } from '../const';
 import { element } from './element';
 import * as exposeNode from './exposenode';
+import { onFieldChange, showRowsWhen } from './node-red/fields';
 
 function setRow(
     rowId: string,
@@ -39,13 +40,14 @@ export function setupEntityValueRows({
     availableLabel: string;
     literalType: TypedInputTypes.Number | TypedInputTypes.String;
 }): void {
-    $('#node-input-mode').on('change', function (this: HTMLSelectElement) {
-        $('#value-row, #available-row').toggle(
-            this.value === ValueIntegrationMode.Set,
-        );
-        $('#node-input-inputs').val(
-            this.value === ValueIntegrationMode.Listen ? 0 : 1,
-        );
+    showRowsWhen(
+        '#value-row, #available-row',
+        '#node-input-mode',
+        (mode) => mode === ValueIntegrationMode.Set,
+    );
+    onFieldChange<HTMLSelectElement>('#node-input-mode', (mode) => {
+        element<HTMLInputElement>('node-input-inputs').value =
+            mode.value === ValueIntegrationMode.Listen ? '0' : '1';
     });
 
     setRow('value-row', 'node-input-value', valueLabel, [

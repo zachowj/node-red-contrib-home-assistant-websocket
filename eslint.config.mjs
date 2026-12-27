@@ -19,25 +19,15 @@ const jqueryMessage =
 // Editor files that still use jQuery. Take a file off when it is converted, and
 // add none.
 const jqueryAllowlist = [
-    'src/editor/entity-value-rows.ts',
     'src/editor/utils.ts',
-    'src/nodes/api/editor.ts',
     'src/nodes/config-server/editor.ts',
     'src/nodes/device/editor/index.ts',
     'src/nodes/device/editor/ui.ts',
     'src/nodes/entity-config/editor/editor.ts',
     'src/nodes/entity-config/editor/helpers.ts',
-    'src/nodes/events-all/editor.ts',
-    'src/nodes/get-entities/editor.ts',
-    'src/nodes/get-history/editor.ts',
     'src/nodes/render-template/editor.ts',
     'src/nodes/sentence/editor.ts',
     'src/nodes/tag/editor.ts',
-    'src/nodes/time/editor.ts',
-    'src/nodes/trigger-state/editor.ts',
-    'src/nodes/update-config/editor.ts',
-    'src/nodes/wait-until/editor.ts',
-    'src/nodes/webhook/editor.ts',
 ];
 
 export default defineConfig([

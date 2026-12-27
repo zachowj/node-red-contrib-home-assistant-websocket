@@ -196,3 +196,34 @@ test('api: accepts blank JSON data for HTTP only', async ({ editor }) => {
     await editor.locator('#node-input-protocol').selectOption('http');
     expect(await validates(editor, '#node-input-data')).toBe(true);
 });
+
+test('api: shows the method, path and response type for HTTP only', async ({
+    editor,
+}) => {
+    await openNode(editor, 'api-http-get');
+    const rows = [
+        '#node-input-method',
+        '#node-input-path',
+        '#node-input-responseType',
+    ].map((selector) => editor.locator(selector));
+    for (const row of rows) await expect(row).toBeVisible();
+
+    await editor.locator('#node-input-protocol').selectOption('websocket');
+    for (const row of rows) await expect(row).toBeHidden();
+});
+
+test('events-all: warns while there is no event type, and trims it', async ({
+    editor,
+}) => {
+    await openNode(editor, 'events-all-filtered');
+    const alert = editor.locator('#eventAlert');
+    const type = editor.locator('#node-input-eventType');
+    await expect(alert).toBeHidden();
+
+    // as the user types, before the field reports a change
+    await type.fill('');
+    await expect(alert).toBeVisible();
+    await type.fill('  call_service  ');
+    await expect(alert).toBeHidden();
+    await expect(type).toHaveValue('call_service');
+});

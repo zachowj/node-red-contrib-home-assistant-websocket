@@ -94,6 +94,32 @@ test('get-history: shows the output location only for an array', async ({
     await expect(row).toBeVisible();
 });
 
+test('get-history: opens on a stored pattern as a typed one', async ({
+    editor,
+}) => {
+    await openNode(editor, 'get-history-regex');
+    await expect(
+        editor.locator('#node-input-entityId').getByRole('textbox'),
+    ).toHaveValue('^sensor\\.kitchen_.*$');
+});
+
+test('get-history: shows the relative time or the two dates', async ({
+    editor,
+}) => {
+    await openNode(editor, 'get-history-equals');
+    const relative = editor.locator('#node-input-relativeTime');
+    const start = editor.locator('#node-input-startDate');
+    const end = editor.locator('#node-input-endDate');
+    await expect(relative).toBeHidden();
+    await expect(start).toBeVisible();
+    await expect(end).toBeVisible();
+
+    await editor.locator('#node-input-useRelativeTime').check();
+    await expect(relative).toBeVisible();
+    await expect(start).toBeHidden();
+    await expect(end).toBeHidden();
+});
+
 test('time: saves a picked entity and a typed property', async ({ editor }) => {
     await seedCommsStores(editor);
     const id = 'time-default';
@@ -118,6 +144,15 @@ test('time: says that an empty entity is required', async ({ editor }) => {
     await expect(editor.locator('#node-input-entityId #error')).toHaveText(
         'Required',
     );
+});
+
+test('time: shows the days only when repeating daily', async ({ editor }) => {
+    await openNode(editor, 'time-default');
+    const days = editor.locator('#days-of-the-week');
+    await expect(days).toBeHidden();
+
+    await editor.locator('#node-input-repeatDaily').check();
+    await expect(days).toBeVisible();
 });
 
 test('time: suggests the properties of the picked entity', async ({

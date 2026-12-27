@@ -2,6 +2,7 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { NodeType } from '../../const';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import {
@@ -48,7 +49,9 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
         haServer.init(this, '#node-input-server');
 
         if (this.entityConfig === '_ADD_') {
-            $('#node-input-entityConfig').val('_ADD_');
+            // Node-RED's picker has replaced the input with a select
+            element<HTMLSelectElement>('node-input-entityConfig').value =
+                '_ADD_';
         }
 
         setOutputProperties('update-config-outputs', this.outputProperties);

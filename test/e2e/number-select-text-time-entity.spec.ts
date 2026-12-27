@@ -66,6 +66,18 @@ for (const node of NODES) {
 
         await done(editor);
         expect((await exportNode(editor, id)).inputs).toBe(1);
+
+        await openNode(editor, id);
+        await editor.locator('#node-input-mode').selectOption('get');
+        await expect(valueRow(editor)).toBeHidden();
+        await expect(availableRow(editor)).toBeHidden();
+        await done(editor);
+        expect((await exportNode(editor, id)).inputs).toBe(1);
+
+        await openNode(editor, id);
+        await editor.locator('#node-input-mode').selectOption('listen');
+        await done(editor);
+        expect((await exportNode(editor, id)).inputs).toBe(0);
     });
 
     test(`${node}: keeps the converted rows aligned`, async ({ editor }) => {

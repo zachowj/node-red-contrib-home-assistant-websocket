@@ -129,3 +129,61 @@ test('update-config: an unavailable type name stays inside its box', async ({
 
     expect(overlaps).toStrictEqual([]);
 });
+
+// Node-RED over plain HTTP on another host has no clipboard API
+for (const api of ['with', 'without'] as const) {
+    test(`webhook: copies the URL ${api} the clipboard API`, async ({
+        editor,
+    }) => {
+        await editor
+            .context()
+            .grantPermissions(['clipboard-read', 'clipboard-write']);
+        await openNode(editor, 'webhook-default');
+        const id = await editor.locator('#node-input-webhookId').inputValue();
+        await editor.evaluate((api) => {
+            (window as any).realClipboard = navigator.clipboard;
+            if (api === 'without') {
+                Object.defineProperty(navigator, 'clipboard', {
+                    value: undefined,
+                });
+            }
+        }, api);
+
+        await editor.locator('#copyId').click();
+
+        await expect
+            .poll(() =>
+                editor.evaluate(() => (window as any).realClipboard.readText()),
+            )
+            .toBe(`https://<ip>:<port>/api/webhook/${id}`);
+        await expect(editor.locator('#node-input-webhookId')).toHaveValue(id);
+    });
+}
+
+test('webhook: refresh gives a new id', async ({ editor }) => {
+    await openNode(editor, 'webhook-default');
+    const field = editor.locator('#node-input-webhookId');
+    const before = await field.inputValue();
+
+    await editor.locator('#refresh').click();
+    await expect(field).not.toHaveValue(before);
+    await expect(field).toHaveValue(/^[A-Za-z0-9]{32}$/);
+});
+
+test('webhook: marks the methods until one is picked', async ({ editor }) => {
+    await openNode(editor, 'webhook-default');
+    const post = editor.locator('#node-input-method_post');
+    const put = editor.locator('#node-input-method_put');
+    const marked = editor.locator(
+        'div.input-error:has(#node-input-method_post)',
+    );
+    await expect(marked).toHaveCount(0);
+
+    await post.uncheck();
+    await put.uncheck();
+    await expect(marked).toHaveCount(1);
+
+    await editor.locator('#node-input-method_get').check();
+    await post.check();
+    await expect(marked).toHaveCount(0);
+});

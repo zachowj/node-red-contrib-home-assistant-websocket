@@ -2,9 +2,12 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
+import clipboard from '../../editor/clipboard';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -118,37 +121,36 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
         ha.setup(this);
         haServer.init(this, '#node-input-server');
         exposeNode.init(this);
-        const $webhookId = $('#node-input-webhookId');
+        const webhookId = element<HTMLInputElement>('node-input-webhookId');
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        $('#copyId').on('click', function () {
-            const ele = $webhookId.get(0) as HTMLInputElement;
-            const id = ele.value;
-            ele.value = `https://<ip>:<port>/api/webhook/${id}`;
-
-            ele.select();
-            ele.setSelectionRange(0, 99999);
-
-            document.execCommand('copy');
-            ele.value = id;
+        element('copyId').addEventListener('click', () => {
+            clipboard(`https://<ip>:<port>/api/webhook/${webhookId.value}`);
         });
 
-        $('#refresh').on('click', function () {
-            $webhookId.val(generateId(32));
+        element('refresh').addEventListener('click', () => {
+            webhookId.value = generateId(32);
         });
 
-        $('[id^=node-input-method_]')
-            .on('change', function () {
-                const isMethodSelected = $('[id^=node-input-method_]').is(
-                    ':checked',
-                );
-                if (!isMethodSelected) {
-                    $(this).closest('div').addClass('input-error');
-                } else {
-                    $(this).closest('div').removeClass('input-error');
-                }
-            })
-            .trigger('change');
+        const methods = [
+            ...document.querySelectorAll<HTMLInputElement>(
+                '[id^=node-input-method_]',
+            ),
+        ];
+        for (const method of methods) {
+            onFieldChange(
+                method,
+                () => {
+                    method
+                        .closest('div')
+                        ?.classList.toggle(
+                            'input-error',
+                            !methods.some(({ checked }) => checked),
+                        );
+                },
+                { immediate: true },
+            );
+        }
 
         setOutputProperties('webhook-outputs', this.outputProperties, [
             'receivedData',

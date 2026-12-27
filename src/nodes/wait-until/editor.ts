@@ -20,6 +20,7 @@ import {
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -161,16 +162,21 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             value.types.some(
                 (t) => (typeof t === 'string' ? t : t.value) === type,
             );
-        $('#node-input-comparator').on('change', function () {
-            const wasOffered = offers(value.type);
-            updateComparatorTypes($(this).val() as string);
-            // the new comparator can't use the type: take its first. A type
-            // that was never offered is a stored one, and is left alone.
-            if (wasOffered && !offers(value.type)) {
-                const [first] = value.types;
-                value.type = typeof first === 'string' ? first : first.value;
-            }
-        });
+        onFieldChange<HTMLSelectElement>(
+            '#node-input-comparator',
+            (comparator) => {
+                const wasOffered = offers(value.type);
+                updateComparatorTypes(comparator.value);
+                // the new comparator can't use the type: take its first. A
+                // type that was never offered is a stored one, and is left
+                // alone.
+                if (wasOffered && !offers(value.type)) {
+                    const [first] = value.types;
+                    value.type =
+                        typeof first === 'string' ? first : first.value;
+                }
+            },
+        );
         updateComparatorTypes(this.comparator);
 
         const timeoutRow = element<NRCompoundField>('wait-until-timeout');
@@ -191,8 +197,10 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         this.entities = getEntityTargets('entity-list');
 
         // timeout
-        const timeoutType = $('#node-input-timeoutType').val() as string;
-        const timeout = $('#node-input-timeout').val() as string;
+        const timeoutType = element<HTMLInputElement>(
+            'node-input-timeoutType',
+        ).value;
+        const timeout = element<NRTypedInput>('node-input-timeout').value;
         this.outputs =
             timeoutType === TypedInputTypes.JSONata ||
             (timeoutType === TypedInputTypes.Number && Number(timeout) > 0)
