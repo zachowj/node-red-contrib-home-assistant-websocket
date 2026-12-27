@@ -122,6 +122,32 @@
     --nrwc-alert-border-color: #f1a899;
     --nrwc-alert-color: #5f3f3f;
 
+    /* --- Sidebar --- */
+    --nrwc-section-header-background: var(
+        --red-ui-palette-header-background,
+        #f3f3f3
+    );
+    --nrwc-section-header-color: var(--red-ui-palette-header-color, #444);
+    --nrwc-count-background: var(
+        --red-ui-node-icon-background-color,
+        rgba(0, 0, 0, 0.05)
+    );
+    --nrwc-count-color: var(--red-ui-node-port-label-color, #888);
+    --nrwc-node-label-color: var(--red-ui-node-label-color, #333);
+    /* The same in every theme, like the colours of the nodes */
+    --nrwc-node-background: #41bdf5;
+    --nrwc-node-icon-color: #fff;
+    --nrwc-list-item-background-disabled: var(
+        --red-ui-list-item-background-disabled,
+        #f0f0f0
+    );
+
+    /* --- Issue count in the header --- */
+    --nrwc-color-warning-hover: var(
+        --red-ui-debug-message-border-warning,
+        #ffcf70
+    );
+
     /* --- Borders --- */
     --nrwc-border-color: var(--red-ui-form-input-border-color, #ccc);
     --nrwc-border-color-strong: var(--red-ui-primary-border-color, #bbbbbb);

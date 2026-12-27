@@ -162,4 +162,79 @@ describe('ha-ws-accordion', () => {
         await userEvent.keyboard('{Home}');
         await expect.poll(focusedElement).toBe(summary(connection));
     });
+
+    describe('with `multiple`', () => {
+        async function mountMultiple() {
+            const accordion = await mount(`
+                <ha-ws-accordion-item label="Server"></ha-ws-accordion-item>
+                <ha-ws-accordion-item label="Entity"></ha-ws-accordion-item>
+                <ha-ws-accordion-item label="Issues"></ha-ws-accordion-item>
+            `);
+            return [
+                ...accordion.querySelectorAll<HaWsAccordionItem>(
+                    'ha-ws-accordion-item',
+                ),
+            ];
+        }
+
+        const openStates = (items: HaWsAccordionItem[]) =>
+            items.map((item) => details(item).open);
+
+        async function mount(markup: string) {
+            const accordion = document.createElement('ha-ws-accordion');
+            accordion.multiple = true;
+            accordion.innerHTML = markup;
+            document.body.append(accordion);
+            await accordion.updateComplete;
+            return accordion;
+        }
+
+        it('starts closed, and opens and closes each item by itself', async () => {
+            const items = await mountMultiple();
+            expect(openStates(items)).toEqual([false, false, false]);
+
+            await userEvent.click(summary(items[0]));
+            await userEvent.click(summary(items[2]));
+            await expect
+                .poll(() => openStates(items))
+                .toEqual([true, false, true]);
+
+            await userEvent.click(summary(items[0]));
+            await userEvent.click(summary(items[2]));
+            await expect
+                .poll(() => openStates(items))
+                .toEqual([false, false, false]);
+        });
+
+        it('has every header in the tab order, and works from the keyboard', async () => {
+            const items = await mountMultiple();
+            expect(items.map((item) => summary(item).tabIndex)).toEqual([
+                0, 0, 0,
+            ]);
+
+            summary(items[0]).focus();
+            await userEvent.keyboard('{Enter}{ArrowDown}{Space}');
+            await expect
+                .poll(() => openStates(items))
+                .toEqual([true, true, false]);
+            await userEvent.keyboard('{Enter}');
+            await expect
+                .poll(() => openStates(items))
+                .toEqual([true, false, false]);
+        });
+
+        it('keeps the open items when one is added', async () => {
+            const items = await mountMultiple();
+            items[1].open = true;
+            const added = document.createElement('ha-ws-accordion-item');
+            items[2].after(added);
+            await expect.poll(() => summary(added).tabIndex).toBe(0);
+            expect(openStates([...items, added])).toEqual([
+                false,
+                true,
+                false,
+                false,
+            ]);
+        });
+    });
 });

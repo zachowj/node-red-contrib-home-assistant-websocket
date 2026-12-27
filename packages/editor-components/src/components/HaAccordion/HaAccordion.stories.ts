@@ -54,3 +54,31 @@ export const Default: Story = {
         await waitFor(() => expect(details(config).open).toBe(true));
     },
 };
+
+export const Multiple: Story = {
+    render: () => html`
+        <ha-ws-accordion multiple>
+            <ha-ws-accordion-item label="Server">
+                <p>The servers.</p>
+            </ha-ws-accordion-item>
+            <ha-ws-accordion-item label="Entity">
+                <p>The entities.</p>
+            </ha-ws-accordion-item>
+        </ha-ws-accordion>
+    `,
+    play: async ({ canvasElement, userEvent }) => {
+        const [server, entity] = items(accordion(canvasElement));
+
+        await expect(details(server).open).toBe(false);
+        await expect(details(entity).open).toBe(false);
+        await userEvent.click(summary(server));
+        await userEvent.click(summary(entity));
+        await waitFor(() => expect(details(entity).open).toBe(true));
+        await expect(details(server).open).toBe(true);
+
+        await userEvent.click(summary(server));
+        await userEvent.click(summary(entity));
+        await waitFor(() => expect(details(entity).open).toBe(false));
+        await expect(details(server).open).toBe(false);
+    },
+};

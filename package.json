@@ -108,7 +108,6 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "fast-glob": "^3.3.3",
     "globals": "^17.15.1",
-    "handlebars": "^4.7.10",
     "html-minifier": "^4.0.0",
     "husky": "^9.1.7",
     "jquery": "^3.8.0",
@@ -142,7 +141,6 @@
   "files": [
     "dist/**/*",
     "examples/",
-    "THIRD_PARTY_NOTICES.md",
-    "resources/"
+    "THIRD_PARTY_NOTICES.md"
   ]
 }

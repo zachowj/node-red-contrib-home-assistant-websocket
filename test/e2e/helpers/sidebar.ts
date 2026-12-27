@@ -14,7 +14,7 @@ export async function openSidebar(page: Page): Promise<void> {
 export const sidebar = (page: Page) => {
     const section = (name: Section) =>
         page
-            .locator('#home-assistant-stack > *')
+            .locator('ha-ws-sidebar-panel ha-ws-accordion-item')
             .filter({ has: page.getByText(name, { exact: true }) });
 
     return {
@@ -34,13 +34,15 @@ export const sidebar = (page: Page) => {
         storageButton: page.locator('#home-assistant-storage-button'),
         diagnosticsButton: page.locator('#home-assistant-diagnostics-button'),
         /** The issue count in the header */
-        issueCount: page.locator('#notification-issues'),
+        issueCount: page.getByRole('button', {
+            name: 'Home Assistant nodes with issues',
+        }),
     };
 };
 
 /** The buttons of an issue's row. */
 export const issueButtons = (row: Locator) => ({
-    edit: row.locator('.ha-edit-node'),
-    find: row.locator('.ha-find-node'),
-    hide: row.locator('.ha-hidden-issue'),
+    edit: row.getByRole('button', { name: 'Open Editor' }),
+    find: row.getByRole('button', { name: 'Find in Workspace' }),
+    hide: row.getByRole('button', { name: /^(Hide|Show):/ }),
 });

@@ -3,6 +3,7 @@ import { property, query } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { dialogButtonStyles } from './dialog-button-styles.js';
 
 export interface DialogButton {
     /** What `dialog-action` tells. Keep it when a button changes, so that the
@@ -34,125 +35,115 @@ export interface DialogButton {
  * @cssprop [--dialog-width=500px] - Its width, on a page wide enough
  */
 export class HaDialog extends LitElement {
-    static override styles = css`
-        :host {
-            display: contents;
-        }
+    static override styles = [
+        css`
+            :host {
+                display: contents;
+            }
 
-        dialog {
-            box-sizing: border-box;
-            flex-direction: column;
-            width: var(--dialog-width, 500px);
-            max-width: calc(100vw - 32px);
-            max-height: calc(100vh - 32px);
-            padding: 0;
-            border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: 6px;
-            background: var(--nrwc-background, #fff);
-            box-shadow: 1px 1px 4px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
-            color: var(--nrwc-dialog-text-color, #555);
-            font-family: var(
-                --nrwc-font-family,
-                'Helvetica Neue',
-                Arial,
-                Helvetica,
-                sans-serif
-            );
-            font-size: var(--nrwc-font-size, 14px);
-            line-height: 20px;
-            overflow: hidden;
-        }
+            dialog {
+                box-sizing: border-box;
+                flex-direction: column;
+                width: var(--dialog-width, 500px);
+                max-width: calc(100vw - 32px);
+                max-height: calc(100vh - 32px);
+                padding: 0;
+                border: 1px solid var(--nrwc-border-color, #ccc);
+                border-radius: 6px;
+                background: var(--nrwc-background, #fff);
+                box-shadow: 1px 1px 4px var(--nrwc-shadow, rgba(0, 0, 0, 0.2));
+                color: var(--nrwc-dialog-text-color, #555);
+                font-family: var(
+                    --nrwc-font-family,
+                    'Helvetica Neue',
+                    Arial,
+                    Helvetica,
+                    sans-serif
+                );
+                font-size: var(--nrwc-font-size, 14px);
+                line-height: 20px;
+                overflow: hidden;
+            }
 
-        dialog[open] {
-            display: flex;
-        }
+            dialog[open] {
+                display: flex;
+            }
 
-        dialog:focus {
-            outline: none;
-        }
+            dialog:focus {
+                outline: none;
+            }
 
-        dialog::backdrop {
-            background: var(--nrwc-dialog-backdrop, rgba(160, 160, 160, 0.5));
-        }
+            dialog::backdrop {
+                background: var(
+                    --nrwc-dialog-backdrop,
+                    rgba(160, 160, 160, 0.5)
+                );
+            }
 
-        h2 {
-            flex: none;
-            margin: 0;
-            padding: 10px;
-            border-bottom: 1px solid var(--nrwc-border-color-strong, #bbb);
-            background: var(--nrwc-dialog-title-background, #f3f3f3);
-            color: var(--nrwc-dialog-title-color, #444);
-            font-size: inherit;
-            font-weight: bold;
-            line-height: 19px;
-        }
+            h2 {
+                flex: none;
+                margin: 0;
+                padding: 10px;
+                border-bottom: 1px solid var(--nrwc-border-color-strong, #bbb);
+                background: var(--nrwc-dialog-title-background, #f3f3f3);
+                color: var(--nrwc-dialog-title-color, #444);
+                font-size: inherit;
+                font-weight: bold;
+                line-height: 19px;
+            }
 
-        .content {
-            flex: 0 1 auto;
-            min-height: 0;
-            padding: 25px 25px 17px;
-            overflow: auto;
-        }
+            .content {
+                flex: 0 1 auto;
+                min-height: 0;
+                padding: 25px 25px 17px;
+                overflow: auto;
+            }
 
-        .buttons {
-            display: flex;
-            flex: none;
-            flex-wrap: wrap;
-            justify-content: flex-end;
-            gap: 8px 16px;
-            padding: 11px 20px 14px;
-            border-top: 1px solid var(--nrwc-border-color-subtle, #ddd);
-            background: var(--nrwc-background-subtle, #f7f7f7);
-        }
+            .buttons {
+                display: flex;
+                flex: none;
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px 16px;
+                padding: 11px 20px 14px;
+                border-top: 1px solid var(--nrwc-border-color-subtle, #ddd);
+                background: var(--nrwc-background-subtle, #f7f7f7);
+            }
 
-        button {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 6px 14px;
-            border: 1px solid var(--nrwc-border-color, #ccc);
-            border-radius: 2px;
-            background: var(--nrwc-dialog-button-background, #fff);
-            color: var(--nrwc-dialog-button-color, #888);
-            cursor: pointer;
-            font: inherit;
-            user-select: none;
-        }
+            button {
+                padding: 6px 14px;
+                font: inherit;
+                user-select: none;
+            }
 
-        button:focus {
-            outline: 1px solid var(--nrwc-dialog-button-focus-ring, #5596e6);
-            outline-offset: 1px;
-            color: var(--nrwc-dialog-button-color-focus, #666);
-        }
+            button:focus {
+                outline: 1px solid var(--nrwc-dialog-button-focus-ring, #5596e6);
+                outline-offset: 1px;
+                color: var(--nrwc-dialog-button-color-focus, #666);
+            }
+        `,
+        dialogButtonStyles,
+        css`
+            button:active {
+                background: var(
+                    --nrwc-dialog-button-background-active,
+                    #efefef
+                );
+                color: var(--nrwc-dialog-button-color-active, #666);
+            }
 
-        button:hover {
-            background: var(--nrwc-dialog-button-background-hover, #e6e6e6);
-            color: var(--nrwc-dialog-button-color-hover, #666);
-        }
+            button.primary {
+                border-color: var(--nrwc-action-background, #ad1625);
+                background: var(--nrwc-action-background, #ad1625);
+                color: var(--nrwc-action-color, #eee);
+            }
 
-        button:active {
-            background: var(--nrwc-dialog-button-background-active, #efefef);
-            color: var(--nrwc-dialog-button-color-active, #666);
-        }
-
-        button.primary {
-            border-color: var(--nrwc-action-background, #ad1625);
-            background: var(--nrwc-action-background, #ad1625);
-            color: var(--nrwc-action-color, #eee);
-        }
-
-        button.primary:hover {
-            border-color: var(--nrwc-action-background-hover, #6e0a1e);
-            background: var(--nrwc-action-background-hover, #6e0a1e);
-        }
-
-        button:disabled,
-        button.primary:disabled {
-            border-color: var(--nrwc-border-color, #ccc);
-            background: var(--nrwc-dialog-button-background, #fff);
-            color: var(--nrwc-dialog-button-color-disabled, #bbb);
-            cursor: default;
-        }
-    `;
+            button.primary:hover:enabled {
+                border-color: var(--nrwc-action-background-hover, #6e0a1e);
+                background: var(--nrwc-action-background-hover, #6e0a1e);
+            }
+        `,
+    ];
 
     @property() heading = '';
 

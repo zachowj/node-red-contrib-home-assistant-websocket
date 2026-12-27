@@ -1,0 +1,244 @@
+// @vitest-environment jsdom
+import jQuery from 'jquery';
+import nock from 'nock';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { NodeType } from '../../../src/const';
+import { HomeAssistantEditorEvent } from '../../../src/editor/const';
+import type { Issue } from '../../../src/editor/issues';
+import { createPanel } from '../../../src/editor/sidebar/panel';
+
+let issues: Partial<Issue>[] = [];
+vi.mock('../../../src/editor/issues', () => ({ getIssues: () => issues }));
+
+/** The editor's nodes, by id */
+let nodes: Record<string, any>;
+let handlers: Record<string, () => void>;
+
+const notify = vi.fn<(text: HTMLElement, options: object) => void>();
+const RED = {
+    _: (key: string, args?: object) =>
+        key.replace(/^.*:home-assistant\./, '') +
+        (args ? JSON.stringify(args) : ''),
+    editor: { edit: vi.fn(), editConfig: vi.fn() },
+    events: {
+        on: (event: string, handler: () => void) => {
+            handlers[event] = handler;
+        },
+    },
+    nodes: {
+        eachConfig: (visit: (node: any) => boolean) =>
+            Object.values(nodes)
+                .filter(({ users }) => users)
+                .forEach(visit),
+        fontAwesome: {
+            getIconUnicode: (name: string) =>
+                name === 'fa-tag' ? '\uf02b' : undefined,
+        },
+        node: (id: string) => nodes[id] ?? null,
+    },
+    notify,
+    search: { show: vi.fn() },
+    sidebar: { show: vi.fn() },
+    utils: { getNodeLabel: (node: any) => node._def.label.call(node) },
+    view: { reveal: vi.fn() },
+};
+
+const config = (id: string, type: NodeType, props: object) => ({
+    [id]: { id, type, users: [], ...props },
+});
+
+const node = (id: string, name: string, icon: string) => ({
+    [id]: {
+        id,
+        name,
+        type: NodeType.Tag,
+        _def: {
+            color: '#123456',
+            icon,
+            label(this: { name: string }) {
+                return this.name;
+            },
+        },
+    },
+});
+
+beforeEach(() => {
+    handlers = {};
+    issues = [];
+    nodes = {};
+    vi.stubGlobal('RED', RED);
+    vi.stubGlobal('$', jQuery);
+    nock.disableNetConnect();
+});
+
+afterEach(() => {
+    nock.cleanAll();
+    nock.enableNetConnect();
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+});
+
+const fire = (panel: HTMLElement, event: string, id: string) =>
+    panel.dispatchEvent(new CustomEvent(event, { detail: { id } }));
+
+describe('the config lists', () => {
+    beforeEach(() => {
+        nodes = {
+            ...config('s1', NodeType.Server, { name: 'Home', users: [1, 2] }),
+            ...config('e1', NodeType.EntityConfig, {
+                name: 'Lamp',
+                entityType: 'switch',
+            }),
+            ...config('d2', NodeType.DeviceConfig, { name: 'garage' }),
+            ...config('d1', NodeType.DeviceConfig, { name: '' }),
+            ...config('x', 'other' as NodeType, { name: 'Other' }),
+        };
+    });
+
+    it('hold the configs of each type, by name', () => {
+        const { panel } = createPanel();
+        expect(panel.servers).toMatchObject([
+            { id: 's1', name: 'Home', count: 2 },
+        ]);
+        expect(panel.entities).toMatchObject([
+            { id: 'e1', name: 'Lamp', count: 0, type: 'switch' },
+        ]);
+        // One without a name goes by its id
+        expect(panel.devices.map(({ name }) => name)).toEqual(['d1', 'garage']);
+    });
+
+    it('open the editor and the search', () => {
+        const { panel } = createPanel();
+        fire(panel, 'config-edit', 'e1');
+        expect(RED.editor.editConfig).toHaveBeenCalledExactlyOnceWith(
+            '',
+            NodeType.EntityConfig,
+            'e1',
+            '',
+        );
+        fire(panel, 'config-search', 'e1');
+        expect(RED.search.show).toHaveBeenCalledExactlyOnceWith('e1');
+    });
+});
+
+describe('the issue list', () => {
+    const TAG = { nodeId: 'tag', messages: ['Tag old'], hide: false };
+
+    beforeEach(() => {
+        nodes = {
+            ...node('tag', 'My tag', 'font-awesome/fa-tag'),
+            ...node('zone', 'My zone', 'ha-zone.svg'),
+            ...node('odd', 'Odd', 'font-awesome/fa-unknown'),
+        };
+    });
+
+    it('holds the nodes with issues, and follows an update', () => {
+        const { panel } = createPanel();
+        expect(panel.issues).toEqual([]);
+
+        issues = [TAG, { nodeId: 'zone', messages: ['a', 'b'], hide: true }];
+        handlers[HomeAssistantEditorEvent.IssuesUpdated]();
+        expect(panel.issues).toEqual([
+            {
+                id: 'tag',
+                name: 'My tag',
+                messages: ['Tag old'],
+                hidden: false,
+                missing: false,
+                color: '#123456',
+                icon: { character: '\uf02b' },
+            },
+            {
+                id: 'zone',
+                name: 'My zone',
+                messages: ['a', 'b'],
+                hidden: true,
+                missing: false,
+                color: '#123456',
+                icon: {
+                    url: 'icons/node-red-contrib-home-assistant-websocket/ha-zone.svg',
+                },
+            },
+        ]);
+    });
+
+    it('lists a node that is gone by its id, and one without an icon', () => {
+        issues = [
+            { ...TAG, nodeId: 'gone' },
+            { ...TAG, nodeId: 'odd' },
+        ];
+        const { panel } = createPanel();
+        expect(panel.issues).toMatchObject([
+            { id: 'gone', name: 'gone', messages: ['Tag old'], missing: true },
+            { id: 'odd', name: 'Odd', icon: undefined, missing: false },
+        ]);
+    });
+
+    it('finds and edits a node', () => {
+        const { panel } = createPanel();
+        fire(panel, 'issue-find', 'tag');
+        expect(RED.view.reveal).toHaveBeenCalledExactlyOnceWith('tag');
+        fire(panel, 'issue-edit', 'gone');
+        fire(panel, 'issue-edit', 'tag');
+        expect(RED.editor.edit).toHaveBeenCalledExactlyOnceWith(nodes.tag);
+    });
+
+    it('opens from the count in the header', async () => {
+        const { panel } = createPanel();
+        const openIssues = vi.spyOn(panel, 'openIssues').mockResolvedValue();
+        handlers[HomeAssistantEditorEvent.OpenIssues]();
+        expect(RED.sidebar.show).toHaveBeenCalledExactlyOnceWith('ha_sidebar');
+        expect(openIssues).toHaveBeenCalledOnce();
+    });
+
+    /** Presses a node's hide button and gives what the user is told. */
+    async function toggle(reply: (scope: nock.Interceptor) => unknown) {
+        issues = [TAG, { ...TAG, nodeId: '<b>' }];
+        const { panel } = createPanel();
+        reply(
+            nock(window.location.origin).post('/homeassistant/issues/hidden', {
+                issue: '<b>',
+            }),
+        );
+        fire(panel, 'issue-toggle', '<b>');
+        await vi.waitFor(() => expect(notify).toHaveBeenCalledOnce());
+        const [text, options] = notify.mock.calls[0];
+        return { panel, text: text.textContent, options };
+    }
+
+    it('hides a node, and says so', async () => {
+        const { panel, text, options } = await toggle((request) =>
+            request.reply(200, {}),
+        );
+        expect(text).toBe('service.issue.issue_hidden{"issue_id":"<b>"}');
+        expect(options).toEqual({
+            type: 'success',
+            id: 'issue<b>',
+            timeout: 2000,
+        });
+        expect(panel.issues.map(({ hidden }) => hidden)).toEqual([false, true]);
+    });
+
+    it.each([
+        ['the server fails', 500, 'failed_to_hide{"issue_id":"<b>"}'],
+        ['there is no response', 0, 'no-response'],
+        [
+            'the request is refused',
+            403,
+            'unexpected{"status":403,"message":"error"}',
+        ],
+    ])('says why a node is not hidden when %s', async (_, status, message) => {
+        const { panel, text, options } = await toggle((request) =>
+            status
+                ? request.reply(status)
+                : request.replyWithError('no connection'),
+        );
+        expect(text).toBe(`service.issue.${message}`);
+        expect(options).toEqual({ type: 'error' });
+        expect(panel.issues.map(({ hidden }) => hidden)).toEqual([
+            false,
+            false,
+        ]);
+    });
+});

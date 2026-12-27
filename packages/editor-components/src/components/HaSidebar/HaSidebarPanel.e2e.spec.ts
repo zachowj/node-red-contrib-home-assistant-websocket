@@ -1,0 +1,306 @@
+import './HaSidebarPanel.js';
+
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import {
+    accordionDetails as details,
+    accordionSummary as summary,
+} from '../../test-helpers/accordion.js';
+import {
+    ENTITIES,
+    ISSUES,
+    LABELS,
+} from '../../test-helpers/sidebar-samples.js';
+import type { HaConfigList } from './HaConfigList.js';
+import type { HaIssueList } from './HaIssueList.js';
+
+afterEach(() => {
+    document.body.innerHTML = '';
+});
+
+const all = <T extends Element = HTMLElement>(
+    el: Element,
+    selector: string,
+) => [...el.shadowRoot!.querySelectorAll<T>(selector)];
+const texts = (el: Element, selector: string) =>
+    all(el, selector).map((found) => found.textContent!.trim());
+
+describe('ha-ws-config-list', () => {
+    async function mount(items = ENTITIES) {
+        const el = document.createElement('ha-ws-config-list') as HaConfigList;
+        el.items = items;
+        el.filterLabel = 'Type';
+        el.searchLabel = 'Find uses';
+        document.body.append(el);
+        await el.updateComplete;
+        const select = () => all<HTMLSelectElement>(el, 'select')[0];
+        const update = async (next: typeof items) => {
+            el.items = next;
+            await el.updateComplete;
+        };
+        return { el, select, update };
+    }
+
+    it('lists the configs in the order given, as text', async () => {
+        const { el } = await mount([
+            { id: 'b', name: '<b>B</b>', count: 3 },
+            { id: 'a', name: 'A', count: 0 },
+        ]);
+        expect(texts(el, '.name')).toEqual(['<b>B</b>', 'A']);
+        expect(texts(el, '.count')).toEqual(['3', '0']);
+        expect(all(el, 'b, select')).toEqual([]);
+    });
+
+    it('names its buttons', async () => {
+        const { el } = await mount();
+        const [name, count] = all(el, 'button');
+        expect([name.title, name.ariaLabel]).toEqual([
+            'Front door',
+            'Front door',
+        ]);
+        expect([count.title, count.ariaLabel]).toEqual([
+            'Find uses',
+            'Find uses (2): Front door',
+        ]);
+    });
+
+    it('tells which config was pressed', async () => {
+        const { el } = await mount();
+        const heard = vi.fn();
+        for (const type of ['config-edit', 'config-search']) {
+            document.body.addEventListener(
+                type,
+                (e) => heard(type, (e as CustomEvent).detail),
+                { once: true },
+            );
+        }
+        await userEvent.click(all(el, '.name')[1]);
+        await userEvent.click(all(el, '.count')[2]);
+        expect(heard.mock.calls).toEqual([
+            ['config-edit', { id: 'lamp' }],
+            ['config-search', { id: 'pump' }],
+        ]);
+    });
+
+    it('filters by type, starting with all', async () => {
+        const { el, select } = await mount();
+        expect([...select().options].map((o) => o.value)).toEqual([
+            '',
+            'binary_sensor',
+            'switch',
+        ]);
+        expect(select().value).toBe('');
+        await userEvent.selectOptions(select(), 'binary_sensor');
+        expect(texts(el, '.name')).toEqual(['Front door']);
+        await userEvent.selectOptions(select(), '');
+        expect(texts(el, '.name')).toHaveLength(3);
+    });
+
+    it('keeps the filter when the configs change', async () => {
+        const { el, select, update } = await mount();
+        await userEvent.selectOptions(select(), 'switch');
+        await update([
+            ...ENTITIES,
+            { id: 'bell', name: 'Bell', count: 0, type: 'button' },
+            { id: 'fan', name: 'Fan', count: 0, type: 'switch' },
+        ]);
+        expect(select().value).toBe('switch');
+        expect(texts(el, '.name')).toEqual(['Porch lamp', 'Pump', 'Fan']);
+    });
+
+    it('keeps the filter, and a way back, when its type is the only one left', async () => {
+        const untyped = { id: 'x', name: 'No type', count: 0 };
+        const { el, select, update } = await mount([...ENTITIES, untyped]);
+        await userEvent.selectOptions(select(), 'switch');
+        await update([ENTITIES[1], untyped]);
+        expect(select().value).toBe('switch');
+        expect(texts(el, '.name')).toEqual(['Porch lamp']);
+
+        await update([...ENTITIES, untyped]);
+        expect(select().value).toBe('switch');
+        expect(texts(el, '.name')).toEqual(['Porch lamp', 'Pump']);
+
+        await update([ENTITIES[1], untyped]);
+        await userEvent.selectOptions(select(), '');
+        expect(texts(el, '.name')).toEqual(['Porch lamp', 'No type']);
+        // One type is nothing to filter by
+        expect(select()).toBeUndefined();
+    });
+
+    it('shows all again when its type is gone', async () => {
+        const { el, select, update } = await mount([
+            ...ENTITIES,
+            { id: 'bell', name: 'Bell', count: 0, type: 'button' },
+        ]);
+        await userEvent.selectOptions(select(), 'button');
+        await update(ENTITIES);
+        expect(select().value).toBe('');
+        expect(texts(el, '.name')).toHaveLength(3);
+    });
+});
+
+describe('ha-ws-issue-list', () => {
+    async function mount(items = ISSUES) {
+        const el = document.createElement('ha-ws-issue-list') as HaIssueList;
+        el.items = items;
+        el.labels = LABELS.issueList;
+        document.body.append(el);
+        await el.updateComplete;
+        return { el, checkbox: all<HTMLInputElement>(el, 'input')[0] };
+    }
+
+    it('lists the nodes with their issues, as text', async () => {
+        const { el } = await mount([
+            { ...ISSUES[0], name: '<b>x</b>', messages: ['<i>y</i>', 'z'] },
+        ]);
+        expect(texts(el, '.name')).toEqual(['<b>x</b>']);
+        expect(texts(el, '.messages > li')).toEqual(['<i>y</i>', 'z']);
+    });
+
+    it('names its buttons, by what pressing them does', async () => {
+        const { el } = await mount();
+        const buttons = all(el, 'button');
+        expect(buttons.map(({ title }) => title)).toEqual([
+            'Open Editor',
+            'Find in Workspace',
+            'Hide',
+            'Open Editor',
+            'Find in Workspace',
+            'Show',
+        ]);
+        expect(buttons[2].ariaLabel).toBe('Hide: Turn on the lamp');
+    });
+
+    it('tells which button was pressed, and changes nothing itself', async () => {
+        const { el } = await mount();
+        const heard: unknown[] = [];
+        for (const type of ['issue-edit', 'issue-find', 'issue-toggle']) {
+            el.addEventListener(type, (e) =>
+                heard.push([type, (e as CustomEvent).detail]),
+            );
+        }
+        const buttons = all(el, 'button');
+        for (const i of [0, 1, 2, 5]) await userEvent.click(buttons[i]);
+        expect(heard).toEqual([
+            ['issue-edit', { id: 'action' }],
+            ['issue-find', { id: 'action' }],
+            ['issue-toggle', { id: 'action', hide: true }],
+            ['issue-toggle', { id: 'tag', hide: false }],
+        ]);
+        expect([buttons[2].title, buttons[5].title]).toEqual(['Hide', 'Show']);
+    });
+
+    it('can only hide or show a node that is gone, until it is back', async () => {
+        const { el } = await mount([
+            { ...ISSUES[0], missing: true },
+            { ...ISSUES[1], missing: true },
+        ]);
+        const disabled = () =>
+            all<HTMLButtonElement>(el, 'button').map((b) => b.disabled);
+        expect(disabled()).toEqual([true, true, false, true, true, false]);
+
+        const toggled = vi.fn();
+        el.addEventListener('issue-toggle', (e) =>
+            toggled((e as CustomEvent).detail),
+        );
+        await userEvent.click(all(el, 'button')[2]);
+        await userEvent.click(all(el, 'button')[5]);
+        expect(toggled.mock.calls).toEqual([
+            [{ id: 'action', hide: true }],
+            [{ id: 'tag', hide: false }],
+        ]);
+
+        el.items = ISSUES;
+        await el.updateComplete;
+        expect(disabled()).toEqual(Array(6).fill(false));
+    });
+
+    it("shows a node's colour and icon, and greys a hidden one", async () => {
+        const { el } = await mount([
+            { ...ISSUES[0], icon: { url: 'icons/a "b".svg' } },
+            ISSUES[1],
+        ]);
+        const [row, hidden] = all(el, '.row');
+        expect(row.style.backgroundColor).toBe('rgb(70, 177, 239)');
+        expect(hidden.style.backgroundColor).toBe('');
+        const [image, character] = all(el, '.icon');
+        expect(image.style.backgroundImage).toBe(
+            'url("icons/a%20%22b%22.svg")',
+        );
+        expect(character.textContent).toBe('\uf02b');
+    });
+
+    it('keeps "show hidden" when the issues change', async () => {
+        const { el, checkbox } = await mount();
+        expect(checkbox.checked).toBe(true);
+        await userEvent.click(checkbox);
+        expect(texts(el, '.name')).toEqual(['Turn on the lamp']);
+
+        el.items = ISSUES.map((item) => ({ ...item, hidden: !item.hidden }));
+        await el.updateComplete;
+        expect(checkbox.checked).toBe(false);
+        expect(texts(el, '.name')).toEqual(['Front door tag']);
+    });
+
+    it('keeps the focus when another node leaves the list', async () => {
+        const { el } = await mount();
+        const button = all(el, 'button')[3];
+        button.focus();
+        el.items = [ISSUES[1]];
+        await el.updateComplete;
+        expect(all(el, 'button')[0]).toBe(button);
+        expect(el.shadowRoot!.activeElement).toBe(button);
+    });
+});
+
+describe('ha-ws-sidebar-panel', () => {
+    it('keeps its sections open or closed when its data changes', async () => {
+        const el = document.createElement('ha-ws-sidebar-panel');
+        el.labels = LABELS;
+        document.body.append(el);
+        await el.updateComplete;
+        const sections = all(el, 'ha-ws-accordion-item');
+        const open = () => sections.map((section) => details(section).open);
+        expect(sections.map((s) => summary(s).textContent!.trim())).toEqual([
+            'Server',
+            'Entity',
+            'Device',
+            'Issues',
+        ]);
+        expect(open()).toEqual([false, false, false, false]);
+
+        await userEvent.click(summary(sections[1]));
+        await el.openIssues();
+        await expect.poll(open).toEqual([false, true, false, true]);
+        el.servers = el.devices = el.entities = ENTITIES;
+        el.issues = ISSUES;
+        await el.updateComplete;
+        expect(open()).toEqual([false, true, false, true]);
+        expect(
+            all(el, 'ha-ws-config-list').map((list) => texts(list, '.name')),
+        ).toEqual(Array(3).fill(ENTITIES.map(({ name }) => name)));
+
+        await el.openIssues();
+        expect(open()).toEqual([false, true, false, true]);
+    });
+
+    it('works before it has its texts', async () => {
+        const el = document.createElement('ha-ws-sidebar-panel');
+        el.servers = ENTITIES;
+        el.issues = ISSUES;
+        document.body.append(el);
+        await el.openIssues();
+        const list = all(el, 'ha-ws-issue-list')[0];
+        expect(texts(list, '.name')).toEqual([
+            'Turn on the lamp',
+            'Front door tag',
+        ]);
+        expect(all(list, 'button').map(({ title }) => title)).toEqual(
+            Array(6).fill(''),
+        );
+        el.issues = [];
+        await el.updateComplete;
+        await expect.poll(() => texts(list, 'p')).toEqual(['']);
+    });
+});

@@ -95,13 +95,13 @@ test.describe('sidebar lists', () => {
         await toggle('Server');
         await toggle('Device');
         await expect(rows('Server')).toHaveText([
-            /^Home Assistant\s*\d+$/,
-            /^Other server\s*1$/,
-            /^Round-trip Home Assistant\s*0$/,
+            /^\s*Home Assistant\s*\d+\s*$/,
+            /^\s*Other server\s*1\s*$/,
+            /^\s*Round-trip Home Assistant\s*0\s*$/,
         ]);
         await expect(rows('Device')).toHaveText([
-            /^Attic\s*0$/,
-            /^Garage\s*2$/,
+            /^\s*Attic\s*0\s*$/,
+            /^\s*Garage\s*2\s*$/,
         ]);
 
         await toggle('Server');
@@ -196,6 +196,22 @@ test.describe('sidebar issues', () => {
         await expect(issue('default')).toHaveCount(0);
     });
 
+    test('are listed by id when their node is gone', async ({ editor }) => {
+        const { issue } = await openIssues(editor);
+        await publishIssues(editor, [
+            { nodeId: 'gone', messages: ['Tag old'], hide: false },
+            ...ISSUES,
+        ]);
+        await expect(issue('gone').getByRole('listitem')).toHaveText([
+            'Tag old',
+        ]);
+        const { edit, find, hide } = issueButtons(issue('gone'));
+        await expect(edit).toBeDisabled();
+        await expect(find).toBeDisabled();
+        await expect(hide).toBeEnabled();
+        await expect(issueButtons(issue('default')).edit).toBeEnabled();
+    });
+
     test('reveal their node', async ({ editor }) => {
         const { issue } = await openIssues(editor);
         await issueButtons(issue('condition tree')).find.click();
@@ -225,7 +241,7 @@ test.describe('sidebar issues', () => {
 
     test('can be hidden', async ({ editor }) => {
         await editor.route('**/homeassistant/issues/hidden', (route) =>
-            route.fulfill({ status: 200 }),
+            route.fulfill({ json: {} }),
         );
         const { issue, showHidden } = await openIssues(editor);
         await showHidden.uncheck();

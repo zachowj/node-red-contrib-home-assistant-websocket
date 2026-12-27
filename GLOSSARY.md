@@ -66,6 +66,16 @@ _Avoid_: expose-as node, exposed entity (that is the switch)
 The entities whose state changes a node reacts to, named by any mix of entity IDs, substrings and regexes. An entity that appears later and matches is watched too.
 _Avoid_: entity selector (that is Home Assistant's form field), entity filter, target
 
+## Issues
+
+**Issue**:
+A problem found in a node's config, such as an entity that Home Assistant doesn't have. A node can have several.
+_Avoid_: warning, error
+
+**Hidden node**:
+A node whose issues, current and future, are left out of the issue count until it is shown again. Hiding applies to the node, not to one of its issues.
+_Avoid_: hidden issue, ignored issue
+
 ## Upgrading flows
 
 **Migration**:
