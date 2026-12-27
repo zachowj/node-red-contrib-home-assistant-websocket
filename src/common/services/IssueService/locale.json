@@ -3,7 +3,7 @@
     "service": {
       "issue": {
         "device_not_found": "Device __device_id__ not found",
-        "entity_id_target_data": "Entity ID '__entity_id__' should be in the data property, not the target property, for the selected action",
+        "entity_id_target_data": "Entity ID '__entity_id__' should be in the data, not the targets, for the selected action. The call will fail if the action takes a single entity.",
         "entity_not_found": "Entity __entity_id__ not found",
         "failed_to_hide": "Failed to hide issue __issue_id__",
         "invalid_action": "Action __action__ not found",

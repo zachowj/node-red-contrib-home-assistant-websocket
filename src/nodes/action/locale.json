@@ -10,7 +10,6 @@
     },
     "error": {
       "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",
-      "entity_id_target_data": "Entity ID is required to be in the data property for this action. Please add the entity ID to the data property. This will stop working in version 1.0.",
       "field_read_failed": "Could not read action field __field__: __error__",
       "invalid_action_format": "Invalid action format: __action__",
       "invalid_entity_id": "Invalid entity ID format",

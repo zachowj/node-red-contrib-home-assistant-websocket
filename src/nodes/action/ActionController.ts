@@ -25,7 +25,6 @@ export default class ActionController extends InputOutputController<
     Provides<'data' | 'results' | 'context'>
 > {
     #queue: QueueItem[] = [];
-    #hasDeprecatedWarnedTargetEntityId = false;
     #warnedMissingFields = new Set<string>();
 
     protected async onInput({
@@ -75,13 +74,6 @@ export default class ActionController extends InputOutputController<
         const { target } = call;
         const mergedData = call.data;
 
-        if (
-            call.movedEntityIdToData &&
-            !this.#hasDeprecatedWarnedTargetEntityId
-        ) {
-            this.#hasDeprecatedWarnedTargetEntityId = true;
-            this.node.warn(RED._('ha-action.error.entity_id_target_data'));
-        }
         this.#warnMissingFields(`${domain}.${service}`, call.missingRequired);
 
         const queueItem: QueueItem = {
