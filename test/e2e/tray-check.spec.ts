@@ -82,6 +82,35 @@ test('spaces lib rows like the plain Node-RED rows', async ({ editor }) => {
     ).toBeCloseTo(pitch, 0);
 });
 
+test('shows and hides plain and lib rows with a field', async ({ editor }) => {
+    const rows = editor.locator('.tray-check-shown');
+    await expect(rows).toHaveCount(3);
+    const expectShown = async (shown: boolean) => {
+        for (const row of await rows.all()) {
+            await expect(row).toBeVisible({ visible: shown });
+        }
+    };
+    await expectShown(false);
+
+    await editor.locator('#tray-check-show').check();
+    await expectShown(true);
+    for (const row of await rows.all()) {
+        await expect(row).toHaveCSS('display', 'block');
+    }
+
+    await editor.locator('#tray-check-show').uncheck();
+    await expectShown(false);
+
+    // A change only jQuery announces, as Node-RED does
+    await editor.evaluate(() =>
+        (window as any)
+            .$('#tray-check-show')
+            .prop('checked', true)
+            .trigger('change'),
+    );
+    await expectShown(true);
+});
+
 test('keeps properties set in oneditprepare', async ({ editor }) => {
     await expect(editor.locator(SHADOW_INPUT)).toHaveValue('stored value');
     await expect(editor.locator(ELEMENT)).toHaveJSProperty(

@@ -20,6 +20,24 @@
         <label for="tray-check-after">After</label>
         <input type="text" id="tray-check-after" />
     </div>
+    <!-- Rows that showRowsWhen shows while the box is checked -->
+    <div class="form-row">
+        <input type="checkbox" id="tray-check-show" />
+    </div>
+    <div class="form-row tray-check-shown" id="tray-check-shown-plain">
+        <label>Plain</label>
+        <input type="text" />
+    </div>
+    <ha-ws-text-field
+        class="tray-check-shown"
+        id="tray-check-shown-lib"
+    ></ha-ws-text-field>
+    <ha-ws-compound-field
+        class="tray-check-shown"
+        id="tray-check-shown-compound"
+    >
+        <input type="text" aria-label="Amount" />
+    </ha-ws-compound-field>
     <!-- Every other exported element, to check that it upgrades -->
     <div id="tray-check-elements">
         <ha-ws-select></ha-ws-select>
