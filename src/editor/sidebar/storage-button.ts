@@ -80,6 +80,7 @@ function showPersistenceWarning(store: string, key: string) {
             },
         ],
     }) as HTMLDivElement & { close: () => void };
+    notification.classList.add('ha-notification-wrap-buttons');
     notification.addEventListener('click', rememberDismissal, {
         capture: true,
         once: true,
