@@ -20,6 +20,7 @@ import Websocket, {
     ClientEvent,
     WebsocketConfig,
 } from '../../../src/homeAssistant/Websocket';
+import { replaceStates } from '../../helpers/replaceStates';
 
 vi.mock('home-assistant-js-websocket', async (importOriginal) => ({
     ...(await importOriginal<object>()),
@@ -37,13 +38,6 @@ vi.mock('../../../src/homeAssistant/collections', () => ({
     subscribeFloorRegistry: vi.fn(),
     subscribeLabelRegistry: vi.fn(),
 }));
-
-function replaceStates(websocket: Websocket, states: HassEntityStates) {
-    websocket.onEntityStates(new Map(Object.entries(states)), {
-        replace: true,
-        changed: new Map(),
-    });
-}
 
 // The registry callback a collection was subscribed with
 function registryCallback(subscribe: unknown) {
