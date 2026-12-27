@@ -30,6 +30,14 @@ Since 0.89.0, sending a setting that doesn't fit the entity type, such as a numb
 
 For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
 
+### _action_ `payload.domain` and `payload.service`
+
+A message with `msg.payload.domain` or `msg.payload.service` now gives an error and nothing is called. Use `msg.payload.action` instead: `{ "domain": "light", "service": "turn_on" }` becomes `{ "action": "light.turn_on" }`. If only one of them was sent and the node filled in the other, send the full action name.
+
+The _sent data_ output of an _action_ node has a `domain` and a `service`. If it is set to `msg.payload`, a second _action_ node after it gives this error too: output it to another property, or turn on Block Input Overrides in the second node.
+
+With [Block Input Overrides](/node/action.md#block-input-overrides) on, `msg.payload` is ignored as before, so there is no error.
+
 ### _current state_ conditions
 
 **If State** and **State Type** are replaced by [conditions](/node/current-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/current-state.md#conditions).

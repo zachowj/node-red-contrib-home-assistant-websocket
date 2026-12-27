@@ -92,6 +92,13 @@ const VERSION_8 = {
     actionFields: {},
 };
 
+const VERSION_9 = {
+    ...VERSION_8,
+    version: 9,
+    domain: undefined,
+    service: undefined,
+};
+
 describe('Migrations - Call Service Node', function () {
     describe('Version 0', function () {
         it('should add version 0 to schema when no version is defined', function () {
@@ -319,8 +326,17 @@ describe('Migrations - Call Service Node', function () {
         });
     });
 
+    describe('Version 9', function () {
+        it('should remove the domain and service', function () {
+            const migrate = migrations.find((m) => m.version === 9);
+            const migratedSchema = migrate?.up(VERSION_8);
+
+            expect(migratedSchema).toStrictEqual(VERSION_9);
+        });
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_8);
+        expect(migratedSchema).toEqual(VERSION_9);
     });
 });

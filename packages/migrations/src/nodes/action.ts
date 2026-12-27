@@ -149,4 +149,18 @@ export default [
             return newSchema;
         },
     },
+    {
+        // the action holds both; nothing has read them since 1.0
+        version: 9,
+        up: (schema: any) => {
+            const newSchema = {
+                ...schema,
+                version: 9,
+                domain: undefined,
+                service: undefined,
+            };
+
+            return newSchema;
+        },
+    },
 ];
