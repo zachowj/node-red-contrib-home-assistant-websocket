@@ -61,6 +61,21 @@ export function isKnownMemoryContextStore(
     );
 }
 
+// The store to use when the user hasn't selected one: the only localfilesystem
+// store, if the default would lose its data on a restart
+export function getAutomaticContextStore(
+    configuration?: ContextStoreConfiguration,
+): string {
+    const { defaultStore, stores } = getContextStores(configuration);
+    if (!isKnownMemoryContextStore(defaultStore, configuration)) {
+        return defaultStore;
+    }
+    const persistent = stores.filter((store) =>
+        isKnownPersistentContextStore(store, configuration),
+    );
+    return persistent.length === 1 ? persistent[0] : defaultStore;
+}
+
 export function canConfirmContextStorePersistence(
     store: string,
     configuration?: ContextStoreConfiguration,

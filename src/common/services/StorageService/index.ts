@@ -9,6 +9,7 @@ import {
 import {
     canConfirmContextStorePersistence,
     ContextStoreConfiguration,
+    getAutomaticContextStore,
     getContextStores,
     isKnownMemoryContextStore,
     isKnownPersistentContextStore,
@@ -55,10 +56,12 @@ export class Storage {
 
     public async init(): Promise<void> {
         if (this.#initialized) return;
-        const stores = getContextStores(this.#configuration());
         const configured = RED.settings.get(STORE_SETTING);
+        // An automatic choice isn't saved, so it follows settings.js
         this.#store =
-            typeof configured === 'string' ? configured : stores.defaultStore;
+            typeof configured === 'string'
+                ? configured
+                : getAutomaticContextStore(this.#configuration());
         this.#initialized = true;
         const message = `Home Assistant state uses Node-RED context store "${this.#store}".`;
         if (isKnownPersistentContextStore(this.#store, this.#configuration())) {
@@ -221,7 +224,7 @@ export class Storage {
         store: string,
         acknowledgedStores: string[],
     ): Promise<void> {
-        const previousStore = this.#store;
+        const previousStore = RED.settings.get(STORE_SETTING);
         const previousAcknowledgements = this.#getAcknowledgedStores();
         const previousMigration = RED.settings.get(MIGRATION_SETTING);
         const migrationComplete =

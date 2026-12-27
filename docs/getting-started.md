@@ -51,7 +51,7 @@ After deploying, you should see a green status box below the **Events: all** nod
 
 ### Context Storage
 
-The Home Assistant nodes use a Node-RED global context store for node enabled states, entity last values, settings changed by Update Config nodes, and hidden issues. Open the Home Assistant sidebar and select the database icon to choose a store. The Node-RED default store is used until another store is selected.
+The Home Assistant nodes use a Node-RED global context store for node enabled states, entity last values, settings changed by Update Config nodes, and hidden issues. Open the Home Assistant sidebar and select the database icon to choose a store. Until you select one, the Node-RED default store is used, with one exception: if the default store is memory-only and there is exactly one `localfilesystem` store, the nodes use the `localfilesystem` store. This is checked each time Node-RED starts and is not saved as your selection. The name of the store in use is written to the Node-RED log. If you later add a second `localfilesystem` store, the nodes go back to the default store and the data is not copied. To keep your data, add it, restart Node-RED, then select the first store in the sidebar.
 
 ::: warning
 The default Node-RED context store is normally memory-only. Unless the selected store persists its data, these values are lost when Node-RED restarts. The integration cannot determine whether every custom store is persistent. Filesystem stores can buffer writes, so a sudden shutdown may still lose recent changes.
@@ -67,9 +67,19 @@ contextStorage: {
 },
 ```
 
-Restart Node-RED after changing its context configuration, then select `persistent` in the sidebar. See [Node-RED context storage](https://nodered.org/docs/user-guide/context) for configuration and flush options.
+Restart Node-RED after changing its context configuration. With this example `persistent` is used without any further steps, unless you have selected another store in the sidebar. In that case, or if you have more than one `localfilesystem` store, select `persistent` in the sidebar. See [Node-RED context storage](https://nodered.org/docs/user-guide/context) for configuration and flush options.
 
-Existing Home Assistant storage is imported from `node-red-contrib-home-assistant-websocket.json`; the old file is retained as a backup. If the selected store is memory-only or its persistence is unknown, migration remains pending and the file is imported again after a restart. This lets you add and select a persistent store without losing the original data. Once the known `localfilesystem` store is selected, migration is marked complete. Changing stores copies the current data and replaces this integration's data in the destination; the source is left untouched. If a selected store is removed or cannot be read, select an available store and restart Node-RED. Data from the unavailable store cannot be copied automatically.
+#### Home Assistant add-on
+
+The add-on doesn't configure a context store, so add one yourself:
+
+1. Open the add-on's `settings.js`, which is `/addon_configs/a0d7b954_nodered/settings.js` on the Home Assistant host. You can reach it with the Samba share add-on (the `addon_configs` share) or a file editor that can open that folder. The `settings.js` in Home Assistant's own configuration folder is not used.
+2. Add the `contextStorage` setting shown above inside `module.exports = {`. If the file already has a `contextStorage` setting with a `localfilesystem` store, don't add another. If it has a setting without one, add the `persistent` store to it.
+3. Restart the add-on: in Home Assistant go to **Settings** → **Apps** (**Add-ons** in older versions) → **Node-RED** → **Restart**.
+
+#### Existing data and changing stores
+
+Existing Home Assistant storage is imported from `node-red-contrib-home-assistant-websocket.json`; the old file is retained as a backup. If the selected store is memory-only or its persistence is unknown, migration remains pending and the file is imported again after a restart. This lets you add and select a persistent store without losing the original data. Once the data is in a `localfilesystem` store, migration is marked complete. Changing stores copies the current data and replaces this integration's data in the destination; the source is left untouched. If a selected store is removed or cannot be read, select an available store and restart Node-RED. Data from the unavailable store cannot be copied automatically.
 
 - **Base URL:** The web address and port for accessing the Home Assistant frontend (e.g., http://localhost:8123, http://192.168.x.x, or http://example.duckdns.org).
 - **Access Token:** Generated in Home Assistant. See the [instructions below](#generate-access-token) for creating one.

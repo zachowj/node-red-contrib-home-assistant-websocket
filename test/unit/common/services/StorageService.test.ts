@@ -15,15 +15,14 @@ import storageService, {
 } from '../../../../src/common/services/StorageService';
 import { CONTEXT_KEY } from '../../../../src/common/services/StorageService/ContextStorage';
 import { MIGRATION_SETTING } from '../../../../src/common/services/StorageService/ContextStorageMigration';
+import { ContextStoreConfiguration } from '../../../../src/common/services/StorageService/ContextStores';
 import State from '../../../../src/common/State';
 import { setRED } from '../../../../src/globals';
 import { BaseNode } from '../../../../src/types/nodes';
 
-function createRuntime(initialStore = 'memory') {
-    const values = new Map<string, unknown>([
-        [STORE_SETTING, initialStore],
-        [MIGRATION_SETTING, true],
-    ]);
+function createRuntime(initialStore: string | null = 'memory') {
+    const values = new Map<string, unknown>([[MIGRATION_SETTING, true]]);
+    if (initialStore !== null) values.set(STORE_SETTING, initialStore);
     const stores = new Map<string, unknown>();
     const settings = {
         userDir: '/tmp',
@@ -31,7 +30,7 @@ function createRuntime(initialStore = 'memory') {
             memory: { module: 'memory' },
             disk: { module: 'localfilesystem' },
             custom: { module: 'custom-store' },
-        },
+        } as ContextStoreConfiguration | undefined,
         get: (key: string) => values.get(key),
         set: vi.fn(async (key: string, value: unknown) => {
             values.set(key, value);
@@ -140,6 +139,99 @@ describe('storage service', () => {
         await new Storage().init();
         expect(log.info).toHaveBeenCalledOnce();
         expect(log.warn).not.toHaveBeenCalled();
+    });
+
+    it('imports the old storage file into the only localfilesystem store when none is selected', async () => {
+        const directory = await mkdtemp(join(tmpdir(), 'ha-import-test-'));
+        const filename = join(directory, `${PACKAGE_NAME}.json`);
+        try {
+            await writeFile(
+                filename,
+                JSON.stringify({ nodes: { node_1: { isEnabled: false } } }),
+            );
+            const { node, values, stores, settings, log } = createRuntime(null);
+            settings.userDir = directory;
+            values.delete(MIGRATION_SETTING);
+            const storage = new Storage();
+            await storage.attach(node);
+
+            expect(log.info).toHaveBeenCalledWith(
+                'Home Assistant state uses Node-RED context store "disk".',
+            );
+            expect(log.warn).not.toHaveBeenCalled();
+            expect(stores.get('disk')).toMatchObject({
+                nodes: { node_1: { isEnabled: false } },
+            });
+            expect(values.get(MIGRATION_SETTING)).toBe(true);
+            expect(values.has(STORE_SETTING)).toBe(false);
+            expect(storage.getStoreInfo()).toMatchObject({
+                selectedStore: 'disk',
+                defaultStore: 'memory',
+            });
+        } finally {
+            await unlink(filename);
+            await rmdir(directory);
+        }
+    });
+
+    it.each<[string, ContextStoreConfiguration | undefined, string]>([
+        ['there is no context storage configuration', undefined, 'memory'],
+        [
+            'there is no localfilesystem store',
+            {
+                memory: { module: 'memory' },
+                custom: { module: 'custom-store' },
+            },
+            'memory',
+        ],
+        [
+            'there is more than one localfilesystem store',
+            {
+                memory: { module: 'memory' },
+                disk: { module: 'localfilesystem' },
+                backup: { module: 'localfilesystem' },
+            },
+            'memory',
+        ],
+        [
+            'the default store is not a memory store',
+            {
+                default: { module: 'custom-store' },
+                disk: { module: 'localfilesystem' },
+            },
+            'default',
+        ],
+    ])(
+        'uses the default store when %s',
+        async (_name, configuration, expected) => {
+            const { settings } = createRuntime(null);
+            settings.contextStorage = configuration;
+            const storage = new Storage();
+            await storage.init();
+
+            expect(storage.getStoreInfo().selectedStore).toBe(expected);
+        },
+    );
+
+    it('never replaces a memory store selected by the user', async () => {
+        createRuntime('memory');
+        const storage = new Storage();
+        await storage.init();
+
+        expect(storage.getStoreInfo().selectedStore).toBe('memory');
+    });
+
+    it('does not save the automatic store as selected if saving another one fails', async () => {
+        const { node, values, settings } = createRuntime(null);
+        const storage = new Storage();
+        await storage.attach(node);
+        settings.set.mockRejectedValueOnce(new Error('settings failed'));
+
+        await expect(storage.setStore('custom')).rejects.toThrow(
+            'settings failed',
+        );
+        expect(values.get(STORE_SETTING)).toBeUndefined();
+        expect(storage.getStoreInfo().selectedStore).toBe('disk');
     });
 
     it('restores legacy node identifiers and copies live values when switching stores', async () => {
