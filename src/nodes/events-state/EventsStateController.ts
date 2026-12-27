@@ -1,6 +1,7 @@
+import { enabledLeaves } from '../../common/conditions/enabledLeaves';
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
-import { hasConditions } from '../../common/conditions/hasConditions';
 import ConfigError from '../../common/errors/ConfigError';
+import { setTimeoutWithErrorHandling } from '../../common/errors/inputErrorHandler';
 import ExposedOutputController, {
     ExposedOutputControllerConstructor,
 } from '../../common/exposedNode/ExposedOutputController';
@@ -9,6 +10,7 @@ import { Provides } from '../../common/services/TypedInputService';
 import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import {
     DeepReadonly,
+    HassEntity,
     HassStateChangedEvent,
 } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
@@ -18,8 +20,15 @@ interface EventsStateNodeConstructor extends ExposedOutputControllerConstructor<
     haBooleans: string[];
 }
 
+// An entity's For timer. An entity without one is waiting for its conditions to
+// pass
 interface EntityTimer {
-    active: boolean;
+    // `sent` stops another timer from starting until the conditions fail
+    phase: 'waiting' | 'sent';
+    // The event that started the timer, which the message is built from
+    startEvent: DeepReadonly<HassStateChangedEvent>;
+    // The entity as of its latest event that wasn't ignored
+    latestEntity: DeepReadonly<HassEntity> | null;
     timeoutId?: NodeJS.Timeout;
 }
 
@@ -36,7 +45,7 @@ export default class EventsStateController extends ExposedOutputController<
     // Events for the same entity are processed one at a time, in arrival
     // order, so an older event can never undo the timer of a newer one.
     #entityQueue = new KeyedSerialQueue();
-    #topics: Record<string, EntityTimer> = {};
+    #timers = new Map<string, EntityTimer>();
 
     constructor(props: EventsStateNodeConstructor) {
         super(props);
@@ -98,93 +107,144 @@ export default class EventsStateController extends ExposedOutputController<
         );
     }
 
-    async #handleStateChanged(
-        evt: DeepReadonly<HassStateChangedEvent>,
-        runAll: boolean,
-    ) {
-        const config = this.node.config;
-        const entityId = evt.entity_id;
-        const oldEntity = evt.event.old_state;
-        const newEntity = evt.event.new_state;
-        const oldState = oldEntity?.state;
-        const newState = newEntity?.state;
+    get #hasEnabledConditions(): boolean {
+        return enabledLeaves(this.node.config.conditions).length > 0;
+    }
 
-        // Output only on state change
-        if (
-            runAll === false &&
-            config.outputOnlyOnStateChange === true &&
-            oldState === newState
-        ) {
-            return;
-        }
-
-        const passed = await evaluateConditions(config.conditions, {
+    #evaluateConditions(
+        entity: DeepReadonly<HassEntity> | null,
+        prevEntity: DeepReadonly<HassEntity> | null,
+    ): Promise<boolean> {
+        return evaluateConditions(this.node.config.conditions, {
             node: this.node,
-            entity: newEntity,
-            prevEntity: oldEntity,
+            entity,
+            prevEntity,
             getState: (id) => this.homeAssistant.websocket.getState(id),
             haBooleans: this.#haBooleans,
             jsonataService: this.jsonataService,
             typedInputService: this.typedInputService,
         });
+    }
 
-        // Track multiple entity ids
-        this.#topics[entityId] = this.#topics[entityId] || { active: false };
+    async #handleStateChanged(
+        evt: DeepReadonly<HassStateChangedEvent>,
+        runAll: boolean,
+    ) {
+        const entityId = evt.entity_id;
+        const { old_state: oldEntity, new_state: newEntity } = evt.event;
+        const isSameState = oldEntity?.state === newEntity?.state;
+        const hasEnabledConditions = this.#hasEnabledConditions;
+        // "Current state equals previous state" is ignored
+        const skipOutput =
+            runAll === false &&
+            this.node.config.outputOnlyOnStateChange === true &&
+            isSameState;
+
+        if (skipOutput && !hasEnabledConditions) return;
+
+        const current = this.#timers.get(entityId);
+        const isWaiting = current?.phase === 'waiting';
+        if (current) current.latestEntity = newEntity;
 
         const timer = await this.#getTimerValue();
+        // With a timer, a change of attributes can still start or cancel it
+        if (skipOutput && timer === 0) return;
 
-        const validTimer = timer > 0;
+        const passed = await this.#evaluateConditions(
+            newEntity,
+            // The timer's own start has to keep passing: by the next event the
+            // previous state is a different one
+            isWaiting ? current.startEvent.event.old_state : oldEntity,
+        );
 
-        if (validTimer) {
-            if (
-                // The state hasn't changed, so a timer should already be running
-                oldState === newState ||
-                // Don't run timers for on connection updates
-                runAll ||
-                // The conditions still pass, so leave the running timer alone
-                (hasConditions(config.conditions) &&
-                    passed &&
-                    this.#topics[entityId].active)
-            ) {
-                return;
-            }
-
+        if (timer === 0) {
             if (!passed) {
-                this.#topics[entityId].active = false;
+                this.#clearTimer(entityId);
+            } else if (current) {
+                clearTimeout(current.timeoutId);
+                current.phase = 'sent';
             }
-        }
-
-        clearTimeout(this.#topics[entityId].timeoutId);
-
-        if (!validTimer || !passed) {
-            this.#topics[entityId].timeoutId = undefined;
             await this.output(evt, passed);
             return;
         }
 
-        const statusText = getWaitStatusText(timer, this.node.config.forUnits);
-        const timeout = getTimeInMilliseconds(timer, this.node.config.forUnits);
+        // Don't run timers for on connection updates
+        if (runAll) return;
 
-        this.status.setText(statusText);
+        if (!hasEnabledConditions) {
+            // For is how long the state hasn't changed
+            if (!isSameState) this.#startTimer(evt, timer);
+            return;
+        }
 
-        const topic: EntityTimer = { active: true };
-        topic.timeoutId = setTimeout(() => {
-            topic.timeoutId = undefined;
-            this.#entityQueue.enqueue(entityId, async () => {
-                // A newer event, queued before this output, may have replaced
-                // or cancelled this timer
-                if (this.#topics[entityId] !== topic || !topic.active) return;
-                await this.output(evt, passed);
-            });
-        }, timeout);
-        this.#topics[entityId] = topic;
+        if (passed) {
+            if (!current) this.#startTimer(evt, timer);
+            return;
+        }
+
+        this.#clearTimer(entityId);
+        if (isWaiting || !isSameState) await this.output(evt, false);
+    }
+
+    #startTimer(evt: DeepReadonly<HassStateChangedEvent>, duration: number) {
+        const { forUnits } = this.node.config;
+        const entityId = evt.entity_id;
+        this.#clearTimer(entityId);
+
+        this.status.setText(getWaitStatusText(duration, forUnits));
+
+        const timer: EntityTimer = {
+            phase: 'waiting',
+            startEvent: evt,
+            latestEntity: evt.event.new_state,
+        };
+        timer.timeoutId = setTimeoutWithErrorHandling(
+            () =>
+                this.#entityQueue.enqueue(entityId, () =>
+                    this.#handleTimerEnd(entityId, timer),
+                ),
+            getTimeInMilliseconds(duration, forUnits),
+            { done: (e) => this.node.error(e), status: this.status },
+        );
+        this.#timers.set(entityId, timer);
+    }
+
+    async #handleTimerEnd(entityId: string, timer: EntityTimer) {
+        // A newer event, queued before this, or the node closing may have
+        // replaced or cancelled this timer
+        const isCurrent = () =>
+            this.#timers.get(entityId) === timer && timer.phase === 'waiting';
+        if (!isCurrent()) return;
+
+        try {
+            // Other entities, context and time can change without an event here
+            const passed = await this.#evaluateConditions(
+                timer.latestEntity,
+                timer.startEvent.event.old_state,
+            );
+            if (!isCurrent()) return;
+
+            if (passed) {
+                timer.phase = 'sent';
+            } else {
+                this.#timers.delete(entityId);
+            }
+            await this.output(timer.startEvent, passed);
+        } catch (e) {
+            // Let the next passing change start again
+            this.#timers.delete(entityId);
+            throw e;
+        }
+    }
+
+    #clearTimer(entityId: string) {
+        clearTimeout(this.#timers.get(entityId)?.timeoutId);
+        this.#timers.delete(entityId);
     }
 
     protected onClose() {
-        for (const topic of Object.values(this.#topics)) {
-            clearTimeout(topic.timeoutId);
-            topic.timeoutId = undefined;
-            topic.active = false;
+        for (const entityId of this.#timers.keys()) {
+            this.#clearTimer(entityId);
         }
     }
 

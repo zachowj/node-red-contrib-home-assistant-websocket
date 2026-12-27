@@ -33,6 +33,16 @@ The `timeSinceChangedMs` property is no longer added to entity objects (`msg.dat
 
 Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are listed with the Home Assistant issues.
 
+### _events: state_ For
+
+With conditions, [For](/node/events-state.md#for) now means that the conditions have passed for that long. Before, only a change of state could start or cancel the timer. There is no option to keep the old behavior.
+
+- A change of attributes only can start or cancel the timer, even with **Current state equals previous state** ignored. After a deploy, the first one can start it for an entity that already passes the conditions.
+- Conditions on the previous state use the one from before the timer started.
+- The conditions are checked again when the timer ends, and the message goes to **conditions fail** if they no longer pass.
+
+Nodes without conditions, or with a blank or `0` For, work as before.
+
 ### Blank, repeated and invalid entities
 
 _events: state_ and _trigger: state_ handle their list of entities differently:

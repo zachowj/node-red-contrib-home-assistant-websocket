@@ -36,6 +36,10 @@ _Avoid_: this entity, subject entity, triggering entity (for these nodes)
 How long ago the node entity's state must have last changed for a message to pass, on top of the conditions passing. It only applies when a condition tests the node entity's state for something other than an order (`<`, `>`, `between`). It never waits, says nothing about how long the conditions have passed, and isn't restarted by changes of attributes, other entities, context or the message.
 _Avoid_: timer, delay, duration
 
+**For** (events: state):
+A timer for how long the conditions must have passed for changes of the triggering entity, attributes included, before a message is sent. They are checked again when it ends. Without enabled conditions, it is how long the state must not have changed.
+_Avoid_: delay, duration
+
 **HA boolean**:
 A state that counts as "true" because it is in the server's configured list (by default `y`, `yes`, `true`, `on`, `home`, `open`).
 _Avoid_: habool
