@@ -5,10 +5,8 @@ import { mock } from 'vitest-mock-extended';
 import { evaluateConditions } from '../../../../src/common/conditions/evaluateConditions';
 import { PropertySelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import InputService from '../../../../src/common/services/InputService';
 import Status from '../../../../src/common/status/Status';
-import TransformState from '../../../../src/common/TransformState';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import { comparisonToCondition } from '../../../../src/helpers/migrate';
@@ -133,12 +131,6 @@ function createGetEntities(config: Record<string, unknown> = {}) {
     // eslint-disable-next-line no-new
     new GetEntitiesController({
         ...deps,
-        comparatorService: new ComparatorService({
-            homeAssistant,
-            jsonataService: deps.jsonataService,
-            nodeRedContextService: deps.nodeRedContextService,
-            transformState: new TransformState(['on', 'yes']),
-        }),
         haBooleans: ['on', 'yes'],
         inputService: new InputService({
             inputs,
@@ -413,6 +405,118 @@ describe('GetEntitiesController', function () {
                     },
                 }),
             ).toEqual(['sensor.fridge']);
+        });
+    });
+
+    describe('state rules on the old comparisons', function () {
+        // A group of the bedroom light and the fridge, added for these
+        // tests, which the bedroom light also names in an attribute
+        async function findWithGroup(
+            message: NodeMessage,
+            ...rules: Rule[]
+        ): Promise<string[]> {
+            const { node, websocket } = createGetEntities({
+                rules,
+                outputEmptyResults: true,
+            });
+            websocket.states = {
+                ...websocket.states,
+                'light.bedroom': entity('light.bedroom', 'on', {
+                    brightness: 200,
+                    group: 'group.lights',
+                }),
+                'group.lights': entity('group.lights', 'on', {
+                    entity_id: ['light.bedroom', 'sensor.fridge'],
+                }),
+            } as never;
+            const { send, done } = await sendInput(node, message);
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            return ids(send.mock.calls[0][0].payload);
+        }
+
+        it('in group finds the members of the group', async function () {
+            expect(
+                await findWithGroup(
+                    {},
+                    rule(P.State, 'entity_id', C.InGroup, 'group.lights'),
+                ),
+            ).toEqual(['light.bedroom', 'sensor.fridge']);
+        });
+
+        it('in group reads the group from the message', async function () {
+            expect(
+                await findWithGroup(
+                    { group: 'group.lights' },
+                    rule(P.State, 'entity_id', C.InGroup, 'group', T.Message),
+                ),
+            ).toEqual(['light.bedroom', 'sensor.fridge']);
+        });
+
+        it("in group reads the group from the entity's own property", async function () {
+            expect(
+                await findWithGroup(
+                    {},
+                    rule(
+                        P.State,
+                        'entity_id',
+                        C.InGroup,
+                        'attributes.group',
+                        T.Entity,
+                    ),
+                ),
+            ).toEqual(['light.bedroom']);
+        });
+
+        it('in group finds nothing for an unknown group or a missing property', async function () {
+            expect(
+                await findWithGroup(
+                    {},
+                    rule(P.State, 'entity_id', C.InGroup, 'group.nope'),
+                ),
+            ).toEqual([]);
+            expect(
+                await findWithGroup(
+                    {},
+                    rule(P.State, 'attributes.nope', C.InGroup, 'group.lights'),
+                ),
+            ).toEqual([]);
+        });
+
+        it('JSONata passes an entity only for a true result', async function () {
+            expect(
+                await find(
+                    rule(
+                        P.State,
+                        '',
+                        C.JSONata,
+                        '$entity().state = topic',
+                        T.JSONata,
+                    ),
+                ),
+            ).toEqual(['light.bedroom', 'switch.loose']);
+            expect(
+                await find(
+                    rule(P.State, '', C.JSONata, '$entity().state', T.JSONata),
+                ),
+            ).toEqual([]);
+        });
+
+        it('a blank JSONata expression passes every entity', async function () {
+            expect(
+                await find(rule(P.State, '', C.JSONata, '', T.JSONata)),
+            ).toHaveLength(5);
+        });
+
+        it('an operator conditions lack passes a property that is set and not empty', async function () {
+            expect(
+                await findWith({
+                    payload: {
+                        rules: [
+                            rule(P.State, 'attributes.brightness', C.IsNull),
+                        ],
+                    },
+                }),
+            ).toEqual(['light.bedroom']);
         });
     });
 

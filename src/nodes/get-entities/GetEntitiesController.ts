@@ -8,7 +8,6 @@ import InputOutputController, {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import SendSplitMixin from '../../common/controllers/SendSplitMixin';
-import ComparatorService from '../../common/services/ComparatorService';
 import { ComparatorType, TypedInputTypes } from '../../const';
 import { comparisonToCondition } from '../../helpers/migrate';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -33,7 +32,6 @@ interface GetEntitiesControllerConstructor extends InputOutputControllerOptions<
     GetEntitiesNode,
     GetEntitiesNodeProperties
 > {
-    comparatorService: ComparatorService;
     haBooleans: string[];
     homeAssistant: HomeAssistant;
 }
@@ -66,7 +64,6 @@ const SendSplitController = SendSplitMixin(
     InputOutputController<GetEntitiesNode, GetEntitiesNodeProperties>,
 );
 export default class GetEntitiesController extends SendSplitController {
-    #comparatorService: ComparatorService;
     #haBooleans: string[];
     #homeAssistant: HomeAssistant;
     // Store the current device and area to avoid multiple lookups
@@ -76,7 +73,6 @@ export default class GetEntitiesController extends SendSplitController {
 
     constructor(params: GetEntitiesControllerConstructor) {
         super(params);
-        this.#comparatorService = params.comparatorService;
         this.#haBooleans = params.haBooleans;
         this.#homeAssistant = params.homeAssistant;
     }
@@ -296,8 +292,9 @@ export default class GetEntitiesController extends SendSplitController {
                     node: this.node,
                     entity: entityState,
                     message,
-                    getState: (id) =>
-                        this.#homeAssistant.websocket.getState(id),
+                    getState: this.#homeAssistant.websocket.getState.bind(
+                        this.#homeAssistant.websocket,
+                    ),
                     haBooleans: this.#haBooleans,
                     jsonataService: this.jsonataService,
                     typedInputService: this.typedInputService,
@@ -305,22 +302,36 @@ export default class GetEntitiesController extends SendSplitController {
             );
         }
 
-        const value = selectn(rule.property, entityState);
-        const result = await this.#comparatorService.getComparatorResult(
-            rule.logic,
-            rule.value,
-            value,
-            rule.valueType,
-            {
+        if (rule.logic === ComparatorType.JSONata) {
+            if (!rule.value) return true;
+            const result = await this.jsonataService.evaluate(rule.value, {
                 message,
                 entity: entityState,
-            },
-        );
+            });
+            return result === true;
+        }
 
-        return (
-            (rule.logic === TypedInputTypes.JSONata || value !== undefined) &&
-            result
-        );
+        const value = selectn(rule.property, entityState);
+        if (value === undefined) return false;
+
+        if (rule.logic === ComparatorType.InGroup) {
+            // An entity value is a path into the entity being tested
+            const groupId =
+                rule.valueType === TypedInputTypes.Entity
+                    ? selectn(rule.value, entityState)
+                    : await this.typedInputService.getValue(
+                          rule.value,
+                          rule.valueType as TypedInputTypes,
+                          { message, entity: entityState },
+                      );
+            const group = this.#homeAssistant.websocket.getState(groupId);
+            const members: unknown = selectn('attributes.entity_id', group);
+            return Array.isArray(members) && members.includes(value);
+        }
+
+        // An operator only the registry rules offer, such as is null, which
+        // can come from msg.payload.rules. It passes a value that is set.
+        return Boolean(value);
     }
 
     async #checkLabelCondition(
