@@ -16,13 +16,25 @@ Node.js 22 or newer and Node-RED 4.0.0 or newer are now required.
 
 The `timeSinceChangedMs` property is no longer added to entity objects (`msg.data`, `new_state`, `entity`, etc.). Use the new **time since changed (ms)** output property type, or calculate it from `last_changed` in JSONata, for example `$millis() - $toMillis(data.last_changed)`.
 
+### _sensor_ and _binary sensor_ set while offline
+
+A set while Home Assistant is disconnected, or while the custom integration isn't loaded or installed, no longer gives an error, so a Catch node no longer gets one. The value is saved, and is sent later only with **Resend** on. See Set while offline for [sensor](/node/sensor.md#set-while-offline) and [binary sensor](/node/binary-sensor.md#set-while-offline).
+
+### _update config_ settings that don't fit the entity type
+
+Since 0.89.0, sending a setting that doesn't fit the entity type, such as a number limit to a sensor, gives an [error](/node/update-config.md#inputs) and nothing is updated. Before, the setting was ignored.
+
 ### _poll state_ conditions
 
 **If State** and **State Type** are replaced by [conditions](/node/poll-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/poll-state.md#conditions).
 
+For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
+
 ### _current state_ conditions
 
 **If State** and **State Type** are replaced by [conditions](/node/current-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/current-state.md#conditions).
+
+For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
 
 ### _get entities_ state rules
 
