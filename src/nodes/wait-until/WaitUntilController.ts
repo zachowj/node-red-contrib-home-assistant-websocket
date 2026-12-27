@@ -20,7 +20,6 @@ import { Provides } from '../../common/services/TypedInputService';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
-import { RED } from '../../globals';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -77,7 +76,6 @@ export default class WaitUntil extends InputOutputController<
     #clientEvents: ClientEvents;
     #homeAssistant: HomeAssistant;
     #jsonataService: JSONataService;
-    #hasDeprecatedWarned = false;
     #wait?: Wait;
 
     constructor(params: WaitUntilControllerConstructor) {
@@ -228,16 +226,6 @@ export default class WaitUntil extends InputOutputController<
             send,
             done,
         };
-
-        // TODO: remove in v1.0
-        if (parsedMessage.entityId.source === DataSource.Message) {
-            if (!this.#hasDeprecatedWarned) {
-                this.#hasDeprecatedWarned = true;
-                this.node.warn(
-                    RED._('ha-wait-until.error.entity_id_deprecated'),
-                );
-            }
-        }
 
         let entitiesConfig: WatchedEntitiesConfig =
             parsedMessage.entities.value;

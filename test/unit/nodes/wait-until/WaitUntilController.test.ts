@@ -111,11 +111,6 @@ function createTestContext(
             value: node.config.entities,
             source: DataSource.Config,
         },
-        entityId: {
-            key: 'entityId',
-            value: undefined,
-            source: DataSource.Missing,
-        },
         property: {
             key: 'property',
             value: 'state',

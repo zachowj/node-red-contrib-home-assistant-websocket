@@ -1,11 +1,7 @@
 import { expect, it } from 'vitest';
 
 import InputService from '../../../../src/common/services/InputService';
-import {
-    ComparatorType,
-    EntityFilterType,
-    TimeUnit,
-} from '../../../../src/const';
+import { ComparatorType, TimeUnit } from '../../../../src/const';
 import { defaultInputSchema } from '../../../../src/nodes/wait-until';
 import { resetSchema } from '../../../../src/nodes/wait-until/WaitUntilController';
 import { testSchema } from '../../../helpers/inputSchema';
@@ -41,15 +37,10 @@ testSchema(
                 timeout: '',
                 timeoutUnits: 'seconds',
                 checkCurrentState: 'true',
-                entityId: ['light.a'],
-                entityIdFilterType: 'list',
                 extra: true,
             },
         ],
-        [
-            'string override and numeric timeout',
-            { entityId: 'light.a', timeout: 5 },
-        ],
+        ['numeric timeout', { timeout: 5 }],
     ],
     [
         [
@@ -66,8 +57,8 @@ testSchema(
         ['invalid timeout', { timeout: {} }],
         ['invalid timeout unit', { timeoutUnits: 'weeks' }],
         ['invalid check current state', { checkCurrentState: 'yes' }],
-        ['invalid entity override', { entityId: [1] }],
-        ['invalid filter type', { entityIdFilterType: 'other' }],
+        ['removed entity ID', { entityId: 'light.a' }],
+        ['removed filter type', { entityIdFilterType: 'exact' }],
     ],
 );
 
@@ -99,17 +90,6 @@ it.each(Object.values(TimeUnit))(
     function (timeoutUnits) {
         expect(
             InputService.validateSchema(defaultInputSchema, { timeoutUnits }),
-        ).toBe(true);
-    },
-);
-
-it.each(Object.values(EntityFilterType))(
-    'accepts wait-until filter type %s',
-    function (entityIdFilterType) {
-        expect(
-            InputService.validateSchema(defaultInputSchema, {
-                entityIdFilterType,
-            }),
         ).toBe(true);
     },
 );

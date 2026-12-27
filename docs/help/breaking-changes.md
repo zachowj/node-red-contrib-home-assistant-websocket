@@ -91,6 +91,16 @@ _wait until_ handles its list of entities differently:
 - An invalid regex fails the input.
 - A message that narrows the list to one entity now gets the [current state check](/node/wait-until.md#check-against-the-current-state), so it can pass at once or fail with "not found".
 
+### _wait until_ entity ID from a message
+
+A message with `msg.payload.entityId`, `msg.payload.entity_id` or `msg.payload.entityIdFilterType` now gives an error, and a previous message keeps waiting. Use [`msg.payload.entities`](/node/wait-until.md#payload) instead:
+
+- `{ "entityId": "light.kitchen" }` becomes `{ "entities": "light.kitchen" }`
+- `{ "entityId": "kitchen", "entityIdFilterType": "substring" }` becomes `{ "entities": { "substring": ["kitchen"] } }`, and the same for `regex`
+- `{ "entityId": ["light.kitchen", "light.hall"], "entityIdFilterType": "list" }` becomes `{ "entities": ["light.kitchen", "light.hall"] }`
+
+With **Block Input Overrides** on, `msg.payload` is ignored as before, so there is no error.
+
 ### Removed State Type
 
 The **State Type** option has been removed from the _current state_, _events: state_, and _poll state_ nodes. You can now cast the state value using **Output Properties**, and the conditions that test an entity's state ([current state](/node/current-state.md#conditions), [events: state](/node/events-state.md#conditions), [poll state](/node/poll-state.md#conditions)) can cast the value being tested before it is checked. Choose **Add cast** in the condition's three-dot (⋮) menu.

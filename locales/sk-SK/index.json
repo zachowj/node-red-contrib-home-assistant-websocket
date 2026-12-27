@@ -971,7 +971,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_deprecated": "Vlastnosť `entityId` je zastaraná a bude odstránená vo verzii 1.0. Prosím, aktualizujte svoj kód na použitie vlastnosti `entities`.",
       "entity_not_found": "Entita (__entityId__) nebola nájdená",
       "no_entities_provided": "Musí byť poskytnutá aspoň jedna entita",
       "not_found": "nenájdené",

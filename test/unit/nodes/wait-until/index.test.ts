@@ -50,7 +50,7 @@ describe('wait-until node input', function () {
         createServer();
         const node = buildNode(waitUntilNode, config());
         node.emit('input', {
-            payload: { entity_id: 'light.kitchen', timeout: -1 },
+            payload: { entities: 'light.kitchen', timeout: -1 },
         });
         await new Promise((resolve) => setImmediate(resolve));
 
@@ -76,7 +76,7 @@ describe('wait-until node input', function () {
                 waitUntilNode,
                 config({ timeout: '$timeout', timeoutType: 'jsonata' }),
             );
-            node.emit('input', { payload: { entity_id: 'light.kitchen' } });
+            node.emit('input', { payload: { entities: 'light.kitchen' } });
             await new Promise((resolve) => setImmediate(resolve));
 
             expect(node.status).toHaveBeenCalledWith(
@@ -90,23 +90,37 @@ describe('wait-until node input', function () {
         }
     });
 
-    it.each([['entity_id'], ['entityId']])(
-        'waits for the entity in payload.%s',
-        async function (key) {
-            const { entityListeners, allListeners } = await waitFor({
-                [key]: 'light.kitchen',
-            });
+    it.each([
+        ['entity_id', 'light.kitchen'],
+        ['entityId', 'light.kitchen'],
+        ['entityIdFilterType', 'exact'],
+    ])(
+        'gives an error and does not wait for the removed payload.%s',
+        async function (key, value) {
+            const { eventBus } = createServer();
+            const node = buildNode(waitUntilNode, config());
+            const done = vi.fn();
+            node.emit('input', { payload: { [key]: value } }, vi.fn(), done);
+            await new Promise((resolve) => setImmediate(resolve));
 
-            expect(entityListeners('light.kitchen')).toBe(1);
-            expect(entityListeners('sensor.kitchen_temperature')).toBe(0);
-            expect(allListeners()).toBe(0);
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message: expect.stringContaining(
+                        'Use msg.payload.entities instead',
+                    ),
+                }),
+            );
+            expect(
+                eventBus.listenerCount(
+                    `${STATE_CHANGED}:sensor.kitchen_temperature`,
+                ),
+            ).toBe(0);
         },
     );
 
     it('waits for each entity in a list', async function () {
         const { entityListeners } = await waitFor({
-            entityId: ['light.kitchen', 'light.hall'],
-            entityIdFilterType: 'list',
+            entities: ['light.kitchen', 'light.hall'],
         });
 
         expect(entityListeners('light.kitchen')).toBe(1);
@@ -116,18 +130,14 @@ describe('wait-until node input', function () {
     it.each([
         ['substring', 'kitchen'],
         ['regex', '^light\\.'],
-    ])(
-        'watches every state change for a %s',
-        async function (entityIdFilterType, entityId) {
-            const { allListeners, entityListeners } = await waitFor({
-                entityId,
-                entityIdFilterType,
-            });
+    ])('watches every state change for a %s', async function (type, value) {
+        const { allListeners, entityListeners } = await waitFor({
+            entities: { [type]: [value] },
+        });
 
-            expect(allListeners()).toBe(1);
-            expect(entityListeners('sensor.kitchen_temperature')).toBe(0);
-        },
-    );
+        expect(allListeners()).toBe(1);
+        expect(entityListeners('sensor.kitchen_temperature')).toBe(0);
+    });
 
     it.each([
         ['a string', 'light.kitchen'],
@@ -154,7 +164,13 @@ describe('wait-until node input', function () {
             waitUntilNode,
             config({ blockInputOverrides: true }),
         );
-        node.emit('input', { payload: { entityId: 'light.kitchen' } });
+        node.emit('input', {
+            payload: {
+                entity_id: 'light.kitchen',
+                entityId: 'light.kitchen',
+                entityIdFilterType: 'exact',
+            },
+        });
         await new Promise((resolve) => setImmediate(resolve));
 
         expect(eventBus.listenerCount(`${STATE_CHANGED}:light.kitchen`)).toBe(
@@ -178,12 +194,7 @@ describe('wait-until node listeners', function () {
         const node = buildNode(waitUntilNode, config());
         for (const entityId of entityIds) {
             node.emit('input', {
-                payload: {
-                    entityId,
-                    entityIdFilterType: Array.isArray(entityId)
-                        ? 'list'
-                        : 'exact',
-                },
+                payload: { entities: entityId },
             });
             await settle();
         }
@@ -469,16 +480,6 @@ describe('wait-until node watched entities', function () {
                         [...blanks, 'porch'],
                         [...blanks, 'attic$'],
                     ),
-                },
-            },
-        ],
-        [
-            'the deprecated entity id list',
-            {},
-            {
-                payload: {
-                    entityId: [...blanks, 'light.kitchen'],
-                    entityIdFilterType: 'list',
                 },
             },
         ],
