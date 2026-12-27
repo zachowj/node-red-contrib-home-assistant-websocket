@@ -26,6 +26,64 @@ const operators: Record<string, Operator> = {
     '<=': 'lte',
 };
 
+/** A comparison stored in the old format, on a property of the entity. */
+export interface OldComparison {
+    property: string;
+    operator: any;
+    value: any;
+    valueType: any;
+    cast?: Comparison['cast'];
+}
+
+/**
+ * The condition that tests what an old comparison of a property of the
+ * entity did. JSONata isn't a comparison and isn't handled here.
+ */
+export function comparisonToCondition({
+    property,
+    operator,
+    value,
+    valueType,
+    cast,
+}: OldComparison): Condition {
+    const leaf = (name: string, values: any[]): Condition => ({
+        condition: 'trigger_entity',
+        state: 'new',
+        property,
+        operator: (operators[name] ?? name) as Operator,
+        values: values as ConditionValue[],
+        ...(cast && { cast }),
+    });
+
+    // The Home Assistant boolean type has no value of its own
+    if (valueType === 'habool') {
+        const negated = ['is_not', 'does_not_include'].includes(operator);
+        return leaf(negated ? 'is_false' : 'is_true', []);
+    }
+
+    if (valueType === 're') {
+        const regex = leaf('regex', [{ value, valueType: 'str' }]);
+        return operator === 'is_not'
+            ? { condition: 'not', conditions: [regex] }
+            : regex;
+    }
+
+    // A list typed into the node is split; a value looked up is used whole
+    const isTypedList =
+        ['includes', 'does_not_include'].includes(operator) &&
+        ['str', 'num', 'bool'].includes(valueType);
+    const values = isTypedList
+        ? String(value)
+              .split(',')
+              .map((item) => item.trim())
+        : [value];
+
+    return leaf(
+        operator,
+        values.map((item) => ({ value: item, valueType })),
+    );
+}
+
 /** A node's stored If State check, under whatever names the node has for it. */
 export interface IfStateCheck {
     value: any;
@@ -36,65 +94,25 @@ export interface IfStateCheck {
 
 /** The condition tree that tests what an If State check and State Type did. */
 export function ifStateToConditions(check: IfStateCheck): ConditionGroup {
-    const {
-        value: ifState,
-        valueType: ifStateType,
-        operator: ifStateOperator,
-        stateType,
-    } = check;
+    const { value, valueType, operator, stateType } = check;
     const root = (...conditions: Condition[]): ConditionGroup => ({
         condition: 'and',
         conditions,
     });
-    // The Home Assistant boolean type has no value of its own
-    const isHaBoolean = ifStateType === 'habool';
 
-    if (!ifState && !isHaBoolean) return root();
+    if (!value && valueType !== 'habool') return root();
 
-    if (ifStateOperator === 'jsonata') {
-        return root({ condition: 'jsonata', expression: ifState });
+    if (operator === 'jsonata') {
+        return root({ condition: 'jsonata', expression: value });
     }
-
-    const cast = casts[stateType];
-    const leaf = (operator: string, values: any[]): Condition => ({
-        condition: 'trigger_entity',
-        state: 'new',
-        property: 'state',
-        operator: (operators[operator] ?? operator) as Operator,
-        values: values as ConditionValue[],
-        ...(cast && { cast }),
-    });
-
-    if (isHaBoolean) {
-        const negated = ['is_not', 'does_not_include'].includes(
-            ifStateOperator,
-        );
-        return root(leaf(negated ? 'is_false' : 'is_true', []));
-    }
-
-    if (ifStateType === 're') {
-        const regex = leaf('regex', [{ value: ifState, valueType: 'str' }]);
-        return root(
-            ifStateOperator === 'is_not'
-                ? { condition: 'not', conditions: [regex] }
-                : regex,
-        );
-    }
-
-    // A list typed into the node is split; a value looked up is used whole
-    const isTypedList =
-        ['includes', 'does_not_include'].includes(ifStateOperator) &&
-        ['str', 'num', 'bool'].includes(ifStateType);
-    const values = isTypedList
-        ? String(ifState)
-              .split(',')
-              .map((value) => value.trim())
-        : [ifState];
 
     return root(
-        leaf(
-            ifStateOperator,
-            values.map((value) => ({ value, valueType: ifStateType })),
-        ),
+        comparisonToCondition({
+            property: 'state',
+            operator,
+            value,
+            valueType,
+            cast: casts[stateType],
+        }),
     );
 }
