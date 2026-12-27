@@ -188,15 +188,19 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             outputs,
             this.customOutputs,
             haServer.getSelectedServerId,
-            (map) => $('#node-input-outputs').val(JSON.stringify(map)),
+            (map) => {
+                element<HTMLInputElement>('node-input-outputs').value =
+                    JSON.stringify(map);
+            },
         );
 
         insertSocialBar('trigger-state');
     },
     oneditsave: function () {
-        $('#node-input-inputs').val(
-            $('#node-input-enableInput').is(':checked') ? 1 : 0,
-        );
+        element<HTMLInputElement>('node-input-inputs').value =
+            element<HTMLInputElement>('node-input-enableInput').checked
+                ? '1'
+                : '0';
 
         this.constraints = getConditions(
             element<NREditableList<Constraint>>('constraint-list'),

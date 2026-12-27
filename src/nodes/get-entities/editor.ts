@@ -15,6 +15,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { showRowsWhen } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
 import { setupRules } from './editor/rules';
@@ -71,7 +72,10 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         outputResultsCount: {
             value: 1,
             validate: function (v) {
-                if ($('#node-input-outputType').val() === OutputType.Random) {
+                const outputType = document.querySelector<HTMLSelectElement>(
+                    '#node-input-outputType',
+                );
+                if (outputType?.value === OutputType.Random) {
                     return Number.isInteger(Number(v));
                 }
                 return true;
@@ -104,27 +108,18 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
             'ha-get-entities.label.max_results',
         );
 
-        $('#node-input-outputType')
-            .on('change', function () {
-                $('.output-option').hide();
-                switch ($(this).val() as string) {
-                    case OutputType.Array:
-                        $('#output_empty_results').show();
-                        $('#output_location').show();
-                        break;
-                    case OutputType.Count:
-                        $('#output_location').show();
-                        break;
-                    case OutputType.Random:
-                        $('#node-input-outputResultsCount').show();
-                        $('#output_location').show();
-                        break;
-                    case OutputType.Split:
-                    default:
-                        break;
-                }
-            })
-            .trigger('change');
+        const showForOutputTypes = (row: string, ...types: OutputType[]) =>
+            showRowsWhen(row, '#node-input-outputType', (type) =>
+                types.includes(type as OutputType),
+            );
+        showForOutputTypes('#output_empty_results', OutputType.Array);
+        showForOutputTypes(
+            '#output_location',
+            OutputType.Array,
+            OutputType.Count,
+            OutputType.Random,
+        );
+        showForOutputTypes('#node-input-outputResultsCount', OutputType.Random);
 
         insertSocialBar('get-entities');
     },

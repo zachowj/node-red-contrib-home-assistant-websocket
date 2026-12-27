@@ -144,3 +144,25 @@ test('get entities property suggestions follow the server', async ({
     await editor.locator('#node-input-server').selectOption('e2e-server-other');
     await expect(property).toHaveJSProperty('serverId', 'e2e-server-other');
 });
+
+test('get entities shows the rows of each output type', async ({ editor }) => {
+    await openNode(editor, 'get-entities-default');
+    const rows = {
+        empty: editor.locator('#output_empty_results'),
+        count: editor.locator('#node-input-outputResultsCount'),
+        location: editor.locator('#output_location'),
+    };
+    for (const [type, shown] of [
+        ['array', ['empty', 'location']],
+        ['count', ['location']],
+        ['random', ['count', 'location']],
+        ['split', []],
+    ] as const) {
+        await editor.locator('#node-input-outputType').selectOption(type);
+        for (const [name, row] of Object.entries(rows)) {
+            await expect(row, `${type}: ${name}`).toBeVisible({
+                visible: (shown as readonly string[]).includes(name),
+            });
+        }
+    }
+});

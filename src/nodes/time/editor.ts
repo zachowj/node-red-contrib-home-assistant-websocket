@@ -21,6 +21,7 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -162,11 +163,11 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
         offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
         offset.label = offsetRow.label;
 
-        $('#node-input-repeatDaily')
-            .on('change', function () {
-                $('#days-of-the-week').toggle($(this).is(':checked'));
-            })
-            .trigger('change');
+        showRowsWhen(
+            '#days-of-the-week',
+            '#node-input-repeatDaily',
+            (repeatDaily) => repeatDaily === true,
+        );
 
         setOutputProperties('time-outputs', this.outputProperties, [
             'entityState',

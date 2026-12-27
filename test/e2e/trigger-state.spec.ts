@@ -54,6 +54,19 @@ test('the target list follows the server row', async ({ editor }) => {
     await expect(field).not.toContainText('Kitchen temperature');
 });
 
+test('the input follows its checkbox', async ({ editor }) => {
+    const id = 'trigger-state-default';
+    for (const [checked, inputs] of [
+        [true, 1],
+        [false, 0],
+    ] as const) {
+        await openNode(editor, id);
+        await editor.locator('#node-input-enableInput').setChecked(checked);
+        await done(editor);
+        expect((await exportNode(editor, id)).inputs).toBe(inputs);
+    }
+});
+
 test('the Node-RED rows end where the lib rows do', async ({ editor }) => {
     await expectFullWidth(
         editor,

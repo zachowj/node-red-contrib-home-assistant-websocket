@@ -42,7 +42,7 @@
     </select>
 </div>
 
-<div class="form-row checkbox-option output-option" id="output_empty_results">
+<div class="form-row checkbox-option" id="output_empty_results">
     <input type="checkbox" id="node-input-outputEmptyResults" />
     <label
         for="node-input-outputEmptyResults"
@@ -52,11 +52,10 @@
 
 <ha-ws-number-field
     id="node-input-outputResultsCount"
-    class="output-option"
     min="1"
 ></ha-ws-number-field>
 
-<ha-ws-compound-field id="output_location" class="output-option">
+<ha-ws-compound-field id="output_location">
     <ha-ws-typed-input
         id="node-input-outputLocation"
         type-field="outputLocationType"

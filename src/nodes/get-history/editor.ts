@@ -13,6 +13,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
 
@@ -96,23 +97,23 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         entity.label = entityRow.label;
 
         // a pattern is typed, with a preview, not picked
-        $('#node-input-entityIdType')
-            .on('change', function (this: HTMLSelectElement) {
-                entity.regex = this.value === EntityFilterType.Regex;
-            })
-            .trigger('change');
-
-        $('#node-input-useRelativeTime').on(
-            'change',
-            function (this: HTMLInputElement) {
-                if (this.checked) {
-                    $('.relative_row').show();
-                    $('.date_row').hide();
-                } else {
-                    $('.relative_row').hide();
-                    $('.date_row').show();
-                }
+        onFieldChange<HTMLSelectElement>(
+            '#node-input-entityIdType',
+            (type) => {
+                entity.regex = type.value === EntityFilterType.Regex;
             },
+            { immediate: true },
+        );
+
+        showRowsWhen(
+            '.relative_row',
+            '#node-input-useRelativeTime',
+            (relative) => relative === true,
+        );
+        showRowsWhen(
+            '.date_row',
+            '#node-input-useRelativeTime',
+            (relative) => relative === false,
         );
 
         const locationRow = element<NRCompoundField>(
@@ -127,12 +128,11 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         ];
         location.label = locationRow.label;
 
-        $('#node-input-outputType')
-            .on('change', (e) => {
-                const target = e.target as HTMLSelectElement;
-                $('.output-option').toggle(target.value === OutputType.Array);
-            })
-            .trigger('change');
+        showRowsWhen(
+            '.output-option',
+            '#node-input-outputType',
+            (type) => type === OutputType.Array,
+        );
 
         insertSocialBar('get-history');
     },

@@ -13,6 +13,7 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -105,14 +106,16 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         data.types = ['json'];
         data.label = dataRow.label;
 
-        $('#node-input-eventType').on(
-            'change input',
-            function (this: HTMLInputElement) {
-                const type = ($(this).val() as string).trim();
-                $('#eventAlert').toggle(type.length === 0);
-                this.value = type;
-            },
-        );
+        const eventType = element<HTMLInputElement>('node-input-eventType');
+        const alert = element('eventAlert');
+        const followEventType = () => {
+            const type = eventType.value.trim();
+            alert.style.display = type ? 'none' : '';
+            eventType.value = type;
+        };
+        onFieldChange(eventType, followEventType);
+        // and as the user types
+        eventType.addEventListener('input', followEventType);
 
         setOutputProperties('events-all-outputs', this.outputProperties, [
             'eventData',

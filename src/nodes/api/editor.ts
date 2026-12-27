@@ -12,6 +12,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -86,28 +87,32 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         const data = element<NRTypedInput>('node-input-data');
         data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
 
-        $('#node-input-protocol').on('change', function () {
-            const isHttp = $(this).val() === ApiProtocol.Http;
-            $('.http').toggle(isHttp);
-            $('#node-input-method').trigger('change');
-        });
+        showRowsWhen(
+            '.http',
+            '#node-input-protocol',
+            (protocol) => protocol === ApiProtocol.Http,
+        );
 
-        $('#node-input-method').on('change', function () {
-            const method = $('#node-input-method').val() as ApiMethod;
+        // the data row is named after what the request sends
+        const protocol = element<HTMLSelectElement>('node-input-protocol');
+        const method = element<HTMLSelectElement>('node-input-method');
+        const updateData = () => {
+            const isHttp = protocol.value === ApiProtocol.Http;
             const label =
-                $('#node-input-protocol').val() === ApiProtocol.Http &&
-                [ApiMethod.Get, ApiMethod.Delete].includes(method)
+                isHttp &&
+                [ApiMethod.Get, ApiMethod.Delete].includes(
+                    method.value as ApiMethod,
+                )
                     ? 'parameters'
                     : 'data';
 
             dataRow.label = i18n(`ha-api.label.${label}`);
             data.label = dataRow.label;
             // a websocket call needs data with a `type`
-            data.allowBlank =
-                $('#node-input-protocol').val() === ApiProtocol.Http;
-        });
-        // the rows above are wired up: show the stored protocol and method
-        $('#node-input-protocol').trigger('change');
+            data.allowBlank = isHttp;
+        };
+        onFieldChange(protocol, updateData);
+        onFieldChange(method, updateData, { immediate: true });
 
         setOutputProperties('api-outputs', this.outputProperties, ['results']);
 
