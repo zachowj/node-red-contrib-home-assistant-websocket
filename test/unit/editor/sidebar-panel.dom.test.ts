@@ -192,53 +192,61 @@ describe('the issue list', () => {
         expect(openIssues).toHaveBeenCalledOnce();
     });
 
-    /** Presses a node's hide button and gives what the user is told. */
-    async function toggle(reply: (scope: nock.Interceptor) => unknown) {
-        issues = [TAG, { ...TAG, nodeId: '<b>' }];
+    /** Presses a node's hide or show button and gives what the user is told. */
+    async function toggle(
+        hide: boolean,
+        reply: (scope: nock.Interceptor) => unknown,
+    ) {
+        issues = [TAG, { ...TAG, nodeId: '<b>', hide: !hide }];
         const { panel } = createPanel();
         reply(
             nock(window.location.origin).post('/homeassistant/issues/hidden', {
                 issue: '<b>',
             }),
         );
-        fire(panel, 'issue-toggle', '<b>');
+        panel.dispatchEvent(
+            new CustomEvent('issue-toggle', { detail: { id: '<b>', hide } }),
+        );
         await vi.waitFor(() => expect(notify).toHaveBeenCalledOnce());
         const [text, options] = notify.mock.calls[0];
         return { panel, text: text.textContent, options };
     }
 
-    it('hides a node, and says so', async () => {
-        const { panel, text, options } = await toggle((request) =>
+    it.each([
+        [true, 'issue_hidden{"issue_id":"<b>"}'],
+        [false, 'issues_shown{"node_id":"<b>"}'],
+    ])('says so when hiding (%s) is done', async (hide, message) => {
+        const { panel, text, options } = await toggle(hide, (request) =>
             request.reply(200, {}),
         );
-        expect(text).toBe('service.issue.issue_hidden{"issue_id":"<b>"}');
+        expect(text).toBe(`service.issue.${message}`);
         expect(options).toEqual({
             type: 'success',
             id: 'issue<b>',
             timeout: 2000,
         });
-        expect(panel.issues.map(({ hidden }) => hidden)).toEqual([false, true]);
+        // Only the server's list tells whether it is hidden now
+        expect(panel.issues[1].hidden).toBe(!hide);
     });
 
     it.each([
-        ['the server fails', 500, 'failed_to_hide{"issue_id":"<b>"}'],
-        ['there is no response', 0, 'no-response'],
+        ['the server fails', true, 500, 'failed_to_hide{"issue_id":"<b>"}'],
+        ['the server fails', false, 500, 'failed_to_show{"node_id":"<b>"}'],
+        ['there is no response', true, 0, 'no-response'],
         [
             'the request is refused',
+            false,
             403,
             'unexpected{"status":403,"message":"error"}',
         ],
-    ])('says why a node is not hidden when %s', async (_, status, message) => {
-        const { panel, text, options } = await toggle((request) =>
+    ])('says why when %s (hiding: %s)', async (_, hide, status, message) => {
+        const { panel, text, options } = await toggle(hide, (request) =>
             status
                 ? request.reply(status)
                 : request.replyWithError('no connection'),
         );
         expect(text).toBe(`service.issue.${message}`);
         expect(options).toEqual({ type: 'error' });
-        expect(panel.issues.map(({ hidden }) => hidden)).toEqual([
-            false,
-            false,
-        ]);
+        expect(panel.issues[1].hidden).toBe(!hide);
     });
 });
