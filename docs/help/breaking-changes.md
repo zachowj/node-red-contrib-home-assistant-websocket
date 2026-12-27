@@ -36,6 +36,10 @@ For example, an `in` or `not in` check with the **Home Assistant State Boolean**
 
 For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
 
+### _current state_ entity ID from a message
+
+When a message has both `payload.entityId` and `payload.entity_id`, `payload.entityId` now wins. Before, `payload.entity_id` did. A message with only one of them works as before. See [Inputs](/node/current-state.md#inputs).
+
 ### _get entities_ state rules
 
 Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#search-criteria).

@@ -178,6 +178,17 @@ describe('CurrentStateController', () => {
             expect(send.mock.calls[0][0][0].payload).toBe('off');
         });
 
+        it('prefers payload.entityId when both are set', async () => {
+            const { send } = await harness.input({
+                payload: {
+                    entity_id: 'sensor.temperature',
+                    entityId: 'binary_sensor.back_door',
+                },
+            });
+
+            expect(send.mock.calls[0][0][0].payload).toBe('off');
+        });
+
         it('renders a template in the entity id', async () => {
             harness = setup({ entity_id: 'binary_sensor.{{topic}}' });
 
