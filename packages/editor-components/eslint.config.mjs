@@ -4,6 +4,7 @@ import lit from 'eslint-plugin-lit';
 import storybook from 'eslint-plugin-storybook';
 
 import root from '../../eslint.config.mjs';
+import { hardcodedText } from '../../scripts/hardcoded-text/eslint.mjs';
 
 export default defineConfig([
     root,
@@ -24,6 +25,17 @@ export default defineConfig([
             ],
         },
     },
+    hardcodedText({
+        files: ['src/**/*.ts'],
+        // no user sees these
+        ignores: [
+            '**/*.{spec,stories}.ts',
+            '**/*.d.ts',
+            'src/test-helpers/**',
+            'src/utils/field-kind-samples.ts',
+            'src/components/ConditionsEditorDemo/**',
+        ],
+    }),
     {
         files: ['**/*.spec.ts', '**/*.stories.ts', 'src/test-helpers/**'],
         rules: { 'no-console': 'off' },

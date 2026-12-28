@@ -11,6 +11,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 - **Put text from Home Assistant or from the user into the page with `textContent`, attributes or Lit templates**, and encode it with `encodeURIComponent` when it goes into a URL. Applies to new and changed code that builds DOM, including names and keys that come from integrations.
 - **Show a field only while its value has an effect.** A field that the node's other settings make it ignore is hidden, and keeps its value.
 - **Text set in `oneditprepare` goes on an element without `data-i18n`.** Node-RED translates the tray afterwards and overwrites it.
+- **Take editor text from a `locale.json` string.** `pnpm lint` flags literals in editor code and Lit templates, and `test/unit/hardcoded-text/` flags node HTML without `data-i18n`. A name of code or data that stays English goes in `scripts/hardcoded-text/exceptions.mjs` with a reason. Neither check follows a string passed through a variable, so review those by eye.
 - **Converting a whole node editor** follows [docs/contributing/editor-components.md](docs/contributing/editor-components.md). Component code follows [packages/editor-components/AGENTS.md](packages/editor-components/AGENTS.md).
 
 ## Server (Node.js) code
