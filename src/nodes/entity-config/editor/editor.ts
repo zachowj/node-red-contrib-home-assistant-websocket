@@ -12,7 +12,7 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { NodeType } from '../../../const';
-import { element } from '../../../editor/element';
+import { element, show } from '../../../editor/element';
 import {
     ENTITY_ID_MIN_INTEGRATION_VERSION,
     isIntegrationOlderThan,
@@ -205,8 +205,10 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         // when the node it's added from doesn't decide the type. Another type
         // would be a different entity in Home Assistant.
         const isTypeSet = setEntityType();
-        element('entity-type-row').style.display =
-            !isTypeSet && !RED.nodes.node(this.id) ? '' : 'none';
+        show(
+            element('entity-type-row'),
+            !isTypeSet && !RED.nodes.node(this.id),
+        );
 
         showRowsWhen(
             '#node-config-input-resend',

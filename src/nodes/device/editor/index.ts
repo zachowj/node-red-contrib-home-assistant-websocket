@@ -15,7 +15,7 @@ import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
 import * as haData from '../../../editor/data';
-import { element } from '../../../editor/element';
+import { element, show } from '../../../editor/element';
 import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
@@ -306,10 +306,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             const exposeRow = document
                 .getElementById('node-input-exposeAsEntityConfig')
                 ?.closest<HTMLElement>('div.form-row');
-            if (exposeRow) {
-                exposeRow.style.display =
-                    type === DeviceType.Trigger ? '' : 'none';
-            }
+            show(exposeRow, type === DeviceType.Trigger);
         };
 
         const clearEventSelect = () => {

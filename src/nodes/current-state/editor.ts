@@ -18,7 +18,7 @@ import { EditorNodeDef } from 'node-red';
 import { forApplies } from '../../common/conditions/forApplies';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityStateCastType, NodeType, TypedInputTypes } from '../../const';
-import { element } from '../../editor/element';
+import { element, show } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
@@ -145,7 +145,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         forInput.label = forRow.label;
         // Hidden where For is ignored, which keeps what it holds
         const showFor = (tree: ConditionGroup | undefined) => {
-            forRow.style.display = forApplies(tree) ? '' : 'none';
+            show(forRow, forApplies(tree));
         };
         conditions.addEventListener('conditions-changed', (event) => {
             showFor((event as CustomEvent).detail.conditions);
