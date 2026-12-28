@@ -31,8 +31,8 @@ export function storeState(
     if (!stores?.stores.includes(store)) {
         return {
             warning: 'general',
-            showConfirmation: true,
-            confirmed: checked ?? false,
+            showConfirmation: false,
+            confirmed: false,
         };
     }
     const showConfirmation = stores.confirmableStores.includes(store);
