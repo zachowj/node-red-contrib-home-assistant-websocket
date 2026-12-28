@@ -114,7 +114,7 @@
     "jquery": "^3.8.0",
     "jsdom": "^29.1.1",
     "lint-staged": "^17.7.0",
-    "markdown-it": "^14.3.4",
+    "markdown-it": "^14.4.0",
     "markdown-it-container": "^4.0.0",
     "markdown-it-inline-comments": "^1.0.1",
     "merge-json": "0.1.0-b.3",
