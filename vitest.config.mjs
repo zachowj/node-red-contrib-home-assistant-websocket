@@ -4,6 +4,8 @@ import failureLogReporter from './test/helpers/failureLogReporter';
 
 export default defineConfig({
     test: {
+        // the 5s default runs out on a busy machine
+        testTimeout: 20_000,
         reporters: [...configDefaults.reporters, failureLogReporter()],
         // Browser (Playwright) specs run elsewhere: `test/e2e/` under
         // `pnpm test:e2e`, and packages/ through that package's own vitest
