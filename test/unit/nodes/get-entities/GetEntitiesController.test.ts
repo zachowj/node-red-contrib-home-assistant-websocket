@@ -732,7 +732,7 @@ describe('GetEntitiesController', function () {
 
             expect(send).not.toHaveBeenCalled();
             expect(status.setFailed).toHaveBeenCalledWith(
-                'ha-get-entities.status.no_results',
+                'home-assistant.status.no_results',
             );
             expect(done).toHaveBeenCalledExactlyOnceWith();
         });
@@ -798,7 +798,7 @@ describe('GetEntitiesController', function () {
 
                 expect(send).not.toHaveBeenCalled();
                 expect(status.setFailed).toHaveBeenCalledWith(
-                    'ha-get-entities.status.no_results',
+                    'home-assistant.status.no_results',
                 );
                 expect(done).toHaveBeenCalledExactlyOnceWith();
             },
@@ -840,7 +840,7 @@ describe('GetEntitiesController', function () {
                 );
                 expect(new Set(ids).size).toBe(expected);
                 expect(status.setSuccess).toHaveBeenCalledWith([
-                    'ha-get-entities.status.number_of_random_resuls',
+                    'ha-get-entities.status.number_of_random_results',
                     { count: expected },
                 ]);
             },

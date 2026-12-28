@@ -5,12 +5,10 @@
     },
     "label": {
       "fallback_response": "Fallback Response",
-      "mode": "Mode",
       "mode_option": {
         "response": "response",
         "trigger": "trigger"
       },
-      "name": "Name",
       "response": "Response",
       "response_type": "Response Type",
       "response_type_option": {
@@ -18,9 +16,7 @@
         "fixed": "fixed"
       },
       "sentence": "Sentence",
-      "sentences": "Sentences",
-      "server": "Server",
-      "timeout": "Timeout"
+      "sentences": "Sentences"
     }
   }
 }

@@ -109,8 +109,8 @@ const SelectEditor: EditorNodeDef<SelectEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setupEntityValueRows({
-            valueLabel: i18n('ha-select.label.value'),
-            availableLabel: i18n('ha-select.label.available'),
+            valueLabel: i18n('editor-components.common.value'),
+            availableLabel: i18n('home-assistant.common.available'),
             literalType: TypedInputTypes.String,
         });
 

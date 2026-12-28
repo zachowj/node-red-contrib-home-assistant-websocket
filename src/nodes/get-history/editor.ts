@@ -96,7 +96,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         });
         entity.serverId = haServer.getSelectedServerId();
         const entityRow = element<NRCompoundField>('get-history-entity');
-        entityRow.label = i18n('api-get-history.label.entity_id');
+        entityRow.label = i18n('home-assistant.common.entity_id');
         entity.label = entityRow.label;
 
         // a pattern is typed, with a preview, not picked
@@ -122,7 +122,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         const locationRow = element<NRCompoundField>(
             'get-history-output-location',
         );
-        locationRow.label = i18n('api-get-history.label.output_location');
+        locationRow.label = i18n('home-assistant.common.output_location');
         const location = element<NRTypedInput>('node-input-outputLocation');
         location.types = [
             TypedInputTypes.Message,

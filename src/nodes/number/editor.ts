@@ -109,8 +109,8 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setupEntityValueRows({
-            valueLabel: i18n('ha-number.label.value'),
-            availableLabel: i18n('ha-number.label.available'),
+            valueLabel: i18n('editor-components.common.value'),
+            availableLabel: i18n('home-assistant.common.available'),
             literalType: TypedInputTypes.Number,
         });
 

@@ -6,9 +6,7 @@
       "wrong_entity_type": "\"__input__\" is only for __input_type__ entities, and this is a __type__ entity"
     },
     "label": {
-      "entity_config": "Entity Config",
-      "name": "Name",
-      "server": "Server"
+      "entity_config": "Entity Config"
     }
   }
 }

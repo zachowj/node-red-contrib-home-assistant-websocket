@@ -145,11 +145,11 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
             property.serverId = serverId;
         });
         entity.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('ha-time.label.entity_id');
+        entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
 
         property.serverId = entity.serverId;
-        property.label = i18n('ha-time.label.property');
+        property.label = i18n('editor-components.common.property');
         const followEntity = () => {
             property.entityId = String(entity.value ?? '');
         };
@@ -160,7 +160,7 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const offsetRow = element<NRCompoundField>('time-offset');
-        offsetRow.label = i18n('ha-time.label.offset');
+        offsetRow.label = i18n('home-assistant.common.offset');
         const offset = element<NRTypedInput>('node-input-offset');
         offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
         offset.label = offsetRow.label;

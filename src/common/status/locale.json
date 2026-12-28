@@ -12,6 +12,7 @@
       "invalid_input": "invalid input",
       "jsonata_error": "JSONata error",
       "no_connection": "no connection",
+      "no_results": "no results",
       "not_found": "not found",
       "off": "off",
       "on": "on",

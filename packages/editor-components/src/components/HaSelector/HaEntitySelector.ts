@@ -128,7 +128,7 @@ export class HaEntitySelector extends HaRegistrySelector {
     ];
 
     protected override get _emptyRowLabel() {
-        return t('picker.addEntity');
+        return t('common.addKind.entity');
     }
 
     protected override readonly _kinds = ENTITY_KINDS;

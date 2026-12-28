@@ -68,9 +68,6 @@ export default abstract class SensorBase<
     P extends SensorBaseNodeProperties,
 > extends ValueEntityController<T, P> {
     declare protected readonly integration?: SensorEntityIntegration;
-    protected readonly modeNotSupportedKey =
-        'ha-sensor.error.mode_not_supported';
-
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);
 

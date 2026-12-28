@@ -51,7 +51,7 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
         haServer.init(this, '#node-input-server');
 
         const dataRow = element<NRCompoundField>('fire-event-data');
-        dataRow.label = i18n('ha-fire-event.label.data');
+        dataRow.label = i18n('home-assistant.common.data');
         const data = element<NRTypedInput>('node-input-data');
         data.types = [TypedInputTypes.JSON, TypedInputTypes.JSONata];
         data.label = dataRow.label;

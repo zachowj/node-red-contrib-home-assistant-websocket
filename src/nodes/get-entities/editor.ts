@@ -99,7 +99,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         setupRules(rules, this.rules, haServer.getSelectedServerId);
 
         const locationRow = element<NRCompoundField>('output_location');
-        locationRow.label = i18n('ha-get-entities.label.output_location');
+        locationRow.label = i18n('home-assistant.common.output_location');
         const location = element<NRTypedInput>('node-input-outputLocation');
         location.label = locationRow.label;
         location.types = [

@@ -182,10 +182,10 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         updateComparatorTypes(this.comparator);
 
         const timeoutRow = element<NRCompoundField>('wait-until-timeout');
-        timeoutRow.label = i18n('ha-wait-until.label.timeout');
+        timeoutRow.label = i18n('home-assistant.common.timeout');
         const timeout = element<NRTypedInput>('node-input-timeout');
         timeout.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-        timeout.label = i18n('ha-wait-until.label.timeout');
+        timeout.label = i18n('home-assistant.common.timeout');
 
         setOutputProperties('wait-until-outputs', this.outputProperties, [
             'entity',

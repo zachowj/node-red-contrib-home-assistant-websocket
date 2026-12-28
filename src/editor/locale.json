@@ -14,7 +14,6 @@
       "migrations": {
         "adds_entity_config": "+ entity config",
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
-        "button_cancel": "Cancel",
         "button_label": "Update HA Nodes",
         "button_ok": "Update Nodes",
         "config_nodes": "Configuration nodes",
@@ -37,15 +36,11 @@
         "looking_for_help": "Looking for help?"
       }
     },
-    "error": {
-      "required": "Required"
-    },
     "conditions": {
       "fail": "conditions fail",
       "label": "Conditions",
       "node_entity": "Node entity",
-      "pass": "conditions pass",
-      "property": "Property"
+      "pass": "conditions pass"
     },
     "label": {
       "entity_state_cast": {

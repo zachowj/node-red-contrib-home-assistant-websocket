@@ -141,7 +141,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         });
         entity.serverId = haServer.getSelectedServerId();
         conditions.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('poll-state.label.entity_id');
+        entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');

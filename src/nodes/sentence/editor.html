@@ -3,17 +3,20 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]ha-sentence.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
-    <label for="node-input-server" data-i18n="ha-sentence.label.server"></label>
+    <label
+        for="node-input-server"
+        data-i18n="home-assistant.common.server"
+    ></label>
     <input type="text" id="node-input-server" />
 </div>
 
 <ha-ws-select-field
     id="node-input-mode"
-    data-i18n="[label]ha-select.label.mode"
+    data-i18n="[label]home-assistant.common.mode"
 >
     <option
         value="trigger"
@@ -64,7 +67,7 @@
 <div class="sentence-trigger">
     <ha-ws-number-field
         id="node-input-responseTimeout"
-        data-i18n="[label]ha-sentence.label.timeout"
+        data-i18n="[label]home-assistant.common.timeout"
     ></ha-ws-number-field>
 </div>
 

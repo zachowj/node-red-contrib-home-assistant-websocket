@@ -13,7 +13,6 @@ export const inputSchema = createValueInputSchema(TypedInputTypes.String);
 const selectRule: ValueRule<string> = {
     inputs,
     inputSchema,
-    modeNotSupportedKey: 'ha-select.error.mode_not_supported',
     normalize(input, integration) {
         const options =
             integration.getEntityHomeAssistantConfigValue('options');

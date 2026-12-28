@@ -163,15 +163,15 @@ describe('EventsCalendarController', function () {
             {
                 count: 0,
                 expected: [
-                    'ha-events-calendar.status.queued-none',
+                    'ha-events-calendar.status.queued_none',
                     { minutes: 15 },
                 ],
             },
-            { count: 1, expected: 'ha-events-calendar.status.queued-one' },
+            { count: 1, expected: 'ha-events-calendar.status.queued_one' },
             {
                 count: 2,
                 expected: [
-                    'ha-events-calendar.status.queued-multi',
+                    'ha-events-calendar.status.queued_multi',
                     { count: 2 },
                 ],
             },

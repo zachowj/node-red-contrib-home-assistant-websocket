@@ -184,13 +184,13 @@ export function setupRules(
                       ></ha-ws-property-combobox>`
             }
             <ha-ws-select
-                .label=${i18n('ha-get-entities.label.operator')}
+                .label=${i18n('editor-components.common.operator')}
                 .items=${operators.map(([value, text]) => ({ value, label: text }))}
                 .value=${rule.logic}
                 @value-changed=${(e: CustomEvent<{ value: string }>) => update(withOperator(current(), e.detail.value))}
             ></ha-ws-select>
             <ha-ws-typed-input
-                .label=${i18n('ha-get-entities.label.value')}
+                .label=${i18n('editor-components.common.value')}
                 .types=${typesFor(rule)}
                 .type=${rule.valueType}
                 .value=${rule.value}

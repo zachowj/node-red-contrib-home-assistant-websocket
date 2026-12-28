@@ -58,7 +58,7 @@ export default class TimeController extends ExposedOutputController<
         ) {
             throw new ConfigError(
                 str === 'unavailable'
-                    ? 'ha-time.status.unavailable'
+                    ? 'home-assistant.status.unavailable'
                     : 'ha-time.status.invalid_property',
             );
         }

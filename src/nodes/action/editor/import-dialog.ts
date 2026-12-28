@@ -33,9 +33,18 @@ const element = <K extends keyof HTMLElementTagNameMap>(
     return el;
 };
 
+/** The heading of each group in the summary */
+const SUMMARY_LABELS = {
+    targets: 'home-assistant.common.targets',
+    fields: 'ha-action.import.summary.fields',
+    data: 'home-assistant.common.data',
+    moved: 'ha-action.import.summary.moved',
+    skipped: 'ha-action.import.summary.skipped',
+};
+
 /** The summary as lines of `where: keys`, with none for an empty group. */
 export function summaryLines(summary: ImportSummary): [string, string][] {
-    const groups: [string, string[]][] = [
+    const groups: [keyof typeof SUMMARY_LABELS, string[]][] = [
         ['targets', summary.targets],
         ['fields', summary.fields],
         ['data', summary.data],
@@ -45,12 +54,12 @@ export function summaryLines(summary: ImportSummary): [string, string][] {
     const lines = groups
         .filter(([, keys]) => keys.length > 0)
         .map(([group, keys]): [string, string] => [
-            i18n(`ha-action.import.summary.${group}`),
+            i18n(SUMMARY_LABELS[group]),
             keys.join(', '),
         ]);
     if (summary.jsonata) {
         lines.push([
-            i18n('ha-action.import.summary.data'),
+            i18n('home-assistant.common.data'),
             i18n('ha-action.import.summary.jsonata_kept'),
         ]);
     }
@@ -88,19 +97,19 @@ export function openImportDialog(options: ImportDialogOptions): void {
 
     const cancel: DialogButton = {
         action: 'cancel',
-        label: i18n('ha-action.import.cancel'),
+        label: i18n('editor-components.common.cancel'),
     };
-    const setConfirm = (label: string, before: DialogButton[] = [cancel]) => {
+    const setConfirm = (key: string, before: DialogButton[] = [cancel]) => {
         dialog.buttons = [
             ...before,
             {
                 action: 'confirm',
-                label: i18n(`ha-action.import.${label}`),
+                label: i18n(key),
                 primary: true,
             },
         ];
     };
-    setConfirm('import');
+    setConfirm('ha-action.import.import');
 
     let pending: ImportedCall | undefined;
     let finished = false;
@@ -118,7 +127,7 @@ export function openImportDialog(options: ImportDialogOptions): void {
         message.textContent = i18n('ha-action.import.done');
         message.className = 'ha-action-import-message';
         showSummary(call);
-        setConfirm('close', []);
+        setConfirm('home-assistant.common.close', []);
         pending = undefined;
         finished = true;
     };
@@ -126,7 +135,7 @@ export function openImportDialog(options: ImportDialogOptions): void {
         pending = undefined;
         message.textContent = '';
         summary.replaceChildren();
-        setConfirm('import');
+        setConfirm('ha-action.import.import');
     });
     dialog.addEventListener('dialog-action', (event) => {
         const { action } = (event as CustomEvent<{ action: string }>).detail;
@@ -150,7 +159,7 @@ export function openImportDialog(options: ImportDialogOptions): void {
             message.className = 'ha-action-import-message warning';
             message.textContent = i18n('ha-action.import.replace');
             showSummary(result.call);
-            setConfirm('replace_button');
+            setConfirm('ha-action.import.replace_button');
             return;
         }
         applyAndFinish(result.call);

@@ -127,7 +127,7 @@ function escapeId(id: string): string {
 function translated(type: TypedInputType): TypedInputType {
     // msg., flow. and global. are names, not words
     const label = (key: string) =>
-        key.startsWith('typedInput.') ? t(key) : key;
+        /^(common|typedInput)\./.test(key) ? t(key) : key;
     return {
         ...type,
         label: label(type.label),
@@ -738,19 +738,19 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         },
         str: {
             value: 'str',
-            label: 'typedInput.type.str',
+            label: 'common.string',
             icon: NR_TYPE_ICONS.str,
         },
         num: {
             value: 'num',
-            label: 'typedInput.type.num',
+            label: 'common.number',
             icon: NR_TYPE_ICONS.num,
             validate: (v: string) =>
                 !isNaN(Number(v)) || t('typedInput.error.number'),
         },
         bool: {
             value: 'bool',
-            label: 'typedInput.type.bool',
+            label: 'common.boolean',
             icon: NR_TYPE_ICONS.bool,
             options: [
                 { value: 'true', label: 'true' },
@@ -824,7 +824,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             label: 'typedInput.type.jsonata',
             icon: NR_TYPE_ICONS.jsonata,
             validate: (v: string) =>
-                expressionIsValid(v) || t('typedInput.error.expression'),
+                expressionIsValid(v) || t('common.invalidExpression'),
             expand: function (this: { value(v?: string): string | void }) {
                 const valueFn = this.value.bind(this);
                 const current = valueFn() as string;
@@ -873,7 +873,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         },
         env: {
             value: 'env',
-            label: 'typedInput.type.env',
+            label: 'common.env',
             icon: NR_TYPE_ICONS.env,
             autoComplete: (val: string): AutoCompleteOption[] => {
                 const envVars = getRed()?.utils?.getEnvVars?.() ?? [];

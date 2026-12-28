@@ -1,20 +1,7 @@
 {
   "ha-time-entity": {
     "error": {
-      "invalid_format": "Time value must be in 24-hour format HH:MM[:SS]",
-      "mode_not_supported": "Mode not supported"
-    },
-    "label": {
-      "available": "Available",
-      "entity_config": "Entity config",
-      "mode": "Mode",
-      "mode_option": {
-        "get": "get value",
-        "listen": "listen for changes",
-        "set": "set value"
-      },
-      "name": "Name",
-      "value": "Value"
+      "invalid_format": "Time value must be in 24-hour format HH:MM[:SS]"
     }
   }
 }

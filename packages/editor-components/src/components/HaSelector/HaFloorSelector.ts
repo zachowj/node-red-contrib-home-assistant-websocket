@@ -19,7 +19,7 @@ import {
  */
 export class HaFloorSelector extends HaRegistrySelector {
     protected override get _emptyRowLabel() {
-        return t('picker.addFloor');
+        return t('common.addKind.floor');
     }
 
     protected override readonly _kinds: readonly HaDataKind[] = ['floors'];

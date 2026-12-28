@@ -223,11 +223,43 @@ export async function expectConfigRoundTrip(
     const before = await exportNode(page, id);
 
     await openConfig(page, id);
+    await expectNoRawKeys(page);
     await page.locator('#node-config-dialog-ok').click();
     await expect(page.locator('#node-config-dialog-ok')).toHaveCount(0);
 
     expect(await exportNode(page, id)).toStrictEqual(before);
     expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
+}
+
+/**
+ * A translation key that shows as text in the open edit dialog, shadow roots
+ * included: `RED._` returns the key of a string it doesn't have. The lib
+ * components' keys show without their prefix.
+ */
+export async function expectNoRawKeys(page: Page): Promise<void> {
+    const raw = await page.evaluate(() => {
+        const key =
+            /(^|\s)((home-assistant|ha-[a-z-]+|server-(events|state-changed)|api-[a-z-]+|trigger-state|poll-state|config-server|editor-components)\.[a-z_]+\.[\w-]+|(common|conditions|fieldForm|targets|picker|typedInput|menu|list|outputProperties)\.[a-z]+[\w-]*)/i;
+        const found: string[] = [];
+        const check = (text: string | null) => {
+            if (text && key.test(text)) found.push(text.trim());
+        };
+        const walk = (node: Node) => {
+            if (node instanceof HTMLStyleElement) return;
+            if (node instanceof HTMLScriptElement) return;
+            if (node.nodeType === Node.TEXT_NODE) check(node.textContent);
+            if (node instanceof Element) {
+                for (const name of ['placeholder', 'title', 'aria-label']) {
+                    check(node.getAttribute(name));
+                }
+                if (node.shadowRoot) walk(node.shadowRoot);
+            }
+            node.childNodes.forEach(walk);
+        };
+        document.querySelectorAll('.red-ui-tray').forEach(walk);
+        return found;
+    });
+    expect(raw, 'translation keys shown as text').toEqual([]);
 }
 
 /** Press Done and wait for the tray to go. */
@@ -256,6 +288,7 @@ export async function expectRoundTrip(
     const before = await exportNode(page, id);
 
     await openNode(page, id);
+    await expectNoRawKeys(page);
     await page.locator('#node-dialog-ok').click();
     await expectTrayClosed(page);
 

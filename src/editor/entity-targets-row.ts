@@ -32,7 +32,7 @@ export function setEntityTargets(
         IdSelectorType.Regex,
     ];
     setEntityTargetsServer(id, serverId);
-    list(id).label = i18n('server-state-changed.label.entities');
+    list(id).label = i18n('home-assistant.common.entities');
     list(id).types = types;
     list(id).value = entities as unknown as Targets;
 }

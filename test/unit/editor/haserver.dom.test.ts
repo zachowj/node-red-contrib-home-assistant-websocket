@@ -148,7 +148,7 @@ describe('editor server requests', () => {
         await ask();
         expect(notify).toHaveBeenCalledTimes(1);
         expect(notify).toHaveBeenCalledWith(
-            'config-server.errors.server_deploy',
+            'config-server.error.server_deploy',
         );
 
         vi.advanceTimersByTime(2000);

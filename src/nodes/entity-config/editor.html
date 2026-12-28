@@ -2,19 +2,19 @@
 
 <ha-ws-text-field
     id="node-config-input-name"
-    data-i18n="[label]ha-entity-config.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label for="node-config-input-server">
-        <span data-i18n="ha-entity-config.label.server"></span>
+        <span data-i18n="home-assistant.common.server"></span>
     </label>
     <input type="text" id="node-config-input-server" />
 </div>
 
 <div class="form-row ha-full-width">
     <label for="node-config-input-deviceConfig">
-        <span data-i18n="ha-entity-config.label.device"></span>
+        <span data-i18n="editor-components.common.kind.device"></span>
     </label>
     <input type="text" id="node-config-input-deviceConfig" />
 </div>
@@ -22,7 +22,7 @@
 <div id="entity-type-row">
     <ha-ws-select-field
         id="node-config-input-entityType"
-        data-i18n="[label]ha-entity-config.label.type"
+        data-i18n="[label]home-assistant.common.type"
     >
         <option
             value="binary_sensor"
@@ -81,5 +81,5 @@
 <ha-ws-checkbox
     type="checkbox"
     id="node-config-input-debugEnabled"
-    data-i18n="[label]ha-entity-config.label.show_debug"
+    data-i18n="[label]home-assistant.common.show_debug"
 ></ha-ws-checkbox>

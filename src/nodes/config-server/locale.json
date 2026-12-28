@@ -1,6 +1,6 @@
 {
   "config-server": {
-    "errors": {
+    "error": {
       "empty_base_url": "Home Assistant base URL needs to be set",
       "invalid_base_url": "Invalid base URL for Home Assistant: [__url__]",
       "invalid_entity_config": "Invalid entity config",
@@ -43,7 +43,6 @@
       },
       "id_selector": "ID Selector",
       "month": "Month",
-      "name": "Name",
       "seconds": "Seconds",
       "selector_option": {
         "friendly_name": "friendly name",
@@ -56,16 +55,6 @@
       "ui_settings": "UI Settings",
       "using_add_on": "Using the Home Assistant Add-on",
       "year": "Year"
-    },
-    "status": {
-      "connected": "connected",
-      "connecting": "connecting",
-      "disabled": "DISABLED",
-      "disconnected": "disconnected",
-      "error": "error",
-      "registered": "registered",
-      "running": "running",
-      "triggered": "triggered"
     }
   }
 }

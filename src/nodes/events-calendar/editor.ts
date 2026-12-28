@@ -92,7 +92,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
                 calendar.serverId = serverId;
             });
             calendar.serverId = haServer.getSelectedServerId();
-            calendar.label = i18n('ha-events-calendar.label.entityId');
+            calendar.label = i18n('ha-events-calendar.label.entity_id');
             requireValue(calendar);
 
             exposeNode.init(this);
@@ -101,7 +101,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             const offsetRow = element<NRCompoundField>(
                 'events-calendar-offset',
             );
-            offsetRow.label = i18n('ha-events-calendar.label.offset');
+            offsetRow.label = i18n('home-assistant.common.offset');
             const offset = element<NRTypedInput>('node-input-offset');
             offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
             offset.label = offsetRow.label;

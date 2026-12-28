@@ -16,7 +16,7 @@ function openDiagnostics() {
     dialog.heading = text('environment_data');
     dialog.text = text('fetching_data');
     dialog.copyLabel = text('copy');
-    dialog.closeLabel = text('close');
+    dialog.closeLabel = i18n('home-assistant.common.close');
     dialog.addEventListener('copy-text', async (event) => {
         const { detail } = event as CustomEvent<{ text: string }>;
         if (!(await clipboard(detail.text))) {

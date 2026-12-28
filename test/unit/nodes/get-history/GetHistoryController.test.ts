@@ -374,7 +374,7 @@ describe('GetHistoryController', () => {
             expect(send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledWith();
             expect(harness.status.setFailed).toHaveBeenCalledWith(
-                'api-get-history.status.no_results',
+                'home-assistant.status.no_results',
             );
             expect(harness.status.setSuccess).not.toHaveBeenCalled();
         });

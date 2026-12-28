@@ -1,6 +1,6 @@
 {
   "ha-tag": {
-    "errors": {
+    "error": {
       "no_tags_found": "No tags found in Home Assistant"
     },
     "label": {
@@ -8,9 +8,7 @@
       "device_id": "Device ID",
       "devices": "Devices",
       "expose_as": "Expose as",
-      "name": "Name",
       "refresh": "Refresh",
-      "server": "Server",
       "tag": "Tag",
       "tags": "Tags",
       "refresh_tag_list": "refresh tag list"

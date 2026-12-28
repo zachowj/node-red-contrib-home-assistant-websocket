@@ -20,7 +20,7 @@ export function requireValue(
     const validate = () => {
         row.error = String(control.value ?? '')
             ? ''
-            : i18n('home-assistant.error.required');
+            : i18n('editor-components.common.required');
     };
     row.required = true;
     if (control !== row) row.markedControl = control;
@@ -37,7 +37,7 @@ export function requireItems(list: NREditableList<string>): void {
     const validate = () => {
         list.error = list.value.some(isNonBlank)
             ? ''
-            : i18n('home-assistant.error.required');
+            : i18n('editor-components.common.required');
     };
     list.required = true;
     list.addEventListener('change', validate);

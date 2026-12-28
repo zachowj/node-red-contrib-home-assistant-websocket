@@ -289,7 +289,7 @@ export default class WaitUntil extends InputOutputController<
                         'ha-wait-until.error.entity_not_found',
                         { entityId: singleEntityId },
                     ],
-                    'ha-wait-until.error.not_found',
+                    'home-assistant.status.not_found',
                 );
             }
         }

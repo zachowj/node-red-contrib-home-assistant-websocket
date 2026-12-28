@@ -18,15 +18,15 @@ import {
 import { ENGLISH_FILE, mergeLocales } from '../../scripts/merge-locales.mjs';
 
 const root = process.cwd();
-const keyPattern =
-    /['"`]((?:home-assistant|ha-[a-z0-9-]+|homeassistant)\.[a-z0-9_-]+(?:\.[a-z0-9_-]+)+)['"`]/g;
 
 function listFiles(dir: string, accept: (path: string) => boolean): string[] {
     const result: string[] = [];
     for (const name of readdirSync(dir)) {
         const path = join(dir, name);
         if (lstatSync(path).isDirectory()) {
-            result.push(...listFiles(path, accept));
+            if (name !== 'node_modules') {
+                result.push(...listFiles(path, accept));
+            }
         } else if (accept(path)) {
             result.push(path);
         }
@@ -47,47 +47,91 @@ function flattenKeys(value: Record<string, unknown>, prefix = ''): string[] {
     return keys;
 }
 
-function localeKeys(): Set<string> {
-    const keys = new Set<string>();
-    const files = [
-        ...listFiles(join(root, 'src'), (path) => path.endsWith('locale.json')),
-        ...listFiles(join(root, 'packages'), (path) =>
-            path.endsWith('locale.json'),
-        ),
-    ];
-    for (const file of files) {
-        for (const key of flattenKeys(
-            JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>,
-        )) {
-            keys.add(key);
-        }
-    }
-    return keys;
-}
+const englishKeys = flattenKeys(
+    JSON.parse(readFileSync(join(root, ENGLISH_FILE), 'utf8')) as Record<
+        string,
+        unknown
+    >,
+);
+
+const sources = [
+    ...listFiles(join(root, 'src'), (path) => /\.(ts|html)$/.test(path)),
+    ...listFiles(join(root, 'packages/editor-components/src'), (path) =>
+        /(?<!\.(spec|stories))\.ts$/.test(path),
+    ),
+].map((file) => ({
+    name: relative(root, file),
+    text: readFileSync(file, 'utf8'),
+}));
+
+/**
+ * The keys that code builds at run time. A key that matches none of these has
+ * to be written out in the source
+ */
+const BUILT_AT_RUN_TIME = [
+    // editor-components: t(`…${name}`)
+    /^editor-components\.(common\.(addKind|kind|comparator)|conditions\.(cast|group)|fieldForm\.(problem|source)|menu)\./,
+    // unit of a duration field
+    /^editor-components\.common\.(days|hours|minutes|seconds|milliseconds)$/,
+    /^home-assistant\.label\.entity_state_cast\.option\./,
+    /^home-assistant\.service\.issue\./,
+    /^home-assistant\.sidebar\.(configs|diagnostics|issues|stacks|storage)\./,
+    /^home-assistant\.ui\.(integration_alert|migrations)\./,
+    /^ha-action\.(convert|import)\./,
+    /^ha-device\.label\.(action|trigger|no_actions|no_triggers)$/,
+    /^ha-entity-config\.data\.label\./,
+    /^ha-get-entities\.label\.(add_rule|property)\./,
+    /^server-state-changed\.label\.condition\.state_option\./,
+    /^trigger-state\.issue\./,
+];
+
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 describe('translation keys', function () {
     it('only uses literal keys that exist in a locale.json', function () {
-        const keys = localeKeys();
-        const namespaces = [...keys].flatMap((key) =>
-            key
-                .split('.')
-                .map((_, index, parts) => parts.slice(0, index).join('.')),
+        const known = new Set(
+            englishKeys.flatMap((key) =>
+                key
+                    .split('.')
+                    .map((_, index, parts) =>
+                        parts.slice(0, index + 1).join('.'),
+                    ),
+            ),
         );
-        const namespaceSet = new Set(namespaces);
-        const missing: string[] = [];
-
-        for (const file of listFiles(join(root, 'src'), (path) =>
-            path.endsWith('.ts'),
-        )) {
-            const source = readFileSync(file, 'utf8');
-            for (const match of source.matchAll(keyPattern)) {
-                const key = match[1];
-                if (keys.has(key) || namespaceSet.has(key)) continue;
-                missing.push(`${relative(root, file)}: ${key}`);
-            }
-        }
+        const prefixes = [
+            ...new Set(englishKeys.map((key) => key.split('.')[0])),
+        ];
+        // quoted in code, or after the [attribute] or ; of a data-i18n
+        const keyPattern = new RegExp(
+            `(?<=['"\`\\];])(?:${prefixes.map(escape).join('|')})(?:\\.[A-Za-z0-9_-]+)+(?=['"\`;])`,
+            'g',
+        );
+        const missing = sources.flatMap(({ name, text }) =>
+            [...text.matchAll(keyPattern)]
+                // the palette icons are named like a node
+                .filter(([key]) => !known.has(key) && !key.endsWith('.svg'))
+                .map(([key]) => `${name}: ${key}`),
+        );
 
         expect(missing).toEqual([]);
+    });
+
+    it('has no string that nothing uses', function () {
+        const code = sources.map(({ text }) => text).join('\n');
+        const isWritten = (key: string) => {
+            // the lib leaves its own prefix out: t('menu.more')
+            const written = key.replace(/^editor-components\./, '');
+            return new RegExp(
+                `(?<![\\w.-])(editor-components\\.)?${escape(written)}(?![\\w.-])`,
+            ).test(code);
+        };
+        const unused = englishKeys.filter(
+            (key) =>
+                !isWritten(key) &&
+                !BUILT_AT_RUN_TIME.some((pattern) => pattern.test(key)),
+        );
+
+        expect(unused).toEqual([]);
     });
 });
 

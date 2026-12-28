@@ -227,7 +227,7 @@ export function checkValidServerConfig(
             shape: 'dot',
             text: RED._('home-assistant.status.error'),
         });
-        throw new Error(RED._('config-server.errors.server_config_not_found'));
+        throw new Error(RED._('config-server.error.server_config_not_found'));
     }
 
     return true;

@@ -80,6 +80,14 @@ const EXPRESSION_TYPES = ['jsonata'];
 
 const GROUP_OPERATORS = ['and', 'or', 'not'] as const;
 
+const CAST_LABELS: Record<string, string> = {
+    raw: 'conditions.cast.raw',
+    string: 'common.string',
+    number: 'common.number',
+    boolean: 'common.boolean',
+    ha_boolean: 'conditions.cast.ha_boolean',
+};
+
 type MenuAction =
     'addCast' | 'duplicate' | 'copy' | 'cut' | 'paste' | 'delete' | 'deleteAll';
 
@@ -2042,11 +2050,11 @@ export class HaConditionsEditor extends LitElement {
         return html`
             ${this._renderSelect(
                 `${id}-operator`,
-                t('conditions.field.operator'),
+                t('common.operator'),
                 operator,
                 OPERATORS.map((value) => ({
                     value,
-                    label: t(`conditions.operator.${value}`),
+                    label: t(`common.comparator.${value}`),
                 })),
                 (value) =>
                     this._updateCondition(path, {
@@ -2067,7 +2075,7 @@ export class HaConditionsEditor extends LitElement {
                           condition.cast ?? '',
                           ['', ...CASTS].map((value) => ({
                               value,
-                              label: t(`conditions.cast.${value || 'raw'}`),
+                              label: t(CAST_LABELS[value || 'raw']),
                           })),
                           (value) => this._pickCast(path, value),
                           'cast',
@@ -2088,7 +2096,7 @@ export class HaConditionsEditor extends LitElement {
         const label = t(
             values.length > 1 || count === 'many'
                 ? 'conditions.field.values'
-                : 'conditions.field.value',
+                : 'common.value',
         );
         const change = (next: (values: ConditionValue[]) => ConditionValue[]) =>
             this._updateCondition(path, {
@@ -2105,7 +2113,7 @@ export class HaConditionsEditor extends LitElement {
                 (val, index) =>
                     html`<div class="value-row">
                         <ha-ws-typed-input
-                            .label=${t('conditions.field.value')}
+                            .label=${t('common.value')}
                             .types=${this.valueTypes}
                             .type=${val.valueType}
                             .value=${val.value}

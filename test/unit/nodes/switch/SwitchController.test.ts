@@ -258,7 +258,7 @@ describe('SwitchController', function () {
                 payload: 'from HA',
             });
             expect(status.setSuccess).toHaveBeenCalledWith(
-                'ha-switch.status.triggered',
+                'home-assistant.status.triggered',
             );
         });
 
@@ -277,7 +277,7 @@ describe('SwitchController', function () {
                 { topic: 'triggered', payload: 'from HA' },
             ]);
             expect(status.setFailed).toHaveBeenCalledWith(
-                'ha-switch.status.triggered',
+                'home-assistant.status.triggered',
             );
         });
 

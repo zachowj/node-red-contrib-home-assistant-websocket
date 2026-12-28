@@ -143,13 +143,13 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
         haServer.init(this, '#node-input-server');
         exposeNode.init(this);
         const stateRow = element<NRCompoundField>('sensor-state-row');
-        stateRow.label = i18n('ha-sensor.label.state');
+        stateRow.label = i18n('home-assistant.common.state');
         const state = element<NRTypedInput>('node-input-state');
         state.types = stateTypes as NRTypedInput['types'];
         state.label = stateRow.label;
 
         const availableRow = element<NRCompoundField>('sensor-available-row');
-        availableRow.label = i18n('ha-sensor.label.available');
+        availableRow.label = i18n('home-assistant.common.available');
         const available = element<NRTypedInput>('node-input-available');
         available.types = availableTypes as NRTypedInput['types'];
         available.label = availableRow.label;
@@ -160,7 +160,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes =
             element<NREditableList<EntityAttribute>>('attributes');
-        attributes.label = i18n('ha-sensor.label.attribute_key');
+        attributes.label = i18n('home-assistant.common.attribute_key');
         attributes.createItem = () => ({
             property: '',
             value: '',
@@ -169,7 +169,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
         attributes.renderItem = (item, _index, update) => html`
             <input
                 type="text"
-                aria-label=${i18n('ha-sensor.label.attribute_key')}
+                aria-label=${i18n('home-assistant.common.attribute_key')}
                 autocomplete="off"
                 .value=${item.property}
                 @input=${(e: InputEvent) =>
@@ -179,7 +179,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
                     })}
             />
             <ha-ws-typed-input
-                label=${i18n('ha-sensor.label.attribute_value')}
+                label=${i18n('editor-components.common.value')}
                 style="flex: 1"
                 .types=${attributeTypes}
                 .value=${item.value}

@@ -143,7 +143,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         haServer.init(this, '#node-input-server');
         exposeNode.init(this);
         const stateRow = element<NRCompoundField>('binary-sensor-state-row');
-        stateRow.label = i18n('ha-binary-sensor.label.state');
+        stateRow.label = i18n('home-assistant.common.state');
         const state = element<NRTypedInput>('node-input-state');
         state.types = stateTypes as NRTypedInput['types'];
         state.label = stateRow.label;
@@ -151,7 +151,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         const availableRow = element<NRCompoundField>(
             'binary-sensor-available-row',
         );
-        availableRow.label = i18n('ha-binary-sensor.label.available');
+        availableRow.label = i18n('home-assistant.common.available');
         const available = element<NRTypedInput>('node-input-available');
         available.types = availableTypes as NRTypedInput['types'];
         available.label = availableRow.label;
@@ -162,7 +162,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes =
             element<NREditableList<EntityAttribute>>('attributes');
-        attributes.label = i18n('ha-binary-sensor.label.attribute_key');
+        attributes.label = i18n('home-assistant.common.attribute_key');
         attributes.createItem = () => ({
             property: '',
             value: '',
@@ -171,7 +171,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         attributes.renderItem = (item, _index, update) => html`
             <input
                 type="text"
-                aria-label=${i18n('ha-binary-sensor.label.attribute_key')}
+                aria-label=${i18n('home-assistant.common.attribute_key')}
                 autocomplete="off"
                 .value=${item.property}
                 @input=${(e: InputEvent) =>
@@ -181,7 +181,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
                     })}
             />
             <ha-ws-typed-input
-                label=${i18n('ha-binary-sensor.label.attribute_value')}
+                label=${i18n('editor-components.common.value')}
                 style="flex: 1"
                 .types=${attributeTypes}
                 .value=${item.value}

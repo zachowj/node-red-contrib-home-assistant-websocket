@@ -20,13 +20,22 @@ import {
 } from './options';
 
 const targetTypes = [
-    [TargetType.ThisEntity, 'target_value_option.this_entity'],
-    [TargetType.EntityId, 'target_value_option.entity_id'],
+    [
+        TargetType.ThisEntity,
+        'trigger-state.label.target_value_option.this_entity',
+    ],
+    [TargetType.EntityId, 'trigger-state.label.target_value_option.entity_id'],
 ];
 const propertyTypes = [
-    [PropertyType.CurrentState, 'target_type_option.current_state'],
-    [PropertyType.PreviousState, 'target_type_option.previous_state'],
-    [PropertyType.Property, 'target_type_option.property'],
+    [
+        PropertyType.CurrentState,
+        'trigger-state.label.target_type_option.current_state',
+    ],
+    [
+        PropertyType.PreviousState,
+        'trigger-state.label.target_type_option.previous_state',
+    ],
+    [PropertyType.Property, 'trigger-state.label.target_type_option.property'],
 ];
 
 function newConstraint(): Constraint {
@@ -76,7 +85,7 @@ export function setupConditions(
     constraints: Constraint[],
     server: () => string,
 ) {
-    list.label = i18n('trigger-state.label.conditions');
+    list.label = i18n('home-assistant.conditions.label');
     list.createItem = newConstraint;
     list.renderItem = (constraint, index, update) => {
         const current = () => list.value[index] ?? constraint;
@@ -117,7 +126,7 @@ export function setupConditions(
             ></ha-ws-select>
             <ha-ws-property-combobox
                 bare
-                .label=${i18n('trigger-state.label.property')}
+                .label=${i18n('editor-components.common.property')}
                 .serverId=${server()}
                 .prefixes=${thisEntity ? thisEntityPrefixes : undefined}
                 .value=${stateProperty ? '' : constraint.propertyValue}
@@ -131,7 +140,7 @@ export function setupConditions(
                 @value-changed=${(e: CustomEvent<{ value: ComparatorType }>) => change({ comparatorType: e.detail.value, comparatorValueDatatype: valueTypeFor(e.detail.value, current().comparatorValueDatatype) })}
             ></ha-ws-select>
             <ha-ws-typed-input
-                .label=${i18n('trigger-state.label.value')}
+                .label=${i18n('editor-components.common.value')}
                 .types=${valueTypesFor(constraint.comparatorType)}
                 .type=${constraint.comparatorValueDatatype}
                 .value=${constraint.comparatorValue}

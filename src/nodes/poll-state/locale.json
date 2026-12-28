@@ -7,18 +7,9 @@
       "interval_too_short": "Update interval of __interval__ __units__ is less than 1 second, so polling every second instead"
     },
     "label": {
-      "entity_id": "Entity ID",
-      "name": "Name",
       "output_on_change": "Output on change",
-      "output_on_connect": "Output on connect",
-      "server": "Server",
       "update_interval": "Update Interval",
-      "update_interval_units": "Update interval units",
-      "update_interval_option": {
-        "hours": "hours",
-        "minutes": "minutes",
-        "seconds": "seconds"
-      }
+      "update_interval_units": "Update interval units"
     }
   }
 }

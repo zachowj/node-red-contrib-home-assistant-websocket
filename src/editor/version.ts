@@ -156,7 +156,7 @@ function openUpgradeDialog() {
         attention: i18nPlain('home-assistant.ui.notifications.attention'),
         warning: text('warning'),
         upgrade: text('button_ok'),
-        cancel: text('button_cancel'),
+        cancel: i18nPlain('editor-components.common.cancel'),
     };
     dialog.groups = getUpgradeGroups();
     // Closing gives the focus back and uncovers the notifications, so both wait

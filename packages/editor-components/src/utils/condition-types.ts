@@ -121,7 +121,7 @@ export function contextConditionType(
         fields: [
             {
                 type: 'typed-property',
-                label: t('conditions.field.property'),
+                label: t('common.property'),
                 types: sources,
             },
             { type: 'comparison' },
@@ -135,10 +135,10 @@ const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
         value: 'entity',
         label: t('conditions.type.entity'),
         fields: [
-            { type: 'entity', label: t('conditions.field.entity') },
+            { type: 'entity', label: t('common.kind.entity') },
             {
                 type: 'property',
-                label: t('conditions.field.property'),
+                label: t('common.property'),
                 default: 'state',
             },
             { type: 'comparison', cast: true },
@@ -147,7 +147,7 @@ const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
     context: () => contextConditionType(),
     jsonata: () => ({
         value: 'jsonata',
-        label: t('conditions.type.jsonata'),
+        label: t('common.jsonata'),
         fields: [
             { type: 'expression', label: t('conditions.field.expression') },
         ],

@@ -34,6 +34,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 ## Docs and commits
 
 - **Edit English text in a `locale.json`, never in `locales/en-US/index.json`,** which is generated: run `pnpm locales:merge` and commit both. If you change a string's `__placeholders__` or HTML tags, also run `pnpm locales:prune`; its translations then show in English.
+- **Give a label that more than one node uses one key,** in `home-assistant.common` (`src/common/locale.json`), or in `editor-components.common` when a lib component shows it too. Words that match in English but not in sense keep their own keys. A key that code builds at run time is listed in `test/unit/i18nLocales.test.ts`, which fails on an unused string.
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
 - **Give a change users can see its own `fix` or `feat` commit**, also when it comes up during a refactor. A `refactor` commit is left out of the release notes.

@@ -44,7 +44,7 @@ function checkHomeAssistant(
         const node = getServerConfigNode(req.params.serverId);
         req.homeAssistant = getHomeAssistant(node);
     } catch (err) {
-        const errorMessage = RED._('config-server.errors.no_server_selected');
+        const errorMessage = RED._('config-server.error.no_server_selected');
         res.status(503).send({ error: errorMessage });
         return;
     }

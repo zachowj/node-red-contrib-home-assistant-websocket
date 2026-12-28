@@ -86,7 +86,7 @@ describe('createCredentials', function () {
     it('should throw an error when the base URL is empty', function () {
         expect(() =>
             createCredentials({ host: '/', access_token: '123' }, config),
-        ).toThrow('config-server.errors.empty_base_url');
+        ).toThrow('config-server.error.empty_base_url');
     });
 
     it('should throw an error when the base URL is invalid', function () {
@@ -95,7 +95,7 @@ describe('createCredentials', function () {
                 { host: 'not a url/', access_token: '123' },
                 config,
             ),
-        ).toThrow('config-server.errors.invalid_base_url');
+        ).toThrow('config-server.error.invalid_base_url');
     });
 
     it('should throw an error when the protocol is not http(s)', function () {
@@ -104,7 +104,7 @@ describe('createCredentials', function () {
                 { host: 'ws://localhost:8123/', access_token: '123' },
                 config,
             ),
-        ).toThrow('config-server.errors.invalid_protocol');
+        ).toThrow('config-server.error.invalid_protocol');
     });
 
     it('should request paths with a single slash when the host has a trailing slash', async function () {

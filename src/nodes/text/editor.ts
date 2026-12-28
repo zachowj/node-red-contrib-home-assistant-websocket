@@ -110,7 +110,7 @@ const TextEditor: EditorNodeDef<TextEditorNodeProperties> = {
 
         setupEntityValueRows({
             valueLabel: i18n('ha-text.label.text'),
-            availableLabel: i18n('ha-text.label.available'),
+            availableLabel: i18n('home-assistant.common.available'),
             literalType: TypedInputTypes.String,
         });
 

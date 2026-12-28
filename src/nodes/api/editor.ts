@@ -107,10 +107,10 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
                 [ApiMethod.Get, ApiMethod.Delete].includes(
                     method.value as ApiMethod,
                 )
-                    ? 'parameters'
-                    : 'data';
+                    ? 'ha-api.label.parameters'
+                    : 'home-assistant.common.data';
 
-            dataRow.label = i18n(`ha-api.label.${label}`);
+            dataRow.label = i18n(label);
             data.label = dataRow.label;
             // a websocket call needs data with a `type`
             data.allowBlank = isHttp;

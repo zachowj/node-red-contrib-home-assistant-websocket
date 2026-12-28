@@ -71,7 +71,7 @@ const nodeEntityType = (): ConditionType => ({
         },
         {
             type: 'property',
-            label: i18n('home-assistant.conditions.property'),
+            label: i18n('editor-components.common.property'),
             default: 'state',
         },
         { type: 'comparison', cast: true },

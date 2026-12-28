@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { requireItems } from '../../../src/editor/required-field';
 
 const REQUIRED =
-    'node-red-contrib-home-assistant-websocket/all:home-assistant.error.required';
+    'node-red-contrib-home-assistant-websocket/all:editor-components.common.required';
 
 /** A list holding `items`, required as a node editor makes one. */
 async function requiredList(items: string[]) {

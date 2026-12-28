@@ -95,8 +95,8 @@ describe('value entity nodes with an unsupported mode', function () {
             Controller: valueEntityControllers(textRule).Controller,
         },
     ])(
-        '$name reports its own mode_not_supported key',
-        async function ({ name, module, Controller }) {
+        '$name reports the mode_not_supported error',
+        async function ({ module, Controller }) {
             const done = await inputWithUnsupportedMode(
                 module,
                 Controller as AnyController,
@@ -104,7 +104,7 @@ describe('value entity nodes with an unsupported mode', function () {
 
             expect(done).toHaveBeenCalledExactlyOnceWith(
                 expect.objectContaining({
-                    message: `ha-${name}.error.mode_not_supported`,
+                    message: 'Mode not supported',
                 }),
             );
         },

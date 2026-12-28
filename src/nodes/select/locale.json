@@ -1,19 +1,7 @@
 {
   "ha-select": {
     "error": {
-      "invalid_value": "Option value does not exist in the list of options",
-      "mode_not_supported": "Mode not supported"
-    },
-    "label": {
-      "available": "Available",
-      "entity_config": "Entity config",
-      "mode": "Mode",
-      "mode_option": {
-        "in": "listen for changes",
-        "out": "set value"
-      },
-      "name": "Name",
-      "value": "Value"
+      "invalid_value": "Option value does not exist in the list of options"
     }
   }
 }

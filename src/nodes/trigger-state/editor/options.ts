@@ -5,20 +5,17 @@ import { isListComparator } from '../castState';
 import { PropertyType } from '../const';
 
 export const comparators = [
-    [ComparatorType.Is, 'comparator_option.is'],
-    [ComparatorType.IsNot, 'comparator_option.is_not'],
-    [ComparatorType.IsGreaterThan, 'comparator_option.greater_than'],
+    [ComparatorType.Is, 'editor-components.common.comparator.is'],
+    [ComparatorType.IsNot, 'editor-components.common.comparator.is_not'],
+    [ComparatorType.IsGreaterThan, 'home-assistant.common.symbol.gt'],
+    [ComparatorType.IsGreaterThanOrEqual, 'home-assistant.common.symbol.gte'],
+    [ComparatorType.IsLessThan, 'home-assistant.common.symbol.lt'],
+    [ComparatorType.IsLessThanOrEqual, 'home-assistant.common.symbol.lte'],
+    [ComparatorType.Includes, 'editor-components.common.comparator.in'],
     [
-        ComparatorType.IsGreaterThanOrEqual,
-        'comparator_option.greater_than_or_equal_to',
+        ComparatorType.DoesNotInclude,
+        'editor-components.common.comparator.not_in',
     ],
-    [ComparatorType.IsLessThan, 'comparator_option.less_than'],
-    [
-        ComparatorType.IsLessThanOrEqual,
-        'comparator_option.less_than_or_equal_to',
-    ],
-    [ComparatorType.Includes, 'comparator_option.includes'],
-    [ComparatorType.DoesNotInclude, 'comparator_option.does_not_include'],
 ];
 
 const entity = { value: TypedInputTypes.Entity, label: 'entity.' };
@@ -94,5 +91,5 @@ export const thisEntityPrefixes = ['new_state.', 'old_state.'];
 export const selectItems = (options: string[][]) =>
     options.map(([value, key]) => ({
         value,
-        label: i18n(`trigger-state.label.${key}`),
+        label: i18n(key),
     }));

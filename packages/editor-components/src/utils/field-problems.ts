@@ -166,7 +166,7 @@ export function fieldProblems(
                 (!list && noMediaId(field, entry))
             ) {
                 if (field.required && !dataSets(dataKeys, field)) {
-                    add('required', t('fieldForm.problem.required'));
+                    add('required', t('common.required'));
                     continue;
                 }
                 if (!media) continue;
@@ -190,7 +190,7 @@ export function fieldProblems(
                     typeof entry.value === 'string' &&
                     !expressionIsValid(entry.value)
                 ) {
-                    add('expression', t('fieldForm.problem.expression'));
+                    add('expression', t('common.invalidExpression'));
                 }
                 continue;
             }

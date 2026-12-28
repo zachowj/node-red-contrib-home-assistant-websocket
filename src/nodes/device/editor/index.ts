@@ -179,15 +179,15 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const serverField = element<HTMLSelectElement>('node-input-server');
         const typeField = element<HTMLSelectElement>('node-input-deviceType');
         const device = element<HaDeviceSelector>('ha-device');
-        device.label = i18n('ha-device.label.device');
+        device.label = i18n('editor-components.common.kind.device');
         device.value = this.device;
         const eventSelect = element<NRSelectField>('event');
         const eventIcon = element('ha-device-event-icon');
         const extraFields = element<HaDeviceFields>('ha-device-fields');
         extraFields.labels = {
-            hours: i18n('ha-device.label.hours'),
-            minutes: i18n('ha-device.label.minutes'),
-            seconds: i18n('ha-device.label.seconds'),
+            hours: i18n('editor-components.common.hours'),
+            minutes: i18n('editor-components.common.minutes'),
+            seconds: i18n('editor-components.common.seconds'),
             unknownType: (type) =>
                 i18n('ha-device.error.unknown_field_type', { type }),
             report: i18n('ha-device.error.report'),
