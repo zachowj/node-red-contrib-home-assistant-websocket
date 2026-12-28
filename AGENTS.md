@@ -21,7 +21,7 @@ pnpm test:coverage
 pnpm coverage:patch [base]   # changed lines Codecov will report as uncovered (runs both coverage suites, Chromium for editor-components; base defaults to origin/main)
 pnpm test:browser       # lib browser tests, then build, then the editor e2e suite
 pnpm test:e2e           # editor e2e only (needs a fresh `pnpm build`), Node-RED 5
-pnpm exec playwright test -c test/e2e/playwright.config.ts <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 7 minutes)
+pnpm test:e2e <spec> -g "<test name>"   # one e2e spec or test (fresh `pnpm build` first; the full suite takes about 7 minutes)
 pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm profile:states [ref...]   # Node-RED CPU spent on state updates, per ref (`.`, `pr/<number>`, any git ref; default origin/main and the working tree); a little over a minute; run it alone, and read a PR's diff first, since its code runs here
 pnpm check:ha           # check the action form's values against a Home Assistant image (Docker): every shipped field, and calls to a throwaway container; --latest, --layer selector|service; takes about 5 minutes; CI runs it weekly with --latest; known differences in scripts/check-ha/exceptions.ts, per-field samples and undeclared required fields in field-samples.ts
@@ -96,7 +96,7 @@ Vitest; layout under `test/`: `unit/` mirrors `src/` (`nodes/`, `common/`, `home
 
 ### Editor e2e (`test/e2e/`)
 
-A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first. Husky and `pnpm test` skip it; the CI `editor-e2e` job runs it, split into two jobs. Browsers: `pnpm exec playwright install chromium`. One browser suite runs at a time on a machine, over all worktrees: a second one prints whose tests it waits for, then starts by itself (`test/helpers/browserLock.ts`).
+A `@playwright/test` suite against a real Node-RED that loads this package from `dist/`, so run `pnpm build` first. Husky and `pnpm test` skip it; the CI `editor-e2e` job runs it, split into two jobs. Browsers: `pnpm exec playwright install chromium`. With `git config e2e.remote <ssh host>` set, a `pnpm test:e2e` that would wait for another browser suite on this machine builds and runs on that one instead (`E2E_REMOTE`; see `scripts/e2e.mjs`).
 
 - Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
 - `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.

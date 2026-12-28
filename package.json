@@ -28,7 +28,7 @@
     "test": "vitest --run",
     "test:browser": "pnpm --filter @ha-websocket/editor-components test:browser && pnpm build && pnpm test:e2e",
     "test:coverage": "vitest run --coverage",
-    "test:e2e": "playwright test -c test/e2e/playwright.config.ts",
+    "test:e2e": "node scripts/e2e.mjs",
     "test:watch": "vitest",
     "tray-shot": "bash scripts/tray-shot.sh",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha && tsc -p scripts/profile-states"
