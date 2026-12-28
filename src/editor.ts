@@ -14,6 +14,7 @@ import {
 import { updateIntegration } from './editor/exposenode';
 import { registerHaDataSource } from './editor/haDataSource';
 import { updateIssues } from './editor/issues';
+import { keepTypedCharactersFromShortcuts } from './editor/keyboard';
 import { printToDebugPanel } from './editor/print-to-debug';
 import { initSidebar } from './editor/sidebar';
 import {
@@ -79,6 +80,7 @@ Object.entries(subscriptions).forEach(([topic, updateFunction], index) => {
     }, index * 150);
 });
 registerHaDataSource();
+keepTypedCharactersFromShortcuts();
 setupMigrations();
 RED.events.on('nodes:add', onNodesAdd);
 RED.events.on('nodes:remove', onNodesRemove);
