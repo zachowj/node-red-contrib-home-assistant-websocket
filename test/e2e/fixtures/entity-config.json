@@ -1,0 +1,469 @@
+[
+  {
+    "id": "e2e-server",
+    "type": "server",
+    "name": "Home Assistant",
+    "version": 6,
+    "addon": false,
+    "rejectUnauthorizedCerts": true,
+    "ha_boolean": ["y", "yes", "true", "on", "home", "open"],
+    "connectionDelay": false,
+    "cacheJson": true,
+    "heartbeat": false,
+    "heartbeatInterval": 30,
+    "areaSelector": "friendlyName",
+    "deviceSelector": "friendlyName",
+    "entitySelector": "friendlyName",
+    "statusSeparator": ": ",
+    "statusYear": "hidden",
+    "statusMonth": "short",
+    "statusDay": "numeric",
+    "statusHourCycle": "default",
+    "statusTimeFormat": "h:m",
+    "enableGlobalContextStore": false
+  },
+  {
+    "id": "config-binary-sensor",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-binary-sensor config",
+    "version": 7,
+    "entityType": "binary_sensor",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-binary-sensor name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_binary_sensor"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": "diagnostic"
+      },
+      {
+        "property": "device_class",
+        "value": "door"
+      }
+    ],
+    "resend": true,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-button",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-button config",
+    "version": 7,
+    "entityType": "button",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-button name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_button"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": "config"
+      },
+      {
+        "property": "device_class",
+        "value": "restart"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-number",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-number config",
+    "version": 7,
+    "entityType": "number",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-number name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_number"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": "config"
+      },
+      {
+        "property": "device_class",
+        "value": "temperature"
+      },
+      {
+        "property": "unit_of_measurement",
+        "value": "°F"
+      },
+      {
+        "property": "min_value",
+        "value": -5
+      },
+      {
+        "property": "max_value",
+        "value": 42.5
+      },
+      {
+        "property": "step_value",
+        "value": ""
+      },
+      {
+        "property": "mode",
+        "value": "slider"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-number-free-unit",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-number-free-unit config",
+    "version": 7,
+    "entityType": "number",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-number-free-unit name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_number_free_unit"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": ""
+      },
+      {
+        "property": "device_class",
+        "value": "aqi"
+      },
+      {
+        "property": "unit_of_measurement",
+        "value": "points"
+      },
+      {
+        "property": "min_value",
+        "value": 0
+      },
+      {
+        "property": "max_value",
+        "value": ""
+      },
+      {
+        "property": "step_value",
+        "value": 0.5
+      },
+      {
+        "property": "mode",
+        "value": "box"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-select",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-select config",
+    "version": 7,
+    "entityType": "select",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-select name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_select"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": ""
+      },
+      {
+        "property": "options",
+        "value": ["eco", "comfort"]
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-sensor",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-sensor config",
+    "version": 7,
+    "entityType": "sensor",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-sensor name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_sensor"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": "diagnostic"
+      },
+      {
+        "property": "device_class",
+        "value": "energy"
+      },
+      {
+        "property": "unit_of_measurement",
+        "value": "MWh"
+      },
+      {
+        "property": "state_class",
+        "value": "total"
+      },
+      {
+        "property": "last_reset",
+        "value": "2026-01-02T03:04:00.000Z"
+      }
+    ],
+    "resend": true,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-sensor-blank-date",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-sensor-blank-date config",
+    "version": 7,
+    "entityType": "sensor",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-sensor-blank-date name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_sensor_blank_date"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": ""
+      },
+      {
+        "property": "device_class",
+        "value": ""
+      },
+      {
+        "property": "unit_of_measurement",
+        "value": "widgets"
+      },
+      {
+        "property": "state_class",
+        "value": ""
+      }
+    ],
+    "resend": true,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-switch",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-switch config",
+    "version": 7,
+    "entityType": "switch",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-switch name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_switch"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": ""
+      },
+      {
+        "property": "device_class",
+        "value": "outlet"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-text",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-text config",
+    "version": 7,
+    "entityType": "text",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-text name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_text"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      },
+      {
+        "property": "entity_category",
+        "value": ""
+      },
+      {
+        "property": "mode",
+        "value": "password"
+      },
+      {
+        "property": "min_length",
+        "value": 1
+      },
+      {
+        "property": "max_length",
+        "value": 20
+      },
+      {
+        "property": "pattern",
+        "value": "^[a-z]+$"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  },
+  {
+    "id": "config-time",
+    "type": "ha-entity-config",
+    "server": "e2e-server",
+    "deviceConfig": "",
+    "name": "config-time config",
+    "version": 7,
+    "entityType": "time",
+    "haConfig": [
+      {
+        "property": "name",
+        "value": "config-time name"
+      },
+      {
+        "property": "object_id",
+        "value": "e2e_config_time"
+      },
+      {
+        "property": "icon",
+        "value": "mdi:home"
+      },
+      {
+        "property": "entity_picture",
+        "value": "/local/a.png"
+      }
+    ],
+    "resend": false,
+    "persistConfig": true,
+    "debugEnabled": false
+  }
+]

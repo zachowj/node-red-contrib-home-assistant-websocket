@@ -8,7 +8,8 @@ import { FormRow } from './FormRow.js';
 /**
  * A text input row. With `type="password"` (or any other input type) the input
  * is of that type, and a `prefix` or `suffix` is shown inside the input at its
- * start or end. Fires `value-changed` `{value}` on user input only.
+ * start or end. `markInvalid` marks the input invalid without an error text.
+ * Fires `value-changed` `{value}` on user input only.
  *
  * Tag: `<ha-ws-text-field>`
  */
@@ -59,8 +60,15 @@ export class NRTextField extends FormRow {
     @property() type = 'text';
     @property() prefix = '';
     @property() suffix = '';
+    @property() placeholder = '';
+    @property() autocomplete: AutoFill = '';
+    @property({ type: Boolean }) markInvalid = false;
 
     protected override readonly labelFor = 'control';
+
+    protected override get invalid() {
+        return this.markInvalid ? 'true' : super.invalid;
+    }
 
     private _onInput(event: Event) {
         this.value = (event.target as HTMLInputElement).value;
@@ -82,6 +90,8 @@ export class NRTextField extends FormRow {
             }
             type=${this.type || 'text'}
             .value=${this.value}
+            placeholder=${this.placeholder || nothing}
+            autocomplete=${this.autocomplete || nothing}
             aria-describedby=${this.describedBy}
             aria-invalid=${this.invalid}
             aria-required=${this.requiredState}
