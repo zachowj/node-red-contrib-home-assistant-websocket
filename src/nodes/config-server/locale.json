@@ -47,11 +47,6 @@
       "state_boolean_list": "State boolean",
       "status_title": "Status date format",
       "time_format": "Time format",
-      "time_format_option": {
-        "hour_min": "hours and minutes",
-        "hour_min_sec": "hours, minutes and seconds",
-        "hour_min_sec_ms": "hours, minutes, seconds and milliseconds"
-      },
       "ui_settings": "UI Settings",
       "using_add_on": "Using the Home Assistant Add-on",
       "year": "Year"
