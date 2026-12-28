@@ -61,6 +61,23 @@ const UNITS = ['seconds', 'minutes', 'hours'] as const;
 // HTML's "valid floating-point number", all that a number input gives
 const FLOAT = /^-?(\d+|\d*\.\d+)([eE][-+]?\d+)?$/;
 
+const UNIT_SECONDS = { seconds: 1, minutes: 60, hours: 3600 };
+
+/**
+ * A `positive_time_period_dict` default, such as `{minutes: 1, seconds: 30}`,
+ * as one amount in the smallest unit it uses.
+ */
+function periodDefault(value: unknown) {
+    if (!value || typeof value !== 'object') return undefined;
+    const parts = value as Record<string, unknown>;
+    const seconds = UNITS.reduce(
+        (sum, u) => sum + Number(parts[u] ?? 0) * UNIT_SECONDS[u],
+        0,
+    );
+    const unit = UNITS.find((u) => Number(parts[u])) ?? 'seconds';
+    return { value: seconds / UNIT_SECONDS[unit], unit };
+}
+
 /** The number that a text box holds. */
 const numberIn = (text: string) =>
     text.length && !isNaN(Number(text)) ? Number(text) : undefined;
@@ -184,7 +201,7 @@ function numberRow({ field, label, stored, config, commit }: RowContext): Row {
 }
 
 function floatRow({ field, label, stored, commit }: RowContext): Row {
-    let text = stored ? String(stored.value) : '';
+    let text = String((stored ? stored.value : field.default) ?? '');
     return {
         read: () => {
             const value = numberIn(text);
@@ -206,8 +223,9 @@ function floatRow({ field, label, stored, commit }: RowContext): Row {
 }
 
 function periodRow({ field, label, stored, commit }: RowContext): Row {
-    let text = stored ? String(stored.value) : '';
-    let unit: string = UNITS.find((u) => u === stored?.unit) ?? 'seconds';
+    const initial = stored ?? periodDefault(field.default);
+    let text = String(initial?.value ?? '');
+    let unit: string = UNITS.find((u) => u === initial?.unit) ?? 'seconds';
     return {
         read: () => {
             const value = numberIn(text);
@@ -272,22 +290,30 @@ function integerRow({ field, label, stored, commit }: RowContext): Row {
     const max = field.valueMax ?? 100;
     const required = field.optional === false;
     let included = required || stored?.value !== undefined;
-    let held = rangeValue(String(stored?.value ?? ''), min, max);
+    // a stored value stays as it is, also one the slider can't show
+    let held: unknown =
+        stored?.value ?? rangeValue(String(field.default ?? ''), min, max);
     // the box's own text, which can differ from the slider while being typed
     let text = String(held);
 
-    const hold = (next: number) => {
+    const hold = (next: unknown) => {
         if (next === held) return;
         held = next;
         commit();
     };
-    const onText = (e: Event) => {
+    // while typing, only a number in range is taken: "1" may become "15"
+    const onInput = (e: Event) => {
         text = (e.target as HTMLInputElement).value;
-        if (!text.length) return;
-        if (Number(text) < field.valueMin!) text = String(field.valueMin);
-        if (Number(text) > field.valueMax!) text = String(field.valueMax);
-        (e.target as HTMLInputElement).value = text;
+        const typed = numberInNumberInput(text);
+        if (typed === undefined || typed < min || typed > max) return;
         hold(rangeValue(text, min, max));
+    };
+    const onChange = (e: Event) => {
+        const input = e.target as HTMLInputElement;
+        const valid = numberInNumberInput(input.value) !== undefined;
+        const next = valid ? rangeValue(input.value, min, max) : held;
+        text = input.value = String(next);
+        hold(next);
     };
 
     return {
@@ -322,8 +348,8 @@ function integerRow({ field, label, stored, commit }: RowContext): Row {
                     aria-label=${label}
                     ?disabled=${!included}
                     .value=${live(text)}
-                    @keyup=${onText}
-                    @change=${onText}
+                    @input=${onInput}
+                    @change=${onChange}
                 />
             </ha-ws-compound-field>`,
     };
@@ -571,8 +597,9 @@ function createRow(context: Omit<RowContext, 'config' | 'label'>): {
  * `fields`, Home Assistant's field list. `value` is the node's capabilities:
  * set it to the stored ones, and it reads back as `{name, type, value, unit?}`
  * per field that has a value, in the order of `fields`. A field without a
- * stored value starts as its control shows it, often the field's default. A
- * field of an unknown type shows an error and is left out.
+ * stored value takes its `default`. A stored value is kept until the user
+ * changes it, also one outside the field's limits. A field of an unknown type
+ * shows an error and is left out.
  *
  * Setting `fields` or `value` drops the unsaved edits.
  *

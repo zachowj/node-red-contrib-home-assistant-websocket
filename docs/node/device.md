@@ -31,6 +31,9 @@ Home Assistant object of the action
 
 - Type: `object`
 
+The extra fields of the trigger or action. A field without a saved value starts
+at the default Home Assistant gives for it.
+
 <!-- @include: @snippets/node/expose-as.md -->
 
 ## Outputs
