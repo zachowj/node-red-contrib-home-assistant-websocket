@@ -250,3 +250,50 @@ test('fills a picker from the comms stores, given a server id', async ({
     );
     await expect(picker.locator('.status')).toHaveCount(0);
 });
+
+// Node-RED's keyboard handler sits on `window`, where the target of a key typed
+// in a component is its host element, not the input
+test('leaves AltGr and Option characters to lib inputs', async ({ editor }) => {
+    await editor.evaluate(() => {
+        const number = document.createElement('ha-ws-number-field');
+        number.id = 'tray-check-number';
+        document.getElementById('dialog-form')!.append(number);
+    });
+    // Whether a Node-RED shortcut took the key, so it was never typed.
+    // Playwright's keyboard can't set AltGraph, so the event is made here.
+    const taken = (selector: string, keys: KeyboardEventInit) =>
+        editor.locator(selector).evaluate((input, keys) => {
+            const event = new KeyboardEvent('keydown', {
+                bubbles: true,
+                cancelable: true,
+                composed: true,
+                ...keys,
+            });
+            input.dispatchEvent(event);
+            return event.defaultPrevented;
+        }, keys);
+    // AltGr+L on Windows, a Polish `ł`: Ctrl+Alt+L clears the debug messages
+    const altGr = {
+        keyCode: 76,
+        ctrlKey: true,
+        altKey: true,
+        modifierAltGraph: true,
+    };
+    // Option+Shift+P on macOS, `∏`: Alt+Shift+P opens the palette manager
+    const option = { keyCode: 80, altKey: true, shiftKey: true };
+
+    for (const selector of [
+        SHADOW_INPUT,
+        '#node-input-topic input',
+        '#tray-check-number input',
+        '#node-input-name',
+    ]) {
+        expect(await taken(selector, altGr), selector).toBe(false);
+        expect(await taken(selector, option), selector).toBe(false);
+    }
+
+    // Shortcuts still work from a lib input
+    expect(
+        await taken(SHADOW_INPUT, { keyCode: 76, ctrlKey: true, altKey: true }),
+    ).toBe(true);
+});
