@@ -9,7 +9,7 @@
   "engines": {
     "node": ">=22"
   },
-  "packageManager": "pnpm@12.17.0",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "bench:states": "vitest bench --run --reporter=verbose test/performance/states.bench.ts",
     "build": "node build.mjs build",
