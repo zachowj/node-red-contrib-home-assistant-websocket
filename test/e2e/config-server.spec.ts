@@ -224,7 +224,8 @@ test('config-server asks for hosts once, and again after a failure', async ({
     await type('f');
     await expect.poll(() => requests.length).toBe(1);
     // the failure has reached the list before the next try
-    await expect(host).toContainText('Results: 0');
+    await expect(host.locator('.failed')).toBeVisible();
+    await expect(host.getByRole('status')).toHaveText('Search failed');
     await type('fo');
     await expect(host.getByRole('option', { name: 'Found' })).toBeVisible();
     await type('fou');

@@ -45,6 +45,7 @@
       "use": "Use “__value__”"
     },
     "combobox": {
+      "failed": "Search failed",
       "results": "Results: __count__"
     },
     "typedInput": {

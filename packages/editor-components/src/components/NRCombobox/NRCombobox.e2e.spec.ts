@@ -76,6 +76,32 @@ describe('ha-ws-combobox', () => {
         expect(events).toEqual(['custom']);
     });
 
+    it('says that a search failed, until one succeeds', async () => {
+        const { el, input, events, attr, status } = await mount();
+        const search = el.search!;
+        el.search = () => Promise.reject(new Error('offline'));
+        const popover = el.shadowRoot!.querySelector('ha-ws-anchored-popover')!;
+        const message = () => popover.querySelector<HTMLElement>('.failed');
+        input.focus();
+        await userEvent.keyboard('{ArrowDown}');
+        await expect.poll(status).toBe('Search failed');
+        await expect.poll(() => popover.matches(':popover-open')).toBe(true);
+        expect(message()!.checkVisibility()).toBe(true);
+        expect(message()!.textContent!.trim()).toBe('Search failed');
+        expect(attr('aria-expanded')()).toBe('false');
+
+        await userEvent.keyboard('{Escape}');
+        await expect.poll(() => popover.matches(':popover-open')).toBe(false);
+        expect(status()).toBe('');
+
+        el.search = search;
+        await userEvent.keyboard('beta');
+        await expect.poll(status).toBe('Results: 1');
+        expect(message()).toBeNull();
+        await userEvent.keyboard('{Tab}');
+        expect(events).toEqual(['beta']);
+    });
+
     it('shows a chevron only when asked, and it opens and closes the list', async () => {
         const { el, input } = await mount();
         const chevron = () =>

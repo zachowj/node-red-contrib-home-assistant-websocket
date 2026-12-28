@@ -82,3 +82,21 @@ export const NoMatches: Story = {
         );
     },
 };
+
+export const SearchFailed: Story = {
+    render: () =>
+        html`<ha-ws-combobox
+            label="Property"
+            .search=${() => Promise.reject(new Error('offline'))}
+            style="width: 300px; border: 1px solid #ccc"
+        ></ha-ws-combobox>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host<NRCombobox>(canvasElement, 'ha-ws-combobox');
+        await userEvent.click(shadow<HTMLInputElement>(el, 'input'));
+        await waitFor(() =>
+            expect(shadow(el, '.failed').textContent!.trim()).toBe(
+                'Search failed',
+            ),
+        );
+    },
+};
