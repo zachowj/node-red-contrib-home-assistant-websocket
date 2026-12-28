@@ -120,5 +120,250 @@
     "x": 200,
     "y": 120,
     "wires": [[]]
+  },
+  {
+    "id": "sentence-response-str",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-str",
+    "mode": "response",
+    "sentences": [],
+    "response": "Done",
+    "responseType": "str",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 180,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-response-jsonata",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-jsonata",
+    "mode": "response",
+    "sentences": [],
+    "response": "payload & \"!\"",
+    "responseType": "jsonata",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 240,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-response-msg",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-msg",
+    "mode": "response",
+    "sentences": [],
+    "response": "payload",
+    "responseType": "msg",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 300,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-response-flow",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-flow",
+    "mode": "response",
+    "sentences": [],
+    "response": "response",
+    "responseType": "flow",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 360,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-response-global",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-global",
+    "mode": "response",
+    "sentences": [],
+    "response": "response",
+    "responseType": "global",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 420,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-response-mystery",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 1,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-response-mystery",
+    "mode": "response",
+    "sentences": [],
+    "response": "kept",
+    "responseType": "mystery",
+    "triggerResponse": "",
+    "triggerResponseType": "fixed",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 480,
+    "wires": [[]]
+  },
+  {
+    "id": "sentence-dynamic",
+    "type": "ha-sentence",
+    "z": "flow-sentence",
+    "server": "e2e-server",
+    "version": 2,
+    "inputs": 0,
+    "outputs": 1,
+    "exposeAsEntityConfig": "",
+    "name": "sentence-dynamic",
+    "mode": "trigger",
+    "sentences": ["Say something"],
+    "response": "",
+    "responseType": "jsonata",
+    "triggerResponse": "Done",
+    "triggerResponseType": "dynamic",
+    "responseTimeout": 1000,
+    "outputProperties": [
+      {
+        "property": "topic",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      },
+      {
+        "property": "payload",
+        "propertyType": "msg",
+        "value": "",
+        "valueType": "triggerId"
+      }
+    ],
+    "x": 200,
+    "y": 540,
+    "wires": [[]]
   }
 ]

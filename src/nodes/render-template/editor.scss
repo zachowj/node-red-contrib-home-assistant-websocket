@@ -1,0 +1,23 @@
+// The template editor takes the height the other rows leave. Node-RED gives the
+// form the tray's height; when that is too little, the form overflows and the
+// tray scrolls.
+#dialog-form:has(> .render-template-editor-row) {
+    display: flex;
+    flex-direction: column;
+
+    > * {
+        flex-shrink: 0;
+    }
+
+    > .render-template-editor-row {
+        display: flex;
+        flex: 1 0 150px;
+        flex-direction: column;
+
+        .node-text-editor {
+            // not the editor's own content, which would hold the row open
+            flex: 1 1 0;
+            min-height: 0;
+        }
+    }
+}

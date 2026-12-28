@@ -123,3 +123,109 @@ test('config-server shows discovered hosts in the combobox', async ({
         'http://test-home-assistant:8123',
     );
 });
+
+test('config-server shows the rows of the add-on, heartbeat and certificate settings', async ({
+    editor,
+}) => {
+    await openConfig(editor, configId);
+    const addon = editor.locator('#node-config-input-addon');
+    const serverInfo = editor.locator('#server-info');
+    const delay = editor.locator('#node-config-input-connectionDelay');
+    await expect(serverInfo).toBeVisible();
+    await expect(delay).toBeHidden();
+    await addon.check();
+    await expect(serverInfo).toBeHidden();
+    await expect(delay).toBeVisible();
+    await addon.uncheck();
+    await expect(serverInfo).toBeVisible();
+    await expect(delay).toBeHidden();
+
+    const heartbeat = editor.locator('#node-config-input-heartbeat');
+    const interval = editor.locator('#heartbeatIntervalRow');
+    await expect(interval).toBeHidden();
+    await heartbeat.check();
+    await expect(interval).toBeVisible();
+    await heartbeat.uncheck();
+    await expect(interval).toBeHidden();
+
+    await editor.locator('#accept_unauthorized_certs').check();
+    await editor.locator('#node-config-dialog-ok').click();
+    await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
+    expect(await exportNode(editor, configId)).toMatchObject({
+        addon: false,
+        rejectUnauthorizedCerts: false,
+    });
+    await openConfig(editor, configId);
+    await expect(editor.locator('#accept_unauthorized_certs')).toBeChecked();
+});
+
+test('config-server ticks the add-on box for an add-on base URL', async ({
+    editor,
+}) => {
+    await editor.route('**/credentials/server/**', (route) =>
+        route.fulfill({ json: { host: 'http://supervisor/core' } }),
+    );
+    await openConfig(editor, configId);
+
+    await expect(editor.locator('#node-config-input-addon')).toBeChecked();
+    await expect(editor.locator('#server-info')).toBeHidden();
+});
+
+test('config-server shows time formats in the chosen hour cycle', async ({
+    editor,
+}) => {
+    await openConfig(editor, configId);
+    await editor.locator('#ui-settings summary').click();
+    const options = editor.locator(
+        '#node-config-input-statusTimeFormat option',
+    );
+    // as the tray opens, then for each choice
+    await expect(options).toHaveText([/3:04/, /3:04:05/, /3:04:05[.,]006/]);
+
+    const hourCycle = editor.locator('#node-config-input-statusHourCycle');
+    await hourCycle.selectOption('h12');
+    await expect(options).toHaveText([/AM/, /AM/, /AM/]);
+    await hourCycle.selectOption('h23');
+    await expect(options).toHaveText([
+        /^03:04$/,
+        /^03:04:05$/,
+        /^03:04:05[.,]006$/,
+    ]);
+});
+
+test('config-server asks for hosts once, and again after a failure', async ({
+    editor,
+}) => {
+    const requests: string[] = [];
+    await editor.route('**/homeassistant/discover**', (route) => {
+        requests.push(route.request().url());
+        return requests.length === 1
+            ? route.fulfill({ status: 500 })
+            : route.fulfill({
+                  json: [{ label: 'Found', value: 'http://found:8123' }],
+              });
+    });
+    await openConfig(editor, configId);
+    const host = editor.locator('ha-ws-combobox#node-config-input-host');
+    const input = host.locator('input');
+
+    const type = async (text: string) => {
+        await input.focus();
+        await input.press('Control+A');
+        await input.pressSequentially(text);
+    };
+
+    await type('f');
+    await expect.poll(() => requests.length).toBe(1);
+    // the failure has reached the list before the next try
+    await expect(host).toContainText('Results: 0');
+    await type('fo');
+    await expect(host.getByRole('option', { name: 'Found' })).toBeVisible();
+    await type('fou');
+    await expect(host.getByRole('option', { name: 'Found' })).toBeVisible();
+
+    expect(requests).toHaveLength(2);
+    // jQuery's cache buster, from the server root (ticket 29)
+    expect(new URL(requests[1]).pathname).toBe('/homeassistant/discover');
+    expect(new URL(requests[1]).searchParams.get('_')).toMatch(/^\d+$/);
+});

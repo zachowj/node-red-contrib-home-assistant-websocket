@@ -1,6 +1,10 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
+import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { html } from '@ha-websocket/editor-components/template';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
@@ -11,6 +15,7 @@ import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -108,47 +113,52 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             />`;
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
 
-        // Handle mode change
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        const _self = this;
-        $('#node-input-mode').on('change', function (this: HTMLSelectElement) {
-            $('#node-input-inputs').val(
-                this.value === SentenceMode.Trigger ? 0 : 1,
-            );
-            const mode = $('#node-input-mode').val() as SentenceMode;
-            $('.sentence-trigger').toggle(mode === SentenceMode.Trigger);
-            $('.sentence-response').toggle(mode === SentenceMode.Response);
-            $('#node-input-response').typedInput({
-                types: [
-                    TypedInputTypes.String,
-                    TypedInputTypes.JSONata,
-                    TypedInputTypes.Message,
-                    TypedInputTypes.Flow,
-                    TypedInputTypes.Global,
-                ],
-                typeField: '#node-input-responseType',
-                // @ts-expect-error - DefinitelyTyped is wrong typedInput can take a object as a parameter
-                type: _self.responseType,
-            });
-        });
+        const responseRow = element<NRCompoundField>('sentence-response-row');
+        responseRow.label = i18n('ha-sentence.label.response');
+        const response = element<NRTypedInput>('node-input-response');
+        response.types = [
+            TypedInputTypes.String,
+            TypedInputTypes.JSONata,
+            TypedInputTypes.Message,
+            TypedInputTypes.Flow,
+            TypedInputTypes.Global,
+        ];
+        response.label = responseRow.label;
 
-        $('#node-input-triggerResponseType')
-            .on('change', function (this: HTMLSelectElement) {
-                const type = this.value as SentenceResponseType;
-                $('#node-input-responseTimeout')
-                    .parent()
-                    .toggle(type === SentenceResponseType.Dynamic);
-                $('#node-input-triggerResponse')
-                    .siblings('label')
-                    .text(
-                        i18n(
-                            type === SentenceResponseType.Fixed
-                                ? 'ha-sentence.label.response'
-                                : 'ha-sentence.label.fallback_response',
-                        ),
-                    );
-            })
-            .trigger('change');
+        onFieldChange<HTMLSelectElement>('#node-input-mode', ({ value }) => {
+            element<HTMLInputElement>('node-input-inputs').value =
+                value === SentenceMode.Trigger ? '0' : '1';
+        });
+        showRowsWhen(
+            '.sentence-trigger',
+            '#node-input-mode',
+            (mode) => mode === SentenceMode.Trigger,
+        );
+        showRowsWhen(
+            '.sentence-response',
+            '#node-input-mode',
+            (mode) => mode === SentenceMode.Response,
+        );
+
+        showRowsWhen(
+            '#sentence-timeout-row',
+            '#node-input-triggerResponseType',
+            (type) => type === SentenceResponseType.Dynamic,
+        );
+        const triggerResponseLabel = document.querySelector(
+            'label[for="node-input-triggerResponse"]',
+        )!;
+        onFieldChange<HTMLSelectElement>(
+            '#node-input-triggerResponseType',
+            ({ value }) => {
+                triggerResponseLabel.textContent = i18n(
+                    value === SentenceResponseType.Fixed
+                        ? 'ha-sentence.label.response'
+                        : 'ha-sentence.label.fallback_response',
+                );
+            },
+            { immediate: true },
+        );
 
         setOutputProperties('sentence-outputs', this.outputProperties, [
             TypedInputTypes.TriggerId,

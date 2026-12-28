@@ -15,6 +15,8 @@ import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { adminGet } from '../../editor/node-red/requests';
 import { formatDate } from '../../helpers/date';
 import { normalizeBaseUrl } from '../../helpers/url';
 import { isNodeRedEnvVar } from '../../helpers/utils';
@@ -63,8 +65,11 @@ const ConfigServerEditor: EditorNodeDef<
         heartbeatInterval: {
             value: 30,
             validate: function (v: string) {
+                const heartbeat = document.querySelector<HTMLInputElement>(
+                    '#node-config-input-heartbeat',
+                );
                 return (
-                    !$('#node-config-input-heartbeat').is(':checked') ||
+                    !heartbeat?.checked ||
                     (RED.validators.number()(v) && Number(v) >= 10)
                 );
             },
@@ -99,24 +104,14 @@ const ConfigServerEditor: EditorNodeDef<
         element<HaWsAccordionItem>('ui-settings').label = i18n(
             'config-server.label.ui_settings',
         );
-        const $addon = $('#node-config-input-addon');
-        const $host = $('#node-config-input-host');
         const hostInput = element<NRCombobox>('node-config-input-host');
         hostInput.label = i18n('config-server.label.base_url');
         let hostSuggestions: Promise<ListboxItem[]> | undefined;
         hostInput.search = async (query) => {
-            hostSuggestions ??= new Promise<ListboxItem[]>(
-                (resolve, reject) => {
-                    $.ajax({
-                        dataType: 'json',
-                        url: '/homeassistant/discover',
-                        cache: false,
-                    })
-                        .done((data: ListboxItem[]) => resolve(data))
-                        .fail((_xhr, status, error) =>
-                            reject(new Error(String(error || status))),
-                        );
-                },
+            // With a leading slash, and past the browser's cache (ticket 29)
+            hostSuggestions ??= adminGet<ListboxItem[]>(
+                '/homeassistant/discover',
+                { _: Date.now() },
             ).catch((error: unknown) => {
                 hostSuggestions = undefined;
                 throw error;
@@ -128,7 +123,8 @@ const ConfigServerEditor: EditorNodeDef<
         };
 
         if (this.rejectUnauthorizedCerts === false) {
-            $('#accept_unauthorized_certs').prop('checked', true);
+            element<HTMLInputElement>('accept_unauthorized_certs').checked =
+                true;
         }
 
         // Still need to check if host is hassio url for backward compatibility
@@ -136,60 +132,57 @@ const ConfigServerEditor: EditorNodeDef<
             'http://hassio/homeassistant',
             'http://supervisor/core',
         ];
-        if (addonBaseUrls.includes($host.val() as string)) {
-            $addon.prop('checked', true);
+        if (addonBaseUrls.includes(hostInput.value)) {
+            element<HTMLInputElement>('node-config-input-addon').checked = true;
         }
 
-        function updateAddon() {
-            $('#server-info').toggle(!$addon.prop('checked'));
-            $('.addon').toggle($addon.prop('checked'));
-        }
-        updateAddon();
-        $addon.on('click', function () {
-            updateAddon();
-        });
-
-        $('#node-config-input-heartbeat').on(
-            'change',
-            function (this: HTMLInputElement) {
-                $('#heartbeatIntervalRow').toggle(this.checked);
-            },
+        showRowsWhen(
+            '#server-info',
+            '#node-config-input-addon',
+            (addon) => !addon,
+        );
+        showRowsWhen('.addon', '#node-config-input-addon', Boolean);
+        showRowsWhen(
+            '#heartbeatIntervalRow',
+            '#node-config-input-heartbeat',
+            Boolean,
         );
 
-        $('#node-config-input-statusHourCycle')
-            .on('change', function () {
+        const timeFormat = element<HTMLSelectElement>(
+            'node-config-input-statusTimeFormat',
+        );
+        onFieldChange<HTMLSelectElement>(
+            '#node-config-input-statusHourCycle',
+            ({ value }) => {
                 const options: DateTimeFormatOptions = {
                     hour: 'numeric',
                     minute: 'numeric',
                 };
-                const value = $(this).val();
                 if (value && value !== 'default') {
                     options.hourCycle =
                         value as DateTimeFormatOptions['hourCycle'];
                 }
-                $('#node-config-input-statusTimeFormat')
-                    .children()
-                    .each(function () {
-                        const $this = $(this);
-                        switch ($this.val()) {
-                            case 'h:m:s':
-                                options.second = 'numeric';
-                                break;
-                            case 'h:m:s.ms':
-                                options.second = 'numeric';
-                                options.fractionalSecondDigits = 3;
-                                break;
-                            default:
-                                break;
-                        }
-                        const datetime = formatDate({
-                            date: new Date(2022, 1, 1, 3, 4, 5, 6),
-                            options,
-                        });
-                        $this.text(datetime);
+                // each format adds to the one before it
+                for (const option of timeFormat.options) {
+                    switch (option.value) {
+                        case 'h:m:s':
+                            options.second = 'numeric';
+                            break;
+                        case 'h:m:s.ms':
+                            options.second = 'numeric';
+                            options.fractionalSecondDigits = 3;
+                            break;
+                        default:
+                            break;
+                    }
+                    option.textContent = formatDate({
+                        date: new Date(2022, 1, 1, 3, 4, 5, 6),
+                        options,
                     });
-            })
-            .trigger('change');
+                }
+            },
+            { immediate: true },
+        );
 
         const haBooleanList =
             element<NREditableList<string>>('ha-boolean-list');
@@ -205,15 +198,19 @@ const ConfigServerEditor: EditorNodeDef<
                     update((event.target as HTMLInputElement).value)}
             />`;
         haBooleanList.value = [...(this.ha_boolean || [])];
-        $('#node-config-dialog-edit-form').addClass('ha-config-server-editor');
+        element('node-config-dialog-edit-form').classList.add(
+            'ha-config-server-editor',
+        );
     },
     oneditsave: function () {
-        const addon = $('#node-config-input-addon').is(':checked');
-        const $host = $('#node-config-input-host');
-        const hostname = normalizeBaseUrl($host.val() as string);
+        const addon = element<HTMLInputElement>(
+            'node-config-input-addon',
+        ).checked;
+        const host = element<NRCombobox>('node-config-input-host');
+        const hostname = normalizeBaseUrl(host.value);
         // Save the normalized base URL, a trailing slash breaks the connection
         if (hostname) {
-            $host.val(hostname);
+            host.value = hostname;
         }
         this.ha_boolean =
             element<NREditableList<string>>('ha-boolean-list').value;
@@ -230,9 +227,9 @@ const ConfigServerEditor: EditorNodeDef<
             }
 
             // Save the inverse of the checkbox
-            this.rejectUnauthorizedCerts = !$(
-                '#accept_unauthorized_certs',
-            ).prop('checked');
+            this.rejectUnauthorizedCerts = !element<HTMLInputElement>(
+                'accept_unauthorized_certs',
+            ).checked;
             this.connectionDelay = false;
         }
     },

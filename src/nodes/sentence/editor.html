@@ -47,24 +47,22 @@
     </select>
 </div>
 
-<div class="form-row sentence-response">
-    <label
-        for="node-input-response"
-        data-i18n="ha-sentence.label.response"
-    ></label>
-    <input type="text" id="node-input-response" style="width: 70%" />
-    <input type="hidden" id="node-input-responseType" />
-</div>
+<ha-ws-compound-field id="sentence-response-row" class="sentence-response">
+    <ha-ws-typed-input
+        id="node-input-response"
+        type-field="responseType"
+        style="flex: 1 1 0%"
+    ></ha-ws-typed-input>
+</ha-ws-compound-field>
+<input type="hidden" id="node-input-responseType" />
 
 <div class="form-row sentence-trigger">
-    <label
-        for="node-input-triggerResponse"
-        data-i18n="ha-sentence.label.response"
-    ></label>
+    <!-- The text depends on the response type, so the editor sets it -->
+    <label for="node-input-triggerResponse"></label>
     <input type="text" id="node-input-triggerResponse" placeholder="Done" />
 </div>
 
-<div class="form-row sentence-trigger">
+<div class="form-row sentence-trigger" id="sentence-timeout-row">
     <label
         for="node-input-responseTimeout"
         data-i18n="ha-sentence.label.timeout"
