@@ -18,9 +18,10 @@ import { SelectorType } from '../../common/const';
 import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
-import { i18n } from '../../editor/i18n';
+import { i18n, i18nPlain } from '../../editor/i18n';
 import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import { adminGet } from '../../editor/node-red/requests';
+import { notifyText } from '../../editor/notify';
 import { formatDate } from '../../helpers/date';
 import { normalizeBaseUrl } from '../../helpers/url';
 import { isNodeRedEnvVar } from '../../helpers/utils';
@@ -227,7 +228,11 @@ const ConfigServerEditor: EditorNodeDef<
             parser.href = hostname;
 
             if (hostname !== parser.origin && !isNodeRedEnvVar(hostname)) {
-                RED.notify('Invalid format of Base URL: ' + hostname);
+                notifyText(
+                    i18nPlain('config-server.error.invalid_base_url_format', {
+                        url: hostname,
+                    }),
+                );
             }
 
             // Save the inverse of the checkbox

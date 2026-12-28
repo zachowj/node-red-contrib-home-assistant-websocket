@@ -21,6 +21,12 @@
         "floor_registry": "Floor Property",
         "label_registry": "Label Property",
         "state_object": "Entity Property"
+      },
+      "operator": {
+        "does_not_contain": "does not contain",
+        "in_group": "in group",
+        "is_not_null": "is not null",
+        "is_null": "is null"
       }
     },
     "node": {

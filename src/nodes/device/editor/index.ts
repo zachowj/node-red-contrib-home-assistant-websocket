@@ -20,8 +20,9 @@ import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
-import { i18n } from '../../../editor/i18n';
+import { i18n, i18nPlain } from '../../../editor/i18n';
 import { onFieldChange } from '../../../editor/node-red/fields';
+import { notifyText } from '../../../editor/notify';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -440,7 +441,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             const vars = {
                 // Change {entity_name} to the friendly name of the entity
                 entity_name: (): string => {
-                    const unknown = '<unknown>';
+                    const unknown = `<${i18n('ha-device.label.unknown')}>`;
                     if (!event.entity_id) return unknown;
                     const serverId = serverField.value;
                     const entityRegistry = haData.getEntityFromRegistry(
@@ -479,8 +480,10 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                         const value = vars[key]();
                         desc = desc.replace(str, value);
                     } catch (e) {
-                        RED.notify(
-                            `Error fetaching translation device event: ${JSON.stringify(e)}`,
+                        notifyText(
+                            i18nPlain('ha-device.error.event_translation', {
+                                error: JSON.stringify(e),
+                            }),
                         );
                     }
                 }

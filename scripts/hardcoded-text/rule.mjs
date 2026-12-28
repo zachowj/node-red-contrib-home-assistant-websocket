@@ -168,6 +168,7 @@ export const createRule = (onText) => ({
                     check(HTML_NAME, second);
                 } else if (
                     method === 'createTextNode' ||
+                    method === 'notifyText' ||
                     (method === 'notify' &&
                         nameOf(node.callee.object) === 'RED')
                 ) {

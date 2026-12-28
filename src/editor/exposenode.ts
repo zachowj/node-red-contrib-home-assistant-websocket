@@ -6,6 +6,7 @@ import { prependAlert } from './alert';
 import { changeEvent, changes, getStore } from './data';
 import { findField, show } from './element';
 import { i18n } from './i18n';
+import { openInNewTab } from './links';
 import { initNoDataAlert } from './noDataAlert';
 import { onFieldChange, showRowsWhen } from './node-red/fields';
 import { HassNodeProperties } from './types';
@@ -236,11 +237,16 @@ export function setupAvailableCompanionWarning(minVersion: string) {
         let alert = document.getElementById('availableCompanionAlert');
         if (!alert) {
             alert = prependAlert('availableCompanionAlert');
-            alert.innerHTML = `
-                Available settings other than <code>bool</code>/<code>true</code> require the
-                <a href="https://github.com/zachowj/hass-node-red" target="_blank" rel="noopener noreferrer">
-                Node-RED custom integration version ${minVersion}+
-                <i class="fa fa-external-link external-link"></i></a>.`;
+            alert.innerHTML = i18n(
+                'home-assistant.ui.available_companion_alert',
+                { version: minVersion, url: REPOSITORY_URL },
+            );
+            alert.querySelectorAll('a').forEach((link) => {
+                openInNewTab(link);
+                const icon = document.createElement('i');
+                icon.className = 'fa fa-external-link external-link';
+                link.append(' ', icon);
+            });
         }
 
         alert.hidden = !isIntegrationLoaded() || companionOk;
@@ -378,13 +384,13 @@ const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
 const INSTALLATION_URL = `${DOCS_URL}/custom-integration/`;
 const DIAGNOSTICS_URL = `${DOCS_URL}/help/diagnostics.html`;
-export const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
+const REPOSITORY_URL = 'https://github.com/zachowj/hass-node-red';
+export const RELEASES_URL = `${REPOSITORY_URL}/releases`;
 
 function alertLink(url: string, textId: string): HTMLAnchorElement {
     const link = document.createElement('a');
     link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
+    openInNewTab(link);
     const icon = document.createElement('i');
     icon.className = 'fa fa-external-link external-link';
     link.append(

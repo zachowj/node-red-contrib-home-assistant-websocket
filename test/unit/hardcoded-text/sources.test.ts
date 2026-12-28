@@ -1,13 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { ALLOWED } from '../../../scripts/hardcoded-text/allowed.mjs';
 import { EXCEPTIONS } from '../../../scripts/hardcoded-text/exceptions.mjs';
 import { covers } from '../../../scripts/hardcoded-text/rule.mjs';
 import { findHardcodedText } from '../../../scripts/hardcoded-text/scan.mjs';
 
 type Found = { file: string; text: string };
 
-const listed = ALLOWED as {
+const listed = EXCEPTIONS as {
     file?: string;
     text?: string;
     pattern?: RegExp;
@@ -31,7 +30,7 @@ describe('hardcoded editor text', function () {
         expect(unlisted, 'use a locale.json string').toEqual([]);
     });
 
-    it('is still there for every entry of the lists', function () {
+    it('is still there for every exception', function () {
         const stale = listed.filter(
             (entry) =>
                 !found.some(({ file, text }) => covers(entry, file, text)),

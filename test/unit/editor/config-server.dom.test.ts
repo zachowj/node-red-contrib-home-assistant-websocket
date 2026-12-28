@@ -76,4 +76,26 @@ describe('server config editor', () => {
             { label: 'Home', value: 'http://ha.local:8123' },
         ]);
     });
+
+    it('says as text that the Base URL has an invalid format', () => {
+        const notify = vi.fn();
+        vi.stubGlobal('RED', {
+            _: (id: string, args?: Record<string, string>) =>
+                id.endsWith('.invalid_base_url_format')
+                    ? `Ungültig: ${args?.url}`
+                    : id,
+            validators: { number: () => () => true },
+            notify,
+        });
+        const host = document.getElementById(
+            'node-config-input-host',
+        ) as NRCombobox;
+        host.value = 'ha.local/<b>x</b>';
+
+        ConfigServerEditor.oneditsave!.call({} as never);
+
+        const message = notify.mock.calls[0][0] as HTMLElement;
+        expect(message.textContent).toBe(`Ungültig: ${host.value}`);
+        expect(message.querySelector('b')).toBeNull();
+    });
 });

@@ -15,6 +15,11 @@ export const EXCEPTIONS = [
     { text: 'Home Assistant', reason: 'product name' },
     { text: 'ISO 8601', reason: 'name of a standard' },
     {
+        file: 'packages/editor-components/src/components/HaDeviceFields/HaDeviceFields.ts',
+        text: '[Device Node] Unknown extra type: ${}',
+        reason: 'title of a GitHub issue, which maintainers read',
+    },
+    {
         file: 'src/editor/output-value-types.ts',
         text: 'config.',
         reason: 'name of the node config object',
@@ -38,16 +43,6 @@ export const EXCEPTIONS = [
         file: 'src/nodes/api/editor.ts',
         pattern: /^(home-assistant|ha-api)(\.\w+)+$/,
         reason: 'translation key, translated where the label is set',
-    },
-    {
-        file: 'src/editor/exposenode.ts',
-        text: 'bool',
-        reason: 'name of a value type, in <code>',
-    },
-    {
-        file: 'src/editor/exposenode.ts',
-        text: 'true',
-        reason: 'value, in <code>',
     },
     {
         file: 'src/nodes/action/editor.html',

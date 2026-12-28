@@ -25,7 +25,7 @@ const prevEntity = {
 };
 const haBoolean = {
     value: 'habool',
-    label: 'Home Assistant State Boolean',
+    label: i18n('trigger-state.label.ha_state_boolean'),
     hasValue: false,
 };
 

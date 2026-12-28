@@ -32,7 +32,14 @@ beforeEach(async () => {
     vi.resetModules();
     Object.assign(globalThis, {
         $: jQuery,
-        RED: { _: (id: string) => id, nodes: { node: () => undefined } },
+        RED: {
+            // the message that has markup is read from its translation
+            _: (id: string, args?: Record<string, string>) =>
+                id.endsWith('.available_companion_alert')
+                    ? `Ab <a href="${args?.url}">Version ${args?.version}+</a>: nicht <code>bool</code>.`
+                    : id,
+            nodes: { node: () => undefined },
+        },
     });
     exposeNode = await import('../../../src/editor/exposenode');
     const { updateEntities } = await import('../../../src/editor/data');
@@ -68,7 +75,7 @@ describe('banners', () => {
         )!;
         expect(alert.hidden).toBe(false);
         expect(alert.textContent?.replace(/\s+/g, ' ').trim()).toBe(
-            'Available settings other than bool/true require the Node-RED custom integration version 5.0.0+ .',
+            'Ab Version 5.0.0+ : nicht bool.',
         );
         expect(links(alert)).toEqual([
             newTab('https://github.com/zachowj/hass-node-red'),

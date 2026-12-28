@@ -102,6 +102,7 @@ tester.run('no-hardcoded-text', rule as any, {
             errors: found('Close'),
         },
         { code: "RED.notify('Bad URL: ' + host);", errors: found('Bad URL:') },
+        { code: "notifyText('Sure');", errors: found('Sure') },
         {
             code: "new Option('Pick one', ''); document.createTextNode('Hi');",
             errors: found('Pick one', 'Hi'),

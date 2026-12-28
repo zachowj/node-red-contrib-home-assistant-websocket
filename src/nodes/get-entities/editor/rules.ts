@@ -13,6 +13,12 @@ import { Rule } from '../types';
 
 type Operators = [ComparatorType, string][];
 
+const comparator = (name: string) =>
+    i18n(`editor-components.common.comparator.${name}`);
+const inList = comparator('in');
+const notInList = comparator('not_in');
+const startsWith = comparator('starts_with');
+
 const entityOperators: Operators = [
     [ComparatorType.Is, '=='],
     [ComparatorType.IsNot, '!='],
@@ -20,22 +26,28 @@ const entityOperators: Operators = [
     [ComparatorType.IsLessThanOrEqual, '<='],
     [ComparatorType.IsGreaterThan, '>'],
     [ComparatorType.IsGreaterThanOrEqual, '>='],
-    [ComparatorType.Includes, 'in'],
-    [ComparatorType.DoesNotInclude, 'not in'],
-    [ComparatorType.StartsWith, 'starts with'],
-    [ComparatorType.InGroup, 'in group'],
-    [ComparatorType.JSONata, 'JSONata'],
+    [ComparatorType.Includes, inList],
+    [ComparatorType.DoesNotInclude, notInList],
+    [ComparatorType.StartsWith, startsWith],
+    [ComparatorType.InGroup, i18n('ha-get-entities.label.operator.in_group')],
+    [ComparatorType.JSONata, i18n('editor-components.common.jsonata')],
 ];
 const registryOperators: Operators = [
     [ComparatorType.Is, '=='],
     [ComparatorType.IsNot, '!='],
-    [ComparatorType.Contains, 'contains'],
-    [ComparatorType.DoesNotContain, 'does not contain'],
-    [ComparatorType.Includes, 'in'],
-    [ComparatorType.DoesNotInclude, 'not in'],
-    [ComparatorType.StartsWith, 'starts with'],
-    [ComparatorType.IsNull, 'is null'],
-    [ComparatorType.IsNotNull, 'is not null'],
+    [ComparatorType.Contains, comparator('contains')],
+    [
+        ComparatorType.DoesNotContain,
+        i18n('ha-get-entities.label.operator.does_not_contain'),
+    ],
+    [ComparatorType.Includes, inList],
+    [ComparatorType.DoesNotInclude, notInList],
+    [ComparatorType.StartsWith, startsWith],
+    [ComparatorType.IsNull, i18n('ha-get-entities.label.operator.is_null')],
+    [
+        ComparatorType.IsNotNull,
+        i18n('ha-get-entities.label.operator.is_not_null'),
+    ],
 ];
 
 /**

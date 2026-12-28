@@ -25,17 +25,7 @@ export default defineConfig([
             ],
         },
     },
-    hardcodedText({
-        files: ['src/**/*.ts'],
-        // no user sees these
-        ignores: [
-            '**/*.{spec,stories}.ts',
-            '**/*.d.ts',
-            'src/test-helpers/**',
-            'src/utils/field-kind-samples.ts',
-            'src/components/ConditionsEditorDemo/**',
-        ],
-    }),
+    hardcodedText({ inPackage: true }),
     {
         files: ['**/*.spec.ts', '**/*.stories.ts', 'src/test-helpers/**'],
         rules: { 'no-console': 'off' },

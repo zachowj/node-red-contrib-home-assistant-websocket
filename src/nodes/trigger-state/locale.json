@@ -19,6 +19,7 @@
         "if_state": "if state"
       },
       "custom_outputs": "Custom outputs",
+      "ha_state_boolean": "Home Assistant State Boolean",
       "message": "Message",
       "message_value": "Message value",
       "message_value_option": {

@@ -169,14 +169,7 @@ export default defineConfig([
     },
     // Editor text comes from the locale files. The package has its own block,
     // and test/unit/hardcoded-text/ checks the node HTML
-    hardcodedText({
-        files: [
-            'src/editor.ts',
-            'src/editor/**/*.ts',
-            'src/nodes/**/editor.ts',
-            'src/nodes/**/editor/**/*.ts',
-        ],
-    }),
+    hardcodedText(),
     {
         files: ['**/*.js'],
         rules: {

@@ -6,28 +6,11 @@ import { Linter } from 'eslint';
 import fastGlob from 'fast-glob';
 import tseslint from 'typescript-eslint';
 
+import { EDITOR_FILES, NOT_SHIPPED } from './eslint.mjs';
 import { findHtmlText } from './html.mjs';
 import { createRule } from './rule.mjs';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
-
-/** The TypeScript the lint rule covers, relative to the repo root */
-export const EDITOR_FILES = [
-    'src/editor.ts',
-    'src/editor/**/*.ts',
-    'src/nodes/**/editor.ts',
-    'src/nodes/**/editor/**/*.ts',
-    'packages/editor-components/src/**/*.ts',
-];
-
-/** Files in those folders that no user sees */
-export const NOT_SHIPPED = [
-    '**/*.{spec,stories}.ts',
-    '**/*.d.ts',
-    'packages/editor-components/src/test-helpers/**',
-    'packages/editor-components/src/utils/field-kind-samples.ts',
-    'packages/editor-components/src/components/ConditionsEditorDemo/**',
-];
 
 const list = (patterns, ignore) =>
     fastGlob(patterns, { cwd: root, ignore }).then((files) => files.sort());

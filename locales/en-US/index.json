@@ -349,6 +349,8 @@
       "waiting_until": "waiting until __date__"
     },
     "ui": {
+      "available_companion_alert": "Available settings other than <code>bool</code>/<code>true</code> require the <a href=\"__url__\">Node-RED custom integration version __version__+</a>.",
+      "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
       "integration_alert": {
         "diagnostics_link": "Include diagnostics when asking for help",
         "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
@@ -398,6 +400,27 @@
           "number": "as number",
           "string": "as string"
         }
+      },
+      "output_value": {
+        "attributes": "attributes",
+        "calendar_item": "calendar item",
+        "device_id": "device id",
+        "entity": "entity",
+        "entity_id": "entity id",
+        "entity_state": "entity state",
+        "event_data": "event data",
+        "headers": "headers",
+        "params": "params",
+        "previous_entity": "previous entity",
+        "previous_value": "previous value",
+        "received_data": "received data",
+        "results": "results",
+        "sent_data": "sent data",
+        "tag_id": "tag id",
+        "time_since_changed_ms": "time since changed (ms)",
+        "timed_out": "timed out",
+        "trigger_id": "trigger id",
+        "value": "value"
       }
     },
     "sidebar": {
@@ -564,6 +587,7 @@
     "error": {
       "empty_base_url": "Home Assistant base URL needs to be set",
       "invalid_base_url": "Invalid base URL for Home Assistant: [__url__]",
+      "invalid_base_url_format": "Invalid format of Base URL: __url__",
       "invalid_entity_config": "Invalid entity config",
       "invalid_protocol": "Home Assistant base URL needs to begin with http:// or https://",
       "invalid_server_config": "Invalid server config",
@@ -616,6 +640,9 @@
       "ui_settings": "UI Settings",
       "using_add_on": "Using the Home Assistant Add-on",
       "year": "Year"
+    },
+    "placeholder": {
+      "access_token": "access token"
     }
   },
   "api-current-state": {
@@ -641,6 +668,7 @@
   "ha-device": {
     "error": {
       "failed_to_fetch_capabilities": "Failed to fetch capabilities for device: __event__",
+      "event_translation": "Error fetching translation for a device event: __error__",
       "failed_to_fetch_actions": "Failed to fetch actions.",
       "invalid_device_config": "Invalid config for device trigger",
       "invalid_device_type": "Invalid device type: __type__",
@@ -651,7 +679,8 @@
       "action": "Action",
       "no_actions": "No actions",
       "no_triggers": "No triggers",
-      "trigger": "Trigger"
+      "trigger": "Trigger",
+      "unknown": "unknown"
     },
     "node": {
       "name": "device",
@@ -911,6 +940,12 @@
         "floor_registry": "Floor Property",
         "label_registry": "Label Property",
         "state_object": "Entity Property"
+      },
+      "operator": {
+        "does_not_contain": "does not contain",
+        "in_group": "in group",
+        "is_not_null": "is not null",
+        "is_null": "is null"
       }
     },
     "node": {
@@ -1021,6 +1056,9 @@
     },
     "node": {
       "name": "sentence"
+    },
+    "placeholder": {
+      "response": "Done"
     }
   },
   "ha-switch": {
@@ -1123,6 +1161,7 @@
         "if_state": "if state"
       },
       "custom_outputs": "Custom outputs",
+      "ha_state_boolean": "Home Assistant State Boolean",
       "message": "Message",
       "message_value": "Message value",
       "message_value_option": {

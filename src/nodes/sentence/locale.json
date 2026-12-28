@@ -20,6 +20,9 @@
     },
     "node": {
       "name": "sentence"
+    },
+    "placeholder": {
+      "response": "Done"
     }
   }
 }
