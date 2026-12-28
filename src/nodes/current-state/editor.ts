@@ -73,9 +73,14 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     outputs: 1,
     outputLabels: conditionsOutputLabels,
     icon: 'ha-current-state.svg',
-    paletteLabel: 'current state',
+    paletteLabel: () => i18n('api-current-state.node.name'),
     label: function () {
-        return this.name || `current_state: ${this.entity_id}`;
+        return (
+            this.name ||
+            i18n('api-current-state.node.default_name', {
+                entityId: String(this.entity_id),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -124,7 +129,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         });
         entity.serverId = haServer.getSelectedServerId();
         conditions.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('api-current-state.label.entity_id');
+        entity.label = i18n('home-assistant.common.entity_id');
 
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,
@@ -133,7 +138,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         });
 
         const forRow = element<NRCompoundField>('for-row');
-        forRow.label = i18n('api-current-state.label.for');
+        forRow.label = i18n('home-assistant.common.for');
         const forInput = element<NRTypedInput>('node-input-for');
         forInput.types = [
             TypedInputTypes.Number,

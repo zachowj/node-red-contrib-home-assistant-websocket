@@ -1,4 +1,5 @@
 import { COMPANION_MIN_VERSION_INPUT_ENTITY } from '../../const';
+import { RED } from '../../globals';
 import { companionSupportsInputEntity } from '../../helpers/entityAvailable';
 import { HaEvent } from '../../homeAssistant';
 import InputError from '../errors/InputError';
@@ -38,14 +39,18 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
                 this.#checkVersion(evt.version, 'value_change'),
             ).catch((err) => {
                 this.entityConfigNode.error(
-                    `Error storing value. Error Message: ${getErrorData(err).error.message}`,
+                    RED._('home-assistant.error.storing_value', {
+                        error: getErrorData(err).error.message,
+                    }),
                 );
             });
         } else {
             // Older companions show the value once it's sent back
             this.updateValue(value).catch((err) => {
                 this.entityConfigNode.error(
-                    `Error updating entity. Error Message: ${getErrorData(err).error.message}`,
+                    RED._('home-assistant.error.updating_entity', {
+                        error: getErrorData(err).error.message,
+                    }),
                 );
             });
         }
@@ -64,13 +69,17 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
         const version = this.#checkVersion(evt.version, 'entity_sync');
         if (!entry || version === undefined) {
             this.entityConfigNode.error(
-                `Ignoring entity_sync without a state and version: ${JSON.stringify(evt)}`,
+                RED._('home-assistant.error.entity_sync_incomplete', {
+                    event: JSON.stringify(evt),
+                }),
             );
             return;
         }
         this.#storeValue(entry.value, version).catch((err) => {
             this.entityConfigNode.error(
-                `Error storing value. Error Message: ${getErrorData(err).error.message}`,
+                RED._('home-assistant.error.storing_value', {
+                    error: getErrorData(err).error.message,
+                }),
             );
         });
     }
@@ -165,7 +174,10 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
             return version as number;
         }
         this.entityConfigNode.error(
-            `Home Assistant sent ${source} without a valid value version: ${JSON.stringify(version)}`,
+            RED._('home-assistant.error.invalid_value_version', {
+                source,
+                version: String(JSON.stringify(version)),
+            }),
         );
         return undefined;
     }

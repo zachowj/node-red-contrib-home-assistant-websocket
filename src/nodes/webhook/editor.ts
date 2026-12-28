@@ -10,6 +10,7 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
@@ -74,9 +75,9 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
     outputs: 1,
     outputLabels: '',
     icon: 'ha-webhook.svg',
-    paletteLabel: 'webhook',
+    paletteLabel: () => i18n('ha-webhook.node.name'),
     label: function () {
-        return this.name || `webhook`;
+        return this.name || i18n('ha-webhook.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

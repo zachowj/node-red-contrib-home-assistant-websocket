@@ -2,11 +2,14 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]ha-api.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
-    <label for="node-input-server" data-i18n="ha-api.label.server"></label>
+    <label
+        for="node-input-server"
+        data-i18n="home-assistant.common.server"
+    ></label>
     <input type="text" id="node-input-server" />
 </div>
 
@@ -26,12 +29,21 @@
     class="http"
     data-i18n="[label]ha-api.label.method"
 >
-    <option value="get" data-i18n="ha-api.label.method_option.get"></option>
-    <option value="post" data-i18n="ha-api.label.method_option.post"></option>
-    <option value="put" data-i18n="ha-api.label.method_option.put"></option>
+    <option
+        value="get"
+        data-i18n="home-assistant.common.method_option.get"
+    ></option>
+    <option
+        value="post"
+        data-i18n="home-assistant.common.method_option.post"
+    ></option>
+    <option
+        value="put"
+        data-i18n="home-assistant.common.method_option.put"
+    ></option>
     <option
         value="delete"
-        data-i18n="ha-api.label.method_option.delete"
+        data-i18n="home-assistant.common.method_option.delete"
     ></option>
 </ha-ws-select-field>
 
@@ -78,5 +90,5 @@
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-debugenabled"
-    data-i18n="[label]ha-api.label.show_debug"
+    data-i18n="[label]home-assistant.common.show_debug"
 ></ha-ws-checkbox>

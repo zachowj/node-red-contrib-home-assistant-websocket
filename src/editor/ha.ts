@@ -2,6 +2,8 @@ import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 
 import { EditorNodeInstance } from 'node-red';
 
+import { i18n } from './i18n';
+import { openInNewTab } from './links';
 import { HassNodeProperties } from './types';
 import { isCurrentVersion, versionCheckOnEditPrepare } from './version';
 
@@ -36,19 +38,11 @@ const repositoryUrl =
 const betaWarning = (id: number) => {
     const alert = document.createElement('ha-ws-alert');
     alert.type = 'warning';
-    alert.innerHTML = `
-        Beta version: Config should be stable and hopefully not too many bugs.
-        <br />
-        Found an issue? Post it in
-        <a href="${repositoryUrl}/issues" target="_blank" rel="noreferrer">
-            issues
-        </a>
-        . Have questions or comments? Post them
-        <a href="${repositoryUrl}/discussions/${id}" target="_blank" rel="noreferrer">
-            here
-        </a>
-        .
-    `;
+    alert.innerHTML = i18n('home-assistant.ui.beta_warning', {
+        issuesUrl: `${repositoryUrl}/issues`,
+        discussionUrl: `${repositoryUrl}/discussions/${id}`,
+    });
+    alert.querySelectorAll('a').forEach(openInNewTab);
 
     return alert;
 };

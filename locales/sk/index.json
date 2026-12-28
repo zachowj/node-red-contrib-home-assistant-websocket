@@ -1,0 +1,1260 @@
+{
+  "editor-components": {
+    "menu": {
+      "addCast": "Pridať pretypovanie",
+      "copy": "Kopírovať",
+      "cut": "Vystrihnúť",
+      "delete": "Odstrániť",
+      "deleteAll": "Odstrániť všetko",
+      "duplicate": "Duplikovať",
+      "more": "Ďalšie možnosti",
+      "paste": "Prilepiť",
+      "pasteUnsupported": "Tento uzol to nepodporuje"
+    },
+    "list": {
+      "dragHandle": "Potiahnutím zmeníte poradie, alebo stlačte Alt+Hore či Alt+Dole",
+      "empty": "Žiadne položky",
+      "moved": "Presunuté na pozíciu __position__ z __count__"
+    },
+    "outputProperties": {
+      "title": "Výstupné vlastnosti"
+    },
+    "picker": {
+      "clear": "Vymazať",
+      "copy": "Kopírovať ID",
+      "empty": "Nie sú dostupné žiadne položky.",
+      "name": "Výber",
+      "notFound": "na tomto serveri nenájdené",
+      "remove": "Odstrániť __name__",
+      "search": "Hľadať",
+      "use": "Použiť „__value__“"
+    },
+    "combobox": {
+      "failed": "Vyhľadávanie zlyhalo"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (nedostupné)",
+      "expand": "Rozbaliť editor",
+      "editCredential": "Upraviť prihlasovací údaj",
+      "showPassword": "Zobraziť heslo",
+      "hidePassword": "Skryť heslo",
+      "type": {
+        "json": "JSON",
+        "re": "regulárny výraz",
+        "date": "časová pečiatka",
+        "jsonata": "výraz",
+        "bin": "buffer",
+        "cred": "prihlasovací údaj",
+        "node": "uzol",
+        "conf-types": "konfiguračný uzol"
+      },
+      "date": {
+        "ms": "milisekundy od začiatku epochy",
+        "object": "JavaScript objekt Date"
+      },
+      "error": {
+        "number": "Neplatné číslo",
+        "json": "Neplatný JSON",
+        "property": "Neplatný výraz vlastnosti",
+        "format": "Neplatný formát",
+        "value": "Neplatná hodnota"
+      }
+    },
+    "targets": {
+      "addMenu": "Pridať cieľ",
+      "menuEmpty": "Pre túto akciu nie sú dostupné žiadne ciele",
+      "matches": "Zodpovedajúce entity: __count__",
+      "noMatches": "Žiadne zhody nenájdené"
+    },
+    "conditions": {
+      "addCondition": "+ Pridať podmienku",
+      "addGroup": "+ Pridať skupinu",
+      "addValue": "+ Pridať hodnotu",
+      "cast": {
+        "raw": "žiadne",
+        "ha_boolean": "HA boolean"
+      },
+      "dragToMove": "Potiahnutím presuniete",
+      "empty": "Žiadne podmienky. Nižšie pridajte podmienku alebo skupinu.",
+      "field": {
+        "cast": "Pretypovanie",
+        "expression": "Výraz",
+        "values": "Hodnoty"
+      },
+      "group": {
+        "and": "A",
+        "not": "NIE",
+        "operator": "Operátor skupiny",
+        "or": "ALEBO"
+      },
+      "removeValue": "Odstrániť hodnotu",
+      "type": {
+        "context": "Kontext",
+        "entity": "Stav entity"
+      }
+    },
+    "fieldForm": {
+      "include": "Zahrnúť __name__",
+      "requiredMark": "(povinné)",
+      "unsupported": "Aktuálne ciele to nepodporujú",
+      "setInData": "Nastavené v Dátach",
+      "problem": {
+        "value": "Odosiela __value__, čo toto pole nedokáže zobraziť. Zmeňte pole, aby ste hodnotu nahradili, alebo ho odškrtnite, aby sa prestala odosielať.",
+        "valueRequired": "Odosiela __value__, čo toto pole nedokáže zobraziť. Zmeňte pole, aby ste hodnotu nahradili.",
+        "text": "Odosiela __value__ ako text, nie ako zoznam. Zmeňte pole, aby ste hodnotu nahradili, alebo ho odškrtnite, aby sa prestala odosielať.",
+        "textRequired": "Odosiela __value__ ako text, nie ako zoznam. Zmeňte pole, aby ste hodnotu nahradili.",
+        "number": "Odosiela __value__ ako číslo, nie ako text. Zmeňte pole, aby ste hodnotu nahradili, alebo ho odškrtnite, aby sa prestala odosielať.",
+        "numberRequired": "Odosiela __value__ ako číslo, nie ako text. Zmeňte pole, aby ste hodnotu nahradili.",
+        "boolean": "Odosiela __value__ ako boolean, nie ako text. Zmeňte pole, aby ste hodnotu nahradili, alebo ho odškrtnite, aby sa prestala odosielať.",
+        "booleanRequired": "Odosiela __value__ ako boolean, nie ako text. Zmeňte pole, aby ste hodnotu nahradili.",
+        "color": "Odosiela __value__, čo nie je farba RGB. Zmeňte pole, aby ste hodnotu nahradili, alebo ho odškrtnite, aby sa prestala odosielať.",
+        "colorRequired": "Odosiela __value__, čo nie je farba RGB. Zmeňte pole, aby ste hodnotu nahradili.",
+        "fixed": "Odosiela __value__, čo toto pole nedokáže zobraziť. Odškrtnite ho, aby sa prestala odosielať, alebo vyberte iný zdroj, ktorý hodnotu nahradí.",
+        "fixedRequired": "Odosiela __value__, čo toto pole nedokáže zobraziť. Vyberte iný zdroj, ktorý hodnotu nahradí.",
+        "range": "Home Assistant môže odmietnuť hodnotu mimo povoleného rozsahu",
+        "negative": "Home Assistant tu môže odmietnuť záporné trvanie",
+        "option": "Home Assistant môže odmietnuť hodnotu, ktorá nie je medzi možnosťami",
+        "structured": "Neplatný JSON: opravte ho, inak Home Assistant dostane tento text tak, ako je",
+        "mediaId": "Home Assistant môže odmietnuť médium bez ID obsahu",
+        "mediaType": "Home Assistant môže odmietnuť médium bez typu obsahu"
+      },
+      "mediaReadOnly": "Túto hodnotu tu nemožno upraviť a odošle sa tak, ako je",
+      "unit": {
+        "label": "Jednotka"
+      },
+      "mediaContentId": "ID mediálneho obsahu",
+      "mediaContentType": "Typ mediálneho obsahu",
+      "durationAmount": "Množstvo",
+      "durationMixed": "Uložené ako __value__. Zadaním množstva hodnotu nahradíte.",
+      "colorPicker": "Vyberte farbu",
+      "source": {
+        "label": "Zdroj",
+        "value": "Pevná hodnota",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "Pridať",
+      "addKind": {
+        "area": "Pridať oblasť",
+        "device": "Pridať zariadenie",
+        "entity": "Pridať entitu",
+        "floor": "Pridať poschodie",
+        "label": "Pridať štítok",
+        "regex": "Pridať regulárny výraz",
+        "substring": "Pridať podreťazec"
+      },
+      "boolean": "boolean",
+      "cancel": "Zrušiť",
+      "comparator": {
+        "between": "medzi",
+        "contains": "obsahuje",
+        "ends_with": "končí na",
+        "gt": "väčšie ako",
+        "gte": "väčšie alebo rovné",
+        "in": "v",
+        "is": "je",
+        "is_false": "je nepravda",
+        "is_not": "nie je",
+        "is_true": "je pravda",
+        "lt": "menšie ako",
+        "lte": "menšie alebo rovné",
+        "not_in": "nie je v",
+        "regex": "regulárny výraz",
+        "starts_with": "začína na"
+      },
+      "days": "dni",
+      "done": "Hotovo",
+      "env": "premenná prostredia",
+      "hours": "hodiny",
+      "invalidExpression": "Neplatný výraz",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "Oblasť",
+        "device": "Zariadenie",
+        "entity": "Entita",
+        "floor": "Poschodie",
+        "label": "Štítok",
+        "regex": "Regulárny výraz",
+        "substring": "Podreťazec"
+      },
+      "milliseconds": "milisekundy",
+      "minutes": "minúty",
+      "number": "číslo",
+      "operator": "Operátor",
+      "property": "Vlastnosť",
+      "remove": "Odstrániť",
+      "required": "Povinné",
+      "results": "Výsledky: __count__",
+      "seconds": "sekundy",
+      "string": "reťazec",
+      "value": "Hodnota"
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "attribute": "Atribút: __error__",
+      "cannot_connect": "Nie je možné pripojiť sa k serveru Home Assistant",
+      "client_not_connected": "Klient nie je pripojený",
+      "companion_version_required": "Dostupnosť vyžaduje Node-RED Companion __min_version__ alebo novší (pripojený: __version__). Aktualizujte integráciu, alebo nastavte Dostupné na konštantu true.",
+      "condition_entity_not_found": "Entita podmienky __entity_id__ nebola nájdená",
+      "connection_lost": "spojenie stratené",
+      "custom_output": "Chyba vlastného výstupu (__type__:__property__): __error__",
+      "custom_output_value_type": "Chyba vlastného výstupu (__type__:__property__): „__value_type__“ nie je pre tento uzol dostupné",
+      "entity_not_in_cache": "Entitu sa nepodarilo nájsť vo vyrovnávacej pamäti pre entityId: __entity_id__",
+      "entity_required": "Je potrebná entita",
+      "entity_sync_incomplete": "Ignoruje sa entity_sync bez stavu a verzie: __event__",
+      "ha_version_not_supported": "Verzia Home Assistant __version__ nie je podporovaná, prosím, aktualizujte na __min_version__ alebo vyššiu",
+      "hass_host_required": "Základná URL nie je nastavená v konfigurácii servera",
+      "integration_not_installed": "Aby tento uzol fungoval správne, musí byť v Home Assistant nainštalovaná vlastná integrácia Node-RED.",
+      "integration_not_loaded": "Integrácia nie je načítaná",
+      "invalid_auth": "Neplatný prístupový token pre WebSocket",
+      "invalid_available": "Hodnota dostupnosti „__value__“ je neplatná; očakáva sa boolean (true/false, yes/no, on/off, enable/disable, 0/1)",
+      "invalid_for_value": "Neplatná hodnota pre trvanie: __value__",
+      "invalid_regex": "Neplatný regulárny výraz: __regex__",
+      "invalid_value_version": "Home Assistant odoslal __source__ bez platnej verzie hodnoty: __version__",
+      "mode_not_supported": "Režim nie je podporovaný",
+      "pattern_not_matched": "Vzor sa nezhoduje",
+      "registering_entity": "Chyba pri registrácii entity. Chybová správa: __error__",
+      "rejected_saved_state": "Home Assistant odmietol uložený stav, registrácia prebieha bez neho: __error__",
+      "removing_device": "Chyba pri odstraňovaní zariadenia. Chybová správa: __error__",
+      "request_connection_lost": "Spojenie bolo stratené",
+      "sending_saved_state": "Chyba pri odosielaní uloženého stavu. Chybová správa: __error__",
+      "state_not_finite": "Stav __value__ nie je konečné číslo",
+      "storing_value": "Chyba pri ukladaní hodnoty. Chybová správa: __error__",
+      "too_old_for_availability": "Vlastná integrácia Node-RED je príliš stará na nastavovanie dostupnosti, registrácia prebieha bez uloženej hodnoty dostupnosti",
+      "unrecognized_error": "Neznáma chyba: __error__",
+      "unregistering_entity": "Chyba pri rušení registrácie entity. Chybová správa: __error__",
+      "updating_entity": "Chyba pri aktualizácii entity. Chybová správa: __error__",
+      "updating_entity_failed": "Chyba pri aktualizácii entity. __error__",
+      "user_not_admin": "Používateľ musí mať administrátorské oprávnenia v Home Assistant"
+    },
+    "route_error": {
+      "change_context_store": "Nie je možné zmeniť úložisko kontextu",
+      "invalid_context_store": "Neplatné úložisko kontextu",
+      "invalid_event": "Neplatná udalosť",
+      "save_hidden_issue": "Nie je možné uložiť skrytý problém",
+      "storage_migration": "Nie je možné potvrdiť migráciu úložiska"
+    },
+    "common": {
+      "attribute_key": "Kľúč atribútu",
+      "available": "Dostupné",
+      "block_input_overrides": "Blokovať prepísanie vstupu",
+      "close": "Zavrieť",
+      "data": "Dáta",
+      "enable_input": "Povoliť vstup",
+      "entities": "Entity",
+      "entity_config": "Konfigurácia entity",
+      "entity_id": "ID entity",
+      "event": "Udalosť",
+      "for": "Po dobu",
+      "for_units": "Jednotky trvania",
+      "input_override": "Prepísanie vstupu",
+      "input_override_option": {
+        "allow": "povoliť",
+        "block": "blokovať",
+        "merge": "zlúčiť"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "Režim",
+      "mode_option": {
+        "get": "získať hodnotu",
+        "listen": "počúvať zmeny",
+        "set": "nastaviť hodnotu"
+      },
+      "name": "Názov",
+      "offset": "Posun",
+      "offset_units": "Jednotky posunu",
+      "output_location": "Umiestnenie výstupu",
+      "output_on_connect": "Výstup pri pripojení",
+      "output_type_option": {
+        "array": "pole",
+        "split": "rozdeliť"
+      },
+      "server": "Server",
+      "show_debug": "Zobraziť ladacie informácie",
+      "state": "Stav",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "Ciele",
+      "timeout": "Časový limit",
+      "type": "Typ"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "Zariadenie __device_id__ nebolo nájdené",
+        "entity_id_target_data": "ID entity '__entity_id__' by pre vybranú akciu malo byť v dátach, nie v cieľoch. Ak akcia prijíma jedinú entitu, volanie zlyhá.",
+        "entity_not_found": "Entita __entity_id__ nebola nájdená",
+        "failed_to_hide": "Nepodarilo sa skryť problém __issue_id__",
+        "failed_to_show": "Nepodarilo sa zobraziť problémy uzla __node_id__",
+        "invalid_action": "Akcia __action__ nebola nájdená",
+        "issue_hidden": "Problém __issue_id__ skrytý",
+        "issues_shown": "Problémy uzla __node_id__ sa opäť zobrazujú",
+        "no_response": "Žiadna odpoveď zo servera",
+        "tag_not_found": "Značka __tag_id__ nebola nájdená",
+        "target_area_not_found": "Cieľová oblasť __area_id__ nebola nájdená",
+        "target_device_not_found": "Cieľové zariadenie __device_id__ nebolo nájdené",
+        "target_entity_not_found": "Cieľová entita __entity_id__ nebola nájdená",
+        "target_floor_not_found": "Cieľové poschodie __floor_id__ nebolo nájdené",
+        "target_label_not_found": "Cieľový štítok __label_id__ nebol nájdený",
+        "tooltip_description": "Uzly Home Assistant s problémami",
+        "unexpected": "Neočekávaná chyba (__status__) __message__",
+        "zone_not_found": "Zóna __zone_id__ nebola nájdená"
+      }
+    },
+    "status": {
+      "companion_version": "verzia Companion",
+      "connected": "pripojené",
+      "connecting": "pripájanie",
+      "disabled": "DEAKTIVOVANÉ",
+      "disconnected": "odpojené",
+      "error": "chyba",
+      "error_registering": "chyba pri registrácii",
+      "failed": "zlyhalo",
+      "invalid_input": "neplatný vstup",
+      "jsonata_error": "chyba JSONata",
+      "no_connection": "žiadne spojenie",
+      "no_results": "žiadne výsledky",
+      "not_found": "nenájdené",
+      "off": "vypnuté",
+      "on": "zapnuté",
+      "pressed": "stlačené",
+      "received": "prijaté",
+      "registered": "registrované",
+      "running": "beží",
+      "saved_not_sent": "uložené, neodoslané",
+      "sending": "odosielanie",
+      "state_change": "zmena stavu",
+      "success": "úspech",
+      "triggered": "spustené",
+      "unavailable": "nedostupné",
+      "updated": "aktualizované",
+      "validation_error": "chyba validácie",
+      "waiting_for_integration": "čaká sa na integráciu (vo fronte: __count__)",
+      "waiting_milliseconds": "čaká sa __time__ ms",
+      "waiting_minutes": "čaká sa __time__ min: __date__",
+      "waiting_seconds": "čaká sa __time__ s: __date__",
+      "waiting_until": "čaká sa do __date__"
+    },
+    "ui": {
+      "available_companion_alert": "Iné nastavenia dostupnosti ako <code>bool</code>/<code>true</code> vyžadujú <a href=\"__url__\">vlastnú integráciu Node-RED verzie __version__+</a>.",
+      "beta_warning": "Beta verzia: konfigurácia by mala byť stabilná a dúfajme bez väčšieho množstva chýb.<br />Našli ste problém? Nahláste ho v <a href=\"__issuesUrl__\">issues</a>. Máte otázky alebo pripomienky? Napíšte ich <a href=\"__discussionUrl__\">sem</a>.",
+      "integration_alert": {
+        "diagnostics_link": "Pri žiadosti o pomoc priložte diagnostiku",
+        "entity_config_no_server": "Konfigurácia entity tohto uzla nemá server Home Assistant. Upravte konfiguráciu entity a vyberte server.",
+        "installation_link": "Postup inštalácie",
+        "no_entity_config": "Vyberte pre tento uzol konfiguráciu entity alebo ju vytvorte.",
+        "no_server": "Vyberte pre tento uzol server Home Assistant.",
+        "not_loaded": "Integrácia Node-RED Companion nie je v Home Assistant načítaná. Skontrolujte, či je nainštalovaná a pridaná v Nastavenia → Zariadenia a služby, a potom reštartujte Home Assistant.",
+        "outdated": "Tento uzol vyžaduje Node-RED Companion verzie __minVersion__+; Home Assistant má __currentVersion__. Aktualizujte integráciu.",
+        "update_link": "Vydania Node-RED Companion"
+      },
+      "migrations": {
+        "adds_entity_config": "+ konfigurácia entity",
+        "all_nodes_updated": "Uzly Home Assistant boli aktualizované. Nasadiť na uloženie zmien.",
+        "button_label": "Aktualizovať uzly Home Assistant",
+        "button_ok": "Aktualizovať uzly",
+        "config_nodes": "Konfiguračné uzly",
+        "message": "Toto aktualizuje všetky uzly Home Assistant na aktuálnu schému. Aktualizácia nie je potrebná pre fungovanie uzlov.\nUzly so žltými štítkami musia byť aktualizované predtým, ako ich môžete upravovať.",
+        "not_updated": "Uzly Home Assistant ponechané bez zmeny:",
+        "newer_release": "Z novšieho vydania, ponechané bez zmeny",
+        "node_schema_updated": "Schéma uzla bola aktualizovaná.",
+        "shared_entity": "Tieto uzly boli skonvertované vnútri podtoku. Home Assistant dostane pre každý novú entitu, spoločnú pre všetky inštancie podtoku:",
+        "title": "Aktualizovať uzly Home Assistant",
+        "warning": "Odporúča sa zálohovať vaše toky pred aktualizáciou všetkých uzlov Home Assistant."
+      },
+      "no_data": "Z Home Assistant zatiaľ nie sú žiadne údaje: nasaďte konfiguráciu servera alebo skontrolujte pripojenie",
+      "notifications": {
+        "attention": "Pozor"
+      },
+      "text": {
+        "discord": "Pripojiť sa na Discord",
+        "discussions": "Diskusie na Github",
+        "documentation": "Dokumentácia",
+        "looking_for_help": "Hľadáte pomoc?"
+      }
+    },
+    "conditions": {
+      "fail": "podmienky nesplnené",
+      "label": "Podmienky",
+      "node_entity": "Entita uzla",
+      "pass": "podmienky splnené"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "ako boolean",
+          "ha_boolean": "ako Home Assistant boolean",
+          "number": "ako číslo",
+          "string": "ako reťazec"
+        }
+      },
+      "output_value": {
+        "attributes": "atribúty",
+        "calendar_item": "položka kalendára",
+        "device_id": "ID zariadenia",
+        "entity": "entita",
+        "entity_id": "ID entity",
+        "entity_state": "stav entity",
+        "event_data": "údaje udalosti",
+        "headers": "hlavičky",
+        "params": "parametre",
+        "previous_entity": "predchádzajúca entita",
+        "previous_value": "predchádzajúca hodnota",
+        "received_data": "prijaté údaje",
+        "results": "výsledky",
+        "sent_data": "odoslané údaje",
+        "tag_id": "ID značky",
+        "time_since_changed_ms": "čas od zmeny (ms)",
+        "timed_out": "vypršal čas",
+        "trigger_id": "ID spúšťača",
+        "value": "hodnota"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Úložisko kontextu Home Assistant",
+        "label": "Úložisko",
+        "default": "predvolené",
+        "warning": "Niektoré uzly Home Assistant ukladajú stavy povolenia, posledné hodnoty entít a nastavenia skrytých problémov, aby ich mohli po reštarte Node-RED obnoviť. Ak chcete tieto hodnoty zachovať, vyberte trvalé úložisko kontextu; inak sa po reštarte vynulujú.",
+        "persistence_warning": "Niektoré uzly Home Assistant potrebujú uložené stavy povolenia a posledné hodnoty entít, aby po reštarte Node-RED obnovili svoje správanie. Ak chcete tieto hodnoty zachovať, vyberte trvalé úložisko kontextu; inak sa vynulujú.",
+        "persistence_warning_title": "Uchovávanie údajov Home Assistant",
+        "migration_pending_title": "Migrácia údajov Home Assistant",
+        "migration_pending": "Údaje vašej integrácie Home Assistant boli načítané z dočasného úložiska, ktoré sa pri reštarte Node-RED stratí. Ak chcete zachovať stavy automatizácií, hodnoty entít a nastavenia Home Assistant, nakonfigurujte trvalé úložisko kontextu. Migrácia sa po každom reštarte automaticky zopakuje, kým nevyberiete trvalé úložisko na súborovom systéme.",
+        "choose_store": "Vybrať úložisko",
+        "ignore": "Zatiaľ ignorovať",
+        "read_setup_guide": "Prečítať návod na nastavenie",
+        "persistent_warning": "Vybrané úložisko na lokálnom súborovom systéme zachováva uložené údaje uzlov Home Assistant aj po reštartoch. Zápisy môžu byť stále ukladané do vyrovnávacej pamäte a oneskorené.",
+        "context_docs": "Nastavenie a príklad úložiska kontextu Home Assistant",
+        "waiting": "Pred inicializáciou úložiska sa čaká na uzol Home Assistant.",
+        "failed": "Úložisko sa nepodarilo inicializovať. Vyberte dostupné úložisko a reštartujte Node-RED; údaje sa nepodarilo skopírovať z predchádzajúceho úložiska.",
+        "unavailable": "nedostupné",
+        "confirm": "Skopírovať aktuálne údaje Home Assistant do tohto úložiska? Existujúce údaje Home Assistant v cieli budú nahradené.",
+        "confirm_persistence": "Potvrdzujem, že toto vlastné úložisko kontextu uchováva údaje aj po reštartoch Node-RED.",
+        "confirm_persistence_help": "Potvrďte iba vtedy, ak úložisko alebo jeho poskytovateľ zaručuje zachovanie údajov po reštartoch. Pamäťové úložiská nemožno označiť ako trvalé.",
+        "save": "Uložiť",
+        "failed_fetch": "Nie je možné načítať úložiská kontextu.",
+        "failed_save": "Nie je možné zmeniť úložisko kontextu.",
+        "saved": "Úložisko kontextu bolo aktualizované.",
+        "migration_completed": "Existujúce údaje Home Assistant boli importované do nakonfigurovaného trvalého úložiska kontextu.",
+        "migration_notification_failed": "Nie je možné potvrdiť oznámenie o migrácii úložiska Home Assistant."
+      },
+      "diagnostics": {
+        "copied": "Skopírované!",
+        "copy": "Kopírovať do schránky",
+        "copy_failed": "Kopírovanie zlyhalo. Označte text a skopírujte ho sami.",
+        "environment_data": "Údaje o prostredí",
+        "failed_fetch": "Nepodarilo sa načítať údaje",
+        "fetching_data": "Načítavanie údajov..."
+      },
+      "configs": {
+        "search_users": "Nájsť použitia"
+      },
+      "stacks": {
+        "information": "Informácie",
+        "issues": "Problémy",
+        "no_issues": "Žiadne problémy nenájdené"
+      },
+      "issues": {
+        "show_hidden": "Zobraziť skryté",
+        "open_editor": "Otvoriť editor",
+        "hide_issue": "Skryť",
+        "show_issue": "Zobraziť",
+        "find_node": "Nájsť v pracovnom priestore"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant (zastarané)",
+      "home_assistant_entities": "Home Assistant – entity"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "Výraz v Dátach priraďuje premennú, ktorú môže čítať iná hodnota.",
+      "button": "Previesť na polia",
+      "nothing": "Žiadny kľúč v Dátach nemožno presunúť do poľa akcie.",
+      "notObject": "Previesť možno iba jednoduchý objekt s kľúčmi v úvodzovkách, z ktorých je každý zapísaný raz.",
+      "parse": "Dáta nie sú platný JSON, napríklad kvôli šablóne mimo úvodzoviek.",
+      "parseJsonata": "Dáta nie sú platný JSONata výraz."
+    },
+    "error": {
+      "domain_service_removed": "msg.payload.domain a msg.payload.service už nie sú podporované. Použite namiesto nich msg.payload.action, napríklad \"light.turn_on\".",
+      "field_read_failed": "Nepodarilo sa prečítať pole akcie __field__: __error__",
+      "invalid_action_format": "Neplatný formát akcie: __action__",
+      "invalid_data_source": "__source__ musí byť objekt",
+      "invalid_json": "Neplatný JSON: __json__",
+      "required_field": "Chýba povinné pole: __field__. Home Assistant volanie odmietne, ak ho akcia potrebuje."
+    },
+    "import": {
+      "done": "Importované. Kam sa presunuli jednotlivé kľúče:",
+      "error": {
+        "empty": "Najprv vložte krok akcie.",
+        "invalid": "Text nie je platný YAML ani platný JSON.",
+        "no_action": "Krok nemá žiadnu akciu. Pridajte kľúč action: alebo service:.",
+        "not_a_step": "Očakával sa jeden krok akcie, nie obyčajná hodnota.",
+        "not_one_step": "Vložte presne jeden krok akcie. Zoznam sa prijíma iba s jedným krokom."
+      },
+      "help": "Vložte jeden krok akcie skopírovaný z automatizácie alebo skriptu Home Assistant, vo formáte YAML alebo JSON.",
+      "import": "Importovať",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Tým sa nahradí nastavená akcia, ciele, polia akcie aj dáta. Chcete ich nahradiť?",
+      "replace_button": "Nahradiť",
+      "summary": {
+        "fields": "Polia akcie",
+        "jsonata_kept": "Vaše JSONata dáta zostali zachované. Kľúče, ktoré sa nemohli stať poľami akcie, sú uvedené v časti Neimportované.",
+        "moved": "Presunuté do cieľov",
+        "skipped": "Neimportované"
+      },
+      "title": "Importovať z Home Assistant"
+    },
+    "label": {
+      "action": "Akcia",
+      "advanced": "Rozšírené",
+      "alternate_tags": "Použiť alternatívne šablónové značky pre prepísanie dát",
+      "data": "Prepísanie dát",
+      "documentation": "Dokumentácia k __action__",
+      "merge_context": "Zlúčiť kontext",
+      "queue": "Fronta",
+      "queue_option": {
+        "queue_all": "všetky správy",
+        "queue_first": "iba prvá správa",
+        "queue_last": "iba posledná správa",
+        "queue_none": "nefrontovať správy"
+      }
+    },
+    "node": {
+      "name": "akcia"
+    },
+    "status": {
+      "action_called": "__domain__.__service__ volané",
+      "queued": "vo fronte: __count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTP požiadavka vyžaduje platnú cestu.",
+      "requires_type": "WebSocket požiadavka vyžaduje vlastnosť 'type' v dátovom objekte."
+    },
+    "label": {
+      "method": "Metóda",
+      "parameters": "Parametre",
+      "path": "Cesta",
+      "protocol": "Protokol",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "Typ odpovede",
+      "response_type_option": {
+        "arraybuffer": "binárny buffer",
+        "json": "parsovaný JSON objekt",
+        "text": "UTF-8 reťazec"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "__method__ volaná"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "binárny senzor"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "tlačidlo"
+    }
+  },
+  "config-server": {
+    "error": {
+      "empty_base_url": "Je potrebné nastaviť základnú URL pre Home Assistant",
+      "invalid_base_url": "Neplatná základná URL pre Home Assistant: [__url__]",
+      "invalid_base_url_format": "Neplatný formát základnej URL: __url__",
+      "invalid_entity_config": "Neplatná konfigurácia entity",
+      "invalid_protocol": "Základná URL pre Home Assistant musí začínať http:// alebo https://",
+      "invalid_server_config": "Neplatná konfigurácia servera",
+      "missing_credentials": "Chýbajú prihlasovacie údaje",
+      "no_credentials": "Neboli zadané žiadne prihlasovacie údaje",
+      "no_server_selected": "Nie je vybraný a nasadený žiadny server.",
+      "server_config_not_found": "Konfiguračný uzol servera nebol nájdený",
+      "server_deploy": "Nasadiť platnú konfiguráciu servera, aby sa zobrazili výsledky automatického dopĺňania.",
+      "supervisor_token_not_found": "Token Supervisora nebol nájdený."
+    },
+    "label": {
+      "accept_all_certs": "Prijať neautorizované SSL certifikáty",
+      "access_token": "Prístupový token",
+      "area_selector": "Výber oblasti",
+      "base_url": "Základná URL",
+      "cache_autocomplete_results": "Uložiť výsledky automatického dopĺňania do pamäte",
+      "config_settings": "Nastavenia konfigurácie",
+      "connection_settings": "Nastavenia pripojenia",
+      "date_option": {
+        "hidden": "skrytý",
+        "long": "dlhý",
+        "numeric": "numerický",
+        "short": "krátky",
+        "two_digit": "2-ciferný"
+      },
+      "day": "Deň",
+      "delay_connection_attempts": "Oneskoriť pokusy o pripojenie",
+      "device_selector": "Výber zariadenia",
+      "enable_global_context_store": "Povoliť globálne úložisko kontextu",
+      "enable_heartbeat": "Povoliť heartbeat",
+      "entity_selector": "Výber entity",
+      "heartbeat_interval": "Interval heartbeat",
+      "hour_cycle": "Cykly hodín",
+      "hour_cycle_option": {
+        "12_hour_format": "12-hodinový formát",
+        "24_hour_format": "24-hodinový formát",
+        "default": "predvolený"
+      },
+      "id_selector": "Výber ID",
+      "month": "Mesiac",
+      "seconds": "Sekundy",
+      "selector_option": {
+        "friendly_name": "prívetivé meno",
+        "id": "id"
+      },
+      "separator": "Oddeľovač",
+      "state_boolean_list": "Stav boolean",
+      "status_title": "Formát dátumu stavu",
+      "time_format": "Formát času",
+      "ui_settings": "Nastavenia UI",
+      "using_add_on": "Používanie doplnku Home Assistant",
+      "year": "Rok"
+    },
+    "placeholder": {
+      "access_token": "prístupový token"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "Blokovať prepísanie vstupu"
+    },
+    "node": {
+      "name": "aktuálny stav",
+      "default_name": "aktuálny stav: __entityId__"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "manufacturer": "Výrobca",
+      "model": "Model",
+      "hw_version": "Verzia hardvéru",
+      "sw_version": "Verzia softvéru"
+    },
+    "node": {
+      "name": "Konfigurácia zariadenia"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "Nepodarilo sa načítať schopnosti zariadenia: __event__",
+      "event_translation": "Chyba pri načítaní prekladu udalosti zariadenia: __error__",
+      "failed_to_fetch_actions": "Nepodarilo sa načítať akcie.",
+      "invalid_device_config": "Neplatná konfigurácia pre spúšťač zariadenia",
+      "invalid_device_type": "Neplatný typ zariadenia: __type__",
+      "report": "Správa",
+      "unknown_field_type": "Neznámy typ poľa: __type__"
+    },
+    "label": {
+      "action": "Akcia",
+      "no_actions": "Žiadne akcie",
+      "no_triggers": "Žiadne spúšťače",
+      "trigger": "Spúšťač",
+      "unknown": "neznáme"
+    },
+    "node": {
+      "name": "zariadenie",
+      "default_name_action": "akcia zariadenia",
+      "default_name_trigger": "spúšťač zariadenia"
+    },
+    "ui": {
+      "no_area": "Žiadna oblasť"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "Aktuálna hodnota, menená počas behu:",
+        "device_class": "Trieda zariadenia",
+        "device_class_options": {
+          "apparent_power": "zdanlivý výkon",
+          "aqi": "index kvality ovzdušia (AQI)",
+          "area": "plocha",
+          "atmospheric_pressure": "atmosférický tlak",
+          "battery": "batéria",
+          "battery_charging": "nabíjanie batérie",
+          "blood_glucose_concentration": "koncentrácia glukózy v krvi",
+          "carbon_dioxide": "oxid uhličitý",
+          "carbon_monoxide": "oxid uhoľnatý",
+          "co": "co",
+          "conductivity": "vodivosť",
+          "cold": "chlad",
+          "connectivity": "konektivita",
+          "current": "prúd",
+          "data_rate": "rýchlosť dát",
+          "data_size": "veľkosť dát",
+          "date": "dátum",
+          "distance": "vzdialenosť",
+          "door": "dvere",
+          "duration": "trvanie",
+          "energy": "energia",
+          "energy_storage": "ukladanie energie",
+          "enum": "zoznam hodnôt",
+          "frequency": "frekvencia",
+          "garage_door": "garážové dvere",
+          "glass_break": "rozbitie skla",
+          "gas": "plyn",
+          "heat": "teplo",
+          "humidity": "vlhkosť",
+          "illuminance": "osvetlenie",
+          "irradiance": "žiarenie",
+          "light": "svetlo",
+          "lock": "zámok",
+          "moisture": "vlhkosť",
+          "monetary": "peňažný",
+          "motion": "pohyb",
+          "moving": "pohybujúci sa",
+          "nitrogen_dioxide": "oxid dusičitý",
+          "nitrogen_monoxide": "oxid dusnatý",
+          "nitrous_oxide": "oxid dusný",
+          "occupancy": "obsadenosť",
+          "opening": "otváranie",
+          "outlet": "zásuvka",
+          "ozone": "ozón",
+          "plug": "zástrčka",
+          "pm1": "pm1",
+          "pm10": "pm10",
+          "pm25": "pm25",
+          "potential_hydrogen": "vodíkový potenciál (pH)",
+          "power": "výkon",
+          "power_factor": "faktor výkonu",
+          "precipitation": "zrážky",
+          "precipitation_intensity": "intenzita zrážok",
+          "presence": "prítomnosť",
+          "pressure": "tlak",
+          "problem": "problém",
+          "reactive_power": "reaktívny výkon",
+          "restart": "reštart",
+          "running": "beží",
+          "safety": "bezpečnosť",
+          "signal_strength": "sila signálu",
+          "smoke": "dym",
+          "sound": "zvuk",
+          "sound_pressure": "zvukový tlak",
+          "speed": "rýchlosť",
+          "sulphur_dioxide": "oxid siričitý",
+          "switch": "spínač",
+          "tamper": "manipulácia",
+          "temperature": "teplota",
+          "temperature_delta": "rozdiel teplôt",
+          "timestamp": "časová pečiatka",
+          "update": "aktualizácia",
+          "vibration": "vibrácia",
+          "volatile_organic_compounds": "prchavé organické zlúčeniny",
+          "volatile_organic_compounds_parts": "podiel prchavých organických zlúčenín",
+          "voltage": "napätie",
+          "volume": "objem",
+          "volume_flow_rate": "objemový prietok",
+          "volume_storage": "úložný objem",
+          "water": "voda",
+          "weight": "hmotnosť",
+          "wind_speed": "rýchlosť vetra",
+          "window": "okno"
+        },
+        "entity_category": "Kategória",
+        "entity_category_options": {
+          "config": "konfigurácia",
+          "diagnostic": "diagnostika"
+        },
+        "entity_picture": "Obrázok entity",
+        "icon": "Ikona",
+        "last_reset": "Posledný reset",
+        "max_length": "Maximálna dĺžka",
+        "max_value": "Maximálna hodnota",
+        "min_length": "Minimálna dĺžka",
+        "min_value": "Minimálna hodnota",
+        "mode": "Režim",
+        "mode_options": {
+          "auto": "automatický",
+          "box": "box",
+          "password": "heslo",
+          "slider": "posuvník",
+          "text": "text"
+        },
+        "name": "Prívetivé meno",
+        "object_id": "ID entity",
+        "object_id_companion_alert": "ID entity vyžaduje vlastnú integráciu Node-RED __version__ alebo novšiu. Staršie verzie ho ignorujú.",
+        "object_id_help": "Použije sa iba pri prvom vytvorení entity v Home Assistant. Existujúce entity premenujte v Home Assistant.",
+        "option": "Možnosť",
+        "options": "Možnosti",
+        "pattern": "Vzor",
+        "state_class": "Trieda stavu",
+        "state_class_options": {
+          "measurement": "meranie",
+          "total": "celkový",
+          "total_increasing": "celkový narastajúci"
+        },
+        "step_value": "Krok",
+        "unit_of_measurement": "Jednotka merania"
+      }
+    },
+    "label": {
+      "persist_config": "Uchovávať zmeny konfigurácie za behu v kontexte",
+      "resend": "Znovu odoslať stav, atribúty a dostupnosť",
+      "type_hint": "Po pridaní konfigurácie nemožno typ zmeniť.",
+      "type_option": {
+        "binary_sensor": "binárny senzor",
+        "button": "tlačidlo",
+        "number": "číslo",
+        "select": "výber",
+        "sensor": "senzor",
+        "switch": "spínač",
+        "text": "text",
+        "time": "čas"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "entita",
+      "default_name": "typ: __entityType__"
+    },
+    "retired": {
+      "editor": "Uzol Entity bol vyradený a nič nerobí. Skonvertujte ho pomocou <b>Aktualizovať uzly Home Assistant</b> na paneli nástrojov a potom nasaďte.",
+      "log": "Uzol Entity bol vyradený a nič nerobí. Skonvertujte ho pomocou „Aktualizovať uzly Home Assistant“ v editore a nasaďte, alebo pomocou nástroja Scrubber: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "vyradený: skonvertujte tento uzol"
+    }
+  },
+  "server-events": {
+    "alert": "Upozornenie",
+    "alert_message": "Nechať typ udalosti prázdny a počúvať všetky udalosti môže preťažiť frontu správ WebSocket.",
+    "error": {
+      "invalid_json": "Údaje udalosti nie sú platný JSON"
+    },
+    "label": {
+      "event_data": "Údaje udalosti",
+      "event_type": "Typ udalosti",
+      "output_only_after_running": "Výstup len po spustení Home Assistant"
+    },
+    "node": {
+      "name": "udalosti: všetky",
+      "default_name": "udalosti: __eventType__"
+    },
+    "placeholder": {
+      "all_events": "nechať prázdne pre všetky udalosti"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "Koniec",
+      "entity_id": "Kalendár",
+      "event_type": "Relatívne k",
+      "filter": "Filter",
+      "start": "Začiatok"
+    },
+    "node": {
+      "name": "udalosti: kalendár",
+      "default_name": "udalosť kalendára",
+      "output": "Spustená udalosť kalendára"
+    },
+    "status": {
+      "fetch_failed": "načítanie kalendára zlyhalo (pokus __attempt__/__max_attempts__), ďalší pokus o __delay__ s",
+      "fetch_max_failed": "načítanie kalendára zlyhalo (vyčerpané pokusy): __error_message__",
+      "queued_multi": "nadchádzajúce udalosti vo fronte: __count__",
+      "queued_none": "žiadne udalosti v nasledujúcich __minutes__ min",
+      "queued_one": "vo fronte 1 nadchádzajúca udalosť",
+      "sent": "__summary__ odoslané"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "invalid_for": "Neplatná konfiguračná hodnota pre 'for': \"__for__\" (typ: __type__)"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "Spúšťajúca entita",
+        "state_option": {
+          "new": "aktuálny",
+          "old": "predchádzajúci"
+        }
+      },
+      "ignore_current_state_unavailable": "Aktuálny stav nie je dostupný",
+      "ignore_current_state_unknown": "Aktuálny stav je neznámy",
+      "ignore_prev_state_null": "Predchádzajúci stav neexistuje",
+      "ignore_prev_state_unavailable": "Predchádzajúci stav nie je dostupný",
+      "ignore_prev_state_unknown": "Predchádzajúci stav je neznámy",
+      "ignore_state_change_event_when": "Ignorovať udalosť zmeny stavu, keď:",
+      "output_on_connect": "Výstup pri pripojení",
+      "output_only_on_state_change": "Aktuálny stav sa rovná predchádzajúcemu stavu"
+    },
+    "node": {
+      "name": "udalosti: stav",
+      "default_name": "zmena stavu: __entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "vyvolať udalosť",
+      "default_name": "Udalosť: __event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "Maximálny počet výsledkov",
+      "output_type": "Typ výstupu",
+      "output_type_option": {
+        "count": "počet",
+        "random": "náhodný"
+      },
+      "send_empty_results": "Odoslať prázdne výsledky",
+      "add_rule": {
+        "area_registry": "pridať oblasť",
+        "device_registry": "pridať zariadenie",
+        "floor_registry": "pridať poschodie",
+        "label_registry": "pridať štítok",
+        "state_object": "pridať entitu"
+      },
+      "property": {
+        "area_registry": "Vlastnosť oblasti",
+        "device_registry": "Vlastnosť zariadenia",
+        "floor_registry": "Vlastnosť poschodia",
+        "label_registry": "Vlastnosť štítku",
+        "state_object": "Vlastnosť entity"
+      },
+      "operator": {
+        "does_not_contain": "neobsahuje",
+        "in_group": "v skupine",
+        "is_not_null": "nie je null",
+        "is_null": "je null"
+      }
+    },
+    "node": {
+      "name": "získať entity"
+    },
+    "status": {
+      "number_of_results": "počet entít: __count__",
+      "number_of_random_results": "počet náhodných: __count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "Neplatný relatívny čas",
+      "no_entity_ids_matched": "Žiadne ID entít sa nezhodujú"
+    },
+    "label": {
+      "end_date": "Dátum konca",
+      "entity_id_option": {
+        "regex": "regulárny výraz"
+      },
+      "entity_id_type": "Typ ID entity",
+      "flatten_results": "Zjednodušiť výsledky",
+      "in_the_last": "Za posledných",
+      "output_type": "Typ výstupu",
+      "start_date": "Dátum začiatku",
+      "use_relative_time": "Použiť relatívny čas"
+    },
+    "node": {
+      "name": "získať históriu"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "požiadavka"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "Stav nie je číslo"
+    },
+    "node": {
+      "name": "číslo"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "nepodarilo sa nájsť entitu s ID: __entity_id__",
+      "entity_id_required": "Je potrebné zadať ID entity",
+      "interval_not_a_number": "Interval nie je číslo: __interval__",
+      "interval_too_short": "Interval aktualizácie (__interval__ __units__) je kratší ako 1 sekunda, preto sa namiesto toho dopytuje každú sekundu"
+    },
+    "label": {
+      "output_on_change": "Výstup pri zmene",
+      "update_interval": "Interval aktualizácie",
+      "update_interval_units": "Jednotky intervalu aktualizácie"
+    },
+    "node": {
+      "name": "dopytovať stav",
+      "default_name": "dopytovanie stavu: __entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "Výsledky",
+      "template": "Šablóna",
+      "none": "žiadne"
+    },
+    "node": {
+      "name": "vykresliť šablónu",
+      "default_name": "šablóna"
+    },
+    "status": {
+      "requesting": "Požiadavka"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "Hodnota možnosti neexistuje v zozname možností"
+    },
+    "node": {
+      "name": "výber"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "senzor"
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "_sentence_response_id nebol nájdený v objekte správy"
+    },
+    "label": {
+      "fallback_response": "Náhradná odpoveď",
+      "mode_option": {
+        "response": "odpoveď",
+        "trigger": "spúšťač"
+      },
+      "response": "Odpoveď",
+      "response_type": "Typ odpovede",
+      "response_type_option": {
+        "dynamic": "dynamický",
+        "fixed": "pevný"
+      },
+      "sentence": "Veta",
+      "sentences": "Vety"
+    },
+    "node": {
+      "name": "veta"
+    },
+    "placeholder": {
+      "response": "Hotovo"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "output_on_state_change": "Výstup pri zmene stavu"
+    },
+    "node": {
+      "name": "spínač"
+    }
+  },
+  "ha-tag": {
+    "error": {
+      "no_tags_found": "V Home Assistant neboli nájdené žiadne značky"
+    },
+    "label": {
+      "all_tags": "VŠETKY ZNAČKY",
+      "device_id": "ID zariadenia",
+      "devices": "Zariadenia",
+      "expose_as": "Zobraziť ako",
+      "refresh": "Obnoviť",
+      "tag": "Značka",
+      "tags": "Značky",
+      "refresh_tag_list": "obnoviť zoznam značiek"
+    },
+    "node": {
+      "name": "značka"
+    },
+    "status": {
+      "scanned": "__name__ naskenovaná"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "value_null": "Hodnota nemôže byť null"
+    },
+    "label": {
+      "text": "Text"
+    },
+    "node": {
+      "name": "text"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "Hodnota času musí byť vo formáte 24-hodín HH:MM[:SS]"
+    },
+    "node": {
+      "name": "čas",
+      "default_name": "časová entita"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "Dátum je v minulosti: __date__",
+      "invalid_date": "Neplatný dátum: __date__",
+      "no_days_selected": "Nie sú vybrané žiadne dni",
+      "offset_nan": "Posun nie je číslo: __offset__"
+    },
+    "label": {
+      "friday": "Piatok",
+      "ignore_past_date": "Ignorovať chyby minulého dátumu",
+      "monday": "Pondelok",
+      "randomize_offset": "Náhodne nastaviť čas v rámci posunu",
+      "repeat_daily": "Opakovať denne",
+      "saturday": "Sobota",
+      "sunday": "Nedeľa",
+      "thursday": "Štvrtok",
+      "tuesday": "Utorok",
+      "wednesday": "Streda"
+    },
+    "node": {
+      "name": "čas"
+    },
+    "status": {
+      "in_the_past": "V minulosti",
+      "invalid_date": "Neplatný dátum",
+      "invalid_property": "Neplatná vlastnosť",
+      "next_at": "Ďalej o __nextTime__",
+      "sent": "Odoslané",
+      "sent_and_next": "Odoslané o __sentTime__ Ďalšie o __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "Vlastná výstupná správa musí byť objekt kľúč/hodnota",
+      "entity_id_not_found": "Entita \"__entity_id__\" nebola nájdená"
+    },
+    "issue": {
+      "habool_cast_state_condition": "Podmienka __row__: Boolean stav Home Assistant nefunguje, keď je Typ stavu boolean. Použite „je“ alebo „nie je“ s boolean hodnotou true alebo false.",
+      "habool_cast_state_output": "Vlastný výstup __row__: Boolean stav Home Assistant nefunguje, keď je Typ stavu boolean. Použite „je“ alebo „nie je“ s boolean hodnotou true alebo false.",
+      "habool_comparator_condition": "Podmienka __row__: Boolean stav Home Assistant funguje iba s „v“ a „nie je v“. Prepnite porovnávač na jeden z nich.",
+      "habool_comparator_output": "Vlastný výstup __row__: Boolean stav Home Assistant funguje iba s „v“ a „nie je v“. Prepnite porovnávač na jeden z nich."
+    },
+    "label": {
+      "comparator": "Porovnávač",
+      "comparator_property_value_option": {
+        "always": "vždy",
+        "if_prev_state": "ak predchádzajúci stav",
+        "if_property": "ak vlastnosť",
+        "if_state": "ak stav"
+      },
+      "custom_outputs": "Vlastné výstupy",
+      "ha_state_boolean": "Boolean stav Home Assistant",
+      "message": "Správa",
+      "message_value": "Hodnota správy",
+      "message_value_option": {
+        "custom": "vlastná správa",
+        "custom_payload": "vlastný payload",
+        "default": "predvolená správa"
+      },
+      "property_type": "Typ vlastnosti",
+      "send_if": "Odoslať, ak",
+      "state_type": "Typ stavu",
+      "target": "Cieľ",
+      "target_entity": "Cieľová entita",
+      "target_type_option": {
+        "current_state": "aktuálny stav",
+        "previous_state": "predchádzajúci stav",
+        "property": "vlastnosť"
+      },
+      "target_value_option": {
+        "entity_id": "ID entity",
+        "this_entity": "táto entita"
+      }
+    },
+    "legacy": {
+      "text": "Toto je starší uzol: je funkčne úplný a dostáva iba opravy chýb, ale zostáva dostupný a nebude odstránený. Pre nové toky použite udalosti: stav.",
+      "link": "Ako tento uzol nahradiť uzlom udalosti: stav"
+    },
+    "node": {
+      "name": "spúšťač: stav",
+      "default_name": "spúšťač stavu: __entities__",
+      "output": {
+        "allowed": "povolené",
+        "blocked": "blokované",
+        "always": "vždy odosielané"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "Minimum (__min__) musí byť nižšie ako maximum (__max__)",
+      "reset_not_found": "Neexistuje žiadna konfigurácia entity s ID __id__ na resetovanie",
+      "wrong_entity_type": "„__input__“ je iba pre entity typu __input_type__, a toto je entita typu __type__"
+    },
+    "node": {
+      "name": "aktualizovať konfiguráciu"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id a msg.payload.entityIdFilterType už nie sú podporované. Použite namiesto nich msg.payload.entities, napríklad \"light.kitchen\".",
+      "entity_not_found": "Entita (__entityId__) nebola nájdená",
+      "no_entities_provided": "Musí byť poskytnutá aspoň jedna entita",
+      "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__"
+    },
+    "label": {
+      "check_current_state": "Skontrolovať proti aktuálnemu stavu",
+      "wait_until": "Čakať do"
+    },
+    "node": {
+      "name": "čakať do",
+      "output_timed_out": "vypršal časový limit"
+    },
+    "placeholder": {
+      "property": "vlastnosť",
+      "value": "hodnota"
+    },
+    "status": {
+      "reset": "resetované",
+      "timed_out": "vypršal časový limit",
+      "true": "pravda",
+      "waiting": "čakanie"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "Povolené metódy",
+      "id": "ID"
+    },
+    "node": {
+      "name": "webhook"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "option": {
+        "enter": "vstúpiť",
+        "enter_or_leave": "vstúpiť alebo opustiť",
+        "leave": "opustiť"
+      },
+      "zone": "Zóna",
+      "zones": "Zóny"
+    },
+    "node": {
+      "name": "zóna"
+    }
+  }
+}

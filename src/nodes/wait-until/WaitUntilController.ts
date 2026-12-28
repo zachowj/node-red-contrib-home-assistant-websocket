@@ -20,6 +20,7 @@ import { Provides } from '../../common/services/TypedInputService';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
+import { RED } from '../../globals';
 import { entityLookup, renderTemplate } from '../../helpers/mustache';
 import { getTimeInMilliseconds, getWaitStatusText } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -288,7 +289,7 @@ export default class WaitUntil extends InputOutputController<
                         'ha-wait-until.error.entity_not_found',
                         { entityId: singleEntityId },
                     ],
-                    'ha-wait-until.error.not_found',
+                    'home-assistant.status.not_found',
                 );
             }
         }
@@ -369,7 +370,7 @@ export default class WaitUntil extends InputOutputController<
         if (wait && wait.state !== 'ended') {
             this.#end(wait);
         }
-        this.status.setText('reset');
+        this.status.setText(RED._('ha-wait-until.status.reset'));
 
         return true;
     }

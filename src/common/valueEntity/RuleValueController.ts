@@ -34,10 +34,6 @@ export default class RuleValueController extends ValueEntityController<
         this.#rule = rule;
     }
 
-    protected get modeNotSupportedKey(): string {
-        return this.#rule.modeNotSupportedKey;
-    }
-
     protected async onSet({
         done,
         message,

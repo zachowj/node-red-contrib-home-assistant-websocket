@@ -88,7 +88,7 @@ export class NROutputProperties extends ValueElementMixin<
     ) {
         return html`<ha-ws-typed-input
                 style="flex: 2 1 0%; min-width: 80px"
-                label=${t('outputProperties.property')}
+                label=${t('common.property')}
                 .types=${this.propertyTypes}
                 .type=${item.propertyType ?? 'msg'}
                 .value=${item.property ?? ''}
@@ -102,7 +102,7 @@ export class NROutputProperties extends ValueElementMixin<
             <span aria-hidden="true" style="flex: none">=</span>
             <ha-ws-typed-input
                 style="flex: 3 1 0%; min-width: 80px"
-                label=${t('outputProperties.value')}
+                label=${t('common.value')}
                 .types=${this.valueTypes}
                 .type=${item.valueType ?? 'str'}
                 .value=${item.value ?? ''}

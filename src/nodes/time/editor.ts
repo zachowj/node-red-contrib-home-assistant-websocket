@@ -68,13 +68,13 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     outputs: 1,
     icon: 'font-awesome/fa-clock-o',
-    paletteLabel: 'time',
+    paletteLabel: () => i18n('ha-time.node.name'),
     label: function () {
         return (
             this.name ||
             (this.entityId
                 ? `${this.entityId}.${this.property || 'state'}`
-                : 'time')
+                : i18n('ha-time.node.name'))
         );
     },
     labelStyle: ha.labelStyle,
@@ -145,11 +145,11 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
             property.serverId = serverId;
         });
         entity.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('ha-time.label.entity_id');
+        entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
 
         property.serverId = entity.serverId;
-        property.label = i18n('ha-time.label.property');
+        property.label = i18n('editor-components.common.property');
         const followEntity = () => {
             property.entityId = String(entity.value ?? '');
         };
@@ -160,7 +160,7 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const offsetRow = element<NRCompoundField>('time-offset');
-        offsetRow.label = i18n('ha-time.label.offset');
+        offsetRow.label = i18n('home-assistant.common.offset');
         const offset = element<NRTypedInput>('node-input-offset');
         offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
         offset.label = offsetRow.label;

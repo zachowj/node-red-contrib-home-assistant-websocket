@@ -3,45 +3,31 @@
     "error": {
       "in_the_past": "Date is in the past: __date__",
       "invalid_date": "Invalid date: __date__",
-      "invalid_jsonata_payload": "Invalid JSONata sending entity state as payload",
-      "jsonata_error": "JSONata Error: __message__",
       "no_days_selected": "No days selected",
       "offset_nan": "Offset is not a number: __offset__"
     },
     "label": {
-      "entity_id": "Entity ID",
       "friday": "Friday",
       "ignore_past_date": "Ignore past date errors",
       "monday": "Monday",
-      "name": "Name",
-      "offset": "Offset",
-      "offset_unit_option": {
-        "hours": "hours",
-        "minutes": "minutes",
-        "seconds": "seconds"
-      },
-      "offset_units": "Offset units",
-      "payload": "Payload",
-      "property": "Property",
       "randomize_offset": "Randomize time within the offset",
       "repeat_daily": "Repeat Daily",
       "saturday": "Saturday",
-      "server": "Server",
-      "show_debug": "Show Debug Information",
       "sunday": "Sunday",
       "thursday": "Thursday",
       "tuesday": "Tuesday",
       "wednesday": "Wednesday"
     },
+    "node": {
+      "name": "time"
+    },
     "status": {
-      "error": "Error",
       "in_the_past": "In the past",
       "invalid_date": "Invalid date",
       "invalid_property": "Invalid property",
       "next_at": "Next at __nextTime__",
       "sent": "Sent",
-      "sent_and_next": "Sent at __sentTime__ Next at __nextTime__",
-      "unavailable": "Unavailable"
+      "sent_and_next": "Sent at __sentTime__ Next at __nextTime__"
     }
   }
 }

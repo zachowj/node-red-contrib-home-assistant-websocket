@@ -46,9 +46,9 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     outputs: 1,
     icon: 'font-awesome/fa-map-marker',
-    paletteLabel: 'zone',
+    paletteLabel: () => i18n('ha-zone.node.name'),
     label: function () {
-        return this.name || 'zone';
+        return this.name || i18n('ha-zone.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -117,8 +117,8 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setList('zone-entities', this.entities, {
-            label: i18n('ha-zone.label.entities'),
-            rowLabel: i18n('ha-zone.label.entity'),
+            label: i18n('home-assistant.common.entities'),
+            rowLabel: i18n('editor-components.common.kind.entity'),
             domain: 'person device_tracker',
         });
         setList('zone-zones', this.zones, {

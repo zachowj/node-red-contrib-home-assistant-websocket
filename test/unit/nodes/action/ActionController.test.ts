@@ -14,7 +14,7 @@ import NodeRedContextService, {
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
-import { setRED } from '../../../../src/globals';
+import { RED, setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import Websocket from '../../../../src/homeAssistant/Websocket';
 import { ActionNode, ActionNodeProperties } from '../../../../src/nodes/action';
@@ -384,6 +384,10 @@ describe('ActionController queue', () => {
             const send = vi.fn();
             const done = vi.fn();
             await handleInput({ payload: 'light.turn_on' }, send, done);
+
+            expect(RED._).toHaveBeenCalledWith('ha-action.status.queued', {
+                count: 1,
+            });
 
             // Connected, but Home Assistant is still starting
             connection.isConnected = true;

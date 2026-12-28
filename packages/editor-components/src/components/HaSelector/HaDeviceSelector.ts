@@ -20,7 +20,7 @@ import {
  */
 export class HaDeviceSelector extends HaRegistrySelector {
     protected override get _emptyRowLabel() {
-        return t('picker.addDevice');
+        return t('common.addKind.device');
     }
 
     protected override readonly _kinds: readonly HaDataKind[] = [

@@ -2,10 +2,13 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]ha-zone.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 <div class="form-row ha-full-width">
-    <label for="node-input-server" data-i18n="ha-zone.label.server"></label>
+    <label
+        for="node-input-server"
+        data-i18n="home-assistant.common.server"
+    ></label>
     <input type="text" id="node-input-server" />
 </div>
 <div class="form-row">
@@ -13,7 +16,7 @@
 </div>
 <ha-ws-select-field
     id="node-input-event"
-    data-i18n="[label]ha-zone.label.event"
+    data-i18n="[label]home-assistant.common.event"
 >
     <option value="enter" data-i18n="ha-zone.label.option.enter"></option>
     <option value="leave" data-i18n="ha-zone.label.option.leave"></option>

@@ -3,13 +3,13 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]server-state-changed.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label
         for="node-input-server"
-        data-i18n="server-state-changed.label.server"
+        data-i18n="home-assistant.common.server"
     ></label>
     <input type="text" id="node-input-server" />
 </div>
@@ -39,28 +39,25 @@
     <select
         id="node-input-forUnits"
         style="flex: none; width: 110px"
-        data-i18n="[aria-label]server-state-changed.label.for_units"
+        data-i18n="[aria-label]home-assistant.common.for_units"
     >
         <option
             value="milliseconds"
-            data-i18n="server-state-changed.label.for_option.milliseconds"
+            data-i18n="editor-components.common.milliseconds"
         ></option>
         <option
             value="seconds"
-            data-i18n="server-state-changed.label.for_option.seconds"
+            data-i18n="editor-components.common.seconds"
         ></option>
         <option
             value="minutes"
-            data-i18n="server-state-changed.label.for_option.minutes"
+            data-i18n="editor-components.common.minutes"
         ></option>
         <option
             value="hours"
-            data-i18n="server-state-changed.label.for_option.hours"
+            data-i18n="editor-components.common.hours"
         ></option>
-        <option
-            value="days"
-            data-i18n="server-state-changed.label.for_option.days"
-        ></option>
+        <option value="days" data-i18n="editor-components.common.days"></option>
     </select>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-forType" />

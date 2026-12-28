@@ -12,16 +12,11 @@
       "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",
       "field_read_failed": "Could not read action field __field__: __error__",
       "invalid_action_format": "Invalid action format: __action__",
-      "invalid_entity_id": "Invalid entity ID format",
       "invalid_data_source": "__source__ must be an object",
       "invalid_json": "Invalid JSON: __json__",
-      "invalid_merge_context": "Invalid merge context: __context__",
       "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
     },
     "import": {
-      "button": "Import from Home Assistant",
-      "cancel": "Cancel",
-      "close": "Close",
       "done": "Imported. Where each key went:",
       "error": {
         "empty": "Paste an action step first.",
@@ -36,12 +31,10 @@
       "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
       "replace_button": "Replace",
       "summary": {
-        "data": "Data",
         "fields": "Action fields",
         "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
         "moved": "Moved to targets",
-        "skipped": "Not imported",
-        "targets": "Targets"
+        "skipped": "Not imported"
       },
       "title": "Import from Home Assistant"
     },
@@ -49,24 +42,23 @@
       "action": "Action",
       "advanced": "Advanced",
       "alternate_tags": "Use alternate template tags for the data override",
-      "block_input_overrides": "Block input overrides",
       "data": "Data override",
       "documentation": "Documentation for __action__",
       "merge_context": "Merge context",
-      "name": "Name",
       "queue": "Queue",
       "queue_option": {
         "queue_all": "all messages",
         "queue_first": "first message only",
         "queue_last": "last message only",
         "queue_none": "don't queue messages"
-      },
-      "server": "Server",
-      "show_debug": "Show debug information",
-      "targets": "Targets"
+      }
+    },
+    "node": {
+      "name": "action"
     },
     "status": {
-      "action_called": "__domain__.__service__ called"
+      "action_called": "__domain__.__service__ called",
+      "queued": "__count__ queued"
     }
   }
 }

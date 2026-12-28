@@ -2,11 +2,14 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]ha-action.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
-    <label for="node-input-server" data-i18n="ha-action.label.server"></label>
+    <label
+        for="node-input-server"
+        data-i18n="home-assistant.common.server"
+    ></label>
     <input type="text" id="node-input-server" />
 </div>
 
@@ -17,7 +20,7 @@
         class="red-ui-button red-ui-button-small"
     >
         <i class="fa fa-clipboard" aria-hidden="true"></i>
-        <span data-i18n="ha-action.import.button"></span>
+        <span data-i18n="ha-action.import.title"></span>
     </button>
 </div>
 <ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
@@ -104,11 +107,11 @@
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-debugenabled"
-    data-i18n="[label]ha-action.label.show_debug"
+    data-i18n="[label]home-assistant.common.show_debug"
 ></ha-ws-checkbox>
 
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-blockInputOverrides"
-    data-i18n="[label]ha-action.label.block_input_overrides"
+    data-i18n="[label]home-assistant.common.block_input_overrides"
 ></ha-ws-checkbox>

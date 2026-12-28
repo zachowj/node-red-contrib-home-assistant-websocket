@@ -44,7 +44,7 @@ function checkHomeAssistant(
         const node = getServerConfigNode(req.params.serverId);
         req.homeAssistant = getHomeAssistant(node);
     } catch (err) {
-        const errorMessage = RED._('config-server.errors.no_server_selected');
+        const errorMessage = RED._('config-server.error.no_server_selected');
         res.status(503).send({ error: errorMessage });
         return;
     }
@@ -85,7 +85,7 @@ async function getDeviceActionCapabilities(
         event = JSON.parse(queryEvent as string);
     } catch (e) {
         success = false;
-        message = 'Invalid event';
+        message = RED._('home-assistant.route_error.invalid_event');
         res.json({ success, data: [], message });
         return;
     }
@@ -131,7 +131,7 @@ async function getDeviceTriggerCapabilities(
         event = JSON.parse(queryEvent as string);
     } catch (e) {
         success = false;
-        message = 'Invalid event';
+        message = RED._('home-assistant.route_error.invalid_event');
         res.json({ success, data: [], message });
         return;
     }
@@ -297,7 +297,9 @@ async function postHandleHiddenIssue(
         res.json({});
     } catch (error) {
         RED.log.error(error as Error);
-        res.status(500).json({ error: 'Unable to save hidden issue' });
+        res.status(500).json({
+            error: RED._('home-assistant.route_error.save_hidden_issue'),
+        });
     }
 }
 
@@ -417,7 +419,9 @@ export function createRoutes(): void {
             } catch (error) {
                 RED.log.error(error as Error);
                 res.status(500).json({
-                    error: 'Unable to acknowledge storage migration',
+                    error: RED._(
+                        'home-assistant.route_error.storage_migration',
+                    ),
                 });
             }
         },
@@ -435,7 +439,11 @@ export function createRoutes(): void {
                 (persistentAcknowledged !== undefined &&
                     typeof persistentAcknowledged !== 'boolean')
             ) {
-                res.status(400).json({ error: 'Invalid context store' });
+                res.status(400).json({
+                    error: RED._(
+                        'home-assistant.route_error.invalid_context_store',
+                    ),
+                });
                 return;
             }
             try {
@@ -447,7 +455,9 @@ export function createRoutes(): void {
             } catch (error) {
                 RED.log.error(error as Error);
                 res.status(500).json({
-                    error: 'Unable to change context store',
+                    error: RED._(
+                        'home-assistant.route_error.change_context_store',
+                    ),
                 });
             }
         },

@@ -18,14 +18,14 @@
 <!-- Name -->
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]trigger-state.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <!-- Server -->
 <div class="form-row ha-full-width">
     <label
         for="node-input-server"
-        data-i18n="trigger-state.label.server"
+        data-i18n="home-assistant.common.server"
     ></label>
     <input type="text" id="node-input-server" />
 </div>
@@ -37,17 +37,11 @@
     id="node-input-stateType"
     data-i18n="[label]trigger-state.label.state_type"
 >
-    <option
-        value="str"
-        data-i18n="trigger-state.label.state_type_option.string"
-    ></option>
-    <option
-        value="num"
-        data-i18n="trigger-state.label.state_type_option.number"
-    ></option>
+    <option value="str" data-i18n="editor-components.common.string"></option>
+    <option value="num" data-i18n="editor-components.common.number"></option>
     <option
         value="habool"
-        data-i18n="trigger-state.label.state_type_option.boolean"
+        data-i18n="editor-components.common.boolean"
     ></option>
 </ha-ws-select-field>
 
@@ -64,19 +58,19 @@
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-outputInitially"
-    data-i18n="[label]trigger-state.label.output_on_connect"
+    data-i18n="[label]home-assistant.common.output_on_connect"
 ></ha-ws-checkbox>
 
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-enableInput"
-    data-i18n="[label]trigger-state.label.enable_input"
+    data-i18n="[label]home-assistant.common.enable_input"
 ></ha-ws-checkbox>
 
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-debugEnabled"
-    data-i18n="[label]trigger-state.label.show_debug"
+    data-i18n="[label]home-assistant.common.show_debug"
 ></ha-ws-checkbox>
 
 <div class="form-row ha-full-width" id="exposed-as-row">

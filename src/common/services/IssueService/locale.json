@@ -10,7 +10,7 @@
         "invalid_action": "Action __action__ not found",
         "issue_hidden": "Issue __issue_id__ hidden",
         "issues_shown": "Issues of node __node_id__ shown again",
-        "no-response": "No response from server",
+        "no_response": "No response from server",
         "tag_not_found": "Tag __tag_id__ not found",
         "target_area_not_found": "Target area __area_id__ not found",
         "target_device_not_found": "Target device __device_id__ not found",

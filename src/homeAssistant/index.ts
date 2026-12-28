@@ -48,7 +48,7 @@ export function createHomeAssistantClient(
     if (homeAssistant) return homeAssistant;
 
     if (!hasCredentials(node.credentials) && !node.config.addon) {
-        throw new Error('No credentials provided');
+        throw new Error(RED._('config-server.error.no_credentials'));
     }
 
     const eventBus = new EventEmitter();
@@ -99,7 +99,7 @@ export function createCredentials(
 ): Credentials {
     let host;
     if (!credentials) {
-        throw new Error('No credentials');
+        throw new Error(RED._('config-server.error.missing_credentials'));
     }
     // eslint-disable-next-line camelcase
     let accessToken = credentials.access_token;
@@ -112,7 +112,9 @@ export function createCredentials(
 
     if (config.addon || addonBaseUrls.includes(baseUrl)) {
         if (!process.env.SUPERVISOR_TOKEN) {
-            throw new Error('Supervisor token not found.');
+            throw new Error(
+                RED._('config-server.error.supervisor_token_not_found'),
+            );
         }
         host = SUPERVISOR_URL;
         // eslint-disable-next-line camelcase
@@ -168,18 +170,18 @@ function createWebsocketConfig(
 
 function validateBaseUrl(baseUrl: string): string | void {
     if (!baseUrl) {
-        throw new Error(RED._('config-server.errors.empty_base_url'));
+        throw new Error(RED._('config-server.error.empty_base_url'));
     }
 
     let parsedUrl;
     try {
         parsedUrl = new URL(baseUrl);
     } catch (e) {
-        throw new Error(RED._('config-server.errors.invalid_base_url'));
+        throw new Error(RED._('config-server.error.invalid_base_url'));
     }
 
     if (parsedUrl.protocol !== 'http:' && parsedUrl.protocol !== 'https:') {
-        throw new Error(RED._('config-server.errors.invalid_protocol'));
+        throw new Error(RED._('config-server.error.invalid_protocol'));
     }
 }
 

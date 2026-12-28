@@ -298,7 +298,7 @@ describe('the issue list', () => {
     it.each([
         ['the server fails', true, 500, 'failed_to_hide{"issue_id":"<b>"}'],
         ['the server fails', false, 500, 'failed_to_show{"node_id":"<b>"}'],
-        ['there is no response', true, 0, 'no-response'],
+        ['there is no response', true, 0, 'no_response'],
         [
             'the request is refused',
             false,

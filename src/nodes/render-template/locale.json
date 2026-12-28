@@ -1,10 +1,13 @@
 {
   "api-render-template": {
     "label": {
-      "name": "Name",
       "results": "Results",
-      "server": "Server",
-      "template": "Template"
+      "template": "Template",
+      "none": "none"
+    },
+    "node": {
+      "name": "render template",
+      "default_name": "template"
     },
     "status": {
       "requesting": "Requesting"

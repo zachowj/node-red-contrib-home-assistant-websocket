@@ -8,6 +8,7 @@ import { getEnvironmentData } from '../../src/helpers/diagnostics';
 import { getServerConfigNode } from '../../src/helpers/node';
 import { getHomeAssistant } from '../../src/homeAssistant';
 import { createRoutes } from '../../src/routes';
+import { translateKey } from '../helpers/translate';
 
 const bonjour = vi.hoisted(() => ({
     find: vi.fn(),
@@ -114,7 +115,7 @@ describe('editor admin routes', () => {
             httpAdmin: { get: register('GET'), post: register('POST') },
             log: { error: logError },
             nodes: { getNode: (id: string) => redNodes[id] },
-            _: (key: string) => key,
+            _: translateKey,
         } as unknown as NodeAPI);
         vi.mocked(getServerConfigNode).mockReturnValue({} as never);
         vi.mocked(getHomeAssistant).mockReturnValue(homeAssistant as never);
@@ -133,7 +134,7 @@ describe('editor admin routes', () => {
 
             expect(res.status).toHaveBeenCalledWith(503);
             expect(res.send).toHaveBeenCalledWith({
-                error: 'config-server.errors.no_server_selected',
+                error: 'No server selected and deployed.',
             });
             expect(res.json).not.toHaveBeenCalled();
         });

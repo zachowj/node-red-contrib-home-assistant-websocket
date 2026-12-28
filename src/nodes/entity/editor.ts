@@ -3,6 +3,7 @@ import { EditorNodeDef, EditorWidgetTypedInputType } from 'node-red';
 
 import { NodeType } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import { i18n } from '../../editor/i18n';
 import { HassExposedConfig, HassNodeProperties } from '../../editor/types';
 
 interface EntityAttribute {
@@ -43,9 +44,14 @@ const EntityEditor: EditorNodeDef<EntityEditorNodeProperties> = {
             : 'font-awesome/fa-genderless';
     },
     align: 'right',
-    paletteLabel: 'entity',
+    paletteLabel: () => i18n('ha-entity.node.name'),
     label: function () {
-        return this.name || `type: ${this.entityType}`;
+        return (
+            this.name ||
+            i18n('ha-entity.node.default_name', {
+                entityType: String(this.entityType),
+            })
+        );
     },
     labelStyle: function () {
         return this.name ? 'node_label_italic' : '';

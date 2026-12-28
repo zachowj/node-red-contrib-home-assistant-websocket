@@ -1,0 +1,1260 @@
+{
+  "editor-components": {
+    "menu": {
+      "addCast": "キャストを追加",
+      "copy": "コピー",
+      "cut": "切り取り",
+      "delete": "削除",
+      "deleteAll": "すべて削除",
+      "duplicate": "複製",
+      "more": "その他のオプション",
+      "paste": "貼り付け",
+      "pasteUnsupported": "このノードでは対応していません"
+    },
+    "list": {
+      "dragHandle": "ドラッグして並べ替えるか、Alt+↑ または Alt+↓ を押します",
+      "empty": "項目がありません",
+      "moved": "__count__ 件中 __position__ 番目に移動しました"
+    },
+    "outputProperties": {
+      "title": "出力プロパティ"
+    },
+    "picker": {
+      "clear": "クリア",
+      "copy": "IDをコピー",
+      "empty": "選択できる項目がありません。",
+      "name": "選択",
+      "notFound": "このサーバーに見つかりません",
+      "remove": "__name__ を削除",
+      "search": "検索",
+      "use": "「__value__」を使用"
+    },
+    "combobox": {
+      "failed": "検索に失敗しました"
+    },
+    "typedInput": {
+      "unavailable": "__type__（利用不可）",
+      "expand": "エディタを拡大",
+      "editCredential": "認証情報を編集",
+      "showPassword": "パスワードを表示",
+      "hidePassword": "パスワードを非表示",
+      "type": {
+        "json": "JSON",
+        "re": "正規表現",
+        "date": "日時",
+        "jsonata": "JSONata式",
+        "bin": "バッファ",
+        "cred": "認証情報",
+        "node": "ノード",
+        "conf-types": "設定ノード"
+      },
+      "date": {
+        "ms": "エポックからのミリ秒",
+        "object": "JavaScript Dateオブジェクト"
+      },
+      "error": {
+        "number": "無効な数値です",
+        "json": "無効なJSONです",
+        "property": "無効なプロパティ式です",
+        "format": "無効な形式です",
+        "value": "無効な値です"
+      }
+    },
+    "targets": {
+      "addMenu": "対象を追加",
+      "menuEmpty": "このアクションで使用できる対象がありません",
+      "matches": "一致するエンティティ: __count__",
+      "noMatches": "一致するものがありません"
+    },
+    "conditions": {
+      "addCondition": "+ 条件を追加",
+      "addGroup": "+ グループを追加",
+      "addValue": "+ 値を追加",
+      "cast": {
+        "raw": "なし",
+        "ha_boolean": "HA真偽"
+      },
+      "dragToMove": "ドラッグして移動",
+      "empty": "条件がありません。下で条件またはグループを追加してください。",
+      "field": {
+        "cast": "型変換",
+        "expression": "式",
+        "values": "値"
+      },
+      "group": {
+        "and": "AND",
+        "not": "NOT",
+        "operator": "グループ演算子",
+        "or": "OR"
+      },
+      "removeValue": "値を削除",
+      "type": {
+        "context": "コンテキスト",
+        "entity": "エンティティの状態"
+      }
+    },
+    "fieldForm": {
+      "include": "__name__ を含める",
+      "requiredMark": "（必須）",
+      "unsupported": "現在の対象では対応していません",
+      "setInData": "データで設定",
+      "problem": {
+        "value": "__value__ を送信しますが、この項目では表示できません。置き換えるには項目を変更し、送信をやめるにはチェックを外してください。",
+        "valueRequired": "__value__ を送信しますが、この項目では表示できません。置き換えるには項目を変更してください。",
+        "text": "__value__ をリストではなくテキストとして送信します。置き換えるには項目を変更し、送信をやめるにはチェックを外してください。",
+        "textRequired": "__value__ をリストではなくテキストとして送信します。置き換えるには項目を変更してください。",
+        "number": "__value__ をテキストではなく数値として送信します。置き換えるには項目を変更し、送信をやめるにはチェックを外してください。",
+        "numberRequired": "__value__ をテキストではなく数値として送信します。置き換えるには項目を変更してください。",
+        "boolean": "__value__ をテキストではなく真偽値として送信します。置き換えるには項目を変更し、送信をやめるにはチェックを外してください。",
+        "booleanRequired": "__value__ をテキストではなく真偽値として送信します。置き換えるには項目を変更してください。",
+        "color": "__value__ を送信しますが、これはRGB色ではありません。置き換えるには項目を変更し、送信をやめるにはチェックを外してください。",
+        "colorRequired": "__value__ を送信しますが、これはRGB色ではありません。置き換えるには項目を変更してください。",
+        "fixed": "__value__ を送信しますが、この項目では表示できません。送信をやめるにはチェックを外し、置き換えるには別の指定元を選んでください。",
+        "fixedRequired": "__value__ を送信しますが、この項目では表示できません。置き換えるには別の指定元を選んでください。",
+        "range": "許容範囲外の値はHome Assistantに拒否される可能性があります",
+        "negative": "ここで負の時間を指定するとHome Assistantに拒否される可能性があります",
+        "option": "選択肢にない値はHome Assistantに拒否される可能性があります",
+        "structured": "有効なJSONではありません。修正しないと、このテキストがそのままHome Assistantに送られます",
+        "mediaId": "コンテンツIDのないメディアはHome Assistantに拒否される可能性があります",
+        "mediaType": "コンテンツタイプのないメディアはHome Assistantに拒否される可能性があります"
+      },
+      "mediaReadOnly": "この値はここでは編集できず、そのまま送信されます",
+      "unit": {
+        "label": "単位"
+      },
+      "mediaContentId": "メディアのコンテンツID",
+      "mediaContentType": "メディアのコンテンツタイプ",
+      "durationAmount": "量",
+      "durationMixed": "__value__ として保存されています。置き換えるには量を入力してください。",
+      "colorPicker": "色を選択",
+      "source": {
+        "label": "指定元",
+        "value": "固定値",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "追加",
+      "addKind": {
+        "area": "エリアを追加",
+        "device": "デバイスを追加",
+        "entity": "エンティティを追加",
+        "floor": "フロアを追加",
+        "label": "ラベルを追加",
+        "regex": "正規表現を追加",
+        "substring": "部分文字列を追加"
+      },
+      "boolean": "真偽",
+      "cancel": "中止",
+      "comparator": {
+        "between": "範囲内である",
+        "contains": "要素に含む",
+        "ends_with": "末尾が一致",
+        "gt": "より大きい",
+        "gte": "以上",
+        "in": "のいずれか",
+        "is": "等しい",
+        "is_false": "falseである",
+        "is_not": "等しくない",
+        "is_true": "trueである",
+        "lt": "より小さい",
+        "lte": "以下",
+        "not_in": "のいずれでもない",
+        "regex": "正規表現",
+        "starts_with": "先頭が一致"
+      },
+      "days": "日",
+      "done": "完了",
+      "env": "環境変数",
+      "hours": "時間",
+      "invalidExpression": "無効な式です",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "エリア",
+        "device": "デバイス",
+        "entity": "エンティティ",
+        "floor": "フロア",
+        "label": "ラベル",
+        "regex": "正規表現",
+        "substring": "部分文字列"
+      },
+      "milliseconds": "ミリ秒",
+      "minutes": "分",
+      "number": "数値",
+      "operator": "演算子",
+      "property": "プロパティ",
+      "remove": "削除",
+      "required": "必須",
+      "results": "結果: __count__",
+      "seconds": "秒",
+      "string": "文字列",
+      "value": "値"
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "attribute": "属性: __error__",
+      "cannot_connect": "Home Assistantサーバーに接続できません",
+      "client_not_connected": "クライアントが接続されていません",
+      "companion_version_required": "「利用可能」にはNode-RED Companion __min_version__ 以上が必要です（接続中: __version__）。Companionを更新するか、「利用可能」を定数 true にしてください。",
+      "condition_entity_not_found": "条件のエンティティ __entity_id__ が見つかりません",
+      "connection_lost": "接続が切れました",
+      "custom_output": "カスタム出力エラー（__type__:__property__）: __error__",
+      "custom_output_value_type": "カスタム出力エラー（__type__:__property__）: このノードでは「__value_type__」を使用できません",
+      "entity_not_in_cache": "entityId __entity_id__ のエンティティがキャッシュに見つかりません",
+      "entity_required": "エンティティは必須です",
+      "entity_sync_incomplete": "状態とバージョンのない entity_sync を無視します: __event__",
+      "ha_version_not_supported": "Home Assistantのバージョン __version__ には対応していません。__min_version__ 以上に更新してください",
+      "hass_host_required": "サーバー設定にベースURLが設定されていません",
+      "integration_not_installed": "このノードを正しく動作させるには、Home AssistantにNode-REDカスタム統合をインストールする必要があります。",
+      "integration_not_loaded": "統合が読み込まれていません",
+      "invalid_auth": "WebSocketのアクセストークンが無効です",
+      "invalid_available": "「利用可能」の値「__value__」は無効です。真偽値（true/false、yes/no、on/off、enable/disable、0/1）を指定してください",
+      "invalid_for_value": "継続時間の値が無効です: __value__",
+      "invalid_regex": "無効な正規表現です: __regex__",
+      "invalid_value_version": "Home Assistantが有効な値バージョンなしで __source__ を送信しました: __version__",
+      "mode_not_supported": "対応していないモードです",
+      "pattern_not_matched": "パターンに一致しません",
+      "registering_entity": "エンティティの登録中にエラーが発生しました。エラーメッセージ: __error__",
+      "rejected_saved_state": "Home Assistantが保存された状態を拒否したため、状態なしで登録します: __error__",
+      "removing_device": "デバイスの削除中にエラーが発生しました。エラーメッセージ: __error__",
+      "request_connection_lost": "接続が切れました",
+      "sending_saved_state": "保存された状態の送信中にエラーが発生しました。エラーメッセージ: __error__",
+      "state_not_finite": "状態 __value__ は有限の数値ではありません",
+      "storing_value": "値の保存中にエラーが発生しました。エラーメッセージ: __error__",
+      "too_old_for_availability": "Node-REDカスタム統合が古いため利用可否を設定できません。保存された利用可否の値なしで登録します",
+      "unrecognized_error": "不明なエラー: __error__",
+      "unregistering_entity": "エンティティの登録解除中にエラーが発生しました。エラーメッセージ: __error__",
+      "updating_entity": "エンティティの更新中にエラーが発生しました。エラーメッセージ: __error__",
+      "updating_entity_failed": "エンティティの更新中にエラーが発生しました。__error__",
+      "user_not_admin": "Home Assistantの管理者権限を持つユーザーが必要です"
+    },
+    "route_error": {
+      "change_context_store": "コンテキストストアを変更できません",
+      "invalid_context_store": "無効なコンテキストストアです",
+      "invalid_event": "無効なイベントです",
+      "save_hidden_issue": "非表示にした問題を保存できません",
+      "storage_migration": "ストレージの移行を確認済みにできません"
+    },
+    "common": {
+      "attribute_key": "属性キー",
+      "available": "利用可能",
+      "block_input_overrides": "入力による上書きを禁止",
+      "close": "閉じる",
+      "data": "データ",
+      "enable_input": "入力を有効化",
+      "entities": "エンティティ",
+      "entity_config": "エンティティ設定",
+      "entity_id": "エンティティID",
+      "event": "イベント",
+      "for": "継続時間",
+      "for_units": "継続時間の単位",
+      "input_override": "入力による上書き",
+      "input_override_option": {
+        "allow": "許可",
+        "block": "禁止",
+        "merge": "マージ"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "モード",
+      "mode_option": {
+        "get": "値を取得",
+        "listen": "変更を監視",
+        "set": "値を設定"
+      },
+      "name": "名前",
+      "offset": "オフセット",
+      "offset_units": "オフセットの単位",
+      "output_location": "出力先",
+      "output_on_connect": "接続時に出力",
+      "output_type_option": {
+        "array": "配列",
+        "split": "分割"
+      },
+      "server": "サーバー",
+      "show_debug": "デバッグ情報を表示",
+      "state": "状態",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "対象",
+      "timeout": "タイムアウト",
+      "type": "型"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "デバイス __device_id__ が見つかりません",
+        "entity_id_target_data": "選択したアクションでは、エンティティID「__entity_id__」は対象ではなくデータに指定してください。アクションがエンティティを1つだけ受け付ける場合、呼び出しは失敗します。",
+        "entity_not_found": "エンティティ __entity_id__ が見つかりません",
+        "failed_to_hide": "問題 __issue_id__ を非表示にできませんでした",
+        "failed_to_show": "ノード __node_id__ の問題を表示できませんでした",
+        "invalid_action": "アクション __action__ が見つかりません",
+        "issue_hidden": "問題 __issue_id__ を非表示にしました",
+        "issues_shown": "ノード __node_id__ の問題を再表示しました",
+        "no_response": "サーバーから応答がありません",
+        "tag_not_found": "タグ __tag_id__ が見つかりません",
+        "target_area_not_found": "対象のエリア __area_id__ が見つかりません",
+        "target_device_not_found": "対象のデバイス __device_id__ が見つかりません",
+        "target_entity_not_found": "対象のエンティティ __entity_id__ が見つかりません",
+        "target_floor_not_found": "対象のフロア __floor_id__ が見つかりません",
+        "target_label_not_found": "対象のラベル __label_id__ が見つかりません",
+        "tooltip_description": "問題のあるHome Assistantノード",
+        "unexpected": "予期しないエラー（__status__）__message__",
+        "zone_not_found": "ゾーン __zone_id__ が見つかりません"
+      }
+    },
+    "status": {
+      "companion_version": "Companionのバージョン",
+      "connected": "接続済",
+      "connecting": "接続中",
+      "disabled": "無効",
+      "disconnected": "切断",
+      "error": "エラー",
+      "error_registering": "登録エラー",
+      "failed": "失敗",
+      "invalid_input": "無効な入力",
+      "jsonata_error": "JSONataエラー",
+      "no_connection": "未接続",
+      "no_results": "結果なし",
+      "not_found": "見つかりません",
+      "off": "オフ",
+      "on": "オン",
+      "pressed": "押されました",
+      "received": "受信しました",
+      "registered": "登録済",
+      "running": "実行中",
+      "saved_not_sent": "保存済、未送信",
+      "sending": "送信中",
+      "state_change": "状態変化",
+      "success": "成功",
+      "triggered": "トリガーされました",
+      "unavailable": "利用不可",
+      "updated": "更新しました",
+      "validation_error": "検証エラー",
+      "waiting_for_integration": "統合を待機中（待ち: __count__）",
+      "waiting_milliseconds": "__time__ ミリ秒待機中",
+      "waiting_minutes": "__time__ 分待機中: __date__",
+      "waiting_seconds": "__time__ 秒待機中: __date__",
+      "waiting_until": "__date__ まで待機中"
+    },
+    "ui": {
+      "available_companion_alert": "<code>bool</code>/<code>true</code> 以外の「利用可能」設定には、<a href=\"__url__\">Node-REDカスタム統合バージョン __version__ 以上</a>が必要です。",
+      "beta_warning": "ベータ版: 設定は安定しているはずで、バグも多くないと思われます。<br />問題を見つけた場合は<a href=\"__issuesUrl__\">issues</a>に投稿してください。質問やコメントは<a href=\"__discussionUrl__\">こちら</a>に投稿してください。",
+      "integration_alert": {
+        "diagnostics_link": "助けを求めるときは診断情報を添付してください",
+        "entity_config_no_server": "このノードのエンティティ設定にHome Assistantサーバーがありません。エンティティ設定を編集してサーバーを選択してください。",
+        "installation_link": "インストール手順",
+        "no_entity_config": "このノードのエンティティ設定を選択するか、作成してください。",
+        "no_server": "このノードのHome Assistantサーバーを選択してください。",
+        "not_loaded": "Node-RED Companion統合がHome Assistantに読み込まれていません。インストールされていること、「設定 → デバイスとサービス」に追加されていることを確認してから、Home Assistantを再起動してください。",
+        "outdated": "このノードにはNode-RED Companionバージョン __minVersion__ 以上が必要ですが、Home Assistantのバージョンは __currentVersion__ です。統合を更新してください。",
+        "update_link": "Node-RED Companionのリリース"
+      },
+      "migrations": {
+        "adds_entity_config": "+ エンティティ設定",
+        "all_nodes_updated": "Home Assistantノードを更新しました。変更を保存するにはデプロイしてください。",
+        "button_label": "HAノードを更新",
+        "button_ok": "ノードを更新",
+        "config_nodes": "設定ノード",
+        "message": "すべてのHome Assistantノードを現在のスキーマに更新します。ノードの動作に更新は必須ではありません。\n黄色のラベルが付いたノードは、編集する前に更新が必要です。",
+        "not_updated": "変更されなかったHome Assistantノード:",
+        "newer_release": "新しいリリースで作成されたため、変更していません",
+        "node_schema_updated": "ノードのスキーマを更新しました。",
+        "shared_entity": "次のノードはサブフロー内で変換されました。Home Assistantはそれぞれに新しいエンティティを作成し、サブフローのすべてのインスタンスで共有します:",
+        "title": "Home Assistantノードを更新",
+        "warning": "すべてのHome Assistantノードを更新する前に、フローのバックアップを推奨します。"
+      },
+      "no_data": "Home Assistantのデータがまだありません。サーバー設定をデプロイするか、接続を確認してください",
+      "notifications": {
+        "attention": "注意"
+      },
+      "text": {
+        "discord": "Discordに参加",
+        "discussions": "GitHub Discussions",
+        "documentation": "ドキュメント",
+        "looking_for_help": "お困りですか？"
+      }
+    },
+    "conditions": {
+      "fail": "条件不成立",
+      "label": "条件",
+      "node_entity": "ノードのエンティティ",
+      "pass": "条件成立"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "真偽値",
+          "ha_boolean": "HA真偽値",
+          "number": "数値",
+          "string": "文字列"
+        }
+      },
+      "output_value": {
+        "attributes": "属性",
+        "calendar_item": "カレンダー項目",
+        "device_id": "デバイスID",
+        "entity": "エンティティ",
+        "entity_id": "エンティティID",
+        "entity_state": "状態",
+        "event_data": "イベントデータ",
+        "headers": "ヘッダー",
+        "params": "パラメータ",
+        "previous_entity": "以前のエンティティ",
+        "previous_value": "以前の値",
+        "received_data": "受信データ",
+        "results": "結果",
+        "sent_data": "送信データ",
+        "tag_id": "タグID",
+        "time_since_changed_ms": "変化からの経過時間（ms）",
+        "timed_out": "タイムアウトしたか",
+        "trigger_id": "トリガーID",
+        "value": "値"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Home Assistantのコンテキストストレージ",
+        "label": "ストア",
+        "default": "デフォルト",
+        "warning": "一部のHome Assistantノードは、Node-REDの再起動後に復元できるように、有効状態、エンティティの最後の値、非表示にした問題の設定を保存します。これらの値を保持するには永続コンテキストストアを選択してください。選択しない場合、再起動で初期化されます。",
+        "persistence_warning": "一部のHome Assistantノードは、Node-REDの再起動後に動作を復元するために、保存された有効状態とエンティティの最後の値を使用します。これらの値を保持するには永続コンテキストストアを選択してください。選択しない場合は初期化されます。",
+        "persistence_warning_title": "Home Assistantデータの永続化",
+        "migration_pending_title": "Home Assistantデータの移行",
+        "migration_pending": "Home Assistant統合のデータは、Node-REDの再起動で失われる一時的な保存場所から読み込まれました。Home Assistantのオートメーションの状態、エンティティの値、設定を保持するには、永続コンテキストストアを設定してください。永続ファイルシステムストアを選択するまで、再起動のたびに移行が自動的に再試行されます。",
+        "choose_store": "ストレージを選択",
+        "ignore": "今は無視",
+        "read_setup_guide": "セットアップガイドを読む",
+        "persistent_warning": "選択したローカルファイルシステムストアは、保存されたHome Assistantノードのデータを再起動後も保持します。ただし、書き込みはバッファされ遅れる場合があります。",
+        "context_docs": "Home Assistantコンテキストストレージの設定方法と例",
+        "waiting": "Home Assistantノードがないとストレージを初期化できないため、待機しています。",
+        "failed": "ストレージを初期化できませんでした。以前のストアからデータをコピーできませんでした。利用可能なストアを選択してNode-REDを再起動してください。",
+        "unavailable": "利用不可",
+        "confirm": "現在のHome Assistantデータをこのストアにコピーしますか？コピー先の既存のHome Assistantデータは置き換えられます。",
+        "confirm_persistence": "このカスタムコンテキストストアがNode-REDの再起動後もデータを保持することを確認しました。",
+        "confirm_persistence_help": "ストアまたはそのプロバイダーが再起動後のデータ保持を保証する場合にのみ確認してください。メモリストアは永続として指定できません。",
+        "save": "保存",
+        "failed_fetch": "コンテキストストアを読み込めません。",
+        "failed_save": "コンテキストストアを変更できません。",
+        "saved": "コンテキストストアを更新しました。",
+        "migration_completed": "既存のHome Assistantデータを、設定した永続コンテキストストアに取り込みました。",
+        "migration_notification_failed": "Home Assistantのストレージ移行通知を確認済みにできません。"
+      },
+      "diagnostics": {
+        "copied": "コピーしました",
+        "copy": "クリップボードにコピー",
+        "copy_failed": "コピーできません。テキストを選択して手動でコピーしてください。",
+        "environment_data": "環境データ",
+        "failed_fetch": "データの取得に失敗しました",
+        "fetching_data": "データを取得中..."
+      },
+      "configs": {
+        "search_users": "使用箇所を検索"
+      },
+      "stacks": {
+        "information": "情報",
+        "issues": "問題",
+        "no_issues": "問題は見つかりません"
+      },
+      "issues": {
+        "show_hidden": "非表示を表示",
+        "open_editor": "エディタを開く",
+        "hide_issue": "非表示",
+        "show_issue": "表示",
+        "find_node": "ワークスペースで検索"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant（非推奨）",
+      "home_assistant_entities": "Home Assistant エンティティ"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
+      "button": "項目に変換",
+      "nothing": "アクションの項目に移せるキーがデータにありません。",
+      "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
+      "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
+      "parseJsonata": "データは有効なJSONata式ではありません。"
+    },
+    "error": {
+      "domain_service_removed": "msg.payload.domain と msg.payload.service は廃止されました。代わりに msg.payload.action を使用してください（例: \"light.turn_on\"）。",
+      "field_read_failed": "アクションの項目 __field__ を読み取れませんでした: __error__",
+      "invalid_action_format": "無効なアクション形式です: __action__",
+      "invalid_data_source": "__source__ はオブジェクトである必要があります",
+      "invalid_json": "無効なJSONです: __json__",
+      "required_field": "必須項目がありません: __field__。アクションに必要な場合、Home Assistantは呼び出しを拒否します。"
+    },
+    "import": {
+      "done": "読み込みました。各キーの移動先:",
+      "error": {
+        "empty": "先にアクションのステップを貼り付けてください。",
+        "invalid": "テキストは有効なYAMLでもJSONでもありません。",
+        "no_action": "ステップにアクションがありません。action: または service: キーを追加してください。",
+        "not_a_step": "単純な値ではなく、アクションのステップが1つ必要です。",
+        "not_one_step": "アクションのステップを1つだけ貼り付けてください。リストはステップが1つの場合のみ受け付けます。"
+      },
+      "help": "Home Assistantのオートメーションまたはスクリプトからコピーしたアクションのステップを1つ、YAMLまたはJSONで貼り付けてください。",
+      "import": "読み込み",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "設定済みのアクション、対象、アクションの項目、データが置き換えられます。置き換えますか？",
+      "replace_button": "置き換え",
+      "summary": {
+        "fields": "アクションの項目",
+        "jsonata_kept": "JSONataのデータはそのまま保持しました。アクションの項目にできなかったキーは「読み込まれなかったもの」に表示されます。",
+        "moved": "対象に移動",
+        "skipped": "読み込まれなかったもの"
+      },
+      "title": "Home Assistantから読み込み"
+    },
+    "label": {
+      "action": "アクション",
+      "advanced": "詳細設定",
+      "alternate_tags": "データの上書きに別のテンプレートタグを使用",
+      "data": "データの上書き",
+      "documentation": "__action__ のドキュメント",
+      "merge_context": "コンテキストをマージ",
+      "queue": "キュー",
+      "queue_option": {
+        "queue_all": "すべてのメッセージ",
+        "queue_first": "最初のメッセージのみ",
+        "queue_last": "最後のメッセージのみ",
+        "queue_none": "キューに入れない"
+      }
+    },
+    "node": {
+      "name": "アクション"
+    },
+    "status": {
+      "action_called": "__domain__.__service__ を呼び出しました",
+      "queued": "待ち: __count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTPリクエストには有効なパスが必要です。",
+      "requires_type": "WebSocketリクエストには、データオブジェクトに 'type' プロパティが必要です。"
+    },
+    "label": {
+      "method": "メソッド",
+      "parameters": "パラメータ",
+      "path": "パス",
+      "protocol": "プロトコル",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "戻り値",
+      "response_type_option": {
+        "arraybuffer": "バイナリバッファ",
+        "json": "解析済みJSONオブジェクト",
+        "text": "UTF-8文字列"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "__method__ を呼び出しました"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "バイナリセンサー"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "ボタン"
+    }
+  },
+  "config-server": {
+    "error": {
+      "empty_base_url": "Home AssistantのベースURLを設定してください",
+      "invalid_base_url": "Home AssistantのベースURLが無効です: [__url__]",
+      "invalid_base_url_format": "ベースURLの形式が無効です: __url__",
+      "invalid_entity_config": "無効なエンティティ設定です",
+      "invalid_protocol": "Home AssistantのベースURLは http:// または https:// で始める必要があります",
+      "invalid_server_config": "無効なサーバー設定です",
+      "missing_credentials": "認証情報がありません",
+      "no_credentials": "認証情報が指定されていません",
+      "no_server_selected": "サーバーが選択されていないか、デプロイされていません。",
+      "server_config_not_found": "サーバー設定ノードが見つかりません",
+      "server_deploy": "入力候補を表示するには、有効なサーバー設定をデプロイしてください。",
+      "supervisor_token_not_found": "Supervisorトークンが見つかりません。"
+    },
+    "label": {
+      "accept_all_certs": "未認証のSSL証明書を許可",
+      "access_token": "トークン",
+      "area_selector": "エリアの指定方法",
+      "base_url": "ベースURL",
+      "cache_autocomplete_results": "入力候補の結果をキャッシュ",
+      "config_settings": "各種設定",
+      "connection_settings": "接続設定",
+      "date_option": {
+        "hidden": "非表示",
+        "long": "長い形式",
+        "numeric": "数値",
+        "short": "短い形式",
+        "two_digit": "2桁"
+      },
+      "day": "日",
+      "delay_connection_attempts": "接続試行を遅延",
+      "device_selector": "デバイスの指定方法",
+      "enable_global_context_store": "グローバルコンテキストストアを有効化",
+      "enable_heartbeat": "ハートビートを有効化",
+      "entity_selector": "エンティティの指定方法",
+      "heartbeat_interval": "ハートビート間隔",
+      "hour_cycle": "時刻表記",
+      "hour_cycle_option": {
+        "12_hour_format": "12時間表記",
+        "24_hour_format": "24時間表記",
+        "default": "デフォルト"
+      },
+      "id_selector": "IDの指定方法",
+      "month": "月",
+      "seconds": "秒",
+      "selector_option": {
+        "friendly_name": "フレンドリー名",
+        "id": "ID"
+      },
+      "separator": "区切り文字",
+      "state_boolean_list": "真と見なす状態",
+      "status_title": "ステータスの日付形式",
+      "time_format": "時刻形式",
+      "ui_settings": "UI設定",
+      "using_add_on": "Home Assistantアドオンを使用",
+      "year": "年"
+    },
+    "placeholder": {
+      "access_token": "アクセストークン"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "入力による上書きを禁止"
+    },
+    "node": {
+      "name": "現在の状態",
+      "default_name": "現在の状態: __entityId__"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "manufacturer": "製造元",
+      "model": "モデル",
+      "hw_version": "ハードウェアバージョン",
+      "sw_version": "ソフトウェアバージョン"
+    },
+    "node": {
+      "name": "デバイス設定"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "デバイスの機能を取得できませんでした: __event__",
+      "event_translation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
+      "failed_to_fetch_actions": "アクションを取得できませんでした。",
+      "invalid_device_config": "デバイストリガーの設定が無効です",
+      "invalid_device_type": "無効なデバイスタイプです: __type__",
+      "report": "レポート",
+      "unknown_field_type": "不明な項目タイプです: __type__"
+    },
+    "label": {
+      "action": "アクション",
+      "no_actions": "アクションがありません",
+      "no_triggers": "トリガーがありません",
+      "trigger": "トリガー",
+      "unknown": "不明"
+    },
+    "node": {
+      "name": "デバイス",
+      "default_name_action": "デバイスアクション",
+      "default_name_trigger": "デバイストリガー"
+    },
+    "ui": {
+      "no_area": "エリアなし"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "現在の値（実行時に変更）:",
+        "device_class": "デバイスクラス",
+        "device_class_options": {
+          "apparent_power": "皮相電力",
+          "aqi": "AQI",
+          "area": "面積",
+          "atmospheric_pressure": "大気圧",
+          "battery": "バッテリー",
+          "battery_charging": "バッテリー充電中",
+          "blood_glucose_concentration": "血糖値",
+          "carbon_dioxide": "二酸化炭素",
+          "carbon_monoxide": "一酸化炭素",
+          "co": "一酸化炭素検知",
+          "conductivity": "導電率",
+          "cold": "低温",
+          "connectivity": "接続",
+          "current": "電流",
+          "data_rate": "データ速度",
+          "data_size": "データサイズ",
+          "date": "日付",
+          "distance": "距離",
+          "door": "ドア",
+          "duration": "期間",
+          "energy": "エネルギー",
+          "energy_storage": "蓄電量",
+          "enum": "列挙型",
+          "frequency": "周波数",
+          "garage_door": "ガレージドア",
+          "glass_break": "ガラス破損",
+          "gas": "ガス",
+          "heat": "高温",
+          "humidity": "湿度",
+          "illuminance": "照度",
+          "irradiance": "放射照度",
+          "light": "光",
+          "lock": "錠",
+          "moisture": "水分",
+          "monetary": "金額",
+          "motion": "動き",
+          "moving": "移動中",
+          "nitrogen_dioxide": "二酸化窒素",
+          "nitrogen_monoxide": "一酸化窒素",
+          "nitrous_oxide": "亜酸化窒素",
+          "occupancy": "在室",
+          "opening": "開口部",
+          "outlet": "コンセント",
+          "ozone": "オゾン",
+          "plug": "プラグ",
+          "pm1": "PM1",
+          "pm10": "PM10",
+          "pm25": "PM2.5",
+          "potential_hydrogen": "水素イオン指数",
+          "power": "電力",
+          "power_factor": "力率",
+          "precipitation": "降水量",
+          "precipitation_intensity": "降水強度",
+          "presence": "在宅",
+          "pressure": "圧力",
+          "problem": "問題",
+          "reactive_power": "無効電力",
+          "restart": "再起動",
+          "running": "実行中",
+          "safety": "安全",
+          "signal_strength": "信号強度",
+          "smoke": "煙",
+          "sound": "音",
+          "sound_pressure": "音圧",
+          "speed": "速度",
+          "sulphur_dioxide": "二酸化硫黄",
+          "switch": "スイッチ",
+          "tamper": "改ざん",
+          "temperature": "温度",
+          "temperature_delta": "温度差",
+          "timestamp": "タイムスタンプ",
+          "update": "アップデート",
+          "vibration": "振動",
+          "volatile_organic_compounds": "揮発性有機化合物",
+          "volatile_organic_compounds_parts": "揮発性有機化合物（割合）",
+          "voltage": "電圧",
+          "volume": "体積",
+          "volume_flow_rate": "体積流量",
+          "volume_storage": "貯蔵量",
+          "water": "水",
+          "weight": "重量",
+          "wind_speed": "風速",
+          "window": "窓"
+        },
+        "entity_category": "カテゴリ",
+        "entity_category_options": {
+          "config": "設定",
+          "diagnostic": "診断"
+        },
+        "entity_picture": "エンティティの画像",
+        "icon": "アイコン",
+        "last_reset": "最終リセット",
+        "max_length": "最大長",
+        "max_value": "最大値",
+        "min_length": "最小長",
+        "min_value": "最小値",
+        "mode": "モード",
+        "mode_options": {
+          "auto": "自動",
+          "box": "入力欄",
+          "password": "パスワード",
+          "slider": "スライダー",
+          "text": "テキスト"
+        },
+        "name": "フレンドリー名",
+        "object_id": "エンティティID",
+        "object_id_companion_alert": "エンティティIDにはNode-REDカスタム統合 __version__ 以降が必要です。それより古いバージョンでは無視されます。",
+        "object_id_help": "Home Assistantでエンティティを最初に作成するときにのみ使用されます。既存のエンティティの名前はHome Assistantで変更してください。",
+        "option": "選択肢",
+        "options": "選択肢",
+        "pattern": "パターン",
+        "state_class": "状態クラス",
+        "state_class_options": {
+          "measurement": "測定値",
+          "total": "合計",
+          "total_increasing": "増加する合計"
+        },
+        "step_value": "ステップ",
+        "unit_of_measurement": "測定単位"
+      }
+    },
+    "label": {
+      "persist_config": "実行時の設定変更をコンテキストに保持",
+      "resend": "状態、属性、利用可否を再送信",
+      "type_hint": "設定を追加した後は型を変更できません。",
+      "type_option": {
+        "binary_sensor": "バイナリセンサー",
+        "button": "ボタン",
+        "number": "数値",
+        "select": "セレクト",
+        "sensor": "センサー",
+        "switch": "スイッチ",
+        "text": "テキスト",
+        "time": "時刻"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "エンティティ",
+      "default_name": "タイプ: __entityType__"
+    },
+    "retired": {
+      "editor": "Entityノードは廃止されており、何も行いません。ツールバーの<b>HAノードを更新</b>で変換してからデプロイしてください。",
+      "log": "Entityノードは廃止されており、何も行いません。エディタの「HAノードを更新」で変換してデプロイするか、Scrubberを使用してください: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "廃止: このノードを変換してください"
+    }
+  },
+  "server-events": {
+    "alert": "警告",
+    "alert_message": "イベントタイプを空にしてすべてのイベントを監視すると、WebSocketのメッセージキューが過負荷になる可能性があります。",
+    "error": {
+      "invalid_json": "イベントデータが有効なJSONではありません"
+    },
+    "label": {
+      "event_data": "イベントデータ",
+      "event_type": "イベントタイプ",
+      "output_only_after_running": "Home Assistantの実行開始後にのみ出力"
+    },
+    "node": {
+      "name": "イベント: すべて",
+      "default_name": "イベント: __eventType__"
+    },
+    "placeholder": {
+      "all_events": "すべてのイベントは空のまま"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "終了",
+      "entity_id": "カレンダー",
+      "event_type": "基準",
+      "filter": "フィルタ",
+      "start": "開始"
+    },
+    "node": {
+      "name": "イベント: カレンダー",
+      "default_name": "カレンダーイベント",
+      "output": "カレンダーイベントがトリガーされました"
+    },
+    "status": {
+      "fetch_failed": "カレンダーの取得に失敗（試行 __attempt__/__max_attempts__）、__delay__秒後に再試行",
+      "fetch_max_failed": "カレンダーの取得に失敗（再試行上限）: __error_message__",
+      "queued_multi": "今後のイベント __count__ 件をキューに追加",
+      "queued_none": "今後 __minutes__ 分間のイベントはありません",
+      "queued_one": "今後のイベント 1 件をキューに追加",
+      "sent": "__summary__ を送信しました"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "invalid_for": "'for' の設定値が無効です: \"__for__\"（型: __type__）"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "トリガーしたエンティティ",
+        "state_option": {
+          "new": "現在",
+          "old": "以前"
+        }
+      },
+      "ignore_current_state_unavailable": "現在の状態が利用不可",
+      "ignore_current_state_unknown": "現在の状態が不明",
+      "ignore_prev_state_null": "以前の状態が存在しない",
+      "ignore_prev_state_unavailable": "以前の状態が利用不可",
+      "ignore_prev_state_unknown": "以前の状態が不明",
+      "ignore_state_change_event_when": "次の場合は状態変化イベントを無視:",
+      "output_on_connect": "接続時に出力",
+      "output_only_on_state_change": "現在の状態が以前の状態と同じ"
+    },
+    "node": {
+      "name": "イベント: 状態",
+      "default_name": "状態変化: __entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "イベント発火",
+      "default_name": "イベント: __event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "結果の最大件数",
+      "output_type": "出力タイプ",
+      "output_type_option": {
+        "count": "件数",
+        "random": "ランダム"
+      },
+      "send_empty_results": "空の結果も送信",
+      "add_rule": {
+        "area_registry": "エリアを追加",
+        "device_registry": "デバイスを追加",
+        "floor_registry": "フロアを追加",
+        "label_registry": "ラベルを追加",
+        "state_object": "エンティティを追加"
+      },
+      "property": {
+        "area_registry": "エリアのプロパティ",
+        "device_registry": "デバイスのプロパティ",
+        "floor_registry": "フロアのプロパティ",
+        "label_registry": "ラベルのプロパティ",
+        "state_object": "エンティティのプロパティ"
+      },
+      "operator": {
+        "does_not_contain": "要素に含まない",
+        "in_group": "グループ内",
+        "is_not_null": "nullでない",
+        "is_null": "nullである"
+      }
+    },
+    "node": {
+      "name": "エンティティ取得"
+    },
+    "status": {
+      "number_of_results": "エンティティ: __count__",
+      "number_of_random_results": "ランダム: __count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "無効な相対時間です",
+      "no_entity_ids_matched": "一致するエンティティIDがありません"
+    },
+    "label": {
+      "end_date": "終了日",
+      "entity_id_option": {
+        "regex": "正規表現"
+      },
+      "entity_id_type": "エンティティIDの指定方法",
+      "flatten_results": "結果をフラット化",
+      "in_the_last": "直近の期間",
+      "output_type": "出力タイプ",
+      "start_date": "開始日",
+      "use_relative_time": "相対時間を使用"
+    },
+    "node": {
+      "name": "履歴取得"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "リクエスト中"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "状態が数値ではありません"
+    },
+    "node": {
+      "name": "数値"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "エンティティIDのエンティティが見つかりません: __entity_id__",
+      "entity_id_required": "エンティティIDは必須です",
+      "interval_not_a_number": "間隔が数値ではありません: __interval__",
+      "interval_too_short": "更新間隔 __interval__ __units__ は1秒未満のため、1秒ごとにポーリングします"
+    },
+    "label": {
+      "output_on_change": "変化時に出力",
+      "update_interval": "更新間隔",
+      "update_interval_units": "更新間隔の単位"
+    },
+    "node": {
+      "name": "状態ポーリング",
+      "default_name": "状態ポーリング: __entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "結果",
+      "template": "テンプレート",
+      "none": "なし"
+    },
+    "node": {
+      "name": "テンプレート描画",
+      "default_name": "テンプレート"
+    },
+    "status": {
+      "requesting": "リクエスト中"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "指定した値は選択肢のリストにありません"
+    },
+    "node": {
+      "name": "セレクト"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "センサー"
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "メッセージオブジェクトに _sentence_response_id がありません"
+    },
+    "label": {
+      "fallback_response": "代替の応答",
+      "mode_option": {
+        "response": "応答",
+        "trigger": "トリガー"
+      },
+      "response": "応答",
+      "response_type": "応答タイプ",
+      "response_type_option": {
+        "dynamic": "動的",
+        "fixed": "固定"
+      },
+      "sentence": "文",
+      "sentences": "文"
+    },
+    "node": {
+      "name": "文"
+    },
+    "placeholder": {
+      "response": "完了しました"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "output_on_state_change": "状態変化時に出力"
+    },
+    "node": {
+      "name": "スイッチ"
+    }
+  },
+  "ha-tag": {
+    "error": {
+      "no_tags_found": "Home Assistantにタグが見つかりません"
+    },
+    "label": {
+      "all_tags": "すべてのタグ",
+      "device_id": "デバイスID",
+      "devices": "デバイス",
+      "expose_as": "公開形式",
+      "refresh": "更新",
+      "tag": "タグ",
+      "tags": "タグ",
+      "refresh_tag_list": "タグの一覧を更新"
+    },
+    "node": {
+      "name": "タグ"
+    },
+    "status": {
+      "scanned": "__name__ がスキャンされました"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "value_null": "値をnullにすることはできません"
+    },
+    "label": {
+      "text": "テキスト"
+    },
+    "node": {
+      "name": "テキスト"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "時刻の値は24時間表記の HH:MM[:SS] 形式で指定してください"
+    },
+    "node": {
+      "name": "時刻",
+      "default_name": "時刻エンティティ"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "日付が過去です: __date__",
+      "invalid_date": "無効な日付です: __date__",
+      "no_days_selected": "曜日が選択されていません",
+      "offset_nan": "オフセットが数値ではありません: __offset__"
+    },
+    "label": {
+      "friday": "金曜日",
+      "ignore_past_date": "過去の日付のエラーを無視",
+      "monday": "月曜日",
+      "randomize_offset": "オフセットの範囲内で時刻をランダム化",
+      "repeat_daily": "毎日繰り返す",
+      "saturday": "土曜日",
+      "sunday": "日曜日",
+      "thursday": "木曜日",
+      "tuesday": "火曜日",
+      "wednesday": "水曜日"
+    },
+    "node": {
+      "name": "時刻"
+    },
+    "status": {
+      "in_the_past": "過去の日時",
+      "invalid_date": "無効な日付",
+      "invalid_property": "無効なプロパティ",
+      "next_at": "次回: __nextTime__",
+      "sent": "送信しました",
+      "sent_and_next": "送信: __sentTime__ 次回: __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "カスタム出力メッセージはキー/値のオブジェクトである必要があります",
+      "entity_id_not_found": "エンティティ「__entity_id__」が見つかりません"
+    },
+    "issue": {
+      "habool_cast_state_condition": "条件 __row__: 状態の型が真偽値の場合、「Home Assistantの状態の真偽値」は使えません。「等しい」または「等しくない」と真偽値 true か false を使用してください。",
+      "habool_cast_state_output": "カスタム出力 __row__: 状態の型が真偽値の場合、「Home Assistantの状態の真偽値」は使えません。「等しい」または「等しくない」と真偽値 true か false を使用してください。",
+      "habool_comparator_condition": "条件 __row__: 「Home Assistantの状態の真偽値」は「のいずれか」と「のいずれでもない」でのみ使えます。比較演算子をどちらかに変更してください。",
+      "habool_comparator_output": "カスタム出力 __row__: 「Home Assistantの状態の真偽値」は「のいずれか」と「のいずれでもない」でのみ使えます。比較演算子をどちらかに変更してください。"
+    },
+    "label": {
+      "comparator": "比較演算子",
+      "comparator_property_value_option": {
+        "always": "常に",
+        "if_prev_state": "以前の状態が次の場合",
+        "if_property": "プロパティが次の場合",
+        "if_state": "状態が次の場合"
+      },
+      "custom_outputs": "カスタム出力",
+      "ha_state_boolean": "Home Assistantの状態の真偽値",
+      "message": "メッセージ",
+      "message_value": "メッセージの値",
+      "message_value_option": {
+        "custom": "カスタムメッセージ",
+        "custom_payload": "カスタムペイロード",
+        "default": "デフォルトのメッセージ"
+      },
+      "property_type": "プロパティの型",
+      "send_if": "送信条件",
+      "state_type": "状態の型",
+      "target": "対象",
+      "target_entity": "対象エンティティ",
+      "target_type_option": {
+        "current_state": "現在の状態",
+        "previous_state": "以前の状態",
+        "property": "プロパティ"
+      },
+      "target_value_option": {
+        "entity_id": "エンティティID",
+        "this_entity": "自身"
+      }
+    },
+    "legacy": {
+      "text": "このノードはレガシーです。機能は完成しており不具合修正のみ行いますが、引き続き利用でき、削除されることはありません。新しいフローには「イベント: 状態」を使用してください。",
+      "link": "このノードを「イベント: 状態」ノードで作り直す方法"
+    },
+    "node": {
+      "name": "トリガー: 状態",
+      "default_name": "状態トリガー: __entities__",
+      "output": {
+        "allowed": "許可",
+        "blocked": "ブロック",
+        "always": "常に送信"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "最小値（__min__）は最大値（__max__）より小さくする必要があります",
+      "reset_not_found": "リセット対象のID __id__ のエンティティ設定がありません",
+      "wrong_entity_type": "「__input__」は __input_type__ エンティティ専用ですが、これは __type__ エンティティです"
+    },
+    "node": {
+      "name": "設定の更新"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "msg.payload.entityId、msg.payload.entity_id、msg.payload.entityIdFilterType は廃止されました。代わりに msg.payload.entities を使用してください（例: \"light.kitchen\"）。",
+      "entity_not_found": "エンティティ（__entityId__）が見つかりません",
+      "no_entities_provided": "エンティティを1つ以上指定してください",
+      "invalid_timeout": "タイムアウトの値が無効です: __timeout__"
+    },
+    "label": {
+      "check_current_state": "現在の状態も確認",
+      "wait_until": "待機条件"
+    },
+    "node": {
+      "name": "待機",
+      "output_timed_out": "タイムアウト"
+    },
+    "placeholder": {
+      "property": "プロパティ",
+      "value": "値"
+    },
+    "status": {
+      "reset": "リセット",
+      "timed_out": "タイムアウト",
+      "true": "true",
+      "waiting": "待機中"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "許可するメソッド",
+      "id": "ID"
+    },
+    "node": {
+      "name": "Webhook"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "option": {
+        "enter": "入る",
+        "enter_or_leave": "入るまたは出る",
+        "leave": "出る"
+      },
+      "zone": "ゾーン",
+      "zones": "ゾーン"
+    },
+    "node": {
+      "name": "ゾーン"
+    }
+  }
+}

@@ -86,7 +86,7 @@ export default class GetHistoryController extends SendSplitController {
         switch (this.node.config.outputType) {
             case OutputType.Split:
                 if (results.length === 0) {
-                    this.status.setFailed('api-get-history.status.no_results');
+                    this.status.setFailed('home-assistant.status.no_results');
                     done();
                     return;
                 }

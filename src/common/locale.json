@@ -1,0 +1,58 @@
+{
+  "home-assistant": {
+    "common": {
+      "attribute_key": "Attribute key",
+      "available": "Available",
+      "block_input_overrides": "Block input overrides",
+      "close": "Close",
+      "data": "Data",
+      "enable_input": "Enable input",
+      "entities": "Entities",
+      "entity_config": "Entity config",
+      "entity_id": "Entity ID",
+      "event": "Event",
+      "for": "For",
+      "for_units": "For units",
+      "input_override": "Input Override",
+      "input_override_option": {
+        "allow": "allow",
+        "block": "block",
+        "merge": "merge"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "Mode",
+      "mode_option": {
+        "get": "get value",
+        "listen": "listen for changes",
+        "set": "set value"
+      },
+      "name": "Name",
+      "offset": "Offset",
+      "offset_units": "Offset units",
+      "output_location": "Output location",
+      "output_on_connect": "Output on connect",
+      "output_type_option": {
+        "array": "array",
+        "split": "split"
+      },
+      "server": "Server",
+      "show_debug": "Show debug information",
+      "state": "State",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "Targets",
+      "timeout": "Timeout",
+      "type": "Type"
+    }
+  }
+}

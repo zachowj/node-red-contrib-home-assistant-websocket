@@ -108,7 +108,6 @@ describe('createValueEntityNode', () => {
     it("uses the node family's own Set, with the module's Get", async () => {
         const onSet = vi.fn();
         class OwnSetController extends ValueEntityController {
-            protected readonly modeNotSupportedKey = 'unused';
             protected async onSet({ done }: InputProperties) {
                 onSet();
                 done();

@@ -1,10 +1,8 @@
 {
   "ha-fire-event": {
-    "label": {
-      "data": "Data",
-      "event": "Event",
-      "name": "Name",
-      "server": "Server"
+    "node": {
+      "name": "fire event",
+      "default_name": "Event: __event__"
     }
   }
 }

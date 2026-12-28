@@ -110,7 +110,7 @@ export class HaDurationField extends FormRow {
         const mixed = shown ? undefined : compactDuration(this.value);
         const items: NRSelectItem[] = this._units.map((unit) => ({
             value: unit,
-            label: t(`fieldForm.unit.${unit}`),
+            label: t(`common.${unit}`),
         }));
         const unit = this._currentUnit;
         // as wide as the longest unit, so the box doesn't change with the pick

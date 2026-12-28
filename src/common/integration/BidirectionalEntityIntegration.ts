@@ -1,3 +1,4 @@
+import { RED } from '../../globals';
 import { HaEvent } from '../../homeAssistant/index';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
@@ -103,7 +104,9 @@ export default class BidirectionalEntityIntegration extends EntityIntegration {
                 });
                 this.updateHomeAssistant().catch((err) => {
                     this.entityConfigNode.error(
-                        `Error updating entity. Error Message: ${getErrorData(err).error.message}`,
+                        RED._('home-assistant.error.updating_entity', {
+                            error: getErrorData(err).error.message,
+                        }),
                     );
                 });
                 break;

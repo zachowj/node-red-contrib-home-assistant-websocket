@@ -462,7 +462,7 @@ describe.each(RULES)('value entity module with the $name rule', (ruleCase) => {
     });
 
     describe('unsupported mode', function () {
-        it("reports the rule's own mode_not_supported error", async function () {
+        it('reports the mode_not_supported error', async function () {
             const { integration, input } = createModule(ruleCase, {
                 mode: 'unsupported',
             });
@@ -471,7 +471,9 @@ describe.each(RULES)('value entity module with the $name rule', (ruleCase) => {
 
             expect(integration.updateValue).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({ message: rule.modeNotSupportedKey }),
+                expect.objectContaining({
+                    message: 'Mode not supported',
+                }),
             );
         });
     });

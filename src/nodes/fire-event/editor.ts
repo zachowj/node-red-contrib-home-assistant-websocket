@@ -30,9 +30,14 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
     outputs: 1,
     icon: 'ha-fire-event.svg',
     align: 'right',
-    paletteLabel: 'fire event',
+    paletteLabel: () => i18n('ha-fire-event.node.name'),
     label: function () {
-        return this.name || `Event: ${this.event}`;
+        return (
+            this.name ||
+            i18n('ha-fire-event.node.default_name', {
+                event: String(this.event),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -51,7 +56,7 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
         haServer.init(this, '#node-input-server');
 
         const dataRow = element<NRCompoundField>('fire-event-data');
-        dataRow.label = i18n('ha-fire-event.label.data');
+        dataRow.label = i18n('home-assistant.common.data');
         const data = element<NRTypedInput>('node-input-data');
         data.types = [TypedInputTypes.JSON, TypedInputTypes.JSONata];
         data.label = dataRow.label;

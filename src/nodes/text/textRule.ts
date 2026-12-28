@@ -13,7 +13,6 @@ export const inputSchema = createValueInputSchema(TypedInputTypes.String);
 const textRule: ValueRule<string> = {
     inputs,
     inputSchema,
-    modeNotSupportedKey: 'ha-text.error.mode_not_supported',
     normalize(input, integration) {
         // Home Assistant can't set a text entity to null
         if (input === null) {

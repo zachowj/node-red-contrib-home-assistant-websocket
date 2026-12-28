@@ -402,7 +402,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                     : nothing
             }
             <span class="sr-only" role="status"
-                >${this._answered ? failed || t('combobox.results', { count: this._items.length }) : nothing}</span
+                >${this._answered ? failed || t('common.results', { count: this._items.length }) : nothing}</span
             >
             <ha-ws-anchored-popover
                 .open=${expanded || this._failed}

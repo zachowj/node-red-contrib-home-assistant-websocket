@@ -127,12 +127,12 @@ export default class GetEntitiesController extends SendSplitController {
                 if (maxReturned === 1) {
                     payload = payload[0];
                     statusText = [
-                        'ha-get-entities.status.number_of_random_resuls',
+                        'ha-get-entities.status.number_of_random_results',
                         { count: 1 },
                     ];
                 } else {
                     statusText = [
-                        'ha-get-entities.status.number_of_random_resuls',
+                        'ha-get-entities.status.number_of_random_results',
                         { count: Array.isArray(payload) ? payload.length : 0 },
                     ];
                 }
@@ -153,7 +153,7 @@ export default class GetEntitiesController extends SendSplitController {
         }
 
         if (noPayload) {
-            this.status.setFailed('ha-get-entities.status.no_results');
+            this.status.setFailed('home-assistant.status.no_results');
             done();
             return;
         }

@@ -6,6 +6,8 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import neostandard, { plugins } from 'neostandard';
 import tseslint from 'typescript-eslint';
 
+import { hardcodedText } from './scripts/hardcoded-text/eslint.mjs';
+
 // Server files are transpiled one by one and the migrations package is never
 // published, so only src/helpers/migrate.ts, which is bundled, may load it
 // (agents/adr/0004)
@@ -165,6 +167,9 @@ export default defineConfig([
             ],
         },
     },
+    // Editor text comes from the locale files. The package has its own block,
+    // and test/unit/hardcoded-text/ checks the node HTML
+    hardcodedText(),
     {
         files: ['**/*.js'],
         rules: {

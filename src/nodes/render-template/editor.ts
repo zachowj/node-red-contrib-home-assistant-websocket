@@ -36,9 +36,9 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
         inputs: 1,
         outputs: 1,
         icon: 'ha-render-template.svg',
-        paletteLabel: 'render template',
+        paletteLabel: () => i18n('api-render-template.node.name'),
         label: function () {
-            return this.name || 'template';
+            return this.name || i18n('api-render-template.node.default_name');
         },
         labelStyle: ha.labelStyle,
         defaults: {
@@ -68,7 +68,7 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
                 TypedInputTypes.Global,
                 {
                     value: TypedInputTypes.None,
-                    label: 'none',
+                    label: i18n('api-render-template.label.none'),
                     hasValue: false,
                 },
             ];

@@ -1,29 +1,23 @@
 {
   "ha-events-calendar": {
-    "error": {
-      "event_type_required": "eventType is required in node configuration",
-      "retrieval": "calendar items could not be retrieved from entity_id \"__entity__\", __error__"
-    },
     "label": {
       "end": "End",
-      "entityId": "Calendar",
-      "eventType": "Relative To",
+      "entity_id": "Calendar",
+      "event_type": "Relative To",
       "filter": "Filter",
-      "hours": "hours",
-      "minutes": "minutes",
-      "name": "Name",
-      "offset": "Offset",
-      "offsetUnits": "Offset units",
-      "seconds": "seconds",
-      "server": "Server",
       "start": "Start"
+    },
+    "node": {
+      "name": "events: calendar",
+      "default_name": "calendar event",
+      "output": "Calendar event triggered"
     },
     "status": {
       "fetch_failed": "calendar fetch failed (attempt __attempt__/__max_attempts__), retrying in __delay__s",
       "fetch_max_failed": "calendar fetch failed (max retries): __error_message__",
-      "queued-multi": "queued __count__ upcoming events",
-      "queued-none": "no events in the next __minutes__ minutes",
-      "queued-one": "queued 1 upcoming event",
+      "queued_multi": "queued __count__ upcoming events",
+      "queued_none": "no events in the next __minutes__ minutes",
+      "queued_one": "queued 1 upcoming event",
       "sent": "__summary__ sent"
     }
   }

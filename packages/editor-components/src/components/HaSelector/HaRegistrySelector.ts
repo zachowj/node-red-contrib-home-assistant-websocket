@@ -199,7 +199,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
 
     /** The accessible name of the empty row that adds one when multiple. */
     protected get _emptyRowLabel(): string {
-        return t('picker.add');
+        return t('common.add');
     }
 
     /** The field, where `delegatesFocus` would pick the first row. */
@@ -788,7 +788,7 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
                     : nothing
             }
             <div class="sr-only" role="status">
-                ${t('picker.results', { count: this._matchCount })}
+                ${t('common.results', { count: this._matchCount })}
             </div>`;
     }
 

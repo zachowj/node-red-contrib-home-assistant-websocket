@@ -50,9 +50,9 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
     outputs: 1,
     outputLabels: '',
     icon: 'font-awesome/fa-comment-o',
-    paletteLabel: 'sentence',
+    paletteLabel: () => i18n('ha-sentence.node.name'),
     label: function () {
-        return this.name || `sentence`;
+        return this.name || i18n('ha-sentence.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

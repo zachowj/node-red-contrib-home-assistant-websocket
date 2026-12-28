@@ -40,9 +40,9 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-hashtag',
     align: 'left',
-    paletteLabel: 'number',
+    paletteLabel: () => i18n('ha-number.node.name'),
     label: function () {
-        return this.name || 'number';
+        return this.name || i18n('ha-number.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -109,8 +109,8 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setupEntityValueRows({
-            valueLabel: i18n('ha-number.label.value'),
-            availableLabel: i18n('ha-number.label.available'),
+            valueLabel: i18n('editor-components.common.value'),
+            availableLabel: i18n('home-assistant.common.available'),
             literalType: TypedInputTypes.Number,
         });
 

@@ -89,7 +89,7 @@ const triggerEntityType = (): ConditionType => ({
         {
             type: 'select',
             key: 'state',
-            label: i18n('server-state-changed.label.condition.state'),
+            label: i18n('home-assistant.common.state'),
             options: ['new', 'old'].map((value) => ({
                 value,
                 label: i18n(
@@ -99,7 +99,7 @@ const triggerEntityType = (): ConditionType => ({
         },
         {
             type: 'property',
-            label: i18n('server-state-changed.label.condition.property'),
+            label: i18n('editor-components.common.property'),
             default: 'state',
         },
         { type: 'comparison', cast: true },
@@ -132,7 +132,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     outputs: 1,
     outputLabels: conditionsOutputLabels,
     icon: 'ha-events-state-changed.svg',
-    paletteLabel: 'events: state',
+    paletteLabel: () => i18n('server-state-changed.node.name'),
     label: function () {
         let label: string[] = [];
         if (this.entities) {
@@ -143,7 +143,12 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             });
         }
 
-        return this.name || `state_changed: ${label}`;
+        return (
+            this.name ||
+            i18n('server-state-changed.node.default_name', {
+                entities: String(label),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -252,7 +257,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const forRow = element<NRCompoundField>('events-state-for');
-        forRow.label = i18n('server-state-changed.label.for');
+        forRow.label = i18n('home-assistant.common.for');
         const forInput = element<NRTypedInput>('node-input-for');
         forInput.types = [
             TypedInputTypes.Number,

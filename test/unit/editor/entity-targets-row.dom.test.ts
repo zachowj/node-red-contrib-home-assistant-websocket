@@ -30,7 +30,7 @@ describe('entity target list', () => {
         expect(list().value).toEqual(entities);
         expect(list().types).toEqual(['entity', 'substring', 'regex']);
         expect(list().label).toBe(
-            'node-red-contrib-home-assistant-websocket/all:server-state-changed.label.entities',
+            'node-red-contrib-home-assistant-websocket/all:home-assistant.common.entities',
         );
         expect(list().serverId).toBe('server1');
     });

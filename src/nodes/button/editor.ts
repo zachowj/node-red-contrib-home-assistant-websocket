@@ -6,6 +6,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
+import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -29,9 +30,9 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-hand-o-up',
     align: 'left',
-    paletteLabel: 'button',
+    paletteLabel: () => i18n('ha-button.node.name'),
     label: function () {
-        return this.name || 'button';
+        return this.name || i18n('ha-button.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

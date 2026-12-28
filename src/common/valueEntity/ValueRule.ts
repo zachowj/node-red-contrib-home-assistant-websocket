@@ -34,8 +34,6 @@ export interface ValueRule<V extends string | number = string | number> {
     inputs: NodeInputs;
     /** Allowed typed-input types differ per node */
     inputSchema: Joi.ObjectSchema;
-    /** Locale key for the node's "mode not supported" error */
-    modeNotSupportedKey: string;
     /**
      * Validate and normalize a value from the input. Throw an `InputError`
      * with the rule's own locale key when the value is invalid. Entity config

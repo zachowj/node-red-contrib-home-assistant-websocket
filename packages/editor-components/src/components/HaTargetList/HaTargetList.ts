@@ -164,7 +164,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
     // The list's rows are in its shadow root, so row styles are inline
     private _renderRow(row: Row, update: (row: Row) => void) {
         const { type, text } = row;
-        const kind = t(`targets.kind.${type}`);
+        const kind = t(`common.kind.${type}`);
         if (type !== 'substring' && type !== 'regex') {
             const tag = PICKERS[type];
             // eslint-plugin-lit doesn't know static tags
@@ -221,7 +221,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
         if (!this.addMenu || kinds.length === 1) {
             return {
                 addButtons: kinds.map((type) => ({
-                    label: t(`targets.add.${type}`),
+                    label: t(`common.addKind.${type}`),
                     createItem: (): Row => newRow(type),
                 })),
             };
@@ -232,7 +232,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
                 emptyTitle: t('targets.menuEmpty'),
                 items: kinds.map((type) => ({
                     value: type,
-                    label: t(`targets.kind.${type}`),
+                    label: t(`common.kind.${type}`),
                 })),
                 createItem: (type: string): Row => newRow(type as TargetType),
             },

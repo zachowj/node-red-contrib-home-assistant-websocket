@@ -11,6 +11,7 @@ import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     TypedInputTypes,
 } from '../../const';
+import { RED } from '../../globals';
 import {
     assertCompanionSupportsAvailable,
     companionSupportsSensorEntityAvailable,
@@ -67,9 +68,6 @@ export default abstract class SensorBase<
     P extends SensorBaseNodeProperties,
 > extends ValueEntityController<T, P> {
     declare protected readonly integration?: SensorEntityIntegration;
-    protected readonly modeNotSupportedKey =
-        'ha-sensor.error.mode_not_supported';
-
     constructor(params: SensorBaseControllerOptions<T, P>) {
         super(params);
 
@@ -264,7 +262,11 @@ export default abstract class SensorBase<
             if (err instanceof Error) {
                 throw err;
             }
-            throw new Error(`Error updating entity. ${JSON.stringify(err)}`);
+            throw new Error(
+                RED._('home-assistant.error.updating_entity_failed', {
+                    error: JSON.stringify(err),
+                }),
+            );
         }
     }
 
@@ -308,7 +310,10 @@ export default abstract class SensorBase<
             if (e instanceof BaseError) {
                 throw e;
             }
-            throw new InputError(`Attribute: ${e}`);
+            throw new InputError([
+                'home-assistant.error.attribute',
+                { error: String(e) },
+            ]);
         }
 
         return Object.keys(attr).length ? attr : undefined;

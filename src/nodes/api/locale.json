@@ -5,15 +5,7 @@
       "requires_type": "A WebSocket request requires a 'type' property in the data object."
     },
     "label": {
-      "data": "Data",
       "method": "Method",
-      "method_option": {
-        "delete": "DELETE",
-        "get": "GET",
-        "post": "POST",
-        "put": "PUT"
-      },
-      "name": "Name",
       "parameters": "Parameters",
       "path": "Path",
       "protocol": "Protocol",
@@ -26,9 +18,10 @@
         "arraybuffer": "a binary buffer",
         "json": "a parsed JSON object",
         "text": "a UTF-8 string"
-      },
-      "server": "Server",
-      "show_debug": "Show debug information"
+      }
+    },
+    "node": {
+      "name": "API"
     },
     "status": {
       "method_called": "__method__ called"

@@ -84,7 +84,7 @@ function failureText(
                 ? issueText('failed_to_hide', { issue_id: nodeId })
                 : issueText('failed_to_show', { node_id: nodeId });
         case 0:
-            return issueText('no-response');
+            return issueText('no_response');
         default:
             return issueText('unexpected', {
                 status: error.status,
@@ -115,11 +115,11 @@ async function toggleHidden(nodeId: string, hide: boolean) {
 function getLabels(): SidebarPanelLabels {
     const text = (key: string) => i18n(`home-assistant.sidebar.${key}`);
     return {
-        servers: text('stacks.server'),
-        entities: text('stacks.entity'),
-        devices: text('stacks.device'),
+        servers: i18n('home-assistant.common.server'),
+        entities: i18n('editor-components.common.kind.entity'),
+        devices: i18n('editor-components.common.kind.device'),
         issues: text('stacks.issues'),
-        entityType: i18n('ha-entity-config.label.type'),
+        entityType: i18n('home-assistant.common.type'),
         searchUsers: text('configs.search_users'),
         issueList: {
             empty: text('stacks.no_issues'),

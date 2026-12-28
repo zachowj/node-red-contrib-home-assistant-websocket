@@ -431,7 +431,10 @@ describe('TimeController', function () {
 
     describe('invalid values', function () {
         it.each([
-            { state: 'unavailable', error: 'ha-time.status.unavailable' },
+            {
+                state: 'unavailable',
+                error: 'home-assistant.status.unavailable',
+            },
             { state: 'tomorrow', error: 'ha-time.error.invalid_date' },
             { state: '25:00', error: 'ha-time.error.invalid_date' },
             {

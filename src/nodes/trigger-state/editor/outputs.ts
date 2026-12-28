@@ -33,23 +33,29 @@ export interface OutputRow {
 }
 
 const messageTypes = [
-    [MessageType.Default, 'message_value_option.default'],
-    [MessageType.Custom, 'message_value_option.custom'],
-    [MessageType.Payload, 'message_value_option.custom_payload'],
+    [MessageType.Default, 'trigger-state.label.message_value_option.default'],
+    [MessageType.Custom, 'trigger-state.label.message_value_option.custom'],
+    [
+        MessageType.Payload,
+        'trigger-state.label.message_value_option.custom_payload',
+    ],
 ];
 const propertyTypes = [
-    [ComparatorPropertyType.Always, 'comparator_property_value_option.always'],
+    [
+        ComparatorPropertyType.Always,
+        'trigger-state.label.comparator_property_value_option.always',
+    ],
     [
         ComparatorPropertyType.CurrentState,
-        'comparator_property_value_option.if_state',
+        'trigger-state.label.comparator_property_value_option.if_state',
     ],
     [
         ComparatorPropertyType.PreviousState,
-        'comparator_property_value_option.if_prev_state',
+        'trigger-state.label.comparator_property_value_option.if_prev_state',
     ],
     [
         ComparatorPropertyType.Property,
-        'comparator_property_value_option.if_property',
+        'trigger-state.label.comparator_property_value_option.if_property',
     ],
 ];
 const messageValueTypes = [
@@ -152,7 +158,7 @@ export function setupOutputs(
             ></ha-ws-select>
             <ha-ws-property-combobox
                 bare
-                .label=${i18n('trigger-state.label.property')}
+                .label=${i18n('editor-components.common.property')}
                 .serverId=${server()}
                 .prefixes=${thisEntityPrefixes}
                 .value=${noPath ? '' : output.comparatorPropertyValue}
@@ -170,7 +176,7 @@ export function setupOutputs(
                 always
                     ? html`<span></span>`
                     : html`<ha-ws-typed-input
-                          .label=${i18n('trigger-state.label.value')}
+                          .label=${i18n('editor-components.common.value')}
                           .types=${valueTypesFor(output.comparatorType)}
                           .type=${output.comparatorValueDataType}
                           .value=${output.comparatorValue}

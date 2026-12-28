@@ -1,5 +1,5 @@
 import { NodeAPI } from 'node-red';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { mockDeep } from 'vitest-mock-extended';
 
 import { EventsList } from '../../../src/common/events/Events';
@@ -20,6 +20,7 @@ import {
     toCamelCase,
     validEntityId,
 } from '../../../src/helpers/utils';
+import { translateKey } from '../../helpers/translate';
 
 describe('utils', function () {
     describe('shouldInclude', function () {
@@ -343,6 +344,10 @@ describe('utils', function () {
     });
 
     describe('getWaitStatusText', function () {
+        beforeAll(() => {
+            setRED({ _: translateKey } as unknown as NodeAPI);
+        });
+
         it('describes milliseconds without a date', function () {
             expect(getWaitStatusText(500, 'milliseconds')).toBe(
                 'waiting for 500 milliseconds',
@@ -351,6 +356,12 @@ describe('utils', function () {
 
         it.each(['hours', 'days'])('describes %s as an end time', (units) => {
             expect(getWaitStatusText(1, units)).toMatch(/^waiting until \S/);
+        });
+
+        it('describes seconds with the amount and end time', function () {
+            expect(getWaitStatusText(5, 'seconds')).toMatch(
+                /^waiting for 5 seconds: \S/,
+            );
         });
 
         it('describes minutes with the amount and end time', function () {
@@ -378,7 +389,7 @@ describe('utils', function () {
     describe('checkValidServerConfig', function () {
         it('sets red status and throws when the server node is missing', function () {
             const red = mockDeep<NodeAPI>();
-            red._.mockReturnValue('error');
+            red._.mockImplementation(translateKey);
             red.nodes.getNode.mockReturnValue(null as any);
             setRED(red);
             const node = { status: vi.fn() } as any;

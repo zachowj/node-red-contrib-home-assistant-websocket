@@ -4,6 +4,7 @@ import lit from 'eslint-plugin-lit';
 import storybook from 'eslint-plugin-storybook';
 
 import root from '../../eslint.config.mjs';
+import { hardcodedText } from '../../scripts/hardcoded-text/eslint.mjs';
 
 export default defineConfig([
     root,
@@ -24,6 +25,7 @@ export default defineConfig([
             ],
         },
     },
+    hardcodedText({ inPackage: true }),
     {
         files: ['**/*.spec.ts', '**/*.stories.ts', 'src/test-helpers/**'],
         rules: { 'no-console': 'off' },

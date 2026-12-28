@@ -47,9 +47,9 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'font-awesome/fa-paper-plane-o',
-    paletteLabel: 'API',
+    paletteLabel: () => i18n('ha-api.node.name'),
     label: function () {
-        return this.name || 'API';
+        return this.name || i18n('ha-api.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -107,10 +107,10 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
                 [ApiMethod.Get, ApiMethod.Delete].includes(
                     method.value as ApiMethod,
                 )
-                    ? 'parameters'
-                    : 'data';
+                    ? 'ha-api.label.parameters'
+                    : 'home-assistant.common.data';
 
-            dataRow.label = i18n(`ha-api.label.${label}`);
+            dataRow.label = i18n(label);
             data.label = dataRow.label;
             // a websocket call needs data with a `type`
             data.allowBlank = isHttp;

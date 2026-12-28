@@ -2,19 +2,12 @@
   "ha-get-entities": {
     "label": {
       "max_results": "Max number of results",
-      "name": "Name",
-      "output_location": "Output location",
       "output_type": "Output Type",
       "output_type_option": {
-        "array": "array",
         "count": "count",
-        "random": "random",
-        "split": "split"
+        "random": "random"
       },
       "send_empty_results": "Send empty results",
-      "server": "Server",
-      "operator": "Operator",
-      "value": "Value",
       "add_rule": {
         "area_registry": "add area",
         "device_registry": "add device",
@@ -28,12 +21,20 @@
         "floor_registry": "Floor Property",
         "label_registry": "Label Property",
         "state_object": "Entity Property"
+      },
+      "operator": {
+        "does_not_contain": "does not contain",
+        "in_group": "in group",
+        "is_not_null": "is not null",
+        "is_null": "is null"
       }
     },
+    "node": {
+      "name": "get entities"
+    },
     "status": {
-      "no_results": "no results",
       "number_of_results": "__count__ entities",
-      "number_of_random_resuls": "__count__ random"
+      "number_of_random_results": "__count__ random"
     }
   }
 }

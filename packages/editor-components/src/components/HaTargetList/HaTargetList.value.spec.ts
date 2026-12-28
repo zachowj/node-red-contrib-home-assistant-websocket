@@ -159,7 +159,7 @@ describe('ha-ws-target-list', () => {
         'saves the %s config unchanged after an edit is undone',
         async (_name, types, stored) => {
             const { el } = await mount(types, structuredClone(stored));
-            addButton(el, `targets.add.${types[0]}`).click();
+            addButton(el, `common.addKind.${types[0]}`).click();
             await settle(el);
             rows(el)
                 .at(-1)!
@@ -205,10 +205,10 @@ describe('ha-ws-target-list', () => {
             entity: ['light.front_porch', '{{payload.entity_id}}'],
         });
         expect(shown(el)).toEqual([
-            ['targets.kind.area', 'kitchen'],
-            ['targets.kind.device', '4f1c2a'],
-            ['targets.kind.entity', 'light.front_porch'],
-            ['targets.kind.entity', '{{payload.entity_id}}'],
+            ['common.kind.area', 'kitchen'],
+            ['common.kind.device', '4f1c2a'],
+            ['common.kind.entity', 'light.front_porch'],
+            ['common.kind.entity', '{{payload.entity_id}}'],
         ]);
         expect(
             rows(el).map((row) => row.querySelector('[server-id]')!.localName),
@@ -247,9 +247,9 @@ describe('ha-ws-target-list', () => {
                 b.textContent!.trim(),
             ),
         ).toEqual([
-            '+ targets.add.entity',
-            '+ targets.add.substring',
-            '+ targets.add.regex',
+            '+ common.addKind.entity',
+            '+ common.addKind.substring',
+            '+ common.addKind.regex',
         ]);
     });
 
@@ -259,7 +259,7 @@ describe('ha-ws-target-list', () => {
             entity: ['light.one'],
         });
 
-        addButton(el, 'targets.add.label').click();
+        addButton(el, 'common.addKind.label').click();
         await settle(el);
         pick(el, 2, 'night');
 
@@ -280,15 +280,15 @@ describe('ha-ws-target-list', () => {
             substring: ['door'],
         });
 
-        addButton(el, 'targets.add.entity').click();
+        addButton(el, 'common.addKind.entity').click();
         await settle(el);
         pick(el, 2, 'light.two');
         await settle(el);
 
         expect(shown(el)).toEqual([
-            ['targets.kind.entity', 'light.one'],
-            ['targets.kind.substring', 'door'],
-            ['targets.kind.entity', 'light.two'],
+            ['common.kind.entity', 'light.one'],
+            ['common.kind.substring', 'door'],
+            ['common.kind.entity', 'light.two'],
         ]);
         expect(el.value.entity).toEqual(['light.one', 'light.two']);
     });

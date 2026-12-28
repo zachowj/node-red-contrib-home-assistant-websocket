@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import storageService from '../../src/common/services/StorageService';
 import { setRED } from '../../src/globals';
 import { createRoutes } from '../../src/routes';
+import { translateKey } from '../helpers/translate';
 
 vi.mock('../../src/common/services/StorageService', () => ({
     default: {
@@ -27,6 +28,7 @@ describe('storage routes', () => {
         routes.clear();
         vi.clearAllMocks();
         setRED({
+            _: translateKey,
             auth: { needsPermission },
             httpAdmin: {
                 get: (path: string, ...handlers: ((...args: any[]) => any)[]) =>

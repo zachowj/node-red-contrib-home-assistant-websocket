@@ -966,7 +966,7 @@ export default class Websocket {
 
     send<Results>(data: MessageBase): Promise<Results> {
         if (!this.isConnected) {
-            throw new Error('Client is not connected');
+            throw new Error(RED._('home-assistant.error.client_not_connected'));
         }
         debug(`Send: ${JSON.stringify(data)}`);
         return this.client
@@ -982,7 +982,10 @@ export default class Websocket {
 function normalizeSendError(err: unknown): unknown {
     // Queued message rejected after a failed reconnect; the library gives no message
     if (err === ERR_CONNECTION_LOST) {
-        return { code: ERR_CONNECTION_LOST, message: 'Connection lost' };
+        return {
+            code: ERR_CONNECTION_LOST,
+            message: RED._('home-assistant.error.request_connection_lost'),
+        };
     }
     // In-flight message rejected on disconnect with the full
     // { type: 'result', success: false, error } message

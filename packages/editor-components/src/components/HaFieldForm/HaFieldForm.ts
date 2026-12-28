@@ -46,6 +46,7 @@ import {
     type FieldDef,
     type FieldEntry,
     type FieldSection,
+    type FieldSource,
     fieldSupported,
     type FieldValue,
     FIXED_VALUE,
@@ -76,6 +77,16 @@ import {
 import { t } from '../../utils/translate.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
 import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
+
+// env and jsonata are named like the typed input's types
+const SOURCE_LABELS: Record<FieldSource, string> = {
+    [FIXED_VALUE]: 'fieldForm.source.value',
+    msg: 'fieldForm.source.msg',
+    flow: 'fieldForm.source.flow',
+    global: 'fieldForm.source.global',
+    env: 'common.env',
+    [JSONATA]: 'common.jsonata',
+};
 
 /** What the user last had in a field, to bring back on a way back. */
 interface Remembered {
@@ -760,12 +771,12 @@ export class HaFieldForm extends LitElement {
         const items: NRSelectItem[] = [
             {
                 value: FIXED_VALUE,
-                label: t('fieldForm.source.value'),
+                label: t(SOURCE_LABELS[FIXED_VALUE]),
                 icon: FA_ICONS.exchange,
             },
             ...DYNAMIC_SOURCES.map((source) => ({
                 value: source,
-                label: t(`fieldForm.source.${source}`),
+                label: t(SOURCE_LABELS[source]),
             })),
         ];
         return html`<ha-ws-select
@@ -784,7 +795,7 @@ export class HaFieldForm extends LitElement {
                 ? [
                       {
                           value: FIXED_VALUE,
-                          label: t('fieldForm.source.value'),
+                          label: t(SOURCE_LABELS[FIXED_VALUE]),
                           hasValue: false,
                       },
                   ]

@@ -136,7 +136,7 @@ function openStorageDialog() {
         confirmPersistenceHelp: text('confirm_persistence_help'),
         docs: text('context_docs'),
         save: text('save'),
-        cancel: text('cancel'),
+        cancel: i18n('editor-components.common.cancel'),
     };
     dialog.addEventListener('save-store', (event) =>
         saveStore(dialog, (event as CustomEvent<StoreChoice>).detail),

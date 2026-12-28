@@ -50,7 +50,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'ha-get-history.svg',
-    paletteLabel: 'get history',
+    paletteLabel: () => i18n('api-get-history.node.name'),
     label: function () {
         if (this.name) {
             return this.name;
@@ -61,7 +61,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
             const startDate = new Date(this.startDate);
             return `${startDate.toLocaleDateString()} ${startDate.toLocaleTimeString()}`;
         }
-        return 'get history';
+        return i18n('api-get-history.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -96,7 +96,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         });
         entity.serverId = haServer.getSelectedServerId();
         const entityRow = element<NRCompoundField>('get-history-entity');
-        entityRow.label = i18n('api-get-history.label.entity_id');
+        entityRow.label = i18n('home-assistant.common.entity_id');
         entity.label = entityRow.label;
 
         // a pattern is typed, with a preview, not picked
@@ -122,7 +122,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
         const locationRow = element<NRCompoundField>(
             'get-history-output-location',
         );
-        locationRow.label = i18n('api-get-history.label.output_location');
+        locationRow.label = i18n('home-assistant.common.output_location');
         const location = element<NRTypedInput>('node-input-outputLocation');
         location.types = [
             TypedInputTypes.Message,

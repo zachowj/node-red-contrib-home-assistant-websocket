@@ -20,8 +20,9 @@ import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
-import { i18n } from '../../../editor/i18n';
+import { i18n, i18nPlain } from '../../../editor/i18n';
 import { onFieldChange } from '../../../editor/node-red/fields';
+import { notifyText } from '../../../editor/notify';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -143,9 +144,16 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     inputs: 0,
     outputs: 1,
     icon: 'font-awesome/fa-cube',
-    paletteLabel: 'device',
+    paletteLabel: () => i18n('ha-device.node.name'),
     label: function () {
-        return this.name || `device ${this.deviceType}`;
+        return (
+            this.name ||
+            i18n(
+                this.deviceType === DeviceType.Action
+                    ? 'ha-device.node.default_name_action'
+                    : 'ha-device.node.default_name_trigger',
+            )
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -179,15 +187,15 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const serverField = element<HTMLSelectElement>('node-input-server');
         const typeField = element<HTMLSelectElement>('node-input-deviceType');
         const device = element<HaDeviceSelector>('ha-device');
-        device.label = i18n('ha-device.label.device');
+        device.label = i18n('editor-components.common.kind.device');
         device.value = this.device;
         const eventSelect = element<NRSelectField>('event');
         const eventIcon = element('ha-device-event-icon');
         const extraFields = element<HaDeviceFields>('ha-device-fields');
         extraFields.labels = {
-            hours: i18n('ha-device.label.hours'),
-            minutes: i18n('ha-device.label.minutes'),
-            seconds: i18n('ha-device.label.seconds'),
+            hours: i18n('editor-components.common.hours'),
+            minutes: i18n('editor-components.common.minutes'),
+            seconds: i18n('editor-components.common.seconds'),
             unknownType: (type) =>
                 i18n('ha-device.error.unknown_field_type', { type }),
             report: i18n('ha-device.error.report'),
@@ -433,7 +441,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             const vars = {
                 // Change {entity_name} to the friendly name of the entity
                 entity_name: (): string => {
-                    const unknown = '<unknown>';
+                    const unknown = `<${i18n('ha-device.label.unknown')}>`;
                     if (!event.entity_id) return unknown;
                     const serverId = serverField.value;
                     const entityRegistry = haData.getEntityFromRegistry(
@@ -472,8 +480,10 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                         const value = vars[key]();
                         desc = desc.replace(str, value);
                     } catch (e) {
-                        RED.notify(
-                            `Error fetaching translation device event: ${JSON.stringify(e)}`,
+                        notifyText(
+                            i18nPlain('ha-device.error.event_translation', {
+                                error: JSON.stringify(e),
+                            }),
                         );
                     }
                 }

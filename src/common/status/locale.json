@@ -12,6 +12,8 @@
       "invalid_input": "invalid input",
       "jsonata_error": "JSONata error",
       "no_connection": "no connection",
+      "no_results": "no results",
+      "not_found": "not found",
       "off": "off",
       "on": "on",
       "pressed": "pressed",
@@ -26,7 +28,11 @@
       "unavailable": "Unavailable",
       "updated": "updated",
       "validation_error": "validation error",
-      "waiting_for_integration": "waiting for integration (__count__ queued)"
+      "waiting_for_integration": "waiting for integration (__count__ queued)",
+      "waiting_milliseconds": "waiting for __time__ milliseconds",
+      "waiting_minutes": "waiting for __time__ minutes: __date__",
+      "waiting_seconds": "waiting for __time__ seconds: __date__",
+      "waiting_until": "waiting until __date__"
     }
   }
 }

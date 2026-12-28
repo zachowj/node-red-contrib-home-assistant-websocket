@@ -558,6 +558,27 @@ describe('the status of an exposed node', function () {
         },
     );
 
+    it('shows which tag was scanned', async function () {
+        const { eventBus, node } = await buildExposedNode(
+            exposedNodeKind('tag'),
+            { tags: ['__ALL_TAGS__'], devices: [] },
+        );
+        const translate = vi.spyOn(RED, '_');
+
+        eventBus.emit('ha_events:tag_scanned', {
+            event: { tag_id: 'front', device_id: 'device' },
+            context: {},
+        });
+        await flush();
+
+        expect(translate).toHaveBeenCalledWith('ha-tag.status.scanned', {
+            name: 'front',
+        });
+        expect(shownStatus(node)).toMatchObject({
+            text: expect.stringContaining('front scanned'),
+        });
+    });
+
     // The event that a node of each kind handles, and what emits it
     it.each([
         ['webhook', 'node', 'trigger'],

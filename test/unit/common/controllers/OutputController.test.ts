@@ -1,3 +1,4 @@
+import { NodeAPI } from 'node-red';
 import { describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
@@ -9,8 +10,12 @@ import NodeRedContextService from '../../../../src/common/services/NodeRedContex
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
+import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import { BaseNode, OutputProperty } from '../../../../src/types/nodes';
+import { translateKey } from '../../../helpers/translate';
+
+setRED({ _: translateKey } as unknown as NodeAPI);
 
 class TestController extends OutputController {
     run(properties: OutputProperty[], extras: Record<string, unknown> = {}) {

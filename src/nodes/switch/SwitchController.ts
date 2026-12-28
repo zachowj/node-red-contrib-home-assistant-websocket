@@ -102,7 +102,7 @@ export default class SwitchController extends InputOutputController<
     public onTrigger(data: TriggerPayload) {
         const message: NodeMessage = { topic: 'triggered', ...data.message };
 
-        const status = RED._('ha-switch.status.triggered');
+        const status = RED._('home-assistant.status.triggered');
         if (this.#isSwitchEntityEnabled) {
             this.status.setSuccess(status);
             this.node.send(message);

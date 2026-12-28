@@ -1,11 +1,18 @@
 {
   "config-server": {
-    "errors": {
+    "error": {
       "empty_base_url": "Home Assistant base URL needs to be set",
       "invalid_base_url": "Invalid base URL for Home Assistant: [__url__]",
+      "invalid_base_url_format": "Invalid format of Base URL: __url__",
+      "invalid_entity_config": "Invalid entity config",
       "invalid_protocol": "Home Assistant base URL needs to begin with http:// or https://",
+      "invalid_server_config": "Invalid server config",
+      "missing_credentials": "No credentials",
+      "no_credentials": "No credentials provided",
       "no_server_selected": "No server selected and deployed.",
-      "server_deploy": "Deploy a valid server config for autocomplete to show results."
+      "server_config_not_found": "Server config node not found",
+      "server_deploy": "Deploy a valid server config for autocomplete to show results.",
+      "supervisor_token_not_found": "Supervisor token not found."
     },
     "label": {
       "accept_all_certs": "Accept Unauthorized SSL Certificates",
@@ -37,7 +44,6 @@
       },
       "id_selector": "ID Selector",
       "month": "Month",
-      "name": "Name",
       "seconds": "Seconds",
       "selector_option": {
         "friendly_name": "friendly name",
@@ -51,15 +57,8 @@
       "using_add_on": "Using the Home Assistant Add-on",
       "year": "Year"
     },
-    "status": {
-      "connected": "connected",
-      "connecting": "connecting",
-      "disabled": "DISABLED",
-      "disconnected": "disconnected",
-      "error": "error",
-      "registered": "registered",
-      "running": "running",
-      "triggered": "triggered"
+    "placeholder": {
+      "access_token": "access token"
     }
   }
 }

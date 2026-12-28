@@ -19,7 +19,7 @@ import {
  */
 export class HaLabelSelector extends HaRegistrySelector {
     protected override get _emptyRowLabel() {
-        return t('picker.addLabel');
+        return t('common.addKind.label');
     }
 
     protected override readonly _kinds: readonly HaDataKind[] = ['labels'];

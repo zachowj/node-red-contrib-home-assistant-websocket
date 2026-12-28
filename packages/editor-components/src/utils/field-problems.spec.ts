@@ -235,7 +235,7 @@ describe('fieldProblems', () => {
             ).map((p) => p.message);
         const ID = 'fieldForm.problem.mediaId';
         const TYPE = 'fieldForm.problem.mediaType';
-        const REQUIRED = 'fieldForm.problem.required';
+        const REQUIRED = 'common.required';
         const whole = { media_content_id: 'a', media_content_type: 'x' };
 
         it('has one warning when any row lacks a part', () => {
@@ -464,7 +464,7 @@ describe('fieldProblems', () => {
         for (const value of [undefined, null, '', []]) {
             expect(messages(selector, value)).toEqual([]);
             expect(messages(selector, value, { required: true })).toEqual([
-                'fieldForm.problem.required',
+                'common.required',
             ]);
         }
     });

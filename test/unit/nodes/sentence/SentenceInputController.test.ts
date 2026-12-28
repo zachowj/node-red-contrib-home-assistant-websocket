@@ -150,7 +150,7 @@ describe('SentenceInputController', function () {
         expect(harness.websocket.send).not.toHaveBeenCalled();
         expect(send).not.toHaveBeenCalled();
         expect(done.mock.calls[0][0].message).toContain(
-            '_sentence_response_id was not found',
+            'ha-sentence.error.missing_response_id',
         );
     });
 

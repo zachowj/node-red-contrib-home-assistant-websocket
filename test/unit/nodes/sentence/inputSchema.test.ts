@@ -59,5 +59,5 @@ it('preserves the custom error for a missing sentence response id', function () 
             response: 'x',
             responseType: 'fixed',
         }),
-    ).toThrow('_sentence_response_id was not found in the message object');
+    ).toThrow('ha-sentence.error.missing_response_id');
 });

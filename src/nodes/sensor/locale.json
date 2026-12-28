@@ -1,28 +1,7 @@
 {
   "ha-sensor": {
-    "error": {
-      "mode_not_supported": "Mode not supported"
-    },
-    "label": {
-      "available": "Available",
-      "entity_config": "Entity config",
-      "input_override": "Input Override",
-      "input_override_option": {
-        "allow": "allow",
-        "block": "block",
-        "merge": "merge"
-      },
-      "name": "Name",
-      "resend": "Resend state, attributes, and available",
-      "state": "State",
-      "attribute_key": "Attribute key",
-      "attribute_value": "Value",
-      "mode": "Mode",
-      "mode_option": {
-        "get": "get value",
-        "listen": "listen for changes",
-        "set": "set value"
-      }
+    "node": {
+      "name": "sensor"
     }
   }
 }

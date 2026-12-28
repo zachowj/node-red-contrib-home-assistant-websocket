@@ -372,12 +372,12 @@ export default class EventsCalendarController extends ExposedOutputController<
         const count = this.#eventQueue.length;
         let text: i18nKeyandParams;
         if (count > 1) {
-            text = ['ha-events-calendar.status.queued-multi', { count }];
+            text = ['ha-events-calendar.status.queued_multi', { count }];
         } else if (count > 0) {
-            text = 'ha-events-calendar.status.queued-one';
+            text = 'ha-events-calendar.status.queued_one';
         } else {
             text = [
-                'ha-events-calendar.status.queued-none',
+                'ha-events-calendar.status.queued_none',
                 { minutes: EventsCalendarController.POLL_INTERVAL_MS / 60000 },
             ];
         }

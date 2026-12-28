@@ -2,18 +2,21 @@
 
 <ha-ws-text-field
     id="node-input-name"
-    data-i18n="[label]ha-tag.label.name"
+    data-i18n="[label]home-assistant.common.name"
 ></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
-    <label for="node-input-server" data-i18n="ha-tag.label.server"></label>
+    <label
+        for="node-input-server"
+        data-i18n="home-assistant.common.server"
+    ></label>
     <input type="text" id="node-input-server" />
 </div>
 
 <ha-ws-alert
     id="no-tags-found"
     hidden
-    data-i18n="ha-tag.errors.no_tags_found"
+    data-i18n="ha-tag.error.no_tags_found"
 ></ha-ws-alert>
 
 <div class="form-row">

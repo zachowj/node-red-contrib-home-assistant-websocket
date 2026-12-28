@@ -6,10 +6,12 @@ import {
     HassEntityStates,
     HassEvent,
 } from 'home-assistant-js-websocket';
+import { NodeAPI } from 'node-red';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import ClientEvents from '../../../src/common/events/ClientEvents';
 import { NO_VERSION } from '../../../src/const';
+import { setRED } from '../../../src/globals';
 import { Credentials } from '../../../src/homeAssistant';
 import Websocket, {
     ClientEvent,
@@ -20,10 +22,13 @@ import EditorContext from '../../../src/nodes/config-server/EditorContext';
 import { HassEntityRegistryEntry } from '../../../src/types/home-assistant';
 import { ServerNode } from '../../../src/types/nodes';
 import { replaceStates } from '../../helpers/replaceStates';
+import { translateKey } from '../../helpers/translate';
 
 function entity(id: string, state: string) {
     return { entity_id: id, state, attributes: { list: [1] } };
 }
+
+setRED({ _: translateKey } as unknown as NodeAPI);
 
 describe('Websocket state access', function () {
     let websocket: Websocket;

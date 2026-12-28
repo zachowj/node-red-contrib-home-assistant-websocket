@@ -45,9 +45,9 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     outputs: 1,
     icon: 'font-awesome/fa-tag',
-    paletteLabel: 'tag',
+    paletteLabel: () => i18n('ha-tag.node.name'),
     label: function () {
-        return this.name || 'tag';
+        return this.name || i18n('ha-tag.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

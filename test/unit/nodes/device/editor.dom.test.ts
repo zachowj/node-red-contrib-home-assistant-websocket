@@ -230,9 +230,13 @@ describe('device editor', () => {
             await loaded();
 
             const { labels } = extraFields();
-            expect(labels.hours).toBe(key('ha-device.label.hours'));
-            expect(labels.minutes).toBe(key('ha-device.label.minutes'));
-            expect(labels.seconds).toBe(key('ha-device.label.seconds'));
+            expect(labels.hours).toBe(key('editor-components.common.hours'));
+            expect(labels.minutes).toBe(
+                key('editor-components.common.minutes'),
+            );
+            expect(labels.seconds).toBe(
+                key('editor-components.common.seconds'),
+            );
             expect(labels.report).toBe(key('ha-device.error.report'));
             expect(labels.unknownType('x')).toBe(
                 key('ha-device.error.unknown_field_type'),

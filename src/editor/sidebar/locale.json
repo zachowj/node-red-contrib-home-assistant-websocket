@@ -22,7 +22,6 @@
         "confirm_persistence": "I confirm this custom context store persists data across Node-RED restarts.",
         "confirm_persistence_help": "Only confirm this if the store or its provider guarantees data is retained across restarts. Memory stores cannot be marked persistent.",
         "save": "Save",
-        "cancel": "Cancel",
         "failed_fetch": "Unable to load context stores.",
         "failed_save": "Unable to change the context store.",
         "saved": "Context store updated.",
@@ -30,7 +29,6 @@
         "migration_notification_failed": "Unable to acknowledge the Home Assistant storage migration notification."
       },
       "diagnostics": {
-        "close": "Close",
         "copied": "Copied!",
         "copy": "Copy to clipboard",
         "copy_failed": "Unable to copy. Select the text and copy it yourself.",
@@ -42,12 +40,9 @@
         "search_users": "Find uses"
       },
       "stacks": {
-        "device": "Device",
-        "entity": "Entity",
         "information": "Information",
         "issues": "Issues",
-        "no_issues": "No issues found",
-        "server": "Server"
+        "no_issues": "No issues found"
       },
       "issues": {
         "show_hidden": "Show Hidden",

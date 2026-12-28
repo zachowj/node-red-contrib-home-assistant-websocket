@@ -48,9 +48,9 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'ha-get-entities.svg',
-    paletteLabel: 'get entities',
+    paletteLabel: () => i18n('ha-get-entities.node.name'),
     label: function () {
-        return this.name || 'get entities';
+        return this.name || i18n('ha-get-entities.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {
@@ -99,7 +99,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         setupRules(rules, this.rules, haServer.getSelectedServerId);
 
         const locationRow = element<NRCompoundField>('output_location');
-        locationRow.label = i18n('ha-get-entities.label.output_location');
+        locationRow.label = i18n('home-assistant.common.output_location');
         const location = element<NRTypedInput>('node-input-outputLocation');
         location.label = locationRow.label;
         location.types = [

@@ -8,6 +8,7 @@ import {
 } from '../../../../src/common/integration/Integration';
 import Status from '../../../../src/common/status/Status';
 import { NO_VERSION } from '../../../../src/const';
+import { RED } from '../../../../src/globals';
 import { BaseNode, ServerNodeConfig } from '../../../../src/types/nodes';
 import {
     createRegistering,
@@ -138,9 +139,11 @@ describe.each(kinds)('registering: $name', function (kind) {
         await flush();
 
         expect(setup.error).toHaveBeenCalledWith(
-            kind.Integration
-                ? 'Error registering entity. Error Message: Nope'
-                : 'Error registering entity. Error Message: "Nope"',
+            'home-assistant.error.registering_entity',
+        );
+        expect(RED._).toHaveBeenCalledWith(
+            'home-assistant.error.registering_entity',
+            { error: kind.Integration ? 'Nope' : '"Nope"' },
         );
         expect(setup.status.setRegistrationFailed).toHaveBeenCalledWith(
             'home-assistant.status.error_registering',

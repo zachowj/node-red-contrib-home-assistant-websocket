@@ -28,7 +28,6 @@ function getLimit(
 const numberRule: ValueRule<number> = {
     inputs,
     inputSchema,
-    modeNotSupportedKey: 'ha-number.error.mode_not_supported',
     normalize(input, integration) {
         if (typeof input !== 'number' || !Number.isFinite(input)) {
             throw new InputError(

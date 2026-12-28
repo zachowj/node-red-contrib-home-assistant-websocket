@@ -12,45 +12,101 @@ const entityStateOptions = Object.values(EntityStateCastType).map((type) => ({
 }));
 
 const customTypes: { [key: string]: EditorWidgetTypedInputTypeDefinition } = {
-    attributes: { value: 'attributes', label: 'attributes', hasValue: false },
+    attributes: {
+        value: 'attributes',
+        label: i18n('home-assistant.label.output_value.attributes'),
+        hasValue: false,
+    },
     config: { value: 'config', label: 'config.', hasValue: true },
-    deviceId: { value: 'deviceId', label: 'device id', hasValue: false },
-    entity: { value: 'entity', label: 'entity', hasValue: false },
-    entityId: { value: 'triggerId', label: 'entity id', hasValue: false },
+    deviceId: {
+        value: 'deviceId',
+        label: i18n('home-assistant.label.output_value.device_id'),
+        hasValue: false,
+    },
+    entity: {
+        value: 'entity',
+        label: i18n('home-assistant.label.output_value.entity'),
+        hasValue: false,
+    },
+    entityId: {
+        value: 'triggerId',
+        label: i18n('home-assistant.label.output_value.entity_id'),
+        hasValue: false,
+    },
     entityState: {
         value: 'entityState',
-        label: 'entity state',
+        label: i18n('home-assistant.label.output_value.entity_state'),
         hasValue: false,
         options: entityStateOptions,
     },
-    eventData: { value: 'eventData', label: 'event data', hasValue: false },
-    headers: { value: 'headers', label: 'headers', hasValue: false },
-    params: { value: 'params', label: 'params', hasValue: false },
+    eventData: {
+        value: 'eventData',
+        label: i18n('home-assistant.label.output_value.event_data'),
+        hasValue: false,
+    },
+    headers: {
+        value: 'headers',
+        label: i18n('home-assistant.label.output_value.headers'),
+        hasValue: false,
+    },
+    params: {
+        value: 'params',
+        label: i18n('home-assistant.label.output_value.params'),
+        hasValue: false,
+    },
     prevEntity: {
         value: 'prevEntity',
-        label: 'previous entity',
+        label: i18n('home-assistant.label.output_value.previous_entity'),
         hasValue: false,
     },
     previousValue: {
         value: 'previousValue',
-        label: 'previous value',
+        label: i18n('home-assistant.label.output_value.previous_value'),
         hasValue: false,
     },
-    results: { value: 'results', label: 'results', hasValue: false },
-    receivedData: { value: 'data', label: 'received data', hasValue: false },
-    sentData: { value: 'data', label: 'sent data', hasValue: false },
-    tagId: { value: 'triggerId', label: 'tag id', hasValue: false },
-    timedOut: { value: 'timedOut', label: 'timed out', hasValue: false },
+    results: {
+        value: 'results',
+        label: i18n('home-assistant.label.output_value.results'),
+        hasValue: false,
+    },
+    receivedData: {
+        value: 'data',
+        label: i18n('home-assistant.label.output_value.received_data'),
+        hasValue: false,
+    },
+    sentData: {
+        value: 'data',
+        label: i18n('home-assistant.label.output_value.sent_data'),
+        hasValue: false,
+    },
+    tagId: {
+        value: 'triggerId',
+        label: i18n('home-assistant.label.output_value.tag_id'),
+        hasValue: false,
+    },
+    timedOut: {
+        value: 'timedOut',
+        label: i18n('home-assistant.label.output_value.timed_out'),
+        hasValue: false,
+    },
     timeSinceChangedMs: {
         value: 'timeSinceChangedMs',
-        label: 'time since changed (ms)',
+        label: i18n('home-assistant.label.output_value.time_since_changed_ms'),
         hasValue: false,
     },
-    triggerId: { value: 'triggerId', label: 'trigger id', hasValue: false },
-    value: { value: 'value', label: 'value', hasValue: false },
+    triggerId: {
+        value: 'triggerId',
+        label: i18n('home-assistant.label.output_value.trigger_id'),
+        hasValue: false,
+    },
+    value: {
+        value: 'value',
+        label: i18n('home-assistant.label.output_value.value'),
+        hasValue: false,
+    },
     calendarItem: {
         value: 'calendarItem',
-        label: 'calendar item',
+        label: i18n('home-assistant.label.output_value.calendar_item'),
         hasValue: false,
     },
 };

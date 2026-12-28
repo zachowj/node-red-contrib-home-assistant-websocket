@@ -1,10 +1,15 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import {
     valueTypeFor,
     valueTypesFor,
 } from '../../../../src/nodes/trigger-state/editor/options';
+
+// the module translates its labels as it loads
+vi.hoisted(() => {
+    Object.assign(globalThis, { RED: { _: (id: string) => id } });
+});
 
 const names = (comparator: ComparatorType) =>
     valueTypesFor(comparator).map((type) =>

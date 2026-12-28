@@ -37,9 +37,6 @@ export default abstract class ValueEntityController<
         this.#entityConfigNode = this.integration?.getEntityConfigNode();
     }
 
-    /** Locale key for the node's "mode not supported" error */
-    protected abstract readonly modeNotSupportedKey: string;
-
     protected abstract onSet(props: InputProperties): Promise<void>;
 
     /**
@@ -80,7 +77,7 @@ export default abstract class ValueEntityController<
             await this.onSet(props);
         } else {
             throw new InputError(
-                this.modeNotSupportedKey,
+                'home-assistant.error.mode_not_supported',
                 'home-assistant.status.error',
             );
         }

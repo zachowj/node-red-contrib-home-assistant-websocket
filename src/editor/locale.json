@@ -1,6 +1,15 @@
 {
+  "palette": {
+    "label": {
+      "home_assistant": "home assistant",
+      "home_assistant_deprecated": "home assistant deprecated",
+      "home_assistant_entities": "home assistant entities"
+    }
+  },
   "home-assistant": {
     "ui": {
+      "available_companion_alert": "Available settings other than <code>bool</code>/<code>true</code> require the <a href=\"__url__\">Node-RED custom integration version __version__+</a>.",
+      "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
       "integration_alert": {
         "diagnostics_link": "Include diagnostics when asking for help",
         "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
@@ -14,7 +23,6 @@
       "migrations": {
         "adds_entity_config": "+ entity config",
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
-        "button_cancel": "Cancel",
         "button_label": "Update HA Nodes",
         "button_ok": "Update Nodes",
         "config_nodes": "Configuration nodes",
@@ -37,15 +45,11 @@
         "looking_for_help": "Looking for help?"
       }
     },
-    "error": {
-      "required": "Required"
-    },
     "conditions": {
       "fail": "conditions fail",
       "label": "Conditions",
       "node_entity": "Node entity",
-      "pass": "conditions pass",
-      "property": "Property"
+      "pass": "conditions pass"
     },
     "label": {
       "entity_state_cast": {
@@ -55,6 +59,27 @@
           "number": "as number",
           "string": "as string"
         }
+      },
+      "output_value": {
+        "attributes": "attributes",
+        "calendar_item": "calendar item",
+        "device_id": "device id",
+        "entity": "entity",
+        "entity_id": "entity id",
+        "entity_state": "entity state",
+        "event_data": "event data",
+        "headers": "headers",
+        "params": "params",
+        "previous_entity": "previous entity",
+        "previous_value": "previous value",
+        "received_data": "received data",
+        "results": "results",
+        "sent_data": "sent data",
+        "tag_id": "tag id",
+        "time_since_changed_ms": "time since changed (ms)",
+        "timed_out": "timed out",
+        "trigger_id": "trigger id",
+        "value": "value"
       }
     }
   }

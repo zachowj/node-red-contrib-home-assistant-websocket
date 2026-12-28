@@ -13,6 +13,12 @@ import { Rule } from '../types';
 
 type Operators = [ComparatorType, string][];
 
+const comparator = (name: string) =>
+    i18n(`editor-components.common.comparator.${name}`);
+const inList = comparator('in');
+const notInList = comparator('not_in');
+const startsWith = comparator('starts_with');
+
 const entityOperators: Operators = [
     [ComparatorType.Is, '=='],
     [ComparatorType.IsNot, '!='],
@@ -20,22 +26,28 @@ const entityOperators: Operators = [
     [ComparatorType.IsLessThanOrEqual, '<='],
     [ComparatorType.IsGreaterThan, '>'],
     [ComparatorType.IsGreaterThanOrEqual, '>='],
-    [ComparatorType.Includes, 'in'],
-    [ComparatorType.DoesNotInclude, 'not in'],
-    [ComparatorType.StartsWith, 'starts with'],
-    [ComparatorType.InGroup, 'in group'],
-    [ComparatorType.JSONata, 'JSONata'],
+    [ComparatorType.Includes, inList],
+    [ComparatorType.DoesNotInclude, notInList],
+    [ComparatorType.StartsWith, startsWith],
+    [ComparatorType.InGroup, i18n('ha-get-entities.label.operator.in_group')],
+    [ComparatorType.JSONata, i18n('editor-components.common.jsonata')],
 ];
 const registryOperators: Operators = [
     [ComparatorType.Is, '=='],
     [ComparatorType.IsNot, '!='],
-    [ComparatorType.Contains, 'contains'],
-    [ComparatorType.DoesNotContain, 'does not contain'],
-    [ComparatorType.Includes, 'in'],
-    [ComparatorType.DoesNotInclude, 'not in'],
-    [ComparatorType.StartsWith, 'starts with'],
-    [ComparatorType.IsNull, 'is null'],
-    [ComparatorType.IsNotNull, 'is not null'],
+    [ComparatorType.Contains, comparator('contains')],
+    [
+        ComparatorType.DoesNotContain,
+        i18n('ha-get-entities.label.operator.does_not_contain'),
+    ],
+    [ComparatorType.Includes, inList],
+    [ComparatorType.DoesNotInclude, notInList],
+    [ComparatorType.StartsWith, startsWith],
+    [ComparatorType.IsNull, i18n('ha-get-entities.label.operator.is_null')],
+    [
+        ComparatorType.IsNotNull,
+        i18n('ha-get-entities.label.operator.is_not_null'),
+    ],
 ];
 
 /**
@@ -163,7 +175,7 @@ export function setupRules(
                 update({ ...item, property: value });
         };
         return html`<div
-            style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:5px;width:100%;align-items:center"
+            style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px;width:100%;align-items:center"
         >
             <span>${label}</span>
             ${
@@ -184,13 +196,13 @@ export function setupRules(
                       ></ha-ws-property-combobox>`
             }
             <ha-ws-select
-                .label=${i18n('ha-get-entities.label.operator')}
+                .label=${i18n('editor-components.common.operator')}
                 .items=${operators.map(([value, text]) => ({ value, label: text }))}
                 .value=${rule.logic}
                 @value-changed=${(e: CustomEvent<{ value: string }>) => update(withOperator(current(), e.detail.value))}
             ></ha-ws-select>
             <ha-ws-typed-input
-                .label=${i18n('ha-get-entities.label.value')}
+                .label=${i18n('editor-components.common.value')}
                 .types=${typesFor(rule)}
                 .type=${rule.valueType}
                 .value=${rule.value}

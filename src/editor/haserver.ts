@@ -97,7 +97,7 @@ function getItems(type: string, callback: (items: any) => void) {
             limitNotification === false
         ) {
             limitNotification = true;
-            RED.notify(node._('config-server.errors.server_deploy'));
+            RED.notify(node._('config-server.error.server_deploy'));
             setTimeout(() => (limitNotification = false), 2000);
         }
     });

@@ -47,11 +47,11 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
         color: NodeColor.HaBlue,
         inputs: 0,
         outputs: 1,
-        outputLabels: ['Calendar event triggered'],
+        outputLabels: () => i18n('ha-events-calendar.node.output'),
         icon: 'ha-events-calendar.svg',
-        paletteLabel: 'events: calendar',
+        paletteLabel: () => i18n('ha-events-calendar.node.name'),
         label: function () {
-            return this.name || `calendar event`;
+            return this.name || i18n('ha-events-calendar.node.default_name');
         },
         labelStyle: ha.labelStyle,
         defaults: {
@@ -92,7 +92,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
                 calendar.serverId = serverId;
             });
             calendar.serverId = haServer.getSelectedServerId();
-            calendar.label = i18n('ha-events-calendar.label.entityId');
+            calendar.label = i18n('ha-events-calendar.label.entity_id');
             requireValue(calendar);
 
             exposeNode.init(this);
@@ -101,7 +101,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             const offsetRow = element<NRCompoundField>(
                 'events-calendar-offset',
             );
-            offsetRow.label = i18n('ha-events-calendar.label.offset');
+            offsetRow.label = i18n('home-assistant.common.offset');
             const offset = element<NRTypedInput>('node-input-offset');
             offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
             offset.label = offsetRow.label;

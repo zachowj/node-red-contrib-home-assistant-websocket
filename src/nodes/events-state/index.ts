@@ -51,7 +51,7 @@ export default function eventsStateNode(
     const entities = requireWatchedEntities(
         this,
         this.config.entities,
-        'server-state-changed.error.entity_required',
+        'home-assistant.error.entity_required',
     );
 
     const serverConfigNode = getServerConfigNode(this.config.server);

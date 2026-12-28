@@ -1,3 +1,4 @@
+import { RED } from '../../globals';
 import { getExposeAsConfigNode } from '../../helpers/node';
 import { Credentials, HaEvent } from '../../homeAssistant';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -101,7 +102,9 @@ export default class ExposedNode {
             .updateStateAndAttributes(enable, {})
             .catch((err) => {
                 this.#node.error(
-                    `Error updating entity. Error Message: ${getErrorData(err).error.message}`,
+                    RED._('home-assistant.error.updating_entity', {
+                        error: getErrorData(err).error.message,
+                    }),
                 );
             });
         this.state?.setEnabled(enable);

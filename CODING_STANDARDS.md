@@ -11,6 +11,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 - **Put text from Home Assistant or from the user into the page with `textContent`, attributes or Lit templates**, and encode it with `encodeURIComponent` when it goes into a URL. Applies to new and changed code that builds DOM, including names and keys that come from integrations.
 - **Show a field only while its value has an effect.** A field that the node's other settings make it ignore is hidden, and keeps its value.
 - **Text set in `oneditprepare` goes on an element without `data-i18n`.** Node-RED translates the tray afterwards and overwrites it.
+- **Take editor text from a `locale.json` string.** `pnpm lint` flags literals in editor code and Lit templates, and `test/unit/hardcoded-text/` flags node HTML without `data-i18n`. A name of code or data that stays English goes in `scripts/hardcoded-text/exceptions.mjs` with a reason. Neither check follows a string passed through a variable, so review those by eye.
 - **Converting a whole node editor** follows [docs/contributing/editor-components.md](docs/contributing/editor-components.md). Component code follows [packages/editor-components/AGENTS.md](packages/editor-components/AGENTS.md).
 
 ## Server (Node.js) code
@@ -33,6 +34,8 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 ## Docs and commits
 
+- **Edit English text in a `locale.json`, never in `locales/en-US/index.json`,** which is generated: run `pnpm locales:merge` and commit both. If you change a string's `__placeholders__` or HTML tags, also run `pnpm locales:prune`; its translations then show in English.
+- **Give a label that more than one node uses one key,** in `home-assistant.common` (`src/common/locale.json`), or in `editor-components.common` when a lib component shows it too. Words that match in English but not in sense keep their own keys. A key that code builds at run time is listed in `test/unit/i18nLocales.test.ts`, which fails on an unused string.
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
 - **Give a change users can see its own `fix` or `feat` commit**, also when it comes up during a refactor. A `refactor` commit is left out of the release notes.
