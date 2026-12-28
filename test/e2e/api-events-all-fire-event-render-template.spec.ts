@@ -8,6 +8,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -84,13 +85,13 @@ test('api: names the data row after what the request sends', async ({
     await openNode(editor, 'api-http-get');
     await expect(textbox(editor, 'Parameters')).toBeVisible();
 
-    await editor.locator('#node-input-method').selectOption('post');
+    await pickOption(editor, '#node-input-method', 'POST');
     await expect(textbox(editor, 'Data')).toBeVisible();
 
-    await editor.locator('#node-input-method').selectOption('delete');
+    await pickOption(editor, '#node-input-method', 'DELETE');
     await expect(textbox(editor, 'Parameters')).toBeVisible();
 
-    await editor.locator('#node-input-protocol').selectOption('websocket');
+    await pickOption(editor, '#node-input-protocol', 'WebSocket');
     await expect(textbox(editor, 'Data')).toBeVisible();
     await expectAligned(editor, ['#node-input-data .typed-input-container']);
 });
@@ -193,7 +194,7 @@ test('api: accepts blank JSON data for HTTP only', async ({ editor }) => {
         .locator('#node-input-data')
         .evaluate((el) => ((el as HTMLElement & NRTypedInput).type = 'json'));
     expect(await validates(editor, '#node-input-data')).toBe(false);
-    await editor.locator('#node-input-protocol').selectOption('http');
+    await pickOption(editor, '#node-input-protocol', 'HTTP');
     expect(await validates(editor, '#node-input-data')).toBe(true);
 });
 
@@ -208,7 +209,7 @@ test('api: shows the method, path and response type for HTTP only', async ({
     ].map((selector) => editor.locator(selector));
     for (const row of rows) await expect(row).toBeVisible();
 
-    await editor.locator('#node-input-protocol').selectOption('websocket');
+    await pickOption(editor, '#node-input-protocol', 'WebSocket');
     for (const row of rows) await expect(row).toBeHidden();
 });
 
@@ -217,7 +218,7 @@ test('events-all: warns while there is no event type, and trims it', async ({
 }) => {
     await openNode(editor, 'events-all-filtered');
     const alert = editor.locator('#eventAlert');
-    const type = editor.locator('#node-input-eventType');
+    const type = editor.locator('#node-input-eventType input');
     await expect(alert).toBeHidden();
 
     // as the user types, before the field reports a change

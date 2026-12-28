@@ -1,11 +1,11 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row">
-    <label for="node-input-name" data-i18n="ha-tag.label.name"></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-tag.label.name"
+></ha-ws-text-field>
 
-<div class="form-row">
+<div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-tag.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
@@ -38,7 +38,7 @@
     <ha-ws-output-properties id="tag-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row" id="exposed-as-row">
+<div class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

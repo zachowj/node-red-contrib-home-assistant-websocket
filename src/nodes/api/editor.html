@@ -1,49 +1,46 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row ha-full-width">
-    <label for="node-input-name" data-i18n="ha-api.label.name"></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-api.label.name"
+></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-api.label.server"></label>
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row ha-full-width">
-    <label for="node-input-protocol" data-i18n="ha-api.label.protocol"></label>
-    <select type="text" id="node-input-protocol" style="width: 70%">
-        <option
-            value="websocket"
-            data-i18n="ha-api.label.protocol_option.websocket"
-        ></option>
-        <option
-            value="http"
-            data-i18n="ha-api.label.protocol_option.http"
-        ></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-protocol"
+    data-i18n="[label]ha-api.label.protocol"
+>
+    <option
+        value="websocket"
+        data-i18n="ha-api.label.protocol_option.websocket"
+    ></option>
+    <option value="http" data-i18n="ha-api.label.protocol_option.http"></option>
+</ha-ws-select-field>
 
-<div class="form-row http ha-full-width">
-    <label for="node-input-method" data-i18n="ha-api.label.method"></label>
-    <select type="text" id="node-input-method" style="width: 70%">
-        <option value="get" data-i18n="ha-api.label.method_option.get"></option>
-        <option
-            value="post"
-            data-i18n="ha-api.label.method_option.post"
-        ></option>
-        <option value="put" data-i18n="ha-api.label.method_option.put"></option>
-        <option
-            value="delete"
-            data-i18n="ha-api.label.method_option.delete"
-        ></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-method"
+    class="http"
+    data-i18n="[label]ha-api.label.method"
+>
+    <option value="get" data-i18n="ha-api.label.method_option.get"></option>
+    <option value="post" data-i18n="ha-api.label.method_option.post"></option>
+    <option value="put" data-i18n="ha-api.label.method_option.put"></option>
+    <option
+        value="delete"
+        data-i18n="ha-api.label.method_option.delete"
+    ></option>
+</ha-ws-select-field>
 
-<div class="form-row http ha-full-width">
-    <label for="node-input-path" data-i18n="ha-api.label.path"></label>
-    <input type="text" id="node-input-path" placeholder="config" />
-</div>
+<ha-ws-text-field
+    id="node-input-path"
+    class="http"
+    placeholder="config"
+    data-i18n="[label]ha-api.label.path"
+></ha-ws-text-field>
 
 <ha-ws-compound-field id="api-data">
     <ha-ws-typed-input
@@ -59,31 +56,27 @@
     <ha-ws-output-properties id="api-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row http ha-full-width">
-    <label
-        for="node-input-responseType"
-        data-i18n="ha-api.label.response_type"
-    ></label>
-    <select id="node-input-responseType" style="width: 70%">
-        <option
-            value="text"
-            data-i18n="ha-api.label.response_type_option.text"
-        ></option>
-        <option
-            value="arraybuffer"
-            data-i18n="ha-api.label.response_type_option.arraybuffer"
-        ></option>
-        <option
-            value="json"
-            data-i18n="ha-api.label.response_type_option.json"
-        ></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-responseType"
+    class="http"
+    data-i18n="[label]ha-api.label.response_type"
+>
+    <option
+        value="text"
+        data-i18n="ha-api.label.response_type_option.text"
+    ></option>
+    <option
+        value="arraybuffer"
+        data-i18n="ha-api.label.response_type_option.arraybuffer"
+    ></option>
+    <option
+        value="json"
+        data-i18n="ha-api.label.response_type_option.json"
+    ></option>
+</ha-ws-select-field>
 
-<div class="form-row checkbox-option">
-    <input type="checkbox" id="node-input-debugenabled" />
-    <label
-        for="node-input-debugenabled"
-        data-i18n="ha-api.label.show_debug"
-    ></label>
-</div>
+<ha-ws-checkbox
+    type="checkbox"
+    id="node-input-debugenabled"
+    data-i18n="[label]ha-api.label.show_debug"
+></ha-ws-checkbox>

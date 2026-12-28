@@ -12,6 +12,9 @@ interface TrayCheckProperties {
     name: string;
     value: string;
     valueType: string;
+    mode: string;
+    topic: string;
+    initial: boolean;
 }
 
 type ValueElement = HTMLElement & { value: string; type: string };
@@ -31,6 +34,10 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
         name: { value: '' },
         value: { value: '' },
         valueType: { value: 'str' },
+        // Each validator has a value the spec uses to get Node-RED's mark
+        mode: { value: 'get', validate: (value) => value !== 'invalid' },
+        topic: { value: '', validate: (value) => value !== 'invalid' },
+        initial: { value: false, validate: (value) => value !== true },
     },
     inputs: 1,
     outputs: 1,
@@ -51,11 +58,7 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
                 String(isUpgraded(element)),
             );
         }
-        for (const [id, label] of [
-            ['tray-check-text', 'Topic'],
-            ['tray-check-checkbox', 'Output initially'],
-            ['tray-check-compound', 'For'],
-        ]) {
+        for (const [id, label] of [['tray-check-compound', 'For']]) {
             (
                 document.getElementById(id) as HTMLElement & {
                     label: string;

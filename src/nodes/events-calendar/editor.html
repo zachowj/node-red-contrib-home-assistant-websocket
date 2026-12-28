@@ -1,12 +1,9 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row ha-full-width">
-    <label
-        for="node-input-name"
-        data-i18n="ha-events-calendar.label.name"
-    ></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-events-calendar.label.name"
+></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label
@@ -21,19 +18,13 @@
     domain="calendar"
 ></ha-ws-entity-selector>
 
-<div class="form-row ha-full-width">
-    <label
-        for="node-input-eventType"
-        data-i18n="ha-events-calendar.label.eventType"
-    ></label>
-    <select type="text" id="node-input-eventType">
-        <option
-            value="start"
-            data-i18n="ha-events-calendar.label.start"
-        ></option>
-        <option value="end" data-i18n="ha-events-calendar.label.end"></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-eventType"
+    data-i18n="[label]ha-events-calendar.label.eventType"
+>
+    <option value="start" data-i18n="ha-events-calendar.label.start"></option>
+    <option value="end" data-i18n="ha-events-calendar.label.end"></option>
+</ha-ws-select-field>
 
 <ha-ws-compound-field id="events-calendar-offset">
     <ha-ws-typed-input

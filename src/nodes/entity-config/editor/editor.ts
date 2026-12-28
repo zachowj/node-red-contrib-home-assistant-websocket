@@ -1,3 +1,6 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/HaEntityConfigForm/HaEntityConfigForm';
 
 import type {
@@ -193,8 +196,10 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         element('entity-type-row').style.display =
             !isTypeSet && !RED.nodes.node(this.id) ? '' : 'none';
 
-        showRowsWhen('#resend-row', '#node-config-input-entityType', (type) =>
-            ['binary_sensor', 'sensor'].includes(type as string),
+        showRowsWhen(
+            '#node-config-input-resend',
+            '#node-config-input-entityType',
+            (type) => ['binary_sensor', 'sensor'].includes(type as string),
         );
         setupForm(this.id, this.haConfig);
     },

@@ -179,7 +179,7 @@ test('action data follows its type', async ({ editor }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'action-default');
     await openAdvanced(editor);
-    const tags = editor.locator('#mustacheAltTags');
+    const tags = editor.locator('#node-input-mustacheAltTags');
     await expect(tags).toBeHidden();
     const data = editor.locator('#node-input-data');
     await data.locator('.type-select button').click();
@@ -197,7 +197,7 @@ test('action offers alternate tags once an import makes Data JSON', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-empty');
     await openAdvanced(editor);
-    const tags = editor.locator('#mustacheAltTags');
+    const tags = editor.locator('#node-input-mustacheAltTags');
     await expect(tags).toBeHidden();
     await editor.locator('#ha-action-import').click();
     const dialog = importDialog(editor);
@@ -617,7 +617,7 @@ test('action keeps JSONata data on import and lists what it left out', async ({
     await expect(dialog).toContainText('effect');
     await dialog.getByRole('button', { name: 'Close' }).click();
     await openAdvanced(editor);
-    await expect(editor.locator('#mustacheAltTags')).toBeHidden();
+    await expect(editor.locator('#node-input-mustacheAltTags')).toBeHidden();
     await done(editor);
     expect(await exportNode(editor, 'action-jsonata')).toMatchObject({
         action: 'light.turn_on',
@@ -904,7 +904,7 @@ test('action filters fields by its targets with input overrides allowed', async 
         },
     });
     await openNode(editor, 'action-default');
-    await editor.locator('#node-input-blockInputOverrides').uncheck();
+    await editor.locator('#node-input-blockInputOverrides input').uncheck();
     await done(editor);
     expect(await exportNode(editor, 'action-default')).toMatchObject({
         blockInputOverrides: false,

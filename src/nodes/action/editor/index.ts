@@ -1,8 +1,12 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
+import type { NRCheckbox } from '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaFieldForm } from '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import type { HaActionSelector } from '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
@@ -261,8 +265,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         const convertRow = element('ha-action-convert-row');
         const convertButton = element<HTMLButtonElement>('ha-action-convert');
         const convertReason = element('ha-action-convert-reason');
-        const altTags = element<HTMLInputElement>('node-input-mustacheAltTags');
-        const altTagsRow = element('mustacheAltTags');
+        const altTags = element<NRCheckbox>('node-input-mustacheAltTags');
         // under the picker: what the action does, then a "?" to the
         // integration's documentation
         const info = element('ha-action-info');
@@ -355,7 +358,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                     : '',
             );
 
-            show(altTagsRow, inputs.dataType === TypedInputTypes.JSON);
+            show(altTags, inputs.dataType === TypedInputTypes.JSON);
             const name = parseActionName(inputs.action);
             updateLabels(fields.serverId, name);
             updateInfo(fields.serverId, name, view.service);

@@ -1,3 +1,5 @@
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
+
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 

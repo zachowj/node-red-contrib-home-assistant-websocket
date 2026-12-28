@@ -1,7 +1,11 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeInstance } from 'node-red';
@@ -94,8 +98,8 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         );
 
         // the data row is named after what the request sends
-        const protocol = element<HTMLSelectElement>('node-input-protocol');
-        const method = element<HTMLSelectElement>('node-input-method');
+        const protocol = element<NRSelectField>('node-input-protocol');
+        const method = element<NRSelectField>('node-input-method');
         const updateData = () => {
             const isHttp = protocol.value === ApiProtocol.Http;
             const label =

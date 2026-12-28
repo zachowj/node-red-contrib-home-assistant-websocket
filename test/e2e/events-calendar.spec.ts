@@ -154,7 +154,7 @@ test('keeps a long option label inside its field', async ({ editor }) => {
 test('gives every control the height of the plain rows', async ({ editor }) => {
     // jsonata offset: its typed input also has the expand button
     await openNode(editor, 'events-calendar-jsonata');
-    const { height } = await box(editor, '#node-input-name');
+    const { height } = await box(editor, '#node-input-name input');
     for (const selector of [
         '#node-input-entityId .field',
         '#node-input-offset .typed-input-container',
@@ -174,7 +174,7 @@ test('lets the converted rows use the full width of the tray', async ({
     await editor
         .locator('#dialog-form')
         .evaluate((form) => (form.style.width = '900px'));
-    const name = await box(editor, '#node-input-name');
+    const name = await box(editor, '#node-input-name input');
     const outputs = await box(editor, 'ha-ws-output-properties');
     const right = outputs.x + outputs.width;
 
@@ -193,9 +193,9 @@ test('lets the converted rows use the full width of the tray', async ({
     // and so do the rows Node-RED draws itself. The server is a select and its
     // buttons in a wrapper
     for (const selector of [
-        '#node-input-name',
+        '#node-input-name input',
         '.form-row:has(#node-input-server) > div',
-        '#node-input-eventType',
+        '#node-input-eventType button',
     ]) {
         const control = await box(editor, selector);
         expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);

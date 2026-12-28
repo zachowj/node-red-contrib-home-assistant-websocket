@@ -140,12 +140,13 @@ export type {
 } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 export { HaConditionsNodeEditor } from './components/HaConditionsNodeEditor/HaConditionsNodeEditor.js';
 
-// Form rows: <ha-ws-text-field>, <ha-ws-number-field>, <ha-ws-checkbox>, <ha-ws-compound-field> and
-// the row shell they share
+// Form rows: <ha-ws-text-field>, <ha-ws-number-field>, <ha-ws-checkbox>, <ha-ws-select-field>,
+// <ha-ws-compound-field> and the row shell they share
 export { FormRow } from './components/FormRow/FormRow.js';
 export { NRCheckbox } from './components/FormRow/NRCheckbox.js';
 export { NRCompoundField } from './components/FormRow/NRCompoundField.js';
 export { NRNumberField } from './components/FormRow/NRNumberField.js';
+export { NRSelectField } from './components/FormRow/NRSelectField.js';
 export { NRTextField } from './components/FormRow/NRTextField.js';
 
 // <ha-ws-select>

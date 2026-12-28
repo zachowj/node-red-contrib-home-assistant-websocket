@@ -18,8 +18,12 @@ const TRAY_CHECK_DIR = path.join(__dirname, 'tray-check');
  * with the same tsconfig as the real editor, then appended to its HTML.
  */
 async function buildTrayCheckNode(outDir: string): Promise<void> {
-    await fs.mkdir(outDir, { recursive: true });
-    for (const file of ['package.json', 'tray-check.js']) {
+    await fs.mkdir(path.join(outDir, 'locales/en-US'), { recursive: true });
+    for (const file of [
+        'package.json',
+        'tray-check.js',
+        'locales/en-US/tray-check.json',
+    ]) {
         await fs.copyFile(
             path.join(TRAY_CHECK_DIR, file),
             path.join(outDir, file),

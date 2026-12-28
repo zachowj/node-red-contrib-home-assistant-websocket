@@ -4,6 +4,7 @@ import {
     done,
     exportNode,
     openNode,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -72,7 +73,7 @@ test('entity type is hidden once something has set it', async ({ editor }) => {
     await openNode(editor, 'select-options-host');
     await openEntityConfig(editor);
     await expect(type).toBeHidden();
-    await expect(type).toHaveValue('select');
+    await expect(type).toHaveJSProperty('value', 'select');
     await editor.getByRole('button', { name: 'Update' }).click();
     await expect(type).toHaveCount(0);
 
@@ -82,7 +83,7 @@ test('entity type is hidden once something has set it', async ({ editor }) => {
         editor.locator('ha-ws-entity-config-form [data-field="name"]'),
     ).toBeVisible();
     await expect(type).toBeHidden();
-    await expect(type).toHaveValue('select');
+    await expect(type).toHaveJSProperty('value', 'select');
 });
 
 test('entity type can be selected when the node does not set it', async ({
@@ -92,6 +93,12 @@ test('entity type can be selected when the node does not set it', async ({
     await editor.locator('#node-input-btn-entityConfig-add').click();
 
     await expect(editor.locator('#node-config-input-entityType')).toBeVisible();
+
+    // the rows follow the type that is picked
+    const resend = editor.locator('#node-config-input-resend');
+    await expect(resend).toBeVisible();
+    await pickOption(editor, '#node-config-input-entityType', 'switch');
+    await expect(resend).toBeHidden();
 });
 
 test('entity config shows the values changed at runtime', async ({
@@ -107,7 +114,7 @@ test('entity config shows the values changed at runtime', async ({
 
     const values = editor.locator('ha-ws-entity-config-form .runtime');
     await expect(values).toHaveText([/mdi:a\/b\s*$/, /: x\s*$/]);
-    await editor.locator('#node-config-input-persistConfig').check();
+    await editor.locator('#node-config-input-persistConfig input').check();
     await editor.getByRole('button', { name: 'Update' }).click();
     await done(editor);
 

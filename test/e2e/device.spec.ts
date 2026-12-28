@@ -5,6 +5,7 @@ import {
     done,
     exportNode,
     openNode,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -33,13 +34,13 @@ test('the picker and plain controls align when the tray is wide', async ({
     await editor
         .locator('#dialog-form')
         .evaluate((form) => (form.style.width = '900px'));
-    const name = await box(editor, '#node-input-name');
+    const name = await box(editor, '#node-input-name input');
     const outputs = await box(editor, '#device-outputs');
     for (const selector of [
         '#ha-device .input-row',
         '.form-row:has(#node-input-server) > div',
-        '#node-input-deviceType',
-        '#event',
+        '#node-input-deviceType button',
+        '#event button',
     ]) {
         const control = await box(editor, selector);
         expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
@@ -79,14 +80,14 @@ test('switching trigger and action swaps the offered types and default rows', as
     const rows = () => outputs.evaluate((el: any) => el.value);
     expect(await types()).toContain('eventData');
     expect(await types()).toContain('triggerId');
-    await editor.locator('#node-input-deviceType').selectOption('action');
+    await pickOption(editor, '#node-input-deviceType', 'Action');
     await expect.poll(types).toContain('data');
     expect(await types()).not.toContain('eventData');
     expect(await rows()).toEqual([]);
-    await editor.locator('#node-input-deviceType').selectOption('trigger');
+    await pickOption(editor, '#node-input-deviceType', 'Trigger');
     await expect.poll(types).toContain('eventData');
     expect(await rows()).toEqual(triggerRows);
-    await editor.locator('#node-input-deviceType').selectOption('action');
+    await pickOption(editor, '#node-input-deviceType', 'Action');
     await done(editor);
     expect(
         (await exportNode(editor, 'device-default')).outputProperties,
@@ -98,7 +99,7 @@ test('switching to action keeps rows that are not the defaults', async ({
 }) => {
     await openNode(editor, 'device-types');
     const { outputProperties } = await exportNode(editor, 'device-types');
-    await editor.locator('#node-input-deviceType').selectOption('action');
+    await pickOption(editor, '#node-input-deviceType', 'Action');
     await done(editor);
     expect(await exportNode(editor, 'device-types')).toMatchObject({
         deviceType: 'action',
@@ -135,7 +136,7 @@ test('selecting a device loads and saves its trigger and capability', async ({
         .locator('#ha-device [role="option"]')
         .filter({ hasText: 'Thermometer' })
         .click();
-    await expect(editor.locator('#event')).toBeEnabled();
+    await expect(editor.locator('#event button')).toBeEnabled();
     await editor
         .getByRole('textbox', { name: 'Threshold', exact: true })
         .fill('12');
@@ -192,7 +193,7 @@ test('the event row and its extra fields widen with the tray', async ({
     await expect(editor.locator(field('note'))).toBeVisible();
     await expect(editor.locator('#ha-device-event-icon svg')).toBeVisible();
 
-    const name = await box(editor, '#node-input-name');
+    const name = await box(editor, '#node-input-name input');
     const end = name.x + name.width;
     const rightEdge = async (selector: string) => {
         const control = await box(editor, selector);
@@ -213,7 +214,7 @@ test('the event row and its extra fields widen with the tray', async ({
         ).toBeLessThanOrEqual(1);
     }
     for (const selector of [
-        '#event',
+        '#event button',
         `${field('above')} input`,
         `${field('for')} input`,
         `${field('level')} input[type="checkbox"]`,

@@ -28,9 +28,9 @@ pass.
 
 ## 2. Swap the widgets
 
-Only a row that holds a converted widget changes. Plain rows (name, checkboxes,
-plain selects) and config-node rows (`server`, `exposeAsEntityConfig`) stay
-Node-RED's.
+Name, checkbox, number and select rows are lib rows too (see
+[Plain rows](#plain-rows)). Config-node rows (`server`, `exposeAsEntityConfig`)
+stay Node-RED's `<input>`.
 
 In `editor.ts`, import each component's module for its side effect, so that only
 what is used reaches the editor bundle:
@@ -40,8 +40,10 @@ import "@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput";
 import type { NRTypedInput } from "@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput";
 ```
 
-Labels are translated by the node editor (`i18n(...)`) and set as properties in
-`oneditprepare`. A component never takes a translation key.
+A component never takes a translation key. A lib row's `label`, `placeholder`
+and `helper` can be translated in the tray HTML, as under
+[Plain rows](#plain-rows). Other texts are translated by the node editor
+(`i18n(...)`) and set as properties in `oneditprepare`.
 
 For a value the node requires and the user can leave empty, call
 `requireValue(row, control)` from `src/editor/required-field.ts`. It marks the
@@ -77,6 +79,75 @@ the names the node used to pass as `extraTypes`, and `getOutputProperties(id)` i
 A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
 Stored values stay as they are.
+
+### Plain rows
+
+A plain row is one element with the field's id. Node-RED fills and saves it, so
+it needs no code in `editor.ts` beyond the import. The id of a config node's
+field starts with `node-config-input-`.
+
+```html
+<ha-ws-text-field
+  id="node-input-name"
+  data-i18n="[label]ha-tag.label.name"
+></ha-ws-text-field>
+
+<ha-ws-text-field
+  id="node-input-eventType"
+  data-i18n="[label]server-events.label.event_type;[placeholder]server-events.placeholder.all_events"
+></ha-ws-text-field>
+
+<ha-ws-number-field
+  id="node-input-queueSize"
+  min="1"
+  data-i18n="[label]my-node.label.queue_size"
+></ha-ws-number-field>
+
+<ha-ws-checkbox
+  type="checkbox"
+  id="node-input-outputInitially"
+  data-i18n="[label]my-node.label.output_initially"
+></ha-ws-checkbox>
+
+<ha-ws-select-field
+  id="node-input-eventType"
+  data-i18n="[label]ha-events-calendar.label.eventType"
+>
+  <option value="start" data-i18n="ha-events-calendar.label.start"></option>
+  <option value="end" data-i18n="ha-events-calendar.label.end"></option>
+</ha-ws-select-field>
+```
+
+```ts
+import "@ha-websocket/editor-components/components/FormRow/NRCheckbox";
+import "@ha-websocket/editor-components/components/FormRow/NRNumberField";
+import "@ha-websocket/editor-components/components/FormRow/NRSelectField";
+import "@ha-websocket/editor-components/components/FormRow/NRTextField";
+```
+
+- `type="checkbox"` on `ha-ws-checkbox` is what makes Node-RED read and set its
+  `checked`. Without it, the node saves a string.
+- The `data-i18n` keys are separated by `;`. The text is plain: a label can't
+  hold markup.
+- A password or URL row is `<ha-ws-text-field type="password">`.
+- `ha-ws-select-field` takes its options from its `<option>` children, also ones
+  added or translated later. It keeps and shows a value that is not among them.
+  It never picks the first option by itself, as a `<select>` does, so a value
+  that can be empty needs its own `<option value="">`. It has no `options` or
+  `selectedIndex`; use its `<option>` children.
+- `ha-ws-text-field` and `ha-ws-checkbox` can't be disabled. `ha-ws-select-field`
+  can.
+- Checkboxes that belong to the row or heading above them go in a
+  `<div class="ha-checkbox-group">`, which indents them.
+- A lib row has no `.form-row` around it. Hide the element itself, not its
+  parent, and update `.scss` rules and code that reach for `input#…`, `select#…`
+  or the row.
+- Node-RED marks an invalid row with `input-error`, from the `validate` of the
+  node's `defaults`.
+- In an e2e test, fill or check the control inside: `#node-input-name input`. To
+  pick, click `#node-input-eventType button`, then the option by its role.
+  Playwright's `fill` doesn't fire `change`, so `blur()` before looking for the
+  invalid mark.
 
 ### Field changes and requests
 
@@ -135,8 +206,8 @@ In an e2e test, find it with `libDialog(page, title)`.
 - A lib row's control takes the rest of the row, so it widens with the tray.
   Give a small control beside a typed input a fixed width
   (`style="flex: none; width: 110px"`), so the value gets the extra room.
-- The rows you leave to Node-RED (name, server, a plain `<select>`, a config
-  node picker) have to widen too. Add `ha-full-width` to their `.form-row`.
+- The rows you leave to Node-RED (a config node picker) have to widen too. Add
+  `ha-full-width` to their `.form-row`.
 
 ## 3. Delete what has no users left
 

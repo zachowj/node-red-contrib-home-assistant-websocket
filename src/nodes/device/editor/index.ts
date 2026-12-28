@@ -1,6 +1,9 @@
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/HaDeviceFields/HaDeviceFields';
 import '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
 
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type {
     DeviceCapability,
     DeviceField,
@@ -178,7 +181,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const device = element<HaDeviceSelector>('ha-device');
         device.label = i18n('ha-device.label.device');
         device.value = this.device;
-        const eventSelect = element<HTMLSelectElement>('event');
+        const eventSelect = element<NRSelectField>('event');
         const eventIcon = element('ha-device-event-icon');
         const extraFields = element<HaDeviceFields>('ha-device-fields');
         extraFields.labels = {
@@ -294,8 +297,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 setOutputTypes('device-outputs', getExtraTypes(type));
             }
 
-            const label = eventSelect.previousElementSibling;
-            if (label) label.textContent = type;
+            eventSelect.label = type.charAt(0).toUpperCase() + type.slice(1);
 
             const exposeRow = document
                 .getElementById('node-input-exposeAsEntityConfig')
@@ -312,6 +314,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             eventSelect.replaceChildren(
                 new Option(`No ${typeField.value}s`, '__NONE__'),
             );
+            eventSelect.value = '__NONE__';
             updateEventIcon();
             eventSelect.disabled = true;
         };
@@ -373,7 +376,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 haUtils.compareObjects(selected, item),
             );
             selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
-            eventSelect.selectedIndex = selectedIndex;
+            eventSelect.value = selectedIndex.toString();
             updateEventIcon(data[selectedIndex]);
             await updateCapabilities(data[selectedIndex], capabilities);
         };

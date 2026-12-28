@@ -1,6 +1,14 @@
 import { expect } from '@playwright/test';
 
-import { done, exportNode, openNode, test } from './helpers/editor';
+import {
+    done,
+    expectAligned,
+    expectFullWidth,
+    exportNode,
+    openNode,
+    pickOption,
+    test,
+} from './helpers/editor';
 
 async function pickType(
     page: import('@playwright/test').Page,
@@ -28,6 +36,8 @@ for (const [id, type] of [
             .locator('#node-input-available input')
             .fill('payload.available');
 
+        await pickOption(editor, '#node-input-inputOverride', 'merge');
+
         const attributes = editor.locator('#attributes');
         await attributes.getByRole('button', { name: 'Add' }).click();
         const row = attributes.locator('li.row').last();
@@ -46,6 +56,7 @@ for (const [id, type] of [
             stateType: 'flow',
             available: 'payload.available',
             availableType: 'msg',
+            inputOverride: 'merge',
         });
         expect(saved.attributes).toEqual([
             { property: 'temperature', value: '21', valueType: 'num' },
@@ -58,6 +69,21 @@ for (const [id, type] of [
         await expect(editor.locator('#node-input-available')).toBeVisible();
         await expect(editor.locator('#attributes')).toBeVisible();
         await expect(editor.locator('ha-ws-output-properties')).toBeVisible();
+        await expectAligned(editor, [
+            '#node-input-mode button',
+            '#node-input-state .typed-input-container',
+            '#node-input-available .typed-input-container',
+            '#node-input-inputOverride button',
+        ]);
+    });
+
+    test(`${type}: uses the full width of the tray`, async ({ editor }) => {
+        await expectFullWidth(editor, id, 'ha-ws-output-properties', [
+            '#node-input-name input',
+            '#node-input-btn-entityConfig-add',
+            '#node-input-mode button',
+            '#node-input-inputOverride button',
+        ]);
     });
 }
 
@@ -76,7 +102,7 @@ for (const [id, type] of [
             '#node-input-inputOverride',
         ];
 
-        await editor.locator('#node-input-mode').selectOption('get');
+        await pickOption(editor, '#node-input-mode', 'get value');
         for (const selector of setOnly) {
             await expect(editor.locator(selector)).toBeHidden();
         }
@@ -107,7 +133,7 @@ for (const [id, type] of [
         const exposeAs = editor.locator('#exposed-as-row');
         await expect(exposeAs).toBeHidden();
 
-        await editor.locator('#node-input-mode').selectOption('listen');
+        await pickOption(editor, '#node-input-mode', 'listen for changes');
         await expect(exposeAs).toBeVisible();
         await expect(editor.locator('#node-input-state')).toBeHidden();
         await expect(editor.locator('#node-input-inputOverride')).toBeHidden();

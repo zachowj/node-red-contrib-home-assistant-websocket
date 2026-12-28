@@ -4,6 +4,7 @@ import {
     expectConfigRoundTrip,
     exportNode,
     openConfig,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -128,7 +129,7 @@ test('config-server shows the rows of the add-on, heartbeat and certificate sett
     editor,
 }) => {
     await openConfig(editor, configId);
-    const addon = editor.locator('#node-config-input-addon');
+    const addon = editor.locator('#node-config-input-addon input');
     const serverInfo = editor.locator('#server-info');
     const delay = editor.locator('#node-config-input-connectionDelay');
     await expect(serverInfo).toBeVisible();
@@ -140,15 +141,15 @@ test('config-server shows the rows of the add-on, heartbeat and certificate sett
     await expect(serverInfo).toBeVisible();
     await expect(delay).toBeHidden();
 
-    const heartbeat = editor.locator('#node-config-input-heartbeat');
-    const interval = editor.locator('#heartbeatIntervalRow');
+    const heartbeat = editor.locator('#node-config-input-heartbeat input');
+    const interval = editor.locator('#node-config-input-heartbeatInterval');
     await expect(interval).toBeHidden();
     await heartbeat.check();
     await expect(interval).toBeVisible();
     await heartbeat.uncheck();
     await expect(interval).toBeHidden();
 
-    await editor.locator('#accept_unauthorized_certs').check();
+    await editor.locator('#accept_unauthorized_certs input').check();
     await editor.locator('#node-config-dialog-ok').click();
     await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
     expect(await exportNode(editor, configId)).toMatchObject({
@@ -156,7 +157,9 @@ test('config-server shows the rows of the add-on, heartbeat and certificate sett
         rejectUnauthorizedCerts: false,
     });
     await openConfig(editor, configId);
-    await expect(editor.locator('#accept_unauthorized_certs')).toBeChecked();
+    await expect(
+        editor.locator('#accept_unauthorized_certs input'),
+    ).toBeChecked();
 });
 
 test('config-server ticks the add-on box for an add-on base URL', async ({
@@ -167,7 +170,9 @@ test('config-server ticks the add-on box for an add-on base URL', async ({
     );
     await openConfig(editor, configId);
 
-    await expect(editor.locator('#node-config-input-addon')).toBeChecked();
+    await expect(
+        editor.locator('#node-config-input-addon input'),
+    ).toBeChecked();
     await expect(editor.locator('#server-info')).toBeHidden();
 });
 
@@ -182,10 +187,11 @@ test('config-server shows time formats in the chosen hour cycle', async ({
     // as the tray opens, then for each choice
     await expect(options).toHaveText([/3:04/, /3:04:05/, /3:04:05[.,]006/]);
 
-    const hourCycle = editor.locator('#node-config-input-statusHourCycle');
-    await hourCycle.selectOption('h12');
+    const pick = (name: string) =>
+        pickOption(editor, '#node-config-input-statusHourCycle', name);
+    await pick('12-hour format');
     await expect(options).toHaveText([/AM/, /AM/, /AM/]);
-    await hourCycle.selectOption('h23');
+    await pick('24-hour format');
     await expect(options).toHaveText([
         /^03:04$/,
         /^03:04:05$/,
@@ -228,4 +234,34 @@ test('config-server asks for hosts once, and again after a failure', async ({
     // past the browser's cache
     expect(new URL(requests[1]).pathname).toBe('/homeassistant/discover');
     expect(new URL(requests[1]).searchParams.get('_')).toMatch(/^\d+$/);
+});
+
+test('config-server saves what is typed and picked in its rows', async ({
+    editor,
+}) => {
+    await openConfig(editor, configId);
+    await editor.locator('#node-config-input-name input').fill('Cabin');
+    await editor.locator('#node-config-input-heartbeat input').check();
+    const interval = editor.locator('#node-config-input-heartbeatInterval');
+    await interval.locator('input').fill('5');
+    await interval.locator('input').blur();
+    await expect(interval).toHaveClass(/input-error/);
+    await interval.locator('input').fill('20');
+    await interval.locator('input').blur();
+    await expect(interval).not.toHaveClass(/input-error/);
+    await editor.locator('#ui-settings summary').click();
+    await editor.locator('#node-config-input-cacheJson input').uncheck();
+    await pickOption(editor, '#node-config-input-areaSelector', 'id');
+    await pickOption(editor, '#node-config-input-statusMonth', 'long');
+    await editor.locator('#node-config-dialog-ok').click();
+    await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
+
+    expect(await exportNode(editor, configId)).toMatchObject({
+        name: 'Cabin',
+        heartbeat: true,
+        heartbeatInterval: '20',
+        cacheJson: false,
+        areaSelector: 'id',
+        statusMonth: 'long',
+    });
 });

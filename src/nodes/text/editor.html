@@ -1,12 +1,10 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-inputs" />
 
-<div class="form-row ha-full-width">
-    <label for="node-input-name">
-        <span data-i18n="ha-text.label.name"></span>
-    </label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-text.label.name"
+></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label for="node-input-entityConfig">
@@ -15,19 +13,14 @@
     <input type="text" id="node-input-entityConfig" />
 </div>
 
-<div class="form-row ha-full-width">
-    <label for="node-input-mode">
-        <span data-i18n="ha-text.label.mode"></span>
-    </label>
-    <select id="node-input-mode">
-        <option
-            value="listen"
-            data-i18n="ha-text.label.mode_option.listen"
-        ></option>
-        <option value="get" data-i18n="ha-text.label.mode_option.get"></option>
-        <option value="set" data-i18n="ha-text.label.mode_option.set"></option>
-    </select>
-</div>
+<ha-ws-select-field id="node-input-mode" data-i18n="[label]ha-text.label.mode">
+    <option
+        value="listen"
+        data-i18n="ha-text.label.mode_option.listen"
+    ></option>
+    <option value="get" data-i18n="ha-text.label.mode_option.get"></option>
+    <option value="set" data-i18n="ha-text.label.mode_option.set"></option>
+</ha-ws-select-field>
 
 <ha-ws-compound-field id="value-row">
     <ha-ws-typed-input

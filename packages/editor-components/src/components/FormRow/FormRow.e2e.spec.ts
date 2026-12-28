@@ -1,6 +1,7 @@
 import './NRTextField.js';
 import './NRCheckbox.js';
 import './NRCompoundField.js';
+import './NRSelectField.js';
 
 import { html } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -10,6 +11,7 @@ import { defineElement } from '../../utils/define-element.js';
 import { FormRow } from './FormRow.js';
 import type { NRCheckbox } from './NRCheckbox.js';
 import type { NRCompoundField } from './NRCompoundField.js';
+import type { NRSelectField } from './NRSelectField.js';
 import type { NRTextField } from './NRTextField.js';
 
 /** A picker stand-in: the row shell around a button, as HA selectors use it. */
@@ -201,6 +203,21 @@ describe('ha-ws-text-field', () => {
         expect(el.value).toBe('bc');
         expect(values).toEqual(['bc']);
     });
+
+    it('shows a value the node trims while the user types', async () => {
+        const el = await mount<NRTextField>('ha-ws-text-field', {
+            label: 'Topic',
+        });
+        el.addEventListener('input', () => {
+            el.value = String(el.value).trim();
+        });
+        const input = $<HTMLInputElement>(el, 'input');
+
+        await userEvent.type(page.elementLocator(input), 'a ');
+        await el.updateComplete;
+
+        expect(input.value).toBe('a');
+    });
 });
 
 describe('ha-ws-checkbox', () => {
@@ -238,6 +255,45 @@ describe('ha-ws-checkbox', () => {
         expect(deepActive()).toBe($(el, 'input'));
         expect(el.checked).toBe(true);
         expect(changes).toEqual([true]);
+    });
+});
+
+describe('ha-ws-select-field', () => {
+    const OPTIONS = '<option value="get">Get</option>';
+
+    it(
+        'names its button from the label, described by error and helper',
+        chromiumOnly,
+        async () => {
+            await mount<NRSelectField>(
+                'ha-ws-select-field',
+                {
+                    label: 'Mode',
+                    value: 'get',
+                    helper: 'What the node does.',
+                    error: 'Pick one.',
+                },
+                OPTIONS,
+            );
+
+            expect(await axNode('button', 'Mode: Get')).toMatchObject({
+                description: 'Pick one. What the node does.',
+                invalid: true,
+            });
+        },
+    );
+
+    it('focuses the button when the label is clicked', async () => {
+        const el = await mount<NRSelectField>(
+            'ha-ws-select-field',
+            { label: 'Mode' },
+            OPTIONS,
+        );
+
+        await click($(el, 'label'));
+
+        const select = $(el, 'ha-ws-select');
+        expect(deepActive()).toBe($(select, 'button'));
     });
 });
 

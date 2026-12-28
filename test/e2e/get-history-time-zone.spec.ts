@@ -7,6 +7,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -90,7 +91,7 @@ test('get-history: shows the output location only for an array', async ({
     await openNode(editor, 'get-history-regex');
     const row = editor.locator('#get-history-output-location');
     await expect(row).toBeHidden();
-    await editor.locator('#node-input-outputType').selectOption('array');
+    await pickOption(editor, '#node-input-outputType', 'array');
     await expect(row).toBeVisible();
 });
 
@@ -114,7 +115,7 @@ test('get-history: shows the relative time or the two dates', async ({
     await expect(start).toBeVisible();
     await expect(end).toBeVisible();
 
-    await editor.locator('#node-input-useRelativeTime').check();
+    await editor.locator('#node-input-useRelativeTime input').check();
     await expect(relative).toBeVisible();
     await expect(start).toBeHidden();
     await expect(end).toBeHidden();
@@ -151,7 +152,7 @@ test('time: shows the days only when repeating daily', async ({ editor }) => {
     const days = editor.locator('#days-of-the-week');
     await expect(days).toBeHidden();
 
-    await editor.locator('#node-input-repeatDaily').check();
+    await editor.locator('#node-input-repeatDaily input').check();
     await expect(days).toBeVisible();
 });
 

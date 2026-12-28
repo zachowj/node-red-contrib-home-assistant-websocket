@@ -102,6 +102,7 @@ test.describe('sidebar lists', () => {
         await expect(rows('Device')).toHaveText([
             /^\s*Attic\s*0\s*$/,
             /^\s*Garage\s*2\s*$/,
+            /^\s*Round-trip device\s*0\s*$/,
         ]);
 
         await toggle('Server');
@@ -116,9 +117,9 @@ test.describe('sidebar lists', () => {
         await row('Entity', 'Options config')
             .getByText('Options config')
             .click();
-        await expect(editor.locator('#node-config-input-name')).toHaveValue(
-            'Options config',
-        );
+        await expect(
+            editor.locator('#node-config-input-name input'),
+        ).toHaveValue('Options config');
     });
 
     test('search for the users of a config from its count', async ({
@@ -185,7 +186,7 @@ test.describe('open sidebar lists', () => {
         await expect(row('Device', 'Garage')).toBeVisible();
 
         await row('Device', 'Garage').getByText('Garage').click();
-        await editor.locator('#node-config-input-name').fill('Shed');
+        await editor.locator('#node-config-input-name input').fill('Shed');
         await editor.locator('#node-config-dialog-ok').click();
         await expect(row('Device', 'Shed')).toBeVisible();
         await expect(row('Device', 'Garage')).toHaveCount(0);
@@ -349,7 +350,7 @@ test.describe('sidebar issues', () => {
     test('follow the name of their node', async ({ editor }) => {
         const { issue } = await openIssues(editor);
         await issueButtons(issue('default')).edit.click();
-        await editor.locator('#node-input-name').fill('Renamed');
+        await editor.locator('#node-input-name input').fill('Renamed');
         await editor.locator('#node-dialog-ok').click();
         await expect(issue('Renamed')).toBeVisible();
         await expect(issue('default')).toHaveCount(0);
@@ -373,7 +374,9 @@ test.describe('sidebar issues', () => {
         const { edit, find } = issueButtons(issue('default'));
         await expect(find).toBeEnabled();
         await edit.click();
-        await expect(editor.locator('#node-input-name')).toHaveValue('default');
+        await expect(editor.locator('#node-input-name input')).toHaveValue(
+            'default',
+        );
     });
 
     test('reveal their node', async ({ editor }) => {
@@ -385,7 +388,9 @@ test.describe('sidebar issues', () => {
     test('open the editor of their node', async ({ editor }) => {
         const { issue } = await openIssues(editor);
         await issueButtons(issue('default')).edit.click();
-        await expect(editor.locator('#node-input-name')).toHaveValue('default');
+        await expect(editor.locator('#node-input-name input')).toHaveValue(
+            'default',
+        );
         await editor.locator('#node-dialog-cancel').click();
         await expectTrayClosed(editor);
     });

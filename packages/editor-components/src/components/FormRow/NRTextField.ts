@@ -1,22 +1,35 @@
 import { css, html, nothing } from 'lit';
 import { property } from 'lit/decorators.js';
+import { live } from 'lit/directives/live.js';
 
 import { defineElement } from '../../utils/define-element.js';
-import { formRowStyles } from './form-row-styles.js';
+import { ValueElementMixin } from '../../utils/value-element.js';
+import { errorBorderColor, formRowStyles } from './form-row-styles.js';
 import { FormRow } from './FormRow.js';
 
 /**
  * A text input row. With `type="password"` (or any other input type) the input
  * is of that type, and a `prefix` or `suffix` is shown inside the input at its
  * start or end. `markInvalid` marks the input invalid without an error text.
- * Fires `value-changed` `{value}` on user input only.
  *
  * Tag: `<ha-ws-text-field>`
+ *
+ * @fires value-changed - `{value}` on user input only
+ * @fires change - when the input's does, for Node-RED's validation
  */
-export class NRTextField extends FormRow {
+export class NRTextField extends ValueElementMixin(FormRow) {
+    static override shadowRootOptions: ShadowRootInit = {
+        ...FormRow.shadowRootOptions,
+        delegatesFocus: true,
+    };
+
     static override styles = [
         formRowStyles,
         css`
+            :host(.input-error) input {
+                border-color: ${errorBorderColor};
+            }
+
             .box {
                 position: relative;
             }
@@ -55,7 +68,6 @@ export class NRTextField extends FormRow {
         `,
     ];
 
-    @property() value = '';
     /** The input's type, such as `password` or `url`. */
     @property() type = 'text';
     @property() prefix = '';
@@ -75,6 +87,11 @@ export class NRTextField extends FormRow {
         this.emitValueChanged(this.value);
     }
 
+    private _onChange() {
+        // the input's own event stays in the shadow root
+        this.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
     protected renderControl() {
         const input = html`<input
             id="control"
@@ -89,13 +106,14 @@ export class NRTextField extends FormRow {
                     : nothing
             }
             type=${this.type || 'text'}
-            .value=${this.value}
+            .value=${live(String(this.value ?? ''))}
             placeholder=${this.placeholder || nothing}
             autocomplete=${this.autocomplete || nothing}
             aria-describedby=${this.describedBy}
             aria-invalid=${this.invalid}
             aria-required=${this.requiredState}
             @input=${this._onInput}
+            @change=${this._onChange}
         />`;
         if (!this.prefix && !this.suffix) return input;
         return html`<div class="box">
