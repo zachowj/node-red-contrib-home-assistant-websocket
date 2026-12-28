@@ -128,3 +128,64 @@ export const Edited: Story = {
         ]);
     },
 };
+
+// a stored value outside the limits, defaults, and typing past a minimum
+export const IntegerLimitsAndDefaults: Story = {
+    args: {
+        fields: [
+            { name: 'kept', type: 'integer', valueMin: 10, valueMax: 100 },
+            {
+                name: 'level',
+                type: 'integer',
+                optional: false,
+                valueMin: 10,
+                valueMax: 100,
+                default: 40,
+            },
+            {
+                name: 'for',
+                type: 'positive_time_period_dict',
+                default: { minutes: 1, seconds: 30 },
+            },
+        ],
+        value: [{ name: 'kept', type: 'integer', value: 500 }],
+    },
+    play: async ({ canvasElement, args, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-device-fields') as HaDeviceFields;
+        await el.updateComplete;
+        const amount = () =>
+            shadow<HTMLInputElement>(el, '[data-field="level"] input.amount');
+        const kept = { name: 'kept', type: 'integer', value: 500 };
+        const period = {
+            name: 'for',
+            type: 'positive_time_period_dict',
+            value: 90,
+            unit: 'seconds',
+        };
+        const level = (value: number) => ({
+            name: 'level',
+            type: 'integer',
+            value,
+        });
+        await expect(el.value).toEqual([kept, level(40), period]);
+        await expect(args.onChange).not.toHaveBeenCalled();
+
+        await retype(userEvent, amount(), '15');
+        await expect(amount().value).toBe('15');
+        await expect(args.onChange).toHaveBeenLastCalledWith([
+            kept,
+            level(15),
+            period,
+        ]);
+
+        await retype(userEvent, amount(), '5');
+        // the simulated user doesn't leave a box in a shadow root
+        amount().dispatchEvent(new Event('change'));
+        await expect(amount().value).toBe('10');
+        await expect(args.onChange).toHaveBeenLastCalledWith([
+            kept,
+            level(10),
+            period,
+        ]);
+    },
+};

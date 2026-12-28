@@ -240,17 +240,19 @@ describe('ha-ws-device-fields', () => {
             description: { suffix: '°C' },
         };
 
-        it('takes the stored value and not the default', async () => {
-            const { el } = await mount(
+        it('takes the stored value, else the default', async () => {
+            const { el, events } = await mount(
                 [above, { ...above, name: 'below' }],
                 [{ name: 'above', type: 'float', value: 12.5 }],
             );
 
             expect(el.value).toEqual([
                 { name: 'above', type: 'float', value: 12.5 },
+                { name: 'below', type: 'float', value: 3 },
             ]);
             expect(inner(el, 'above').value).toBe('12.5');
-            expect(inner(el, 'below').value).toBe('');
+            expect(inner(el, 'below').value).toBe('3');
+            expect(events).toEqual([]);
             expect(
                 row(el, 'above').shadowRoot!.querySelector('.suffix')!
                     .textContent,
@@ -286,7 +288,35 @@ describe('ha-ws-device-fields', () => {
             expect(unit(el).value).toBe('minutes');
         });
 
-        it('is empty and in seconds without a stored value', async () => {
+        it.each([
+            [{ minutes: 5 }, 5, 'minutes'],
+            [{ hours: 1, minutes: 30, seconds: 0 }, 90, 'minutes'],
+            [{ hours: 0, minutes: 0, seconds: 0 }, 0, 'seconds'],
+        ])(
+            'takes the default %o without a stored value',
+            async (def, value, inUnit) => {
+                const { el, events } = await mount([
+                    { ...period, default: def },
+                ]);
+
+                expect(el.value).toEqual([{ ...period, value, unit: inUnit }]);
+                expect(amount(el).value).toBe(String(value));
+                expect(unit(el).value).toBe(inUnit);
+                expect(events).toEqual([]);
+            },
+        );
+
+        it('takes the stored value over the default', async () => {
+            const stored = { ...period, value: 5, unit: 'seconds' };
+            const { el } = await mount(
+                [{ ...period, default: { minutes: 1 } }],
+                [stored],
+            );
+
+            expect(el.value).toEqual([stored]);
+        });
+
+        it('is empty and in seconds without a stored value or a default', async () => {
             const { el, events } = await mount([period]);
 
             expect(el.value).toEqual([]);
@@ -405,28 +435,40 @@ describe('ha-ws-device-fields', () => {
             ]);
         });
 
+        it.each([999, -5, 2.5, '7'])(
+            'keeps a stored %o, with the slider as near as it gets',
+            async (value) => {
+                const stored = { name: 'brightness', type: 'integer', value };
+                const { el, events } = await mount([brightness], [stored]);
+
+                expect(el.value).toEqual([stored]);
+                expect(parts(el).text.value).toBe(String(value));
+                expect(events).toEqual([]);
+            },
+        );
+
+        it('takes the default without a stored value', async () => {
+            const { el } = await mount([
+                { ...brightness, optional: false, default: 200 },
+                { ...brightness, name: 'optional', default: 30 },
+            ]);
+
+            expect(el.value).toEqual([
+                { name: 'brightness', type: 'integer', value: 200 },
+            ]);
+            expect(parts(el).text.value).toBe('200');
+            expect(parts(el, 'optional').range.value).toBe('30');
+        });
+
         it.each([
-            [999, 0, 255, 255],
-            [-5, undefined, 10, 0],
-            [2.5, 0, 10, 3],
-            ['abc', 10, 20, 15],
-            [undefined, undefined, undefined, 50],
-            [undefined, 1, 4, 3],
+            [undefined, undefined, 50],
+            [1, 4, 3],
         ])(
-            'holds %o within %o and %o as a range input does: %o',
-            async (value, valueMin, valueMax, held) => {
-                const field = {
-                    ...brightness,
-                    optional: false,
-                    valueMin,
-                    valueMax,
-                };
-                const { el } = await mount(
-                    [field],
-                    value === undefined
-                        ? []
-                        : [{ name: 'brightness', type: 'integer', value }],
-                );
+            'starts in the middle of %o and %o as a range input does: %o',
+            async (valueMin, valueMax, held) => {
+                const { el } = await mount([
+                    { ...brightness, optional: false, valueMin, valueMax },
+                ]);
 
                 expect(el.value).toMatchObject([{ value: held }]);
                 expect(parts(el).range.value).toBe(String(held));
@@ -440,12 +482,50 @@ describe('ha-ws-device-fields', () => {
             await type(el, range, '20');
             expect(text.value).toBe('20');
 
-            text.value = '999';
-            text.dispatchEvent(new Event('keyup'));
+            await type(el, text, '999');
+            text.dispatchEvent(new Event('change'));
             await settle(el);
 
             expect([range.value, text.value]).toEqual(['255', '255']);
             expect(el.value).toMatchObject([{ value: 255 }]);
+        });
+
+        it('lets the user type past the minimum, and clamps when done', async () => {
+            const { el, events } = await mount([
+                { ...brightness, optional: false, valueMin: 10 },
+            ]);
+            const { text } = parts(el);
+            const key = async (typed: string) => {
+                await type(el, text, typed);
+                text.dispatchEvent(new Event('keyup'));
+                await settle(el);
+            };
+
+            await key('1');
+            expect(text.value).toBe('1');
+            await key('15');
+            expect(el.value).toMatchObject([{ value: 15 }]);
+            expect(events).toHaveLength(1);
+
+            await key('5');
+            text.dispatchEvent(new Event('change'));
+            await settle(el);
+            expect(text.value).toBe('10');
+            expect(el.value).toMatchObject([{ value: 10 }]);
+        });
+
+        it('goes back to the held value when the box is left without a number', async () => {
+            const { el, events } = await mount([
+                { ...brightness, optional: false },
+            ]);
+            const { text } = parts(el);
+
+            await type(el, text, 'abc');
+            text.dispatchEvent(new Event('change'));
+            await settle(el);
+
+            expect(text.value).toBe('128');
+            expect(events).toEqual([]);
         });
     });
 

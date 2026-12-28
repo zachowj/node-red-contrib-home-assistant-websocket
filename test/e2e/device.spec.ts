@@ -148,6 +148,65 @@ test('selecting a device loads and saves its trigger and capability', async ({
     });
 });
 
+test('an integer box takes a number past its minimum, key by key', async ({
+    editor,
+}) => {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({
+            json: {
+                success: true,
+                data: [
+                    {
+                        device_id: 'device-thermometer',
+                        domain: 'sensor',
+                        platform: 'device',
+                        type: 'temperature',
+                    },
+                ],
+            },
+        }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) =>
+            route.fulfill({
+                json: {
+                    success: true,
+                    data: [
+                        {
+                            name: 'level',
+                            type: 'integer',
+                            optional: false,
+                            valueMin: 10,
+                            valueMax: 100,
+                        },
+                    ],
+                },
+            }),
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-empty');
+    await editor.getByRole('combobox', { name: 'Device', exact: true }).click();
+    await editor
+        .locator('#ha-device [role="option"]')
+        .filter({ hasText: 'Thermometer' })
+        .click();
+    const amount = editor.locator(
+        '#ha-device-fields [data-field="level"] input.amount',
+    );
+    await amount.fill('');
+    await amount.pressSequentially('5');
+    await amount.press('Tab');
+    await expect(amount).toHaveValue('10');
+    await amount.fill('');
+    await amount.pressSequentially('15');
+    await expect(amount).toHaveValue('15');
+    await done(editor);
+    expect(await exportNode(editor, 'device-empty')).toMatchObject({
+        capabilities: [{ name: 'level', type: 'integer', value: 15 }],
+    });
+});
+
 test('the event row and its extra fields widen with the tray', async ({
     editor,
 }) => {
