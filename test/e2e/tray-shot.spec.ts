@@ -1,6 +1,6 @@
 import path from 'path';
 
-import { openNode, seedCommsStores, test } from './helpers/editor';
+import { openConfig, openNode, seedCommsStores, test } from './helpers/editor';
 
 // Not a check: `pnpm tray-shot` runs this to save PNGs of edit trays, so an
 // agent can look at a layout. Skipped in the suite.
@@ -16,7 +16,12 @@ test.describe('tray shot', () => {
     for (const id of ids) {
         test(id, async ({ editor }) => {
             if (seeded) await seedCommsStores(editor);
-            await openNode(editor, id);
+            // a config node is on no flow tab, and opens in its own tray
+            const config = await editor.evaluate(
+                (id) => !(window as any).RED.nodes.node(id).z,
+                id,
+            );
+            await (config ? openConfig : openNode)(editor, id);
             // Node-RED's own pop-ups would cover the top of the tray
             await editor.addStyleTag({
                 content: '#red-ui-notifications { display: none !important; }',
@@ -25,7 +30,10 @@ test.describe('tray shot', () => {
                 outDir,
                 `${id}${seeded ? '-seeded' : ''}.png`,
             );
-            await editor.locator('#dialog-form').screenshot({ path: file });
+            const form = config
+                ? '#node-config-dialog-edit-form'
+                : '#dialog-form';
+            await editor.locator(form).screenshot({ path: file });
             console.log(file);
         });
     }
