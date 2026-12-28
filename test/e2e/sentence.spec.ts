@@ -58,3 +58,35 @@ test('a dynamic response has a fallback and a timeout', async ({ editor }) => {
     await expect(label).toHaveText('Fallback Response');
     await expect(timeout).toBeVisible();
 });
+
+test('a response node never shows the timeout', async ({ editor }) => {
+    const id = 'sentence-dynamic';
+    const timeout = editor.locator('#node-input-responseTimeout');
+    await openNode(editor, id);
+    await pickOption(editor, '#node-input-mode', 'response');
+    await expect(timeout).toBeHidden();
+    await done(editor);
+
+    await openNode(editor, id);
+    await expect(editor.locator('#sentence-response-row')).toBeVisible();
+    await expect(timeout).toBeHidden();
+});
+
+test('a change to trigger mode shows the timeout only for a dynamic response', async ({
+    editor,
+}) => {
+    const timeout = editor.locator('#node-input-responseTimeout');
+    await openNode(editor, 'sentence-response-str');
+    await pickOption(editor, '#node-input-mode', 'trigger');
+    await expect(
+        editor.locator('#node-input-triggerResponseType'),
+    ).toBeVisible();
+    await expect(timeout).toBeHidden();
+
+    await pickOption(editor, '#node-input-triggerResponseType', 'dynamic');
+    await expect(timeout).toBeVisible();
+    await pickOption(editor, '#node-input-mode', 'response');
+    await expect(timeout).toBeHidden();
+    await pickOption(editor, '#node-input-mode', 'trigger');
+    await expect(timeout).toBeVisible();
+});
