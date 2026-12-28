@@ -40,9 +40,9 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-hashtag',
     align: 'left',
-    paletteLabel: 'number',
+    paletteLabel: () => i18n('ha-number.node.name'),
     label: function () {
-        return this.name || 'number';
+        return this.name || i18n('ha-number.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

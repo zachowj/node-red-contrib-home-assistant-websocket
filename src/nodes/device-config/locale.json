@@ -5,6 +5,9 @@
       "model": "Model",
       "hw_version": "Hardware Version",
       "sw_version": "Software Version"
+    },
+    "node": {
+      "name": "Device Config"
     }
   }
 }

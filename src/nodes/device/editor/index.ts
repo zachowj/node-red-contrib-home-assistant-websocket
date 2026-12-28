@@ -143,9 +143,16 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     inputs: 0,
     outputs: 1,
     icon: 'font-awesome/fa-cube',
-    paletteLabel: 'device',
+    paletteLabel: () => i18n('ha-device.node.name'),
     label: function () {
-        return this.name || `device ${this.deviceType}`;
+        return (
+            this.name ||
+            i18n(
+                this.deviceType === DeviceType.Action
+                    ? 'ha-device.node.default_name_action'
+                    : 'ha-device.node.default_name_trigger',
+            )
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {

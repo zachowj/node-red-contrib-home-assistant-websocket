@@ -2,6 +2,9 @@
   "ha-switch": {
     "label": {
       "output_on_state_change": "Output on state change"
+    },
+    "node": {
+      "name": "switch"
     }
   }
 }

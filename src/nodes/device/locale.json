@@ -14,6 +14,11 @@
       "no_triggers": "No triggers",
       "trigger": "Trigger"
     },
+    "node": {
+      "name": "device",
+      "default_name_action": "device action",
+      "default_name_trigger": "device trigger"
+    },
     "ui": {
       "no_area": "No Area"
     }

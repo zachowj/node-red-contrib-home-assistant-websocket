@@ -141,9 +141,9 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
     outputs: 1,
     icon: 'ha-call-service.svg',
     align: 'right',
-    paletteLabel: 'action',
+    paletteLabel: () => i18n('ha-action.node.name'),
     label: function () {
-        return this.name || this.action || 'action';
+        return this.name || this.action || i18n('ha-action.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

@@ -73,9 +73,14 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
     outputs: 1,
     outputLabels: conditionsOutputLabels,
     icon: 'ha-poll-state.svg',
-    paletteLabel: 'poll state',
+    paletteLabel: () => i18n('poll-state.node.name'),
     label: function () {
-        return this.name || `poll state: ${this.entityId}`;
+        return (
+            this.name ||
+            i18n('poll-state.node.default_name', {
+                entityId: String(this.entityId),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {

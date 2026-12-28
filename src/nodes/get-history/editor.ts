@@ -50,7 +50,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'ha-get-history.svg',
-    paletteLabel: 'get history',
+    paletteLabel: () => i18n('api-get-history.node.name'),
     label: function () {
         if (this.name) {
             return this.name;
@@ -61,7 +61,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
             const startDate = new Date(this.startDate);
             return `${startDate.toLocaleDateString()} ${startDate.toLocaleTimeString()}`;
         }
-        return 'get history';
+        return i18n('api-get-history.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

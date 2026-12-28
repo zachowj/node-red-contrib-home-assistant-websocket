@@ -453,6 +453,13 @@
       }
     }
   },
+  "palette": {
+    "label": {
+      "home_assistant": "home assistant",
+      "home_assistant_deprecated": "home assistant deprecated",
+      "home_assistant_entities": "home assistant entities"
+    }
+  },
   "ha-action": {
     "convert": {
       "assigns": "The expression in Data assigns a variable, which another value may read.",
@@ -507,6 +514,9 @@
         "queue_none": "don't queue messages"
       }
     },
+    "node": {
+      "name": "action"
+    },
     "status": {
       "action_called": "__domain__.__service__ called",
       "queued": "__count__ queued"
@@ -533,13 +543,21 @@
         "text": "a UTF-8 string"
       }
     },
+    "node": {
+      "name": "API"
+    },
     "status": {
       "method_called": "__method__ called"
     }
   },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "binary sensor"
+    }
+  },
   "ha-button": {
-    "label": {
-      "entity_config": "Entity Config"
+    "node": {
+      "name": "button"
     }
   },
   "config-server": {
@@ -603,6 +621,10 @@
   "api-current-state": {
     "label": {
       "block_input_overrides": "Block Input Overrides"
+    },
+    "node": {
+      "name": "current state",
+      "default_name": "current_state: __entityId__"
     }
   },
   "ha-device-config": {
@@ -611,6 +633,9 @@
       "model": "Model",
       "hw_version": "Hardware Version",
       "sw_version": "Software Version"
+    },
+    "node": {
+      "name": "Device Config"
     }
   },
   "ha-device": {
@@ -627,6 +652,11 @@
       "no_actions": "No actions",
       "no_triggers": "No triggers",
       "trigger": "Trigger"
+    },
+    "node": {
+      "name": "device",
+      "default_name_action": "device action",
+      "default_name_trigger": "device trigger"
     },
     "ui": {
       "no_area": "No Area"
@@ -776,6 +806,10 @@
     }
   },
   "ha-entity": {
+    "node": {
+      "name": "entity",
+      "default_name": "type: __entityType__"
+    },
     "retired": {
       "editor": "The Entity node is retired and does nothing. Convert it with <b>Update HA Nodes</b> in the toolbar, then deploy.",
       "log": "The Entity node is retired and does nothing. Convert it with \"Update HA Nodes\" in the editor and deploy, or with the Scrubber: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
@@ -793,6 +827,10 @@
       "event_type": "Event type",
       "output_only_after_running": "Output only after Home Assistant is running"
     },
+    "node": {
+      "name": "events: all",
+      "default_name": "events: __eventType__"
+    },
     "placeholder": {
       "all_events": "leave empty for all events"
     }
@@ -804,6 +842,11 @@
       "event_type": "Relative To",
       "filter": "Filter",
       "start": "Start"
+    },
+    "node": {
+      "name": "events: calendar",
+      "default_name": "calendar event",
+      "output": "Calendar event triggered"
     },
     "status": {
       "fetch_failed": "calendar fetch failed (attempt __attempt__/__max_attempts__), retrying in __delay__s",
@@ -834,6 +877,16 @@
       "ignore_state_change_event_when": "Ignore state change event when:",
       "output_on_connect": "Output on Connect",
       "output_only_on_state_change": "Current state equals previous state"
+    },
+    "node": {
+      "name": "events: state",
+      "default_name": "state_changed: __entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "fire event",
+      "default_name": "Event: __event__"
     }
   },
   "ha-get-entities": {
@@ -860,6 +913,9 @@
         "state_object": "Entity Property"
       }
     },
+    "node": {
+      "name": "get entities"
+    },
     "status": {
       "number_of_results": "__count__ entities",
       "number_of_random_results": "__count__ random"
@@ -882,6 +938,9 @@
       "start_date": "Start date",
       "use_relative_time": "Use relative time"
     },
+    "node": {
+      "name": "get history"
+    },
     "placeholder": {
       "relative_time": "20 minutes"
     },
@@ -892,6 +951,9 @@
   "ha-number": {
     "error": {
       "value_not_number": "The state is not a number"
+    },
+    "node": {
+      "name": "number"
     }
   },
   "poll-state": {
@@ -905,12 +967,21 @@
       "output_on_change": "Output on change",
       "update_interval": "Update Interval",
       "update_interval_units": "Update interval units"
+    },
+    "node": {
+      "name": "poll state",
+      "default_name": "poll state: __entityId__"
     }
   },
   "api-render-template": {
     "label": {
       "results": "Results",
-      "template": "Template"
+      "template": "Template",
+      "none": "none"
+    },
+    "node": {
+      "name": "render template",
+      "default_name": "template"
     },
     "status": {
       "requesting": "Requesting"
@@ -919,6 +990,14 @@
   "ha-select": {
     "error": {
       "invalid_value": "Option value does not exist in the list of options"
+    },
+    "node": {
+      "name": "select"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "sensor"
     }
   },
   "ha-sentence": {
@@ -939,11 +1018,17 @@
       },
       "sentence": "Sentence",
       "sentences": "Sentences"
+    },
+    "node": {
+      "name": "sentence"
     }
   },
   "ha-switch": {
     "label": {
       "output_on_state_change": "Output on state change"
+    },
+    "node": {
+      "name": "switch"
     }
   },
   "ha-tag": {
@@ -960,6 +1045,9 @@
       "tags": "Tags",
       "refresh_tag_list": "refresh tag list"
     },
+    "node": {
+      "name": "tag"
+    },
     "status": {
       "scanned": "__name__ scanned"
     }
@@ -970,11 +1058,18 @@
     },
     "label": {
       "text": "Text"
+    },
+    "node": {
+      "name": "text"
     }
   },
   "ha-time-entity": {
     "error": {
       "invalid_format": "Time value must be in 24-hour format HH:MM[:SS]"
+    },
+    "node": {
+      "name": "time",
+      "default_name": "time entity"
     }
   },
   "ha-time": {
@@ -995,6 +1090,9 @@
       "thursday": "Thursday",
       "tuesday": "Tuesday",
       "wednesday": "Wednesday"
+    },
+    "node": {
+      "name": "time"
     },
     "status": {
       "in_the_past": "In the past",
@@ -1050,6 +1148,15 @@
     "legacy": {
       "text": "This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use Events: state for new flows.",
       "link": "How to rebuild this node as an Events: state node"
+    },
+    "node": {
+      "name": "trigger: state",
+      "default_name": "trigger-state: __entities__",
+      "output": {
+        "allowed": "allowed",
+        "blocked": "blocked",
+        "always": "always sent"
+      }
     }
   },
   "ha-update-config": {
@@ -1058,8 +1165,8 @@
       "reset_not_found": "There is no entity config with the ID __id__ to reset",
       "wrong_entity_type": "\"__input__\" is only for __input_type__ entities, and this is a __type__ entity"
     },
-    "label": {
-      "entity_config": "Entity Config"
+    "node": {
+      "name": "update config"
     }
   },
   "ha-wait-until": {
@@ -1072,6 +1179,10 @@
     "label": {
       "check_current_state": "Check against current state",
       "wait_until": "Wait until"
+    },
+    "node": {
+      "name": "wait until",
+      "output_timed_out": "timed out"
     },
     "placeholder": {
       "property": "property",
@@ -1088,6 +1199,9 @@
     "label": {
       "allowed_methods": "Allowed Methods",
       "id": "ID"
+    },
+    "node": {
+      "name": "webhook"
     }
   },
   "ha-zone": {
@@ -1099,6 +1213,9 @@
       },
       "zone": "Zone",
       "zones": "Zones"
+    },
+    "node": {
+      "name": "zone"
     }
   }
 }

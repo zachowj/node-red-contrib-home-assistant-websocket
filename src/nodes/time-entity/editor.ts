@@ -41,9 +41,9 @@ const TimeEntityEditor: EditorNodeDef<TimeEntityEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-clock-o',
     align: 'left',
-    paletteLabel: 'time',
+    paletteLabel: () => i18n('ha-time-entity.node.name'),
     label: function () {
-        return this.name || 'time entity';
+        return this.name || i18n('ha-time-entity.node.default_name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

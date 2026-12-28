@@ -98,9 +98,9 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-check-circle-o',
     align: 'right',
-    paletteLabel: 'binary sensor',
+    paletteLabel: () => i18n('ha-binary-sensor.node.name'),
     label: function () {
-        return this.name || 'binary sensor';
+        return this.name || i18n('ha-binary-sensor.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

@@ -8,6 +8,9 @@
       },
       "zone": "Zone",
       "zones": "Zones"
+    },
+    "node": {
+      "name": "zone"
     }
   }
 }

@@ -98,9 +98,9 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-genderless',
     align: 'right',
-    paletteLabel: 'sensor',
+    paletteLabel: () => i18n('ha-sensor.node.name'),
     label: function () {
-        return this.name || 'sensor';
+        return this.name || i18n('ha-sensor.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

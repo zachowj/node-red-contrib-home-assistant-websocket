@@ -2,7 +2,12 @@
   "api-render-template": {
     "label": {
       "results": "Results",
-      "template": "Template"
+      "template": "Template",
+      "none": "none"
+    },
+    "node": {
+      "name": "render template",
+      "default_name": "template"
     },
     "status": {
       "requesting": "Requesting"

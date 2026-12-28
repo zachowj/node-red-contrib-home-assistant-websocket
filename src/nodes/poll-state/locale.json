@@ -10,6 +10,10 @@
       "output_on_change": "Output on change",
       "update_interval": "Update Interval",
       "update_interval_units": "Update interval units"
+    },
+    "node": {
+      "name": "poll state",
+      "default_name": "poll state: __entityId__"
     }
   }
 }

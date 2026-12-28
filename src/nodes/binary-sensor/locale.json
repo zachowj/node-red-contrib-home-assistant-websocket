@@ -1,0 +1,7 @@
+{
+  "ha-binary-sensor": {
+    "node": {
+      "name": "binary sensor"
+    }
+  }
+}

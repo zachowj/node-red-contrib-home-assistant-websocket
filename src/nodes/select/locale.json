@@ -2,6 +2,9 @@
   "ha-select": {
     "error": {
       "invalid_value": "Option value does not exist in the list of options"
+    },
+    "node": {
+      "name": "select"
     }
   }
 }

@@ -23,6 +23,9 @@
         "state_object": "Entity Property"
       }
     },
+    "node": {
+      "name": "get entities"
+    },
     "status": {
       "number_of_results": "__count__ entities",
       "number_of_random_results": "__count__ random"

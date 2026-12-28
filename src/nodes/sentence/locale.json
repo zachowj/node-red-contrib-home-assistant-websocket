@@ -17,6 +17,9 @@
       },
       "sentence": "Sentence",
       "sentences": "Sentences"
+    },
+    "node": {
+      "name": "sentence"
     }
   }
 }

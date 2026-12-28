@@ -2,6 +2,9 @@
   "ha-number": {
     "error": {
       "value_not_number": "The state is not a number"
+    },
+    "node": {
+      "name": "number"
     }
   }
 }

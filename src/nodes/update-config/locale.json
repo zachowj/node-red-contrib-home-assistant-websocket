@@ -5,8 +5,8 @@
       "reset_not_found": "There is no entity config with the ID __id__ to reset",
       "wrong_entity_type": "\"__input__\" is only for __input_type__ entities, and this is a __type__ entity"
     },
-    "label": {
-      "entity_config": "Entity Config"
+    "node": {
+      "name": "update config"
     }
   }
 }

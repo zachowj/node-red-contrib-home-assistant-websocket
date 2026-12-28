@@ -13,6 +13,9 @@
       "tags": "Tags",
       "refresh_tag_list": "refresh tag list"
     },
+    "node": {
+      "name": "tag"
+    },
     "status": {
       "scanned": "__name__ scanned"
     }

@@ -20,6 +20,9 @@
         "text": "a UTF-8 string"
       }
     },
+    "node": {
+      "name": "API"
+    },
     "status": {
       "method_called": "__method__ called"
     }

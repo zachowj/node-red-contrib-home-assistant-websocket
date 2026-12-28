@@ -53,6 +53,9 @@
         "queue_none": "don't queue messages"
       }
     },
+    "node": {
+      "name": "action"
+    },
     "status": {
       "action_called": "__domain__.__service__ called",
       "queued": "__count__ queued"

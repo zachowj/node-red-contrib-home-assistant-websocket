@@ -40,9 +40,9 @@ const TextEditor: EditorNodeDef<TextEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-font',
     align: 'left',
-    paletteLabel: 'text',
+    paletteLabel: () => i18n('ha-text.node.name'),
     label: function () {
-        return this.name || 'text';
+        return this.name || i18n('ha-text.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

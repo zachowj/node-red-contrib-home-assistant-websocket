@@ -5,6 +5,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { NodeType } from '../../const';
 import ha, { NodeCategory } from '../../editor/ha';
+import { i18n } from '../../editor/i18n';
 
 export interface DeviceConfigEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -26,7 +27,7 @@ const DeviceConfigEditor: EditorNodeDef<DeviceConfigEditorNodeProperties> = {
     },
     icon: 'font-awesome/fa-device',
     label: function (): string {
-        return this.name || 'Device Config';
+        return this.name || i18n('ha-device-config.node.name');
     },
     oneditprepare: function () {
         ha.setup(this);

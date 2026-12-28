@@ -68,13 +68,13 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     outputs: 1,
     icon: 'font-awesome/fa-clock-o',
-    paletteLabel: 'time',
+    paletteLabel: () => i18n('ha-time.node.name'),
     label: function () {
         return (
             this.name ||
             (this.entityId
                 ? `${this.entityId}.${this.property || 'state'}`
-                : 'time')
+                : i18n('ha-time.node.name'))
         );
     },
     labelStyle: ha.labelStyle,

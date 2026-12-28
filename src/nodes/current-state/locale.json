@@ -2,6 +2,10 @@
   "api-current-state": {
     "label": {
       "block_input_overrides": "Block Input Overrides"
+    },
+    "node": {
+      "name": "current state",
+      "default_name": "current_state: __entityId__"
     }
   }
 }

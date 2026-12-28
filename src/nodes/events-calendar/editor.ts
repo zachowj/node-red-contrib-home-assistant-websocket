@@ -47,11 +47,11 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
         color: NodeColor.HaBlue,
         inputs: 0,
         outputs: 1,
-        outputLabels: ['Calendar event triggered'],
+        outputLabels: () => i18n('ha-events-calendar.node.output'),
         icon: 'ha-events-calendar.svg',
-        paletteLabel: 'events: calendar',
+        paletteLabel: () => i18n('ha-events-calendar.node.name'),
         label: function () {
-            return this.name || `calendar event`;
+            return this.name || i18n('ha-events-calendar.node.default_name');
         },
         labelStyle: ha.labelStyle,
         defaults: {

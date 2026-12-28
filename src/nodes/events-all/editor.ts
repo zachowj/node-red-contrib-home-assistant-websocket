@@ -91,9 +91,14 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
     inputs: 0,
     outputs: 1,
     icon: 'ha-events-all.svg',
-    paletteLabel: 'events: all',
+    paletteLabel: () => i18n('server-events.node.name'),
     label: function () {
-        return this.name || `events: ${this.eventType || 'all'}`;
+        if (this.name) return this.name;
+        return this.eventType
+            ? i18n('server-events.node.default_name', {
+                  eventType: this.eventType,
+              })
+            : i18n('server-events.node.name');
     },
     labelStyle: ha.labelStyle,
     oneditprepare: function () {

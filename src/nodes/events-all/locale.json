@@ -10,6 +10,10 @@
       "event_type": "Event type",
       "output_only_after_running": "Output only after Home Assistant is running"
     },
+    "node": {
+      "name": "events: all",
+      "default_name": "events: __eventType__"
+    },
     "placeholder": {
       "all_events": "leave empty for all events"
     }

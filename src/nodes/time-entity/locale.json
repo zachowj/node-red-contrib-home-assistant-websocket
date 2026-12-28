@@ -2,6 +2,10 @@
   "ha-time-entity": {
     "error": {
       "invalid_format": "Time value must be in 24-hour format HH:MM[:SS]"
+    },
+    "node": {
+      "name": "time",
+      "default_name": "time entity"
     }
   }
 }

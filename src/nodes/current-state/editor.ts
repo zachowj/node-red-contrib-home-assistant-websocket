@@ -73,9 +73,14 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
     outputs: 1,
     outputLabels: conditionsOutputLabels,
     icon: 'ha-current-state.svg',
-    paletteLabel: 'current state',
+    paletteLabel: () => i18n('api-current-state.node.name'),
     label: function () {
-        return this.name || `current_state: ${this.entity_id}`;
+        return (
+            this.name ||
+            i18n('api-current-state.node.default_name', {
+                entityId: String(this.entity_id),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {

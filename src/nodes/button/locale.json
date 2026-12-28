@@ -1,7 +1,7 @@
 {
   "ha-button": {
-    "label": {
-      "entity_config": "Entity Config"
+    "node": {
+      "name": "button"
     }
   }
 }

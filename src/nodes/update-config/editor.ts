@@ -7,6 +7,7 @@ import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -27,9 +28,9 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-asterisk',
     align: 'right',
-    paletteLabel: 'update config',
+    paletteLabel: () => i18n('ha-update-config.node.name'),
     label: function () {
-        return this.name || 'update config';
+        return this.name || i18n('ha-update-config.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

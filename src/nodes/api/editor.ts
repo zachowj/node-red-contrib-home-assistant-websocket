@@ -47,9 +47,9 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'font-awesome/fa-paper-plane-o',
-    paletteLabel: 'API',
+    paletteLabel: () => i18n('ha-api.node.name'),
     label: function () {
-        return this.name || 'API';
+        return this.name || i18n('ha-api.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

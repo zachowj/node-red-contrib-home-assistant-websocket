@@ -1,0 +1,8 @@
+{
+  "ha-fire-event": {
+    "node": {
+      "name": "fire event",
+      "default_name": "Event: __event__"
+    }
+  }
+}

@@ -55,11 +55,12 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     inputs: 1,
     outputs: 1,
-    outputLabels: ['', 'timed out'],
+    outputLabels: (index) =>
+        index === 1 ? i18n('ha-wait-until.node.output_timed_out') : '',
     icon: 'ha-wait-until.svg',
-    paletteLabel: 'wait until',
+    paletteLabel: () => i18n('ha-wait-until.node.name'),
     label: function () {
-        return this.name || `wait until`;
+        return this.name || i18n('ha-wait-until.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

@@ -40,9 +40,9 @@ const SelectEditor: EditorNodeDef<SelectEditorNodeProperties> = {
     outputs: 1,
     icon: 'font-awesome/fa-list',
     align: 'left',
-    paletteLabel: 'select',
+    paletteLabel: () => i18n('ha-select.node.name'),
     label: function () {
-        return this.name || 'select';
+        return this.name || i18n('ha-select.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

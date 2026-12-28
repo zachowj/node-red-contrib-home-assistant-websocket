@@ -7,6 +7,11 @@
       "filter": "Filter",
       "start": "Start"
     },
+    "node": {
+      "name": "events: calendar",
+      "default_name": "calendar event",
+      "output": "Calendar event triggered"
+    },
     "status": {
       "fetch_failed": "calendar fetch failed (attempt __attempt__/__max_attempts__), retrying in __delay__s",
       "fetch_max_failed": "calendar fetch failed (max retries): __error_message__",

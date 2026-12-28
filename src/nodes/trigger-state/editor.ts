@@ -24,6 +24,7 @@ import {
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
+import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
@@ -35,6 +36,7 @@ import {
     TargetType,
 } from './const';
 import { getConditions, setupConditions } from './editor/conditions';
+import { comparators } from './editor/options';
 import { getOutputs, type OutputRow, setupOutputs } from './editor/outputs';
 
 interface TriggerStateEditorNodeProperties extends HassNodeProperties {
@@ -66,24 +68,25 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     outputLabels: function (index) {
         const NUM_DEFAULT_OUTPUTS = 2;
 
-        if (index === 0) return 'allowed';
-        if (index === 1) return 'blocked';
+        if (index === 0) return i18n('trigger-state.node.output.allowed');
+        if (index === 1) return i18n('trigger-state.node.output.blocked');
 
         // Get custom output by length minus default outputs
         const co = this.customOutputs[index - NUM_DEFAULT_OUTPUTS];
-        let label;
         if (co.comparatorPropertyType === ComparatorPropertyType.Always) {
-            label = 'always sent';
-        } else {
-            label = `${co.comparatorPropertyType.replace(
-                '_',
-                ' ',
-            )} ${co.comparatorType.replace('_', '')} ${co.comparatorValue}`;
+            return i18n('trigger-state.node.output.always');
         }
-        return label;
+        const property = i18n(
+            `trigger-state.label.target_type_option.${co.comparatorPropertyType}`,
+        );
+        // older rows store comparators that are no longer offered
+        const comparator = comparators.find(
+            ([type]) => type === co.comparatorType,
+        );
+        return `${property} ${comparator ? i18n(comparator[1]) : co.comparatorType} ${co.comparatorValue}`;
     },
     icon: 'font-awesome/fa-map-signs',
-    paletteLabel: 'trigger: state',
+    paletteLabel: () => i18n('trigger-state.node.name'),
     label: function () {
         let label: string[] = [];
         if (this.entities) {
@@ -94,7 +97,12 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             });
         }
 
-        return this.name || `trigger-state: ${label}`;
+        return (
+            this.name ||
+            i18n('trigger-state.node.default_name', {
+                entities: String(label),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {

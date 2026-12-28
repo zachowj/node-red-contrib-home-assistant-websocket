@@ -16,6 +16,7 @@ import {
     pruneTranslations,
 } from '../../scripts/check-translations.mjs';
 import { ENGLISH_FILE, mergeLocales } from '../../scripts/merge-locales.mjs';
+import { NodeCategory } from '../../src/editor/ha';
 
 const root = process.cwd();
 
@@ -69,6 +70,8 @@ const sources = [
  * to be written out in the source
  */
 const BUILT_AT_RUN_TIME = [
+    // Node-RED: the headers of the palette categories
+    /^palette\.label\./,
     // editor-components: t(`…${name}`)
     /^editor-components\.(common\.(addKind|kind|comparator)|conditions\.(cast|group)|fieldForm\.(problem|source)|menu)\./,
     // unit of a duration field
@@ -132,6 +135,26 @@ describe('translation keys', function () {
         );
 
         expect(unused).toEqual([]);
+    });
+});
+
+describe('palette categories', function () {
+    it('have the header Node-RED shows without a translation', function () {
+        const { palette } = JSON.parse(
+            readFileSync(join(root, ENGLISH_FILE), 'utf8'),
+        ) as { palette: { label: Record<string, string> } };
+        const categories = Object.values(NodeCategory).filter(
+            (category) => category !== NodeCategory.Config,
+        );
+
+        expect(palette.label).toEqual(
+            Object.fromEntries(
+                categories.map((category) => [
+                    category,
+                    category.replace(/_/g, ' '),
+                ]),
+            ),
+        );
     });
 });
 

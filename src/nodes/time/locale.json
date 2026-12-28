@@ -18,6 +18,9 @@
       "tuesday": "Tuesday",
       "wednesday": "Wednesday"
     },
+    "node": {
+      "name": "time"
+    },
     "status": {
       "in_the_past": "In the past",
       "invalid_date": "Invalid date",

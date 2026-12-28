@@ -46,9 +46,9 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     color: NodeColor.HaBlue,
     outputs: 1,
     icon: 'font-awesome/fa-map-marker',
-    paletteLabel: 'zone',
+    paletteLabel: () => i18n('ha-zone.node.name'),
     label: function () {
-        return this.name || 'zone';
+        return this.name || i18n('ha-zone.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

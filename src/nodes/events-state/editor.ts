@@ -132,7 +132,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     outputs: 1,
     outputLabels: conditionsOutputLabels,
     icon: 'ha-events-state-changed.svg',
-    paletteLabel: 'events: state',
+    paletteLabel: () => i18n('server-state-changed.node.name'),
     label: function () {
         let label: string[] = [];
         if (this.entities) {
@@ -143,7 +143,12 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             });
         }
 
-        return this.name || `state_changed: ${label}`;
+        return (
+            this.name ||
+            i18n('server-state-changed.node.default_name', {
+                entities: String(label),
+            })
+        );
     },
     labelStyle: ha.labelStyle,
     defaults: {

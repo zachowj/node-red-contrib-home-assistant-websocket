@@ -3,6 +3,9 @@
     "label": {
       "allowed_methods": "Allowed Methods",
       "id": "ID"
+    },
+    "node": {
+      "name": "webhook"
     }
   }
 }

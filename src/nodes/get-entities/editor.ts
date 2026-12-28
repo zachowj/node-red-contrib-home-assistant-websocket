@@ -48,9 +48,9 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     inputs: 1,
     outputs: 1,
     icon: 'ha-get-entities.svg',
-    paletteLabel: 'get entities',
+    paletteLabel: () => i18n('ha-get-entities.node.name'),
     label: function () {
-        return this.name || 'get entities';
+        return this.name || i18n('ha-get-entities.node.name');
     },
     labelStyle: ha.labelStyle,
     defaults: {

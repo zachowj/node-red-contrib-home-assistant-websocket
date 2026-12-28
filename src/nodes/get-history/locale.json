@@ -16,6 +16,9 @@
       "start_date": "Start date",
       "use_relative_time": "Use relative time"
     },
+    "node": {
+      "name": "get history"
+    },
     "placeholder": {
       "relative_time": "20 minutes"
     },

@@ -1,4 +1,11 @@
 {
+  "palette": {
+    "label": {
+      "home_assistant": "home assistant",
+      "home_assistant_deprecated": "home assistant deprecated",
+      "home_assistant_entities": "home assistant entities"
+    }
+  },
   "home-assistant": {
     "ui": {
       "integration_alert": {

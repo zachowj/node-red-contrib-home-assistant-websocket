@@ -19,6 +19,10 @@
       "ignore_state_change_event_when": "Ignore state change event when:",
       "output_on_connect": "Output on Connect",
       "output_only_on_state_change": "Current state equals previous state"
+    },
+    "node": {
+      "name": "events: state",
+      "default_name": "state_changed: __entities__"
     }
   }
 }

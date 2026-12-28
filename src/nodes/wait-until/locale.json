@@ -10,6 +10,10 @@
       "check_current_state": "Check against current state",
       "wait_until": "Wait until"
     },
+    "node": {
+      "name": "wait until",
+      "output_timed_out": "timed out"
+    },
     "placeholder": {
       "property": "property",
       "value": "value"
