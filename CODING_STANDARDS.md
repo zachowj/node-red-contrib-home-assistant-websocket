@@ -10,6 +10,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 - **Get Home Assistant data only through an allowlisted admin route or a `homeassistant/<type>/<serverId>` comms topic.** Which routes this covers is set out in the ADR's [Scope](agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md#scope) section. ([ADR 0001](agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md))
 - **Put text from Home Assistant or from the user into the page with `textContent`, attributes or Lit templates**, and encode it with `encodeURIComponent` when it goes into a URL. Applies to new and changed code that builds DOM, including names and keys that come from integrations.
 - **Show a field only while its value has an effect.** A field that the node's other settings make it ignore is hidden, and keeps its value.
+- **Text set in `oneditprepare` goes on an element without `data-i18n`.** Node-RED translates the tray afterwards and overwrites it.
 - **Converting a whole node editor** follows [docs/contributing/editor-components.md](docs/contributing/editor-components.md). Component code follows [packages/editor-components/AGENTS.md](packages/editor-components/AGENTS.md).
 
 ## Server (Node.js) code
@@ -34,6 +35,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
+- **Give a change users can see its own `fix` or `feat` commit**, also when it comes up during a refactor. A `refactor` commit is left out of the release notes.
 - **Commit a raised minimum version as `feat:`, without `!`**, such as `feat: require Node.js 24`, so the release notes list it under Features. It covers Node.js, Node-RED, Home Assistant and the custom integration. What may be raised, and what needs a major release, is in [Supported Versions](docs/getting-started.md#supported-versions) (ADR 0007).
 
 ## Accepted patterns
