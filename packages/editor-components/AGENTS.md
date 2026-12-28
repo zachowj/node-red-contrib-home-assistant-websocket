@@ -82,7 +82,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 **Public API conventions.**
 
-- Events are `CustomEvent`s with `bubbles: true, composed: true`, documented with `@fires`. A form control fires `value-changed` `{value}` (`{type, value}` from NRTypedInput), then a plain `change` `Event` (bubbles, not composed), which Node-RED revalidates a bound field on. The list components (NREditableList, NROutputProperties, HaTargetList) fire `change` `{value}` instead, and stop their rows' own events.
+- Events are `CustomEvent`s with `bubbles: true, composed: true`, documented with `@fires`. A form control fires `value-changed` `{value}` (`{type, value}` from NRTypedInput), then a plain `change` `Event` (bubbles, not composed), which Node-RED revalidates a bound field on. The list components (NREditableList, NROutputProperties, HaTargetList) and the whole forms (HaEntityConfigForm) fire `change` `{value}` instead, and stop their rows' own events.
 - The conditions editors expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.
 - `disconnectedCallback` must remove listeners and destroy Sortable instances. When Sortable moves DOM nodes that Lit renders, remove the moved node (`evt.item?.remove()`) and let Lit re-render from data.

@@ -11,6 +11,20 @@ type AbstractConstructor<T> = abstract new (...args: any[]) => T;
 export const hasInputError = (className: string | null): boolean =>
     !!className?.split(' ').includes('input-error');
 
+/**
+ * Moves properties set before the element was defined, which are own properties
+ * shadowing the accessors, over to the accessors. Call it in the constructor.
+ */
+export function upgradeProperties(element: object, ...names: string[]): void {
+    const self = element as Record<string, unknown>;
+    for (const name of names) {
+        if (!Object.prototype.hasOwnProperty.call(element, name)) continue;
+        const value = self[name];
+        delete self[name];
+        self[name] = value;
+    }
+}
+
 export declare class ValueElement<V = string> {
     value: V;
     protected upgradeProperties(...names: string[]): void;
@@ -49,13 +63,7 @@ export function ValueElementMixin<
         }
 
         upgradeProperties(...names: string[]): void {
-            const self = this as unknown as Record<string, unknown>;
-            for (const name of names) {
-                if (!Object.prototype.hasOwnProperty.call(this, name)) continue;
-                const value = self[name];
-                delete self[name];
-                self[name] = value;
-            }
+            upgradeProperties(this, ...names);
         }
     }
     return ValueElementClass as unknown as T &

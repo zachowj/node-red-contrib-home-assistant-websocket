@@ -1,52 +1,131 @@
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaEntityConfigForm/HaEntityConfigForm';
 
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import { html } from '@ha-websocket/editor-components/template';
+import type {
+    EntityConfigEntry,
+    EntityConfigField,
+} from '@ha-websocket/editor-components/components/HaEntityConfigForm/HaEntityConfigForm';
+import { isValidObjectId } from '@ha-websocket/editor-components/object-id';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../../../const';
+import { NodeType } from '../../../const';
 import { element } from '../../../editor/element';
+import {
+    ENTITY_ID_MIN_INTEGRATION_VERSION,
+    isIntegrationOlderThan,
+    onIntegrationVersion,
+    RELEASES_URL,
+} from '../../../editor/exposenode';
 import ha, { NodeCategory } from '../../../editor/ha';
 import { i18n } from '../../../editor/i18n';
+import { onFieldChange, showRowsWhen } from '../../../editor/node-red/fields';
+import { adminGet } from '../../../editor/node-red/requests';
 import {
     defaultHaConfigOptions,
     HaConfigOption,
     haConfigOptions,
 } from './data';
-import {
-    createRow,
-    getSelectedEntityType,
-    isValidObjectId,
-    setEntityType,
-    showRuntimeValues,
-} from './helpers';
+import { setEntityType } from './helpers';
 
 declare const RED: EditorRED;
-
-type HaConfig = {
-    property: string;
-    value: string | number | string[];
-};
 
 interface EntityConfigEditorNodeProperties extends EditorNodeProperties {
     version: number;
     server: string;
     deviceConfig: string;
     entityType: string;
-    haConfig: HaConfig[];
+    haConfig: EntityConfigEntry[];
     resend: boolean;
     persistConfig: boolean;
     debugEnabled: boolean;
 }
 
-const findProperty = (haConfig: HaConfig[], property: string) =>
+const findProperty = (haConfig: EntityConfigEntry[], property: string) =>
     haConfig.find((c) => c.property === property)?.value;
 
-const rows: Record<string, string[]> = {
-    binary_sensor: ['resend'],
-    sensor: ['resend'],
-};
+const FORM_ID = 'ha-entity-config-form';
+
+const getSelectedEntityType = () =>
+    document.querySelector<HTMLSelectElement>('#node-config-input-entityType')
+        ?.value;
+
+const label = (id: string) => i18n(`ha-entity-config.data.label.${id}`);
+
+/** The form's field for an option of the entity type, with its texts. */
+const toField = ({ id, type, values }: HaConfigOption): EntityConfigField => ({
+    id,
+    type,
+    values,
+    label: label(id),
+    ...(type === 'select' && {
+        optionLabels: Object.fromEntries(
+            (values as string[])
+                .filter(Boolean)
+                .map((value) => [value, label(`${id}_options.${value}`)]),
+        ),
+    }),
+});
+
+const fieldsFor = (entityType: string) =>
+    [
+        ...defaultHaConfigOptions,
+        ...(haConfigOptions[entityType as keyof typeof haConfigOptions] ?? []),
+    ].map(toField);
+
+/** The entity type's options, in the `haConfig` form. */
+function setupForm(nodeId: string, haConfig: EntityConfigEntry[]) {
+    const form =
+        element<HTMLElementTagNameMap['ha-ws-entity-config-form']>(FORM_ID);
+    const server = document.querySelector<HTMLInputElement>(
+        '#node-config-input-server',
+    )!;
+
+    form.labels = {
+        currentValue: label('current_value'),
+        objectIdHelp: label('object_id_help'),
+        companionAlert: i18n(
+            'ha-entity-config.data.label.object_id_companion_alert',
+            { version: ENTITY_ID_MIN_INTEGRATION_VERSION },
+        ),
+        releases: i18n('home-assistant.ui.integration_alert.update_link'),
+        option: label('option'),
+    };
+    form.releasesUrl = RELEASES_URL;
+    form.value = haConfig;
+
+    onFieldChange(
+        '#node-config-input-entityType',
+        (type: HTMLSelectElement) => {
+            form.entityType = type.value;
+            form.options = fieldsFor(type.value);
+        },
+        { immediate: true },
+    );
+
+    // Older companions ignore the entity ID
+    const updateHint = () => {
+        form.companionHint = isIntegrationOlderThan(
+            ENTITY_ID_MIN_INTEGRATION_VERSION,
+            server.value,
+        );
+    };
+    onFieldChange(server, updateHint, { immediate: true });
+    onIntegrationVersion('objectIdHint', (serverId) => {
+        if (serverId === server.value) updateHint();
+    });
+
+    // A new config isn't in the flow yet, so nothing has changed it
+    if (RED.nodes.node(nodeId)) {
+        adminGet<Record<string, unknown> | null>(
+            `homeassistant/runtimeConfig/${nodeId}`,
+        )
+            .then((config) => {
+                form.runtimeValues = config ?? {};
+            })
+            // the form is complete without them
+            .catch(() => {});
+    }
+}
 
 const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
     category: NodeCategory.Config,
@@ -70,7 +149,7 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         haConfig: {
             value: [],
             validate: function (v) {
-                const haConfig = v as unknown as HaConfig[];
+                const haConfig = v as unknown as EntityConfigEntry[];
                 const objectId = findProperty(haConfig, 'object_id');
                 if (
                     typeof objectId === 'string' &&
@@ -103,168 +182,27 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
         ha.setup(this);
 
         if (!this.deviceConfig) {
-            $('#node-config-input-deviceConfig').val('_ADD_');
+            element<HTMLSelectElement>('node-config-input-deviceConfig').value =
+                '_ADD_';
         }
 
         // The type is only shown for a new config, which isn't in the flow yet,
         // when the node it's added from doesn't decide the type. Another type
         // would be a different entity in Home Assistant.
         const isTypeSet = setEntityType();
-        $('#entity-type-row').toggle(!isTypeSet && !RED.nodes.node(this.id));
+        element('entity-type-row').style.display =
+            !isTypeSet && !RED.nodes.node(this.id) ? '' : 'none';
 
-        const $container = $('#ha-config-rows');
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        const self = this;
-        let runtimeConfig: Record<string, unknown> = {};
-        const updateRuntimeValues = () =>
-            showRuntimeValues(runtimeConfig, (id) =>
-                findProperty(self.haConfig, id),
-            );
-        // A new config isn't in the flow yet, so nothing has changed it
-        if (RED.nodes.node(this.id)) {
-            $.getJSON(`homeassistant/runtimeConfig/${this.id}`).done(
-                (config) => {
-                    runtimeConfig = config ?? {};
-                    updateRuntimeValues();
-                },
-            );
-        }
-        $('#node-config-input-entityType').on('change', function () {
-            const value = $(this).val() as keyof typeof haConfigOptions;
-            $('.ha-config-row').remove();
-
-            // Show/hide rows optional-row based on the rows map
-            $('#node-config-dialog-edit-form .ha-optional-row').each(
-                function () {
-                    const $this = $(this);
-                    const id = $this.attr('id');
-                    if (id && $this.hasClass('ha-optional-row')) {
-                        $this.toggle(
-                            rows[value]?.includes(id.replace(/-row$/, '')),
-                        );
-                    }
-                },
-            );
-
-            const mergedOptions: HaConfigOption[] = [
-                ...defaultHaConfigOptions,
-                ...(haConfigOptions[value] ?? []),
-            ];
-            mergedOptions.forEach((o) => {
-                const val = findProperty(self.haConfig, o.id) ?? '';
-
-                $container.append(createRow(val, o, $('#ha-config-name')));
-                if (o.type === 'editableList') {
-                    const list = element<NREditableList<string>>(
-                        `ha-config-${o.id}`,
-                    );
-                    list.label = i18n('ha-entity-config.data.label.options');
-                    list.sortable = true;
-                    list.createItem = () => '';
-                    list.renderItem = (value, _index, update) =>
-                        html`<input
-                            type="text"
-                            aria-label=${i18n(
-                                'ha-entity-config.data.label.option',
-                            )}
-                            .value=${value}
-                            @input=${(event: Event) =>
-                                update(
-                                    (event.target as HTMLInputElement).value,
-                                )}
-                        />`;
-                    list.value = Array.isArray(val)
-                        ? [...val]
-                        : Array.isArray(o.values)
-                          ? [...o.values]
-                          : [];
-                }
-            });
-
-            // Sensor/number node changes unit of measurement based on the selected device class
-            if (value === EntityType.Number || value === EntityType.Sensor) {
-                $('#ha-config-device_class').on('change', function () {
-                    const val =
-                        findProperty(self.haConfig, 'unit_of_measurement') ??
-                        '';
-
-                    const values =
-                        mergedOptions.find(
-                            (i) => i.id === 'unit_of_measurement',
-                        )?.values ?? [];
-
-                    $('#ha-config-unit_of_measurement')
-                        .parent()
-                        .replaceWith(
-                            createRow(val, {
-                                id: 'unit_of_measurement',
-                                type: 'unit_of_measurement',
-                                values,
-                            }),
-                        );
-                    updateRuntimeValues();
-                });
-            }
-            updateRuntimeValues();
-        });
+        showRowsWhen('#resend-row', '#node-config-input-entityType', (type) =>
+            ['binary_sensor', 'sensor'].includes(type as string),
+        );
+        setupForm(this.id, this.haConfig);
     },
     oneditsave: function () {
-        const haConfig: HaConfig[] = [];
-        $('.ha-config-row').each(function () {
-            const $this = $(this);
-            const type = $this.data('type');
-            switch (type) {
-                case 'datetime':
-                case 'date': {
-                    const id = $this.find('input').data('property') as string;
-                    const value = $this.find('input').val() as string;
-                    if (value === '') return;
-                    const date = new Date(value);
-                    haConfig.push({ property: id, value: date.toISOString() });
-                    break;
-                }
-                case 'editableList': {
-                    const id = $this.data('property') as string;
-                    const options = element<NREditableList<string>>(
-                        `ha-config-${id}`,
-                    ).value;
-                    haConfig.push({
-                        property: id,
-                        value: [...options],
-                    });
-                    break;
-                }
-                case 'number': {
-                    const id = $this.find('input').data('property') as string;
-                    const text = $this.find('input').val() as string;
-                    const value = text.length ? Number(text) : '';
-                    haConfig.push({ property: id, value });
-                    break;
-                }
-                case 'object_id':
-                case 'string': {
-                    const id = $this.find('input').data('property') as string;
-                    const value = $this.find('input').val() as string;
-                    haConfig.push({ property: id, value });
-                    break;
-                }
-                case 'select': {
-                    const $select = $this.find('select');
-                    const id = $select.data('property') as string;
-                    const value = $select.val() as string;
-                    haConfig.push({ property: id, value });
-                    break;
-                }
-                case 'unit_of_measurement': {
-                    const $ele = $this.find('select, input');
-                    const id = $ele.data('property') as string;
-                    const value = $ele.val() as string;
-                    haConfig.push({ property: id, value });
-                    break;
-                }
-            }
-        });
-        this.haConfig = haConfig;
+        this.haConfig =
+            element<HTMLElementTagNameMap['ha-ws-entity-config-form']>(
+                FORM_ID,
+            ).value;
     },
 };
 

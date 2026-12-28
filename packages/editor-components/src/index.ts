@@ -69,6 +69,15 @@ export { HaAlert } from './components/HaAlert/HaAlert.js';
 export type { HelpBarLabels } from './components/HaHelpBar/HaHelpBar.js';
 export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
 
+// <ha-ws-entity-config-form>
+export type {
+    EntityConfigEntry,
+    EntityConfigField,
+    EntityConfigFieldType,
+    EntityConfigLabels,
+} from './components/HaEntityConfigForm/HaEntityConfigForm.js';
+export { HaEntityConfigForm } from './components/HaEntityConfigForm/HaEntityConfigForm.js';
+
 // <ha-ws-issue-badge>
 export { HaIssueBadge } from './components/HaIssueBadge/HaIssueBadge.js';
 

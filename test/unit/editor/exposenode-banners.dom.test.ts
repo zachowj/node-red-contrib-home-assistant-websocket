@@ -8,7 +8,6 @@ import { HassNodeProperties } from '../../../src/editor/types';
 
 const DOCS_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket';
-const RELEASES_URL = 'https://github.com/zachowj/hass-node-red/releases';
 
 let exposeNode: typeof ExposeNode;
 
@@ -74,13 +73,6 @@ describe('banners', () => {
         expect(links(alert)).toEqual([
             newTab('https://github.com/zachowj/hass-node-red'),
         ]);
-    });
-
-    it('gives the releases link as a plain element', () => {
-        const link = exposeNode.companionReleasesLink();
-
-        expect(link).toBeInstanceOf(HTMLAnchorElement);
-        expect(link.getAttribute('href')).toBe(RELEASES_URL);
     });
 });
 

@@ -12,7 +12,8 @@ vi.mock('../../../../src/editor/ha', () => ({
 }));
 
 type Editor = typeof EntityConfigEditorType;
-type HaConfig = { property: string; value: unknown }[];
+type HaConfig = { property: string; value: any }[];
+type Form = HTMLElementTagNameMap['ha-ws-entity-config-form'];
 
 let editor: Editor;
 let exposeNode: typeof ExposeNode;
@@ -23,18 +24,56 @@ function setupDialog() {
             <select id="node-config-input-entityType">
                 <option value="switch">switch</option>
                 <option value="sensor">sensor</option>
+                <option value="select">select</option>
             </select>
         </div>
         <select id="node-config-input-server"><option value="server1"></option></select>
         <select id="node-config-input-deviceConfig"><option value="x"></option></select>
-        <div id="ha-config-rows"></div>`;
+        <ha-ws-entity-config-form id="ha-entity-config-form"></ha-ws-entity-config-form>
+        <div id="resend-row"></div>`;
 }
 
-function openEditor(haConfig: HaConfig, entityType = 'switch') {
+const form = () => document.querySelector<Form>('ha-ws-entity-config-form')!;
+
+/** Waits for the form and its rows to render. */
+async function settle(el: Element = form()) {
+    await (el as Form).updateComplete;
+    for (const child of el.shadowRoot?.querySelectorAll('*') ?? []) {
+        if ('updateComplete' in child) await settle(child);
+    }
+}
+
+const row = (id: string) =>
+    form().shadowRoot!.querySelector<HTMLElement>(`[data-field="${id}"]`)!;
+
+const textField = (id: string) =>
+    row(id).querySelector('ha-ws-text-field')!.shadowRoot!;
+
+const input = (id: string) => textField(id).querySelector('input')!;
+
+async function type(id: string, value: string) {
+    input(id).value = value;
+    input(id).dispatchEvent(new Event('input', { bubbles: true }));
+    await settle();
+}
+
+/** As the select announces a choice, or Node-RED the value it has. */
+async function announceType() {
+    jQuery('#node-config-input-entityType').trigger('change');
+    await settle();
+}
+
+async function selectType(entityType: string) {
+    jQuery('#node-config-input-entityType').val(entityType);
+    await announceType();
+}
+
+async function openEditor(haConfig: HaConfig, entityType = 'switch') {
     const node = { deviceConfig: 'x', haConfig } as any;
     jQuery('#node-config-input-entityType').val(entityType);
     editor.oneditprepare!.call(node);
-    jQuery('#node-config-input-entityType').trigger('change');
+    // as Node-RED does after `oneditprepare`
+    await announceType();
     return node;
 }
 
@@ -43,9 +82,19 @@ function save(node: { haConfig: HaConfig }) {
     return node.haConfig;
 }
 
+const prefix = () =>
+    textField('object_id').querySelector('.prefix')?.textContent?.trim();
+
+const adminGet = vi.fn();
+
+vi.mock('../../../../src/editor/node-red/requests', () => ({
+    adminGet: (path: string) => adminGet(path),
+}));
+
 describe('entity config editor', () => {
     beforeEach(async () => {
         vi.resetModules();
+        adminGet.mockReset();
         setupDialog();
         Object.assign(globalThis, {
             $: jQuery,
@@ -61,21 +110,76 @@ describe('entity config editor', () => {
         exposeNode = await import('../../../../src/editor/exposenode');
     });
 
-    it('changes the entity ID prefix when the entity type changes', () => {
-        openEditor([]);
-        expect(jQuery('.ha-object-id-prefix').text()).toBe('switch.');
+    it('changes the entity ID prefix when the entity type changes', async () => {
+        await openEditor([]);
+        expect(prefix()).toBe('switch.');
 
-        jQuery('#node-config-input-entityType').val('sensor').trigger('change');
+        await selectType('sensor');
 
-        expect(jQuery('.ha-object-id-prefix').text()).toBe('sensor.');
-        expect(jQuery('.ha-object-id-prefix')).toHaveLength(1);
+        expect(prefix()).toBe('sensor.');
+    });
+
+    it('drops unsaved values when the entity type changes, not when it is announced again', async () => {
+        const node = await openEditor([{ property: 'name', value: 'Lamp' }]);
+        await type('name', 'Typed');
+
+        await selectType('switch');
+        expect(save(node)).toContainEqual({
+            property: 'name',
+            value: 'Typed',
+        });
+
+        await selectType('sensor');
+        expect(input('name').value).toBe('Lamp');
+        expect(save(node)).toContainEqual({ property: 'name', value: 'Lamp' });
+    });
+
+    it('shows the resend row for a sensor only', async () => {
+        const resend = () => document.getElementById('resend-row')!;
+        await openEditor([]);
+        expect(resend().style.display).toBe('none');
+
+        await selectType('sensor');
+
+        expect(resend().style.display).toBe('');
+    });
+
+    it('shows the entity ID help and takes its placeholder from the typed name', async () => {
+        await openEditor([{ property: 'name', value: 'Kitchen' }]);
+        expect(textField('object_id').textContent).toContain(
+            'ha-entity-config.data.label.object_id_help',
+        );
+
+        await type('name', 'Caf\u00e9  Lamp #2');
+
+        expect(input('object_id').placeholder).toBe('cafe_lamp_2');
+    });
+
+    it('passes each select its translated labels', async () => {
+        await openEditor([], 'sensor');
+
+        const field = form().options.find((f) => f.id === 'state_class')!;
+
+        expect(field.optionLabels?.total).toMatch(
+            /ha-entity-config\.data\.label\.state_class_options\.total$/,
+        );
+    });
+
+    it('marks a select without options as invalid', async () => {
+        await openEditor([], 'select');
+        const validate = editor.defaults.haConfig.validate as (
+            v: unknown,
+        ) => boolean;
+
+        expect(validate([{ property: 'options', value: [] }])).toBe(false);
+        expect(validate([{ property: 'options', value: ['a'] }])).toBe(true);
     });
 
     const isTypeShown = () =>
         jQuery('#entity-type-row').css('display') !== 'none';
 
-    it('shows the type for a new config when no node set it', () => {
-        openEditor([]);
+    it('shows the type for a new config when no node set it', async () => {
+        await openEditor([]);
 
         expect(isTypeShown()).toBe(true);
     });
@@ -89,25 +193,25 @@ describe('entity config editor', () => {
         saveEntityType(EntityType.Sensor);
         addButton.click();
 
-        openEditor([]);
+        await openEditor([]);
 
         expect(isTypeShown()).toBe(false);
         expect(jQuery('#node-config-input-entityType').val()).toBe('sensor');
     });
 
-    it('hides the type of an existing config', () => {
+    it('hides the type of an existing config', async () => {
         vi.mocked(RED.nodes.node).mockReturnValue({ id: 'abc123' } as any);
-        vi.spyOn(jQuery, 'getJSON').mockReturnValue({ done: vi.fn() } as any);
+        adminGet.mockReturnValue(new Promise(() => {}));
 
-        openEditor([], 'sensor');
+        await openEditor([], 'sensor');
 
         expect(isTypeShown()).toBe(false);
         expect(jQuery('#node-config-input-entityType').val()).toBe('sensor');
-        expect(jQuery('.ha-object-id-prefix').text()).toBe('sensor.');
+        expect(prefix()).toBe('sensor.');
     });
 
-    it('saves a config without an entity ID with an empty one', () => {
-        const node = openEditor([{ property: 'name', value: 'Lamp' }]);
+    it('saves a config without an entity ID with an empty one', async () => {
+        const node = await openEditor([{ property: 'name', value: 'Lamp' }]);
 
         const saved = save(node);
 
@@ -115,9 +219,11 @@ describe('entity config editor', () => {
         expect(saved).toContainEqual({ property: 'object_id', value: '' });
     });
 
-    it('saves the entity ID that was entered', () => {
-        const node = openEditor([{ property: 'object_id', value: 'lamp' }]);
-        jQuery('#ha-config-object_id').val('kitchen_lamp');
+    it('saves the entity ID that was entered', async () => {
+        const node = await openEditor([
+            { property: 'object_id', value: 'lamp' },
+        ]);
+        await type('object_id', 'kitchen_lamp');
 
         expect(save(node)).toContainEqual({
             property: 'object_id',
@@ -183,76 +289,78 @@ describe('entity config editor', () => {
             });
         }
 
-        function isHintShown() {
-            const $hint = jQuery('#objectIdCompanionAlert');
-            return $hint.length === 1 && $hint.css('display') !== 'none';
+        const hint = () => row('object_id').querySelector('ha-ws-alert');
+
+        async function isHintShown() {
+            await settle();
+            return hint() !== null;
         }
 
-        it('shows a hint when an entity ID is set and the companion is too old', () => {
+        it('shows a hint when an entity ID is set and the companion is too old', async () => {
             setCompanionVersion('5.1.0');
 
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-            expect(isHintShown()).toBe(true);
+            expect(await isHintShown()).toBe(true);
         });
 
-        it('hides the hint when the entity ID is blank', () => {
+        it('hides the hint when the entity ID is blank', async () => {
             setCompanionVersion('5.1.0');
 
-            openEditor([]);
+            await openEditor([]);
 
-            expect(isHintShown()).toBe(false);
+            expect(await isHintShown()).toBe(false);
         });
 
         it.each(['5.2.0', '5.10.0', '6.0.0'])(
             'hides the hint when the companion is %s',
-            (version) => {
+            async (version) => {
                 setCompanionVersion(version);
 
-                openEditor([{ property: 'object_id', value: 'lamp' }]);
+                await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-                expect(isHintShown()).toBe(false);
+                expect(await isHintShown()).toBe(false);
             },
         );
 
-        it('hides the hint when the companion version is unknown', () => {
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+        it('hides the hint when the companion version is unknown', async () => {
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-            expect(isHintShown()).toBe(false);
+            expect(await isHintShown()).toBe(false);
         });
 
-        it('hides the hint when the companion is not loaded', () => {
+        it('hides the hint when the companion is not loaded', async () => {
             setCompanionVersion('0.0.0');
 
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-            expect(isHintShown()).toBe(false);
+            expect(await isHintShown()).toBe(false);
         });
 
-        it('treats a whitespace-only entity ID as entered, like validation does', () => {
+        it('treats a whitespace-only entity ID as entered, like validation does', async () => {
             setCompanionVersion('5.1.0');
-            openEditor([]);
+            await openEditor([]);
 
-            jQuery('#ha-config-object_id').val('  ').trigger('input');
+            await type('object_id', '  ');
 
-            expect(jQuery('#ha-config-object_id').hasClass('input-error')).toBe(
-                true,
+            expect(input('object_id').getAttribute('aria-invalid')).toBe(
+                'true',
             );
-            expect(isHintShown()).toBe(true);
+            expect(await isHintShown()).toBe(true);
         });
 
-        it('follows the entity ID as it is typed', () => {
+        it('follows the entity ID as it is typed', async () => {
             setCompanionVersion('5.1.0');
-            openEditor([]);
+            await openEditor([]);
 
-            jQuery('#ha-config-object_id').val('lamp').trigger('input');
-            expect(isHintShown()).toBe(true);
+            await type('object_id', 'lamp');
+            expect(await isHintShown()).toBe(true);
 
-            jQuery('#ha-config-object_id').val('').trigger('input');
-            expect(isHintShown()).toBe(false);
+            await type('object_id', '');
+            expect(await isHintShown()).toBe(false);
         });
 
-        it('rechecks when another server is selected', () => {
+        it('rechecks when another server is selected', async () => {
             setCompanionVersion('5.1.0');
             exposeNode.updateIntegration('homeassistant/integration/server2', {
                 version: '5.2.0',
@@ -260,49 +368,61 @@ describe('entity config editor', () => {
             jQuery('#node-config-input-server').append(
                 '<option value="server2"></option>',
             );
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
             jQuery('#node-config-input-server')
                 .val('server2')
                 .trigger('change');
 
-            expect(isHintShown()).toBe(false);
+            expect(await isHintShown()).toBe(false);
         });
 
-        it('shows the hint when the companion version arrives after the dialog opens', () => {
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
-            expect(isHintShown()).toBe(false);
+        it('shows the hint when the companion version arrives after the dialog opens', async () => {
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
+            expect(await isHintShown()).toBe(false);
 
             setCompanionVersion('5.1.0');
 
-            expect(isHintShown()).toBe(true);
+            expect(await isHintShown()).toBe(true);
         });
 
-        it('ignores a companion version from another server', () => {
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+        it('ignores a companion version from another server', async () => {
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
             exposeNode.updateIntegration('homeassistant/integration/server2', {
                 version: '5.1.0',
             });
 
-            expect(isHintShown()).toBe(false);
+            expect(await isHintShown()).toBe(false);
         });
 
-        it('keeps one hint after the entity type changes', () => {
+        it('keeps one hint after the entity type changes', async () => {
             setCompanionVersion('5.1.0');
-            openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-            jQuery('#node-config-input-entityType')
-                .val('sensor')
-                .trigger('change');
+            await selectType('sensor');
 
-            expect(jQuery('#objectIdCompanionAlert')).toHaveLength(1);
-            expect(isHintShown()).toBe(true);
+            expect(
+                row('object_id').querySelectorAll('ha-ws-alert'),
+            ).toHaveLength(1);
         });
 
-        it('does not block saving', () => {
+        it('says which version is needed and links to the releases', async () => {
             setCompanionVersion('5.1.0');
-            const node = openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await openEditor([{ property: 'object_id', value: 'lamp' }]);
+            await settle();
+
+            expect(hint()!.textContent).toContain('object_id_companion_alert');
+            expect(hint()!.querySelector('a')!.getAttribute('href')).toBe(
+                'https://github.com/zachowj/hass-node-red/releases',
+            );
+        });
+
+        it('does not block saving', async () => {
+            setCompanionVersion('5.1.0');
+            const node = await openEditor([
+                { property: 'object_id', value: 'lamp' },
+            ]);
             const validate = editor.defaults.haConfig.validate as (
                 v: unknown,
             ) => boolean;
@@ -319,46 +439,63 @@ describe('entity config editor', () => {
 
     describe('values changed at runtime', () => {
         let respond: (config: unknown) => void;
-        const getJSON = vi.fn(() => ({
-            done: (callback: typeof respond) => {
-                respond = callback;
-            },
-        }));
 
-        const shownValue = (property: string) =>
-            jQuery(
-                `.ha-config-row[data-property="${property}"] .ha-config-runtime-value`,
-            ).text();
+        const shownValue = (id: string) =>
+            row(id)
+                .parentElement!.querySelector('.runtime')
+                ?.textContent?.trim();
+
+        const shownValues = () =>
+            form().shadowRoot!.querySelectorAll('.runtime');
 
         beforeEach(() => {
-            getJSON.mockClear();
-            vi.spyOn(jQuery, 'getJSON').mockImplementation(getJSON as any);
+            adminGet.mockImplementation(
+                () => new Promise((resolve) => (respond = resolve)),
+            );
             vi.mocked(RED.nodes.node).mockReturnValue({ id: 'abc123' } as any);
         });
 
-        it('shows the current value only under a changed field', () => {
-            openEditor([
+        async function answer(config: unknown) {
+            respond(config);
+            await new Promise((resolve) => setTimeout(resolve));
+            await settle();
+        }
+
+        it('asks for the values of the config being edited', async () => {
+            const node = { id: 'abc123', deviceConfig: 'x', haConfig: [] };
+
+            editor.oneditprepare!.call(node as any);
+
+            expect(adminGet).toHaveBeenCalledExactlyOnceWith(
+                'homeassistant/runtimeConfig/abc123',
+            );
+        });
+
+        it('shows the current value only under a changed field', async () => {
+            await openEditor([
                 { property: 'name', value: 'Lamp' },
                 { property: 'icon', value: 'mdi:sun' },
             ]);
-            respond({ name: 'Lamp', icon: 'mdi:moon' });
+            await answer({ name: 'Lamp', icon: 'mdi:moon' });
 
             expect(shownValue('icon')).toContain('mdi:moon');
-            expect(jQuery('.ha-config-runtime-value')).toHaveLength(1);
+            expect(shownValues()).toHaveLength(1);
         });
 
-        it('shows the values again when the rows are rebuilt', () => {
-            openEditor([]);
-            respond({ name: '<b>New</b>' });
-            jQuery('#node-config-input-entityType').trigger('change');
+        it('shows the values again after the type changes', async () => {
+            await openEditor([]);
+            await answer({ name: '<b>New</b>' });
+            await selectType('sensor');
 
             expect(shownValue('name')).toContain('<b>New</b>');
-            expect(jQuery('.ha-config-runtime-value')).toHaveLength(1);
+            expect(shownValues()).toHaveLength(1);
         });
 
-        it('keeps the editor value when saving', () => {
-            const node = openEditor([{ property: 'icon', value: 'mdi:sun' }]);
-            respond({ icon: 'mdi:moon' });
+        it('keeps the editor value when saving', async () => {
+            const node = await openEditor([
+                { property: 'icon', value: 'mdi:sun' },
+            ]);
+            await answer({ icon: 'mdi:moon' });
 
             expect(save(node)).toContainEqual({
                 property: 'icon',
@@ -366,12 +503,12 @@ describe('entity config editor', () => {
             });
         });
 
-        it('does not ask for a config that is not in the flow yet', () => {
+        it('does not ask for a config that is not in the flow yet', async () => {
             vi.mocked(RED.nodes.node).mockReturnValue(null as any);
 
-            openEditor([]);
+            await openEditor([]);
 
-            expect(getJSON).not.toHaveBeenCalled();
+            expect(adminGet).not.toHaveBeenCalled();
         });
     });
 });

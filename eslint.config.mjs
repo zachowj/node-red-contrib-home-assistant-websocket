@@ -23,8 +23,6 @@ const jqueryAllowlist = [
     'src/nodes/config-server/editor.ts',
     'src/nodes/device/editor/index.ts',
     'src/nodes/device/editor/ui.ts',
-    'src/nodes/entity-config/editor/editor.ts',
-    'src/nodes/entity-config/editor/helpers.ts',
     'src/nodes/render-template/editor.ts',
     'src/nodes/sentence/editor.ts',
     'src/nodes/tag/editor.ts',
