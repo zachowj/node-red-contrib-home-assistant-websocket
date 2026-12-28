@@ -2,6 +2,7 @@ import { EditorRED } from 'node-red';
 
 import { prependAlert } from './alert';
 import { changeEvent, changes, getStore } from './data';
+import { findField } from './element';
 import { i18n } from './i18n';
 import { onFieldChange } from './node-red/fields';
 
@@ -10,16 +11,13 @@ declare const RED: EditorRED;
 let unsubscribe: (() => void) | undefined;
 let stopFields: (() => void)[] = [];
 
-const fieldValue = (selector: string) =>
-    document.querySelector<HTMLInputElement>(selector)?.value;
-
 /** The open dialog's server: its server row's, or its entity config's. */
 function getServerId(): string | undefined {
-    const entityConfigId = fieldValue('#node-input-entityConfig');
+    const entityConfigId = findField('entityConfig')?.value;
     const serverId = entityConfigId
         ? (RED.nodes.node(entityConfigId) as { server?: string } | undefined)
               ?.server
-        : fieldValue('#node-input-server');
+        : findField('server')?.value;
 
     return serverId === '_ADD_' ? undefined : serverId;
 }

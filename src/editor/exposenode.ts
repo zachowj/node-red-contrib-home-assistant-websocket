@@ -4,6 +4,7 @@ import { NO_VERSION, NodeType, ValueIntegrationMode } from '../const';
 import { SentenceMode } from '../nodes/sentence/const';
 import { prependAlert } from './alert';
 import { changeEvent, changes, getStore } from './data';
+import { findField, show } from './element';
 import { i18n } from './i18n';
 import { initNoDataAlert } from './noDataAlert';
 import { onFieldChange, showRowsWhen } from './node-red/fields';
@@ -74,14 +75,6 @@ function isEntityNode() {
     return (
         'type' in node && node?.type && nodes.includes(node.type as NodeType)
     );
-}
-
-const findField = (id: string) =>
-    document.querySelector<HTMLInputElement>(`#node-input-${id}`);
-
-function showExposedAsRow(visible: boolean) {
-    const row = document.getElementById('exposed-as-row');
-    if (row) row.style.display = visible ? '' : 'none';
 }
 
 function getEntityConfigId(editorNode?: {
@@ -282,7 +275,8 @@ export function init(n: HassNodeProperties) {
                 renderAlert(type);
                 break;
             case NodeType.Sentence:
-                showExposedAsRow(
+                show(
+                    document.getElementById('exposed-as-row'),
                     findField('mode')?.value === SentenceMode.Trigger,
                 );
                 renderAlert(type);
@@ -480,5 +474,5 @@ function toggleExposeAs() {
     const row = findField('exposeAsEntityConfig')?.closest<HTMLElement>(
         'div.form-row',
     );
-    if (row) row.style.display = isIntegrationLoaded() ? '' : 'none';
+    show(row, isIntegrationLoaded());
 }

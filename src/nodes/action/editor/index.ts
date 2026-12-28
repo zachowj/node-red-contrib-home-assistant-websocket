@@ -30,7 +30,7 @@ import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
 import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { dataValidator } from '../../../editor/data-validator';
-import { element } from '../../../editor/element';
+import { element, show } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
@@ -103,9 +103,6 @@ function setIfChanged<T extends object, K extends keyof T>(
         target[key] = value;
     }
 }
-
-const show = (target: HTMLElement, shown: boolean) =>
-    setIfChanged(target.style, 'display', shown ? '' : 'none');
 
 interface ActionEditorNodeProperties extends EditorNodeProperties {
     server: any;

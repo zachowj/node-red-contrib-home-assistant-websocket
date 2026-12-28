@@ -6,6 +6,7 @@ import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
 import { openDialog, whenNoDialog } from './dialog';
+import { show } from './element';
 import { i18n, i18nPlain } from './i18n';
 import { HassNodeProperties } from './types';
 import { upgradeEditorNode, wasReplaced } from './upgrade-node';
@@ -215,7 +216,7 @@ function isHomeAssistantConfigNode(
 export function setupMigrations() {
     upgradeButton = document.createElement('button');
     upgradeButton.id = 'upgrade-ha-node';
-    upgradeButton.style.display = 'none';
+    show(upgradeButton, false);
     upgradeButton.addEventListener('click', openUpgradeDialog);
     const icon = document.createElement('i');
     icon.className = 'fa fa-refresh';
@@ -253,7 +254,7 @@ function refreshUpgradeButton() {
         refreshPending = false;
         const count = getOldNodes().length;
         upgradeCount.textContent = `(${count})`;
-        upgradeButton.style.display = count > 0 ? '' : 'none';
+        show(upgradeButton, count > 0);
     });
 }
 

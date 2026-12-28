@@ -10,7 +10,7 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import { element } from '../../editor/element';
+import { element, show } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -112,7 +112,7 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         const alert = element('eventAlert');
         const followEventType = () => {
             const type = eventType.value.trim();
-            alert.style.display = type ? 'none' : '';
+            show(alert, !type);
             eventType.value = type;
         };
         onFieldChange(eventType, followEventType);
