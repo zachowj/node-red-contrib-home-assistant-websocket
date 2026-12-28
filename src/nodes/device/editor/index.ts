@@ -1,5 +1,11 @@
+import '@ha-websocket/editor-components/components/HaDeviceFields/HaDeviceFields';
 import '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
 
+import type {
+    DeviceCapability,
+    DeviceField,
+    HaDeviceFields,
+} from '@ha-websocket/editor-components/components/HaDeviceFields/HaDeviceFields';
 import type { HaDeviceSelector } from '@ha-websocket/editor-components/components/HaSelector/HaDeviceSelector';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
@@ -12,6 +18,7 @@ import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
 import { i18n } from '../../../editor/i18n';
+import { onFieldChange } from '../../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -23,7 +30,6 @@ import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import * as haUtils from '../../../editor/utils';
 import {
     HassDeviceAction,
-    HassDeviceCapabilities,
     HassDeviceTrigger,
     HassIcons,
     HassTranslations,
@@ -32,7 +38,6 @@ import { saveEntityType } from '../../entity-config/editor/helpers';
 import { DeviceType } from '../const';
 import * as action from './action';
 import * as trigger from './trigger';
-import * as deviceUI from './ui';
 
 declare const RED: EditorRED;
 
@@ -41,6 +46,9 @@ function getDevice(type: string) {
 }
 
 type DeviceEvent = HassDeviceTrigger | HassDeviceAction;
+
+// The open tray's event, set while its extra fields are loaded
+let loadedEvent: DeviceEvent | undefined;
 
 // Default icon of a domain from the entity_component icons
 function getDomainIcon(icons: HassIcons, domain?: string): string | undefined {
@@ -86,7 +94,7 @@ function validateCapabilities(capabilities: any) {
 interface DeviceEditorNodeProperties extends HassNodeProperties {
     deviceType: string;
     device: string;
-    event?: string;
+    event?: string | DeviceEvent;
     capabilities?: any[];
     outputProperties: OutputProperty[];
     exposeAsEntityConfig: string;
@@ -165,15 +173,25 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         const SERVER_ADD = '_ADD_';
-        const $server = $<HTMLSelectElement>('#node-input-server');
-        const $type = $<HTMLSelectElement>('#node-input-deviceType');
+        const serverField = element<HTMLSelectElement>('node-input-server');
+        const typeField = element<HTMLSelectElement>('node-input-deviceType');
         const device = element<HaDeviceSelector>('ha-device');
         device.label = i18n('ha-device.label.device');
         device.value = this.device;
-        const $event = $<HTMLSelectElement>('#event');
+        const eventSelect = element<HTMLSelectElement>('event');
+        const eventIcon = element('ha-device-event-icon');
+        const extraFields = element<HaDeviceFields>('ha-device-fields');
+        extraFields.labels = {
+            hours: i18n('ha-device.label.hours'),
+            minutes: i18n('ha-device.label.minutes'),
+            seconds: i18n('ha-device.label.seconds'),
+            unknownType: (type) =>
+                i18n('ha-device.error.unknown_field_type', { type }),
+            report: i18n('ha-device.error.report'),
+        };
 
-        let event = getDevice($type.val() as string);
-        let currentType = $type.val() as string;
+        let event = getDevice(typeField.value);
+        let currentType = typeField.value;
         let currentServerId: string;
         let translations: HassTranslations = {};
         let icons: HassIcons = {};
@@ -181,6 +199,10 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         // newer call was made is dropped instead of overwriting it.
         let eventsRequest = 0;
         let capabilitiesRequest = 0;
+        // The listed events, and the one whose extra fields are showing.
+        // `oneditsave` saves only while that one is set.
+        let events: DeviceEvent[] = [];
+        loadedEvent = undefined;
 
         // Node-RED doesn't await oneditprepare and fires `change` on every
         // input as soon as it returns, so everything below that has to see
@@ -197,18 +219,15 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             updateEvents(device.value as string);
         });
         // read after init, which selects the default server for a new node
-        currentServerId = $server.val() as string;
+        currentServerId = serverField.value;
         device.serverId = haServer.getSelectedServerId();
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const $eventIcon = $('<span id="ha-device-event-icon"></span>');
-        $event.after($eventIcon);
-
         // Translations and icons for the domains in the event list; both
         // are optional, so missing ones fall back to raw keys and no icon
         const fetchResources = (data: DeviceEvent[]) => {
-            const serverId = $server.val() as string;
+            const serverId = serverField.value;
             const domains = [
                 ...new Set(data.map((item) => item.domain).filter(Boolean)),
             ];
@@ -223,9 +242,10 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         };
 
         const updateEventIcon = (item?: DeviceEvent) => {
-            $eventIcon.empty();
             const path = getDomainIcon(icons, item?.domain);
-            if (path) $eventIcon.append(haResources.renderHaIcon(path));
+            eventIcon.replaceChildren(
+                ...(path ? [haResources.renderHaIcon(path)] : []),
+            );
         };
 
         device.addEventListener('value-changed', (event) => {
@@ -234,23 +254,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             );
         });
 
-        $event.on(
-            'change',
-            function (e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>) {
-                const value = e.currentTarget.value;
-                if (value === '__NONE__') {
-                    updateEventIcon();
-                    return;
-                }
-                const data = $event.data('events');
-                if (!data?.[value]) {
-                    updateEventIcon();
-                    return;
-                }
-                updateEventIcon(data[value]);
-                updateCapabilities(data[value]);
-            },
-        );
+        eventSelect.addEventListener('change', () => {
+            const selected = events[Number(eventSelect.value)];
+            updateEventIcon(selected);
+            if (selected) updateCapabilities(selected);
+        });
 
         const resetElements = () => {
             eventsRequest++;
@@ -259,10 +267,8 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             clearDeviceExtras();
         };
 
-        const onTypeChange = (
-            e: JQuery.TriggeredEvent<any, any, HTMLSelectElement>,
-        ) => {
-            const type = e.currentTarget.value as DeviceType;
+        onFieldChange(typeField, () => {
+            const type = typeField.value as DeviceType;
             // Node-RED's own change event on open doesn't change the type
             if (type === currentType) return;
             // rows the user hasn't touched move to the new type's defaults
@@ -288,45 +294,52 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 setOutputTypes('device-outputs', getExtraTypes(type));
             }
 
-            $event.prev().text(type);
+            const label = eventSelect.previousElementSibling;
+            if (label) label.textContent = type;
 
-            $('#node-input-exposeAsEntityConfig')
-                .closest('div.form-row')
-                .toggle(type === DeviceType.Trigger);
-        };
-        $type.on('change', onTypeChange);
+            const exposeRow = document
+                .getElementById('node-input-exposeAsEntityConfig')
+                ?.closest<HTMLElement>('div.form-row');
+            if (exposeRow) {
+                exposeRow.style.display =
+                    type === DeviceType.Trigger ? '' : 'none';
+            }
+        });
 
         const clearEventSelect = () => {
-            $event
-                .removeData(['events', 'capabilities'])
-                .data('ready', false)
-                .html(`<option value="__NONE__">No ${$type.val()}s</option>`)
-                .trigger('change')
-                .prop('disabled', true);
+            events = [];
+            loadedEvent = undefined;
+            eventSelect.replaceChildren(
+                new Option(`No ${typeField.value}s`, '__NONE__'),
+            );
+            updateEventIcon();
+            eventSelect.disabled = true;
         };
 
         const clearDeviceExtras = () => {
-            $('.deviceExtra').remove();
+            extraFields.fields = [];
         };
 
         const updateEvents = async (
             deviceId: string,
             selected?: unknown,
-            capabilities?: any,
+            capabilities?: DeviceCapability[],
         ) => {
             const request = ++eventsRequest;
             capabilitiesRequest++;
-            $event.data('ready', false);
+            loadedEvent = undefined;
             if (!deviceId) {
                 clearEventSelect();
                 clearDeviceExtras();
                 return;
             }
 
-            const data = await event.getEventList(deviceId).catch((err) => {
-                RED.notify(err);
-                return [];
-            });
+            const data: DeviceEvent[] = await event
+                .getEventList(deviceId)
+                .catch((err) => {
+                    RED.notify(err);
+                    return [];
+                });
             if (request !== eventsRequest) return;
 
             if (data.length === 0) {
@@ -344,48 +357,50 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             if (data[0].device_id !== device.value) return;
             [translations, icons] = resources;
 
-            const deviceType = $type.val() as string;
-            $event.data('events', data).empty().prop('disabled', false);
-            const options: HTMLOptionElement[] = [];
-            for (let index = 0; index < data.length; index++) {
-                const str = localizeDeviceEvent(deviceType, data[index]);
-                options.push(new Option(str, index.toString()));
-            }
-            $event.append(options);
+            events = data;
+            eventSelect.replaceChildren(
+                ...data.map(
+                    (item, index) =>
+                        new Option(
+                            localizeDeviceEvent(typeField.value, item),
+                            index.toString(),
+                        ),
+                ),
+            );
+            eventSelect.disabled = false;
 
             let selectedIndex = data.findIndex((item) =>
                 haUtils.compareObjects(selected, item),
             );
             selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
-            $('option', $event).eq(selectedIndex).prop('selected', true);
+            eventSelect.selectedIndex = selectedIndex;
             updateEventIcon(data[selectedIndex]);
             await updateCapabilities(data[selectedIndex], capabilities);
         };
 
         const updateCapabilities = async (
-            action: HassDeviceTrigger | HassDeviceAction,
-            capabilities?: HassDeviceCapabilities,
+            selected: DeviceEvent,
+            capabilities: DeviceCapability[] = [],
         ) => {
             const request = ++capabilitiesRequest;
-            $event.data('ready', false);
+            loadedEvent = undefined;
             const data = await event
-                .getCapabilitiesList(action)
+                .getCapabilitiesList(selected)
                 .catch((err) => {
                     RED.notify(err);
-                    return [];
+                    return undefined;
                 });
             if (request !== capabilitiesRequest) return;
 
-            clearDeviceExtras();
-            $event.data('capabilities', data ?? []);
-            if (data?.length) {
-                const html = deviceUI.createDeviceExtraFields(
-                    data,
-                    capabilities,
-                );
-                $event.parent().after(html);
+            // Without an answer there's nothing to save, so the stored
+            // config is kept
+            if (!data) {
+                clearDeviceExtras();
+                return;
             }
-            $event.data('ready', true);
+            extraFields.value = capabilities;
+            extraFields.fields = data as DeviceField[];
+            loadedEvent = selected;
         };
 
         const restoreSavedConfig = async () => {
@@ -413,7 +428,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 entity_name: (): string => {
                     const unknown = '<unknown>';
                     if (!event.entity_id) return unknown;
-                    const serverId = $server.val() as string;
+                    const serverId = serverField.value;
                     const entityRegistry = haData.getEntityFromRegistry(
                         serverId,
                         event.entity_id,
@@ -468,11 +483,11 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             return extraTypes[type];
         };
 
-        $('#dialog-form').prepend(ha.betaWarning(1467));
+        document.getElementById('dialog-form')?.prepend(ha.betaWarning(1467));
         setOutputProperties(
             'device-outputs',
             this.outputProperties,
-            getExtraTypes($type.val() as DeviceType),
+            getExtraTypes(typeField.value as DeviceType),
         );
 
         insertSocialBar('device');
@@ -481,7 +496,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     },
     oneditsave: function () {
         const event = getDevice(
-            $<HTMLSelectElement>('#node-input-deviceType').val() as string,
+            element<HTMLSelectElement>('node-input-deviceType').value,
         );
 
         // @ts-ignore - DefinitelyTyped is wrong
@@ -490,20 +505,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         // Save device, trigger/action and capabilities together, and only once
         // they have loaded. Otherwise keep what's stored, so clicking Done
         // before loading finished (or after it failed) loses nothing.
-        const $event = $<HTMLSelectElement>('#event');
-        const eventIndex = $event.val() as string | null;
-        const events = $event.data('events');
-        const selectedEvent =
-            eventIndex !== null && eventIndex !== '__NONE__'
-                ? events?.[eventIndex]
-                : undefined;
-        if (selectedEvent && $event.data('ready') === true) {
+        if (loadedEvent) {
             this.device = element<HaDeviceSelector>('ha-device')
                 .value as string;
-            this.event = selectedEvent;
-            this.capabilities = deviceUI.getCapabilities(
-                $event.data('capabilities'),
-            );
+            this.event = loadedEvent;
+            this.capabilities =
+                element<HaDeviceFields>('ha-device-fields').value;
         }
         this.outputProperties = getOutputProperties('device-outputs');
     },
