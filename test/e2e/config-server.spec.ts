@@ -225,7 +225,7 @@ test('config-server asks for hosts once, and again after a failure', async ({
     await expect(host.getByRole('option', { name: 'Found' })).toBeVisible();
 
     expect(requests).toHaveLength(2);
-    // jQuery's cache buster, from the server root (ticket 29)
+    // past the browser's cache
     expect(new URL(requests[1]).pathname).toBe('/homeassistant/discover');
     expect(new URL(requests[1]).searchParams.get('_')).toMatch(/^\d+$/);
 });

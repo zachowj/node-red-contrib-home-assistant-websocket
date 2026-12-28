@@ -108,9 +108,9 @@ const ConfigServerEditor: EditorNodeDef<
         hostInput.label = i18n('config-server.label.base_url');
         let hostSuggestions: Promise<ListboxItem[]> | undefined;
         hostInput.search = async (query) => {
-            // With a leading slash, and past the browser's cache (ticket 29)
+            // past the browser's cache
             hostSuggestions ??= adminGet<ListboxItem[]>(
-                '/homeassistant/discover',
+                'homeassistant/discover',
                 { _: Date.now() },
             ).catch((error: unknown) => {
                 hostSuggestions = undefined;
