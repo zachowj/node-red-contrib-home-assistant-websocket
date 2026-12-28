@@ -45,6 +45,7 @@
       "use": "Use “__value__”"
     },
     "combobox": {
+      "failed": "Search failed",
       "results": "Results: __count__"
     },
     "typedInput": {
@@ -261,8 +262,10 @@
         "entity_id_target_data": "Entity ID '__entity_id__' should be in the data, not the targets, for the selected action. The call will fail if the action takes a single entity.",
         "entity_not_found": "Entity __entity_id__ not found",
         "failed_to_hide": "Failed to hide issue __issue_id__",
+        "failed_to_show": "Failed to show the issues of node __node_id__",
         "invalid_action": "Action __action__ not found",
         "issue_hidden": "Issue __issue_id__ hidden",
+        "issues_shown": "Issues of node __node_id__ shown again",
         "no-response": "No response from server",
         "tag_not_found": "Tag __tag_id__ not found",
         "target_area_not_found": "Target area __area_id__ not found",
@@ -308,16 +311,6 @@
       "waiting_seconds": "waiting for __time__ seconds: __date__",
       "waiting_until": "waiting until __date__"
     },
-    "label": {
-      "entity_state_cast": {
-        "option": {
-          "boolean": "as boolean",
-          "ha_boolean": "as Home Assistant Boolean",
-          "number": "as number",
-          "string": "as string"
-        }
-      }
-    },
     "ui": {
       "integration_alert": {
         "diagnostics_link": "Include diagnostics when asking for help",
@@ -362,6 +355,16 @@
       "pass": "conditions pass",
       "property": "Property"
     },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "as boolean",
+          "ha_boolean": "as Home Assistant Boolean",
+          "number": "as number",
+          "string": "as string"
+        }
+      }
+    },
     "sidebar": {
       "storage": {
         "title": "Home Assistant Context storage",
@@ -395,9 +398,13 @@
         "close": "Close",
         "copied": "Copied!",
         "copy": "Copy to clipboard",
+        "copy_failed": "Unable to copy. Select the text and copy it yourself.",
         "environment_data": "Environment data",
         "failed_fetch": "Failed to fetch data",
         "fetching_data": "Fetching data..."
+      },
+      "configs": {
+        "search_users": "Find uses"
       },
       "stacks": {
         "device": "Device",
@@ -611,11 +618,6 @@
       "state_boolean_list": "State boolean",
       "status_title": "Status date format",
       "time_format": "Time format",
-      "time_format_option": {
-        "hour_min": "hours and minutes",
-        "hour_min_sec": "hours, minutes and seconds",
-        "hour_min_sec_ms": "hours, minutes, seconds and milliseconds"
-      },
       "ui_settings": "UI Settings",
       "using_add_on": "Using the Home Assistant Add-on",
       "year": "Year"
@@ -673,6 +675,8 @@
       "hours": "hours",
       "minutes": "minutes",
       "name": "Name",
+      "no_actions": "No actions",
+      "no_triggers": "No triggers",
       "seconds": "seconds",
       "server": "Server",
       "trigger": "Trigger",
@@ -1340,7 +1344,7 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_deprecated": "The `entityId` property is deprecated and will be removed in version 1.0. Please update your code to use the `entities` property instead.",
+      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id and msg.payload.entityIdFilterType are no longer supported. Use msg.payload.entities instead, for example \"light.kitchen\".",
       "entity_not_found": "Entity (__entityId__) could not be found",
       "no_entities_provided": "At least one entity must be provided",
       "not_found": "not found",

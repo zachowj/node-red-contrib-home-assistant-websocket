@@ -1,5 +1,5 @@
 // Merge every locale.json into the committed English file, the one file
-// translations are made from (agents/adr/0008)
+// translations are made from (agents/adr/0009)
 import fastGlob from 'fast-glob';
 import fs from 'fs/promises';
 import mergeJson from 'merge-json';
