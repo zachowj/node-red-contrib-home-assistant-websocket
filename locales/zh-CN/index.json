@@ -1,141 +1,602 @@
 {
   "editor-components": {
-    "common": {
-      "cancel": "取消",
-      "hours": "小时",
-      "kind": {
-        "device": "设备"
+    "menu": {
+      "addCast": "添加类型转换",
+      "copy": "复制",
+      "cut": "剪切",
+      "delete": "删除",
+      "deleteAll": "全部删除",
+      "duplicate": "创建副本",
+      "more": "更多选项",
+      "paste": "粘贴",
+      "pasteUnsupported": "此节点不支持"
+    },
+    "list": {
+      "dragHandle": "拖动以重新排序，或按 Alt+上 或 Alt+下",
+      "empty": "没有项目",
+      "moved": "已移至第 __position__ 位（总数：__count__）"
+    },
+    "outputProperties": {
+      "title": "输出属性"
+    },
+    "picker": {
+      "clear": "清除",
+      "copy": "复制 ID",
+      "empty": "没有可用的项目。",
+      "name": "选择器",
+      "notFound": "在此服务器上未找到",
+      "remove": "移除 __name__",
+      "search": "搜索",
+      "use": "使用“__value__”"
+    },
+    "combobox": {
+      "failed": "搜索失败"
+    },
+    "typedInput": {
+      "unavailable": "__type__（不可用）",
+      "expand": "展开编辑器",
+      "editCredential": "编辑凭据",
+      "showPassword": "显示密码",
+      "hidePassword": "隐藏密码",
+      "type": {
+        "json": "JSON",
+        "re": "正则表达式",
+        "date": "时间戳",
+        "jsonata": "表达式",
+        "bin": "二进制流",
+        "cred": "证书",
+        "node": "节点",
+        "conf-types": "配置节点"
       },
+      "date": {
+        "ms": "自纪元以来的毫秒数",
+        "object": "JavaScript Date 对象"
+      },
+      "error": {
+        "number": "无效的数字",
+        "json": "无效的 JSON",
+        "property": "无效的属性表达式",
+        "format": "无效的格式",
+        "value": "无效的值"
+      }
+    },
+    "targets": {
+      "addMenu": "添加目标",
+      "menuEmpty": "此动作没有可用的目标",
+      "matches": "匹配的实体：__count__",
+      "noMatches": "未找到匹配项"
+    },
+    "conditions": {
+      "addCondition": "+ 添加条件",
+      "addGroup": "+ 添加组",
+      "addValue": "+ 添加值",
+      "cast": {
+        "raw": "无",
+        "ha_boolean": "HA 布尔值"
+      },
+      "dragToMove": "拖动以移动",
+      "empty": "没有条件。请在下方添加条件或条件组。",
+      "field": {
+        "cast": "类型转换",
+        "expression": "表达式",
+        "values": "值"
+      },
+      "group": {
+        "and": "与",
+        "not": "非",
+        "operator": "组运算符",
+        "or": "或"
+      },
+      "removeValue": "移除值",
+      "type": {
+        "context": "上下文",
+        "entity": "实体状态"
+      }
+    },
+    "fieldForm": {
+      "include": "包含 __name__",
+      "requiredMark": "（必填）",
+      "unsupported": "当前目标不支持",
+      "setInData": "已在数据中设置",
+      "problem": {
+        "value": "将发送 __value__，此字段无法显示该值。修改此字段可替换它，或取消勾选以停止发送。",
+        "valueRequired": "将发送 __value__，此字段无法显示该值。修改此字段可替换它。",
+        "text": "将 __value__ 作为文本而不是列表发送。修改此字段可替换它，或取消勾选以停止发送。",
+        "textRequired": "将 __value__ 作为文本而不是列表发送。修改此字段可替换它。",
+        "number": "将 __value__ 作为数字而不是文本发送。修改此字段可替换它，或取消勾选以停止发送。",
+        "numberRequired": "将 __value__ 作为数字而不是文本发送。修改此字段可替换它。",
+        "boolean": "将 __value__ 作为布尔值而不是文本发送。修改此字段可替换它，或取消勾选以停止发送。",
+        "booleanRequired": "将 __value__ 作为布尔值而不是文本发送。修改此字段可替换它。",
+        "color": "将发送 __value__，它不是 RGB 颜色。修改此字段可替换它，或取消勾选以停止发送。",
+        "colorRequired": "将发送 __value__，它不是 RGB 颜色。修改此字段可替换它。",
+        "fixed": "将发送 __value__，此字段无法显示该值。取消勾选以停止发送，或选择其他来源来替换它。",
+        "fixedRequired": "将发送 __value__，此字段无法显示该值。请选择其他来源来替换它。",
+        "range": "Home Assistant 可能会拒绝超出允许范围的值",
+        "negative": "Home Assistant 在此处可能会拒绝负的持续时间",
+        "option": "Home Assistant 可能会拒绝不在选项中的值",
+        "structured": "不是有效的 JSON：请修正，否则 Home Assistant 会原样收到此文本",
+        "mediaId": "Home Assistant 可能会拒绝没有内容 ID 的媒体",
+        "mediaType": "Home Assistant 可能会拒绝没有内容类型的媒体"
+      },
+      "mediaReadOnly": "此值无法在此处编辑，将原样发送",
+      "unit": {
+        "label": "单位"
+      },
+      "mediaContentId": "媒体内容 ID",
+      "mediaContentType": "媒体内容类型",
+      "durationAmount": "数量",
+      "durationMixed": "已存储为 __value__。输入数量可替换它。",
+      "colorPicker": "选择颜色",
+      "source": {
+        "label": "来源",
+        "value": "固定值",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "添加",
+      "addKind": {
+        "area": "添加区域",
+        "device": "添加设备",
+        "entity": "添加实体",
+        "floor": "添加楼层",
+        "label": "添加标签",
+        "regex": "添加正则表达式",
+        "substring": "添加子字符串"
+      },
+      "boolean": "布尔值",
+      "cancel": "取消",
+      "comparator": {
+        "between": "在..之间",
+        "contains": "包含",
+        "ends_with": "结尾是",
+        "gt": "大于",
+        "gte": "大于或等于",
+        "in": "在",
+        "is": "是",
+        "is_false": "为假",
+        "is_not": "不是",
+        "is_true": "为真",
+        "lt": "小于",
+        "lte": "小于或等于",
+        "not_in": "不在",
+        "regex": "正则表达式",
+        "starts_with": "开头是"
+      },
+      "days": "天",
+      "done": "确定",
+      "env": "环境变量",
+      "hours": "小时",
+      "invalidExpression": "无效的表达式",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "区域",
+        "device": "设备",
+        "entity": "实体",
+        "floor": "楼层",
+        "label": "标签",
+        "regex": "正则表达式",
+        "substring": "子字符串"
+      },
+      "milliseconds": "毫秒",
       "minutes": "分钟",
+      "number": "数值",
+      "operator": "运算符",
       "property": "属性",
+      "remove": "移除",
+      "required": "必填",
+      "results": "结果：__count__",
       "seconds": "秒",
+      "string": "字符串",
       "value": "值"
     }
   },
   "home-assistant": {
     "error": {
+      "attribute": "属性：__error__",
       "cannot_connect": "无法连接到Home Assistant服务器",
+      "client_not_connected": "客户端未连接",
+      "companion_version_required": "可用性需要 Node-RED Companion __min_version__ 或更高版本（当前连接：__version__）。请升级该集成，或将“可用”设为常量 true。",
+      "condition_entity_not_found": "未找到条件实体 __entity_id__",
       "connection_lost": "连接丢失",
+      "custom_output": "自定义输出错误（__type__:__property__）：__error__",
+      "custom_output_value_type": "自定义输出错误（__type__:__property__）：此节点不支持“__value_type__”",
+      "entity_not_in_cache": "在缓存中找不到 entityId 对应的实体：__entity_id__",
+      "entity_required": "需要提供实体",
+      "entity_sync_incomplete": "忽略缺少状态和版本的 entity_sync：__event__",
+      "ha_version_not_supported": "不支持 Home Assistant 版本 __version__，请升级到 __min_version__ 或更高版本",
       "hass_host_required": "服务器配置中未设置基本 URL",
+      "integration_not_installed": "此节点要正常工作，需要在 Home Assistant 中安装 Node-RED 自定义集成。",
       "integration_not_loaded": "集成未加载",
       "invalid_auth": "websocket访问令牌无效",
+      "invalid_available": "可用性值“__value__”无效；应为布尔值（true/false、yes/no、on/off、enable/disable、0/1）",
+      "invalid_for_value": "无效的持续时间值：__value__",
+      "invalid_regex": "无效的正则表达式：__regex__",
+      "invalid_value_version": "Home Assistant 发送的 __source__ 缺少有效的值版本：__version__",
+      "mode_not_supported": "不支持的模式",
       "pattern_not_matched": "模式不匹配",
+      "registering_entity": "注册实体出错。错误信息：__error__",
+      "rejected_saved_state": "Home Assistant 拒绝了已保存的状态，将不带该状态进行注册：__error__",
+      "removing_device": "移除设备出错。错误信息：__error__",
+      "request_connection_lost": "连接丢失",
+      "sending_saved_state": "发送已保存的状态出错。错误信息：__error__",
+      "state_not_finite": "状态 __value__ 不是有限数值",
+      "storing_value": "存储值出错。错误信息：__error__",
+      "too_old_for_availability": "Node-RED 自定义集成版本过旧，无法设置可用性，将不带已保存的可用值进行注册",
+      "unrecognized_error": "无法识别的错误：__error__",
+      "unregistering_entity": "注销实体出错。错误信息：__error__",
+      "updating_entity": "更新实体出错。错误信息：__error__",
+      "updating_entity_failed": "更新实体出错。__error__",
       "user_not_admin": "用户需要在 Home Assistant中拥有管理员权限"
     },
+    "route_error": {
+      "change_context_store": "无法更改上下文存储",
+      "invalid_context_store": "无效的上下文存储",
+      "invalid_event": "无效的事件",
+      "save_hidden_issue": "无法保存隐藏的问题",
+      "storage_migration": "无法确认存储迁移"
+    },
     "common": {
-      "block_input_overrides": "块输入覆盖",
+      "attribute_key": "属性键",
+      "available": "可用",
+      "block_input_overrides": "阻止输入覆盖",
+      "close": "关闭",
+      "data": "数据",
       "enable_input": "启用输入",
+      "entities": "实体",
       "entity_config": "实体配置",
       "entity_id": "实体Id",
+      "event": "事件",
+      "for": "持续",
+      "for_units": "持续时间单位",
       "input_override": "输入覆盖",
+      "input_override_option": {
+        "allow": "允许",
+        "block": "阻止",
+        "merge": "合并"
+      },
       "method_option": {
+        "delete": "DELETE",
         "get": "GET",
         "head": "HEAD",
         "post": "POST",
         "put": "PUT"
       },
       "mode": "模式",
+      "mode_option": {
+        "get": "获取值",
+        "listen": "监听变化",
+        "set": "设置值"
+      },
       "name": "名称",
       "offset": "偏移量",
+      "offset_units": "偏移量单位",
+      "output_location": "输出位置",
       "output_on_connect": "连接时输出",
+      "output_type_option": {
+        "array": "数组",
+        "split": "拆分"
+      },
       "server": "服务器",
+      "show_debug": "显示调试信息",
       "state": "状态",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "目标",
       "timeout": "超时",
       "type": "类型"
     },
+    "service": {
+      "issue": {
+        "device_not_found": "未找到设备 __device_id__",
+        "entity_id_target_data": "对于所选动作，实体 ID '__entity_id__' 应放在数据中，而不是目标中。如果该动作只接受单个实体，调用将失败。",
+        "entity_not_found": "未找到实体 __entity_id__",
+        "failed_to_hide": "无法隐藏问题 __issue_id__",
+        "failed_to_show": "无法显示节点 __node_id__ 的问题",
+        "invalid_action": "未找到动作 __action__",
+        "issue_hidden": "问题 __issue_id__ 已隐藏",
+        "issues_shown": "节点 __node_id__ 的问题已重新显示",
+        "no_response": "服务器无响应",
+        "tag_not_found": "未找到标签 __tag_id__",
+        "target_area_not_found": "未找到目标区域 __area_id__",
+        "target_device_not_found": "未找到目标设备 __device_id__",
+        "target_entity_not_found": "未找到目标实体 __entity_id__",
+        "target_floor_not_found": "未找到目标楼层 __floor_id__",
+        "target_label_not_found": "未找到目标标签 __label_id__",
+        "tooltip_description": "存在问题的 Home Assistant 节点",
+        "unexpected": "意外错误（__status__）__message__",
+        "zone_not_found": "未找到地点 __zone_id__"
+      }
+    },
     "status": {
+      "companion_version": "Companion 版本",
       "connected": "已连接",
       "connecting": "连接中",
       "disabled": "禁用",
       "disconnected": "断开连接",
       "error": "错误",
-      "error_registering": "",
+      "error_registering": "注册错误",
       "failed": "失败",
+      "invalid_input": "无效输入",
       "jsonata_error": "jsonata错误",
       "no_connection": "无连接",
+      "no_results": "无结果",
+      "not_found": "未找到",
       "off": "关",
       "on": "开",
       "pressed": "按下",
       "received": "已收到",
       "registered": "已注册",
       "running": "运行中",
+      "saved_not_sent": "已保存，未发送",
       "sending": "正在发送",
       "state_change": "状态改变",
       "success": "成功",
       "triggered": "触发",
       "unavailable": "不可用",
       "updated": "更新",
-      "validation_error": "验证错误"
+      "validation_error": "验证错误",
+      "waiting_for_integration": "等待集成（排队中：__count__）",
+      "waiting_milliseconds": "等待 __time__ 毫秒",
+      "waiting_minutes": "等待 __time__ 分钟：__date__",
+      "waiting_seconds": "等待 __time__ 秒：__date__",
+      "waiting_until": "等待至 __date__"
     },
     "ui": {
+      "available_companion_alert": "除 <code>bool</code>/<code>true</code> 以外的可用性设置需要 <a href=\"__url__\">Node-RED 自定义集成 __version__+ 版本</a>。",
+      "beta_warning": "测试版：配置应该是稳定的，希望不会有太多错误。<br />发现问题？请在 <a href=\"__issuesUrl__\">issues</a> 中提交。有问题或意见？请在<a href=\"__discussionUrl__\">这里</a>发布。",
+      "integration_alert": {
+        "diagnostics_link": "寻求帮助时请附上诊断信息",
+        "entity_config_no_server": "此节点的实体配置没有 Home Assistant 服务器。请编辑实体配置并选择服务器。",
+        "installation_link": "安装步骤",
+        "no_entity_config": "请为此节点选择或创建实体配置。",
+        "no_server": "请为此节点选择 Home Assistant 服务器。",
+        "not_loaded": "Home Assistant 中未加载 Node-RED Companion 集成。请检查是否已安装并在“设置 → 设备与服务”中添加，然后重启 Home Assistant。",
+        "outdated": "此节点需要 Node-RED Companion __minVersion__+ 版本；Home Assistant 中的版本为 __currentVersion__。请更新该集成。",
+        "update_link": "Node-RED Companion 发布版本"
+      },
       "migrations": {
+        "adds_entity_config": "+ 实体配置",
         "all_nodes_updated": "Home Assistant节点已更新。 部署以保存更改。",
         "button_label": "更新Home Assistant节点",
         "button_ok": "更新节点",
-        "message": "这会将所有 Home Assistant 节点更新为当前架构。 节点正常运行不需要这样做。\n带有黄色标签的节点需要更新才能编辑。 这可以通过在 Node-RED 编辑器中单独打开每个节点或运行。",
+        "config_nodes": "配置节点",
+        "message": "这会将所有 Home Assistant 节点更新为当前架构。节点正常运行不需要这样做。\n带有黄色标签的节点需要更新才能编辑。",
+        "not_updated": "保持不变的 Home Assistant 节点：",
+        "newer_release": "来自更新的发布版本，保持不变",
         "node_schema_updated": "节点架构已更新",
+        "shared_entity": "这些节点是在子流程内部转换的。Home Assistant 会为每个节点创建一个新实体，并由子流程的所有实例共享：",
         "title": "更新Home Assistant节点",
         "warning": "建议在更新所有Home Assistant节点之前备份您的流程。"
       },
+      "no_data": "尚无来自 Home Assistant 的数据：请部署服务器配置或检查连接",
       "notifications": {
         "attention": "注意"
+      },
+      "text": {
+        "discord": "加入 Discord",
+        "discussions": "Github Discussions",
+        "documentation": "文档",
+        "looking_for_help": "需要帮助？"
       }
     },
     "conditions": {
-      "label": "条件"
+      "fail": "条件不满足",
+      "label": "条件",
+      "node_entity": "节点实体",
+      "pass": "条件满足"
     },
     "label": {
-      "cancel": "取消",
-      "device": "设备",
-      "done": "确定",
-      "entity": "实体",
-      "entity_config": "实体配置",
-      "entity_id": "实体ID",
-      "filter_results_label": "筛选",
-      "filter_results_title": "过滤结果",
-      "for": "为",
-      "if_state": "如果状态",
-      "label": "标志",
-      "name": "名称",
-      "no_matches_found": "未找到匹配项",
-      "output_debug": "输出调试信息",
-      "output_on_connect": "连接时输出",
-      "output_properties": "输出属性",
-      "select_option": {
-        "boolean": "布尔值",
-        "days": "天",
-        "exact": "精确",
-        "greater_than": ">",
-        "greater_than_equal": ">=",
-        "hours": "小时",
-        "in": "在",
-        "is": "是",
-        "is_not": "不是",
-        "jsonata": "JSON数据集",
-        "less_than": "<",
-        "less_than_equal": "<=",
-        "list": "列表",
-        "milliseconds": "毫秒",
-        "minutes": "分钟",
-        "not_in": "不在",
-        "number": "数值",
-        "regex": "正则表达式",
-        "seconds": "秒",
-        "string": "字符串",
-        "substring": "子字符串"
+      "entity_state_cast": {
+        "option": {
+          "boolean": "作为布尔值",
+          "ha_boolean": "作为 Home Assistant 布尔值",
+          "number": "作为数值",
+          "string": "作为字符串"
+        }
       },
-      "server": "服务器",
-      "state_type": "状态类型",
-      "test": "测试"
+      "output_value": {
+        "attributes": "属性",
+        "calendar_item": "日历项目",
+        "device_id": "设备 ID",
+        "entity": "实体",
+        "entity_id": "实体id",
+        "entity_state": "实体状态",
+        "event_data": "事件数据",
+        "headers": "标头",
+        "params": "参数",
+        "previous_entity": "先前实体",
+        "previous_value": "先前值",
+        "received_data": "接收的数据",
+        "results": "结果",
+        "sent_data": "发送的数据",
+        "tag_id": "标签 ID",
+        "time_since_changed_ms": "自变化以来的时间（毫秒）",
+        "timed_out": "已超时",
+        "trigger_id": "触发器 ID",
+        "value": "值"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Home Assistant 上下文存储",
+        "label": "存储",
+        "default": "默认",
+        "warning": "部分 Home Assistant 节点会保存启用状态、实体的最后值和隐藏问题设置，以便在 Node-RED 重启后恢复。请选择持久化的上下文存储来保留这些值；否则重启后它们会被重置。",
+        "persistence_warning": "部分 Home Assistant 节点依赖已保存的启用状态和实体最后值，以便在 Node-RED 重启后恢复其行为。请选择持久化的上下文存储来保留这些值；否则它们会被重置。",
+        "persistence_warning_title": "Home Assistant 数据持久化",
+        "migration_pending_title": "Home Assistant 数据迁移",
+        "migration_pending": "您的 Home Assistant 集成数据是从临时存储位置加载的，Node-RED 重启时该数据将丢失。要保留 Home Assistant 自动化状态、实体值和设置，请配置持久化的上下文存储。在您选择持久化的文件系统存储之前，每次重启后都会自动重试迁移。",
+        "choose_store": "选择存储",
+        "ignore": "暂时忽略",
+        "read_setup_guide": "阅读设置指南",
+        "persistent_warning": "所选的本地文件系统存储会在重启后保留已保存的 Home Assistant 节点数据。写入仍可能被缓冲和延迟。",
+        "context_docs": "Home Assistant 上下文存储设置与示例",
+        "waiting": "正在等待 Home Assistant 节点，之后才能初始化存储。",
+        "failed": "无法初始化存储。请选择可用的存储并重启 Node-RED；无法从先前的存储复制数据。",
+        "unavailable": "不可用",
+        "confirm": "将当前的 Home Assistant 数据复制到此存储？目标中现有的 Home Assistant 数据将被替换。",
+        "confirm_persistence": "我确认此自定义上下文存储能在 Node-RED 重启后保留数据。",
+        "confirm_persistence_help": "仅当该存储或其提供程序保证重启后保留数据时才确认。内存存储不能标记为持久化。",
+        "save": "保存",
+        "failed_fetch": "无法加载上下文存储。",
+        "failed_save": "无法更改上下文存储。",
+        "saved": "上下文存储已更新。",
+        "migration_completed": "现有的 Home Assistant 数据已导入到配置的持久化上下文存储中。",
+        "migration_notification_failed": "无法确认 Home Assistant 存储迁移通知。"
+      },
+      "diagnostics": {
+        "copied": "已复制！",
+        "copy": "复制到剪贴板",
+        "copy_failed": "无法复制。请选中文本后自行复制。",
+        "environment_data": "环境数据",
+        "failed_fetch": "获取数据失败",
+        "fetching_data": "正在获取数据..."
+      },
+      "configs": {
+        "search_users": "查找使用处"
+      },
+      "stacks": {
+        "information": "信息",
+        "issues": "问题",
+        "no_issues": "未发现问题"
+      },
+      "issues": {
+        "show_hidden": "显示已隐藏项",
+        "open_editor": "打开编辑器",
+        "hide_issue": "隐藏",
+        "show_issue": "显示",
+        "find_node": "在工作区中查找"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant（已弃用）",
+      "home_assistant_entities": "Home Assistant 实体"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "“数据”中的表达式对变量赋值，其他值可能会读取该变量。",
+      "button": "转换为字段",
+      "nothing": "“数据”中没有可移入动作字段的键。",
+      "notObject": "只能转换键带引号且每个键只出现一次的普通对象。",
+      "parse": "“数据”不是有效的 JSON，例如引号外存在模板。",
+      "parseJsonata": "“数据”不是有效的 JSONata 表达式。"
+    },
+    "error": {
+      "domain_service_removed": "不再支持 msg.payload.domain 和 msg.payload.service。请改用 msg.payload.action，例如 \"light.turn_on\"。",
+      "field_read_failed": "无法读取动作字段 __field__：__error__",
+      "invalid_action_format": "无效的动作格式：__action__",
+      "invalid_data_source": "__source__ 必须是对象",
+      "invalid_json": "无效的 JSON：__json__",
+      "required_field": "缺少必填字段：__field__。如果动作需要该字段，Home Assistant 将拒绝此调用。"
+    },
+    "import": {
+      "done": "已导入。各键的去向：",
+      "error": {
+        "empty": "请先粘贴一个动作步骤。",
+        "invalid": "该文本既不是有效的 YAML，也不是有效的 JSON。",
+        "no_action": "该步骤没有动作。请添加 action: 或 service: 键。",
+        "not_a_step": "应为一个动作步骤，而不是普通值。",
+        "not_one_step": "请只粘贴一个动作步骤。仅当列表只有一个步骤时才接受列表。"
+      },
+      "help": "粘贴从 Home Assistant 自动化或脚本中复制的一个动作步骤（YAML 或 JSON 格式）。",
+      "import": "导入",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "这将替换您已设置的动作、目标、动作字段和数据。是否替换？",
+      "replace_button": "替换",
+      "summary": {
+        "fields": "动作字段",
+        "jsonata_kept": "您的 JSONata 数据已保留。无法转为动作字段的键列在“未导入”下。",
+        "moved": "已移至目标",
+        "skipped": "未导入"
+      },
+      "title": "从 Home Assistant 导入"
+    },
+    "label": {
+      "action": "动作",
+      "advanced": "高级",
+      "alternate_tags": "对数据覆盖使用备用模板标签",
+      "data": "数据覆盖",
+      "documentation": "__action__ 的文档",
+      "merge_context": "合并上下文",
+      "queue": "队列",
+      "queue_option": {
+        "queue_all": "所有消息",
+        "queue_first": "仅第一条消息",
+        "queue_last": "仅最后一条消息",
+        "queue_none": "不要对消息进行排队"
+      }
+    },
+    "node": {
+      "name": "动作"
+    },
+    "status": {
+      "action_called": "已调用 __domain__.__service__",
+      "queued": "排队中：__count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTP 请求需要有效的路径。",
+      "requires_type": "WebSocket 请求需要数据对象中包含 'type' 属性。"
+    },
+    "label": {
+      "method": "方法",
+      "parameters": "参数",
+      "path": "路径",
+      "protocol": "协议",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "返回",
+      "response_type_option": {
+        "arraybuffer": "二进制缓冲区",
+        "json": "解析后的 JSON 对象",
+        "text": "UTF-8 字符串"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "已调用 __method__"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "二元传感器"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "按钮"
     }
   },
   "config-server": {
     "error": {
       "empty_base_url": "需要设置 Home Assistant基本URL",
       "invalid_base_url": "Home Assistant基本URL 无效: [__url__]",
-      "invalid_protocol": "Home Assistnat基本URL 需要以 http:// 或 https:// 开头",
+      "invalid_base_url_format": "基本 URL 格式无效：__url__",
+      "invalid_entity_config": "无效的实体配置",
+      "invalid_protocol": "Home Assistant 基本 URL 需要以 http:// 或 https:// 开头",
+      "invalid_server_config": "无效的服务器配置",
+      "missing_credentials": "没有凭据",
+      "no_credentials": "未提供凭据",
       "no_server_selected": "未选择和部署服务器。",
-      "server_deploy": "部署有效的服务器配置以自动完成从而显示结果。"
+      "server_config_not_found": "未找到服务器配置节点",
+      "server_deploy": "部署有效的服务器配置以自动完成从而显示结果。",
+      "supervisor_token_not_found": "未找到 Supervisor 令牌。"
     },
     "label": {
       "accept_all_certs": "接受未经授权的 SSL 证书",
@@ -143,180 +604,245 @@
       "area_selector": "区域选择",
       "base_url": "基本URL",
       "cache_autocomplete_results": "缓存自动完成结果",
+      "config_settings": "配置设置",
+      "connection_settings": "连接设置",
+      "date_option": {
+        "hidden": "隐藏",
+        "long": "长",
+        "numeric": "数字",
+        "short": "短",
+        "two_digit": "2 位数字"
+      },
+      "day": "日",
       "delay_connection_attempts": "延迟连接尝试",
       "device_selector": "设备选择",
       "enable_global_context_store": "启用全局上下文存储",
       "enable_heartbeat": "启用心跳",
       "entity_selector": "实体选择",
       "heartbeat_interval": "心跳间隔",
-      "id_selector": "ID选择",
-      "seconds": "秒",
-      "state_boolean_list": "状态布尔值",
-      "ui_settings": "UI设置",
-      "using_add_on": "使用Home Assistant插件",
-      "friendly_name": "友好名称",
-      "id": "ID",
-      "status": {
+      "hour_cycle": "小时周期",
+      "hour_cycle_option": {
         "12_hour_format": "12小时制",
         "24_hour_format": "24小时制",
-        "day": "日",
-        "default": "默认",
-        "hidden": "隐藏",
-        "hour_cycle": "小时周期",
-        "long": "长",
-        "month": "月",
-        "numeric": "数字",
-        "separator": "分隔符",
-        "short": "短",
-        "time_format": "时间格式",
-        "title": "状态日期格式",
-        "two_digit": "2 位数字",
-        "year": "年"
-      }
+        "default": "默认"
+      },
+      "id_selector": "ID选择",
+      "month": "月",
+      "seconds": "秒",
+      "selector_option": {
+        "friendly_name": "友好名称",
+        "id": "id"
+      },
+      "separator": "分隔符",
+      "state_boolean_list": "状态布尔值",
+      "status_title": "状态日期格式",
+      "time_format": "时间格式",
+      "ui_settings": "UI设置",
+      "using_add_on": "使用Home Assistant插件",
+      "year": "年"
+    },
+    "placeholder": {
+      "access_token": "访问令牌"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "阻止输入覆盖"
+    },
+    "node": {
+      "name": "当前状态",
+      "default_name": "当前状态：__entityId__"
     }
   },
   "ha-device-config": {
     "label": {
       "manufacturer": "制造商",
-      "model": "模式",
+      "model": "型号",
       "hw_version": "硬件版本",
       "sw_version": "软件版本"
+    },
+    "node": {
+      "name": "设备配置"
     }
   },
   "ha-device": {
     "error": {
+      "failed_to_fetch_capabilities": "无法获取设备的能力：__event__",
+      "event_translation": "获取设备事件的翻译出错：__error__",
+      "failed_to_fetch_actions": "无法获取动作。",
       "invalid_device_config": "设备触发器配置无效",
-      "report": "报告t",
+      "invalid_device_type": "无效的设备类型：__type__",
+      "report": "报告",
       "unknown_field_type": "未知字段类型: __type__"
     },
     "label": {
       "action": "动作",
-      "trigger": "触发器"
+      "no_actions": "没有动作",
+      "no_triggers": "没有触发器",
+      "trigger": "触发器",
+      "unknown": "未知"
+    },
+    "node": {
+      "name": "设备",
+      "default_name_action": "设备动作",
+      "default_name_trigger": "设备触发器"
     },
     "ui": {
       "no_area": "无区域"
     }
   },
   "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "当前值（运行时可更改）：",
+        "device_class": "设备类别",
+        "device_class_options": {
+          "apparent_power": "视在功率",
+          "aqi": "空气质量指数",
+          "area": "面积",
+          "atmospheric_pressure": "气压",
+          "battery": "电池",
+          "battery_charging": "电池充电",
+          "blood_glucose_concentration": "血糖浓度",
+          "carbon_dioxide": "二氧化碳",
+          "carbon_monoxide": "一氧化碳",
+          "co": "一氧化碳",
+          "conductivity": "电导率",
+          "cold": "冷",
+          "connectivity": "连接性",
+          "current": "电流",
+          "data_rate": "数据速率",
+          "data_size": "数据大小",
+          "date": "日期",
+          "distance": "距离",
+          "door": "门",
+          "duration": "持续时间",
+          "energy": "能量",
+          "energy_storage": "能量存储",
+          "enum": "枚举",
+          "frequency": "频率",
+          "garage_door": "车库门",
+          "glass_break": "玻璃破碎",
+          "gas": "气体",
+          "heat": "热",
+          "humidity": "湿度",
+          "illuminance": "照明度",
+          "irradiance": "辐照度",
+          "light": "光线",
+          "lock": "锁",
+          "moisture": "含水量",
+          "monetary": "货币",
+          "motion": "运动",
+          "moving": "移动",
+          "nitrogen_dioxide": "二氧化氮",
+          "nitrogen_monoxide": "一氧化氮",
+          "nitrous_oxide": "一氧化二氮",
+          "occupancy": "占用",
+          "opening": "打开状态",
+          "outlet": "插座",
+          "ozone": "臭氧",
+          "plug": "插头",
+          "pm1": "PM1",
+          "pm10": "PM10",
+          "pm25": "PM2.5",
+          "potential_hydrogen": "酸碱度",
+          "power": "功率",
+          "power_factor": "功率因数",
+          "precipitation": "降水",
+          "precipitation_intensity": "降水强度",
+          "presence": "在家状态",
+          "pressure": "压力",
+          "problem": "问题",
+          "reactive_power": "无功功率",
+          "restart": "重新启动",
+          "running": "运行",
+          "safety": "安全",
+          "signal_strength": "信号强度",
+          "smoke": "烟",
+          "sound": "声音",
+          "sound_pressure": "声压",
+          "speed": "速度",
+          "sulphur_dioxide": "二氧化硫",
+          "switch": "开关",
+          "tamper": "篡改",
+          "temperature": "温度",
+          "temperature_delta": "温差",
+          "timestamp": "时间戳",
+          "update": "更新",
+          "vibration": "振动",
+          "volatile_organic_compounds": "挥发性有机化合物",
+          "volatile_organic_compounds_parts": "挥发性有机化合物浓度",
+          "voltage": "电压",
+          "volume": "体积",
+          "volume_flow_rate": "体积流量",
+          "volume_storage": "储水量",
+          "water": "水",
+          "weight": "重量",
+          "wind_speed": "风速",
+          "window": "窗户"
+        },
+        "entity_category": "类别",
+        "entity_category_options": {
+          "config": "配置",
+          "diagnostic": "诊断"
+        },
+        "entity_picture": "实体图片",
+        "icon": "图标",
+        "last_reset": "上次重置",
+        "max_length": "最大长度",
+        "max_value": "最大值",
+        "min_length": "最小长度",
+        "min_value": "最小值",
+        "mode": "模式",
+        "mode_options": {
+          "auto": "自动",
+          "box": "输入框",
+          "password": "密码",
+          "slider": "滑块",
+          "text": "文本"
+        },
+        "name": "友好名称",
+        "object_id": "实体ID",
+        "object_id_companion_alert": "实体 ID 需要 Node-RED 自定义集成 __version__ 或更高版本。旧版本会忽略它。",
+        "object_id_help": "仅在首次于 Home Assistant 中创建实体时使用。现有实体请在 Home Assistant 中重命名。",
+        "option": "选项",
+        "options": "选项",
+        "pattern": "模式匹配",
+        "state_class": "状态类别",
+        "state_class_options": {
+          "measurement": "测量值",
+          "total": "总计",
+          "total_increasing": "总增加"
+        },
+        "step_value": "步长",
+        "unit_of_measurement": "计量单位"
+      }
+    },
     "label": {
-      "resend": "重新发送状态和属性",
-      "device_class": "设备类别",
-      "device_class_options": {
-        "apparent_power": "视在功率",
-        "aqi": "aqi",
-        "atmospheric_pressure": "气压",
-        "battery": "电池",
-        "battery_charging": "电池充电",
-        "carbon_dioxide": "二氧化碳",
-        "carbon_monoxide": "一氧化碳",
-        "co": "co",
-        "cold": "冷",
-        "connectivity": "连接性",
-        "current": "当前的",
-        "data_rate": "数据速率",
-        "data_size": "数据大小",
-        "date": "数据",
-        "distance": "距离",
-        "door": "门",
-        "duration": "持续时间",
-        "energy": "能量",
-        "energy_storage": "能量存储",
-        "frequency": "频率",
-        "garage_door": "车库门",
-        "gas": "气体",
-        "heat": "热",
-        "humidity": "湿度",
-        "illuminance": "照明度",
-        "irradiance": "辐照度",
-        "light": "灯",
-        "lock": "锁",
-        "moisture": "含水量",
-        "monetary": "货币",
-        "motion": "运动",
-        "moving": "移动",
-        "nitrogen_dioxide": "二氧化氮",
-        "nitrogen_monoxide": "一氧化氮",
-        "nitrous_oxide": "一氧化二氮",
-        "occupancy": "占用",
-        "opening": "开始",
-        "outlet": "出口",
-        "ozone": "臭氧",
-        "plug": "插头",
-        "pm1": "pm1",
-        "pm10": "pm10",
-        "pm25": "pm25",
-        "power": "功率",
-        "power_factor": "功率因数",
-        "precipitation": "降水",
-        "precipitation_intensity": "降水强度",
-        "presence": "出现",
-        "pressure": "压力",
-        "problem": "问题",
-        "reactive_power": "无功功率",
-        "restart": "重新启动",
-        "running": "运行",
-        "safety": "安全",
-        "signal_strength": "信号强度",
-        "smoke": "烟",
-        "sound": "声音",
-        "sound_pressure": "声压",
-        "speed": "速度",
-        "sulphur_dioxide": "二氧化硫",
-        "switch": "开关",
-        "tamper": "篡改",
-        "temperature": "温度",
-        "timestamp": "时间戳",
-        "update": "更新",
-        "vibration": "振动",
-        "volatile_organic_compounds": "挥发性有机化合物",
-        "voltage": "电压",
-        "volume": "卷",
-        "volume_storage": "卷存储",
-        "water": "水",
-        "weight": "重量",
-        "wind_speed": "风速",
-        "window": "窗户"
-      },
-      "entity_category": "类别",
-      "entity_category_options": {
-        "config": "配置",
-        "diagnostic": "诊断"
-      },
-      "entity_picture": "实体图片",
-      "icon": "图标",
-      "last_reset": "上次重置",
-      "max_length": "最大长度",
-      "max_value": "最大值",
-      "min_length": "最小长度",
-      "min_value": "最小值",
-      "mode": "模式",
-      "mode_options": {
-        "auto": "自动",
-        "box": "方框",
-        "password": "密码",
-        "slider": "滑块",
-        "text": "文本"
-      },
-      "options": "选项",
-      "output_debug": "输出调试信息",
-      "pattern": "模式",
-      "state_class": "状态类别",
-      "state_class_options": {
-        "measurement": "尺寸",
-        "total": "总计",
-        "total_increasing": "总增加"
-      },
-      "step_value": "步骤",
-      "type_options": {
-        "binary_sensor": "二进制传感器",
+      "persist_config": "将运行时的配置更改保存在上下文中",
+      "resend": "重新发送状态、属性和可用性",
+      "type_hint": "添加配置后无法更改类型。",
+      "type_option": {
+        "binary_sensor": "二元传感器",
         "button": "按钮",
-        "number": "数量",
-        "select": "选择",
+        "number": "数值",
+        "select": "选择器",
         "sensor": "传感器",
         "switch": "开关",
-        "text": "文本"
-      },
-      "unit_of_measurement": "尺寸单位"
+        "text": "文本",
+        "time": "时间"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "实体",
+      "default_name": "类型：__entityType__"
+    },
+    "retired": {
+      "editor": "Entity 节点已停用，不执行任何操作。请使用工具栏中的<b>更新Home Assistant节点</b>进行转换，然后部署。",
+      "log": "Entity 节点已停用，不执行任何操作。请使用编辑器中的“更新Home Assistant节点”进行转换并部署，或使用 Scrubber：https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "已停用：请转换此节点"
     }
   },
   "server-events": {
@@ -329,50 +855,218 @@
       "event_data": "事件数据",
       "event_type": "事件类型",
       "output_only_after_running": "仅在 Home Assistant 运行后输出"
+    },
+    "node": {
+      "name": "事件：所有",
+      "default_name": "事件：__eventType__"
+    },
+    "placeholder": {
+      "all_events": "留空以监听所有事件"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "结束",
+      "entity_id": "日历",
+      "event_type": "相对于",
+      "filter": "筛选",
+      "start": "开始"
+    },
+    "node": {
+      "name": "事件：日历",
+      "default_name": "日历事件",
+      "output": "日历事件已触发"
+    },
+    "status": {
+      "fetch_failed": "获取日历失败（第 __attempt__/__max_attempts__ 次尝试），__delay__ 秒后重试",
+      "fetch_max_failed": "获取日历失败（已达最大重试次数）：__error_message__",
+      "queued_multi": "即将发生的事件已排队：__count__",
+      "queued_none": "未来 __minutes__ 分钟内没有事件",
+      "queued_one": "已排队 1 个即将发生的事件",
+      "sent": "已发送 __summary__"
     }
   },
   "server-state-changed": {
+    "error": {
+      "invalid_for": "'for' 的配置值无效：\"__for__\"（类型：__type__）"
+    },
     "label": {
+      "condition": {
+        "trigger_entity": "触发实体",
+        "state_option": {
+          "new": "当前",
+          "old": "先前"
+        }
+      },
       "ignore_current_state_unavailable": "当前状态不可用",
       "ignore_current_state_unknown": "目前状态未知",
       "ignore_prev_state_null": "之前的状态不存在",
       "ignore_prev_state_unavailable": "之前的状态不可用",
       "ignore_prev_state_unknown": "之前的状态未知",
+      "ignore_state_change_event_when": "当以下时候忽略状态改变事件:",
       "output_on_connect": "连接时输出",
-      "output_only_on_state_change": "当前状态等于先前状态",
-      "ignore_header": "当以下时候忽略状态改变事件:"
+      "output_only_on_state_change": "当前状态等于先前状态"
+    },
+    "node": {
+      "name": "事件：状态",
+      "default_name": "状态变化：__entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "触发事件",
+      "default_name": "事件：__event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "最大结果数",
+      "output_type": "输出类型",
+      "output_type_option": {
+        "count": "计数",
+        "random": "随机"
+      },
+      "send_empty_results": "发送空结果",
+      "add_rule": {
+        "area_registry": "添加区域",
+        "device_registry": "添加设备",
+        "floor_registry": "添加楼层",
+        "label_registry": "添加标签",
+        "state_object": "添加实体"
+      },
+      "property": {
+        "area_registry": "区域属性",
+        "device_registry": "设备属性",
+        "floor_registry": "楼层属性",
+        "label_registry": "标签属性",
+        "state_object": "实体属性"
+      },
+      "operator": {
+        "does_not_contain": "不包含",
+        "in_group": "在组中",
+        "is_not_null": "非空",
+        "is_null": "为空"
+      }
+    },
+    "node": {
+      "name": "获取实体"
+    },
+    "status": {
+      "number_of_results": "实体数：__count__",
+      "number_of_random_results": "随机数量：__count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "相对时间无效",
+      "no_entity_ids_matched": "没有匹配的实体 ID"
+    },
+    "label": {
+      "end_date": "结束日期",
+      "entity_id_option": {
+        "regex": "正则表达式"
+      },
+      "entity_id_type": "实体 ID 类型",
+      "flatten_results": "扁平化结果",
+      "in_the_last": "最近",
+      "output_type": "输出类型",
+      "start_date": "开始日期",
+      "use_relative_time": "使用相对时间"
+    },
+    "node": {
+      "name": "获取历史"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "请求中"
     }
   },
   "ha-number": {
     "error": {
       "value_not_number": "状态不是一个数值"
     },
+    "node": {
+      "name": "数值"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "找不到实体 ID 为 __entity_id__ 的实体",
+      "entity_id_required": "需要提供实体 ID",
+      "interval_not_a_number": "间隔不是数字：__interval__",
+      "interval_too_short": "更新间隔（__interval__ __units__）小于 1 秒，因此改为每秒轮询一次"
+    },
     "label": {
-      "select": {
-        "in": "监听变化",
-        "out": "设置值"
-      }
+      "output_on_change": "变化时输出",
+      "update_interval": "更新间隔",
+      "update_interval_units": "更新间隔单位"
+    },
+    "node": {
+      "name": "轮询状态",
+      "default_name": "轮询状态：__entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "结果",
+      "template": "模板",
+      "none": "无"
+    },
+    "node": {
+      "name": "渲染模板",
+      "default_name": "模板"
+    },
+    "status": {
+      "requesting": "请求中"
     }
   },
   "ha-select": {
     "error": {
       "invalid_value": "选项值不存在于选项列表中"
     },
-    "label": {
-      "select": {
-        "in": "监听变化",
-        "out": "设定值"
-      }
+    "node": {
+      "name": "选择器"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "传感器"
     }
   },
   "ha-sentence": {
+    "error": {
+      "missing_response_id": "消息对象中未找到 _sentence_response_id"
+    },
     "label": {
+      "fallback_response": "备用回应",
+      "mode_option": {
+        "response": "回应",
+        "trigger": "触发器"
+      },
+      "response": "回应",
+      "response_type": "回应类型",
+      "response_type_option": {
+        "dynamic": "动态",
+        "fixed": "固定"
+      },
+      "sentence": "句子",
       "sentences": "句子"
+    },
+    "node": {
+      "name": "句子"
+    },
+    "placeholder": {
+      "response": "完成"
     }
   },
   "ha-switch": {
     "label": {
       "output_on_state_change": "状态改变时输出"
+    },
+    "node": {
+      "name": "开关"
     }
   },
   "ha-tag": {
@@ -383,23 +1077,49 @@
       "all_tags": "所有标签",
       "device_id": "设备ID",
       "devices": "设备",
+      "expose_as": "公开为",
+      "refresh": "刷新",
       "tag": "标签",
       "tags": "标签",
-      "update_tag_list": "更新标签列表"
+      "refresh_tag_list": "刷新标签列表"
+    },
+    "node": {
+      "name": "标签"
+    },
+    "status": {
+      "scanned": "已扫描 __name__"
     }
   },
   "ha-text": {
+    "error": {
+      "value_null": "值不能为 null"
+    },
     "label": {
-      "text": "文本",
-      "select": {
-        "in": "监听变化",
-        "out": "设定值"
-      }
+      "text": "文本"
+    },
+    "node": {
+      "name": "文本"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "时间值必须为 24 小时制格式 HH:MM[:SS]"
+    },
+    "node": {
+      "name": "时间",
+      "default_name": "时间实体"
     }
   },
   "ha-time": {
+    "error": {
+      "in_the_past": "日期已过去：__date__",
+      "invalid_date": "无效日期：__date__",
+      "no_days_selected": "未选择任何日期",
+      "offset_nan": "偏移量不是数字: __offset__"
+    },
     "label": {
       "friday": "星期五",
+      "ignore_past_date": "忽略日期已过的错误",
       "monday": "星期一",
       "randomize_offset": "在偏移内随机时间",
       "repeat_daily": "每日重复",
@@ -407,10 +1127,10 @@
       "sunday": "星期日",
       "thursday": "星期四",
       "tuesday": "星期二",
-      "wednesday": "星期三",
-      "seconds": "秒",
-      "minutes": "分钟",
-      "hours": "小时"
+      "wednesday": "星期三"
+    },
+    "node": {
+      "name": "时间"
     },
     "status": {
       "in_the_past": "在过去",
@@ -418,22 +1138,97 @@
       "invalid_property": "无效属性",
       "next_at": "下一个时间为 __nextTime__",
       "sent": "发送",
-      "sent_and_next": "于 __sentTime__ 发送，下一步于 __nextTime__",
-      "no_days_selected": "至少选择一周中的一天"
+      "sent_and_next": "于 __sentTime__ 发送，下一步于 __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "自定义输出消息需要是键/值对象",
+      "entity_id_not_found": "未找到实体 \"__entity_id__\""
     },
-    "errors": {
-      "invalid_jsonata_payload": "发送实体状态作为有效负载的jsonata无效",
-      "jsonata_error": "JSONata错误: __message__",
-      "offset_nan": "偏移量不是数字: __offset__"
+    "issue": {
+      "habool_cast_state_condition": "条件 __row__：当状态类型为布尔值时，Home Assistant 状态布尔值不起作用。请使用“是”或“不是”搭配布尔值 true 或 false。",
+      "habool_cast_state_output": "自定义输出 __row__：当状态类型为布尔值时，Home Assistant 状态布尔值不起作用。请使用“是”或“不是”搭配布尔值 true 或 false。",
+      "habool_comparator_condition": "条件 __row__：Home Assistant 状态布尔值仅适用于“在”和“不在”。请将比较符切换为其中之一。",
+      "habool_comparator_output": "自定义输出 __row__：Home Assistant 状态布尔值仅适用于“在”和“不在”。请将比较符切换为其中之一。"
+    },
+    "label": {
+      "comparator": "比较符",
+      "comparator_property_value_option": {
+        "always": "始终",
+        "if_prev_state": "如果先前状态",
+        "if_property": "如果属性",
+        "if_state": "如果状态"
+      },
+      "custom_outputs": "自定义输出",
+      "ha_state_boolean": "Home Assistant 状态布尔值",
+      "message": "消息",
+      "message_value": "消息值",
+      "message_value_option": {
+        "custom": "自定义消息",
+        "custom_payload": "自定义负载",
+        "default": "默认消息"
+      },
+      "property_type": "属性类型",
+      "send_if": "发送条件",
+      "state_type": "状态类型",
+      "target": "目标",
+      "target_entity": "目标实体",
+      "target_type_option": {
+        "current_state": "当前状态",
+        "previous_state": "之前的状态",
+        "property": "属性"
+      },
+      "target_value_option": {
+        "entity_id": "实体id",
+        "this_entity": "本实体"
+      }
+    },
+    "legacy": {
+      "text": "此节点为旧版节点：功能已完备，仅修复错误，但会继续提供，不会移除。新流程请使用“事件：状态”。",
+      "link": "如何用“事件：状态”节点重建此节点"
+    },
+    "node": {
+      "name": "触发器：状态",
+      "default_name": "状态触发器：__entities__",
+      "output": {
+        "allowed": "允许",
+        "blocked": "阻止",
+        "always": "始终发送"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "最小值（__min__）必须小于最大值（__max__）",
+      "reset_not_found": "没有 ID 为 __id__ 的实体配置可供重置",
+      "wrong_entity_type": "“__input__”仅适用于 __input_type__ 实体，而此实体为 __type__ 实体"
+    },
+    "node": {
+      "name": "更新配置"
     }
   },
   "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "不再支持 msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType。请改用 msg.payload.entities，例如 \"light.kitchen\"。",
+      "entity_not_found": "找不到实体（__entityId__）",
+      "no_entities_provided": "必须提供至少一个实体",
+      "invalid_timeout": "无效的超时值：__timeout__"
+    },
     "label": {
       "check_current_state": "检查当前状态",
-      "wait_until": "等到",
-      "entity_location": "实体位置"
+      "wait_until": "等到"
+    },
+    "node": {
+      "name": "等待直到",
+      "output_timed_out": "超时"
+    },
+    "placeholder": {
+      "property": "属性",
+      "value": "值"
     },
     "status": {
+      "reset": "重置",
       "timed_out": "超时",
       "true": "真",
       "waiting": "等待中"
@@ -441,63 +1236,25 @@
   },
   "ha-webhook": {
     "label": {
-      "allowed_methods": "允许的方法"
-    }
-  },
-  "ha-binary-sensor": {
-    "label": {
-      "debug": "显示调试信息"
-    }
-  },
-  "api-call-service": {
-    "label": {
-      "alternate_tags": "对数据字段使用备用模板标签",
-      "area": "区域",
-      "data": "数据",
-      "device": "设备",
-      "domain": "范围",
-      "entity": "实体",
-      "load_example_data": "加载示例数据",
-      "merge_context": "合并上下文",
-      "queue": "队列",
-      "queue_all": "所有信息",
-      "queue_first": "仅第一条消息",
-      "queue_last": "仅最后一条消息",
-      "queue_none": "不要对消息进行排队",
-      "service": "服务",
-      "show_debug": "显示调试信息"
+      "allowed_methods": "允许的方法",
+      "id": "ID"
     },
-    "error": {
-      "invalid_entity_id": "实体 ID 格式无效"
+    "node": {
+      "name": "webhook"
     }
   },
-  "get-history": {
-    "error": {
-      "invalid_relative_time": "相对时间无效"
-    }
-  },
-  "poll-state": {
-    "errors": {
-      "jsonata_error": "JSON数据集错误: __message__",
-      "interval_nan": "偏移量不是数字: __offset__"
-    }
-  },
-  "trigger-state": {
+  "ha-zone": {
     "label": {
-      "select_option": {
-        "always": "总是发送",
-        "current_state": "当前状态",
-        "custom_message": "自定义消息",
-        "custom_payload": "自定义负载",
-        "default_message": "默认消息",
-        "entity_id": "实体id",
-        "if_prev_state": "如果之前的状态",
-        "if_property": "如果属性",
-        "if_state": "如果状态",
-        "previous_state": "之前的状态",
-        "property": "属性",
-        "this_entity": "本实体"
-      }
+      "option": {
+        "enter": "进入",
+        "enter_or_leave": "进入或离开",
+        "leave": "离开"
+      },
+      "zone": "地点",
+      "zones": "地点"
+    },
+    "node": {
+      "name": "地点"
     }
   }
 }
