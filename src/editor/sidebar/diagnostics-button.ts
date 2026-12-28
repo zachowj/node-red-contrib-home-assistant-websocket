@@ -1,8 +1,8 @@
 import '@ha-websocket/editor-components/components/HaDialog/HaDiagnosticsDialog';
 
+import clipboard from '@ha-websocket/editor-components/clipboard';
 import { EditorRED } from 'node-red';
 
-import clipboard from '../clipboard';
 import { openDialog } from '../dialog';
 import { i18n } from '../i18n';
 import { adminGetText } from '../node-red/requests';
@@ -17,8 +17,13 @@ function openDiagnostics() {
     dialog.text = text('fetching_data');
     dialog.copyLabel = text('copy');
     dialog.closeLabel = text('close');
-    dialog.addEventListener('copy-text', (event) => {
-        clipboard((event as CustomEvent<{ text: string }>).detail.text);
+    dialog.addEventListener('copy-text', async (event) => {
+        const { detail } = event as CustomEvent<{ text: string }>;
+        if (!(await clipboard(detail.text))) {
+            // in the dialog, which covers notifications and has the text
+            dialog.error = text('copy_failed');
+            return;
+        }
         RED.notify(text('copied'));
         dialog.open = false;
     });

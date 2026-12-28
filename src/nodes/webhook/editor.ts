@@ -1,11 +1,11 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 
+import clipboard from '@ha-websocket/editor-components/clipboard';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import clipboard from '../../editor/clipboard';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
