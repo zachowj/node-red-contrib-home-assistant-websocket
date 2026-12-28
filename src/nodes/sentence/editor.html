@@ -60,11 +60,13 @@
     placeholder="Done"
 ></ha-ws-text-field>
 
-<ha-ws-number-field
-    class="sentence-trigger"
-    id="node-input-responseTimeout"
-    data-i18n="[label]ha-sentence.label.timeout"
-></ha-ws-number-field>
+<!-- The mode hides the wrapper and the response type hides the field -->
+<div class="sentence-trigger">
+    <ha-ws-number-field
+        id="node-input-responseTimeout"
+        data-i18n="[label]ha-sentence.label.timeout"
+    ></ha-ws-number-field>
+</div>
 
 <div class="form-row">
     <ha-ws-output-properties id="sentence-outputs"></ha-ws-output-properties>
