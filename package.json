@@ -139,11 +139,6 @@
     ],
     "*.{css,html,json,md,yaml,yml}": "prettier --write"
   },
-  "standard-version": {
-    "scripts": {
-      "postchangelog": "prettier --write CHANGELOG.md"
-    }
-  },
   "files": [
     "dist/**/*",
     "examples/",
