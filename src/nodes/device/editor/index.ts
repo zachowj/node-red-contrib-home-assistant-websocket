@@ -297,8 +297,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 setOutputTypes('device-outputs', getExtraTypes(type));
             }
 
-            eventSelect.label = type.charAt(0).toUpperCase() + type.slice(1);
+            showType(type);
+        });
 
+        /** The parts of the tray that only say or depend on the type. */
+        const showType = (type: DeviceType) => {
+            eventSelect.label = i18n(`ha-device.label.${type}`);
             const exposeRow = document
                 .getElementById('node-input-exposeAsEntityConfig')
                 ?.closest<HTMLElement>('div.form-row');
@@ -306,13 +310,16 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 exposeRow.style.display =
                     type === DeviceType.Trigger ? '' : 'none';
             }
-        });
+        };
 
         const clearEventSelect = () => {
             events = [];
             loadedEvent = undefined;
             eventSelect.replaceChildren(
-                new Option(`No ${typeField.value}s`, '__NONE__'),
+                new Option(
+                    i18n(`ha-device.label.no_${typeField.value}s`),
+                    '__NONE__',
+                ),
             );
             eventSelect.value = '__NONE__';
             updateEventIcon();
@@ -495,6 +502,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
         insertSocialBar('device');
 
+        showType(typeField.value as DeviceType);
         restoreSavedConfig();
     },
     oneditsave: function () {

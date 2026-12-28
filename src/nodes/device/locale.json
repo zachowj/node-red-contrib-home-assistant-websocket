@@ -15,6 +15,8 @@
       "hours": "hours",
       "minutes": "minutes",
       "name": "Name",
+      "no_actions": "No actions",
+      "no_triggers": "No triggers",
       "seconds": "seconds",
       "server": "Server",
       "trigger": "Trigger",

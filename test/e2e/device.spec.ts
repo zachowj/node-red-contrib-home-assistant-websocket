@@ -4,6 +4,7 @@ import {
     box,
     done,
     exportNode,
+    loadEditor,
     openNode,
     pickOption,
     seedCommsStores,
@@ -105,6 +106,47 @@ test('switching to action keeps rows that are not the defaults', async ({
         deviceType: 'action',
         outputProperties,
     });
+});
+
+test('an action node opens with an action row and no "Expose as"', async ({
+    editor,
+}) => {
+    await openNode(editor, 'device-action');
+    await expect(editor.locator('#event label')).toHaveText('Action');
+    await expect(editor.locator('#exposed-as-row')).toBeHidden();
+});
+
+test('the event row is translated after a type change', async ({ editor }) => {
+    // Another language's words, so a raw `action` can't pass for a translation
+    await editor.route('**/nodes/messages*', async (route) => {
+        const response = await route.fetch();
+        const catalogs = await response.json();
+        for (const catalog of Object.values<any>(catalogs)) {
+            const label = catalog['ha-device']?.label;
+            if (!label) continue;
+            Object.assign(label, {
+                action: 'Aktion',
+                no_actions: 'Keine Aktionen',
+                no_triggers: 'Keine Ausl\u00f6ser',
+                trigger: 'Ausl\u00f6ser',
+            });
+        }
+        await route.fulfill({ response, json: catalogs });
+    });
+    for (const list of ['deviceActions', 'deviceTriggers']) {
+        await editor.route(`**/homeassistant/${list}/**`, (route) =>
+            route.fulfill({ json: { success: true, data: [] } }),
+        );
+    }
+    await loadEditor(editor);
+    await openNode(editor, 'device-default');
+    const label = editor.locator('#event label');
+    const option = editor.locator('#event button');
+    await expect(label).toHaveText('Ausl\u00f6ser');
+    await expect(option).toContainText('Keine Ausl\u00f6ser');
+    await pickOption(editor, '#node-input-deviceType', 'Aktion');
+    await expect(label).toHaveText('Aktion');
+    await expect(option).toContainText('Keine Aktionen');
 });
 
 test('selecting a device loads and saves its trigger and capability', async ({
