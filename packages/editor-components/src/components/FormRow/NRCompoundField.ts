@@ -36,15 +36,22 @@ export class NRCompoundField extends FormRow {
             ::slotted(select) {
                 box-sizing: border-box;
                 height: 34px;
-                border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+                border: 1px solid
+                    var(
+                        --nrwc-border-color,
+                        var(--red-ui-form-input-border-color, #ccc)
+                    );
                 border-radius: 4px;
             }
 
             ::slotted(input:focus),
             ::slotted(select:focus) {
                 border-color: var(
-                    --red-ui-form-input-focus-color,
-                    rgba(85, 150, 230, 0.8)
+                    --nrwc-focus-ring-color,
+                    var(
+                        --red-ui-form-input-focus-color,
+                        rgba(85, 150, 230, 0.8)
+                    )
                 );
             }
 

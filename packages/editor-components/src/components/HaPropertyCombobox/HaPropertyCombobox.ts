@@ -39,15 +39,25 @@ export class HaPropertyCombobox extends ValueElementMixin(FormRow) {
             ha-ws-combobox {
                 box-sizing: border-box;
                 height: 34px;
-                border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+                border: 1px solid
+                    var(
+                        --nrwc-border-color,
+                        var(--red-ui-form-input-border-color, #ccc)
+                    );
                 border-radius: 4px;
-                background: var(--red-ui-form-input-background, #fff);
+                background: var(
+                    --nrwc-input-background,
+                    var(--red-ui-form-input-background, #fff)
+                );
             }
 
             ha-ws-combobox:focus-within {
                 border-color: var(
-                    --red-ui-form-input-focus-color,
-                    rgba(85, 150, 230, 0.8)
+                    --nrwc-focus-ring-color,
+                    var(
+                        --red-ui-form-input-focus-color,
+                        rgba(85, 150, 230, 0.8)
+                    )
                 );
             }
 

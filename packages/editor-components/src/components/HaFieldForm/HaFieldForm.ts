@@ -223,7 +223,10 @@ export class HaFieldForm extends LitElement {
             display: block;
             align-self: flex-start;
             padding: 7px 0;
-            font-family: var(--red-ui-monospace-font, monospace);
+            font-family: var(
+                --nrwc-font-family-monospace,
+                var(--red-ui-monospace-font, monospace)
+            );
         }
 
         .problem {

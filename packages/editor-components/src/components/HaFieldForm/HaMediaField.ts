@@ -43,7 +43,10 @@ export class HaMediaField extends FormRow {
             }
             textarea {
                 resize: vertical;
-                font-family: var(--red-ui-monospace-font, monospace);
+                font-family: var(
+                    --nrwc-font-family-monospace,
+                    var(--red-ui-monospace-font, monospace)
+                );
             }
             .note {
                 font-size: 0.85em;

@@ -2,10 +2,10 @@ import { css } from 'lit';
 
 import { errorStyles, messageStyles } from './error-message.js';
 
-export const errorBorderColor = css`var(
+export const errorBorderColor = css`var(--nrwc-border-color-invalid, var(
     --red-ui-form-input-border-error-color,
     rgb(214, 97, 95)
-)`;
+))`;
 
 /**
  * Node-RED's form look for lib rows, so they line up with the plain `.form-row`
@@ -17,15 +17,18 @@ export const formRowStyles = css`
     :host {
         display: block;
         margin-bottom: 12px;
-        color: var(--red-ui-form-text-color, #555);
+        color: var(--nrwc-text-color, var(--red-ui-form-text-color, #555));
         font-family: var(
-            --red-ui-primary-font,
-            'Helvetica Neue',
-            Arial,
-            Helvetica,
-            sans-serif
+            --nrwc-font-family,
+            var(
+                --red-ui-primary-font,
+                'Helvetica Neue',
+                Arial,
+                Helvetica,
+                sans-serif
+            )
         );
-        font-size: var(--red-ui-primary-font-size, 14px);
+        font-size: var(--nrwc-font-size, var(--red-ui-primary-font-size, 14px));
         line-height: 20px;
     }
 
@@ -100,9 +103,16 @@ export const formRowStyles = css`
         height: 34px;
         margin: 0;
         padding: 6px;
-        border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+        border: 1px solid
+            var(
+                --nrwc-border-color,
+                var(--red-ui-form-input-border-color, #ccc)
+            );
         border-radius: 4px;
-        background: var(--red-ui-form-input-background, #fff);
+        background: var(
+            --nrwc-input-background,
+            var(--red-ui-form-input-background, #fff)
+        );
         color: inherit;
         font: inherit;
     }
@@ -115,8 +125,8 @@ export const formRowStyles = css`
     input:not([type='checkbox']):focus {
         outline: 0;
         border-color: var(
-            --red-ui-form-input-focus-color,
-            rgba(85, 150, 230, 0.8)
+            --nrwc-focus-ring-color,
+            var(--red-ui-form-input-focus-color, rgba(85, 150, 230, 0.8))
         );
     }
 
@@ -128,6 +138,6 @@ export const formRowStyles = css`
 
     .helper {
         ${messageStyles}
-        color: var(--red-ui-secondary-text-color, #888);
+        color: var(--nrwc-text-color-secondary, var(--red-ui-secondary-text-color, #888));
     }
 `;
