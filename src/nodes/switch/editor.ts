@@ -1,3 +1,7 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
+
+import type { NRCheckbox } from '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
@@ -87,7 +91,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('switch-outputs');
-        const enableInput = element<HTMLInputElement>('node-input-enableInput');
+        const enableInput = element<NRCheckbox>('node-input-enableInput');
         element<HTMLInputElement>('node-input-inputs').value =
             enableInput.checked ? '1' : '0';
     },

@@ -268,12 +268,22 @@ export const box = async (page: Page, selector: string) =>
 
 /** Each control starts where the name field does and is as tall. */
 export async function expectAligned(page: Page, selectors: string[]) {
-    const name = await box(page, '#node-input-name');
+    // Node-RED's input, or the one inside a lib row
+    const name = await box(
+        page,
+        ':is(input#node-input-name, #node-input-name input)',
+    );
     for (const selector of selectors) {
         const control = await box(page, selector);
         expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
         expect(control.height, selector).toBe(name.height);
     }
+}
+
+/** Picks an option of a lib select row by its text, as the user does. */
+export async function pickOption(page: Page, row: string, name: string) {
+    await page.locator(`${row} button`).click();
+    await page.locator(row).getByRole('option', { name, exact: true }).click();
 }
 
 /**

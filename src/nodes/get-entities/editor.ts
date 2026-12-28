@@ -1,9 +1,12 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRNumberField } from '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
@@ -72,7 +75,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         outputResultsCount: {
             value: 1,
             validate: function (v) {
-                const outputType = document.querySelector<HTMLSelectElement>(
+                const outputType = document.querySelector<NRSelectField>(
                     '#node-input-outputType',
                 );
                 if (outputType?.value === OutputType.Random) {
@@ -104,15 +107,12 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
             TypedInputTypes.Flow,
             TypedInputTypes.Global,
         ];
-        element<NRNumberField>('node-input-outputResultsCount').label = i18n(
-            'ha-get-entities.label.max_results',
-        );
 
         const showForOutputTypes = (row: string, ...types: OutputType[]) =>
             showRowsWhen(row, '#node-input-outputType', (type) =>
                 types.includes(type as OutputType),
             );
-        showForOutputTypes('#output_empty_results', OutputType.Array);
+        showForOutputTypes('#node-input-outputEmptyResults', OutputType.Array);
         showForOutputTypes(
             '#output_location',
             OutputType.Array,

@@ -1,3 +1,7 @@
+import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
+import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/HaAccordion/HaAccordion';
 import '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
@@ -143,14 +147,14 @@ const ConfigServerEditor: EditorNodeDef<
         );
         showRowsWhen('.addon', '#node-config-input-addon', Boolean);
         showRowsWhen(
-            '#heartbeatIntervalRow',
+            '#node-config-input-heartbeatInterval',
             '#node-config-input-heartbeat',
             Boolean,
         );
 
-        const timeFormat = element<HTMLSelectElement>(
+        const timeFormats = element(
             'node-config-input-statusTimeFormat',
-        );
+        ).querySelectorAll('option');
         onFieldChange<HTMLSelectElement>(
             '#node-config-input-statusHourCycle',
             ({ value }) => {
@@ -163,7 +167,7 @@ const ConfigServerEditor: EditorNodeDef<
                         value as DateTimeFormatOptions['hourCycle'];
                 }
                 // each format adds to the one before it
-                for (const option of timeFormat.options) {
+                for (const option of timeFormats) {
                     switch (option.value) {
                         case 'h:m:s':
                             options.second = 'numeric';

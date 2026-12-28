@@ -7,8 +7,25 @@
     "name": "",
     "value": "stored value",
     "valueType": "str",
+    "mode": "get",
+    "topic": "stored topic",
+    "initial": false,
     "x": 200,
     "y": 100,
+    "wires": [[]]
+  },
+  {
+    "id": "tray-check-kept",
+    "type": "tray-check",
+    "z": "flow-tray-check",
+    "name": "",
+    "value": "",
+    "valueType": "str",
+    "mode": "unknown-mode",
+    "topic": "invalid",
+    "initial": true,
+    "x": 200,
+    "y": 160,
     "wires": [[]]
   }
 ]

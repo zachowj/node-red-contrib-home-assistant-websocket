@@ -1,5 +1,18 @@
+.ha-device-event {
+    display: flex;
+    align-items: flex-start;
+
+    ha-ws-select-field {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
 #ha-device-event-icon {
-    // an id, to win over the row that would stretch it like a control
+    // centred on the select's control
+    display: flex;
+    align-items: center;
+    height: 34px;
     flex: none;
     margin-left: 6px;
 

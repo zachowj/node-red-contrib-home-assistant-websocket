@@ -2,6 +2,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import {
@@ -45,7 +46,7 @@ export function setupEntityValueRows({
         '#node-input-mode',
         (mode) => mode === ValueIntegrationMode.Set,
     );
-    onFieldChange<HTMLSelectElement>('#node-input-mode', (mode) => {
+    onFieldChange<NRSelectField>('#node-input-mode', (mode) => {
         element<HTMLInputElement>('node-input-inputs').value =
             mode.value === ValueIntegrationMode.Listen ? '0' : '1';
     });

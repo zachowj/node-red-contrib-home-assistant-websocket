@@ -1,0 +1,12 @@
+{
+  "tray-check": {
+    "label": {
+      "mode": "Mode",
+      "get": "Get",
+      "set": "Set",
+      "topic": "Topic",
+      "all_topics": "All topics",
+      "initial": "Output initially"
+    }
+  }
+}

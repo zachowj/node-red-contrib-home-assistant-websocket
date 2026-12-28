@@ -6,6 +6,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    pickOption,
     setCompanionVersion,
     test,
 } from './helpers/editor';
@@ -60,7 +61,7 @@ for (const node of NODES) {
         await expect(valueRow(editor)).toBeHidden();
         await expect(availableRow(editor)).toBeHidden();
 
-        await editor.locator('#node-input-mode').selectOption('set');
+        await pickOption(editor, '#node-input-mode', 'set value');
         await expect(valueRow(editor)).toBeVisible();
         await expect(availableRow(editor)).toBeVisible();
 
@@ -68,14 +69,14 @@ for (const node of NODES) {
         expect((await exportNode(editor, id)).inputs).toBe(1);
 
         await openNode(editor, id);
-        await editor.locator('#node-input-mode').selectOption('get');
+        await pickOption(editor, '#node-input-mode', 'get value');
         await expect(valueRow(editor)).toBeHidden();
         await expect(availableRow(editor)).toBeHidden();
         await done(editor);
         expect((await exportNode(editor, id)).inputs).toBe(1);
 
         await openNode(editor, id);
-        await editor.locator('#node-input-mode').selectOption('listen');
+        await pickOption(editor, '#node-input-mode', 'listen for changes');
         await done(editor);
         expect((await exportNode(editor, id)).inputs).toBe(0);
     });
@@ -83,6 +84,7 @@ for (const node of NODES) {
     test(`${node}: keeps the converted rows aligned`, async ({ editor }) => {
         await openNode(editor, `${node}-set`);
         await expectAligned(editor, [
+            '#node-input-mode button',
             '#node-input-value .typed-input-container',
             '#node-input-available .typed-input-container',
         ]);
@@ -92,7 +94,7 @@ for (const node of NODES) {
         await expectFullWidth(editor, `${node}-set`, '#value-row .group', [
             '#node-input-name',
             '#node-input-btn-entityConfig-add',
-            '#node-input-mode',
+            '#node-input-mode button',
         ]);
     });
 }

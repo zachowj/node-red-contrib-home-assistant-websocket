@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-import { done, exportNode, openNode, test } from './helpers/editor';
+import { done, exportNode, openNode, pickOption, test } from './helpers/editor';
 
 test('a response keeps the picked type through a change of mode', async ({
     editor,
@@ -13,11 +13,10 @@ test('a response keeps the picked type through a change of mode', async ({
 
     await response.locator('.type-select button').click();
     await response.locator('[role="option"][data-value="global"]').click();
-    const mode = editor.locator('#node-input-mode');
-    await mode.selectOption('trigger');
+    await pickOption(editor, '#node-input-mode', 'trigger');
     await expect(response).toBeHidden();
     await expect(editor.locator('ha-ws-editable-list#sentences')).toBeVisible();
-    await mode.selectOption('response');
+    await pickOption(editor, '#node-input-mode', 'response');
     await expect(response).toBeVisible();
     await expect(editor.locator('ha-ws-editable-list#sentences')).toBeHidden();
     await expect(response).toHaveJSProperty('type', 'global');
@@ -35,7 +34,7 @@ test('a trigger node saved from response mode has no input', async ({
 }) => {
     const id = 'sentence-response-str';
     await openNode(editor, id);
-    await editor.locator('#node-input-mode').selectOption('trigger');
+    await pickOption(editor, '#node-input-mode', 'trigger');
     await editor.locator('ha-ws-editable-list#sentences input').fill('Hello');
     await done(editor);
 
@@ -47,16 +46,15 @@ test('a trigger node saved from response mode has no input', async ({
 
 test('a dynamic response has a fallback and a timeout', async ({ editor }) => {
     await openNode(editor, 'sentence-dynamic');
-    const label = editor.locator('label[for="node-input-triggerResponse"]');
+    const label = editor.locator('#node-input-triggerResponse label');
     const timeout = editor.locator('#node-input-responseTimeout');
     await expect(label).toHaveText('Fallback Response');
     await expect(timeout).toBeVisible();
 
-    const type = editor.locator('#node-input-triggerResponseType');
-    await type.selectOption('fixed');
+    await pickOption(editor, '#node-input-triggerResponseType', 'fixed');
     await expect(label).toHaveText('Response');
     await expect(timeout).toBeHidden();
-    await type.selectOption('dynamic');
+    await pickOption(editor, '#node-input-triggerResponseType', 'dynamic');
     await expect(label).toHaveText('Fallback Response');
     await expect(timeout).toBeVisible();
 });

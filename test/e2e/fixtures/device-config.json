@@ -1,0 +1,12 @@
+[
+  {
+    "id": "device-config-round-trip",
+    "type": "ha-device-config",
+    "name": "Round-trip device",
+    "version": 0,
+    "hwVersion": "2.0",
+    "manufacturer": "Node-RED",
+    "model": "Model S",
+    "swVersion": "1.2.3"
+  }
+]

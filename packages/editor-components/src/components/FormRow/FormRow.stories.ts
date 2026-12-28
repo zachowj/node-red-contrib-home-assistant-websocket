@@ -2,13 +2,16 @@ import './NRTextField.js';
 import './NRCheckbox.js';
 import './NRCompoundField.js';
 import './NRNumberField.js';
+import './NRSelectField.js';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn } from 'storybook/test';
 
-import { host, retype, shadow } from '../../test-helpers/play.js';
+import { host, pick, retype, shadow } from '../../test-helpers/play.js';
+import type { NRSelect } from '../NRSelect/NRSelect.js';
 import type { NRCheckbox } from './NRCheckbox.js';
+import type { NRSelectField } from './NRSelectField.js';
 
 interface Args {
     label: string;
@@ -115,6 +118,55 @@ export const CheckboxWithError: Story = {
         await expect(shadow(el, 'input').getAttribute('aria-invalid')).toBe(
             'true',
         );
+    },
+};
+
+export const SelectField: Story = {
+    args: { label: 'Event type' },
+    render: (args) =>
+        html`<ha-ws-select-field
+            .label=${args.label}
+            .helper=${args.helper}
+            .error=${args.error}
+            .required=${args.required}
+            value="start"
+            @value-changed=${(e: CustomEvent) =>
+                args.onValueChanged?.(e.detail.value)}
+        >
+            <option value="start">Event start</option>
+            <option value="end">Event end</option>
+        </ha-ws-select-field>`,
+    play: async ({ args, canvasElement, userEvent }) => {
+        const el = host<NRSelectField>(canvasElement, 'ha-ws-select-field');
+        const select = shadow<NRSelect>(el, 'ha-ws-select');
+
+        await pick(userEvent, select, 'end');
+
+        await expect(el.value).toBe('end');
+        await expect(args.onValueChanged).toHaveBeenLastCalledWith('end');
+    },
+};
+
+export const SelectFieldWithUnknownValue: Story = {
+    args: { label: 'Event type', error: 'Pick one.' },
+    render: (args) =>
+        html`<ha-ws-select-field
+            .label=${args.label}
+            .error=${args.error}
+            value="paused"
+        >
+            <option value="start">Event start</option>
+        </ha-ws-select-field>`,
+    play: async ({ canvasElement }) => {
+        const el = host<NRSelectField>(canvasElement, 'ha-ws-select-field');
+        const select = shadow(el, 'ha-ws-select');
+
+        await expect(shadow(select, 'button').textContent?.trim()).toBe(
+            'paused',
+        );
+        await expect(
+            shadow(select, 'button').getAttribute('aria-invalid'),
+        ).toBe('true');
     },
 };
 

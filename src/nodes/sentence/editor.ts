@@ -1,8 +1,12 @@
+import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import type { NRTextField } from '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { html } from '@ha-websocket/editor-components/template';
@@ -141,17 +145,17 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         );
 
         showRowsWhen(
-            '#sentence-timeout-row',
+            '#node-input-responseTimeout',
             '#node-input-triggerResponseType',
             (type) => type === SentenceResponseType.Dynamic,
         );
-        const triggerResponseLabel = document.querySelector(
-            'label[for="node-input-triggerResponse"]',
-        )!;
+        const triggerResponse = element<NRTextField>(
+            'node-input-triggerResponse',
+        );
         onFieldChange<HTMLSelectElement>(
             '#node-input-triggerResponseType',
             ({ value }) => {
-                triggerResponseLabel.textContent = i18n(
+                triggerResponse.label = i18n(
                     value === SentenceResponseType.Fixed
                         ? 'ha-sentence.label.response'
                         : 'ha-sentence.label.fallback_response',

@@ -1,9 +1,9 @@
 <input type="hidden" id="node-input-version" />
 
-<div class="form-row ha-full-width">
-    <label for="node-input-name" data-i18n="ha-zone.label.name"></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-zone.label.name"
+></ha-ws-text-field>
 <div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-zone.label.server"></label>
     <input type="text" id="node-input-server" />
@@ -11,17 +11,17 @@
 <div class="form-row">
     <ha-ws-editable-list id="zone-entities"></ha-ws-editable-list>
 </div>
-<div class="form-row ha-full-width">
-    <label for="node-input-event" data-i18n="ha-zone.label.event"></label>
-    <select id="node-input-event">
-        <option value="enter" data-i18n="ha-zone.label.option.enter"></option>
-        <option value="leave" data-i18n="ha-zone.label.option.leave"></option>
-        <option
-            value="enter_leave"
-            data-i18n="ha-zone.label.option.enter_or_leave"
-        ></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-event"
+    data-i18n="[label]ha-zone.label.event"
+>
+    <option value="enter" data-i18n="ha-zone.label.option.enter"></option>
+    <option value="leave" data-i18n="ha-zone.label.option.leave"></option>
+    <option
+        value="enter_leave"
+        data-i18n="ha-zone.label.option.enter_or_leave"
+    ></option>
+</ha-ws-select-field>
 <div class="form-row">
     <ha-ws-editable-list id="zone-zones"></ha-ws-editable-list>
 </div>

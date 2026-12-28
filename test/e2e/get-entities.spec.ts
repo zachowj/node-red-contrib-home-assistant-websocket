@@ -6,6 +6,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    pickOption,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -39,9 +40,9 @@ test('get entities saves edited and added rules and the result count', async ({
         .nth(1)
         .locator('input')
         .fill('Downstairs');
-    await editor.locator('#node-input-outputType').selectOption('split');
+    await pickOption(editor, '#node-input-outputType', 'split');
     await expect(editor.locator('#output_location')).toBeHidden();
-    await editor.locator('#node-input-outputType').selectOption('random');
+    await pickOption(editor, '#node-input-outputType', 'random');
     await expect(
         editor.locator('#node-input-outputResultsCount'),
     ).toBeVisible();
@@ -148,7 +149,7 @@ test('get entities property suggestions follow the server', async ({
 test('get entities shows the rows of each output type', async ({ editor }) => {
     await openNode(editor, 'get-entities-default');
     const rows = {
-        empty: editor.locator('#output_empty_results'),
+        empty: editor.locator('#node-input-outputEmptyResults'),
         count: editor.locator('#node-input-outputResultsCount'),
         location: editor.locator('#output_location'),
     };
@@ -158,7 +159,7 @@ test('get entities shows the rows of each output type', async ({ editor }) => {
         ['random', ['count', 'location']],
         ['split', []],
     ] as const) {
-        await editor.locator('#node-input-outputType').selectOption(type);
+        await pickOption(editor, '#node-input-outputType', type);
         for (const [name, row] of Object.entries(rows)) {
             await expect(row, `${type}: ${name}`).toBeVisible({
                 visible: (shown as readonly string[]).includes(name),

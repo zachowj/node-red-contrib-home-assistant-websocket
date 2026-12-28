@@ -16,10 +16,10 @@
 </div>
 
 <!-- Name -->
-<div class="form-row ha-full-width">
-    <label for="node-input-name" data-i18n="trigger-state.label.name"></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]trigger-state.label.name"
+></ha-ws-text-field>
 
 <!-- Server -->
 <div class="form-row ha-full-width">
@@ -33,26 +33,23 @@
 <ha-ws-target-list id="entity-list"></ha-ws-target-list>
 
 <!-- State Type -->
-<div class="form-row ha-full-width">
-    <label
-        for="node-input-stateType"
-        data-i18n="trigger-state.label.state_type"
-    ></label>
-    <select id="node-input-stateType">
-        <option
-            value="str"
-            data-i18n="trigger-state.label.state_type_option.string"
-        ></option>
-        <option
-            value="num"
-            data-i18n="trigger-state.label.state_type_option.number"
-        ></option>
-        <option
-            value="habool"
-            data-i18n="trigger-state.label.state_type_option.boolean"
-        ></option>
-    </select>
-</div>
+<ha-ws-select-field
+    id="node-input-stateType"
+    data-i18n="[label]trigger-state.label.state_type"
+>
+    <option
+        value="str"
+        data-i18n="trigger-state.label.state_type_option.string"
+    ></option>
+    <option
+        value="num"
+        data-i18n="trigger-state.label.state_type_option.number"
+    ></option>
+    <option
+        value="habool"
+        data-i18n="trigger-state.label.state_type_option.boolean"
+    ></option>
+</ha-ws-select-field>
 
 <!-- Constraints List -->
 <div class="form-row ha-full-width">
@@ -64,29 +61,23 @@
     <ha-ws-editable-list id="output-list"></ha-ws-editable-list>
 </div>
 
-<div class="form-row checkbox-option-left">
-    <input type="checkbox" id="node-input-outputInitially" />
-    <label
-        for="node-input-outputInitially"
-        data-i18n="trigger-state.label.output_on_connect"
-    ></label>
-</div>
+<ha-ws-checkbox
+    type="checkbox"
+    id="node-input-outputInitially"
+    data-i18n="[label]trigger-state.label.output_on_connect"
+></ha-ws-checkbox>
 
-<div class="form-row checkbox-option-left">
-    <input type="checkbox" id="node-input-enableInput" />
-    <label
-        for="node-input-enableInput"
-        data-i18n="trigger-state.label.enable_input"
-    ></label>
-</div>
+<ha-ws-checkbox
+    type="checkbox"
+    id="node-input-enableInput"
+    data-i18n="[label]trigger-state.label.enable_input"
+></ha-ws-checkbox>
 
-<div class="form-row checkbox-option-left">
-    <input type="checkbox" id="node-input-debugEnabled" />
-    <label
-        for="node-input-debugEnabled"
-        data-i18n="trigger-state.label.show_debug"
-    ></label>
-</div>
+<ha-ws-checkbox
+    type="checkbox"
+    id="node-input-debugEnabled"
+    data-i18n="[label]trigger-state.label.show_debug"
+></ha-ws-checkbox>
 
 <div class="form-row ha-full-width" id="exposed-as-row">
     <label

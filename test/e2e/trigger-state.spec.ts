@@ -61,7 +61,9 @@ test('the input follows its checkbox', async ({ editor }) => {
         [false, 0],
     ] as const) {
         await openNode(editor, id);
-        await editor.locator('#node-input-enableInput').setChecked(checked);
+        await editor
+            .locator('#node-input-enableInput input')
+            .setChecked(checked);
         await done(editor);
         expect((await exportNode(editor, id)).inputs).toBe(inputs);
     }

@@ -2,34 +2,6 @@
 
 .home-assistant {
     .form-row {
-        &.checkbox-option {
-            input {
-                margin-left: 105px;
-                margin-right: 5px;
-                display: inline-block;
-                width: auto;
-                vertical-align: top;
-            }
-
-            label {
-                width: auto;
-            }
-        }
-
-        &.checkbox-option-left {
-            input {
-                display: inline-block;
-                margin-right: 5px;
-                width: auto;
-                vertical-align: top;
-            }
-
-            label {
-                width: auto;
-                margin-right: 20px;
-            }
-        }
-
         // In an editor moved to the lib components, a row Node-RED draws is as
         // wide as theirs: the control takes what the label leaves
         &.ha-full-width {
@@ -48,9 +20,14 @@
                 min-width: 0;
             }
         }
+    }
 
-        > select {
-            width: 70%;
+    // Checkbox rows that belong to the row or heading above them
+    .ha-checkbox-group {
+        margin: 0 0 12px 20px;
+
+        ha-ws-checkbox {
+            margin-bottom: 4px;
         }
     }
 

@@ -7,9 +7,25 @@
         <label>Value</label>
         <ha-ws-typed-input id="tray-check-input"></ha-ws-typed-input>
     </div>
-    <!-- Lib rows between plain rows, to check that they line up -->
-    <ha-ws-text-field id="tray-check-text"></ha-ws-text-field>
-    <ha-ws-checkbox id="tray-check-checkbox"></ha-ws-checkbox>
+    <!-- Lib rows between plain rows, to check that they line up. Node-RED
+         fills and saves these by id, and translates their labels. -->
+    <ha-ws-select-field
+        id="node-input-mode"
+        data-i18n="[label]tray-check.label.mode"
+    >
+        <option value="get" data-i18n="tray-check.label.get"></option>
+        <option value="set" data-i18n="tray-check.label.set"></option>
+        <option value="invalid">Invalid</option>
+    </ha-ws-select-field>
+    <ha-ws-text-field
+        id="node-input-topic"
+        data-i18n="[label]tray-check.label.topic;[placeholder]tray-check.label.all_topics"
+    ></ha-ws-text-field>
+    <ha-ws-checkbox
+        type="checkbox"
+        id="node-input-initial"
+        data-i18n="[label]tray-check.label.initial"
+    ></ha-ws-checkbox>
     <ha-ws-compound-field id="tray-check-compound">
         <input type="text" aria-label="Duration" />
         <select aria-label="Units">

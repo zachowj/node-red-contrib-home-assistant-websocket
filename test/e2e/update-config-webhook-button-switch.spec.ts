@@ -77,7 +77,7 @@ test('switch: shows the outputs only when it sends on changes', async ({
     await openNode(editor, 'switch-default');
     await expect(outputs(editor)).toBeHidden();
 
-    await editor.locator('#node-input-outputOnStateChange').check();
+    await editor.locator('#node-input-outputOnStateChange input').check();
     await expect(outputs(editor)).toBeVisible();
 });
 
@@ -172,8 +172,8 @@ test('webhook: refresh gives a new id', async ({ editor }) => {
 
 test('webhook: marks the methods until one is picked', async ({ editor }) => {
     await openNode(editor, 'webhook-default');
-    const post = editor.locator('#node-input-method_post');
-    const put = editor.locator('#node-input-method_put');
+    const post = editor.locator('#node-input-method_post input');
+    const put = editor.locator('#node-input-method_put input');
     const marked = editor.locator(
         'div.input-error:has(#node-input-method_post)',
     );
@@ -183,7 +183,7 @@ test('webhook: marks the methods until one is picked', async ({ editor }) => {
     await put.uncheck();
     await expect(marked).toHaveCount(1);
 
-    await editor.locator('#node-input-method_get').check();
+    await editor.locator('#node-input-method_get input').check();
     await post.check();
     await expect(marked).toHaveCount(0);
 });

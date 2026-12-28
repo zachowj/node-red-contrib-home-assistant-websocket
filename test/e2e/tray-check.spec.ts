@@ -38,21 +38,23 @@ test('lines lib rows up with the plain Node-RED rows', async ({ editor }) => {
         (await editor.locator(selector).boundingBox())!;
     const name = await box('#node-input-name');
     const nameLabel = await box('label[for="node-input-name"]');
-    const text = await box('#tray-check-text input');
-    const textLabel = await box('#tray-check-text label');
+    const text = await box('#node-input-topic input');
+    const textLabel = await box('#node-input-topic label');
+    const select = await box('#node-input-mode button');
     const group = await box('#tray-check-compound .group');
     const after = await box('#tray-check-after');
 
     expect(textLabel.x).toBeCloseTo(nameLabel.x, 0);
     // lib controls start where the plain ones do, and take the rest of the row
     const form = await box('#dialog-form .form-row >> nth=0');
-    for (const control of [text, group]) {
+    for (const control of [text, select, group]) {
         expect(Math.abs(control.x - name.x)).toBeLessThanOrEqual(1);
         expect(
             Math.abs(control.x + control.width - (form.x + form.width)),
         ).toBeLessThanOrEqual(1);
     }
     expect(text.height).toBe(name.height);
+    expect(select.height).toBe(name.height);
     const units = await box('#tray-check-compound select');
     expect(units.height).toBe(name.height);
     expect(units.y).toBe(group.y);
@@ -73,13 +75,90 @@ test('spaces lib rows like the plain Node-RED rows', async ({ editor }) => {
 
     expect(pitch).toBe(46);
     expect(
-        (await top('#tray-check-checkbox')) -
-            (await top('#tray-check-text input')),
+        (await top('#node-input-topic input')) -
+            (await top('#node-input-mode button')),
+    ).toBeCloseTo(pitch, 0);
+    expect(
+        (await top('#node-input-initial')) -
+            (await top('#node-input-topic input')),
     ).toBeCloseTo(pitch, 0);
     expect(
         (await top('#tray-check-after')) -
             (await top('#tray-check-compound .group')),
     ).toBeCloseTo(pitch, 0);
+});
+
+test('fills lib rows by id, and saves what the user changes', async ({
+    editor,
+}) => {
+    const mode = editor.locator('#node-input-mode button');
+    const topic = editor.locator('#node-input-topic input');
+    const initial = editor.locator('#node-input-initial input');
+    await expect(mode).toHaveText('Get');
+    await expect(topic).toHaveValue('stored topic');
+    await expect(initial).not.toBeChecked();
+
+    await mode.click();
+    await editor.getByRole('option', { name: 'Set' }).click();
+    await topic.fill('typed topic');
+    await initial.check();
+    await editor.locator('#node-dialog-ok').click();
+    await expectTrayClosed(editor);
+
+    expect(await exportNode(editor, NODE_ID)).toMatchObject({
+        mode: 'set',
+        topic: 'typed topic',
+        initial: true,
+    });
+});
+
+test('takes lib row labels and placeholders from data-i18n', async ({
+    editor,
+}) => {
+    await expect(editor.locator('#node-input-mode label')).toHaveText('Mode');
+    await expect(editor.locator('#node-input-topic label')).toHaveText('Topic');
+    await expect(editor.locator('#node-input-initial label')).toHaveText(
+        'Output initially',
+    );
+    await expect(editor.locator('#node-input-topic input')).toHaveAttribute(
+        'placeholder',
+        'All topics',
+    );
+});
+
+test("shows Node-RED's invalid mark on lib rows", async ({ editor }) => {
+    const error = 'rgb(214, 97, 95)';
+    const mode = editor.locator('#node-input-mode button');
+    const topic = editor.locator('#node-input-topic input');
+    const initial = editor.locator('#node-input-initial input');
+    const marked = async (row: string, shown: boolean) => {
+        await expect(editor.locator(row)).toHaveClass(
+            shown ? /input-error/ : /^(?!.*input-error)/,
+        );
+    };
+
+    await mode.click();
+    await editor.getByRole('option', { name: 'Invalid' }).click();
+    await marked('#node-input-mode', true);
+    await expect(mode).toHaveCSS('border-top-color', error);
+
+    await topic.fill('invalid');
+    // Node-RED revalidates on `change`, which the input fires as it is left
+    await topic.blur();
+    await marked('#node-input-topic', true);
+    await expect(topic).toHaveCSS('border-top-color', error);
+    await topic.fill('valid');
+    // Node-RED revalidates on `change`, which the input fires as it is left
+    await topic.blur();
+    await marked('#node-input-topic', false);
+    await expect(topic).not.toHaveCSS('border-top-color', error);
+
+    await initial.check();
+    await marked('#node-input-initial', true);
+    await expect(initial).toHaveCSS('outline-color', error);
+    await initial.uncheck();
+    await marked('#node-input-initial', false);
+    await expect(initial).not.toHaveCSS('outline-color', error);
 });
 
 test('shows and hides plain and lib rows with a field', async ({ editor }) => {

@@ -1,3 +1,5 @@
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
+
 import {
     EntityType,
     NodeType,
@@ -5,6 +7,7 @@ import {
     ValueIntegrationMode,
 } from '../const';
 import { element } from './element';
+import { onFieldChange, showRowsWhen } from './node-red/fields';
 import { setOutputTypes } from './output-properties-row';
 
 /** The `defaults` of the mode settings of a sensor or binary sensor node */
@@ -28,27 +31,27 @@ export const sensorModeDefaults = {
  * input. `exposenode` shows the expose-as row.
  */
 export function setupSensorModeRows(outputsId: string): void {
-    const mode = element<HTMLSelectElement>('node-input-mode');
-    const update = () => {
-        const isSet = mode.value === ValueIntegrationMode.Set;
-        for (const row of document.querySelectorAll<HTMLElement>(
-            '.ha-sensor-set-only',
-        )) {
-            row.style.display = isSet ? '' : 'none';
-        }
-        element<HTMLInputElement>('node-input-inputs').value =
-            mode.value === ValueIntegrationMode.Listen ? '0' : '1';
-        setOutputTypes(
-            outputsId,
-            isSet
-                ? ['sentData']
-                : [
-                      TypedInputTypes.Value,
-                      TypedInputTypes.PreviousValue,
-                      TypedInputTypes.Attributes,
-                  ],
-        );
-    };
-    mode.addEventListener('change', update);
-    update();
+    showRowsWhen(
+        '.ha-sensor-set-only',
+        '#node-input-mode',
+        (mode) => mode === ValueIntegrationMode.Set,
+    );
+    onFieldChange<NRSelectField>(
+        '#node-input-mode',
+        (mode) => {
+            element<HTMLInputElement>('node-input-inputs').value =
+                mode.value === ValueIntegrationMode.Listen ? '0' : '1';
+            setOutputTypes(
+                outputsId,
+                mode.value === ValueIntegrationMode.Set
+                    ? ['sentData']
+                    : [
+                          TypedInputTypes.Value,
+                          TypedInputTypes.PreviousValue,
+                          TypedInputTypes.Attributes,
+                      ],
+            );
+        },
+        { immediate: true },
+    );
 }

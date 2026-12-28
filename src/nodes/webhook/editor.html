@@ -1,10 +1,10 @@
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
-<div class="form-row ha-full-width">
-    <label for="node-input-name" data-i18n="ha-webhook.label.name"></label>
-    <input type="text" id="node-input-name" />
-</div>
+<ha-ws-text-field
+    id="node-input-name"
+    data-i18n="[label]ha-webhook.label.name"
+></ha-ws-text-field>
 
 <div class="form-row ha-full-width">
     <label for="node-input-server" data-i18n="ha-webhook.label.server"></label>
@@ -24,36 +24,33 @@
     </div>
 </div>
 
-<div class="form-row">
-    <p data-i18n="ha-webhook.label.allowed_methods"></p>
-    <ul class="ha-ignore-state">
-        <li>
-            <input type="checkbox" id="node-input-method_post" />
-            <label
-                for="node-input-method_post"
-                data-i18n="ha-webhook.label.post"
-            >
-            </label>
-        </li>
-        <li>
-            <input type="checkbox" id="node-input-method_put" />
-            <label for="node-input-method_put" data-i18n="ha-webhook.label.put">
-            </label>
-        </li>
-        <li>
-            <input type="checkbox" id="node-input-method_get" />
-            <label for="node-input-method_get" data-i18n="ha-webhook.label.get">
-            </label>
-        </li>
-        <li>
-            <input type="checkbox" id="node-input-method_head" />
-            <label
-                for="node-input-method_head"
-                data-i18n="ha-webhook.label.head"
-            >
-            </label>
-        </li>
-    </ul>
+<div class="form-row" role="group" aria-labelledby="allowed-methods-label">
+    <p
+        id="allowed-methods-label"
+        data-i18n="ha-webhook.label.allowed_methods"
+    ></p>
+    <div class="ha-checkbox-group">
+        <ha-ws-checkbox
+            type="checkbox"
+            id="node-input-method_post"
+            data-i18n="[label]ha-webhook.label.post"
+        ></ha-ws-checkbox>
+        <ha-ws-checkbox
+            type="checkbox"
+            id="node-input-method_put"
+            data-i18n="[label]ha-webhook.label.put"
+        ></ha-ws-checkbox>
+        <ha-ws-checkbox
+            type="checkbox"
+            id="node-input-method_get"
+            data-i18n="[label]ha-webhook.label.get"
+        ></ha-ws-checkbox>
+        <ha-ws-checkbox
+            type="checkbox"
+            id="node-input-method_head"
+            data-i18n="[label]ha-webhook.label.head"
+        ></ha-ws-checkbox>
+    </div>
 </div>
 
 <div class="form-row">

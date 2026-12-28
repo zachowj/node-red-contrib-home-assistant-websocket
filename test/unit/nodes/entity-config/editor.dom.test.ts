@@ -30,7 +30,7 @@ function setupDialog() {
         <select id="node-config-input-server"><option value="server1"></option></select>
         <select id="node-config-input-deviceConfig"><option value="x"></option></select>
         <ha-ws-entity-config-form id="ha-entity-config-form"></ha-ws-entity-config-form>
-        <div id="resend-row"></div>`;
+        <div id="node-config-input-resend"></div>`;
 }
 
 const form = () => document.querySelector<Form>('ha-ws-entity-config-form')!;
@@ -135,7 +135,8 @@ describe('entity config editor', () => {
     });
 
     it('shows the resend row for a sensor only', async () => {
-        const resend = () => document.getElementById('resend-row')!;
+        const resend = () =>
+            document.getElementById('node-config-input-resend')!;
         await openEditor([]);
         expect(resend().style.display).toBe('none');
 

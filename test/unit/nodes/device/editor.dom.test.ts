@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type { HaDeviceFields } from '@ha-websocket/editor-components/components/HaDeviceFields/HaDeviceFields';
 import jQuery from 'jquery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -64,16 +65,13 @@ function deviceHtml() {
         <div id="dialog-form">
             <input type="text" id="node-input-name" />
             <div class="form-row"><input type="text" id="node-input-server" /></div>
-            <select id="node-input-deviceType">
+            <ha-ws-select-field id="node-input-deviceType">
                 <option value="trigger">trigger</option>
                 <option value="action">action</option>
-            </select>
+            </ha-ws-select-field>
             <ha-ws-device-selector id="ha-device"></ha-ws-device-selector>
-            <div class="form-row">
-                <label for="event">trigger</label>
-                <select id="event" disabled></select>
-                <span id="ha-device-event-icon"></span>
-            </div>
+            <ha-ws-select-field id="event" disabled></ha-ws-select-field>
+            <span id="ha-device-event-icon"></span>
             <ha-ws-device-fields id="ha-device-fields"></ha-ws-device-fields>
             <input type="text" id="node-input-exposeAsEntityConfig" />
             <ha-ws-output-properties id="device-outputs"></ha-ws-output-properties>
@@ -120,7 +118,12 @@ async function openEditDialog(node: Record<string, any>) {
 const key = (id: string) =>
     `node-red-contrib-home-assistant-websocket/all:${id}`;
 
-const eventSelect = () => document.getElementById('event') as HTMLSelectElement;
+const eventSelect = () => document.getElementById('event') as NRSelectField;
+
+const eventOptions = () => [...eventSelect().querySelectorAll('option')];
+
+const selectedText = () =>
+    eventOptions().find((option) => option.value === eventSelect().value)?.text;
 
 const extraFields = () =>
     document.getElementById('ha-device-fields') as HaDeviceFields;
@@ -246,9 +249,7 @@ describe('device editor', () => {
             await openEditDialog(savedNode());
             await loaded();
 
-            expect(eventSelect().selectedOptions[0].text).toBe(
-                'Held "turn_off"',
-            );
+            expect(selectedText()).toBe('Held "turn_off"');
             expect(
                 document.querySelector('#ha-device-event-icon path'),
             ).not.toBeNull();
@@ -413,9 +414,7 @@ describe('device editor', () => {
             jQuery('#node-input-deviceType').val('action').trigger('change');
             await flush();
 
-            expect([...eventSelect().options].map((o) => o.text)).toEqual([
-                'toggle',
-            ]);
+            expect(eventOptions().map((o) => o.text)).toEqual(['toggle']);
             expect(extraFields().fields).toEqual([]);
         });
     });
