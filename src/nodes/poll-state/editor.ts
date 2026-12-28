@@ -12,7 +12,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -28,6 +27,7 @@ import {
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
@@ -110,7 +110,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
                     valueType: 'triggerId',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
 
         // deprecated

@@ -8,7 +8,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TAGS_ALL } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -17,6 +16,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
@@ -85,7 +85,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
                     valueType: 'triggerId',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
 
         // deprecated but still needed for imports of old flows

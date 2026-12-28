@@ -5,7 +5,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
-import * as haOutputs from '../../../editor/components/output-properties';
 import * as haData from '../../../editor/data';
 import { element } from '../../../editor/element';
 import * as exposeNode from '../../../editor/exposenode';
@@ -17,6 +16,7 @@ import {
     getOutputProperties,
     setOutputProperties,
     setOutputTypes,
+    validateOutputProperties,
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
@@ -156,7 +156,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         capabilities: { value: [], validate: validateCapabilities },
         outputProperties: {
             value: defaultOutputProperties,
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
 
         // deprecated but still needed for migration

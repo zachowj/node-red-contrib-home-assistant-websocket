@@ -8,7 +8,6 @@ import {
     TypedInputTypes,
     ValueIntegrationMode,
 } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { setupEntityValueRows } from '../../editor/entity-value-rows';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -16,6 +15,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -95,7 +95,7 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
                     valueType: TypedInputTypes.PreviousValue,
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
     },
     oneditprepare: function () {

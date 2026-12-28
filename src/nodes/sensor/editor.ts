@@ -19,7 +19,6 @@ import {
     NodeType,
     ValueIntegrationMode,
 } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -28,6 +27,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import {
     sensorModeDefaults,
@@ -133,7 +133,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
         inputOverride: { value: 'block' },
         outputProperties: {
             value: [],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
     },
     oneditprepare: function () {

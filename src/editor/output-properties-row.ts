@@ -36,3 +36,12 @@ export function setOutputProperties(
 export function getOutputProperties(id: string): OutputProperty[] {
     return row(id).value;
 }
+
+/** For the `outputProperties` default of a node: every row names a property. */
+export function validateOutputProperties(value: string): boolean {
+    return (
+        value === undefined ||
+        (Array.isArray(value) &&
+            !value.some((output: OutputProperty) => !output.property))
+    );
+}

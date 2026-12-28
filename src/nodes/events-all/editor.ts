@@ -7,7 +7,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -16,6 +15,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -76,7 +76,7 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
                     valueType: 'jsonata',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
 
         // Deprecated

@@ -20,7 +20,6 @@ import {
     NodeType,
     TypedInputTypes,
 } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import {
     getEntityTargets,
@@ -39,6 +38,7 @@ import {
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
@@ -205,7 +205,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
                     valueType: 'triggerId',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
 
         // deprecated but needed for migration

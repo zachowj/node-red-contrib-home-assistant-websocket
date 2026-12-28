@@ -2,12 +2,12 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -62,7 +62,7 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
                     valueType: 'entityState',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
     },
     oneditprepare: function () {

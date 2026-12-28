@@ -6,7 +6,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -15,6 +14,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
@@ -86,7 +86,7 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
                     valueType: TypedInputTypes.TriggerId,
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
     },
     oneditprepare: function () {
