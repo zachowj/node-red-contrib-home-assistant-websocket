@@ -117,6 +117,24 @@ test('sentence list adds, removes, and drops empty rows on save', async ({
     });
 });
 
+test('the tag tray warns while Home Assistant has no tags', async ({
+    editor,
+}) => {
+    let tags: object[] = [];
+    await editor.route('**/homeassistant/tags/**', (route) =>
+        route.fulfill({ json: tags }),
+    );
+    await openNode(editor, 'tag-lists');
+    const alert = editor.locator('#no-tags-found');
+    await expect(alert).toBeVisible();
+    // the lib's banner is a block, so it spans the form
+    await expect(alert).toHaveCSS('display', 'block');
+
+    tags = [{ id: 'tag-evening', name: 'Evening', tag_id: 'tag-evening' }];
+    await editor.locator('#ha-tag-update-tag-list').click();
+    await expect(alert).toBeHidden();
+});
+
 test('tag lists keep refresh in the header and clean values on save', async ({
     editor,
 }) => {

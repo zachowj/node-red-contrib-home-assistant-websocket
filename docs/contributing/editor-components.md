@@ -1,9 +1,9 @@
 # Converting a node editor to lib components
 
-Node editors are moving from jQuery widgets to the Lit components in
-`packages/editor-components`, one node at a time. These are the steps for one
-node, or a few small nodes with the same widgets. `events-calendar` was the
-first and is the example to copy.
+Node editors build their widgets from the Lit components in
+`packages/editor-components`. These are the steps to move a node's rows onto
+them, for one node or a few small nodes with the same widgets.
+`events-calendar` was the first and is the example to copy.
 
 The one rule: opening a node and pressing Done changes nothing in its stored
 config. No new config shape and no new migration.
@@ -81,7 +81,7 @@ Stored values stay as they are.
 ### Field changes and requests
 
 Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.
-Use its functions for what the DOM can't do:
+Elsewhere use the DOM. Use that folder's functions for what the DOM can't do:
 
 - `showRowsWhen(rows, field, test)` shows rows while `test` passes for the
   field's value, or for its checked state if it is a checkbox. It works on plain
@@ -98,9 +98,6 @@ showRowsWhen(
   (checked) => checked === true,
 );
 ```
-
-When the node's editor no longer uses jQuery, take its file off the allowlist in
-`eslint.config.mjs`.
 
 ### Dialogs
 
@@ -143,12 +140,10 @@ In an e2e test, find it with `libDialog(page, title)`.
 
 ## 3. Delete what has no users left
 
-- the `typedInput`, `editableList` and jQuery `autocomplete` calls of the node
 - the `data-i18n` label rows the lib rows replace
 - the node's own `.scss` rules for the old widgets
-- when this was the last user of a shared jQuery component (such as
-  output-properties) or of one of its modes (such as an autocomplete type in
-  `src/editor/data.ts`): the component or mode, and its jsdom tests
+- when this was the last user of shared editor code or of one of its modes
+  (such as a list type in `src/editor/data.ts`): the code or mode, and its tests
 
 `src/editor/output-properties-row.ts` has `validateOutputProperties`, which the
 node's `defaults` keep using.

@@ -2,7 +2,7 @@ import { EditorRED } from 'node-red';
 
 declare const RED: EditorRED;
 
-export interface SidebarTab {
+interface SidebarTab {
     id: string;
     name: string;
     content: HTMLElement;
