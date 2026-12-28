@@ -16,13 +16,6 @@ const migrationsPackageMessage =
 const jqueryMessage =
     'Use the DOM, a lib component or a function of src/editor/node-red/ instead of jQuery.';
 
-// Editor files that still use jQuery. Take a file off when it is converted, and
-// add none.
-const jqueryAllowlist = [
-    'src/editor/utils.ts',
-    'src/nodes/tag/editor.ts',
-];
-
 export default defineConfig([
     globalIgnores([
         '**/.*',
@@ -145,7 +138,7 @@ export default defineConfig([
             'src/nodes/**/editor.ts',
             'src/nodes/**/editor/**/*.ts',
         ],
-        ignores: ['src/editor/node-red/**', ...jqueryAllowlist],
+        ignores: ['src/editor/node-red/**'],
         rules: {
             'no-restricted-globals': [
                 'error',

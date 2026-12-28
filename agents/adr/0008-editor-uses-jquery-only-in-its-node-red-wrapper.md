@@ -19,5 +19,5 @@ This supersedes [ADR 0003](0003-new-editor-code-avoids-jquery.md), which kept ex
 
 ## Consequences
 
-- During the conversion the lint rule has an allowlist of files, which only shrinks.
+- The lint rule has no exceptions outside that folder.
 - Fields that Node-RED binds are watched with `onFieldChange`, not `addEventListener`, which misses the changes Node-RED triggers.

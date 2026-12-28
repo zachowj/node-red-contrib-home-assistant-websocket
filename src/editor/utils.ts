@@ -38,7 +38,3 @@ export function compareVersion(required: string, current: string) {
 export function deepFind(p: string, o: any) {
     return p.split('.').reduce((a, v) => a[v], o);
 }
-
-export function isjQuery(obj: any) {
-    return obj && (obj instanceof jQuery || obj.constructor.prototype.jquery);
-}

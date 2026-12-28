@@ -1,23 +1,5 @@
 @use 'variables';
 
-#version-update {
-    padding: 0.5em;
-    margin-bottom: 1em;
-
-    p {
-        margin: 0;
-    }
-
-    strong {
-        padding-right: 5px;
-    }
-
-    a,
-    a:hover {
-        color: variables.$primary-text-color;
-    }
-}
-
 .home-assistant {
     .form-row {
         &.checkbox-option {
@@ -67,63 +49,24 @@
             }
         }
 
-        &.add-spacer {
-            border-bottom: 1px solid variables.$primary-text-color;
-        }
-
         > select {
             width: 70%;
         }
-
-        .ha-multi-item-row {
-            display: inline-flex;
-            gap: 10px;
-            width: 70%;
-
-            select {
-                width: auto;
-            }
-
-            .red-ui-typedInput-container {
-                flex: 1;
-                width: auto;
-            }
-        }
     }
 
-    .editable-list-row {
-        margin-bottom: 4px;
-    }
-
-    li span.property-type {
-        font-family: 'Helvetica Neue', Arial, Helvetica, sans-serif;
-        color: variables.$primary-text-color;
-        font-style: italic;
-        font-size: 11px;
-        float: right;
-    }
-
-    .ha-alert-box {
+    // Information, not an error: a node that stays available but is not the
+    // recommended choice any more
+    .ha-legacy-box {
         // the tray opens as wide as its content, so a long message would
         // widen it rather than wrap
         contain: inline-size;
         padding: 10px;
         margin-bottom: 10px;
         border-radius: 4px;
-    }
-
-    // Information, not an error: a node that stays available but is not the
-    // recommended choice any more
-    .ha-legacy-box {
-        @extend .ha-alert-box;
         color: variables.$primary-text-color;
         background-color: variables.$legacy-background-color;
         border: 1px solid variables.$legacy-border-color;
     }
-}
-
-#output-list input {
-    width: 62%;
 }
 
 .ha-node-label-legacy {
@@ -183,33 +126,6 @@
     }
 }
 
-.home-assisant-badge {
-    display: inline-block;
-    font-size: 12px;
-    height: 16px;
-    line-height: 16px;
-    border-radius: 3px;
-    padding: 0 6px;
-    color: #fff;
-    background-color: #42b983;
-
-    &.tip,
-    &.green {
-        background-color: #42b983;
-    }
-    &.error {
-        background-color: #da5961;
-    }
-    &.warning,
-    &.warn,
-    &.yellow {
-        background-color: #e7c000;
-    }
-    & + & {
-        margin-left: 5px;
-    }
-}
-
 #upgrade-ha-node {
     padding: 4px 12px;
     background: variables.$home-assistant-color;
@@ -220,16 +136,6 @@
     text-decoration: none;
     margin: 0;
     border: 0;
-}
-
-.ui-autocomplete {
-    .ui-menu-item-wrapper {
-        .sublabel {
-            color: variables.$secondary-text-color;
-            font-size: smaller;
-            margin: 4px 0;
-        }
-    }
 }
 
 // The sidebar tab's icon, where Node-RED takes a class and not an image

@@ -6,7 +6,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 
 ## Editor (browser) code
 
-- **Use the DOM and the lib components** (`packages/editor-components`), and jQuery only in `src/editor/node-red/`. That folder has a function for each thing Node-RED offers only through jQuery: `onFieldChange` and `showRowsWhen` for fields Node-RED fills (`addEventListener` misses the changes it triggers), `adminGet`, `adminGetText` and `adminPost` for admin API requests (`fetch` misses the auth token), and `addSidebarTab`. They take and return plain elements, values and promises. ESLint enforces this, with an allowlist in `eslint.config.mjs` of files not converted yet. In those, a small change inside a jQuery function can follow its style, and new functions don't use jQuery. Take a file off the list in the commit that converts it, and add none. ([ADR 0008](agents/adr/0008-editor-uses-jquery-only-in-its-node-red-wrapper.md))
+- **Use the DOM and the lib components** (`packages/editor-components`), and jQuery only in `src/editor/node-red/`. That folder has a function for each thing Node-RED offers only through jQuery: `onFieldChange` and `showRowsWhen` for fields Node-RED fills (`addEventListener` misses the changes it triggers), `adminGet`, `adminGetText` and `adminPost` for admin API requests (`fetch` misses the auth token), and `addSidebarTab`. They take and return plain elements, values and promises. ESLint enforces this. ([ADR 0008](agents/adr/0008-editor-uses-jquery-only-in-its-node-red-wrapper.md))
 - **Get Home Assistant data only through an allowlisted admin route or a `homeassistant/<type>/<serverId>` comms topic.** Which routes this covers is set out in the ADR's [Scope](agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md#scope) section. ([ADR 0001](agents/adr/0001-editor-home-assistant-data-through-allowlisted-routes.md))
 - **Put text from Home Assistant or from the user into the page with `textContent`, attributes or Lit templates**, and encode it with `encodeURIComponent` when it goes into a URL. Applies to new and changed code that builds DOM, including names and keys that come from integrations.
 - **Show a field only while its value has an effect.** A field that the node's other settings make it ignore is hidden, and keeps its value.
@@ -41,5 +41,5 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 Reviewers don't flag these as smells:
 
 - `any` and `Record<string, any>` for Home Assistant payloads and node config (`@typescript-eslint/no-explicit-any` is off).
-- jQuery in `src/editor/node-red/`, and jQuery that a change leaves untouched in a file on the lint allowlist.
+- jQuery in `src/editor/node-red/`.
 - Smells already in the code that a change doesn't make worse.

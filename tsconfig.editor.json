@@ -9,7 +9,7 @@
     "forceConsistentCasingInFileNames": true,
     "skipLibCheck": true,
     "allowJs": true,
-    "types": ["jquery", "jqueryui", "node-red"],
+    "types": ["jquery", "node-red"],
     "experimentalDecorators": true,
     "useDefineForClassFields": false
   },

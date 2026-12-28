@@ -149,10 +149,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             });
         });
 
-        const tagCountUpdate = () => {
-            $('#no-tags-found').toggle(tags.length === 0);
-        };
-
         function sortByName(a: HassTag, b: HassTag) {
             const aName = a.name || a.tag_id;
             const bName = b.name || b.tag_id;
@@ -163,7 +159,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         const updateTagList = (data: HassTag[]) => {
             tags = data.sort(sortByName);
             tagList.requestUpdate();
-            tagCountUpdate();
+            element('no-tags-found').hidden = tags.length > 0;
         };
 
         haServer.init(this, '#node-input-server');
