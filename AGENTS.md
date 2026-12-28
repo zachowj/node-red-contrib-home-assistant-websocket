@@ -14,6 +14,8 @@ pnpm install
 ./scripts/setup.sh      # first time only: creates ./.node-red for `pnpm dev`
 pnpm build              # node build.mjs build -> dist/
 pnpm locales:merge      # regenerate locales/en-US/index.json from every locale.json
+pnpm locales:check      # list each language's missing, leftover and mismatched strings
+pnpm locales:prune      # remove translations whose placeholders or tags no longer match English
 pnpm dev                # watch + Node-RED at :1880, browser-sync reload at :3000
 pnpm test               # vitest --run (all tests); failures are appended to test-logs/vitest-failures.log
 pnpm vitest run test/unit/nodes/action          # one directory

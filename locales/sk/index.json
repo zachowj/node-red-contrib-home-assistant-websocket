@@ -562,7 +562,6 @@
     },
     "status": {
       "sent": "__summary__ odoslané",
-      "queued-none": "žiadne nadchádzajúce udalosti vo fronte",
       "queued-one": "vo fronte 1 nadchádzajúca udalosť",
       "queued-multi": "vo fronte __count__ nadchádzajúcich udalostí"
     }
