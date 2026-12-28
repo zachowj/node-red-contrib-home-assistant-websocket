@@ -52,6 +52,19 @@ describe('ha-ws-diagnostics-dialog', () => {
         expect(el.open).toBe(true);
     });
 
+    it('shows an error above the text, which stays', async () => {
+        const { el } = await mount();
+        const alert = () => el.shadowRoot!.querySelector('ha-ws-alert');
+        expect(alert()).toBeNull();
+
+        el.error = 'Unable to copy';
+        await el.updateComplete;
+
+        expect(alert()!.textContent!.trim()).toBe('Unable to copy');
+        expect(alert()!.getAttribute('role')).toBe('alert');
+        expect(el.shadowRoot!.querySelector('textarea')).not.toBeNull();
+    });
+
     it.each([
         ['Close', (press: (l: string) => Promise<void>) => press('Close')],
         ['Escape', () => userEvent.keyboard('{Escape}')],

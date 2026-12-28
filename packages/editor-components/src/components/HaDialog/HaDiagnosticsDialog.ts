@@ -1,13 +1,14 @@
+import '../HaAlert/HaAlert.js';
 import './HaDialog.js';
 
-import { css, html, LitElement } from 'lit';
+import { css, html, LitElement, nothing } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
 
 /**
  * The dialog with the environment data for a bug report. Set `text` again once
- * the data is there. Copying is up to the owner.
+ * the data is there. Copying is up to the owner: set `error` if it fails.
  *
  * Tag: `<ha-ws-diagnostics-dialog>`
  *
@@ -49,6 +50,8 @@ export class HaDiagnosticsDialog extends LitElement {
 
     @property() text = '';
 
+    @property() error = '';
+
     @property({ attribute: 'copy-label' }) copyLabel = '';
 
     @property({ attribute: 'close-label' }) closeLabel = '';
@@ -83,6 +86,13 @@ export class HaDiagnosticsDialog extends LitElement {
             @dialog-action=${this._onAction}
             @dialog-close=${() => (this.open = false)}
         >
+            ${
+                this.error
+                    ? html`<ha-ws-alert role="alert"
+                          >${this.error}</ha-ws-alert
+                      >`
+                    : nothing
+            }
             <textarea
                 rows="12"
                 aria-label=${this.heading}

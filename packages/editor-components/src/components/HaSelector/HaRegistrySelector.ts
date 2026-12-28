@@ -17,6 +17,7 @@ import {
     type HaDataKind,
     type HaDataSource,
 } from '../../data/ha-data-source.js';
+import copyText from '../../utils/clipboard.js';
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { FA_ICONS } from '../../utils/fa-icons.js';
 import { filterItems } from '../../utils/filter-items.js';
@@ -587,16 +588,14 @@ export abstract class HaRegistrySelector extends ValueElementMixin<
         this._field.focus({ preventScroll: true });
     }
 
-    private _copyValue() {
+    private async _copyValue() {
         const [id] = this._selected;
-        if (!id) return;
-        navigator.clipboard.writeText(id).then(() => {
-            this._copied = true;
-            window.clearTimeout(this._copiedTimeout);
-            this._copiedTimeout = window.setTimeout(() => {
-                this._copied = false;
-            }, 1500);
-        });
+        if (!id || !(await copyText(id))) return;
+        this._copied = true;
+        window.clearTimeout(this._copiedTimeout);
+        this._copiedTimeout = window.setTimeout(() => {
+            this._copied = false;
+        }, 1500);
     }
 
     // ── Render ──────────────────────────────────────────────────────────────────

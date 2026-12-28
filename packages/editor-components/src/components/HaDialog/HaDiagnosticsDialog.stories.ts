@@ -13,6 +13,7 @@ import {
 import type { HaDiagnosticsDialog } from './HaDiagnosticsDialog.js';
 
 interface Args {
+    error?: string;
     text: string;
     onCopy: (detail: { text: string }) => void;
 }
@@ -38,6 +39,7 @@ const meta: Meta<Args> = {
             heading="Environment data"
             copy-label="Copy to clipboard"
             close-label="Close"
+            .error=${args.error ?? ''}
             .text=${args.text}
             @copy-text=${(e: CustomEvent) => args.onCopy(e.detail)}
         ></ha-ws-diagnostics-dialog>
@@ -63,5 +65,18 @@ export const Default: Story = {
         await expect(args.onCopy).toHaveBeenLastCalledWith({ text: args.text });
         await userEvent.click(buttonNamed(buttons, 'Close'));
         await waitFor(() => expect(el.open).toBe(false));
+    },
+};
+
+export const CopyFailed: Story = {
+    args: { error: 'Unable to copy. Select the text and copy it yourself.' },
+    play: async ({ canvasElement, args }) => {
+        host<HTMLButtonElement>(canvasElement, 'button').click();
+        const el = host<HaDiagnosticsDialog>(
+            canvasElement,
+            'ha-ws-diagnostics-dialog',
+        );
+        await el.updateComplete;
+        await expect(shadow(el, 'ha-ws-alert')).toHaveTextContent(args.error!);
     },
 };

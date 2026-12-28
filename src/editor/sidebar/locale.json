@@ -33,6 +33,7 @@
         "close": "Close",
         "copied": "Copied!",
         "copy": "Copy to clipboard",
+        "copy_failed": "Unable to copy. Select the text and copy it yourself.",
         "environment_data": "Environment data",
         "failed_fetch": "Failed to fetch data",
         "fetching_data": "Fetching data..."

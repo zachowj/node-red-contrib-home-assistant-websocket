@@ -39,6 +39,7 @@
     "./field-labels": "./src/utils/field-labels.ts",
     "./field-problems": "./src/utils/field-problems.ts",
     "./dynamic-value": "./src/utils/dynamic-value.ts",
+    "./clipboard": "./src/utils/clipboard.ts",
     "./object-id": "./src/utils/object-id.ts",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",

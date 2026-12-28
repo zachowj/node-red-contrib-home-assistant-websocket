@@ -531,6 +531,56 @@ test.describe('diagnostics dialog', () => {
         await expect(diagnostics).toBeHidden();
     });
 
+    // as over plain HTTP on another host, or when the browser refuses
+    for (const writeText of ['is missing', 'rejects']) {
+        test(`copies when the clipboard API ${writeText}`, async ({
+            editor,
+            context,
+        }) => {
+            await context.grantPermissions(['clipboard-read']);
+            const read = await editor.evaluateHandle((writeText) => {
+                const { clipboard } = navigator;
+                const value =
+                    writeText === 'rejects'
+                        ? { writeText: () => Promise.reject(new Error()) }
+                        : undefined;
+                Object.defineProperty(navigator, 'clipboard', { value });
+                return () => clipboard.readText();
+            }, writeText);
+            await openSidebar(editor);
+            await sidebar(editor).diagnosticsButton.click();
+            const diagnostics = libDialog(editor, DIAGNOSTICS_TITLE);
+            const data = diagnostics.getByRole('textbox');
+            await expect(data).toHaveValue(/Node-RED version: \d/);
+            const text = await data.inputValue();
+            await diagnostics
+                .getByRole('button', { name: 'Copy to clipboard' })
+                .click();
+            await expect.poll(() => read.evaluate((read) => read())).toBe(text);
+        });
+    }
+
+    test('says when the data cannot be copied', async ({ editor }) => {
+        await editor.evaluate(() => {
+            Object.defineProperty(navigator, 'clipboard', { value: undefined });
+            document.execCommand = () => false;
+        });
+        await openSidebar(editor);
+        await sidebar(editor).diagnosticsButton.click();
+        const diagnostics = libDialog(editor, DIAGNOSTICS_TITLE);
+        await expect(diagnostics.getByRole('textbox')).toHaveValue(
+            /Node-RED version: \d/,
+        );
+        await diagnostics
+            .getByRole('button', { name: 'Copy to clipboard' })
+            .click();
+        await expect(diagnostics.getByRole('alert')).toHaveText(
+            'Unable to copy. Select the text and copy it yourself.',
+        );
+        await expect(diagnostics).toBeVisible();
+        await expect(editor.getByText('Copied!')).toHaveCount(0);
+    });
+
     test('says when the data cannot be loaded', async ({ editor }) => {
         await editor.route('**/homeassistant/diagnostics', (route) =>
             route.fulfill({ status: 500 }),

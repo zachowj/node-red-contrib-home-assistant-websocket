@@ -1,6 +1,6 @@
 import './HaEntitySelector.js';
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import {
@@ -741,12 +741,50 @@ describe('picker field controls', () => {
             await expect
                 .poll(() => copy().classList.contains('copied'))
                 .toBe(true);
+            // the tick goes back to the copy icon
+            await expect
+                .poll(() => copy().classList.contains('copied'))
+                .toBe(false);
         } finally {
             if (original)
                 Object.defineProperty(navigator, 'clipboard', original);
             else delete (navigator as { clipboard?: unknown }).clipboard;
         }
     });
+
+    // Node-RED over plain HTTP on another host has no clipboard API
+    it.each([
+        [true, 'shows it was copied'],
+        [false, 'does not say it was copied'],
+    ])(
+        'copies with the copy command, which returns %s, and %s',
+        async (works) => {
+            const clipboard = Object.getOwnPropertyDescriptor(
+                navigator,
+                'clipboard',
+            );
+            Object.defineProperty(navigator, 'clipboard', {
+                configurable: true,
+                value: undefined,
+            });
+            const command = vi
+                .spyOn(document, 'execCommand')
+                .mockReturnValue(works);
+            try {
+                const { el } = await mount({ value: 'light.kitchen' });
+                const copy = root(el).querySelector<HTMLElement>('.copy')!;
+                copy.click();
+                await expect.poll(() => command.mock.calls).toEqual([['copy']]);
+                await el.updateComplete;
+                expect(copy.classList.contains('copied')).toBe(works);
+            } finally {
+                command.mockRestore();
+                if (clipboard)
+                    Object.defineProperty(navigator, 'clipboard', clipboard);
+                else delete (navigator as { clipboard?: unknown }).clipboard;
+            }
+        },
+    );
 
     it('copies nothing when there is no value', async () => {
         const { el } = await mount();
