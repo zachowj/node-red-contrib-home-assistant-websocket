@@ -34,6 +34,9 @@ export type ComboboxSearch = (
  * ten. Escape closes the list, then puts the committed text back. Focus stays
  * in the input throughout.
  *
+ * A search that throws or rejects says so below the field, in place of the
+ * list. The text still commits, and opening the list or typing searches again.
+ *
  * Parts: `input`, and `chevron` when shown.
  *
  * @fires value-changed - `{value}` when the user commits another value
@@ -91,6 +94,12 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
             cursor: not-allowed;
         }
 
+        .failed {
+            display: block;
+            padding: 6px 8px;
+            color: var(--nrwc-text-color-error, #ad1625);
+        }
+
         .sr-only {
             position: absolute;
             width: 1px;
@@ -133,6 +142,8 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
     /** The list shows what the current text matches. */
     @state() private _answered = false;
     @state() private _items: ListboxItem[] = [];
+    /** The last search threw or rejected. */
+    @state() private _failed = false;
     @state() private _activeId = '';
 
     @query('input') private _input!: HTMLInputElement;
@@ -183,6 +194,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         this._searchNumber++;
         this._open = false;
         this._answered = false;
+        this._failed = false;
         this._items = [];
     }
 
@@ -209,13 +221,16 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
         const number = ++this._searchNumber;
         this._searchTimer = window.setTimeout(async () => {
             let items: ListboxItem[] = [];
+            let failed = false;
             try {
                 items = (await this.search?.(this._queryText)) ?? [];
             } catch {
-                // no suggestions: the text still commits
+                // the text still commits
+                failed = true;
             }
             if (number !== this._searchNumber) return;
             this._items = items;
+            this._failed = failed;
             this._answered = true;
         }, delay);
     }
@@ -342,6 +357,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
 
     override render() {
         const expanded = this._expanded;
+        const failed = this._failed ? t('combobox.failed') : '';
         return html`<input
                 part="input"
                 type="text"
@@ -386,10 +402,10 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                     : nothing
             }
             <span class="sr-only" role="status"
-                >${this._answered ? t('combobox.results', { count: this._items.length }) : nothing}</span
+                >${this._answered ? failed || t('combobox.results', { count: this._items.length }) : nothing}</span
             >
             <ha-ws-anchored-popover
-                .open=${expanded}
+                .open=${expanded || this._failed}
                 style=${styleMap({ minWidth: this._listMinWidth })}
                 @popover-close=${this._onPopoverClose}
             >
@@ -400,6 +416,14 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                     .items=${this._items}
                     @option-select=${this._onOptionSelect}
                 ></ha-ws-listbox>
+                ${
+                    failed
+                        ? // the status above announces it
+                          html`<span class="failed" aria-hidden="true"
+                              >${failed}</span
+                          >`
+                        : nothing
+                }
             </ha-ws-anchored-popover>`;
     }
 }
