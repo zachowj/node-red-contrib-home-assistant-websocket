@@ -1,0 +1,1260 @@
+{
+  "editor-components": {
+    "menu": {
+      "addCast": "Добавить приведение типа",
+      "copy": "Копировать",
+      "cut": "Вырезать",
+      "delete": "Удалить",
+      "deleteAll": "Удалить все",
+      "duplicate": "Дублировать",
+      "more": "Другие действия",
+      "paste": "Вставить",
+      "pasteUnsupported": "Не поддерживается этим узлом"
+    },
+    "list": {
+      "dragHandle": "Перетащите для изменения порядка или нажмите Alt+↑ или Alt+↓",
+      "empty": "Нет элементов",
+      "moved": "Перемещено на позицию __position__ из __count__"
+    },
+    "outputProperties": {
+      "title": "Свойства вывода"
+    },
+    "picker": {
+      "clear": "Очистить",
+      "copy": "Копировать ID",
+      "empty": "Нет доступных элементов.",
+      "name": "Выбор",
+      "notFound": "не найдено на этом сервере",
+      "remove": "Удалить __name__",
+      "search": "Поиск",
+      "use": "Использовать «__value__»"
+    },
+    "combobox": {
+      "failed": "Ошибка поиска"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (недоступно)",
+      "expand": "Развернуть редактор",
+      "editCredential": "Изменить учетные данные",
+      "showPassword": "Показать пароль",
+      "hidePassword": "Скрыть пароль",
+      "type": {
+        "json": "JSON",
+        "re": "регул. выражение",
+        "date": "метка времени",
+        "jsonata": "выражение",
+        "bin": "буфер",
+        "cred": "учетные данные",
+        "node": "узел",
+        "conf-types": "узел конфигурации"
+      },
+      "date": {
+        "ms": "миллисекунды с начала эпохи",
+        "object": "объект Date JavaScript"
+      },
+      "error": {
+        "number": "Недопустимое число",
+        "json": "Недопустимый JSON",
+        "property": "Недопустимое выражение свойства",
+        "format": "Недопустимый формат",
+        "value": "Недопустимое значение"
+      }
+    },
+    "targets": {
+      "addMenu": "Добавить цель",
+      "menuEmpty": "Для этого действия нет доступных целей",
+      "matches": "Подходящих объектов: __count__",
+      "noMatches": "Совпадений не найдено"
+    },
+    "conditions": {
+      "addCondition": "+ Добавить условие",
+      "addGroup": "+ Добавить группу",
+      "addValue": "+ Добавить значение",
+      "cast": {
+        "raw": "нет",
+        "ha_boolean": "логический тип HA"
+      },
+      "dragToMove": "Перетащите для перемещения",
+      "empty": "Нет условий. Добавьте ниже условие или группу.",
+      "field": {
+        "cast": "Приведение типа",
+        "expression": "Выражение",
+        "values": "Значения"
+      },
+      "group": {
+        "and": "И",
+        "not": "НЕ",
+        "operator": "Оператор группы",
+        "or": "ИЛИ"
+      },
+      "removeValue": "Удалить значение",
+      "type": {
+        "context": "Контекст",
+        "entity": "Состояние объекта"
+      }
+    },
+    "fieldForm": {
+      "include": "Включить __name__",
+      "requiredMark": "(обязательно)",
+      "unsupported": "Не поддерживается выбранными целями",
+      "setInData": "Задано в данных",
+      "problem": {
+        "value": "Отправляется __value__, что это поле не может показать. Измените поле, чтобы заменить значение, или снимите флажок, чтобы не отправлять его.",
+        "valueRequired": "Отправляется __value__, что это поле не может показать. Измените поле, чтобы заменить значение.",
+        "text": "__value__ отправляется как текст, а не список. Измените поле, чтобы заменить значение, или снимите флажок, чтобы не отправлять его.",
+        "textRequired": "__value__ отправляется как текст, а не список. Измените поле, чтобы заменить значение.",
+        "number": "__value__ отправляется как число, а не текст. Измените поле, чтобы заменить значение, или снимите флажок, чтобы не отправлять его.",
+        "numberRequired": "__value__ отправляется как число, а не текст. Измените поле, чтобы заменить значение.",
+        "boolean": "__value__ отправляется как логическое значение, а не текст. Измените поле, чтобы заменить значение, или снимите флажок, чтобы не отправлять его.",
+        "booleanRequired": "__value__ отправляется как логическое значение, а не текст. Измените поле, чтобы заменить значение.",
+        "color": "Отправляется __value__, а это не цвет RGB. Измените поле, чтобы заменить значение, или снимите флажок, чтобы не отправлять его.",
+        "colorRequired": "Отправляется __value__, а это не цвет RGB. Измените поле, чтобы заменить значение.",
+        "fixed": "Отправляется __value__, что это поле не может показать. Снимите флажок, чтобы не отправлять значение, или выберите другой источник, чтобы заменить его.",
+        "fixedRequired": "Отправляется __value__, что это поле не может показать. Выберите другой источник, чтобы заменить значение.",
+        "range": "Home Assistant может отклонить значение вне допустимого диапазона",
+        "negative": "Home Assistant может отклонить отрицательную длительность",
+        "option": "Home Assistant может отклонить значение, которого нет среди вариантов",
+        "structured": "Недопустимый JSON: исправьте его, иначе Home Assistant получит этот текст как есть",
+        "mediaId": "Home Assistant может отклонить медиа без ID содержимого",
+        "mediaType": "Home Assistant может отклонить медиа без типа содержимого"
+      },
+      "mediaReadOnly": "Это значение нельзя изменить здесь, оно отправляется как есть",
+      "unit": {
+        "label": "Единица"
+      },
+      "mediaContentId": "ID медиаконтента",
+      "mediaContentType": "Тип медиаконтента",
+      "durationAmount": "Количество",
+      "durationMixed": "Сохранено как __value__. Введите количество, чтобы заменить.",
+      "colorPicker": "Выбрать цвет",
+      "source": {
+        "label": "Источник",
+        "value": "Фиксированное значение",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "Добавить",
+      "addKind": {
+        "area": "Добавить пространство",
+        "device": "Добавить устройство",
+        "entity": "Добавить объект",
+        "floor": "Добавить этаж",
+        "label": "Добавить метку",
+        "regex": "Добавить регул. выражение",
+        "substring": "Добавить подстроку"
+      },
+      "boolean": "логический тип",
+      "cancel": "Отмена",
+      "comparator": {
+        "between": "между",
+        "contains": "содержит",
+        "ends_with": "заканчивается на",
+        "gt": "больше",
+        "gte": "больше или равно",
+        "in": "в списке",
+        "is": "равно",
+        "is_false": "равно false",
+        "is_not": "не равно",
+        "is_true": "равно true",
+        "lt": "меньше",
+        "lte": "меньше или равно",
+        "not_in": "не в списке",
+        "regex": "регул. выражение",
+        "starts_with": "начинается с"
+      },
+      "days": "дни",
+      "done": "Готово",
+      "env": "переменная среды",
+      "hours": "часы",
+      "invalidExpression": "Недопустимое выражение",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "Пространство",
+        "device": "Устройство",
+        "entity": "Объект",
+        "floor": "Этаж",
+        "label": "Метка",
+        "regex": "Регул. выражение",
+        "substring": "Подстрока"
+      },
+      "milliseconds": "миллисекунды",
+      "minutes": "минуты",
+      "number": "число",
+      "operator": "Оператор",
+      "property": "Свойство",
+      "remove": "Удалить",
+      "required": "Обязательно",
+      "results": "Результатов: __count__",
+      "seconds": "секунды",
+      "string": "строка",
+      "value": "Значение"
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "attribute": "Атрибут: __error__",
+      "cannot_connect": "Не удается подключиться к серверу Home Assistant",
+      "client_not_connected": "Клиент не подключен",
+      "companion_version_required": "Для «Доступно» требуется Node-RED Companion __min_version__ или новее (подключена версия: __version__). Обновите Companion или задайте для «Доступно» константу true.",
+      "condition_entity_not_found": "Объект условия __entity_id__ не найден",
+      "connection_lost": "соединение потеряно",
+      "custom_output": "Ошибка пользовательского вывода (__type__:__property__): __error__",
+      "custom_output_value_type": "Ошибка пользовательского вывода (__type__:__property__): «__value_type__» недоступно для этого узла",
+      "entity_not_in_cache": "Объект с entityId __entity_id__ не найден в кэше",
+      "entity_required": "Требуется объект",
+      "entity_sync_incomplete": "Пропуск entity_sync без состояния и версии: __event__",
+      "ha_version_not_supported": "Версия Home Assistant __version__ не поддерживается, обновитесь до __min_version__ или новее",
+      "hass_host_required": "В конфигурации сервера не задан базовый URL",
+      "integration_not_installed": "Для правильной работы этого узла в Home Assistant должна быть установлена пользовательская интеграция Node-RED.",
+      "integration_not_loaded": "Интеграция не загружена",
+      "invalid_auth": "Недопустимый токен доступа для WebSocket",
+      "invalid_available": "Значение «Доступно» «__value__» недопустимо; ожидается логическое значение (true/false, yes/no, on/off, enable/disable, 0/1)",
+      "invalid_for_value": "Недопустимое значение длительности: __value__",
+      "invalid_regex": "Недопустимое регулярное выражение: __regex__",
+      "invalid_value_version": "Home Assistant отправил __source__ без допустимой версии значения: __version__",
+      "mode_not_supported": "Режим не поддерживается",
+      "pattern_not_matched": "Шаблон не совпал",
+      "registering_entity": "Ошибка регистрации объекта. Сообщение об ошибке: __error__",
+      "rejected_saved_state": "Home Assistant отклонил сохраненное состояние, регистрация без него: __error__",
+      "removing_device": "Ошибка удаления устройства. Сообщение об ошибке: __error__",
+      "request_connection_lost": "Соединение потеряно",
+      "sending_saved_state": "Ошибка отправки сохраненного состояния. Сообщение об ошибке: __error__",
+      "state_not_finite": "Состояние __value__ не является конечным числом",
+      "storing_value": "Ошибка сохранения значения. Сообщение об ошибке: __error__",
+      "too_old_for_availability": "Пользовательская интеграция Node-RED слишком старая и не может задать доступность, регистрация без сохраненного значения доступности",
+      "unrecognized_error": "Неизвестная ошибка: __error__",
+      "unregistering_entity": "Ошибка отмены регистрации объекта. Сообщение об ошибке: __error__",
+      "updating_entity": "Ошибка обновления объекта. Сообщение об ошибке: __error__",
+      "updating_entity_failed": "Ошибка обновления объекта. __error__",
+      "user_not_admin": "Пользователю требуются права администратора в Home Assistant"
+    },
+    "route_error": {
+      "change_context_store": "Не удается сменить хранилище контекста",
+      "invalid_context_store": "Недопустимое хранилище контекста",
+      "invalid_event": "Недопустимое событие",
+      "save_hidden_issue": "Не удается сохранить скрытую проблему",
+      "storage_migration": "Не удается подтвердить перенос хранилища"
+    },
+    "common": {
+      "attribute_key": "Ключ атрибута",
+      "available": "Доступно",
+      "block_input_overrides": "Запретить переопределение из входа",
+      "close": "Закрыть",
+      "data": "Данные",
+      "enable_input": "Включить вход",
+      "entities": "Объекты",
+      "entity_config": "Конфигурация объекта",
+      "entity_id": "ID объекта",
+      "event": "Событие",
+      "for": "В течение",
+      "for_units": "Единицы длительности",
+      "input_override": "Переопределение из входа",
+      "input_override_option": {
+        "allow": "разрешить",
+        "block": "запретить",
+        "merge": "объединить"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "Режим",
+      "mode_option": {
+        "get": "получить значение",
+        "listen": "следить за изменениями",
+        "set": "задать значение"
+      },
+      "name": "Имя",
+      "offset": "Смещение",
+      "offset_units": "Единицы смещения",
+      "output_location": "Куда выводить",
+      "output_on_connect": "Вывод при подключении",
+      "output_type_option": {
+        "array": "массив",
+        "split": "разделить"
+      },
+      "server": "Сервер",
+      "show_debug": "Показывать отладочную информацию",
+      "state": "Состояние",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "Цели",
+      "timeout": "Тайм-аут",
+      "type": "Тип"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "Устройство __device_id__ не найдено",
+        "entity_id_target_data": "Для выбранного действия ID объекта «__entity_id__» должен быть в данных, а не в целях. Вызов не удастся, если действие принимает только один объект.",
+        "entity_not_found": "Объект __entity_id__ не найден",
+        "failed_to_hide": "Не удалось скрыть проблему __issue_id__",
+        "failed_to_show": "Не удалось показать проблемы узла __node_id__",
+        "invalid_action": "Действие __action__ не найдено",
+        "issue_hidden": "Проблема __issue_id__ скрыта",
+        "issues_shown": "Проблемы узла __node_id__ снова показаны",
+        "no_response": "Нет ответа от сервера",
+        "tag_not_found": "Тег __tag_id__ не найден",
+        "target_area_not_found": "Целевое пространство __area_id__ не найдено",
+        "target_device_not_found": "Целевое устройство __device_id__ не найдено",
+        "target_entity_not_found": "Целевой объект __entity_id__ не найден",
+        "target_floor_not_found": "Целевой этаж __floor_id__ не найден",
+        "target_label_not_found": "Целевая метка __label_id__ не найдена",
+        "tooltip_description": "Узлы Home Assistant с проблемами",
+        "unexpected": "Непредвиденная ошибка (__status__) __message__",
+        "zone_not_found": "Зона __zone_id__ не найдена"
+      }
+    },
+    "status": {
+      "companion_version": "версия Companion",
+      "connected": "подключено",
+      "connecting": "подключение",
+      "disabled": "ОТКЛЮЧЕНО",
+      "disconnected": "отключено",
+      "error": "ошибка",
+      "error_registering": "ошибка регистрации",
+      "failed": "сбой",
+      "invalid_input": "недопустимый ввод",
+      "jsonata_error": "ошибка JSONata",
+      "no_connection": "нет соединения",
+      "no_results": "нет результатов",
+      "not_found": "не найдено",
+      "off": "выкл.",
+      "on": "вкл.",
+      "pressed": "нажато",
+      "received": "получено",
+      "registered": "зарегистрировано",
+      "running": "выполняется",
+      "saved_not_sent": "сохранено, не отправлено",
+      "sending": "отправка",
+      "state_change": "изменение состояния",
+      "success": "успешно",
+      "triggered": "сработал триггер",
+      "unavailable": "Недоступно",
+      "updated": "обновлено",
+      "validation_error": "ошибка проверки",
+      "waiting_for_integration": "ожидание интеграции (в очереди: __count__)",
+      "waiting_milliseconds": "ожидание __time__ мс",
+      "waiting_minutes": "ожидание __time__ мин: __date__",
+      "waiting_seconds": "ожидание __time__ с: __date__",
+      "waiting_until": "ожидание до __date__"
+    },
+    "ui": {
+      "available_companion_alert": "Значения «Доступно», отличные от <code>bool</code>/<code>true</code>, требуют <a href=\"__url__\">пользовательской интеграции Node-RED версии __version__ или новее</a>.",
+      "beta_warning": "Бета-версия: конфигурация должна быть стабильной, и, надеемся, ошибок немного.<br />Нашли проблему? Напишите о ней в <a href=\"__issuesUrl__\">issues</a>. Есть вопросы или замечания? Напишите их <a href=\"__discussionUrl__\">здесь</a>.",
+      "integration_alert": {
+        "diagnostics_link": "Прикладывайте диагностику, когда просите о помощи",
+        "entity_config_no_server": "В конфигурации объекта этого узла нет сервера Home Assistant. Измените конфигурацию объекта и выберите сервер.",
+        "installation_link": "Инструкция по установке",
+        "no_entity_config": "Выберите конфигурацию объекта для этого узла или создайте ее.",
+        "no_server": "Выберите сервер Home Assistant для этого узла.",
+        "not_loaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
+        "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию.",
+        "update_link": "Релизы Node-RED Companion"
+      },
+      "migrations": {
+        "adds_entity_config": "+ конфигурация объекта",
+        "all_nodes_updated": "Узлы Home Assistant обновлены. Разверните, чтобы сохранить изменения.",
+        "button_label": "Обновить узлы HA",
+        "button_ok": "Обновить узлы",
+        "config_nodes": "Узлы конфигурации",
+        "message": "Все узлы Home Assistant будут обновлены до текущей схемы. Для работы узлов обновление не обязательно.\nУзлы с желтыми метками нужно обновить, прежде чем их можно будет изменить.",
+        "not_updated": "Узлы Home Assistant, оставленные без изменений:",
+        "newer_release": "Из более нового релиза, оставлено без изменений",
+        "node_schema_updated": "Схема узла обновлена.",
+        "shared_entity": "Эти узлы преобразованы внутри подпотока. Home Assistant получит для каждого новый объект, общий для всех экземпляров подпотока:",
+        "title": "Обновление узлов Home Assistant",
+        "warning": "Перед обновлением всех узлов Home Assistant рекомендуется сделать резервную копию потоков."
+      },
+      "no_data": "Данных из Home Assistant пока нет: разверните конфигурацию сервера или проверьте соединение",
+      "notifications": {
+        "attention": "Внимание"
+      },
+      "text": {
+        "discord": "Наш Discord",
+        "discussions": "GitHub Discussions",
+        "documentation": "Документация",
+        "looking_for_help": "Помощь?"
+      }
+    },
+    "conditions": {
+      "fail": "условия не выполнены",
+      "label": "Условия",
+      "node_entity": "Объект узла",
+      "pass": "условия выполнены"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "лог.",
+          "ha_boolean": "лог. HA",
+          "number": "число",
+          "string": "строка"
+        }
+      },
+      "output_value": {
+        "attributes": "атрибуты",
+        "calendar_item": "событие календаря",
+        "device_id": "ID устройства",
+        "entity": "объект",
+        "entity_id": "ID объекта",
+        "entity_state": "состояние",
+        "event_data": "данные события",
+        "headers": "заголовки",
+        "params": "параметры",
+        "previous_entity": "предыдущий объект",
+        "previous_value": "предыдущее значение",
+        "received_data": "полученные данные",
+        "results": "результаты",
+        "sent_data": "отправленные данные",
+        "tag_id": "ID тега",
+        "time_since_changed_ms": "время с изменения (мс)",
+        "timed_out": "истек тайм-аут",
+        "trigger_id": "ID триггера",
+        "value": "значение"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Хранилище контекста Home Assistant",
+        "label": "Хранилище",
+        "default": "по умолчанию",
+        "warning": "Некоторые узлы Home Assistant сохраняют состояния включения, последние значения объектов и настройки скрытых проблем, чтобы восстановить их после перезапуска Node-RED. Чтобы сохранить эти значения, выберите постоянное хранилище контекста; иначе они сбрасываются при перезапуске.",
+        "persistence_warning": "Некоторые узлы Home Assistant восстанавливают работу после перезапуска Node-RED по сохраненным состояниям включения и последним значениям объектов. Чтобы сохранить эти значения, выберите постоянное хранилище контекста; иначе они сбрасываются.",
+        "persistence_warning_title": "Сохранение данных Home Assistant",
+        "migration_pending_title": "Перенос данных Home Assistant",
+        "migration_pending": "Данные интеграции Home Assistant загружены из временного хранилища, которое будет потеряно при перезапуске Node-RED. Чтобы сохранить состояния автоматизаций, значения объектов и настройки, настройте постоянное хранилище контекста. Перенос будет автоматически повторяться после каждого перезапуска, пока вы не выберете постоянное файловое хранилище.",
+        "choose_store": "Выбрать хранилище",
+        "ignore": "Пока пропустить",
+        "read_setup_guide": "Руководство по настройке",
+        "persistent_warning": "Выбранное локальное файловое хранилище сохраняет данные узлов Home Assistant между перезапусками. Запись все же может буферизоваться и задерживаться.",
+        "context_docs": "Настройка хранилища контекста Home Assistant и пример",
+        "waiting": "Для инициализации хранилища ожидается узел Home Assistant.",
+        "failed": "Не удалось инициализировать хранилище: данные не скопированы из прежнего хранилища. Выберите доступное хранилище и перезапустите Node-RED.",
+        "unavailable": "недоступно",
+        "confirm": "Скопировать текущие данные Home Assistant в это хранилище? Имеющиеся в нем данные Home Assistant будут заменены.",
+        "confirm_persistence": "Подтверждаю, что это пользовательское хранилище контекста сохраняет данные при перезапусках Node-RED.",
+        "confirm_persistence_help": "Подтверждайте, только если хранилище или его поставщик гарантирует сохранение данных при перезапусках. Хранилища в памяти нельзя отметить как постоянные.",
+        "save": "Сохранить",
+        "failed_fetch": "Не удалось загрузить хранилища контекста.",
+        "failed_save": "Не удалось сменить хранилище контекста.",
+        "saved": "Хранилище контекста изменено.",
+        "migration_completed": "Имеющиеся данные Home Assistant импортированы в настроенное постоянное хранилище контекста.",
+        "migration_notification_failed": "Не удалось подтвердить уведомление о переносе хранилища Home Assistant."
+      },
+      "diagnostics": {
+        "copied": "Скопировано",
+        "copy": "Копировать в буфер обмена",
+        "copy_failed": "Не удалось скопировать. Выделите текст и скопируйте его вручную.",
+        "environment_data": "Данные окружения",
+        "failed_fetch": "Не удалось получить данные",
+        "fetching_data": "Получение данных..."
+      },
+      "configs": {
+        "search_users": "Найти использования"
+      },
+      "stacks": {
+        "information": "Информация",
+        "issues": "Проблемы",
+        "no_issues": "Проблем не найдено"
+      },
+      "issues": {
+        "show_hidden": "Показать скрытые",
+        "open_editor": "Открыть редактор",
+        "hide_issue": "Скрыть",
+        "show_issue": "Показать",
+        "find_node": "Найти в рабочей области"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant (устаревшие)",
+      "home_assistant_entities": "Home Assistant: объекты"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "Выражение в данных присваивает переменную, которую может читать другое значение.",
+      "button": "Преобразовать в поля",
+      "nothing": "В данных нет ключей, которые можно перенести в поля действия.",
+      "notObject": "Преобразовать можно только простой объект с ключами в кавычках, записанными по одному разу.",
+      "parse": "Данные не являются допустимым JSON, например из-за шаблона вне кавычек.",
+      "parseJsonata": "Данные не являются допустимым выражением JSONata."
+    },
+    "error": {
+      "domain_service_removed": "msg.payload.domain и msg.payload.service больше не поддерживаются. Используйте msg.payload.action, например \"light.turn_on\".",
+      "field_read_failed": "Не удалось прочитать поле действия __field__: __error__",
+      "invalid_action_format": "Недопустимый формат действия: __action__",
+      "invalid_data_source": "__source__ должен быть объектом",
+      "invalid_json": "Недопустимый JSON: __json__",
+      "required_field": "Отсутствует обязательное поле: __field__. Если действию оно нужно, Home Assistant отклонит вызов."
+    },
+    "import": {
+      "done": "Импортировано. Куда попал каждый ключ:",
+      "error": {
+        "empty": "Сначала вставьте шаг действия.",
+        "invalid": "Текст не является ни допустимым YAML, ни допустимым JSON.",
+        "no_action": "В шаге нет действия. Добавьте ключ action: или service:.",
+        "not_a_step": "Ожидается один шаг действия, а не простое значение.",
+        "not_one_step": "Вставьте ровно один шаг действия. Список принимается только с одним шагом."
+      },
+      "help": "Вставьте один шаг действия, скопированный из автоматизации или скрипта Home Assistant, в формате YAML или JSON.",
+      "import": "Импортировать",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Заданные действие, цели, поля действия и данные будут заменены. Заменить?",
+      "replace_button": "Заменить",
+      "summary": {
+        "fields": "Поля действия",
+        "jsonata_kept": "Данные JSONata сохранены. Ключи, которые не удалось превратить в поля действия, перечислены в разделе «Не импортировано».",
+        "moved": "Перенесено в цели",
+        "skipped": "Не импортировано"
+      },
+      "title": "Импорт из Home Assistant"
+    },
+    "label": {
+      "action": "Действие",
+      "advanced": "Дополнительно",
+      "alternate_tags": "Другие теги шаблона для переопределения данных",
+      "data": "Переопределение данных",
+      "documentation": "Документация по __action__",
+      "merge_context": "Объединить контекст",
+      "queue": "Очередь",
+      "queue_option": {
+        "queue_all": "все сообщения",
+        "queue_first": "только первое сообщение",
+        "queue_last": "только последнее сообщение",
+        "queue_none": "не ставить в очередь"
+      }
+    },
+    "node": {
+      "name": "действие"
+    },
+    "status": {
+      "action_called": "вызвано __domain__.__service__",
+      "queued": "в очереди: __count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "Для HTTP-запроса нужен допустимый путь.",
+      "requires_type": "Для запроса WebSocket в объекте данных нужно свойство 'type'."
+    },
+    "label": {
+      "method": "Метод",
+      "parameters": "Параметры",
+      "path": "Путь",
+      "protocol": "Протокол",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "Возвращать",
+      "response_type_option": {
+        "arraybuffer": "двоичный буфер",
+        "json": "разобранный объект JSON",
+        "text": "строку UTF-8"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "вызван __method__"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "бинарный датчик"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "кнопка"
+    }
+  },
+  "config-server": {
+    "error": {
+      "empty_base_url": "Необходимо задать базовый URL Home Assistant",
+      "invalid_base_url": "Недопустимый базовый URL для Home Assistant: [__url__]",
+      "invalid_base_url_format": "Недопустимый формат базового URL: __url__",
+      "invalid_entity_config": "Недопустимая конфигурация объекта",
+      "invalid_protocol": "Базовый URL Home Assistant должен начинаться с http:// или https://",
+      "invalid_server_config": "Недопустимая конфигурация сервера",
+      "missing_credentials": "Нет учетных данных",
+      "no_credentials": "Учетные данные не указаны",
+      "no_server_selected": "Сервер не выбран или не развернут.",
+      "server_config_not_found": "Узел конфигурации сервера не найден",
+      "server_deploy": "Разверните допустимую конфигурацию сервера, чтобы работало автодополнение.",
+      "supervisor_token_not_found": "Токен Supervisor не найден."
+    },
+    "label": {
+      "accept_all_certs": "Принимать неавторизованные SSL-сертификаты",
+      "access_token": "Токен доступа",
+      "area_selector": "Выбор пространства по",
+      "base_url": "Базовый URL",
+      "cache_autocomplete_results": "Кэшировать результаты автодополнения",
+      "config_settings": "Настройки конфигурации",
+      "connection_settings": "Настройки подключения",
+      "date_option": {
+        "hidden": "скрыто",
+        "long": "полный",
+        "numeric": "числовой",
+        "short": "краткий",
+        "two_digit": "2 цифры"
+      },
+      "day": "День",
+      "delay_connection_attempts": "Отложить попытки подключения",
+      "device_selector": "Выбор устройства по",
+      "enable_global_context_store": "Включить глобальное хранилище контекста",
+      "enable_heartbeat": "Включить проверку связи",
+      "entity_selector": "Выбор объекта по",
+      "heartbeat_interval": "Интервал проверки связи",
+      "hour_cycle": "Формат часов",
+      "hour_cycle_option": {
+        "12_hour_format": "12-часовой формат",
+        "24_hour_format": "24-часовой формат",
+        "default": "по умолчанию"
+      },
+      "id_selector": "Выбор ID по",
+      "month": "Месяц",
+      "seconds": "Секунды",
+      "selector_option": {
+        "friendly_name": "понятному имени",
+        "id": "id"
+      },
+      "separator": "Разделитель",
+      "state_boolean_list": "Состояния, считающиеся истиной",
+      "status_title": "Формат даты статуса",
+      "time_format": "Формат времени",
+      "ui_settings": "Настройки интерфейса",
+      "using_add_on": "Используется дополнение Home Assistant",
+      "year": "Год"
+    },
+    "placeholder": {
+      "access_token": "токен доступа"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "Запретить переопределение из входа"
+    },
+    "node": {
+      "name": "текущее состояние",
+      "default_name": "текущее состояние: __entityId__"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "manufacturer": "Производитель",
+      "model": "Модель",
+      "hw_version": "Версия оборудования",
+      "sw_version": "Версия ПО"
+    },
+    "node": {
+      "name": "Конфигурация устройства"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "Не удалось получить возможности устройства: __event__",
+      "event_translation": "Ошибка получения перевода для события устройства: __error__",
+      "failed_to_fetch_actions": "Не удалось получить действия.",
+      "invalid_device_config": "Недопустимая конфигурация триггера устройства",
+      "invalid_device_type": "Недопустимый тип устройства: __type__",
+      "report": "Отчет",
+      "unknown_field_type": "Неизвестный тип поля: __type__"
+    },
+    "label": {
+      "action": "Действие",
+      "no_actions": "Нет действий",
+      "no_triggers": "Нет триггеров",
+      "trigger": "Триггер",
+      "unknown": "неизвестно"
+    },
+    "node": {
+      "name": "устройство",
+      "default_name_action": "действие устройства",
+      "default_name_trigger": "триггер устройства"
+    },
+    "ui": {
+      "no_area": "Без пространства"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "Текущее значение, измененное во время работы:",
+        "device_class": "Класс устройства",
+        "device_class_options": {
+          "apparent_power": "полная мощность",
+          "aqi": "индекс качества воздуха",
+          "area": "площадь",
+          "atmospheric_pressure": "атмосферное давление",
+          "battery": "батарея",
+          "battery_charging": "зарядка батареи",
+          "blood_glucose_concentration": "уровень глюкозы в крови",
+          "carbon_dioxide": "углекислый газ",
+          "carbon_monoxide": "угарный газ",
+          "co": "угарный газ (обнаружение)",
+          "conductivity": "проводимость",
+          "cold": "холод",
+          "connectivity": "подключение",
+          "current": "сила тока",
+          "data_rate": "скорость передачи данных",
+          "data_size": "объем данных",
+          "date": "дата",
+          "distance": "расстояние",
+          "door": "дверь",
+          "duration": "длительность",
+          "energy": "энергия",
+          "energy_storage": "запас энергии",
+          "enum": "перечисление",
+          "frequency": "частота",
+          "garage_door": "гаражные ворота",
+          "glass_break": "разбитие стекла",
+          "gas": "газ",
+          "heat": "нагрев",
+          "humidity": "влажность",
+          "illuminance": "освещенность",
+          "irradiance": "интенсивность излучения",
+          "light": "свет",
+          "lock": "замок",
+          "moisture": "влага",
+          "monetary": "денежная сумма",
+          "motion": "движение",
+          "moving": "перемещение",
+          "nitrogen_dioxide": "диоксид азота",
+          "nitrogen_monoxide": "оксид азота",
+          "nitrous_oxide": "закись азота",
+          "occupancy": "занятость",
+          "opening": "открытие",
+          "outlet": "розетка",
+          "ozone": "озон",
+          "plug": "вилка",
+          "pm1": "PM1",
+          "pm10": "PM10",
+          "pm25": "PM2.5",
+          "potential_hydrogen": "водородный показатель",
+          "power": "мощность",
+          "power_factor": "коэффициент мощности",
+          "precipitation": "осадки",
+          "precipitation_intensity": "интенсивность осадков",
+          "presence": "присутствие",
+          "pressure": "давление",
+          "problem": "проблема",
+          "reactive_power": "реактивная мощность",
+          "restart": "перезапуск",
+          "running": "работает",
+          "safety": "безопасность",
+          "signal_strength": "уровень сигнала",
+          "smoke": "дым",
+          "sound": "звук",
+          "sound_pressure": "звуковое давление",
+          "speed": "скорость",
+          "sulphur_dioxide": "диоксид серы",
+          "switch": "выключатель",
+          "tamper": "вмешательство",
+          "temperature": "температура",
+          "temperature_delta": "разница температур",
+          "timestamp": "метка времени",
+          "update": "обновление",
+          "vibration": "вибрация",
+          "volatile_organic_compounds": "летучие органические соединения",
+          "volatile_organic_compounds_parts": "доля летучих органических соединений",
+          "voltage": "напряжение",
+          "volume": "объем",
+          "volume_flow_rate": "объемный расход",
+          "volume_storage": "запас объема",
+          "water": "вода",
+          "weight": "вес",
+          "wind_speed": "скорость ветра",
+          "window": "окно"
+        },
+        "entity_category": "Категория",
+        "entity_category_options": {
+          "config": "конфигурация",
+          "diagnostic": "диагностика"
+        },
+        "entity_picture": "Картинка объекта",
+        "icon": "Значок",
+        "last_reset": "Последний сброс",
+        "max_length": "Макс. длина",
+        "max_value": "Макс. значение",
+        "min_length": "Мин. длина",
+        "min_value": "Мин. значение",
+        "mode": "Режим",
+        "mode_options": {
+          "auto": "авто",
+          "box": "поле ввода",
+          "password": "пароль",
+          "slider": "ползунок",
+          "text": "текст"
+        },
+        "name": "Понятное имя",
+        "object_id": "ID объекта",
+        "object_id_companion_alert": "Для ID объекта нужна пользовательская интеграция Node-RED __version__ или новее. Старые версии его игнорируют.",
+        "object_id_help": "Используется только при первом создании объекта в Home Assistant. Существующие объекты переименовывайте в Home Assistant.",
+        "option": "Вариант",
+        "options": "Варианты",
+        "pattern": "Шаблон",
+        "state_class": "Класс состояния",
+        "state_class_options": {
+          "measurement": "измерение",
+          "total": "итого",
+          "total_increasing": "растущий итог"
+        },
+        "step_value": "Шаг",
+        "unit_of_measurement": "Единица измерения"
+      }
+    },
+    "label": {
+      "persist_config": "Сохранять изменения конфигурации, сделанные во время работы, в контексте",
+      "resend": "Повторно отправить состояние, атрибуты и доступность",
+      "type_hint": "Тип нельзя изменить после добавления конфигурации.",
+      "type_option": {
+        "binary_sensor": "бинарный датчик",
+        "button": "кнопка",
+        "number": "число",
+        "select": "список выбора",
+        "sensor": "датчик",
+        "switch": "выключатель",
+        "text": "текст",
+        "time": "время"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "объект",
+      "default_name": "тип: __entityType__"
+    },
+    "retired": {
+      "editor": "Узел Entity выведен из использования и ничего не делает. Преобразуйте его кнопкой <b>Обновить узлы HA</b> на панели инструментов и разверните.",
+      "log": "Узел Entity выведен из использования и ничего не делает. Преобразуйте его командой «Обновить узлы HA» в редакторе и разверните или используйте Scrubber: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "устарел: преобразуйте узел"
+    }
+  },
+  "server-events": {
+    "alert": "Предупреждение",
+    "alert_message": "Если оставить тип события пустым и слушать все события, очередь сообщений WebSocket может перегрузиться.",
+    "error": {
+      "invalid_json": "Данные события не являются допустимым JSON"
+    },
+    "label": {
+      "event_data": "Данные события",
+      "event_type": "Тип события",
+      "output_only_after_running": "Выводить только после запуска Home Assistant"
+    },
+    "node": {
+      "name": "события: все",
+      "default_name": "события: __eventType__"
+    },
+    "placeholder": {
+      "all_events": "пусто — все события"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "Конец",
+      "entity_id": "Календарь",
+      "event_type": "Относительно",
+      "filter": "Фильтр",
+      "start": "Начало"
+    },
+    "node": {
+      "name": "события: календарь",
+      "default_name": "событие календаря",
+      "output": "Сработало событие календаря"
+    },
+    "status": {
+      "fetch_failed": "ошибка получения календаря (попытка __attempt__/__max_attempts__), повтор через __delay__ с",
+      "fetch_max_failed": "ошибка получения календаря (повторы исчерпаны): __error_message__",
+      "queued_multi": "предстоящих событий в очереди: __count__",
+      "queued_none": "нет событий в ближайшие __minutes__ мин",
+      "queued_one": "в очереди 1 предстоящее событие",
+      "sent": "отправлено: __summary__"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "invalid_for": "Недопустимое значение параметра 'for': \"__for__\" (тип: __type__)"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "Объект-инициатор",
+        "state_option": {
+          "new": "текущее",
+          "old": "предыдущее"
+        }
+      },
+      "ignore_current_state_unavailable": "Текущее состояние недоступно",
+      "ignore_current_state_unknown": "Текущее состояние неизвестно",
+      "ignore_prev_state_null": "Предыдущего состояния не существует",
+      "ignore_prev_state_unavailable": "Предыдущее состояние недоступно",
+      "ignore_prev_state_unknown": "Предыдущее состояние неизвестно",
+      "ignore_state_change_event_when": "Игнорировать событие изменения состояния, если:",
+      "output_on_connect": "Вывод при подключении",
+      "output_only_on_state_change": "Текущее состояние равно предыдущему"
+    },
+    "node": {
+      "name": "события: состояние",
+      "default_name": "изменение состояния: __entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "вызвать событие",
+      "default_name": "Событие: __event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "Макс. число результатов",
+      "output_type": "Тип вывода",
+      "output_type_option": {
+        "count": "количество",
+        "random": "случайные"
+      },
+      "send_empty_results": "Отправлять пустые результаты",
+      "add_rule": {
+        "area_registry": "добавить пространство",
+        "device_registry": "добавить устройство",
+        "floor_registry": "добавить этаж",
+        "label_registry": "добавить метку",
+        "state_object": "добавить объект"
+      },
+      "property": {
+        "area_registry": "Свойство пространства",
+        "device_registry": "Свойство устройства",
+        "floor_registry": "Свойство этажа",
+        "label_registry": "Свойство метки",
+        "state_object": "Свойство объекта"
+      },
+      "operator": {
+        "does_not_contain": "не содержит",
+        "in_group": "в группе",
+        "is_not_null": "не равно null",
+        "is_null": "равно null"
+      }
+    },
+    "node": {
+      "name": "получить объекты"
+    },
+    "status": {
+      "number_of_results": "объектов: __count__",
+      "number_of_random_results": "случайных: __count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "Недопустимое относительное время",
+      "no_entity_ids_matched": "Нет подходящих ID объектов"
+    },
+    "label": {
+      "end_date": "Дата окончания",
+      "entity_id_option": {
+        "regex": "регул. выражение"
+      },
+      "entity_id_type": "Тип ID объекта",
+      "flatten_results": "Плоский список результатов",
+      "in_the_last": "За последние",
+      "output_type": "Тип вывода",
+      "start_date": "Дата начала",
+      "use_relative_time": "Относительное время"
+    },
+    "node": {
+      "name": "получить историю"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "запрос"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "Состояние не является числом"
+    },
+    "node": {
+      "name": "число"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "не найден объект с ID: __entity_id__",
+      "entity_id_required": "Требуется ID объекта",
+      "interval_not_a_number": "Интервал не является числом: __interval__",
+      "interval_too_short": "Интервал обновления __interval__ __units__ меньше 1 секунды, поэтому опрос раз в секунду"
+    },
+    "label": {
+      "output_on_change": "Вывод при изменении",
+      "update_interval": "Интервал обновления",
+      "update_interval_units": "Единицы интервала"
+    },
+    "node": {
+      "name": "опрос состояния",
+      "default_name": "опрос состояния: __entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "Результаты",
+      "template": "Шаблон",
+      "none": "нет"
+    },
+    "node": {
+      "name": "обработать шаблон",
+      "default_name": "шаблон"
+    },
+    "status": {
+      "requesting": "Запрос"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "Такого значения нет в списке вариантов"
+    },
+    "node": {
+      "name": "список выбора"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "датчик"
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "В объекте сообщения нет _sentence_response_id"
+    },
+    "label": {
+      "fallback_response": "Запасной ответ",
+      "mode_option": {
+        "response": "ответ",
+        "trigger": "триггер"
+      },
+      "response": "Ответ",
+      "response_type": "Тип ответа",
+      "response_type_option": {
+        "dynamic": "динамический",
+        "fixed": "фиксированный"
+      },
+      "sentence": "Фраза",
+      "sentences": "Фразы"
+    },
+    "node": {
+      "name": "фраза"
+    },
+    "placeholder": {
+      "response": "Готово"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "output_on_state_change": "Вывод при изменении состояния"
+    },
+    "node": {
+      "name": "выключатель"
+    }
+  },
+  "ha-tag": {
+    "error": {
+      "no_tags_found": "В Home Assistant не найдено тегов"
+    },
+    "label": {
+      "all_tags": "ВСЕ ТЕГИ",
+      "device_id": "ID устройства",
+      "devices": "Устройства",
+      "expose_as": "Представить как",
+      "refresh": "Обновить",
+      "tag": "Тег",
+      "tags": "Теги",
+      "refresh_tag_list": "обновить список тегов"
+    },
+    "node": {
+      "name": "тег"
+    },
+    "status": {
+      "scanned": "отсканирован __name__"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "value_null": "Значение не может быть null"
+    },
+    "label": {
+      "text": "Текст"
+    },
+    "node": {
+      "name": "текст"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "Время должно быть в 24-часовом формате HH:MM[:SS]"
+    },
+    "node": {
+      "name": "время",
+      "default_name": "объект времени"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "Дата в прошлом: __date__",
+      "invalid_date": "Недопустимая дата: __date__",
+      "no_days_selected": "Не выбраны дни",
+      "offset_nan": "Смещение не является числом: __offset__"
+    },
+    "label": {
+      "friday": "Пятница",
+      "ignore_past_date": "Игнорировать ошибки прошедшей даты",
+      "monday": "Понедельник",
+      "randomize_offset": "Случайное время в пределах смещения",
+      "repeat_daily": "Повторять ежедневно",
+      "saturday": "Суббота",
+      "sunday": "Воскресенье",
+      "thursday": "Четверг",
+      "tuesday": "Вторник",
+      "wednesday": "Среда"
+    },
+    "node": {
+      "name": "время"
+    },
+    "status": {
+      "in_the_past": "В прошлом",
+      "invalid_date": "Недопустимая дата",
+      "invalid_property": "Недопустимое свойство",
+      "next_at": "Следующий: __nextTime__",
+      "sent": "Отправлено",
+      "sent_and_next": "Отправлено: __sentTime__ Следующий: __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "Пользовательское сообщение вывода должно быть объектом ключ/значение",
+      "entity_id_not_found": "Объект «__entity_id__» не найден"
+    },
+    "issue": {
+      "habool_cast_state_condition": "Условие __row__: «Логическое состояние Home Assistant» не работает, когда тип состояния — логический. Используйте «равно» или «не равно» с логическим значением true или false.",
+      "habool_cast_state_output": "Пользовательский вывод __row__: «Логическое состояние Home Assistant» не работает, когда тип состояния — логический. Используйте «равно» или «не равно» с логическим значением true или false.",
+      "habool_comparator_condition": "Условие __row__: «Логическое состояние Home Assistant» работает только с «в списке» и «не в списке». Выберите один из этих операторов.",
+      "habool_comparator_output": "Пользовательский вывод __row__: «Логическое состояние Home Assistant» работает только с «в списке» и «не в списке». Выберите один из этих операторов."
+    },
+    "label": {
+      "comparator": "Оператор сравнения",
+      "comparator_property_value_option": {
+        "always": "всегда",
+        "if_prev_state": "если предыдущее состояние",
+        "if_property": "если свойство",
+        "if_state": "если состояние"
+      },
+      "custom_outputs": "Пользовательские выходы",
+      "ha_state_boolean": "Логическое состояние Home Assistant",
+      "message": "Сообщение",
+      "message_value": "Значение сообщения",
+      "message_value_option": {
+        "custom": "свое сообщение",
+        "custom_payload": "свой payload",
+        "default": "сообщение по умолчанию"
+      },
+      "property_type": "Тип свойства",
+      "send_if": "Отправлять, если",
+      "state_type": "Тип состояния",
+      "target": "Цель",
+      "target_entity": "Целевой объект",
+      "target_type_option": {
+        "current_state": "текущее",
+        "previous_state": "предыдущее",
+        "property": "свойство"
+      },
+      "target_value_option": {
+        "entity_id": "id объекта",
+        "this_entity": "этот объект"
+      }
+    },
+    "legacy": {
+      "text": "Это устаревший узел: его функциональность завершена, исправляются только ошибки, но он остается доступным и не будет удален. Для новых потоков используйте «события: состояние».",
+      "link": "Как воссоздать этот узел с помощью узла «события: состояние»"
+    },
+    "node": {
+      "name": "триггер: состояние",
+      "default_name": "триггер по состоянию: __entities__",
+      "output": {
+        "allowed": "разрешено",
+        "blocked": "заблокировано",
+        "always": "отправляется всегда"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "Минимум (__min__) должен быть меньше максимума (__max__)",
+      "reset_not_found": "Нет конфигурации объекта с ID __id__ для сброса",
+      "wrong_entity_type": "«__input__» предназначено только для объектов типа __input_type__, а это объект типа __type__"
+    },
+    "node": {
+      "name": "изменить конфигурацию"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id и msg.payload.entityIdFilterType больше не поддерживаются. Используйте msg.payload.entities, например \"light.kitchen\".",
+      "entity_not_found": "Объект (__entityId__) не найден",
+      "no_entities_provided": "Нужно указать хотя бы один объект",
+      "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__"
+    },
+    "label": {
+      "check_current_state": "Проверять и текущее состояние",
+      "wait_until": "Ждать, пока"
+    },
+    "node": {
+      "name": "ожидание",
+      "output_timed_out": "тайм-аут"
+    },
+    "placeholder": {
+      "property": "свойство",
+      "value": "значение"
+    },
+    "status": {
+      "reset": "сброс",
+      "timed_out": "тайм-аут",
+      "true": "true",
+      "waiting": "ожидание"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "Разрешенные методы",
+      "id": "ID"
+    },
+    "node": {
+      "name": "webhook"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "option": {
+        "enter": "вход",
+        "enter_or_leave": "вход или выход",
+        "leave": "выход"
+      },
+      "zone": "Зона",
+      "zones": "Зоны"
+    },
+    "node": {
+      "name": "зона"
+    }
+  }
+}

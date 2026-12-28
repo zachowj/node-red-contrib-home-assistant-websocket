@@ -1,0 +1,1260 @@
+{
+  "editor-components": {
+    "menu": {
+      "addCast": "형 변환 추가",
+      "copy": "복사",
+      "cut": "잘라내기",
+      "delete": "삭제",
+      "deleteAll": "모두 삭제",
+      "duplicate": "복제",
+      "more": "옵션 더 보기",
+      "paste": "붙여넣기",
+      "pasteUnsupported": "이 노드에서는 지원되지 않습니다"
+    },
+    "list": {
+      "dragHandle": "끌어서 순서를 바꾸거나 Alt+↑ 또는 Alt+↓를 누르세요",
+      "empty": "항목 없음",
+      "moved": "__count__개 중 __position__번째 위치로 이동했습니다"
+    },
+    "outputProperties": {
+      "title": "출력 속성"
+    },
+    "picker": {
+      "clear": "지우기",
+      "copy": "ID 복사",
+      "empty": "선택할 수 있는 항목이 없습니다.",
+      "name": "선택기",
+      "notFound": "이 서버에서 찾을 수 없음",
+      "remove": "__name__ 제거",
+      "search": "검색",
+      "use": "“__value__” 사용"
+    },
+    "combobox": {
+      "failed": "검색 실패"
+    },
+    "typedInput": {
+      "unavailable": "__type__ (사용할 수 없음)",
+      "expand": "편집기 확장",
+      "editCredential": "자격 증명 편집",
+      "showPassword": "비밀번호 표시",
+      "hidePassword": "비밀번호 숨기기",
+      "type": {
+        "json": "JSON",
+        "re": "정규 표현식",
+        "date": "타임스탬프",
+        "jsonata": "표현식",
+        "bin": "버퍼",
+        "cred": "자격 증명",
+        "node": "노드",
+        "conf-types": "설정 노드"
+      },
+      "date": {
+        "ms": "에포크 이후 밀리초",
+        "object": "JavaScript Date 객체"
+      },
+      "error": {
+        "number": "잘못된 숫자",
+        "json": "잘못된 JSON",
+        "property": "잘못된 속성 표현식",
+        "format": "잘못된 형식",
+        "value": "잘못된 값"
+      }
+    },
+    "targets": {
+      "addMenu": "대상 추가",
+      "menuEmpty": "이 동작에 사용할 수 있는 대상이 없습니다",
+      "matches": "일치하는 구성요소: __count__",
+      "noMatches": "일치하는 항목 없음"
+    },
+    "conditions": {
+      "addCondition": "+ 조건 추가",
+      "addGroup": "+ 그룹 추가",
+      "addValue": "+ 값 추가",
+      "cast": {
+        "raw": "없음",
+        "ha_boolean": "HA 불리언"
+      },
+      "dragToMove": "끌어서 이동",
+      "empty": "조건이 없습니다. 아래에서 조건 또는 그룹을 추가하세요.",
+      "field": {
+        "cast": "형 변환",
+        "expression": "표현식",
+        "values": "값"
+      },
+      "group": {
+        "and": "AND",
+        "not": "NOT",
+        "operator": "그룹 연산자",
+        "or": "OR"
+      },
+      "removeValue": "값 제거",
+      "type": {
+        "context": "컨텍스트",
+        "entity": "구성요소 상태"
+      }
+    },
+    "fieldForm": {
+      "include": "__name__ 포함",
+      "requiredMark": "(필수)",
+      "unsupported": "현재 대상에서는 지원되지 않습니다",
+      "setInData": "데이터에서 설정됨",
+      "problem": {
+        "value": "__value__을(를) 보내지만 이 필드에 표시할 수 없습니다. 바꾸려면 필드를 변경하고, 보내지 않으려면 선택을 해제하세요.",
+        "valueRequired": "__value__을(를) 보내지만 이 필드에 표시할 수 없습니다. 바꾸려면 필드를 변경하세요.",
+        "text": "__value__을(를) 목록이 아닌 텍스트로 보냅니다. 바꾸려면 필드를 변경하고, 보내지 않으려면 선택을 해제하세요.",
+        "textRequired": "__value__을(를) 목록이 아닌 텍스트로 보냅니다. 바꾸려면 필드를 변경하세요.",
+        "number": "__value__을(를) 텍스트가 아닌 숫자로 보냅니다. 바꾸려면 필드를 변경하고, 보내지 않으려면 선택을 해제하세요.",
+        "numberRequired": "__value__을(를) 텍스트가 아닌 숫자로 보냅니다. 바꾸려면 필드를 변경하세요.",
+        "boolean": "__value__을(를) 텍스트가 아닌 불리언으로 보냅니다. 바꾸려면 필드를 변경하고, 보내지 않으려면 선택을 해제하세요.",
+        "booleanRequired": "__value__을(를) 텍스트가 아닌 불리언으로 보냅니다. 바꾸려면 필드를 변경하세요.",
+        "color": "__value__을(를) 보내지만 RGB 색상이 아닙니다. 바꾸려면 필드를 변경하고, 보내지 않으려면 선택을 해제하세요.",
+        "colorRequired": "__value__을(를) 보내지만 RGB 색상이 아닙니다. 바꾸려면 필드를 변경하세요.",
+        "fixed": "__value__을(를) 보내지만 이 필드에 표시할 수 없습니다. 보내지 않으려면 선택을 해제하고, 바꾸려면 다른 소스를 선택하세요.",
+        "fixedRequired": "__value__을(를) 보내지만 이 필드에 표시할 수 없습니다. 바꾸려면 다른 소스를 선택하세요.",
+        "range": "허용 범위를 벗어난 값은 Home Assistant가 거부할 수 있습니다",
+        "negative": "여기에 음수 기간을 입력하면 Home Assistant가 거부할 수 있습니다",
+        "option": "옵션에 없는 값은 Home Assistant가 거부할 수 있습니다",
+        "structured": "유효한 JSON이 아닙니다. 수정하지 않으면 이 텍스트가 그대로 Home Assistant에 전달됩니다",
+        "mediaId": "콘텐츠 ID가 없는 미디어는 Home Assistant가 거부할 수 있습니다",
+        "mediaType": "콘텐츠 유형이 없는 미디어는 Home Assistant가 거부할 수 있습니다"
+      },
+      "mediaReadOnly": "이 값은 여기에서 편집할 수 없으며 그대로 전송됩니다",
+      "unit": {
+        "label": "단위"
+      },
+      "mediaContentId": "미디어 콘텐츠 ID",
+      "mediaContentType": "미디어 콘텐츠 유형",
+      "durationAmount": "양",
+      "durationMixed": "__value__(으)로 저장되어 있습니다. 바꾸려면 양을 입력하세요.",
+      "colorPicker": "색상 선택",
+      "source": {
+        "label": "소스",
+        "value": "고정 값",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "추가",
+      "addKind": {
+        "area": "영역 추가",
+        "device": "기기 추가",
+        "entity": "구성요소 추가",
+        "floor": "층 추가",
+        "label": "라벨 추가",
+        "regex": "정규식 추가",
+        "substring": "부분 문자열 추가"
+      },
+      "boolean": "불리언",
+      "cancel": "취소",
+      "comparator": {
+        "between": "사이",
+        "contains": "포함",
+        "ends_with": "다음으로 끝남",
+        "gt": "초과",
+        "gte": "이상",
+        "in": "다음 중 하나",
+        "is": "같음",
+        "is_false": "거짓",
+        "is_not": "같지 않음",
+        "is_true": "참",
+        "lt": "미만",
+        "lte": "이하",
+        "not_in": "다음 중 없음",
+        "regex": "정규식",
+        "starts_with": "다음으로 시작"
+      },
+      "days": "일",
+      "done": "완료",
+      "env": "환경 변수",
+      "hours": "시간",
+      "invalidExpression": "잘못된 표현식",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "영역",
+        "device": "기기",
+        "entity": "구성요소",
+        "floor": "층",
+        "label": "라벨",
+        "regex": "정규식",
+        "substring": "부분 문자열"
+      },
+      "milliseconds": "밀리초",
+      "minutes": "분",
+      "number": "숫자",
+      "operator": "연산자",
+      "property": "속성",
+      "remove": "제거",
+      "required": "필수",
+      "results": "결과: __count__",
+      "seconds": "초",
+      "string": "문자열",
+      "value": "값"
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "attribute": "속성: __error__",
+      "cannot_connect": "Home Assistant 서버에 연결할 수 없습니다",
+      "client_not_connected": "클라이언트가 연결되어 있지 않습니다",
+      "companion_version_required": "'사용 가능'을 사용하려면 Node-RED Companion __min_version__ 이상이 필요합니다(연결된 버전: __version__). Companion을 업그레이드하거나 '사용 가능'을 상수 true로 설정하세요.",
+      "condition_entity_not_found": "조건 구성요소 __entity_id__을(를) 찾을 수 없습니다",
+      "connection_lost": "연결 끊김",
+      "custom_output": "사용자 지정 출력 오류 (__type__:__property__): __error__",
+      "custom_output_value_type": "사용자 지정 출력 오류 (__type__:__property__): 이 노드에서는 \"__value_type__\"을(를) 사용할 수 없습니다",
+      "entity_not_in_cache": "캐시에서 entityId의 구성요소를 찾을 수 없습니다: __entity_id__",
+      "entity_required": "구성요소가 필요합니다",
+      "entity_sync_incomplete": "상태와 버전이 없는 entity_sync를 무시합니다: __event__",
+      "ha_version_not_supported": "Home Assistant 버전 __version__은(는) 지원되지 않습니다. __min_version__ 이상으로 업그레이드하세요",
+      "hass_host_required": "서버 설정에 기본 URL이 설정되지 않았습니다",
+      "integration_not_installed": "이 노드가 올바르게 작동하려면 Home Assistant에 Node-RED 사용자 지정 통합 구성요소를 설치해야 합니다.",
+      "integration_not_loaded": "통합 구성요소가 로드되지 않았습니다",
+      "invalid_auth": "WebSocket 액세스 토큰이 잘못되었습니다",
+      "invalid_available": "'사용 가능' 값 \"__value__\"이(가) 잘못되었습니다. 불리언(true/false, yes/no, on/off, enable/disable, 0/1)이어야 합니다",
+      "invalid_for_value": "잘못된 지속 시간 값: __value__",
+      "invalid_regex": "잘못된 정규식: __regex__",
+      "invalid_value_version": "Home Assistant가 유효한 값 버전 없이 __source__을(를) 보냈습니다: __version__",
+      "mode_not_supported": "지원되지 않는 모드",
+      "pattern_not_matched": "패턴이 일치하지 않습니다",
+      "registering_entity": "구성요소 등록 오류. 오류 메시지: __error__",
+      "rejected_saved_state": "Home Assistant가 저장된 상태를 거부하여 상태 없이 등록합니다: __error__",
+      "removing_device": "기기 제거 오류. 오류 메시지: __error__",
+      "request_connection_lost": "연결이 끊겼습니다",
+      "sending_saved_state": "저장된 상태 전송 오류. 오류 메시지: __error__",
+      "state_not_finite": "상태 __value__은(는) 유한한 숫자가 아닙니다",
+      "storing_value": "값 저장 오류. 오류 메시지: __error__",
+      "too_old_for_availability": "Node-RED 사용자 지정 통합 구성요소가 너무 오래되어 사용 가능 여부를 설정할 수 없습니다. 저장된 사용 가능 값 없이 등록합니다",
+      "unrecognized_error": "알 수 없는 오류: __error__",
+      "unregistering_entity": "구성요소 등록 해제 오류. 오류 메시지: __error__",
+      "updating_entity": "구성요소 업데이트 오류. 오류 메시지: __error__",
+      "updating_entity_failed": "구성요소 업데이트 오류. __error__",
+      "user_not_admin": "사용자에게 Home Assistant 관리자 권한이 필요합니다"
+    },
+    "route_error": {
+      "change_context_store": "컨텍스트 저장소를 변경할 수 없습니다",
+      "invalid_context_store": "잘못된 컨텍스트 저장소",
+      "invalid_event": "잘못된 이벤트",
+      "save_hidden_issue": "숨긴 문제를 저장할 수 없습니다",
+      "storage_migration": "저장소 마이그레이션을 확인 처리할 수 없습니다"
+    },
+    "common": {
+      "attribute_key": "속성 키",
+      "available": "사용 가능",
+      "block_input_overrides": "입력 재정의 차단",
+      "close": "닫기",
+      "data": "데이터",
+      "enable_input": "입력 사용",
+      "entities": "구성요소",
+      "entity_config": "구성요소 설정",
+      "entity_id": "구성요소 ID",
+      "event": "이벤트",
+      "for": "지속 시간",
+      "for_units": "지속 시간 단위",
+      "input_override": "입력 재정의",
+      "input_override_option": {
+        "allow": "허용",
+        "block": "차단",
+        "merge": "병합"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "모드",
+      "mode_option": {
+        "get": "값 가져오기",
+        "listen": "변경 감시",
+        "set": "값 설정"
+      },
+      "name": "이름",
+      "offset": "오프셋",
+      "offset_units": "오프셋 단위",
+      "output_location": "출력 위치",
+      "output_on_connect": "연결 시 출력",
+      "output_type_option": {
+        "array": "배열",
+        "split": "분할"
+      },
+      "server": "서버",
+      "show_debug": "디버그 정보 표시",
+      "state": "상태",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "대상",
+      "timeout": "제한 시간",
+      "type": "유형"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "기기 __device_id__을(를) 찾을 수 없습니다",
+        "entity_id_target_data": "선택한 동작에서는 구성요소 ID '__entity_id__'을(를) 대상이 아닌 데이터에 넣어야 합니다. 동작이 구성요소 하나만 받는 경우 호출이 실패합니다.",
+        "entity_not_found": "구성요소 __entity_id__을(를) 찾을 수 없습니다",
+        "failed_to_hide": "문제 __issue_id__을(를) 숨기지 못했습니다",
+        "failed_to_show": "노드 __node_id__의 문제를 표시하지 못했습니다",
+        "invalid_action": "동작 __action__을(를) 찾을 수 없습니다",
+        "issue_hidden": "문제 __issue_id__을(를) 숨겼습니다",
+        "issues_shown": "노드 __node_id__의 문제를 다시 표시합니다",
+        "no_response": "서버에서 응답이 없습니다",
+        "tag_not_found": "태그 __tag_id__을(를) 찾을 수 없습니다",
+        "target_area_not_found": "대상 영역 __area_id__을(를) 찾을 수 없습니다",
+        "target_device_not_found": "대상 기기 __device_id__을(를) 찾을 수 없습니다",
+        "target_entity_not_found": "대상 구성요소 __entity_id__을(를) 찾을 수 없습니다",
+        "target_floor_not_found": "대상 층 __floor_id__을(를) 찾을 수 없습니다",
+        "target_label_not_found": "대상 라벨 __label_id__을(를) 찾을 수 없습니다",
+        "tooltip_description": "문제가 있는 Home Assistant 노드",
+        "unexpected": "예기치 않은 오류 (__status__) __message__",
+        "zone_not_found": "구역 __zone_id__을(를) 찾을 수 없습니다"
+      }
+    },
+    "status": {
+      "companion_version": "Companion 버전",
+      "connected": "연결됨",
+      "connecting": "연결 중",
+      "disabled": "비활성화됨",
+      "disconnected": "연결 끊김",
+      "error": "오류",
+      "error_registering": "등록 오류",
+      "failed": "실패",
+      "invalid_input": "잘못된 입력",
+      "jsonata_error": "JSONata 오류",
+      "no_connection": "연결 없음",
+      "no_results": "결과 없음",
+      "not_found": "찾을 수 없음",
+      "off": "꺼짐",
+      "on": "켜짐",
+      "pressed": "눌림",
+      "received": "수신됨",
+      "registered": "등록됨",
+      "running": "실행 중",
+      "saved_not_sent": "저장됨, 전송 안 됨",
+      "sending": "전송 중",
+      "state_change": "상태 변경",
+      "success": "성공",
+      "triggered": "트리거됨",
+      "unavailable": "사용할 수 없음",
+      "updated": "업데이트됨",
+      "validation_error": "검증 오류",
+      "waiting_for_integration": "통합 구성요소 대기 중 (대기열: __count__)",
+      "waiting_milliseconds": "__time__밀리초 대기 중",
+      "waiting_minutes": "__time__분 대기 중: __date__",
+      "waiting_seconds": "__time__초 대기 중: __date__",
+      "waiting_until": "__date__까지 대기 중"
+    },
+    "ui": {
+      "available_companion_alert": "<code>bool</code>/<code>true</code> 이외의 '사용 가능' 설정에는 <a href=\"__url__\">Node-RED 사용자 지정 통합 구성요소 버전 __version__ 이상</a>이 필요합니다.",
+      "beta_warning": "베타 버전: 설정은 안정적이며 버그가 많지 않을 것입니다.<br />문제를 발견하셨나요? <a href=\"__issuesUrl__\">issues</a>에 올려 주세요. 질문이나 의견이 있으신가요? <a href=\"__discussionUrl__\">여기</a>에 올려 주세요.",
+      "integration_alert": {
+        "diagnostics_link": "도움을 요청할 때 진단 정보를 포함하세요",
+        "entity_config_no_server": "이 노드의 구성요소 설정에 Home Assistant 서버가 없습니다. 구성요소 설정을 편집하여 서버를 선택하세요.",
+        "installation_link": "설치 방법",
+        "no_entity_config": "이 노드의 구성요소 설정을 선택하거나 새로 만드세요.",
+        "no_server": "이 노드의 Home Assistant 서버를 선택하세요.",
+        "not_loaded": "Node-RED Companion 통합 구성요소가 Home Assistant에 로드되지 않았습니다. 설치되어 있고 설정 → 기기 및 서비스에 추가되었는지 확인한 다음 Home Assistant를 다시 시작하세요.",
+        "outdated": "이 노드에는 Node-RED Companion 버전 __minVersion__ 이상이 필요합니다. Home Assistant의 버전은 __currentVersion__입니다. 통합 구성요소를 업데이트하세요.",
+        "update_link": "Node-RED Companion 릴리스"
+      },
+      "migrations": {
+        "adds_entity_config": "+ 구성요소 설정",
+        "all_nodes_updated": "Home Assistant 노드를 업데이트했습니다. 변경 사항을 저장하려면 배포하세요.",
+        "button_label": "HA 노드 업데이트",
+        "button_ok": "노드 업데이트",
+        "config_nodes": "설정 노드",
+        "message": "모든 Home Assistant 노드를 현재 스키마로 업데이트합니다. 노드가 작동하는 데 업데이트가 필수는 아닙니다.\n노란색 라벨이 있는 노드는 편집하기 전에 업데이트해야 합니다.",
+        "not_updated": "변경하지 않은 Home Assistant 노드:",
+        "newer_release": "더 새로운 릴리스에서 만들어져 변경하지 않음",
+        "node_schema_updated": "노드 스키마를 업데이트했습니다.",
+        "shared_entity": "다음 노드는 서브 플로우 안에서 변환되었습니다. Home Assistant는 각 노드에 새 구성요소를 만들며, 서브 플로우의 모든 인스턴스가 이를 공유합니다:",
+        "title": "Home Assistant 노드 업데이트",
+        "warning": "모든 Home Assistant 노드를 업데이트하기 전에 플로우를 백업하는 것이 좋습니다."
+      },
+      "no_data": "아직 Home Assistant의 데이터가 없습니다. 서버 설정을 배포하거나 연결을 확인하세요",
+      "notifications": {
+        "attention": "주의"
+      },
+      "text": {
+        "discord": "Discord 참여",
+        "discussions": "GitHub Discussions",
+        "documentation": "문서",
+        "looking_for_help": "도움이 필요하신가요?"
+      }
+    },
+    "conditions": {
+      "fail": "조건 불충족",
+      "label": "조건",
+      "node_entity": "노드 구성요소",
+      "pass": "조건 충족"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "불리언으로",
+          "ha_boolean": "Home Assistant 불리언으로",
+          "number": "숫자로",
+          "string": "문자열로"
+        }
+      },
+      "output_value": {
+        "attributes": "속성",
+        "calendar_item": "캘린더 항목",
+        "device_id": "기기 ID",
+        "entity": "구성요소",
+        "entity_id": "구성요소 ID",
+        "entity_state": "구성요소 상태",
+        "event_data": "이벤트 데이터",
+        "headers": "헤더",
+        "params": "매개변수",
+        "previous_entity": "이전 구성요소",
+        "previous_value": "이전 값",
+        "received_data": "수신 데이터",
+        "results": "결과",
+        "sent_data": "전송 데이터",
+        "tag_id": "태그 ID",
+        "time_since_changed_ms": "변경 후 경과 시간 (ms)",
+        "timed_out": "시간 초과 여부",
+        "trigger_id": "트리거 ID",
+        "value": "값"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Home Assistant 컨텍스트 저장소",
+        "label": "저장소",
+        "default": "기본값",
+        "warning": "일부 Home Assistant 노드는 Node-RED를 다시 시작한 후 복원할 수 있도록 활성화 상태, 마지막 구성요소 값, 숨긴 문제 설정을 저장합니다. 이 값을 유지하려면 영구 컨텍스트 저장소를 선택하세요. 그렇지 않으면 다시 시작할 때 초기화됩니다.",
+        "persistence_warning": "일부 Home Assistant 노드는 Node-RED를 다시 시작한 후 동작을 복원하기 위해 저장된 활성화 상태와 마지막 구성요소 값을 사용합니다. 이 값을 유지하려면 영구 컨텍스트 저장소를 선택하세요. 그렇지 않으면 초기화됩니다.",
+        "persistence_warning_title": "Home Assistant 데이터 영구 저장",
+        "migration_pending_title": "Home Assistant 데이터 마이그레이션",
+        "migration_pending": "Home Assistant 통합 데이터를 Node-RED를 다시 시작하면 사라지는 임시 저장 위치에서 불러왔습니다. Home Assistant 자동화 상태, 구성요소 값, 설정을 보존하려면 영구 컨텍스트 저장소를 설정하세요. 영구 파일 시스템 저장소를 선택할 때까지 다시 시작할 때마다 마이그레이션을 자동으로 다시 시도합니다.",
+        "choose_store": "저장소 선택",
+        "ignore": "지금은 무시",
+        "read_setup_guide": "설정 안내 읽기",
+        "persistent_warning": "선택한 로컬 파일 시스템 저장소는 저장된 Home Assistant 노드 데이터를 다시 시작해도 보존합니다. 다만 쓰기가 버퍼링되어 지연될 수 있습니다.",
+        "context_docs": "Home Assistant 컨텍스트 저장소 설정 방법 및 예시",
+        "waiting": "저장소를 초기화하기 전에 Home Assistant 노드를 기다리고 있습니다.",
+        "failed": "저장소를 초기화할 수 없습니다. 이전 저장소에서 데이터를 복사하지 못했습니다. 사용 가능한 저장소를 선택하고 Node-RED를 다시 시작하세요.",
+        "unavailable": "사용할 수 없음",
+        "confirm": "현재 Home Assistant 데이터를 이 저장소에 복사할까요? 대상에 있는 기존 Home Assistant 데이터는 대체됩니다.",
+        "confirm_persistence": "이 사용자 지정 컨텍스트 저장소가 Node-RED를 다시 시작해도 데이터를 보존함을 확인합니다.",
+        "confirm_persistence_help": "저장소 또는 제공자가 다시 시작 후에도 데이터 보존을 보장하는 경우에만 확인하세요. 메모리 저장소는 영구 저장소로 표시할 수 없습니다.",
+        "save": "저장",
+        "failed_fetch": "컨텍스트 저장소를 불러올 수 없습니다.",
+        "failed_save": "컨텍스트 저장소를 변경할 수 없습니다.",
+        "saved": "컨텍스트 저장소를 업데이트했습니다.",
+        "migration_completed": "기존 Home Assistant 데이터를 설정된 영구 컨텍스트 저장소로 가져왔습니다.",
+        "migration_notification_failed": "Home Assistant 저장소 마이그레이션 알림을 확인 처리할 수 없습니다."
+      },
+      "diagnostics": {
+        "copied": "복사했습니다",
+        "copy": "클립보드에 복사",
+        "copy_failed": "복사할 수 없습니다. 텍스트를 선택하여 직접 복사하세요.",
+        "environment_data": "환경 데이터",
+        "failed_fetch": "데이터를 가져오지 못했습니다",
+        "fetching_data": "데이터 가져오는 중..."
+      },
+      "configs": {
+        "search_users": "사용 위치 찾기"
+      },
+      "stacks": {
+        "information": "정보",
+        "issues": "문제",
+        "no_issues": "발견된 문제 없음"
+      },
+      "issues": {
+        "show_hidden": "숨긴 항목 표시",
+        "open_editor": "편집기 열기",
+        "hide_issue": "숨기기",
+        "show_issue": "표시",
+        "find_node": "작업공간에서 찾기"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant (사용 중단)",
+      "home_assistant_entities": "Home Assistant 구성요소"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
+      "button": "필드로 변환",
+      "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
+      "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
+      "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
+      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
+    },
+    "error": {
+      "domain_service_removed": "msg.payload.domain과 msg.payload.service는 더 이상 지원되지 않습니다. 대신 msg.payload.action을 사용하세요(예: \"light.turn_on\").",
+      "field_read_failed": "동작 필드 __field__을(를) 읽을 수 없습니다: __error__",
+      "invalid_action_format": "잘못된 동작 형식: __action__",
+      "invalid_data_source": "__source__은(는) 객체여야 합니다",
+      "invalid_json": "잘못된 JSON: __json__",
+      "required_field": "필수 필드가 없습니다: __field__. 동작에 필요한 경우 Home Assistant가 호출을 거부합니다."
+    },
+    "import": {
+      "done": "가져왔습니다. 각 키가 이동한 위치:",
+      "error": {
+        "empty": "먼저 동작 단계를 붙여넣으세요.",
+        "invalid": "텍스트가 유효한 YAML도 JSON도 아닙니다.",
+        "no_action": "단계에 동작이 없습니다. action: 또는 service: 키를 추가하세요.",
+        "not_a_step": "단순 값이 아닌 동작 단계 하나가 필요합니다.",
+        "not_one_step": "동작 단계를 정확히 하나만 붙여넣으세요. 목록은 단계가 하나일 때만 허용됩니다."
+      },
+      "help": "Home Assistant 자동화 또는 스크립트에서 복사한 동작 단계 하나를 YAML 또는 JSON으로 붙여넣으세요.",
+      "import": "가져오기",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "설정한 동작, 대상, 동작 필드, 데이터가 대체됩니다. 대체할까요?",
+      "replace_button": "대체",
+      "summary": {
+        "fields": "동작 필드",
+        "jsonata_kept": "JSONata 데이터는 그대로 유지했습니다. 동작 필드가 될 수 없는 키는 '가져오지 않음'에 표시됩니다.",
+        "moved": "대상으로 이동됨",
+        "skipped": "가져오지 않음"
+      },
+      "title": "Home Assistant에서 가져오기"
+    },
+    "label": {
+      "action": "동작",
+      "advanced": "고급",
+      "alternate_tags": "데이터 재정의에 대체 템플릿 태그 사용",
+      "data": "데이터 재정의",
+      "documentation": "__action__ 문서",
+      "merge_context": "컨텍스트 병합",
+      "queue": "대기열",
+      "queue_option": {
+        "queue_all": "모든 메시지",
+        "queue_first": "첫 메시지만",
+        "queue_last": "마지막 메시지만",
+        "queue_none": "대기열에 넣지 않음"
+      }
+    },
+    "node": {
+      "name": "동작"
+    },
+    "status": {
+      "action_called": "__domain__.__service__ 호출됨",
+      "queued": "대기열: __count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTP 요청에는 유효한 경로가 필요합니다.",
+      "requires_type": "WebSocket 요청에는 데이터 객체에 'type' 속성이 필요합니다."
+    },
+    "label": {
+      "method": "메서드",
+      "parameters": "매개변수",
+      "path": "경로",
+      "protocol": "프로토콜",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "반환 형식",
+      "response_type_option": {
+        "arraybuffer": "바이너리 버퍼",
+        "json": "파싱된 JSON 객체",
+        "text": "UTF-8 문자열"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "__method__ 호출됨"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "바이너리 센서"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "버튼"
+    }
+  },
+  "config-server": {
+    "error": {
+      "empty_base_url": "Home Assistant 기본 URL을 설정해야 합니다",
+      "invalid_base_url": "Home Assistant의 기본 URL이 잘못되었습니다: [__url__]",
+      "invalid_base_url_format": "기본 URL 형식이 잘못되었습니다: __url__",
+      "invalid_entity_config": "잘못된 구성요소 설정",
+      "invalid_protocol": "Home Assistant 기본 URL은 http:// 또는 https://로 시작해야 합니다",
+      "invalid_server_config": "잘못된 서버 설정",
+      "missing_credentials": "자격 증명 없음",
+      "no_credentials": "자격 증명이 제공되지 않았습니다",
+      "no_server_selected": "선택하여 배포한 서버가 없습니다.",
+      "server_config_not_found": "서버 설정 노드를 찾을 수 없습니다",
+      "server_deploy": "자동 완성 결과를 표시하려면 유효한 서버 설정을 배포하세요.",
+      "supervisor_token_not_found": "Supervisor 토큰을 찾을 수 없습니다."
+    },
+    "label": {
+      "accept_all_certs": "인증되지 않은 SSL 인증서 허용",
+      "access_token": "액세스 토큰",
+      "area_selector": "영역 선택 방식",
+      "base_url": "기본 URL",
+      "cache_autocomplete_results": "자동 완성 결과 캐시",
+      "config_settings": "구성 설정",
+      "connection_settings": "연결 설정",
+      "date_option": {
+        "hidden": "숨김",
+        "long": "긴 형식",
+        "numeric": "숫자",
+        "short": "짧은 형식",
+        "two_digit": "2자리"
+      },
+      "day": "일",
+      "delay_connection_attempts": "연결 시도 지연",
+      "device_selector": "기기 선택 방식",
+      "enable_global_context_store": "전역 컨텍스트 저장소 사용",
+      "enable_heartbeat": "하트비트 사용",
+      "entity_selector": "구성요소 선택 방식",
+      "heartbeat_interval": "하트비트 간격",
+      "hour_cycle": "시간 표기 주기",
+      "hour_cycle_option": {
+        "12_hour_format": "12시간 형식",
+        "24_hour_format": "24시간 형식",
+        "default": "기본값"
+      },
+      "id_selector": "ID 선택 방식",
+      "month": "월",
+      "seconds": "초",
+      "selector_option": {
+        "friendly_name": "친숙한 이름",
+        "id": "ID"
+      },
+      "separator": "구분 기호",
+      "state_boolean_list": "참으로 보는 상태",
+      "status_title": "상태 날짜 형식",
+      "time_format": "시간 형식",
+      "ui_settings": "UI 설정",
+      "using_add_on": "Home Assistant 애드온 사용",
+      "year": "연도"
+    },
+    "placeholder": {
+      "access_token": "액세스 토큰"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "입력 재정의 차단"
+    },
+    "node": {
+      "name": "현재 상태",
+      "default_name": "현재 상태: __entityId__"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "manufacturer": "제조사",
+      "model": "모델",
+      "hw_version": "하드웨어 버전",
+      "sw_version": "소프트웨어 버전"
+    },
+    "node": {
+      "name": "기기 설정"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "기기의 기능을 가져오지 못했습니다: __event__",
+      "event_translation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
+      "failed_to_fetch_actions": "동작을 가져오지 못했습니다.",
+      "invalid_device_config": "기기 트리거 설정이 잘못되었습니다",
+      "invalid_device_type": "잘못된 기기 유형: __type__",
+      "report": "보고",
+      "unknown_field_type": "알 수 없는 필드 유형: __type__"
+    },
+    "label": {
+      "action": "동작",
+      "no_actions": "동작 없음",
+      "no_triggers": "트리거 없음",
+      "trigger": "트리거",
+      "unknown": "알 수 없음"
+    },
+    "node": {
+      "name": "기기",
+      "default_name_action": "기기 동작",
+      "default_name_trigger": "기기 트리거"
+    },
+    "ui": {
+      "no_area": "영역 없음"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "현재 값(런타임에 변경됨):",
+        "device_class": "기기 클래스",
+        "device_class_options": {
+          "apparent_power": "피상 전력",
+          "aqi": "AQI",
+          "area": "면적",
+          "atmospheric_pressure": "대기압",
+          "battery": "배터리",
+          "battery_charging": "배터리 충전",
+          "blood_glucose_concentration": "혈당 농도",
+          "carbon_dioxide": "이산화탄소",
+          "carbon_monoxide": "일산화탄소",
+          "co": "일산화탄소 감지",
+          "conductivity": "전도도",
+          "cold": "저온",
+          "connectivity": "연결",
+          "current": "전류",
+          "data_rate": "데이터 전송률",
+          "data_size": "데이터 크기",
+          "date": "날짜",
+          "distance": "거리",
+          "door": "문",
+          "duration": "기간",
+          "energy": "에너지",
+          "energy_storage": "에너지 저장량",
+          "enum": "열거형",
+          "frequency": "주파수",
+          "garage_door": "차고 문",
+          "glass_break": "유리 파손",
+          "gas": "가스",
+          "heat": "고온",
+          "humidity": "습도",
+          "illuminance": "조도",
+          "irradiance": "일사량",
+          "light": "빛",
+          "lock": "잠금",
+          "moisture": "수분",
+          "monetary": "금액",
+          "motion": "움직임",
+          "moving": "이동 중",
+          "nitrogen_dioxide": "이산화질소",
+          "nitrogen_monoxide": "일산화질소",
+          "nitrous_oxide": "아산화질소",
+          "occupancy": "재실",
+          "opening": "개폐",
+          "outlet": "콘센트",
+          "ozone": "오존",
+          "plug": "플러그",
+          "pm1": "PM1",
+          "pm10": "PM10",
+          "pm25": "PM2.5",
+          "potential_hydrogen": "수소 이온 농도(pH)",
+          "power": "전력",
+          "power_factor": "역률",
+          "precipitation": "강수량",
+          "precipitation_intensity": "강수 강도",
+          "presence": "재실 감지",
+          "pressure": "압력",
+          "problem": "문제",
+          "reactive_power": "무효 전력",
+          "restart": "다시 시작",
+          "running": "작동 중",
+          "safety": "안전",
+          "signal_strength": "신호 세기",
+          "smoke": "연기",
+          "sound": "소리",
+          "sound_pressure": "음압",
+          "speed": "속도",
+          "sulphur_dioxide": "이산화황",
+          "switch": "스위치",
+          "tamper": "조작 감지",
+          "temperature": "온도",
+          "temperature_delta": "온도 차",
+          "timestamp": "타임스탬프",
+          "update": "업데이트",
+          "vibration": "진동",
+          "volatile_organic_compounds": "휘발성 유기 화합물",
+          "volatile_organic_compounds_parts": "휘발성 유기 화합물(비율)",
+          "voltage": "전압",
+          "volume": "부피",
+          "volume_flow_rate": "유량",
+          "volume_storage": "저장 용량",
+          "water": "물",
+          "weight": "무게",
+          "wind_speed": "풍속",
+          "window": "창문"
+        },
+        "entity_category": "카테고리",
+        "entity_category_options": {
+          "config": "설정",
+          "diagnostic": "진단"
+        },
+        "entity_picture": "구성요소 사진",
+        "icon": "아이콘",
+        "last_reset": "마지막 초기화",
+        "max_length": "최대 길이",
+        "max_value": "최댓값",
+        "min_length": "최소 길이",
+        "min_value": "최솟값",
+        "mode": "모드",
+        "mode_options": {
+          "auto": "자동",
+          "box": "입력 상자",
+          "password": "비밀번호",
+          "slider": "슬라이더",
+          "text": "텍스트"
+        },
+        "name": "친숙한 이름",
+        "object_id": "구성요소 ID",
+        "object_id_companion_alert": "구성요소 ID에는 Node-RED 사용자 지정 통합 구성요소 __version__ 이상이 필요합니다. 이전 버전에서는 무시됩니다.",
+        "object_id_help": "Home Assistant에서 구성요소를 처음 만들 때만 사용됩니다. 기존 구성요소의 이름은 Home Assistant에서 변경하세요.",
+        "option": "옵션",
+        "options": "옵션",
+        "pattern": "패턴",
+        "state_class": "상태 클래스",
+        "state_class_options": {
+          "measurement": "측정값",
+          "total": "합계",
+          "total_increasing": "누적 증가 합계"
+        },
+        "step_value": "단계",
+        "unit_of_measurement": "측정 단위"
+      }
+    },
+    "label": {
+      "persist_config": "런타임 설정 변경을 컨텍스트에 유지",
+      "resend": "상태, 속성, 사용 가능 여부 다시 보내기",
+      "type_hint": "설정을 추가한 후에는 유형을 변경할 수 없습니다.",
+      "type_option": {
+        "binary_sensor": "바이너리 센서",
+        "button": "버튼",
+        "number": "숫자",
+        "select": "선택",
+        "sensor": "센서",
+        "switch": "스위치",
+        "text": "텍스트",
+        "time": "시간"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "구성요소",
+      "default_name": "유형: __entityType__"
+    },
+    "retired": {
+      "editor": "Entity 노드는 지원이 종료되어 아무 동작도 하지 않습니다. 도구 모음의 <b>HA 노드 업데이트</b>로 변환한 다음 배포하세요.",
+      "log": "Entity 노드는 지원이 종료되어 아무 동작도 하지 않습니다. 편집기의 \"HA 노드 업데이트\"로 변환하여 배포하거나 Scrubber를 사용하세요: https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "지원 종료: 이 노드를 변환하세요"
+    }
+  },
+  "server-events": {
+    "alert": "경고",
+    "alert_message": "이벤트 유형을 비워 모든 이벤트를 감시하면 WebSocket 메시지 대기열에 과부하가 걸릴 수 있습니다.",
+    "error": {
+      "invalid_json": "이벤트 데이터가 유효한 JSON이 아닙니다"
+    },
+    "label": {
+      "event_data": "이벤트 데이터",
+      "event_type": "이벤트 유형",
+      "output_only_after_running": "Home Assistant가 실행된 후에만 출력"
+    },
+    "node": {
+      "name": "이벤트: 전체",
+      "default_name": "이벤트: __eventType__"
+    },
+    "placeholder": {
+      "all_events": "모든 이벤트는 비워 두세요"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "끝",
+      "entity_id": "캘린더",
+      "event_type": "기준",
+      "filter": "필터",
+      "start": "시작"
+    },
+    "node": {
+      "name": "이벤트: 캘린더",
+      "default_name": "캘린더 일정",
+      "output": "캘린더 일정 트리거됨"
+    },
+    "status": {
+      "fetch_failed": "캘린더 가져오기 실패 (시도 __attempt__/__max_attempts__), __delay__초 후 재시도",
+      "fetch_max_failed": "캘린더 가져오기 실패 (최대 재시도): __error_message__",
+      "queued_multi": "예정된 일정 __count__개를 대기열에 추가",
+      "queued_none": "앞으로 __minutes__분 동안 일정 없음",
+      "queued_one": "예정된 일정 1개를 대기열에 추가",
+      "sent": "__summary__ 전송됨"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "invalid_for": "'for'의 설정 값이 잘못되었습니다: \"__for__\" (유형: __type__)"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "트리거한 구성요소",
+        "state_option": {
+          "new": "현재",
+          "old": "이전"
+        }
+      },
+      "ignore_current_state_unavailable": "현재 상태를 사용할 수 없음",
+      "ignore_current_state_unknown": "현재 상태를 알 수 없음",
+      "ignore_prev_state_null": "이전 상태가 없음",
+      "ignore_prev_state_unavailable": "이전 상태를 사용할 수 없음",
+      "ignore_prev_state_unknown": "이전 상태를 알 수 없음",
+      "ignore_state_change_event_when": "다음 경우 상태 변경 이벤트 무시:",
+      "output_on_connect": "연결 시 출력",
+      "output_only_on_state_change": "현재 상태가 이전 상태와 같음"
+    },
+    "node": {
+      "name": "이벤트: 상태",
+      "default_name": "상태 변경: __entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "이벤트 발생",
+      "default_name": "이벤트: __event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "최대 결과 수",
+      "output_type": "출력 유형",
+      "output_type_option": {
+        "count": "개수",
+        "random": "무작위"
+      },
+      "send_empty_results": "빈 결과도 보내기",
+      "add_rule": {
+        "area_registry": "영역 추가",
+        "device_registry": "기기 추가",
+        "floor_registry": "층 추가",
+        "label_registry": "라벨 추가",
+        "state_object": "구성요소 추가"
+      },
+      "property": {
+        "area_registry": "영역 속성",
+        "device_registry": "기기 속성",
+        "floor_registry": "층 속성",
+        "label_registry": "라벨 속성",
+        "state_object": "구성요소 속성"
+      },
+      "operator": {
+        "does_not_contain": "포함하지 않음",
+        "in_group": "그룹에 속함",
+        "is_not_null": "null이 아님",
+        "is_null": "null임"
+      }
+    },
+    "node": {
+      "name": "구성요소 가져오기"
+    },
+    "status": {
+      "number_of_results": "구성요소: __count__",
+      "number_of_random_results": "무작위: __count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "잘못된 상대 시간",
+      "no_entity_ids_matched": "일치하는 구성요소 ID가 없습니다"
+    },
+    "label": {
+      "end_date": "종료 날짜",
+      "entity_id_option": {
+        "regex": "정규식"
+      },
+      "entity_id_type": "구성요소 ID 유형",
+      "flatten_results": "결과 평탄화",
+      "in_the_last": "최근 기간",
+      "output_type": "출력 유형",
+      "start_date": "시작 날짜",
+      "use_relative_time": "상대 시간 사용"
+    },
+    "node": {
+      "name": "기록 가져오기"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "요청 중"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "상태가 숫자가 아닙니다"
+    },
+    "node": {
+      "name": "숫자"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "구성요소 ID의 구성요소를 찾을 수 없습니다: __entity_id__",
+      "entity_id_required": "구성요소 ID가 필요합니다",
+      "interval_not_a_number": "간격이 숫자가 아닙니다: __interval__",
+      "interval_too_short": "업데이트 간격 __interval__ __units__은(는) 1초 미만이므로 1초마다 폴링합니다"
+    },
+    "label": {
+      "output_on_change": "변경 시 출력",
+      "update_interval": "업데이트 간격",
+      "update_interval_units": "업데이트 간격 단위"
+    },
+    "node": {
+      "name": "상태 폴링",
+      "default_name": "상태 폴링: __entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "결과",
+      "template": "템플릿",
+      "none": "없음"
+    },
+    "node": {
+      "name": "템플릿 렌더링",
+      "default_name": "템플릿"
+    },
+    "status": {
+      "requesting": "요청 중"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "옵션 목록에 없는 값입니다"
+    },
+    "node": {
+      "name": "선택"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "센서"
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "메시지 객체에 _sentence_response_id가 없습니다"
+    },
+    "label": {
+      "fallback_response": "대체 응답",
+      "mode_option": {
+        "response": "응답",
+        "trigger": "트리거"
+      },
+      "response": "응답",
+      "response_type": "응답 유형",
+      "response_type_option": {
+        "dynamic": "동적",
+        "fixed": "고정"
+      },
+      "sentence": "문장",
+      "sentences": "문장"
+    },
+    "node": {
+      "name": "문장"
+    },
+    "placeholder": {
+      "response": "완료했습니다"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "output_on_state_change": "상태 변경 시 출력"
+    },
+    "node": {
+      "name": "스위치"
+    }
+  },
+  "ha-tag": {
+    "error": {
+      "no_tags_found": "Home Assistant에서 태그를 찾을 수 없습니다"
+    },
+    "label": {
+      "all_tags": "모든 태그",
+      "device_id": "기기 ID",
+      "devices": "기기",
+      "expose_as": "노출 형식",
+      "refresh": "새로 고침",
+      "tag": "태그",
+      "tags": "태그",
+      "refresh_tag_list": "태그 목록 새로 고침"
+    },
+    "node": {
+      "name": "태그"
+    },
+    "status": {
+      "scanned": "__name__ 스캔됨"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "value_null": "값은 null일 수 없습니다"
+    },
+    "label": {
+      "text": "텍스트"
+    },
+    "node": {
+      "name": "텍스트"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "시간 값은 24시간 형식 HH:MM[:SS]여야 합니다"
+    },
+    "node": {
+      "name": "시간",
+      "default_name": "시간 구성요소"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "날짜가 과거입니다: __date__",
+      "invalid_date": "잘못된 날짜: __date__",
+      "no_days_selected": "선택한 요일이 없습니다",
+      "offset_nan": "오프셋이 숫자가 아닙니다: __offset__"
+    },
+    "label": {
+      "friday": "금요일",
+      "ignore_past_date": "지난 날짜 오류 무시",
+      "monday": "월요일",
+      "randomize_offset": "오프셋 범위 안에서 시간 무작위화",
+      "repeat_daily": "매일 반복",
+      "saturday": "토요일",
+      "sunday": "일요일",
+      "thursday": "목요일",
+      "tuesday": "화요일",
+      "wednesday": "수요일"
+    },
+    "node": {
+      "name": "시간"
+    },
+    "status": {
+      "in_the_past": "과거 시점",
+      "invalid_date": "잘못된 날짜",
+      "invalid_property": "잘못된 속성",
+      "next_at": "다음: __nextTime__",
+      "sent": "전송됨",
+      "sent_and_next": "전송: __sentTime__ 다음: __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "사용자 지정 출력 메시지는 키/값 객체여야 합니다",
+      "entity_id_not_found": "구성요소 \"__entity_id__\"을(를) 찾을 수 없습니다"
+    },
+    "issue": {
+      "habool_cast_state_condition": "조건 __row__: 상태 유형이 불리언이면 'Home Assistant 상태 불리언'이 작동하지 않습니다. '같음' 또는 '같지 않음'을 불리언 값 true 또는 false와 함께 사용하세요.",
+      "habool_cast_state_output": "사용자 지정 출력 __row__: 상태 유형이 불리언이면 'Home Assistant 상태 불리언'이 작동하지 않습니다. '같음' 또는 '같지 않음'을 불리언 값 true 또는 false와 함께 사용하세요.",
+      "habool_comparator_condition": "조건 __row__: 'Home Assistant 상태 불리언'은 '다음 중 하나'와 '다음 중 없음'에서만 작동합니다. 비교 연산자를 둘 중 하나로 바꾸세요.",
+      "habool_comparator_output": "사용자 지정 출력 __row__: 'Home Assistant 상태 불리언'은 '다음 중 하나'와 '다음 중 없음'에서만 작동합니다. 비교 연산자를 둘 중 하나로 바꾸세요."
+    },
+    "label": {
+      "comparator": "비교 연산자",
+      "comparator_property_value_option": {
+        "always": "항상",
+        "if_prev_state": "이전 상태 조건",
+        "if_property": "속성 조건",
+        "if_state": "상태 조건"
+      },
+      "custom_outputs": "사용자 지정 출력",
+      "ha_state_boolean": "Home Assistant 상태 불리언",
+      "message": "메시지",
+      "message_value": "메시지 값",
+      "message_value_option": {
+        "custom": "사용자 지정 메시지",
+        "custom_payload": "사용자 지정 페이로드",
+        "default": "기본 메시지"
+      },
+      "property_type": "속성 유형",
+      "send_if": "보내는 조건",
+      "state_type": "상태 유형",
+      "target": "대상",
+      "target_entity": "대상 구성요소",
+      "target_type_option": {
+        "current_state": "현재 상태",
+        "previous_state": "이전 상태",
+        "property": "속성"
+      },
+      "target_value_option": {
+        "entity_id": "구성요소 ID",
+        "this_entity": "이 구성요소"
+      }
+    },
+    "legacy": {
+      "text": "이 노드는 레거시입니다. 기능은 완성되어 버그 수정만 하지만, 계속 사용할 수 있으며 제거되지 않습니다. 새 플로우에는 '이벤트: 상태'를 사용하세요.",
+      "link": "이 노드를 '이벤트: 상태' 노드로 다시 만드는 방법"
+    },
+    "node": {
+      "name": "트리거: 상태",
+      "default_name": "상태 트리거: __entities__",
+      "output": {
+        "allowed": "허용됨",
+        "blocked": "차단됨",
+        "always": "항상 전송"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "최솟값(__min__)은 최댓값(__max__)보다 작아야 합니다",
+      "reset_not_found": "재설정할 ID __id__의 구성요소 설정이 없습니다",
+      "wrong_entity_type": "\"__input__\"은(는) __input_type__ 구성요소 전용이며, 이 구성요소는 __type__입니다"
+    },
+    "node": {
+      "name": "설정 업데이트"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id, msg.payload.entityIdFilterType은 더 이상 지원되지 않습니다. 대신 msg.payload.entities를 사용하세요(예: \"light.kitchen\").",
+      "entity_not_found": "구성요소(__entityId__)를 찾을 수 없습니다",
+      "no_entities_provided": "구성요소를 하나 이상 지정해야 합니다",
+      "invalid_timeout": "잘못된 제한 시간 값: __timeout__"
+    },
+    "label": {
+      "check_current_state": "현재 상태도 확인",
+      "wait_until": "대기 조건"
+    },
+    "node": {
+      "name": "대기",
+      "output_timed_out": "시간 초과"
+    },
+    "placeholder": {
+      "property": "속성",
+      "value": "값"
+    },
+    "status": {
+      "reset": "재설정",
+      "timed_out": "시간 초과",
+      "true": "true",
+      "waiting": "대기 중"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "허용 메서드",
+      "id": "ID"
+    },
+    "node": {
+      "name": "Webhook"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "option": {
+        "enter": "진입",
+        "enter_or_leave": "진입 또는 이탈",
+        "leave": "이탈"
+      },
+      "zone": "구역",
+      "zones": "구역"
+    },
+    "node": {
+      "name": "구역"
+    }
+  }
+}

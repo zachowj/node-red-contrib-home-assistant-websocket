@@ -1,0 +1,1260 @@
+{
+  "editor-components": {
+    "menu": {
+      "addCast": "新增型別轉換",
+      "copy": "複製",
+      "cut": "剪下",
+      "delete": "刪除",
+      "deleteAll": "全部刪除",
+      "duplicate": "建立副本",
+      "more": "更多選項",
+      "paste": "貼上",
+      "pasteUnsupported": "此節點不支援"
+    },
+    "list": {
+      "dragHandle": "拖曳以重新排序，或按 Alt+↑ 或 Alt+↓",
+      "empty": "沒有項目",
+      "moved": "已移至第 __position__ 個位置（共 __count__ 個）"
+    },
+    "outputProperties": {
+      "title": "輸出屬性"
+    },
+    "picker": {
+      "clear": "清除",
+      "copy": "複製 ID",
+      "empty": "沒有可用的項目。",
+      "name": "選擇器",
+      "notFound": "在此伺服器上找不到",
+      "remove": "移除 __name__",
+      "search": "搜尋",
+      "use": "使用「__value__」"
+    },
+    "combobox": {
+      "failed": "搜尋失敗"
+    },
+    "typedInput": {
+      "unavailable": "__type__（無法使用）",
+      "expand": "展開編輯器",
+      "editCredential": "編輯認證資訊",
+      "showPassword": "顯示密碼",
+      "hidePassword": "隱藏密碼",
+      "type": {
+        "json": "JSON",
+        "re": "規則運算式",
+        "date": "時間戳記",
+        "jsonata": "表達式",
+        "bin": "二進位流",
+        "cred": "認證資訊",
+        "node": "節點",
+        "conf-types": "設定節點"
+      },
+      "date": {
+        "ms": "紀元起的毫秒數",
+        "object": "JavaScript Date 物件"
+      },
+      "error": {
+        "number": "無效的數字",
+        "json": "無效的 JSON",
+        "property": "無效的屬性表達式",
+        "format": "無效的格式",
+        "value": "無效的值"
+      }
+    },
+    "targets": {
+      "addMenu": "新增目標",
+      "menuEmpty": "此動作沒有可用的目標",
+      "matches": "符合的實體：__count__",
+      "noMatches": "找不到符合的項目"
+    },
+    "conditions": {
+      "addCondition": "+ 新增條件",
+      "addGroup": "+ 新增群組",
+      "addValue": "+ 新增值",
+      "cast": {
+        "raw": "無",
+        "ha_boolean": "HA 布林"
+      },
+      "dragToMove": "拖曳以移動",
+      "empty": "沒有條件。請在下方新增條件或群組。",
+      "field": {
+        "cast": "型別轉換",
+        "expression": "表達式",
+        "values": "值"
+      },
+      "group": {
+        "and": "AND",
+        "not": "NOT",
+        "operator": "群組運算子",
+        "or": "OR"
+      },
+      "removeValue": "移除值",
+      "type": {
+        "context": "上下文",
+        "entity": "實體狀態"
+      }
+    },
+    "fieldForm": {
+      "include": "包含 __name__",
+      "requiredMark": "（必填）",
+      "unsupported": "目前的目標不支援",
+      "setInData": "已在資料中設定",
+      "problem": {
+        "value": "會傳送 __value__，但此欄位無法顯示。變更欄位以取代它，或取消勾選以停止傳送。",
+        "valueRequired": "會傳送 __value__，但此欄位無法顯示。變更欄位以取代它。",
+        "text": "會將 __value__ 以文字而非清單傳送。變更欄位以取代它，或取消勾選以停止傳送。",
+        "textRequired": "會將 __value__ 以文字而非清單傳送。變更欄位以取代它。",
+        "number": "會將 __value__ 以數字而非文字傳送。變更欄位以取代它，或取消勾選以停止傳送。",
+        "numberRequired": "會將 __value__ 以數字而非文字傳送。變更欄位以取代它。",
+        "boolean": "會將 __value__ 以布林值而非文字傳送。變更欄位以取代它，或取消勾選以停止傳送。",
+        "booleanRequired": "會將 __value__ 以布林值而非文字傳送。變更欄位以取代它。",
+        "color": "會傳送 __value__，但它不是 RGB 顏色。變更欄位以取代它，或取消勾選以停止傳送。",
+        "colorRequired": "會傳送 __value__，但它不是 RGB 顏色。變更欄位以取代它。",
+        "fixed": "會傳送 __value__，但此欄位無法顯示。取消勾選以停止傳送，或選擇其他來源以取代它。",
+        "fixedRequired": "會傳送 __value__，但此欄位無法顯示。選擇其他來源以取代它。",
+        "range": "Home Assistant 可能會拒絕超出允許範圍的值",
+        "negative": "Home Assistant 可能會拒絕此處的負時間長度",
+        "option": "Home Assistant 可能會拒絕不在選項中的值",
+        "structured": "不是有效的 JSON：請修正，否則 Home Assistant 會原樣收到這段文字",
+        "mediaId": "Home Assistant 可能會拒絕沒有內容 ID 的媒體",
+        "mediaType": "Home Assistant 可能會拒絕沒有內容類型的媒體"
+      },
+      "mediaReadOnly": "此值無法在此編輯，會原樣傳送",
+      "unit": {
+        "label": "單位"
+      },
+      "mediaContentId": "媒體內容 ID",
+      "mediaContentType": "媒體內容類型",
+      "durationAmount": "數量",
+      "durationMixed": "儲存為 __value__。輸入數量以取代它。",
+      "colorPicker": "選擇顏色",
+      "source": {
+        "label": "來源",
+        "value": "固定值",
+        "msg": "msg.",
+        "flow": "flow.",
+        "global": "global."
+      }
+    },
+    "common": {
+      "add": "新增",
+      "addKind": {
+        "area": "新增分區",
+        "device": "新增裝置",
+        "entity": "新增實體",
+        "floor": "新增樓層",
+        "label": "新增標籤",
+        "regex": "新增規則運算式",
+        "substring": "新增子字串"
+      },
+      "boolean": "布林",
+      "cancel": "取消",
+      "comparator": {
+        "between": "在之間",
+        "contains": "包含",
+        "ends_with": "結尾為",
+        "gt": "大於",
+        "gte": "大於或等於",
+        "in": "屬於",
+        "is": "等於",
+        "is_false": "為假",
+        "is_not": "不等於",
+        "is_true": "為真",
+        "lt": "小於",
+        "lte": "小於或等於",
+        "not_in": "不屬於",
+        "regex": "規則運算式",
+        "starts_with": "開頭為"
+      },
+      "days": "天",
+      "done": "完成",
+      "env": "環境變量",
+      "hours": "小時",
+      "invalidExpression": "無效的表達式",
+      "jsonata": "JSONata",
+      "kind": {
+        "area": "分區",
+        "device": "裝置",
+        "entity": "實體",
+        "floor": "樓層",
+        "label": "標籤",
+        "regex": "規則運算式",
+        "substring": "子字串"
+      },
+      "milliseconds": "毫秒",
+      "minutes": "分鐘",
+      "number": "數字",
+      "operator": "運算子",
+      "property": "屬性",
+      "remove": "移除",
+      "required": "必填",
+      "results": "結果：__count__",
+      "seconds": "秒",
+      "string": "字串",
+      "value": "值"
+    }
+  },
+  "home-assistant": {
+    "error": {
+      "attribute": "屬性：__error__",
+      "cannot_connect": "無法連線到 Home Assistant 伺服器",
+      "client_not_connected": "用戶端未連線",
+      "companion_version_required": "「可用」需要 Node-RED Companion __min_version__ 或更新版本（目前連線：__version__）。請升級 Companion，或將「可用」設為常數 true。",
+      "condition_entity_not_found": "找不到條件實體 __entity_id__",
+      "connection_lost": "連線中斷",
+      "custom_output": "自訂輸出錯誤（__type__:__property__）：__error__",
+      "custom_output_value_type": "自訂輸出錯誤（__type__:__property__）：此節點無法使用「__value_type__」",
+      "entity_not_in_cache": "快取中找不到 entityId 的實體：__entity_id__",
+      "entity_required": "必須指定實體",
+      "entity_sync_incomplete": "忽略沒有狀態和版本的 entity_sync：__event__",
+      "ha_version_not_supported": "不支援 Home Assistant __version__ 版，請升級到 __min_version__ 或更新版本",
+      "hass_host_required": "伺服器設定中未設定基礎 URL",
+      "integration_not_installed": "此節點需要在 Home Assistant 中安裝 Node-RED 自訂整合才能正常運作。",
+      "integration_not_loaded": "整合未載入",
+      "invalid_auth": "WebSocket 存取權杖無效",
+      "invalid_available": "「可用」的值「__value__」無效；應為布林值（true/false、yes/no、on/off、enable/disable、0/1）",
+      "invalid_for_value": "無效的持續時間值：__value__",
+      "invalid_regex": "無效的規則運算式：__regex__",
+      "invalid_value_version": "Home Assistant 傳送的 __source__ 沒有有效的值版本：__version__",
+      "mode_not_supported": "不支援的模式",
+      "pattern_not_matched": "不符合模式",
+      "registering_entity": "註冊實體時發生錯誤。錯誤訊息：__error__",
+      "rejected_saved_state": "Home Assistant 拒絕了已儲存的狀態，改為不帶狀態註冊：__error__",
+      "removing_device": "移除裝置時發生錯誤。錯誤訊息：__error__",
+      "request_connection_lost": "連線中斷",
+      "sending_saved_state": "傳送已儲存的狀態時發生錯誤。錯誤訊息：__error__",
+      "state_not_finite": "狀態 __value__ 不是有限數字",
+      "storing_value": "儲存值時發生錯誤。錯誤訊息：__error__",
+      "too_old_for_availability": "Node-RED 自訂整合版本過舊，無法設定可用性，改為不帶已儲存的可用值註冊",
+      "unrecognized_error": "無法識別的錯誤：__error__",
+      "unregistering_entity": "取消註冊實體時發生錯誤。錯誤訊息：__error__",
+      "updating_entity": "更新實體時發生錯誤。錯誤訊息：__error__",
+      "updating_entity_failed": "更新實體時發生錯誤。__error__",
+      "user_not_admin": "使用者必須具有 Home Assistant 的管理員權限"
+    },
+    "route_error": {
+      "change_context_store": "無法變更上下文儲存區",
+      "invalid_context_store": "無效的上下文儲存區",
+      "invalid_event": "無效的事件",
+      "save_hidden_issue": "無法儲存已隱藏的問題",
+      "storage_migration": "無法確認儲存區遷移"
+    },
+    "common": {
+      "attribute_key": "屬性鍵",
+      "available": "可用",
+      "block_input_overrides": "禁止輸入覆寫",
+      "close": "關閉",
+      "data": "資料",
+      "enable_input": "啟用輸入",
+      "entities": "實體",
+      "entity_config": "實體設定",
+      "entity_id": "實體 ID",
+      "event": "事件",
+      "for": "持續時間",
+      "for_units": "持續時間單位",
+      "input_override": "輸入覆寫",
+      "input_override_option": {
+        "allow": "允許",
+        "block": "禁止",
+        "merge": "合併"
+      },
+      "method_option": {
+        "delete": "DELETE",
+        "get": "GET",
+        "head": "HEAD",
+        "post": "POST",
+        "put": "PUT"
+      },
+      "mode": "模式",
+      "mode_option": {
+        "get": "取得值",
+        "listen": "監聽變更",
+        "set": "設定值"
+      },
+      "name": "名稱",
+      "offset": "偏移",
+      "offset_units": "偏移單位",
+      "output_location": "輸出位置",
+      "output_on_connect": "連線時輸出",
+      "output_type_option": {
+        "array": "陣列",
+        "split": "分割"
+      },
+      "server": "伺服器",
+      "show_debug": "顯示除錯資訊",
+      "state": "狀態",
+      "symbol": {
+        "gt": ">",
+        "gte": ">=",
+        "lt": "<",
+        "lte": "<="
+      },
+      "targets": "目標",
+      "timeout": "逾時",
+      "type": "類型"
+    },
+    "service": {
+      "issue": {
+        "device_not_found": "找不到裝置 __device_id__",
+        "entity_id_target_data": "對所選動作，實體 ID「__entity_id__」應放在資料中，而非目標中。如果該動作只接受單一實體，呼叫將會失敗。",
+        "entity_not_found": "找不到實體 __entity_id__",
+        "failed_to_hide": "無法隱藏問題 __issue_id__",
+        "failed_to_show": "無法顯示節點 __node_id__ 的問題",
+        "invalid_action": "找不到動作 __action__",
+        "issue_hidden": "已隱藏問題 __issue_id__",
+        "issues_shown": "已重新顯示節點 __node_id__ 的問題",
+        "no_response": "伺服器沒有回應",
+        "tag_not_found": "找不到 NFC 標籤 __tag_id__",
+        "target_area_not_found": "找不到目標分區 __area_id__",
+        "target_device_not_found": "找不到目標裝置 __device_id__",
+        "target_entity_not_found": "找不到目標實體 __entity_id__",
+        "target_floor_not_found": "找不到目標樓層 __floor_id__",
+        "target_label_not_found": "找不到目標標籤 __label_id__",
+        "tooltip_description": "有問題的 Home Assistant 節點",
+        "unexpected": "非預期的錯誤（__status__）__message__",
+        "zone_not_found": "找不到區域 __zone_id__"
+      }
+    },
+    "status": {
+      "companion_version": "Companion 版本",
+      "connected": "已連線",
+      "connecting": "連線中",
+      "disabled": "已停用",
+      "disconnected": "已中斷連線",
+      "error": "錯誤",
+      "error_registering": "註冊錯誤",
+      "failed": "失敗",
+      "invalid_input": "無效的輸入",
+      "jsonata_error": "JSONata 錯誤",
+      "no_connection": "沒有連線",
+      "no_results": "沒有結果",
+      "not_found": "找不到",
+      "off": "關閉",
+      "on": "開啟",
+      "pressed": "已按下",
+      "received": "已接收",
+      "registered": "已註冊",
+      "running": "執行中",
+      "saved_not_sent": "已儲存，未傳送",
+      "sending": "傳送中",
+      "state_change": "狀態變更",
+      "success": "成功",
+      "triggered": "已觸發",
+      "unavailable": "無法使用",
+      "updated": "已更新",
+      "validation_error": "驗證錯誤",
+      "waiting_for_integration": "等待整合（佇列中：__count__）",
+      "waiting_milliseconds": "等待 __time__ 毫秒",
+      "waiting_minutes": "等待 __time__ 分鐘：__date__",
+      "waiting_seconds": "等待 __time__ 秒：__date__",
+      "waiting_until": "等待至 __date__"
+    },
+    "ui": {
+      "available_companion_alert": "<code>bool</code>/<code>true</code> 以外的「可用」設定需要 <a href=\"__url__\">Node-RED 自訂整合 __version__ 以上版本</a>。",
+      "beta_warning": "測試版：設定應已穩定，希望錯誤不多。<br />發現問題？請回報到 <a href=\"__issuesUrl__\">issues</a>。有疑問或意見？請<a href=\"__discussionUrl__\">在此</a>發表。",
+      "integration_alert": {
+        "diagnostics_link": "尋求協助時請附上診斷資訊",
+        "entity_config_no_server": "此節點的實體設定沒有 Home Assistant 伺服器。請編輯實體設定並選擇伺服器。",
+        "installation_link": "安裝步驟",
+        "no_entity_config": "請為此節點選擇或建立實體設定。",
+        "no_server": "請為此節點選擇 Home Assistant 伺服器。",
+        "not_loaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
+        "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。",
+        "update_link": "Node-RED Companion 版本發布"
+      },
+      "migrations": {
+        "adds_entity_config": "+ 實體設定",
+        "all_nodes_updated": "Home Assistant 節點已更新。請部署以儲存變更。",
+        "button_label": "更新 HA 節點",
+        "button_ok": "更新節點",
+        "config_nodes": "設定節點",
+        "message": "這會將所有 Home Assistant 節點更新為目前的結構描述。節點不需更新即可運作。\n帶黃色標籤的節點必須更新後才能編輯。",
+        "not_updated": "未變更的 Home Assistant 節點：",
+        "newer_release": "來自較新的版本，保持不變",
+        "node_schema_updated": "節點結構描述已更新。",
+        "shared_entity": "這些節點是在子流程內轉換的。Home Assistant 會為每個節點建立新實體，由子流程的所有實例共用：",
+        "title": "更新 Home Assistant 節點",
+        "warning": "建議在更新所有 Home Assistant 節點之前先備份流程。"
+      },
+      "no_data": "尚無來自 Home Assistant 的資料：請部署伺服器設定或檢查連線",
+      "notifications": {
+        "attention": "注意"
+      },
+      "text": {
+        "discord": "加入 Discord",
+        "discussions": "GitHub Discussions",
+        "documentation": "說明文件",
+        "looking_for_help": "需要協助嗎？"
+      }
+    },
+    "conditions": {
+      "fail": "條件不成立",
+      "label": "條件",
+      "node_entity": "節點實體",
+      "pass": "條件成立"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "作為布林值",
+          "ha_boolean": "作為 Home Assistant 布林值",
+          "number": "作為數字",
+          "string": "作為字串"
+        }
+      },
+      "output_value": {
+        "attributes": "屬性",
+        "calendar_item": "行事曆項目",
+        "device_id": "裝置 ID",
+        "entity": "實體",
+        "entity_id": "實體 ID",
+        "entity_state": "實體狀態",
+        "event_data": "事件資料",
+        "headers": "標頭",
+        "params": "參數",
+        "previous_entity": "先前的實體",
+        "previous_value": "先前的值",
+        "received_data": "接收的資料",
+        "results": "結果",
+        "sent_data": "傳送的資料",
+        "tag_id": "NFC 標籤 ID",
+        "time_since_changed_ms": "自變更起的時間（毫秒）",
+        "timed_out": "是否逾時",
+        "trigger_id": "觸發器 ID",
+        "value": "值"
+      }
+    },
+    "sidebar": {
+      "storage": {
+        "title": "Home Assistant 上下文儲存",
+        "label": "儲存區",
+        "default": "預設",
+        "warning": "部分 Home Assistant 節點會儲存啟用狀態、實體的最後值和已隱藏問題的設定，以便在 Node-RED 重新啟動後還原。請選擇持久性上下文儲存區以保留這些值；否則重新啟動時會重設。",
+        "persistence_warning": "部分 Home Assistant 節點依賴已儲存的啟用狀態和實體的最後值，在 Node-RED 重新啟動後還原其行為。請選擇持久性上下文儲存區以保留這些值；否則會重設。",
+        "persistence_warning_title": "Home Assistant 資料保存",
+        "migration_pending_title": "Home Assistant 資料遷移",
+        "migration_pending": "您的 Home Assistant 整合資料是從暫存位置載入的，Node-RED 重新啟動後將會遺失。若要保留 Home Assistant 自動化狀態、實體值和設定，請設定持久性上下文儲存區。在您選擇持久性檔案系統儲存區之前，每次重新啟動後都會自動重試遷移。",
+        "choose_store": "選擇儲存區",
+        "ignore": "暫時忽略",
+        "read_setup_guide": "閱讀設定指南",
+        "persistent_warning": "所選的本機檔案系統儲存區會在重新啟動後保留已儲存的 Home Assistant 節點資料。寫入仍可能經過緩衝而延遲。",
+        "context_docs": "Home Assistant 上下文儲存的設定方式與範例",
+        "waiting": "正在等待 Home Assistant 節點，才能初始化儲存區。",
+        "failed": "無法初始化儲存區，未能從先前的儲存區複製資料。請選擇可用的儲存區並重新啟動 Node-RED。",
+        "unavailable": "無法使用",
+        "confirm": "要將目前的 Home Assistant 資料複製到此儲存區嗎？目的地中現有的 Home Assistant 資料將被取代。",
+        "confirm_persistence": "我確認此自訂上下文儲存區會在 Node-RED 重新啟動後保留資料。",
+        "confirm_persistence_help": "僅在儲存區或其提供者保證重新啟動後保留資料時才確認。記憶體儲存區不能標記為持久性。",
+        "save": "儲存",
+        "failed_fetch": "無法載入上下文儲存區。",
+        "failed_save": "無法變更上下文儲存區。",
+        "saved": "上下文儲存區已更新。",
+        "migration_completed": "現有的 Home Assistant 資料已匯入所設定的持久性上下文儲存區。",
+        "migration_notification_failed": "無法確認 Home Assistant 儲存區遷移通知。"
+      },
+      "diagnostics": {
+        "copied": "已複製",
+        "copy": "複製到剪貼簿",
+        "copy_failed": "無法複製。請選取文字後自行複製。",
+        "environment_data": "環境資料",
+        "failed_fetch": "取得資料失敗",
+        "fetching_data": "正在取得資料..."
+      },
+      "configs": {
+        "search_users": "尋找使用處"
+      },
+      "stacks": {
+        "information": "資訊",
+        "issues": "問題",
+        "no_issues": "沒有發現問題"
+      },
+      "issues": {
+        "show_hidden": "顯示已隱藏項目",
+        "open_editor": "開啟編輯器",
+        "hide_issue": "隱藏",
+        "show_issue": "顯示",
+        "find_node": "在工作區中尋找"
+      }
+    }
+  },
+  "palette": {
+    "label": {
+      "home_assistant": "Home Assistant",
+      "home_assistant_deprecated": "Home Assistant（已棄用）",
+      "home_assistant_entities": "Home Assistant 實體"
+    }
+  },
+  "ha-action": {
+    "convert": {
+      "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
+      "button": "轉換為欄位",
+      "nothing": "資料中沒有可移入動作欄位的鍵。",
+      "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
+      "parse": "資料不是有效的 JSON，例如引號外有範本。",
+      "parseJsonata": "資料不是有效的 JSONata 表達式。"
+    },
+    "error": {
+      "domain_service_removed": "已不再支援 msg.payload.domain 和 msg.payload.service。請改用 msg.payload.action，例如 \"light.turn_on\"。",
+      "field_read_failed": "無法讀取動作欄位 __field__：__error__",
+      "invalid_action_format": "無效的動作格式：__action__",
+      "invalid_data_source": "__source__ 必須是物件",
+      "invalid_json": "無效的 JSON：__json__",
+      "required_field": "缺少必填欄位：__field__。如果動作需要它，Home Assistant 會拒絕呼叫。"
+    },
+    "import": {
+      "done": "已匯入。各個鍵的去向：",
+      "error": {
+        "empty": "請先貼上一個動作步驟。",
+        "invalid": "文字既不是有效的 YAML，也不是有效的 JSON。",
+        "no_action": "步驟中沒有動作。請新增 action: 或 service: 鍵。",
+        "not_a_step": "應為一個動作步驟，而非單純的值。",
+        "not_one_step": "請只貼上一個動作步驟。僅接受只含一個步驟的清單。"
+      },
+      "help": "貼上從 Home Assistant 自動化或腳本複製的一個動作步驟（YAML 或 JSON）。",
+      "import": "匯入",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "這會取代您已設定的動作、目標、動作欄位和資料。要取代嗎？",
+      "replace_button": "取代",
+      "summary": {
+        "fields": "動作欄位",
+        "jsonata_kept": "您的 JSONata 資料已保留。無法成為動作欄位的鍵列在「未匯入」中。",
+        "moved": "已移至目標",
+        "skipped": "未匯入"
+      },
+      "title": "從 Home Assistant 匯入"
+    },
+    "label": {
+      "action": "動作",
+      "advanced": "進階",
+      "alternate_tags": "資料覆寫使用替代範本標籤",
+      "data": "資料覆寫",
+      "documentation": "__action__ 的說明文件",
+      "merge_context": "合併上下文",
+      "queue": "佇列",
+      "queue_option": {
+        "queue_all": "所有訊息",
+        "queue_first": "僅第一則訊息",
+        "queue_last": "僅最後一則訊息",
+        "queue_none": "訊息不排入佇列"
+      }
+    },
+    "node": {
+      "name": "動作"
+    },
+    "status": {
+      "action_called": "已呼叫 __domain__.__service__",
+      "queued": "佇列中：__count__"
+    }
+  },
+  "ha-api": {
+    "error": {
+      "requires_path": "HTTP 請求需要有效的路徑。",
+      "requires_type": "WebSocket 請求的資料物件中需要 'type' 屬性。"
+    },
+    "label": {
+      "method": "方法",
+      "parameters": "參數",
+      "path": "路徑",
+      "protocol": "協定",
+      "protocol_option": {
+        "http": "HTTP",
+        "websocket": "WebSocket"
+      },
+      "response_type": "回傳",
+      "response_type_option": {
+        "arraybuffer": "二進位緩衝區",
+        "json": "已解析的 JSON 物件",
+        "text": "UTF-8 字串"
+      }
+    },
+    "node": {
+      "name": "API"
+    },
+    "status": {
+      "method_called": "已呼叫 __method__"
+    }
+  },
+  "ha-binary-sensor": {
+    "node": {
+      "name": "二元感測器"
+    }
+  },
+  "ha-button": {
+    "node": {
+      "name": "按鈕"
+    }
+  },
+  "config-server": {
+    "error": {
+      "empty_base_url": "必須設定 Home Assistant 基礎 URL",
+      "invalid_base_url": "無效的 Home Assistant 基礎 URL：[__url__]",
+      "invalid_base_url_format": "基礎 URL 格式無效：__url__",
+      "invalid_entity_config": "無效的實體設定",
+      "invalid_protocol": "Home Assistant 基礎 URL 必須以 http:// 或 https:// 開頭",
+      "invalid_server_config": "無效的伺服器設定",
+      "missing_credentials": "沒有認證資訊",
+      "no_credentials": "未提供認證資訊",
+      "no_server_selected": "未選擇並部署伺服器。",
+      "server_config_not_found": "找不到伺服器設定節點",
+      "server_deploy": "請部署有效的伺服器設定，自動完成才會顯示結果。",
+      "supervisor_token_not_found": "找不到 Supervisor 權杖。"
+    },
+    "label": {
+      "accept_all_certs": "接受未授權的 SSL 憑證",
+      "access_token": "存取權杖",
+      "area_selector": "分區選擇方式",
+      "base_url": "基礎 URL",
+      "cache_autocomplete_results": "快取自動完成結果",
+      "config_settings": "組態設定",
+      "connection_settings": "連線設定",
+      "date_option": {
+        "hidden": "隱藏",
+        "long": "完整",
+        "numeric": "數字",
+        "short": "簡短",
+        "two_digit": "兩位數"
+      },
+      "day": "日",
+      "delay_connection_attempts": "延遲連線嘗試",
+      "device_selector": "裝置選擇方式",
+      "enable_global_context_store": "啟用全域上下文儲存區",
+      "enable_heartbeat": "啟用心跳偵測",
+      "entity_selector": "實體選擇方式",
+      "heartbeat_interval": "心跳間隔",
+      "hour_cycle": "時制",
+      "hour_cycle_option": {
+        "12_hour_format": "12 小時制",
+        "24_hour_format": "24 小時制",
+        "default": "預設"
+      },
+      "id_selector": "ID 選擇方式",
+      "month": "月",
+      "seconds": "秒",
+      "selector_option": {
+        "friendly_name": "易記名稱",
+        "id": "ID"
+      },
+      "separator": "分隔符號",
+      "state_boolean_list": "視為真的狀態",
+      "status_title": "狀態日期格式",
+      "time_format": "時間格式",
+      "ui_settings": "介面設定",
+      "using_add_on": "使用 Home Assistant 附加元件",
+      "year": "年"
+    },
+    "placeholder": {
+      "access_token": "存取權杖"
+    }
+  },
+  "api-current-state": {
+    "label": {
+      "block_input_overrides": "禁止輸入覆寫"
+    },
+    "node": {
+      "name": "目前狀態",
+      "default_name": "目前狀態：__entityId__"
+    }
+  },
+  "ha-device-config": {
+    "label": {
+      "manufacturer": "製造商",
+      "model": "型號",
+      "hw_version": "硬體版本",
+      "sw_version": "軟體版本"
+    },
+    "node": {
+      "name": "裝置設定"
+    }
+  },
+  "ha-device": {
+    "error": {
+      "failed_to_fetch_capabilities": "無法取得裝置的功能：__event__",
+      "event_translation": "取得裝置事件的翻譯時發生錯誤：__error__",
+      "failed_to_fetch_actions": "無法取得動作。",
+      "invalid_device_config": "裝置觸發器的設定無效",
+      "invalid_device_type": "無效的裝置類型：__type__",
+      "report": "回報",
+      "unknown_field_type": "未知的欄位類型：__type__"
+    },
+    "label": {
+      "action": "動作",
+      "no_actions": "沒有動作",
+      "no_triggers": "沒有觸發器",
+      "trigger": "觸發器",
+      "unknown": "未知"
+    },
+    "node": {
+      "name": "裝置",
+      "default_name_action": "裝置動作",
+      "default_name_trigger": "裝置觸發器"
+    },
+    "ui": {
+      "no_area": "無分區"
+    }
+  },
+  "ha-entity-config": {
+    "data": {
+      "label": {
+        "current_value": "目前值（執行期間已變更）：",
+        "device_class": "裝置類別",
+        "device_class_options": {
+          "apparent_power": "視在功率",
+          "aqi": "空氣品質指數",
+          "area": "面積",
+          "atmospheric_pressure": "大氣壓力",
+          "battery": "電池",
+          "battery_charging": "電池充電中",
+          "blood_glucose_concentration": "血糖濃度",
+          "carbon_dioxide": "二氧化碳",
+          "carbon_monoxide": "一氧化碳",
+          "co": "一氧化碳偵測",
+          "conductivity": "導電度",
+          "cold": "低溫",
+          "connectivity": "連線",
+          "current": "電流",
+          "data_rate": "資料傳輸率",
+          "data_size": "資料大小",
+          "date": "日期",
+          "distance": "距離",
+          "door": "門",
+          "duration": "時間長度",
+          "energy": "能源",
+          "energy_storage": "儲能量",
+          "enum": "列舉",
+          "frequency": "頻率",
+          "garage_door": "車庫門",
+          "glass_break": "玻璃破裂",
+          "gas": "氣體",
+          "heat": "高溫",
+          "humidity": "濕度",
+          "illuminance": "照度",
+          "irradiance": "輻照度",
+          "light": "燈光",
+          "lock": "門鎖",
+          "moisture": "水分",
+          "monetary": "金額",
+          "motion": "動作偵測",
+          "moving": "移動中",
+          "nitrogen_dioxide": "二氧化氮",
+          "nitrogen_monoxide": "一氧化氮",
+          "nitrous_oxide": "一氧化二氮",
+          "occupancy": "佔用",
+          "opening": "開口",
+          "outlet": "插座",
+          "ozone": "臭氧",
+          "plug": "插頭",
+          "pm1": "PM1",
+          "pm10": "PM10",
+          "pm25": "PM2.5",
+          "potential_hydrogen": "酸鹼值",
+          "power": "功率",
+          "power_factor": "功率因數",
+          "precipitation": "降水量",
+          "precipitation_intensity": "降水強度",
+          "presence": "在場",
+          "pressure": "壓力",
+          "problem": "問題",
+          "reactive_power": "無效功率",
+          "restart": "重新啟動",
+          "running": "運轉中",
+          "safety": "安全",
+          "signal_strength": "訊號強度",
+          "smoke": "煙霧",
+          "sound": "聲音",
+          "sound_pressure": "聲壓",
+          "speed": "速度",
+          "sulphur_dioxide": "二氧化硫",
+          "switch": "開關",
+          "tamper": "竄改",
+          "temperature": "溫度",
+          "temperature_delta": "溫差",
+          "timestamp": "時間戳記",
+          "update": "更新",
+          "vibration": "震動",
+          "volatile_organic_compounds": "揮發性有機化合物",
+          "volatile_organic_compounds_parts": "揮發性有機化合物比例",
+          "voltage": "電壓",
+          "volume": "容量",
+          "volume_flow_rate": "體積流率",
+          "volume_storage": "儲存容量",
+          "water": "水",
+          "weight": "重量",
+          "wind_speed": "風速",
+          "window": "窗"
+        },
+        "entity_category": "分類",
+        "entity_category_options": {
+          "config": "設定",
+          "diagnostic": "診斷"
+        },
+        "entity_picture": "實體圖片",
+        "icon": "圖示",
+        "last_reset": "上次重設",
+        "max_length": "最大長度",
+        "max_value": "最大值",
+        "min_length": "最小長度",
+        "min_value": "最小值",
+        "mode": "模式",
+        "mode_options": {
+          "auto": "自動",
+          "box": "輸入框",
+          "password": "密碼",
+          "slider": "滑桿",
+          "text": "文字"
+        },
+        "name": "易記名稱",
+        "object_id": "實體 ID",
+        "object_id_companion_alert": "實體 ID 需要 Node-RED 自訂整合 __version__ 或更新版本。舊版本會忽略它。",
+        "object_id_help": "僅在 Home Assistant 中首次建立實體時使用。現有實體請在 Home Assistant 中重新命名。",
+        "option": "選項",
+        "options": "選項",
+        "pattern": "模式樣式",
+        "state_class": "狀態類別",
+        "state_class_options": {
+          "measurement": "測量值",
+          "total": "總計",
+          "total_increasing": "遞增總計"
+        },
+        "step_value": "間隔值",
+        "unit_of_measurement": "測量單位"
+      }
+    },
+    "label": {
+      "persist_config": "將執行期間的設定變更保存在上下文中",
+      "resend": "重新傳送狀態、屬性和可用性",
+      "type_hint": "新增設定後就無法變更類型。",
+      "type_option": {
+        "binary_sensor": "二元感測器",
+        "button": "按鈕",
+        "number": "數值",
+        "select": "選單",
+        "sensor": "感測器",
+        "switch": "開關",
+        "text": "文字",
+        "time": "時間"
+      }
+    }
+  },
+  "ha-entity": {
+    "node": {
+      "name": "實體",
+      "default_name": "類型：__entityType__"
+    },
+    "retired": {
+      "editor": "Entity 節點已停用，不會執行任何動作。請用工具列的<b>更新 HA 節點</b>轉換它，然後部署。",
+      "log": "Entity 節點已停用，不會執行任何動作。請用編輯器中的「更新 HA 節點」轉換並部署，或使用 Scrubber：https://zachowj.github.io/node-red-contrib-home-assistant-websocket/scrubber/",
+      "status": "已停用：請轉換此節點"
+    }
+  },
+  "server-events": {
+    "alert": "警告",
+    "alert_message": "將事件類型留空並監聽所有事件，可能會使 WebSocket 訊息佇列超載。",
+    "error": {
+      "invalid_json": "事件資料不是有效的 JSON"
+    },
+    "label": {
+      "event_data": "事件資料",
+      "event_type": "事件類型",
+      "output_only_after_running": "僅在 Home Assistant 執行後輸出"
+    },
+    "node": {
+      "name": "事件：全部",
+      "default_name": "事件：__eventType__"
+    },
+    "placeholder": {
+      "all_events": "所有事件請留空"
+    }
+  },
+  "ha-events-calendar": {
+    "label": {
+      "end": "結束",
+      "entity_id": "行事曆",
+      "event_type": "相對於",
+      "filter": "篩選",
+      "start": "開始"
+    },
+    "node": {
+      "name": "事件：行事曆",
+      "default_name": "行事曆事件",
+      "output": "行事曆事件已觸發"
+    },
+    "status": {
+      "fetch_failed": "取得行事曆失敗（第 __attempt__/__max_attempts__ 次），__delay__ 秒後重試",
+      "fetch_max_failed": "取得行事曆失敗（已達重試上限）：__error_message__",
+      "queued_multi": "已將 __count__ 個即將到來的事件排入佇列",
+      "queued_none": "未來 __minutes__ 分鐘內沒有事件",
+      "queued_one": "已將 1 個即將到來的事件排入佇列",
+      "sent": "已傳送 __summary__"
+    }
+  },
+  "server-state-changed": {
+    "error": {
+      "invalid_for": "'for' 的設定值無效：\"__for__\"（類型：__type__）"
+    },
+    "label": {
+      "condition": {
+        "trigger_entity": "觸發的實體",
+        "state_option": {
+          "new": "目前",
+          "old": "先前"
+        }
+      },
+      "ignore_current_state_unavailable": "目前狀態無法使用",
+      "ignore_current_state_unknown": "目前狀態未知",
+      "ignore_prev_state_null": "先前狀態不存在",
+      "ignore_prev_state_unavailable": "先前狀態無法使用",
+      "ignore_prev_state_unknown": "先前狀態未知",
+      "ignore_state_change_event_when": "在下列情況忽略狀態變更事件：",
+      "output_on_connect": "連線時輸出",
+      "output_only_on_state_change": "目前狀態等於先前狀態"
+    },
+    "node": {
+      "name": "事件：狀態",
+      "default_name": "狀態變更：__entities__"
+    }
+  },
+  "ha-fire-event": {
+    "node": {
+      "name": "觸發事件",
+      "default_name": "事件：__event__"
+    }
+  },
+  "ha-get-entities": {
+    "label": {
+      "max_results": "結果數量上限",
+      "output_type": "輸出類型",
+      "output_type_option": {
+        "count": "計數",
+        "random": "隨機"
+      },
+      "send_empty_results": "傳送空結果",
+      "add_rule": {
+        "area_registry": "新增分區",
+        "device_registry": "新增裝置",
+        "floor_registry": "新增樓層",
+        "label_registry": "新增標籤",
+        "state_object": "新增實體"
+      },
+      "property": {
+        "area_registry": "分區屬性",
+        "device_registry": "裝置屬性",
+        "floor_registry": "樓層屬性",
+        "label_registry": "標籤屬性",
+        "state_object": "實體屬性"
+      },
+      "operator": {
+        "does_not_contain": "不包含",
+        "in_group": "在群組中",
+        "is_not_null": "非空",
+        "is_null": "為空"
+      }
+    },
+    "node": {
+      "name": "取得實體"
+    },
+    "status": {
+      "number_of_results": "實體：__count__",
+      "number_of_random_results": "隨機：__count__"
+    }
+  },
+  "api-get-history": {
+    "error": {
+      "invalid_relative_time": "無效的相對時間",
+      "no_entity_ids_matched": "沒有符合的實體 ID"
+    },
+    "label": {
+      "end_date": "結束日期",
+      "entity_id_option": {
+        "regex": "規則運算式"
+      },
+      "entity_id_type": "實體 ID 類型",
+      "flatten_results": "扁平化結果",
+      "in_the_last": "最近",
+      "output_type": "輸出類型",
+      "start_date": "開始日期",
+      "use_relative_time": "使用相對時間"
+    },
+    "node": {
+      "name": "取得歷史記錄"
+    },
+    "placeholder": {
+      "relative_time": "20 minutes"
+    },
+    "status": {
+      "requesting": "請求中"
+    }
+  },
+  "ha-number": {
+    "error": {
+      "value_not_number": "狀態不是數字"
+    },
+    "node": {
+      "name": "數值"
+    }
+  },
+  "poll-state": {
+    "error": {
+      "entity_id_not_found": "找不到實體 ID 的實體：__entity_id__",
+      "entity_id_required": "必須指定實體 ID",
+      "interval_not_a_number": "間隔不是數字：__interval__",
+      "interval_too_short": "更新間隔 __interval__ __units__ 少於 1 秒，改為每秒輪詢"
+    },
+    "label": {
+      "output_on_change": "變更時輸出",
+      "update_interval": "更新間隔",
+      "update_interval_units": "更新間隔單位"
+    },
+    "node": {
+      "name": "輪詢狀態",
+      "default_name": "輪詢狀態：__entityId__"
+    }
+  },
+  "api-render-template": {
+    "label": {
+      "results": "結果",
+      "template": "範本",
+      "none": "無"
+    },
+    "node": {
+      "name": "轉譯範本",
+      "default_name": "範本"
+    },
+    "status": {
+      "requesting": "請求中"
+    }
+  },
+  "ha-select": {
+    "error": {
+      "invalid_value": "選項清單中沒有此值"
+    },
+    "node": {
+      "name": "選單"
+    }
+  },
+  "ha-sensor": {
+    "node": {
+      "name": "感測器"
+    }
+  },
+  "ha-sentence": {
+    "error": {
+      "missing_response_id": "訊息物件中找不到 _sentence_response_id"
+    },
+    "label": {
+      "fallback_response": "備用回應",
+      "mode_option": {
+        "response": "回應",
+        "trigger": "觸發器"
+      },
+      "response": "回應",
+      "response_type": "回應類型",
+      "response_type_option": {
+        "dynamic": "動態",
+        "fixed": "固定"
+      },
+      "sentence": "語句",
+      "sentences": "語句"
+    },
+    "node": {
+      "name": "語句"
+    },
+    "placeholder": {
+      "response": "完成"
+    }
+  },
+  "ha-switch": {
+    "label": {
+      "output_on_state_change": "狀態變更時輸出"
+    },
+    "node": {
+      "name": "開關"
+    }
+  },
+  "ha-tag": {
+    "error": {
+      "no_tags_found": "在 Home Assistant 中找不到 NFC 標籤"
+    },
+    "label": {
+      "all_tags": "所有 NFC 標籤",
+      "device_id": "裝置 ID",
+      "devices": "裝置",
+      "expose_as": "公開為",
+      "refresh": "重新整理",
+      "tag": "NFC 標籤",
+      "tags": "NFC 標籤",
+      "refresh_tag_list": "重新整理 NFC 標籤清單"
+    },
+    "node": {
+      "name": "NFC 標籤"
+    },
+    "status": {
+      "scanned": "已掃描 __name__"
+    }
+  },
+  "ha-text": {
+    "error": {
+      "value_null": "值不能為 null"
+    },
+    "label": {
+      "text": "文字"
+    },
+    "node": {
+      "name": "文字"
+    }
+  },
+  "ha-time-entity": {
+    "error": {
+      "invalid_format": "時間值必須為 24 小時制 HH:MM[:SS] 格式"
+    },
+    "node": {
+      "name": "時間",
+      "default_name": "時間實體"
+    }
+  },
+  "ha-time": {
+    "error": {
+      "in_the_past": "日期已過：__date__",
+      "invalid_date": "無效的日期：__date__",
+      "no_days_selected": "未選擇星期",
+      "offset_nan": "偏移不是數字：__offset__"
+    },
+    "label": {
+      "friday": "星期五",
+      "ignore_past_date": "忽略過去日期錯誤",
+      "monday": "星期一",
+      "randomize_offset": "在偏移範圍內隨機化時間",
+      "repeat_daily": "每天重複",
+      "saturday": "星期六",
+      "sunday": "星期日",
+      "thursday": "星期四",
+      "tuesday": "星期二",
+      "wednesday": "星期三"
+    },
+    "node": {
+      "name": "時間"
+    },
+    "status": {
+      "in_the_past": "時間已過",
+      "invalid_date": "無效的日期",
+      "invalid_property": "無效的屬性",
+      "next_at": "下次：__nextTime__",
+      "sent": "已傳送",
+      "sent_and_next": "傳送於 __sentTime__ 下次 __nextTime__"
+    }
+  },
+  "trigger-state": {
+    "error": {
+      "custom_output_message_needs_to_be_object": "自訂輸出訊息必須是鍵/值物件",
+      "entity_id_not_found": "找不到實體「__entity_id__」"
+    },
+    "issue": {
+      "habool_cast_state_condition": "條件 __row__：當狀態類型為布林時，「Home Assistant 狀態布林」無法運作。請使用「等於」或「不等於」搭配布林值 true 或 false。",
+      "habool_cast_state_output": "自訂輸出 __row__：當狀態類型為布林時，「Home Assistant 狀態布林」無法運作。請使用「等於」或「不等於」搭配布林值 true 或 false。",
+      "habool_comparator_condition": "條件 __row__：「Home Assistant 狀態布林」僅適用於「屬於」和「不屬於」。請將比較運算子改為其中之一。",
+      "habool_comparator_output": "自訂輸出 __row__：「Home Assistant 狀態布林」僅適用於「屬於」和「不屬於」。請將比較運算子改為其中之一。"
+    },
+    "label": {
+      "comparator": "比較運算子",
+      "comparator_property_value_option": {
+        "always": "一律",
+        "if_prev_state": "如果先前狀態",
+        "if_property": "如果屬性",
+        "if_state": "如果狀態"
+      },
+      "custom_outputs": "自訂輸出",
+      "ha_state_boolean": "Home Assistant 狀態布林",
+      "message": "訊息",
+      "message_value": "訊息值",
+      "message_value_option": {
+        "custom": "自訂訊息",
+        "custom_payload": "自訂 payload",
+        "default": "預設訊息"
+      },
+      "property_type": "屬性類型",
+      "send_if": "傳送條件",
+      "state_type": "狀態類型",
+      "target": "目標",
+      "target_entity": "目標實體",
+      "target_type_option": {
+        "current_state": "目前狀態",
+        "previous_state": "先前狀態",
+        "property": "屬性"
+      },
+      "target_value_option": {
+        "entity_id": "實體 ID",
+        "this_entity": "此實體"
+      }
+    },
+    "legacy": {
+      "text": "這是舊版節點：功能已完備，僅修正錯誤，但仍可使用且不會移除。新流程請使用「事件：狀態」。",
+      "link": "如何用「事件：狀態」節點重建此節點"
+    },
+    "node": {
+      "name": "觸發器：狀態",
+      "default_name": "狀態觸發：__entities__",
+      "output": {
+        "allowed": "允許",
+        "blocked": "阻擋",
+        "always": "一律傳送"
+      }
+    }
+  },
+  "ha-update-config": {
+    "error": {
+      "limits_crossed": "最小值（__min__）必須小於最大值（__max__）",
+      "reset_not_found": "沒有 ID 為 __id__ 的實體設定可重設",
+      "wrong_entity_type": "「__input__」僅適用於 __input_type__ 實體，而這是 __type__ 實體"
+    },
+    "node": {
+      "name": "更新設定"
+    }
+  },
+  "ha-wait-until": {
+    "error": {
+      "entity_id_removed": "已不再支援 msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType。請改用 msg.payload.entities，例如 \"light.kitchen\"。",
+      "entity_not_found": "找不到實體（__entityId__）",
+      "no_entities_provided": "必須至少提供一個實體",
+      "invalid_timeout": "無效的逾時值：__timeout__"
+    },
+    "label": {
+      "check_current_state": "同時比對目前狀態",
+      "wait_until": "等待直到"
+    },
+    "node": {
+      "name": "等待",
+      "output_timed_out": "已逾時"
+    },
+    "placeholder": {
+      "property": "屬性",
+      "value": "值"
+    },
+    "status": {
+      "reset": "重設",
+      "timed_out": "已逾時",
+      "true": "true",
+      "waiting": "等待中"
+    }
+  },
+  "ha-webhook": {
+    "label": {
+      "allowed_methods": "允許的方法",
+      "id": "ID"
+    },
+    "node": {
+      "name": "Webhook"
+    }
+  },
+  "ha-zone": {
+    "label": {
+      "option": {
+        "enter": "進入",
+        "enter_or_leave": "進入或離開",
+        "leave": "離開"
+      },
+      "zone": "區域",
+      "zones": "區域"
+    },
+    "node": {
+      "name": "區域"
+    }
+  }
+}
