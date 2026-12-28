@@ -21,8 +21,6 @@ const jqueryMessage =
 const jqueryAllowlist = [
     'src/editor/utils.ts',
     'src/nodes/config-server/editor.ts',
-    'src/nodes/device/editor/index.ts',
-    'src/nodes/device/editor/ui.ts',
     'src/nodes/render-template/editor.ts',
     'src/nodes/sentence/editor.ts',
     'src/nodes/tag/editor.ts',

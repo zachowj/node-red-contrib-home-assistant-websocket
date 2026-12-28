@@ -77,12 +77,12 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 - No events during init or when the node editor sets a property. `value-changed` means the user did it.
 - A stored `type` or `value` is never rewritten except by the user, also when `types` changes. An unknown type shows as an "unavailable" entry with a plain text value; a value that isn't among the options is kept.
-- Extend `ValueElementMixin` ([src/utils/value-element.ts](src/utils/value-element.ts)) for `value`, so that one set before the element is defined isn't lost.
+- Extend `ValueElementMixin` ([src/utils/value-element.ts](src/utils/value-element.ts)) for `value`, so that one set before the element is defined isn't lost. A whole form (HaEntityConfigForm, HaDeviceFields) may instead write its own accessors and call `upgradeProperties` for the same reason.
 - Test it in a `*.value.spec.ts` beside the component: these run in jsdom, in the unit project.
 
 **Public API conventions.**
 
-- Events are `CustomEvent`s with `bubbles: true, composed: true`, documented with `@fires`. A form control fires `value-changed` `{value}` (`{type, value}` from NRTypedInput), then a plain `change` `Event` (bubbles, not composed), which Node-RED revalidates a bound field on. The list components (NREditableList, NROutputProperties, HaTargetList) and the whole forms (HaEntityConfigForm) fire `change` `{value}` instead, and stop their rows' own events.
+- Events are `CustomEvent`s with `bubbles: true, composed: true`, documented with `@fires`. A form control fires `value-changed` `{value}` (`{type, value}` from NRTypedInput), then a plain `change` `Event` (bubbles, not composed), which Node-RED revalidates a bound field on. The list components (NREditableList, NROutputProperties, HaTargetList) and the whole forms (HaEntityConfigForm, HaDeviceFields) fire `change` `{value}` instead, and stop their rows' own events.
 - The conditions editors expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.
 - `disconnectedCallback` must remove listeners and destroy Sortable instances. When Sortable moves DOM nodes that Lit renders, remove the moved node (`evt.item?.remove()`) and let Lit re-render from data.

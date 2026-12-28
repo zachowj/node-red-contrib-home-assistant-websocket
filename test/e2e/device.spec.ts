@@ -136,7 +136,9 @@ test('selecting a device loads and saves its trigger and capability', async ({
         .filter({ hasText: 'Thermometer' })
         .click();
     await expect(editor.locator('#event')).toBeEnabled();
-    await editor.locator('#deviceExtra-threshold').fill('12');
+    await editor
+        .getByRole('textbox', { name: 'Threshold', exact: true })
+        .fill('12');
     await done(editor);
     expect(await exportNode(editor, 'device-empty')).toMatchObject({
         device: 'device-thermometer',
@@ -185,7 +187,9 @@ test('the event row and its extra fields widen with the tray', async ({
     await editor
         .locator('#dialog-form')
         .evaluate((form) => (form.style.width = '900px'));
-    await expect(editor.locator('#deviceExtra-note')).toBeVisible();
+    const fields = '#ha-device-fields';
+    const field = (name: string) => `${fields} [data-field="${name}"]`;
+    await expect(editor.locator(field('note'))).toBeVisible();
     await expect(editor.locator('#ha-device-event-icon svg')).toBeVisible();
 
     const name = await box(editor, '#node-input-name');
@@ -196,12 +200,12 @@ test('the event row and its extra fields widen with the tray', async ({
     };
     for (const selector of [
         '#ha-device-event-icon',
-        // the unit after the input
-        '.deviceExtra > span',
-        '#deviceExtra-forUnits',
-        '.deviceExtra .range-row',
-        '#deviceExtra-mode',
-        '#deviceExtra-note',
+        // the unit is inside this input
+        `${field('above')} input`,
+        `${field('for')} ha-ws-select`,
+        `${field('level')} input.amount`,
+        `${field('mode')} ha-ws-select`,
+        `${field('note')} input`,
     ]) {
         expect(
             Math.abs((await rightEdge(selector)) - end),
@@ -210,11 +214,11 @@ test('the event row and its extra fields widen with the tray', async ({
     }
     for (const selector of [
         '#event',
-        '#deviceExtra-above',
-        '#deviceExtra-for',
-        '.deviceExtra .range-row',
-        '#deviceExtra-mode',
-        '#deviceExtra-note',
+        `${field('above')} input`,
+        `${field('for')} input`,
+        `${field('level')} input[type="checkbox"]`,
+        `${field('mode')} ha-ws-select`,
+        `${field('note')} input`,
     ]) {
         const control = await box(editor, selector);
         expect(Math.abs(control.x - name.x), selector).toBeLessThanOrEqual(1);
@@ -222,8 +226,8 @@ test('the event row and its extra fields widen with the tray', async ({
     // what sits beside a control takes only its own room
     for (const selector of [
         '#ha-device-event-icon',
-        '#deviceExtra-flag',
-        '.deviceExtra > span',
+        `${field('flag')} input`,
+        `${field('above')} .suffix`,
     ]) {
         expect((await box(editor, selector)).width, selector).toBeLessThan(40);
     }

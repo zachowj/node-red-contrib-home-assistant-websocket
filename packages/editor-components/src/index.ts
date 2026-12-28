@@ -69,6 +69,14 @@ export { HaAlert } from './components/HaAlert/HaAlert.js';
 export type { HelpBarLabels } from './components/HaHelpBar/HaHelpBar.js';
 export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
 
+// <ha-ws-device-fields>
+export type {
+    DeviceCapability,
+    DeviceField,
+    DeviceFieldLabels,
+} from './components/HaDeviceFields/HaDeviceFields.js';
+export { HaDeviceFields } from './components/HaDeviceFields/HaDeviceFields.js';
+
 // <ha-ws-entity-config-form>
 export type {
     EntityConfigEntry,
