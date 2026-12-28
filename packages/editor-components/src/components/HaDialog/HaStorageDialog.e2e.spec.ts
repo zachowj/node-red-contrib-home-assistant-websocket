@@ -28,18 +28,18 @@ async function mount(stores?: ContextStores) {
     const root = el.shadowRoot!;
     const dialog = root.querySelector<HaDialog>('ha-ws-dialog')!;
     await dialog.updateComplete;
+    const button = (label: string) =>
+        [...dialog.shadowRoot!.querySelectorAll('button')].find(
+            (b) => b.textContent!.trim() === label,
+        )!;
     return {
         el,
         select: root.querySelector('select')!,
         checkbox: root.querySelector<HTMLInputElement>('[type=checkbox]')!,
         warning: () => root.querySelector('.warning')!.textContent!.trim(),
         status: () => root.querySelector('[role=status]')!.textContent!.trim(),
-        press: async (label: string) =>
-            userEvent.click(
-                [...dialog.shadowRoot!.querySelectorAll('button')].find(
-                    (b) => b.textContent!.trim() === label,
-                )!,
-            ),
+        button,
+        press: async (label: string) => userEvent.click(button(label)),
         onSave,
     };
 }
@@ -49,12 +49,11 @@ const optionsOf = (select: HTMLSelectElement) =>
 
 describe('ha-ws-storage-dialog', () => {
     it('waits for the stores, then shows the one in use', async () => {
-        const { el, select, warning, press, onSave } = await mount();
+        const { el, select, checkbox, warning, button } = await mount();
         expect(select.disabled).toBe(true);
         expect(warning()).toBe(STORAGE_LABELS.generalWarning);
-        await press('Save');
-        expect(onSave).not.toHaveBeenCalled();
-        expect(el.open).toBe(true);
+        expect(checkbox.checkVisibility()).toBe(false);
+        expect(button('Save').disabled).toBe(true);
 
         el.stores = contextStores({ selectedStore: 'file' });
         await el.updateComplete;
@@ -66,6 +65,7 @@ describe('ha-ws-storage-dialog', () => {
         ]);
         expect(select.value).toBe('file');
         expect(warning()).toBe(STORAGE_LABELS.persistentWarning);
+        expect(button('Save').disabled).toBe(false);
     });
 
     it('goes back to waiting when the stores and labels are taken away', async () => {
@@ -100,15 +100,18 @@ describe('ha-ws-storage-dialog', () => {
     });
 
     it('shows a store that is gone, which cannot be saved', async () => {
-        const { el, select, press, onSave } = await mount(
+        const { select, checkbox, button } = await mount(
             contextStores({ selectedStore: 'gone' }),
         );
         expect(optionsOf(select)[0]).toBe('gone (unavailable)');
         expect(select.options[0].disabled).toBe(true);
         expect(select.value).toBe('gone');
-        await press('Save');
-        expect(onSave).not.toHaveBeenCalled();
-        expect(el.open).toBe(true);
+        expect(checkbox.checkVisibility()).toBe(false);
+        expect(button('Save').disabled).toBe(true);
+
+        await userEvent.selectOptions(select, 'redis');
+        expect(checkbox.checkVisibility()).toBe(true);
+        expect(button('Save').disabled).toBe(false);
     });
 
     it('asks to save the choice, and stays open', async () => {
@@ -170,7 +173,9 @@ describe('ha-ws-storage-dialog', () => {
     });
 
     it('closes with Escape when the focused checkbox went away', async () => {
-        const { el, checkbox } = await mount();
+        const { el, checkbox } = await mount(
+            contextStores({ selectedStore: 'redis' }),
+        );
         checkbox.focus();
         el.stores = contextStores();
         await el.updateComplete;

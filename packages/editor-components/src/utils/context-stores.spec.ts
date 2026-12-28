@@ -64,12 +64,16 @@ describe('storeState', () => {
         });
     });
 
-    it('gives the general warning for an unavailable store', () => {
+    it('gives the general warning for an unavailable store, with nothing to confirm', () => {
         expect(
-            storeState({ ...stores, acknowledgedStores: ['gone'] }, 'gone'),
+            storeState(
+                { ...stores, acknowledgedStores: ['gone'] },
+                'gone',
+                true,
+            ),
         ).toEqual({
             warning: 'general',
-            showConfirmation: true,
+            showConfirmation: false,
             confirmed: false,
         });
     });
@@ -77,7 +81,7 @@ describe('storeState', () => {
     it('gives the general warning while the stores are unknown', () => {
         expect(storeState(undefined, '')).toEqual({
             warning: 'general',
-            showConfirmation: true,
+            showConfirmation: false,
             confirmed: false,
         });
     });

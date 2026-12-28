@@ -39,8 +39,9 @@ export interface StoreChoice {
 /**
  * The dialog that picks the context store nodes save their data in. Set
  * `stores` once they are known. It makes no requests: saving is up to the
- * owner, who sets `saving` meanwhile, and `status` when it fails. Save closes
- * the dialog by itself only when nothing changed.
+ * owner, who sets `saving` meanwhile, and `status` when it fails. Save is
+ * disabled while no available store is selected, and closes the dialog by
+ * itself only when nothing changed.
  *
  * Tag: `<ha-ws-storage-dialog>`
  *
@@ -152,7 +153,8 @@ export class HaStorageDialog extends LitElement {
 
     private _save(): void {
         const { stores, _store: store } = this;
-        if (this.saving || !stores?.stores.includes(store)) return;
+        // Save is disabled for a store that isn't available
+        if (this.saving || !stores) return;
         const { showConfirmation, confirmed } = this._state;
         if (
             store === stores.selectedStore &&
@@ -213,7 +215,11 @@ export class HaStorageDialog extends LitElement {
         return html`<ha-ws-dialog
             .heading=${this.heading}
             .buttons=${[
-                { action: 'save', label: labels?.save ?? '' },
+                {
+                    action: 'save',
+                    label: labels?.save ?? '',
+                    disabled: !this.stores?.stores.includes(this._store),
+                },
                 { action: 'cancel', label: labels?.cancel ?? '' },
             ]}
             .open=${this.open}
