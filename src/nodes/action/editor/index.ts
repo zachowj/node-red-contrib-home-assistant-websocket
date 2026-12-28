@@ -24,7 +24,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
-import * as haOutputs from '../../../editor/components/output-properties';
 import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { dataValidator } from '../../../editor/data-validator';
 import { element } from '../../../editor/element';
@@ -35,6 +34,7 @@ import { i18n } from '../../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../../editor/output-properties-row';
 import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
@@ -178,7 +178,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         mustacheAltTags: { value: false },
         outputProperties: {
             value: [],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
         queue: { value: 'none' },
         blockInputOverrides: { value: true },

@@ -7,7 +7,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeInstance } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { dataValidator } from '../../editor/data-validator';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -16,6 +15,7 @@ import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -70,7 +70,7 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
                     valueType: 'results',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
         // deprecated but still needed for imports of old flows
         location: { value: undefined },

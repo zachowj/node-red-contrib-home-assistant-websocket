@@ -2,12 +2,12 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { NodeType } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -40,7 +40,7 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
         version: { value: getCurrentVersion(NodeType.UpdateConfig) },
         outputProperties: {
             value: [],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
     },
     oneditprepare: function () {

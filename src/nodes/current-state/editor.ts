@@ -16,7 +16,6 @@ import { EditorNodeDef } from 'node-red';
 import { forApplies } from '../../common/conditions/forApplies';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityStateCastType, NodeType, TypedInputTypes } from '../../const';
-import * as haOutputs from '../../editor/components/output-properties';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
@@ -32,6 +31,7 @@ import {
 import {
     getOutputProperties,
     setOutputProperties,
+    validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
@@ -93,7 +93,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
                     valueType: 'entityState',
                 },
             ],
-            validate: haOutputs.validate,
+            validate: validateOutputProperties,
         },
         for: { value: '0' },
         forType: { value: 'num' },

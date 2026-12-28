@@ -46,6 +46,16 @@
       "node_entity": "Node entity",
       "pass": "conditions pass",
       "property": "Property"
+    },
+    "label": {
+      "entity_state_cast": {
+        "option": {
+          "boolean": "as boolean",
+          "ha_boolean": "as Home Assistant Boolean",
+          "number": "as number",
+          "string": "as string"
+        }
+      }
     }
   }
 }

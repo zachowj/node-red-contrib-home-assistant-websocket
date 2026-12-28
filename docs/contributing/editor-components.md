@@ -110,7 +110,7 @@ Stored values stay as they are.
   output-properties) or of one of its modes (such as an autocomplete type in
   `src/editor/data.ts`): the component or mode, and its jsdom tests
 
-`src/editor/components/output-properties.ts` still has `validate`, which the
+`src/editor/output-properties-row.ts` has `validateOutputProperties`, which the
 node's `defaults` keep using.
 
 ## 4. Checks
