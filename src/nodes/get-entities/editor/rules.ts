@@ -175,7 +175,7 @@ export function setupRules(
                 update({ ...item, property: value });
         };
         return html`<div
-            style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:5px;width:100%;align-items:center"
+            style="display:grid;grid-template-columns:150px minmax(0,1fr);gap:5px;width:100%;align-items:center"
         >
             <span>${label}</span>
             ${
