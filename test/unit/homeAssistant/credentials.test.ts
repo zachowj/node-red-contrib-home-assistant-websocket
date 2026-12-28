@@ -18,6 +18,23 @@ describe('createCredentials', function () {
         vi.unstubAllEnvs();
     });
 
+    it('should throw without credentials', function () {
+        expect(() => createCredentials(undefined as any, config)).toThrow(
+            'config-server.error.missing_credentials',
+        );
+    });
+
+    it('should throw when the add-on has no supervisor token', function () {
+        vi.stubEnv('SUPERVISOR_TOKEN', '');
+
+        expect(() =>
+            createCredentials(
+                { host: SUPERVISOR_URL, access_token: '' },
+                config,
+            ),
+        ).toThrow('config-server.error.supervisor_token_not_found');
+    });
+
     it('should keep a base URL without a trailing slash', function () {
         const creds = createCredentials(
             { host: 'http://localhost:8123', access_token: '123' },

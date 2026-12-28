@@ -58,11 +58,6 @@ export function getConfigNodes(node: EntityNode) {
         entityConfigNode.config.server,
     );
 
-    if (!serverConfigNode) {
-        node.status(status);
-        throw new Error(RED._('config-server.error.invalid_server_config'));
-    }
-
     checkValidServerConfig(serverConfigNode);
 
     return {
