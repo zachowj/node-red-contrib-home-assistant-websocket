@@ -50,6 +50,10 @@ The add-on can be found here: <https://github.com/hassio-addons/addon-node-red#r
 - [Setting up Development Environment](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/contributing/development.html)
 - [Help with Documentation](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/contributing/documentation.html)
 
+### Translations
+
+The editor is translated with [Hosted Weblate](https://hosted.weblate.org/projects/node-red-contrib-home-assistant-websocket/). The translations started as machine translations, so corrections are very welcome: make them in Weblate, without editing JSON or using git. If your language is missing, [open an issue](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/issues).
+
 ## Contributors
 
 [List of all contributors](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/graphs/contributors)
