@@ -69,7 +69,7 @@ async function selectType(entityType: string) {
 }
 
 async function openEditor(haConfig: HaConfig, entityType = 'switch') {
-    const node = { deviceConfig: 'x', haConfig } as any;
+    const node = { id: 'abc123', deviceConfig: 'x', haConfig } as any;
     jQuery('#node-config-input-entityType').val(entityType);
     editor.oneditprepare!.call(node);
     // as Node-RED does after `oneditprepare`
@@ -86,6 +86,18 @@ const prefix = () =>
     textField('object_id').querySelector('.prefix')?.textContent?.trim();
 
 const adminGet = vi.fn();
+
+/** `haConfig.validate`, as Node-RED calls it: on the node. */
+const validate = (
+    haConfig: HaConfig,
+    node: { id?: string; entityType?: string } = {},
+) =>
+    (
+        editor.defaults.haConfig.validate as (
+            this: unknown,
+            v: unknown,
+        ) => boolean
+    ).call({ id: 'abc123', entityType: 'switch', ...node }, haConfig);
 
 vi.mock('../../../../src/editor/node-red/requests', () => ({
     adminGet: (path: string) => adminGet(path),
@@ -166,14 +178,39 @@ describe('entity config editor', () => {
         );
     });
 
-    it('marks a select without options as invalid', async () => {
-        await openEditor([], 'select');
-        const validate = editor.defaults.haConfig.validate as (
-            v: unknown,
-        ) => boolean;
+    describe('a select without options', () => {
+        const isValid = (
+            options: string[],
+            node: { id?: string; entityType: string },
+        ) => validate([{ property: 'options', value: options }], node);
 
-        expect(validate([{ property: 'options', value: [] }])).toBe(false);
-        expect(validate([{ property: 'options', value: ['a'] }])).toBe(true);
+        it('is invalid while its tray is open, by the type picked there', async () => {
+            await openEditor([], 'select');
+
+            // a new config's saved type lags behind the tray's
+            expect(isValid([], { entityType: 'switch' })).toBe(false);
+            expect(isValid(['a'], { entityType: 'switch' })).toBe(true);
+        });
+
+        it('is invalid with the tray closed, by the saved type', () => {
+            document.body.innerHTML = '';
+
+            expect(isValid([], { entityType: 'select' })).toBe(false);
+            expect(isValid(['a'], { entityType: 'select' })).toBe(true);
+            expect(isValid([], { entityType: 'switch' })).toBe(true);
+        });
+
+        it.each([
+            ['select', 'switch', true],
+            ['switch', 'select', false],
+        ])(
+            "ignores another config's open %s tray for a saved %s",
+            async (trayType, entityType, valid) => {
+                await openEditor([], trayType);
+
+                expect(isValid([], { id: 'other', entityType })).toBe(valid);
+            },
+        );
     });
 
     const isTypeShown = () =>
@@ -238,10 +275,6 @@ describe('entity config editor', () => {
         ['foo_bar', true],
         ['', true],
     ])('validates the saved entity ID "%s"', (value, valid) => {
-        const validate = editor.defaults.haConfig.validate as (
-            v: unknown,
-        ) => boolean;
-
         expect(validate([{ property: 'object_id', value }])).toBe(valid);
     });
 
@@ -424,10 +457,6 @@ describe('entity config editor', () => {
             const node = await openEditor([
                 { property: 'object_id', value: 'lamp' },
             ]);
-            const validate = editor.defaults.haConfig.validate as (
-                v: unknown,
-            ) => boolean;
-
             expect(validate([{ property: 'object_id', value: 'lamp' }])).toBe(
                 true,
             );

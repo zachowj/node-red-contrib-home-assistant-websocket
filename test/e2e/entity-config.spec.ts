@@ -85,7 +85,7 @@ test('an invalid entity ID marks the config invalid', async ({ editor }) => {
     expect(await isValid(editor, 'config-switch')).toBe(false);
 });
 
-test('a select without options is invalid while its tray is open', async ({
+test('a select without options is invalid with and without its tray open', async ({
     editor,
 }) => {
     await openConfig(editor, 'config-select');
@@ -100,4 +100,5 @@ test('a select without options is invalid while its tray is open', async ({
             () => (window as any).RED.nodes.node('config-select').valid,
         ),
     ).toBe(false);
+    expect(await isValid(editor, 'config-select')).toBe(false);
 });

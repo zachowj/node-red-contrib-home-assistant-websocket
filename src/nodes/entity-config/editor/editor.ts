@@ -48,9 +48,13 @@ const findProperty = (haConfig: EntityConfigEntry[], property: string) =>
 
 const FORM_ID = 'ha-entity-config-form';
 
-const getSelectedEntityType = () =>
-    document.querySelector<HTMLSelectElement>('#node-config-input-entityType')
-        ?.value;
+/** The type picked in this config's tray, if it's the one open. */
+const getSelectedEntityType = (nodeId: string) => {
+    const select = document.querySelector<HTMLSelectElement>(
+        '#node-config-input-entityType',
+    );
+    return select?.dataset.nodeId === nodeId ? select.value : undefined;
+};
 
 const label = (id: string) => i18n(`ha-entity-config.data.label.${id}`);
 
@@ -160,8 +164,12 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
                 ) {
                     return false;
                 }
-                // Options are required for select entity types
-                if (getSelectedEntityType() === 'select') {
+                // Options are required for select entity types. The tray's type
+                // may not be saved yet; without a tray there is only the saved
+                // one
+                const entityType =
+                    getSelectedEntityType(this.id) ?? this.entityType;
+                if (entityType === 'select') {
                     const options = findProperty(haConfig, 'options');
                     if (!Array.isArray(options) || !options.length) {
                         return false;
@@ -183,6 +191,10 @@ const EntityConfigEditor: EditorNodeDef<EntityConfigEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
+        // Node-RED also validates other configs while this tray is open
+        element<HTMLSelectElement>(
+            'node-config-input-entityType',
+        ).dataset.nodeId = this.id;
 
         if (!this.deviceConfig) {
             element<HTMLSelectElement>('node-config-input-deviceConfig').value =
