@@ -21,11 +21,21 @@ export class HaTextArea extends FormRow {
                 width: 100%;
                 min-height: 68px;
                 padding: 6px;
-                border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+                border: 1px solid
+                    var(
+                        --nrwc-border-color,
+                        var(--red-ui-form-input-border-color, #ccc)
+                    );
                 border-radius: 4px;
-                background: var(--red-ui-form-input-background, #fff);
+                background: var(
+                    --nrwc-input-background,
+                    var(--red-ui-form-input-background, #fff)
+                );
                 color: inherit;
-                font-family: var(--red-ui-monospace-font, monospace);
+                font-family: var(
+                    --nrwc-font-family-monospace,
+                    var(--red-ui-monospace-font, monospace)
+                );
                 font-size: inherit;
                 resize: vertical;
             }

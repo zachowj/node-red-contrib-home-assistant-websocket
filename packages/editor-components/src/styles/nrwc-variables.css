@@ -161,6 +161,10 @@
         --red-ui-form-input-border-selected-color,
         #aaa
     );
+    --nrwc-border-color-invalid: var(
+        --red-ui-form-input-border-error-color,
+        rgb(214, 97, 95)
+    );
     --nrwc-border-color-error: var(--red-ui-border-color-error, #df2935);
     --nrwc-border-color-success: var(--red-ui-border-color-success, #4b8400);
     --nrwc-border-color-warning: var(--red-ui-border-color-warning, #ffcf70);
