@@ -261,3 +261,26 @@ describe('ha-ws-select popup', () => {
         expect(left()).toBeCloseTo(before.left, 0);
     });
 });
+
+describe('ha-ws-select tooltip', () => {
+    const value = (el: NRSelect) =>
+        el.shadowRoot!.querySelector<HTMLElement>('.value')!;
+    const long = 'a label far too long to fit in a narrow select';
+
+    async function hover(label: string, width: string) {
+        const { el } = await mount({ items: [{ value: 'a', label }] });
+        el.value = 'a';
+        el.style.width = width;
+        await el.updateComplete;
+        await userEvent.hover(value(el));
+        return value(el);
+    }
+
+    it('names a label that is cut off', async () => {
+        expect((await hover(long, '80px')).title).toBe(long);
+    });
+
+    it('has none for a label that fits', async () => {
+        expect((await hover('short', '300px')).title).toBe('');
+    });
+});

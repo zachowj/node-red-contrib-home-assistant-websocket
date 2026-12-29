@@ -256,3 +256,83 @@ describe('ha-ws-typed-input validation message', () => {
         expect(getComputedStyle(message).visibility).toBe('visible');
     });
 });
+
+describe('ha-ws-typed-input tooltip', () => {
+    const long = 'a value far too long to fit in such a narrow input';
+
+    async function mountNarrow(
+        types: NRTypedInput['types'],
+        value: string,
+        width = '160px',
+    ) {
+        const el = document.createElement('ha-ws-typed-input') as NRTypedInput;
+        el.types = types;
+        el.type = typeof types[0] === 'string' ? types[0] : types[0].value;
+        el.value = value;
+        el.style.width = width;
+        document.body.append(el);
+        await el.updateComplete;
+        return el;
+    }
+
+    async function hover(target: HTMLElement) {
+        await userEvent.hover(target);
+        return target.title;
+    }
+
+    const combobox = (el: NRTypedInput) =>
+        part(el, 'ha-ws-combobox').shadowRoot!.querySelector('input')!;
+
+    it('names a value that is cut off', async () => {
+        const el = await mountNarrow(['str'], long);
+        expect(await hover(part(el, 'input#input'))).toBe(long);
+    });
+
+    it('has none for a value that fits', async () => {
+        const el = await mountNarrow(['str'], 'ok', '300px');
+        expect(await hover(part(el, 'input#input'))).toBe('');
+    });
+
+    it('follows what the user typed', async () => {
+        const el = await mountNarrow(['str'], 'ok');
+        await userEvent.fill(part(el, 'input#input'), long);
+        await el.updateComplete;
+        expect(await hover(part(el, 'input#input'))).toBe(long);
+    });
+
+    it('names a cut off value that has suggestions', async () => {
+        const el = await mountNarrow(['msg'], long);
+        expect(await hover(combobox(el))).toBe(long);
+    });
+
+    it('has none for a fitting value that has suggestions', async () => {
+        const el = await mountNarrow(['msg'], 'ok', '300px');
+        expect(await hover(combobox(el))).toBe('');
+    });
+
+    it('never shows a password, also while it is visible', async () => {
+        const el = await mountNarrow(['cred'], long);
+        expect(await hover(part(el, 'input#input'))).toBe('');
+
+        await userEvent.click(part(el, '.cred-btn'));
+        await el.updateComplete;
+        expect(part<HTMLInputElement>(el, 'input#input').type).toBe('text');
+        expect(await hover(part(el, 'input#input'))).toBe('');
+    });
+
+    it('names a value label that is cut off', async () => {
+        const el = await mountNarrow(
+            [
+                {
+                    value: 'custom',
+                    label: 'custom',
+                    valueLabel: (container, value) => {
+                        container.textContent = value;
+                    },
+                },
+            ],
+            long,
+        );
+        expect(await hover(part(el, '.value-label-container'))).toBe(long);
+    });
+});
