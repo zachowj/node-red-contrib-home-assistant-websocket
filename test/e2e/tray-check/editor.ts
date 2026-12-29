@@ -4,7 +4,7 @@ import '@ha-websocket/editor-components';
 
 import type { EditorRED } from 'node-red';
 
-import { showRowsWhen } from '../../../src/editor/node-red/fields';
+import { bindShowWhen } from '../../../src/editor/node-red/fields';
 
 declare const RED: EditorRED;
 
@@ -67,11 +67,7 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
                 }
             ).label = label;
         }
-        showRowsWhen(
-            '.tray-check-shown',
-            '#tray-check-show',
-            (checked) => checked === true,
-        );
+        bindShowWhen(document.getElementById('dialog-form') as HTMLElement);
         input.type = this.valueType;
         input.value = this.value;
     },

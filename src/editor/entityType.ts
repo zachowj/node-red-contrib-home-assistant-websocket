@@ -1,4 +1,4 @@
-import type { EntityType } from '../const';
+import { type EntityType, SERVER_ADD } from '../const';
 
 type EntityTypeSelector = 'entityConfig' | 'exposeAsEntityConfig';
 
@@ -29,4 +29,16 @@ export const setEntityType = (): boolean => {
     field.value = savedEntityType;
     savedEntityType = undefined;
     return true;
+};
+
+/**
+ * Picks "Add new" again in the `entityConfig` row of a node saved with it.
+ * Node-RED's picker, a select by now, doesn't.
+ */
+export const restoreAddEntityConfig = (entityConfig: string) => {
+    if (entityConfig !== SERVER_ADD) return;
+    const picker = document.getElementById(
+        'node-input-entityConfig',
+    ) as HTMLSelectElement;
+    picker.value = entityConfig;
 };

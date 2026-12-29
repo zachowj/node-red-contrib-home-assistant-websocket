@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => vi.stubGlobal('RED', { _: (id: string) => id }));
 
 vi.mock('../../../../src/editor/ha', () => ({
-    default: { setup: vi.fn(), betaWarning: () => '', labelStyle: vi.fn() },
+    default: { setup: vi.fn(), addBetaWarning: vi.fn(), labelStyle: vi.fn() },
     NodeCategory: { HomeAssistant: 'home_assistant' },
     NodeColor: { Beta: '#77DD77' },
 }));

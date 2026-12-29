@@ -100,7 +100,7 @@ pnpm test
 
 ### Editor components
 
-To move a node editor onto the Lit components, follow [Converting a node editor to lib components](./editor-components.md).
+To add or change a node editor, follow [Writing a node editor](./editor-components.md).
 
 ### Checking against Home Assistant
 

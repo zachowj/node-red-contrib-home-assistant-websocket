@@ -9,6 +9,8 @@ import {
     test,
 } from './helpers/editor';
 
+declare const RED: any;
+
 const outputs = (page: Page) => page.locator('ha-ws-output-properties');
 const webhookIdInput = (page: Page) =>
     page.getByRole('textbox', { name: 'ID', exact: true });
@@ -267,3 +269,21 @@ for (const [name, works, type, message] of [
         ).toContainText(message);
     });
 }
+
+test('update-config: keeps "Add new" picked in the entity config row', async ({
+    editor,
+}) => {
+    await editor.evaluate(() => {
+        const [config] = RED.nodes.createExportableNodeSet([
+            RED.nodes.node('update-config-default'),
+        ]);
+        RED.nodes.import([
+            { ...config, id: 'update-config-add', entityConfig: '_ADD_' },
+        ]);
+    });
+    await openNode(editor, 'update-config-add');
+
+    await expect(editor.locator('#node-input-entityConfig')).toHaveValue(
+        '_ADD_',
+    );
+});

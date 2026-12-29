@@ -3,15 +3,14 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import { getCurrentVersion } from '@ha-websocket/migrations';
-import { EditorNodeDef, EditorRED } from 'node-red';
+import { EditorNodeDef } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import { createCodeEditor } from '../../editor/node-red/codeEditor';
 import { HassNodeProperties } from '../../editor/types';
-
-declare const RED: EditorRED;
 
 interface RenderTemplateEditorNodeProperties extends HassNodeProperties {
     server: string;
@@ -53,11 +52,10 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
             // NOTE: Copypasta from node-red/nodes/core/template node
             // TODO: How to get jinja syntax highlighting with ace editor?
             // TODO: Add a preview render button for testing (or call render on debounced keyup)
-            templateEditor = RED.editor.createEditor({
-                id: 'node-input-template-editor',
-                mode: 'ace/mode/text',
-                value: element<HTMLInputElement>('node-input-template').value,
-            });
+            templateEditor = createCodeEditor(
+                'node-input-template-editor',
+                element<HTMLInputElement>('node-input-template').value,
+            );
         },
         oneditresize: function () {
             templateEditor?.resize();

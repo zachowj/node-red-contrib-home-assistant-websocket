@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
     followFields,
     onFieldChange,
-    showRowsWhen,
 } from '../../../src/editor/node-red/fields';
 
 const byId = <T extends HTMLElement>(id: string) =>
@@ -96,42 +95,6 @@ describe('onFieldChange', () => {
 
         expect(handler).not.toHaveBeenCalled();
         expect(stop).not.toThrow();
-    });
-});
-
-describe('showRowsWhen', () => {
-    const shown = () =>
-        ['first', 'second'].filter((id) => byId(id).style.display !== 'none');
-
-    it('shows every matching row while the test passes for the value', () => {
-        showRowsWhen('.row', '#mode', (value) => value === 'set');
-        expect(shown()).toEqual([]);
-
-        byId<HTMLInputElement>('mode').value = 'set';
-        triggerChange('mode');
-        expect(shown()).toEqual(['first', 'second']);
-
-        byId<HTMLInputElement>('mode').value = 'get';
-        userChange('mode');
-        expect(shown()).toEqual([]);
-    });
-
-    it('tests whether a checkbox is checked', () => {
-        const test = vi.fn((checked) => checked === true);
-        showRowsWhen('#first', '#enabled', test);
-        expect(test).toHaveBeenLastCalledWith(false);
-        expect(shown()).toEqual(['second']);
-
-        byId<HTMLInputElement>('enabled').checked = true;
-        userChange('enabled');
-        expect(test).toHaveBeenLastCalledWith(true);
-        expect(shown()).toEqual(['first', 'second']);
-    });
-
-    it('leaves the rows alone when the field is not on the page', () => {
-        showRowsWhen('.row', '#missing', () => false);
-
-        expect(shown()).toEqual(['first', 'second']);
     });
 });
 

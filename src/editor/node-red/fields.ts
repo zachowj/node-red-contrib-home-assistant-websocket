@@ -89,26 +89,6 @@ export function bindRequireOne(root: Element): void {
 }
 
 /**
- * Shows the rows that match the selector `rows` while `test` passes for the
- * field's value, starting now. A checkbox's value is whether it is checked.
- * Works on Node-RED's rows and on lib rows.
- */
-export function showRowsWhen(
-    rows: string,
-    field: string,
-    test: (value: string | boolean) => boolean,
-): void {
-    onFieldChange(
-        field,
-        (element: HTMLInputElement) => {
-            // Unlike `hidden`, this also wins from a row's own `display` rule
-            $(rows).toggle(test(fieldValue(element)));
-        },
-        { immediate: true },
-    );
-}
-
-/**
  * The properties to set, by field name or element id. `hidden` hides or shows
  * the element, and wins over a row's own `display` rule.
  */

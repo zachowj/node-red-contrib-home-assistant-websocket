@@ -1,36 +1,30 @@
-# Converting a node editor to lib components
+# Writing a node editor
 
-Node editors build their widgets from the Lit components in
-`packages/editor-components`. These are the steps to move a node's rows onto
-them, for one node or a few small nodes with the same widgets.
-`events-calendar` was the first and is the example to copy.
+A node editor only wires: it passes values in, reads values out, and calls
+Node-RED or a shared helper ([ADR 0010](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/blob/main/agents/adr/0010-node-editors-only-wire.md)).
+`events-calendar` is a small one to copy. Each kind of code has one place:
 
-The one rule: opening a node and pressing Done changes nothing in its stored
-config. No new config shape and no new migration.
+| What                                    | Where                                                                   |
+| --------------------------------------- | ----------------------------------------------------------------------- |
+| Rows, labels, type lists                | `editor.html`                                                           |
+| Showing and hiding rows                 | [`data-show-when`](#showing-and-hiding-rows) in `editor.html`           |
+| What one field decides about another    | [`editorRules.ts`](#field-rules), run by `followFields`                 |
+| A value that only matters once saved    | a function in [`editorSave.ts`](#save-time-values), run by `oneditsave` |
+| Server, companion integration, messages | [`ha.setup`](#the-selected-server)                                      |
+| View behaviour                          | a Lit component in `packages/editor-components`                         |
+| What Node-RED offers only itself        | a function of `src/editor/node-red/`                                    |
 
-## 1. Add the round-trip fixture first
+ESLint rejects the rest in a node's `editor.ts` and `editor*` files:
+`document` and `window`, `lit` and `html`, listeners, queries and DOM writes,
+`renderItem`, `hidden`, `disabled`, `dataset`, `show`, `onFieldChange` and
+`RED.editor.createEditor`. `eslint-disable` has no effect there.
+`element(id)` and `findField(name)` from `src/editor/element.ts`, and setting
+`.value` or `.checked`, are fine. Shared code in `src/editor/` may use the DOM.
 
-Add `test/e2e/fixtures/<node>.json`: a tab and hand-written nodes at the latest
-migration version. Every node on the tab gets the round-trip check, once with
-empty Home Assistant stores and once seeded (`test/e2e/seed.ts`). Cover:
+## The widgets
 
-- the defaults
-- every value type and option the node's widgets offer, its custom types
-  included
-- empty values, and a date `''` (milliseconds since epoch)
-- an unknown type on each typed input and output property
-- an id the server doesn't have
-
-Run `pnpm build && pnpm test:e2e` before touching the editor. A failure here is
-the old widget rewriting stored config (an unknown type, a date option, a
-context store). The swap has to fix it, so don't change the fixture to make it
-pass.
-
-## 2. Swap the widgets
-
-Name, checkbox, number and select rows are lib rows too (see
-[Plain rows](#plain-rows)). Config-node rows (`server`, `exposeAsEntityConfig`)
-stay Node-RED's `<input>`.
+The widgets are the Lit components in `packages/editor-components`.
+Config-node rows (`server`, `exposeAsEntityConfig`) stay Node-RED's `<input>`.
 
 In `editor.ts`, import each component's module for its side effect, so that only
 what is used reaches the editor bundle:
@@ -99,7 +93,8 @@ added to the tray from code goes below it, through `prependToTray` or
 ### A component for part of a tray
 
 What one node's form does between its controls can be a component of its own,
-such as `<ha-ws-action-form>`. The node passes its rules, plain functions in
+such as `<ha-ws-action-form>`, also when
+only one node uses it. The node passes its rules, plain functions in
 the node folder, as a `logic` property whose interface the component declares.
 The fields Node-RED binds by id stay in the light DOM: `editor.html` puts them
 inside the component, which shows them in a slot, finds them by the `data-*`
@@ -155,14 +150,15 @@ entity config.
 An entity config added from the tray gets its type preset: the node's from the
 entity config row, `switch` from the "Expose as" row.
 
+### Output properties
+
 Output properties go through `src/editor/output-properties-row.ts`:
 `setOutputProperties(id, this.outputProperties, [...])` in `oneditprepare`, with
-the names the node used to pass as `extraTypes`, and `getOutputProperties(id)` in
+the value types only this node offers, and `getOutputProperties(id)` in
 `oneditsave`. It imports the component, so the editor doesn't.
 
 A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
-Stored values stay as they are.
 
 ### Value entities
 
@@ -272,9 +268,8 @@ import "@ha-websocket/editor-components/components/FormRow/NRTextField";
   can.
 - Checkboxes that belong to the row or heading above them go in a
   `<div class="ha-checkbox-group">`, which indents them.
-- A lib row has no `.form-row` around it. Hide the element itself, not its
-  parent, and update `.scss` rules and code that reach for `input#…`, `select#…`
-  or the row.
+- A lib row has no `.form-row` around it, so an `.scss` rule reaches for the
+  element itself.
 - Node-RED marks an invalid row with `input-error`, from the `validate` of the
   node's `defaults`.
 - In an e2e test, fill or check the control inside: `#node-input-name input`. To
@@ -304,8 +299,6 @@ A row that shows only for some values of another field says so in
   hidden one stays hidden, so nested rules all have to pass.
 - The id is that of a field in the same dialog. The e2e round-trip check fails
   on an id that doesn't exist.
-- `showRowsWhen(rows, field, test)`, from `src/editor/node-red/`, is for a rule
-  that shared editor code applies.
 
 ### Requiring a choice
 
@@ -324,16 +317,19 @@ A component with something to tell the user fires `ha-ws-notify`
 from the package's `utils/notify.ts`. `ha.setup` shows it with `RED.notify`, so
 the node editor does nothing.
 
-### Field changes and requests
+### What only Node-RED offers
 
-Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.
-Elsewhere use the DOM. Use that folder's functions for what the DOM can't do:
+`src/editor/node-red/` wraps it, so that a node editor never touches jQuery
+([ADR 0008](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/blob/main/agents/adr/0008-editor-uses-jquery-only-in-its-node-red-wrapper.md)):
 
 - `followFields(ids, rule)` sets one control from another (below).
-- `onFieldChange(field, handler)` is for any other handler on a field Node-RED
-  fills. Node-RED announces its own changes only through jQuery, so
-  `addEventListener('change')` misses them.
+- `bindPortMap` keeps the outputs field on a list's `portMap`.
+- `createCodeEditor(id, value)` is Node-RED's code editor. Keep what it returns:
+  call `resize()` in `oneditresize`, `destroy()` in `oneditsave` and
+  `oneditcancel`, and set the hidden field to `getValue()` in `oneditsave`.
 - `adminGet`, `adminGetText` and `adminPost` make requests to the admin API.
+
+A banner saying that a node is in beta is `ha.addBetaWarning(discussionId)`.
 
 ### Field rules
 
@@ -367,13 +363,16 @@ its `<ha-ws-output-properties>`: rows still at the old defaults take the new
 ones, and edited rows stay. The first `defaults` set leaves the rows alone, so
 set `value` to the stored ones before `followFields`.
 
+### Save-time values
+
 A value that only matters once saved, such as an input count or a trimmed
 string, is a pure function in `editorSave.ts`. `oneditsave` sets the field with
 it; don't rewrite a field while the user types.
 
 ### Dialogs
 
-A dialog is a `<ha-ws-dialog>`, or a component built on one, opened with
+A dialog is part of a component: a `<ha-ws-dialog>`, or a component built on
+one, opened with
 `openDialog(element)` from
 `@ha-websocket/editor-components/open-dialog`, which removes it once it
 closes. A button only fires `dialog-action`: set `open = false` to close, or
@@ -390,7 +389,7 @@ In an e2e test, find it with `libDialog(page, title)`.
 
 ### Rows
 
-- A selector is its own row. Replace the whole `.form-row` with it.
+- A selector is its own row, with no `.form-row` around it.
 - A selector beside another control goes in a compound field, or in a list row,
   with the `bare` attribute: its label then only names it. Set `freeform` while
   any text is a value (a regex, say), so that none is marked "not found".
@@ -408,10 +407,9 @@ In an e2e test, find it with `libDialog(page, title)`.
 - Home Assistant tags are `<ha-ws-tag-list>`, with its refresh button and "no
   tags found" alert. Set `allValue` to the value that means every tag.
 - get-entities' rules are `<ha-ws-rule-list>`, with its own add buttons.
-- Any other list is `<ha-ws-editable-list>`. Write its `renderItem` with `html`
-  from `@ha-websocket/editor-components/template`, and call `requestUpdate()` on
-  the list when something else it reads changes.
-- A typed input is not. Wrap it, with any other control of its row, in
+- Any other list is a component of its own in the package, built on
+  `<ha-ws-editable-list>`. A node editor sets no `renderItem`.
+- A typed input is not its own row. Wrap it, with any other control of its row, in
   `<ha-ws-compound-field>`. Label the field, which names the typed input too,
   and give a plain control beside it an `aria-label`
   (`data-i18n="[aria-label]..."`).
@@ -423,22 +421,19 @@ In an e2e test, find it with `libDialog(page, title)`.
 - The rows you leave to Node-RED (a config node picker) have to widen too. Add
   `ha-full-width` to their `.form-row`.
 
-## 3. Delete what has no users left
+## Checks
 
-- the `data-i18n` label rows the lib rows replace
-- the node's own `.scss` rules for the old widgets
-- when this was the last user of shared editor code or of one of its modes
-  (such as a list type in `src/editor/data.ts`): the code or mode, and its tests
-
-`src/editor/output-properties-row.ts` has `validateOutputProperties`, which the
-node's `defaults` keep using.
-
-## 4. Checks
-
-- `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm test:browser`
+- Add `test/e2e/fixtures/<node>.json`: a tab and hand-written nodes at the
+  latest migration version, with every editor default. Every node on the tab
+  gets the round-trip check (open, Done, nothing changed), once with empty Home
+  Assistant stores and once seeded (`test/e2e/seed.ts`). Cover each value type
+  and option the widgets offer, empty values, an unknown type and an id the
+  server doesn't have.
 - Add `test/e2e/<node>.spec.ts` for what the round-trip can't see: a pick or
-  typed value is saved, a selector follows the server row, converted rows line
-  up with the plain ones.
+  typed value is saved, a selector follows the server row, rows show and hide.
+- Test `editorRules.ts` and `editorSave.ts` in `test/unit/nodes/<node>/`, and a
+  component in a `*.value.spec.ts` beside it.
+- `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm test:browser`
 - Look at the open tray by hand: rows aligned, nothing clipped or overflowing,
   invalid fields marked.
 

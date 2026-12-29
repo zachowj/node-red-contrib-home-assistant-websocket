@@ -90,4 +90,10 @@ describe('data-show-when', () => {
 
         expect(shown('row')).toBe(true);
     });
+
+    it('leaves a row alone when the field is not in the dialog', () => {
+        tray('<div id="row" data-show-when="node-input-missing"></div>');
+
+        expect(shown('row')).toBe(true);
+    });
 });

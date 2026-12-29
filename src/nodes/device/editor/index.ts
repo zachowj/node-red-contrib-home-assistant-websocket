@@ -7,7 +7,6 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
 import { EntityType, NodeType } from '../../../const';
-import { prependToTray } from '../../../editor/alert';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import { i18n } from '../../../editor/i18n';
@@ -123,7 +122,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        prependToTray(ha.betaWarning(1467));
+        ha.addBetaWarning(1467);
         element<HaDeviceForm>('device-form').value = {
             device: this.device,
             event: this.event,

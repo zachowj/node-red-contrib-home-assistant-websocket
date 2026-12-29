@@ -1,6 +1,13 @@
-import { expect, Page } from '@playwright/test';
+import { expect, Page, test as base } from '@playwright/test';
 
-import { openNode, test } from './helpers/editor';
+import {
+    done,
+    exportNode,
+    loadEditor,
+    openNode,
+    test,
+    watchErrors,
+} from './helpers/editor';
 
 const sizes = (page: Page) =>
     page.evaluate(() => {
@@ -50,4 +57,24 @@ test('the template editor fills the height the other rows leave', async ({
 test('another tray is laid out as before', async ({ editor }) => {
     await openNode(editor, 'sentence-list');
     await expect(editor.locator('#dialog-form')).toHaveCSS('display', 'block');
+});
+
+// Not on the `editor` fixture: Monaco logs "Model is disposed" when a tray with
+// edited code closes, which the fixture would count as a failure
+base('Done keeps what is typed in the template editor', async ({ page }) => {
+    const errors = watchErrors(page);
+    await loadEditor(page);
+    await openNode(page, 'render-template-locations');
+    const code = page.locator('#node-input-template-editor');
+    await code.locator('.view-lines, .ace_content').click();
+    await page.keyboard.press('Control+A');
+    await page.keyboard.insertText('typed in the editor');
+    await done(page);
+
+    expect(await exportNode(page, 'render-template-locations')).toMatchObject({
+        template: 'typed in the editor',
+    });
+    expect(
+        errors.filter((error) => !error.includes('Model is disposed')),
+    ).toEqual([]);
 });

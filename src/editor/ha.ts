@@ -5,7 +5,8 @@ import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrat
 
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
-import { EntityType, NodeType } from '../const';
+import { EntityType, NodeType, SERVER_ADD } from '../const';
+import { prependToTray } from './alert';
 import { element, findField } from './element';
 import { saveEntityType } from './entityType';
 import * as haServer from './haserver';
@@ -104,7 +105,7 @@ function followEntityConfig(form: Element) {
     onFieldChange<HTMLSelectElement>(
         '#node-input-entityConfig',
         ({ value }) => {
-            const id = value === '_ADD_' ? '' : value;
+            const id = value === SERVER_ADD ? '' : value;
             const config = id
                 ? (RED.nodes.node(id) as { server?: string } | undefined)
                 : undefined;
@@ -164,7 +165,8 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
 const repositoryUrl =
     'https://github.com/zachowj/node-red-contrib-home-assistant-websocket';
 
-const betaWarning = (id: number) => {
+/** Warns at the top of the open tray that the node is in beta, discussion `id`. */
+const addBetaWarning = (id: number) => {
     const alert = document.createElement('ha-ws-alert');
     alert.type = 'warning';
     alert.innerHTML = i18n('home-assistant.ui.beta_warning', {
@@ -172,8 +174,7 @@ const betaWarning = (id: number) => {
         discussionUrl: `${repositoryUrl}/discussions/${id}`,
     });
     alert.querySelectorAll('a').forEach(openInNewTab);
-
-    return alert;
+    prependToTray(alert);
 };
 
 function labelStyle(this: EditorNodeInstance<HassNodeProperties>) {
@@ -188,7 +189,7 @@ function labelStyle(this: EditorNodeInstance<HassNodeProperties>) {
 }
 
 export default {
-    betaWarning,
+    addBetaWarning,
     labelStyle,
     setup,
 };

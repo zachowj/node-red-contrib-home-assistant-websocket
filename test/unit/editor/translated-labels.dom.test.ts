@@ -50,7 +50,10 @@ describe('beta warning', () => {
         });
         const { default: ha } = await import('../../../src/editor/ha');
 
-        const alert = ha.betaWarning(7);
+        document.body.innerHTML = '<form id="dialog-form"></form>';
+
+        ha.addBetaWarning(7);
+        const alert = document.querySelector('#dialog-form > ha-ws-alert')!;
 
         expect(alert.textContent).toContain('home-assistant.ui.beta_warning');
         // in the order the translation has them
