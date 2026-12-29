@@ -258,3 +258,30 @@ export const TypedStoredSources: Story = {
         await expect(args.onChange).not.toHaveBeenCalled();
     },
 };
+
+// a boolean, a select and a duration take a source too
+export const TypedOtherKinds: Story = {
+    args: {
+        typed: true,
+        fields: [
+            { name: 'flag', selector: { boolean: {} } },
+            { name: 'mode', selector: { select: { options: ['a', 'b'] } } },
+            { name: 'hold', selector: { duration: {} } },
+        ],
+        value: [
+            {
+                name: 'hold',
+                type: 'duration',
+                value: 'payload.hold',
+                valueType: 'msg',
+            },
+        ],
+    },
+    play: async ({ canvasElement, args }) => {
+        const el = host(canvasElement, 'ha-ws-device-fields') as HaDeviceFields;
+        await el.updateComplete;
+        await expect(shadowAll(el, 'ha-ws-select.source')).toHaveLength(2);
+        await expect(shadowAll(el, 'ha-ws-typed-input')).toHaveLength(1);
+        await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};

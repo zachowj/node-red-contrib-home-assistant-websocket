@@ -251,6 +251,17 @@ describe('Device action typed values', () => {
                     'msg.empty': '',
                     'msg.object': { a: 1 },
                     'msg.word': 'loud',
+                    'msg.yes': 'on',
+                    'msg.zero': 0,
+                    'msg.false': false,
+                    'msg.mode': 'short',
+                    'msg.modes': ['a', 2],
+                    'msg.seconds': '90',
+                    'msg.period': { hours: 1, minutes: '30' },
+                    'msg.negative': -1,
+                    'msg.weeks': { weeks: 1 },
+                    'msg.blank': {},
+                    'msg.mixed': ['a', {}],
                     'flow.level': 3,
                     'global.note': 'from global',
                 })[`${location}.${property}`],
@@ -261,6 +272,8 @@ describe('Device action typed values', () => {
         const jsonataService = mock<JSONataService>();
         jsonataService.evaluate.mockImplementation(async (expression) => {
             if (expression === '(') throw new Error('bad expression');
+            const reason: unknown = 'not an Error';
+            if (expression === ')') throw reason;
             return 2 * 21;
         });
         const controller = new DeviceActionController({
@@ -331,6 +344,62 @@ describe('Device action typed values', () => {
         });
     });
 
+    it('reads boolean, select and duration fields', async () => {
+        const { Boolean: BOOL, Select, Duration } = DeviceCapabilityType;
+        const { PositiveTimePeriod } = DeviceCapabilityType;
+        const { run, websocket } = await sendAction([
+            capability(BOOL, 'msg', 'yes', 'a'),
+            capability(BOOL, 'msg', 'zero', 'b'),
+            capability(BOOL, 'msg', 'false', 'c'),
+            capability(Select, 'msg', 'mode', 'd'),
+            capability(Select, 'msg', 'modes', 'e'),
+            capability(Duration, 'msg', 'seconds', 'f'),
+            capability(Duration, 'msg', 'period', 'g'),
+            capability(PositiveTimePeriod, 'msg', 'seconds', 'h'),
+            capability(Select, 'value', ['x'], 'i'),
+        ]);
+
+        await run();
+
+        expect(websocket.send).toHaveBeenCalledWith({
+            type: 'nodered/device/action',
+            action: expect.objectContaining({
+                a: true,
+                b: false,
+                c: false,
+                d: 'short',
+                e: ['a', '2'],
+                f: { seconds: 90 },
+                g: { hours: 1, minutes: 30 },
+                h: { seconds: 90 },
+                i: ['x'],
+            }),
+        });
+    });
+
+    it('sends what it read for a kind it does not know', async () => {
+        const { run, websocket } = await sendAction([
+            capability('constant' as DeviceCapabilityType, 'msg', 'modes'),
+        ]);
+
+        await run();
+
+        expect(websocket.send).toHaveBeenCalledWith({
+            type: 'nodered/device/action',
+            action: expect.objectContaining({ field: ['a', 2] }),
+        });
+    });
+
+    it('sends an action that has no capabilities', async () => {
+        const { run, websocket } = await sendAction(
+            undefined as unknown as HassDeviceCapability[],
+        );
+
+        await run();
+
+        expect(websocket.send).toHaveBeenCalled();
+    });
+
     it('sends a time period as a dictionary of its unit', async () => {
         const period = (name: string, unit?: TimeUnit) => ({
             name,
@@ -363,6 +432,68 @@ describe('Device action typed values', () => {
         [NUMBER, 'msg', 'object', 'ha-device.error.field_not_number'],
         [Text, 'msg', 'object', 'ha-device.error.field_not_text'],
         [NUMBER, 'jsonata', '(', 'ha-device.error.field_read_failed'],
+        [NUMBER, 'jsonata', ')', 'ha-device.error.field_read_failed'],
+        [
+            DeviceCapabilityType.Select,
+            'msg',
+            'mixed',
+            'ha-device.error.field_not_option',
+        ],
+        [NUMBER, 'msg', undefined, 'ha-device.error.field_no_value'],
+        [
+            DeviceCapabilityType.Boolean,
+            'msg',
+            'word',
+            'ha-device.error.field_not_boolean',
+        ],
+        [
+            DeviceCapabilityType.Boolean,
+            'msg',
+            'empty',
+            'ha-device.error.field_not_boolean',
+        ],
+        [
+            DeviceCapabilityType.Select,
+            'msg',
+            'object',
+            'ha-device.error.field_not_option',
+        ],
+        [
+            DeviceCapabilityType.Select,
+            'msg',
+            'empty',
+            'ha-device.error.field_not_option',
+        ],
+        [
+            DeviceCapabilityType.Duration,
+            'msg',
+            'word',
+            'ha-device.error.field_not_duration',
+        ],
+        [
+            DeviceCapabilityType.Duration,
+            'msg',
+            'negative',
+            'ha-device.error.field_not_duration',
+        ],
+        [
+            DeviceCapabilityType.Duration,
+            'msg',
+            'weeks',
+            'ha-device.error.field_not_duration',
+        ],
+        [
+            DeviceCapabilityType.Duration,
+            'msg',
+            'blank',
+            'ha-device.error.field_not_duration',
+        ],
+        [
+            DeviceCapabilityType.PositiveTimePeriod,
+            'msg',
+            'missing',
+            'ha-device.error.field_no_value',
+        ],
     ] as const)(
         'sends nothing when a %s field cannot be read from %s %s',
         async (type, valueType, value, error) => {

@@ -533,6 +533,8 @@ test('an action field takes a source and keeps it across reopen', async ({
                         { name: 'count', type: 'integer', optional: false },
                         { name: 'note', type: 'string' },
                         { name: 'flag', type: 'boolean' },
+                        { name: 'mode', selector: { select: { options: [] } } },
+                        { name: 'hold', selector: { duration: {} } },
                     ],
                 },
             }),
@@ -556,6 +558,12 @@ test('an action field takes a source and keeps it across reopen', async ({
     // the typed input of the new source has the focus
     await expect(field('count').locator('ha-ws-typed-input')).toBeFocused();
     await field('count').locator('input').fill('counter');
+    await pickOption(
+        editor,
+        '#ha-device-fields [data-field="flag"] ha-ws-select.source',
+        'msg.',
+    );
+    await field('flag').locator('input').fill('flag');
     await done(editor);
     expect(
         (await exportNode(editor, 'device-action-typed')).capabilities,
@@ -564,6 +572,14 @@ test('an action field takes a source and keeps it across reopen', async ({
         type: 'integer',
         value: 'counter',
         valueType: 'flow',
+    });
+    expect(
+        (await exportNode(editor, 'device-action-typed')).capabilities,
+    ).toContainEqual({
+        name: 'flag',
+        type: 'boolean',
+        value: 'flag',
+        valueType: 'msg',
     });
 
     await openNode(editor, 'device-action-typed');

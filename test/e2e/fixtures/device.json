@@ -274,6 +274,18 @@
         "type": "boolean",
         "value": true,
         "valueType": "value"
+      },
+      {
+        "name": "mode",
+        "type": "select",
+        "value": "mode",
+        "valueType": "flow"
+      },
+      {
+        "name": "hold",
+        "type": "duration",
+        "value": "HOLD",
+        "valueType": "env"
       }
     ],
     "outputProperties": [],

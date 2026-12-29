@@ -1,6 +1,7 @@
 import InputError from '../../common/errors/InputError';
 import TypedInputService from '../../common/services/TypedInputService';
 import { DeviceCapabilityType, TimeUnit, TypedInputTypes } from '../../const';
+import { parseAvailableValue } from '../../helpers/utils';
 import { HassDeviceCapability } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
 import { FIXED_VALUE } from '../action/shared';
@@ -11,15 +12,15 @@ interface Kind {
     error: string;
 }
 
-const number: Kind = {
-    cast: (value) => {
+const number = {
+    cast: (value: unknown) => {
         if (typeof value !== 'number' && typeof value !== 'string') return;
         if (typeof value === 'string' && !value.trim()) return;
         const cast = Number(value);
         return Number.isFinite(cast) ? cast : undefined;
     },
     error: 'ha-device.error.field_not_number',
-};
+} satisfies Kind;
 
 const text: Kind = {
     cast: (value) =>
@@ -29,8 +30,56 @@ const text: Kind = {
     error: 'ha-device.error.field_not_text',
 };
 
-/** The kinds that can be read; a value for any other is sent as it is. */
+const boolean: Kind = {
+    cast: parseAvailableValue,
+    error: 'ha-device.error.field_not_boolean',
+};
+
+const isOption = (value: unknown) =>
+    (typeof value === 'string' && value !== '') ||
+    typeof value === 'number' ||
+    typeof value === 'boolean';
+
+// whether the field takes one or several is Home Assistant's to check
+const select: Kind = {
+    cast: (value) => {
+        if (Array.isArray(value)) {
+            return value.every(isOption) ? value.map(String) : undefined;
+        }
+        return isOption(value) ? String(value) : undefined;
+    },
+    error: 'ha-device.error.field_not_option',
+};
+
+const DURATION_UNITS = ['days', 'hours', 'minutes', 'seconds', 'milliseconds'];
+
+/** A dictionary of time units, or a number of seconds. */
+const duration: Kind = {
+    cast: (value) => {
+        const parts =
+            value && typeof value === 'object' ? value : { seconds: value };
+        const entries = Object.entries(parts).map(
+            ([unit, amount]) => [unit, number.cast(amount)] as const,
+        );
+        const valid = entries.every(
+            ([unit, amount]) =>
+                DURATION_UNITS.includes(unit) &&
+                typeof amount === 'number' &&
+                amount >= 0,
+        );
+        return entries.length && valid
+            ? Object.fromEntries(entries)
+            : undefined;
+    },
+    error: 'ha-device.error.field_not_duration',
+};
+
+/** How to read each kind; a value of any other is sent as it is. */
 const KINDS: Partial<Record<DeviceCapabilityType, Kind>> = {
+    [DeviceCapabilityType.Boolean]: boolean,
+    [DeviceCapabilityType.Duration]: duration,
+    [DeviceCapabilityType.PositiveTimePeriod]: duration,
+    [DeviceCapabilityType.Select]: select,
     [DeviceCapabilityType.Float]: number,
     [DeviceCapabilityType.Integer]: number,
     [DeviceCapabilityType.Number]: number,

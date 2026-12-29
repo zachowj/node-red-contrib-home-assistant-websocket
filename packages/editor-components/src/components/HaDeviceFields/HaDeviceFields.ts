@@ -16,7 +16,11 @@ import { repeat } from 'lit/directives/repeat.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { FIXED_VALUE } from '../../utils/field-schema.js';
-import { sourceItems, sourceTypes } from '../../utils/field-sources.js';
+import {
+    focusControl,
+    sourceItems,
+    sourceTypes,
+} from '../../utils/field-sources.js';
 import { t } from '../../utils/translate.js';
 import { upgradeProperties } from '../../utils/value-element.js';
 
@@ -181,22 +185,30 @@ function detailValue<T>(event: Event): T {
     return (event as CustomEvent<{ value: T }>).detail.value;
 }
 
-function booleanRow({ field, label, stored, commit }: RowContext): Row {
+function booleanRow(context: RowContext): Row {
+    const { field, label, stored, commit } = context;
     let checked = Boolean(
         stored?.value !== undefined ? stored.value : field.default,
     );
     return {
         read: () => ({ value: checked }),
-        render: () =>
-            html`<ha-ws-checkbox
-                data-field=${field.name}
-                .label=${label}
-                .checked=${live(checked)}
-                @value-changed=${(e: Event) => {
-                    checked = detailValue(e);
-                    commit();
-                }}
-            ></ha-ws-checkbox>`,
+        render: (_labels, beside) =>
+            lined(
+                context,
+                (bare) =>
+                    html`<ha-ws-checkbox
+                        data-field=${bare ? nothing : field.name}
+                        data-control=${field.name}
+                        ?bare=${bare}
+                        .label=${label}
+                        .checked=${live(checked)}
+                        @value-changed=${(e: Event) => {
+                            checked = detailValue(e);
+                            commit();
+                        }}
+                    ></ha-ws-checkbox>`,
+                beside,
+            ),
     };
 }
 
@@ -272,10 +284,11 @@ function periodRow({ field, label, stored, commit }: RowContext): Row {
             const value = numberIn(text);
             return value === undefined ? undefined : { value, unit };
         },
-        render: (labels) =>
+        render: (labels, beside) =>
             html`<ha-ws-compound-field data-field=${field.name} .label=${label}>
                 <input
                     type="text"
+                    data-control=${field.name}
                     autocomplete="off"
                     aria-label=${label}
                     .value=${live(text)}
@@ -293,6 +306,7 @@ function periodRow({ field, label, stored, commit }: RowContext): Row {
                         commit();
                     }}
                 ></ha-ws-select>
+                ${beside ?? nothing}
             </ha-ws-compound-field>`,
     };
 }
@@ -424,7 +438,7 @@ function durationRow({ field, label, stored, commit }: RowContext): Row {
             }
             return Object.keys(value).length ? { value } : undefined;
         },
-        render: (labels) =>
+        render: (labels, beside) =>
             html`<ha-ws-compound-field data-field=${field.name} .label=${label}>
                 ${parts.map(
                     (part) =>
@@ -432,6 +446,7 @@ function durationRow({ field, label, stored, commit }: RowContext): Row {
                                 type="number"
                                 min="0"
                                 class="part"
+                                data-control=${field.name}
                                 aria-label=${`${label} ${labels[part.unit]}`}
                                 .value=${live(part.text)}
                                 @input=${(e: Event) => {
@@ -442,6 +457,7 @@ function durationRow({ field, label, stored, commit }: RowContext): Row {
                                 }}
                             /><span>${labels[part.unit]}</span>`,
                 )}
+                ${beside ?? nothing}
             </ha-ws-compound-field>`,
     };
 }
@@ -465,9 +481,10 @@ function selectRow(context: RowContext): Row {
     let selected = values[values.length - 1] ?? items[0]?.value ?? '';
     return {
         read: () => (selected ? { value: selected } : undefined),
-        render: () =>
+        render: (_labels, beside) =>
             html`<ha-ws-compound-field data-field=${field.name} .label=${label}>
                 <ha-ws-select
+                    data-control=${field.name}
                     .label=${label}
                     .items=${items}
                     .value=${live(selected)}
@@ -476,6 +493,7 @@ function selectRow(context: RowContext): Row {
                         commit();
                     }}
                 ></ha-ws-select>
+                ${beside ?? nothing}
             </ha-ws-compound-field>`,
     };
 }
@@ -495,9 +513,10 @@ function comboboxRow(
     };
     return {
         read: () => (text ? { value: text } : undefined),
-        render: () =>
+        render: (_labels, beside) =>
             html`<ha-ws-compound-field data-field=${field.name} .label=${label}>
                 <ha-ws-combobox
+                    data-control=${field.name}
                     .label=${label}
                     .value=${text}
                     .search=${search}
@@ -508,16 +527,18 @@ function comboboxRow(
                         commit();
                     }}
                 ></ha-ws-combobox>
+                ${beside ?? nothing}
             </ha-ws-compound-field>`,
     };
 }
 
 /** Any number of options, and with `custom_value` of other values too. */
 function multipleSelectRow(
-    { field, label, config, commit }: RowContext,
+    context: RowContext,
     options: { value: string; label: string }[],
     initial: unknown,
 ): Row {
+    const { field, label, config, commit } = context;
     let { values: ticked, items } = initialSelection(options, initial);
     // in the options' order
     const selected = () =>
@@ -535,6 +556,7 @@ function multipleSelectRow(
     const group = (bare: boolean) =>
         html`<ha-ws-checkbox-group
             data-field=${bare ? nothing : field.name}
+            data-control=${field.name}
             ?bare=${bare}
             .label=${label}
             .items=${items}
@@ -547,8 +569,8 @@ function multipleSelectRow(
 
     return {
         read: () => (selected().length ? { value: selected() } : undefined),
-        render: () => {
-            if (!config.custom_value) return group(false);
+        render: (_labels, beside) => {
+            if (!config.custom_value) return lined(context, group, beside);
             return html`<ha-ws-compound-field
                 data-field=${field.name}
                 .label=${label}
@@ -578,6 +600,7 @@ function multipleSelectRow(
                         </button>
                     </div>
                 </div>
+                ${beside ?? nothing}
             </ha-ws-compound-field>`;
         },
     };
@@ -594,9 +617,6 @@ const ROWS: Record<string, (context: RowContext) => Row> = {
     string: textRow,
     text: textRow,
 };
-
-/** The kinds of field that can read their value from elsewhere. */
-const SOURCED = ['float', 'integer', 'number', 'string', 'text'];
 
 /**
  * A field that reads its value from a source: the row of its fixed value with a
@@ -670,17 +690,6 @@ function sourcedRow(
     };
 }
 
-/** A fixed value in a list whose others can have a source. */
-function fixedRow(row: Row): Row {
-    return {
-        ...row,
-        read: () => {
-            const read = row.read();
-            return read && { ...read, valueType: FIXED_VALUE };
-        },
-    };
-}
-
 function errorRow({ field }: RowContext, kind: string): Row {
     const title = `[Device Node] Unknown extra type: ${kind}`;
     return {
@@ -730,8 +739,7 @@ function createRow(
     const create = supported ? ROWS[kind] : undefined;
     if (!create) return { kind, row: errorRow(full, kind) };
     if (!typed) return { kind, row: create(full) };
-    if (SOURCED.includes(kind)) return { kind, row: sourcedRow(full, create) };
-    return { kind, row: fixedRow(create(full)) };
+    return { kind, row: sourcedRow(full, create) };
 }
 
 /**
@@ -743,9 +751,9 @@ function createRow(
  * changes it, also one outside the field's limits. A field of an unknown type
  * shows an error and is left out.
  *
- * With `typed`, a number or text field has a button beside it to read its value
- * from a message, context, environment variable or JSONata expression instead,
- * and every entry of `value` has a `valueType`.
+ * With `typed`, each field has a button beside it to read its value from a
+ * message, context, environment variable or JSONata expression instead, and
+ * every entry of `value` has a `valueType`.
  *
  * Setting `fields`, `value` or `typed` drops the unsaved edits.
  *
@@ -777,6 +785,13 @@ export class HaDeviceFields extends LitElement {
             background: var(--nrwc-background-hover, #e6e6e6);
         }
 
+        /* the box in the middle of the line, as the include box is */
+        ha-ws-compound-field > ha-ws-checkbox {
+            flex: 1;
+            padding-top: 6px;
+        }
+
+        ha-ws-compound-field > ha-ws-checkbox-group,
         ha-ws-compound-field > ha-ws-number-field,
         ha-ws-compound-field > ha-ws-text-field,
         ha-ws-compound-field > ha-ws-textarea-field,
@@ -929,13 +944,8 @@ export class HaDeviceFields extends LitElement {
 
     protected override updated() {
         if (!this._focusName) return;
-        const name = this._focusName;
+        focusControl(this.renderRoot, this._focusName);
         this._focusName = undefined;
-        const control = Array.from(
-            this.renderRoot.querySelectorAll<LitElement>('[data-control]'),
-        ).find((el) => el.dataset.control === name);
-        // a new control has nothing to focus until it has rendered
-        control?.updateComplete?.then(() => control.focus());
     }
 
     override render() {
