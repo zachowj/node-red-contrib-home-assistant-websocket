@@ -192,6 +192,28 @@
       "seconds": "秒",
       "string": "字符串",
       "value": "值"
+    },
+    "actionImport": {
+      "done": "已导入。各键的去向：",
+      "error": {
+        "empty": "请先粘贴一个动作步骤。",
+        "invalid": "该文本既不是有效的 YAML，也不是有效的 JSON。",
+        "no_action": "该步骤没有动作。请添加 action: 或 service: 键。",
+        "not_a_step": "应为一个动作步骤，而不是普通值。",
+        "not_one_step": "请只粘贴一个动作步骤。仅当列表只有一个步骤时才接受列表。"
+      },
+      "help": "粘贴从 Home Assistant 自动化或脚本中复制的一个动作步骤（YAML 或 JSON 格式）。",
+      "import": "导入",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "这将替换您已设置的动作、目标、动作字段和数据。是否替换？",
+      "replace_button": "替换",
+      "summary": {
+        "fields": "动作字段",
+        "jsonata_kept": "您的 JSONata 数据已保留。无法转为动作字段的键列在“未导入”下。",
+        "moved": "已移至目标",
+        "skipped": "未导入"
+      },
+      "title": "从 Home Assistant 导入"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ 必须是对象",
       "invalid_json": "无效的 JSON：__json__",
       "required_field": "缺少必填字段：__field__。如果动作需要该字段，Home Assistant 将拒绝此调用。"
-    },
-    "import": {
-      "done": "已导入。各键的去向：",
-      "error": {
-        "empty": "请先粘贴一个动作步骤。",
-        "invalid": "该文本既不是有效的 YAML，也不是有效的 JSON。",
-        "no_action": "该步骤没有动作。请添加 action: 或 service: 键。",
-        "not_a_step": "应为一个动作步骤，而不是普通值。",
-        "not_one_step": "请只粘贴一个动作步骤。仅当列表只有一个步骤时才接受列表。"
-      },
-      "help": "粘贴从 Home Assistant 自动化或脚本中复制的一个动作步骤（YAML 或 JSON 格式）。",
-      "import": "导入",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "这将替换您已设置的动作、目标、动作字段和数据。是否替换？",
-      "replace_button": "替换",
-      "summary": {
-        "fields": "动作字段",
-        "jsonata_kept": "您的 JSONata 数据已保留。无法转为动作字段的键列在“未导入”下。",
-        "moved": "已移至目标",
-        "skipped": "未导入"
-      },
-      "title": "从 Home Assistant 导入"
     },
     "label": {
       "action": "动作",

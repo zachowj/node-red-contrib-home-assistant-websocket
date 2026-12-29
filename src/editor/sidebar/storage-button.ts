@@ -5,9 +5,12 @@ import type {
     HaStorageDialog,
     StoreChoice,
 } from '@ha-websocket/editor-components/components/HaDialog/HaStorageDialog';
+import {
+    openDialog,
+    whenNoDialog,
+} from '@ha-websocket/editor-components/open-dialog';
 import { EditorRED } from 'node-red';
 
-import { openDialog, whenNoDialog } from '../dialog';
 import { i18n } from '../i18n';
 import { adminGet, adminPost } from '../node-red/requests';
 

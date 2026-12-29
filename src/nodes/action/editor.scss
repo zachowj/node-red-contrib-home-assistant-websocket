@@ -59,29 +59,6 @@
     }
 }
 
-ha-ws-dialog.ha-action-import {
-    --dialog-width: 612px;
-
-    textarea {
-        width: 100%;
-        font-family: var(--red-ui-monospace-font, monospace);
-        resize: vertical;
-    }
-
-    .ha-action-import-message.error {
-        color: var(--red-ui-text-color-error, #a00);
-    }
-
-    .ha-action-import-summary {
-        margin: 0;
-
-        dd {
-            margin: 0 0 4px;
-            overflow-wrap: anywhere;
-        }
-    }
-}
-
 // under Data's input, in line with it; the reason wraps beside the button
 .ha-action-convert {
     display: flex;

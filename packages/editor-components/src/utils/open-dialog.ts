@@ -1,4 +1,4 @@
-import type { HaDialog } from '@ha-websocket/editor-components/components/HaDialog/HaDialog';
+import type { HaDialog } from '../components/HaDialog/HaDialog.js';
 
 const openDialogs = new Set<HTMLElement>();
 let waiting: (() => void)[] = [];

@@ -192,6 +192,28 @@
       "seconds": "sekundy",
       "string": "reťazec",
       "value": "Hodnota"
+    },
+    "actionImport": {
+      "done": "Importované. Kam sa presunuli jednotlivé kľúče:",
+      "error": {
+        "empty": "Najprv vložte krok akcie.",
+        "invalid": "Text nie je platný YAML ani platný JSON.",
+        "no_action": "Krok nemá žiadnu akciu. Pridajte kľúč action: alebo service:.",
+        "not_a_step": "Očakával sa jeden krok akcie, nie obyčajná hodnota.",
+        "not_one_step": "Vložte presne jeden krok akcie. Zoznam sa prijíma iba s jedným krokom."
+      },
+      "help": "Vložte jeden krok akcie skopírovaný z automatizácie alebo skriptu Home Assistant, vo formáte YAML alebo JSON.",
+      "import": "Importovať",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Tým sa nahradí nastavená akcia, ciele, polia akcie aj dáta. Chcete ich nahradiť?",
+      "replace_button": "Nahradiť",
+      "summary": {
+        "fields": "Polia akcie",
+        "jsonata_kept": "Vaše JSONata dáta zostali zachované. Kľúče, ktoré sa nemohli stať poľami akcie, sú uvedené v časti Neimportované.",
+        "moved": "Presunuté do cieľov",
+        "skipped": "Neimportované"
+      },
+      "title": "Importovať z Home Assistant"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ musí byť objekt",
       "invalid_json": "Neplatný JSON: __json__",
       "required_field": "Chýba povinné pole: __field__. Home Assistant volanie odmietne, ak ho akcia potrebuje."
-    },
-    "import": {
-      "done": "Importované. Kam sa presunuli jednotlivé kľúče:",
-      "error": {
-        "empty": "Najprv vložte krok akcie.",
-        "invalid": "Text nie je platný YAML ani platný JSON.",
-        "no_action": "Krok nemá žiadnu akciu. Pridajte kľúč action: alebo service:.",
-        "not_a_step": "Očakával sa jeden krok akcie, nie obyčajná hodnota.",
-        "not_one_step": "Vložte presne jeden krok akcie. Zoznam sa prijíma iba s jedným krokom."
-      },
-      "help": "Vložte jeden krok akcie skopírovaný z automatizácie alebo skriptu Home Assistant, vo formáte YAML alebo JSON.",
-      "import": "Importovať",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "Tým sa nahradí nastavená akcia, ciele, polia akcie aj dáta. Chcete ich nahradiť?",
-      "replace_button": "Nahradiť",
-      "summary": {
-        "fields": "Polia akcie",
-        "jsonata_kept": "Vaše JSONata dáta zostali zachované. Kľúče, ktoré sa nemohli stať poľami akcie, sú uvedené v časti Neimportované.",
-        "moved": "Presunuté do cieľov",
-        "skipped": "Neimportované"
-      },
-      "title": "Importovať z Home Assistant"
     },
     "label": {
       "action": "Akcia",

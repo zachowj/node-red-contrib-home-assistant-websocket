@@ -192,6 +192,28 @@
       "seconds": "segundos",
       "string": "cadeia de caracteres",
       "value": "Valor"
+    },
+    "actionImport": {
+      "done": "Importado. Para onde foi cada chave:",
+      "error": {
+        "empty": "Cole primeiro uma etapa de ação.",
+        "invalid": "O texto não é YAML nem JSON válido.",
+        "no_action": "A etapa não tem ação. Adicione uma chave action: ou service:.",
+        "not_a_step": "Esperava-se uma etapa de ação, não um valor simples.",
+        "not_one_step": "Cole exatamente uma etapa de ação. Uma lista só é aceita com uma etapa."
+      },
+      "help": "Cole uma etapa de ação copiada de uma automação ou de um script do Home Assistant, em YAML ou JSON.",
+      "import": "Importar",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Isso substitui a ação, os alvos, os campos de ação e os dados definidos. Substituir?",
+      "replace_button": "Substituir",
+      "summary": {
+        "fields": "Campos de ação",
+        "jsonata_kept": "Seus dados JSONata foram mantidos. As chaves que não puderam virar campos de ação estão listadas em Não importado.",
+        "moved": "Movido para os alvos",
+        "skipped": "Não importado"
+      },
+      "title": "Importar do Home Assistant"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ deve ser um objeto",
       "invalid_json": "JSON inválido: __json__",
       "required_field": "Campo obrigatório ausente: __field__. O Home Assistant rejeitará a chamada se a ação precisar dele."
-    },
-    "import": {
-      "done": "Importado. Para onde foi cada chave:",
-      "error": {
-        "empty": "Cole primeiro uma etapa de ação.",
-        "invalid": "O texto não é YAML nem JSON válido.",
-        "no_action": "A etapa não tem ação. Adicione uma chave action: ou service:.",
-        "not_a_step": "Esperava-se uma etapa de ação, não um valor simples.",
-        "not_one_step": "Cole exatamente uma etapa de ação. Uma lista só é aceita com uma etapa."
-      },
-      "help": "Cole uma etapa de ação copiada de uma automação ou de um script do Home Assistant, em YAML ou JSON.",
-      "import": "Importar",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "Isso substitui a ação, os alvos, os campos de ação e os dados definidos. Substituir?",
-      "replace_button": "Substituir",
-      "summary": {
-        "fields": "Campos de ação",
-        "jsonata_kept": "Seus dados JSONata foram mantidos. As chaves que não puderam virar campos de ação estão listadas em Não importado.",
-        "moved": "Movido para os alvos",
-        "skipped": "Não importado"
-      },
-      "title": "Importar do Home Assistant"
     },
     "label": {
       "action": "Ação",

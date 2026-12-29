@@ -1,3 +1,7 @@
+import type {
+    ActionImportError as ImportError,
+    ActionImportSummary as ImportSummary,
+} from '@ha-websocket/editor-components/components/HaDialog/HaActionImportDialog';
 import { accepts } from '@ha-websocket/editor-components/field-kind';
 import {
     type FieldSection,
@@ -23,29 +27,6 @@ const TARGET_KEYS = {
 type TargetKey = keyof typeof TARGET_KEYS;
 
 export type ImportedTargets = Required<ActionTargets>;
-
-/** Why a paste was turned down; the dialog words each one. */
-export type ImportError =
-    'empty' | 'invalid' | 'not_one_step' | 'not_a_step' | 'no_action';
-
-/** Where each key of the pasted step went. */
-export interface ImportSummary {
-    /** Target keys filled from `target:`. */
-    targets: string[];
-    /** Keys that became action fields. */
-    fields: string[];
-    /** Keys that went to data. */
-    data: string[];
-    /**
-     * Keys put somewhere other than where they were written (the older
-     * `entity_id` becomes a target). Shown so the user sees what changed.
-     */
-    moved: string[];
-    /** Keys that were not imported. */
-    skipped: string[];
-    /** True when the node's JSONata data stays and an import does not apply data. */
-    jsonata: boolean;
-}
 
 export interface ImportedCall {
     action: string;

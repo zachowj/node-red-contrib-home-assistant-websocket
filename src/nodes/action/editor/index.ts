@@ -2,6 +2,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
+import '@ha-websocket/editor-components/components/HaDialog/HaActionImportDialog';
 import '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
@@ -19,6 +20,7 @@ import {
     type FieldProblem,
 } from '@ha-websocket/editor-components/field-problems';
 import type { FieldValue } from '@ha-websocket/editor-components/field-schema';
+import { openDialog } from '@ha-websocket/editor-components/open-dialog';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import type { HassService } from 'home-assistant-js-websocket';
 import type jsonata from 'jsonata';
@@ -51,8 +53,11 @@ import {
     actionFormState,
     convertFormData,
 } from './form-state';
-import { type ImportedCall } from './import-action';
-import { openImportDialog } from './import-dialog';
+import {
+    hasExistingValues,
+    type ImportedCall,
+    parseActionCall,
+} from './import-action';
 import { pickAction } from './pick-action';
 import { createLabelLoader, loadActionDescription } from './translations';
 
@@ -408,17 +413,36 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             data.value = result.data;
             update();
         });
-        element('ha-action-import').addEventListener('click', () =>
-            openImportDialog({
-                schemaFor: (name) =>
-                    buildFieldSchema(findService(name, haServer.getServices())),
-                hasJsonata: () =>
-                    data.type === TypedInputTypes.JSONata &&
-                    String(data.value ?? '').trim() !== '',
-                current: formInputs,
-                apply: applyImport,
-            }),
-        );
+        element('ha-action-import').addEventListener('click', () => {
+            const dialog = document.createElement('ha-ws-action-import-dialog');
+            dialog.labels = {
+                targets: i18n('home-assistant.common.targets'),
+                data: i18n('home-assistant.common.data'),
+                close: i18n('home-assistant.common.close'),
+            };
+            dialog.logic = {
+                parse: (text) =>
+                    parseActionCall(
+                        text,
+                        (name) =>
+                            buildFieldSchema(
+                                findService(name, haServer.getServices()),
+                            ),
+                        {
+                            jsonata:
+                                data.type === TypedInputTypes.JSONata &&
+                                String(data.value ?? '').trim() !== '',
+                        },
+                    ),
+                replaces: () => hasExistingValues(formInputs()),
+            };
+            dialog.addEventListener('action-import', (event) =>
+                applyImport(
+                    (event as CustomEvent<{ call: ImportedCall }>).detail.call,
+                ),
+            );
+            openDialog(dialog);
+        });
         setOutputProperties('action-outputs', this.outputProperties, [
             'sentData',
             'results',

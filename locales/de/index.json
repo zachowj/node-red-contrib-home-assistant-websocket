@@ -192,6 +192,28 @@
       "seconds": "Sekunden",
       "string": "string",
       "value": "Wert"
+    },
+    "actionImport": {
+      "done": "Importiert. Wohin die einzelnen Schlüssel übernommen wurden:",
+      "error": {
+        "empty": "Fügen Sie zuerst einen Aktionsschritt ein.",
+        "invalid": "Der Text ist weder gültiges YAML noch gültiges JSON.",
+        "no_action": "Der Schritt hat keine Aktion. Fügen Sie einen Schlüssel action: oder service: hinzu.",
+        "not_a_step": "Erwartet wird ein Aktionsschritt, kein einfacher Wert.",
+        "not_one_step": "Fügen Sie genau einen Aktionsschritt ein. Eine Liste wird nur mit einem Schritt akzeptiert."
+      },
+      "help": "Fügen Sie einen Aktionsschritt aus einer Home-Assistant-Automation oder einem Skript als YAML oder JSON ein.",
+      "import": "Importieren",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Dadurch werden die gesetzte Aktion, Ziele, Aktionsfelder und Daten ersetzt. Ersetzen?",
+      "replace_button": "Ersetzen",
+      "summary": {
+        "fields": "Aktionsfelder",
+        "jsonata_kept": "Ihre JSONata-Daten wurden beibehalten. Schlüssel, die nicht zu Aktionsfeldern werden konnten, stehen unter „Nicht importiert“.",
+        "moved": "In Ziele verschoben",
+        "skipped": "Nicht importiert"
+      },
+      "title": "Aus Home Assistant importieren"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ muss ein Objekt sein",
       "invalid_json": "Ungültiges JSON: __json__",
       "required_field": "Erforderliches Feld fehlt: __field__. Home Assistant lehnt den Aufruf ab, wenn die Aktion es benötigt."
-    },
-    "import": {
-      "done": "Importiert. Wohin die einzelnen Schlüssel übernommen wurden:",
-      "error": {
-        "empty": "Fügen Sie zuerst einen Aktionsschritt ein.",
-        "invalid": "Der Text ist weder gültiges YAML noch gültiges JSON.",
-        "no_action": "Der Schritt hat keine Aktion. Fügen Sie einen Schlüssel action: oder service: hinzu.",
-        "not_a_step": "Erwartet wird ein Aktionsschritt, kein einfacher Wert.",
-        "not_one_step": "Fügen Sie genau einen Aktionsschritt ein. Eine Liste wird nur mit einem Schritt akzeptiert."
-      },
-      "help": "Fügen Sie einen Aktionsschritt aus einer Home-Assistant-Automation oder einem Skript als YAML oder JSON ein.",
-      "import": "Importieren",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "Dadurch werden die gesetzte Aktion, Ziele, Aktionsfelder und Daten ersetzt. Ersetzen?",
-      "replace_button": "Ersetzen",
-      "summary": {
-        "fields": "Aktionsfelder",
-        "jsonata_kept": "Ihre JSONata-Daten wurden beibehalten. Schlüssel, die nicht zu Aktionsfeldern werden konnten, stehen unter „Nicht importiert“.",
-        "moved": "In Ziele verschoben",
-        "skipped": "Nicht importiert"
-      },
-      "title": "Aus Home Assistant importieren"
     },
     "label": {
       "action": "Aktion",

@@ -192,6 +192,28 @@
       "seconds": "segundos",
       "string": "texto",
       "value": "Valor"
+    },
+    "actionImport": {
+      "done": "Importado. Destino de cada clave:",
+      "error": {
+        "empty": "Pegue primero un paso de acción.",
+        "invalid": "El texto no es YAML ni JSON válido.",
+        "no_action": "El paso no tiene acción. Añada una clave action: o service:.",
+        "not_a_step": "Se esperaba un paso de acción, no un valor simple.",
+        "not_one_step": "Pegue exactamente un paso de acción. Una lista solo se acepta con un paso."
+      },
+      "help": "Pegue un paso de acción copiado de una automatización o un script de Home Assistant, como YAML o JSON.",
+      "import": "Importar",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Se sustituirán la acción, los objetivos, los campos de acción y los datos definidos. ¿Sustituirlos?",
+      "replace_button": "Sustituir",
+      "summary": {
+        "fields": "Campos de acción",
+        "jsonata_kept": "Se conservaron sus datos JSONata. Las claves que no pudieron convertirse en campos de acción aparecen en No importado.",
+        "moved": "Movido a objetivos",
+        "skipped": "No importado"
+      },
+      "title": "Importar desde Home Assistant"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ debe ser un objeto",
       "invalid_json": "JSON no válido: __json__",
       "required_field": "Falta un campo obligatorio: __field__. Home Assistant rechazará la llamada si la acción lo necesita."
-    },
-    "import": {
-      "done": "Importado. Destino de cada clave:",
-      "error": {
-        "empty": "Pegue primero un paso de acción.",
-        "invalid": "El texto no es YAML ni JSON válido.",
-        "no_action": "El paso no tiene acción. Añada una clave action: o service:.",
-        "not_a_step": "Se esperaba un paso de acción, no un valor simple.",
-        "not_one_step": "Pegue exactamente un paso de acción. Una lista solo se acepta con un paso."
-      },
-      "help": "Pegue un paso de acción copiado de una automatización o un script de Home Assistant, como YAML o JSON.",
-      "import": "Importar",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "Se sustituirán la acción, los objetivos, los campos de acción y los datos definidos. ¿Sustituirlos?",
-      "replace_button": "Sustituir",
-      "summary": {
-        "fields": "Campos de acción",
-        "jsonata_kept": "Se conservaron sus datos JSONata. Las claves que no pudieron convertirse en campos de acción aparecen en No importado.",
-        "moved": "Movido a objetivos",
-        "skipped": "No importado"
-      },
-      "title": "Importar desde Home Assistant"
     },
     "label": {
       "action": "Acción",

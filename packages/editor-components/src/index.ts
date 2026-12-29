@@ -45,6 +45,14 @@ export {
 } from './components/HaAccordion/HaAccordion.js';
 
 // <ha-ws-dialog> and the dialogs built on it
+export type {
+    ActionImportCall,
+    ActionImportError,
+    ActionImportLabels,
+    ActionImportLogic,
+    ActionImportSummary,
+} from './components/HaDialog/HaActionImportDialog.js';
+export { HaActionImportDialog } from './components/HaDialog/HaActionImportDialog.js';
 export { HaDiagnosticsDialog } from './components/HaDialog/HaDiagnosticsDialog.js';
 export type { DialogButton } from './components/HaDialog/HaDialog.js';
 export { HaDialog } from './components/HaDialog/HaDialog.js';
@@ -225,4 +233,5 @@ export type {
     FieldSource,
     FieldValue,
 } from './utils/field-schema.js';
+export { openDialog, whenNoDialog } from './utils/open-dialog.js';
 export type { Suggestion } from './utils/suggestions.js';

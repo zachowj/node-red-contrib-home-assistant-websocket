@@ -209,7 +209,8 @@ showRowsWhen(
 ### Dialogs
 
 A dialog is a `<ha-ws-dialog>`, or a component built on one, opened with
-`openDialog(element)` from `src/editor/dialog.ts`, which removes it once it
+`openDialog(element)` from
+`@ha-websocket/editor-components/open-dialog`, which removes it once it
 closes. A button only fires `dialog-action`: set `open = false` to close, or
 leave the dialog open to show that a save failed. It keeps keys from Node-RED
 and gives the focus back, so don't call `RED.keyboard.disable()`. For content

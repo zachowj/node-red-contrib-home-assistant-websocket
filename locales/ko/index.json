@@ -192,6 +192,28 @@
       "seconds": "초",
       "string": "문자열",
       "value": "값"
+    },
+    "actionImport": {
+      "done": "가져왔습니다. 각 키가 이동한 위치:",
+      "error": {
+        "empty": "먼저 동작 단계를 붙여넣으세요.",
+        "invalid": "텍스트가 유효한 YAML도 JSON도 아닙니다.",
+        "no_action": "단계에 동작이 없습니다. action: 또는 service: 키를 추가하세요.",
+        "not_a_step": "단순 값이 아닌 동작 단계 하나가 필요합니다.",
+        "not_one_step": "동작 단계를 정확히 하나만 붙여넣으세요. 목록은 단계가 하나일 때만 허용됩니다."
+      },
+      "help": "Home Assistant 자동화 또는 스크립트에서 복사한 동작 단계 하나를 YAML 또는 JSON으로 붙여넣으세요.",
+      "import": "가져오기",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "설정한 동작, 대상, 동작 필드, 데이터가 대체됩니다. 대체할까요?",
+      "replace_button": "대체",
+      "summary": {
+        "fields": "동작 필드",
+        "jsonata_kept": "JSONata 데이터는 그대로 유지했습니다. 동작 필드가 될 수 없는 키는 '가져오지 않음'에 표시됩니다.",
+        "moved": "대상으로 이동됨",
+        "skipped": "가져오지 않음"
+      },
+      "title": "Home Assistant에서 가져오기"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__은(는) 객체여야 합니다",
       "invalid_json": "잘못된 JSON: __json__",
       "required_field": "필수 필드가 없습니다: __field__. 동작에 필요한 경우 Home Assistant가 호출을 거부합니다."
-    },
-    "import": {
-      "done": "가져왔습니다. 각 키가 이동한 위치:",
-      "error": {
-        "empty": "먼저 동작 단계를 붙여넣으세요.",
-        "invalid": "텍스트가 유효한 YAML도 JSON도 아닙니다.",
-        "no_action": "단계에 동작이 없습니다. action: 또는 service: 키를 추가하세요.",
-        "not_a_step": "단순 값이 아닌 동작 단계 하나가 필요합니다.",
-        "not_one_step": "동작 단계를 정확히 하나만 붙여넣으세요. 목록은 단계가 하나일 때만 허용됩니다."
-      },
-      "help": "Home Assistant 자동화 또는 스크립트에서 복사한 동작 단계 하나를 YAML 또는 JSON으로 붙여넣으세요.",
-      "import": "가져오기",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "설정한 동작, 대상, 동작 필드, 데이터가 대체됩니다. 대체할까요?",
-      "replace_button": "대체",
-      "summary": {
-        "fields": "동작 필드",
-        "jsonata_kept": "JSONata 데이터는 그대로 유지했습니다. 동작 필드가 될 수 없는 키는 '가져오지 않음'에 표시됩니다.",
-        "moved": "대상으로 이동됨",
-        "skipped": "가져오지 않음"
-      },
-      "title": "Home Assistant에서 가져오기"
     },
     "label": {
       "action": "동작",

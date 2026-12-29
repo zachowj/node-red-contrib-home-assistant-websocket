@@ -192,6 +192,28 @@
       "seconds": "秒",
       "string": "文字列",
       "value": "値"
+    },
+    "actionImport": {
+      "done": "読み込みました。各キーの移動先:",
+      "error": {
+        "empty": "先にアクションのステップを貼り付けてください。",
+        "invalid": "テキストは有効なYAMLでもJSONでもありません。",
+        "no_action": "ステップにアクションがありません。action: または service: キーを追加してください。",
+        "not_a_step": "単純な値ではなく、アクションのステップが1つ必要です。",
+        "not_one_step": "アクションのステップを1つだけ貼り付けてください。リストはステップが1つの場合のみ受け付けます。"
+      },
+      "help": "Home Assistantのオートメーションまたはスクリプトからコピーしたアクションのステップを1つ、YAMLまたはJSONで貼り付けてください。",
+      "import": "読み込み",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "設定済みのアクション、対象、アクションの項目、データが置き換えられます。置き換えますか？",
+      "replace_button": "置き換え",
+      "summary": {
+        "fields": "アクションの項目",
+        "jsonata_kept": "JSONataのデータはそのまま保持しました。アクションの項目にできなかったキーは「読み込まれなかったもの」に表示されます。",
+        "moved": "対象に移動",
+        "skipped": "読み込まれなかったもの"
+      },
+      "title": "Home Assistantから読み込み"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ はオブジェクトである必要があります",
       "invalid_json": "無効なJSONです: __json__",
       "required_field": "必須項目がありません: __field__。アクションに必要な場合、Home Assistantは呼び出しを拒否します。"
-    },
-    "import": {
-      "done": "読み込みました。各キーの移動先:",
-      "error": {
-        "empty": "先にアクションのステップを貼り付けてください。",
-        "invalid": "テキストは有効なYAMLでもJSONでもありません。",
-        "no_action": "ステップにアクションがありません。action: または service: キーを追加してください。",
-        "not_a_step": "単純な値ではなく、アクションのステップが1つ必要です。",
-        "not_one_step": "アクションのステップを1つだけ貼り付けてください。リストはステップが1つの場合のみ受け付けます。"
-      },
-      "help": "Home Assistantのオートメーションまたはスクリプトからコピーしたアクションのステップを1つ、YAMLまたはJSONで貼り付けてください。",
-      "import": "読み込み",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "設定済みのアクション、対象、アクションの項目、データが置き換えられます。置き換えますか？",
-      "replace_button": "置き換え",
-      "summary": {
-        "fields": "アクションの項目",
-        "jsonata_kept": "JSONataのデータはそのまま保持しました。アクションの項目にできなかったキーは「読み込まれなかったもの」に表示されます。",
-        "moved": "対象に移動",
-        "skipped": "読み込まれなかったもの"
-      },
-      "title": "Home Assistantから読み込み"
     },
     "label": {
       "action": "アクション",

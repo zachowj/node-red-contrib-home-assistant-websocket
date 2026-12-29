@@ -65,6 +65,10 @@ Shadow DOM changes how `play` functions query and type, because every component 
 - a text input with suggestions: `NRCombobox`; its options list: `NRListbox`, the one component that renders into light DOM, because IDREFs do not cross shadow roots
 - a picker over registry data: `HaRegistrySelector`
 
+**One-node components.** A component that only one node uses may live here, such as `HaActionImportDialog`. It imports nothing from the node: what the node's pure modules do (parsing, asking about its form) is passed in as a `logic` property, whose interface the component declares and documents, and results go back as events. Its own strings are in the package's `locale.json`; labels the node's form shares are passed in already translated.
+
+**Dialogs** open with `openDialog` from [src/utils/open-dialog.ts](src/utils/open-dialog.ts), exported as `./open-dialog`; `whenNoDialog` there only knows the dialogs opened that way.
+
 **Home Assistant data** reaches components only through the registered `HaDataSource` ([src/data/ha-data-source.ts](src/data/ha-data-source.ts)). The editor registers its implementation over the comms stores at startup ([src/editor/haDataSource.ts](../../src/editor/haDataSource.ts)); tests and stories use [src/test-helpers/fake-ha-data-source.ts](src/test-helpers/fake-ha-data-source.ts). Components never fetch from Home Assistant. A component that shows that data takes the server as a `serverId` property (`server-id` attribute) and passes it down to its children, list rows through `renderItem`'s `serverId` argument: `ha.setup` sets it on the elements in the tray's light DOM only.
 
 **Condition tree.** Data lives in [src/utils/condition-utils.ts](src/utils/condition-utils.ts) as `ConditionNode` (`LogicalCondition | BaseCondition`), and nodes are addressed by index paths. Internally every node has an `id`: call `ensureIds` on input and `removeIds` before emitting. Do not mutate the tree in place. Use the immutable helpers (`getConditionAtPath`, `insertConditionAtPath`, `insertConditionAfterPath`, `deleteConditionAtPath`, `updateConditionAtPath`, `cloneCondition`, `getLogicalGroupAtPath`).

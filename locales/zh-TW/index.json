@@ -192,6 +192,28 @@
       "seconds": "秒",
       "string": "字串",
       "value": "值"
+    },
+    "actionImport": {
+      "done": "已匯入。各個鍵的去向：",
+      "error": {
+        "empty": "請先貼上一個動作步驟。",
+        "invalid": "文字既不是有效的 YAML，也不是有效的 JSON。",
+        "no_action": "步驟中沒有動作。請新增 action: 或 service: 鍵。",
+        "not_a_step": "應為一個動作步驟，而非單純的值。",
+        "not_one_step": "請只貼上一個動作步驟。僅接受只含一個步驟的清單。"
+      },
+      "help": "貼上從 Home Assistant 自動化或腳本複製的一個動作步驟（YAML 或 JSON）。",
+      "import": "匯入",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "這會取代您已設定的動作、目標、動作欄位和資料。要取代嗎？",
+      "replace_button": "取代",
+      "summary": {
+        "fields": "動作欄位",
+        "jsonata_kept": "您的 JSONata 資料已保留。無法成為動作欄位的鍵列在「未匯入」中。",
+        "moved": "已移至目標",
+        "skipped": "未匯入"
+      },
+      "title": "從 Home Assistant 匯入"
     }
   },
   "home-assistant": {
@@ -500,28 +522,6 @@
       "invalid_data_source": "__source__ 必須是物件",
       "invalid_json": "無效的 JSON：__json__",
       "required_field": "缺少必填欄位：__field__。如果動作需要它，Home Assistant 會拒絕呼叫。"
-    },
-    "import": {
-      "done": "已匯入。各個鍵的去向：",
-      "error": {
-        "empty": "請先貼上一個動作步驟。",
-        "invalid": "文字既不是有效的 YAML，也不是有效的 JSON。",
-        "no_action": "步驟中沒有動作。請新增 action: 或 service: 鍵。",
-        "not_a_step": "應為一個動作步驟，而非單純的值。",
-        "not_one_step": "請只貼上一個動作步驟。僅接受只含一個步驟的清單。"
-      },
-      "help": "貼上從 Home Assistant 自動化或腳本複製的一個動作步驟（YAML 或 JSON）。",
-      "import": "匯入",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "這會取代您已設定的動作、目標、動作欄位和資料。要取代嗎？",
-      "replace_button": "取代",
-      "summary": {
-        "fields": "動作欄位",
-        "jsonata_kept": "您的 JSONata 資料已保留。無法成為動作欄位的鍵列在「未匯入」中。",
-        "moved": "已移至目標",
-        "skipped": "未匯入"
-      },
-      "title": "從 Home Assistant 匯入"
     },
     "label": {
       "action": "動作",

@@ -675,6 +675,79 @@ test('action leaves the node unchanged when the paste cannot be read', async ({
     });
 });
 
+test('action words each paste it cannot take', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-empty');
+    await editor.locator('#ha-action-import').click();
+    const dialog = importDialog(editor);
+    const alert = dialog.getByRole('alert');
+    for (const [text, message] of [
+        ['', 'Paste an action step first.'],
+        ['action: [unclosed', 'The text is neither valid YAML nor valid JSON.'],
+        [
+            '- action: a.b\n- action: c.d',
+            'Paste exactly one action step. A list is accepted only with one step.',
+        ],
+        ['hello', 'Expected one action step, not a plain value.'],
+        [
+            'data:\n  brightness_pct: 1',
+            'The step has no action. Add an action: or service: key.',
+        ],
+    ]) {
+        await dialog.getByRole('textbox').fill(text);
+        await dialog
+            .getByRole('button', { name: 'Import', exact: true })
+            .click();
+        await expect(alert).toHaveText(message);
+    }
+    // typing takes the message away
+    await dialog.getByRole('textbox').fill(STEP);
+    await expect(alert).toBeEmpty();
+});
+
+test('action takes back the replace question once the paste is edited', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await publishServices(editor, LIGHT_SERVICES);
+    await openNode(editor, 'action-default');
+    const opener = editor.locator('#ha-action-import');
+    await opener.click();
+    const dialog = importDialog(editor);
+    const textbox = dialog.getByRole('textbox');
+    const replace = dialog.getByRole('button', {
+        name: 'Replace',
+        exact: true,
+    });
+    await textbox.fill(STEP);
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await expect(dialog).toContainText('Not imported');
+    await textbox.fill('action: light.turn_off');
+    await expect(replace).toHaveCount(0);
+    await expect(dialog.getByRole('alert')).toBeEmpty();
+    await expect(dialog).not.toContainText('Not imported');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    await replace.click();
+    // the textbox goes, and the focus stays on the button
+    await expect(textbox).toHaveCount(0);
+    const close = dialog.getByRole('button', { name: 'Close' });
+    await expect(close).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Cancel' })).toHaveCount(0);
+    await editor.keyboard.press('Enter');
+    await expect(dialog).toHaveCount(0);
+
+    // opened again it starts over
+    await opener.click();
+    await expect(textbox).toHaveValue('');
+    await expect(textbox).toBeFocused();
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject({
+        action: 'light.turn_off',
+    });
+});
+
 test('action marks the fields Data sets as it is typed, retyped and imported', async ({
     editor,
 }) => {

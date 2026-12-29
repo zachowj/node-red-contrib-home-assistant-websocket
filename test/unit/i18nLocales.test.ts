@@ -73,14 +73,14 @@ const BUILT_AT_RUN_TIME = [
     // Node-RED: the headers of the palette categories
     /^palette\.label\./,
     // editor-components: t(`…${name}`)
-    /^editor-components\.(common\.(addKind|kind|comparator)|conditions\.(cast|group)|fieldForm\.(problem|source)|menu)\./,
+    /^editor-components\.(common\.(addKind|kind|comparator)|conditions\.(cast|group)|fieldForm\.(problem|source)|menu|actionImport\.error)\./,
     // unit of a duration field
     /^editor-components\.common\.(days|hours|minutes|seconds|milliseconds)$/,
     /^home-assistant\.label\.entity_state_cast\.option\./,
     /^home-assistant\.service\.issue\./,
     /^home-assistant\.sidebar\.(configs|diagnostics|issues|stacks|storage)\./,
     /^home-assistant\.ui\.(integration_alert|migrations)\./,
-    /^ha-action\.(convert|import)\./,
+    /^ha-action\.convert\./,
     /^ha-device\.label\.(action|trigger|no_actions|no_triggers)$/,
     /^ha-entity-config\.data\.label\./,
     /^ha-get-entities\.label\.(add_rule|property)\./,
