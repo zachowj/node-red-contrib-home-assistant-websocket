@@ -11,6 +11,8 @@ class Control extends HTMLElement {
 }
 customElements.define('test-server-control', Control);
 
+const notify = vi.fn();
+
 const controls = () =>
     [...document.querySelectorAll<Control>('test-server-control')].map(
         (control) => control.serverId,
@@ -42,12 +44,14 @@ function fill(value: string) {
     document.querySelector<HTMLSelectElement>('select')!.value = value;
 }
 
-describe('ha.setup server wiring', () => {
+describe('ha.setup', () => {
     beforeEach(async () => {
         vi.resetModules();
+        notify.mockClear();
         vi.stubGlobal('$', jQuery);
         vi.stubGlobal('RED', {
             _: (id: string) => id,
+            notify,
             settings: { get: (_key: string, def: unknown) => def },
             nodes: {
                 node: () => undefined,
@@ -121,6 +125,49 @@ describe('ha.setup server wiring', () => {
         jQuery('#node-input-server').val('two').trigger('change');
         expect(row.style.display).not.toBe('none');
     });
+
+    it('marks a group while none of its checkboxes is ticked', () => {
+        tray();
+        fill('one');
+        document.querySelector('form')!.insertAdjacentHTML(
+            'beforeend',
+            `<div id="group" data-require-one>
+                    <input type="checkbox" id="node-input-a" />
+                    <input type="checkbox" id="node-input-b" />
+                </div>`,
+        );
+        const group = document.getElementById('group')!;
+        const marked = () => group.classList.contains('input-error');
+
+        ha.setup(node('one'));
+        expect(marked()).toBe(true);
+
+        jQuery('#node-input-b').prop('checked', true).trigger('change');
+        expect(marked()).toBe(false);
+
+        jQuery('#node-input-b').prop('checked', false).trigger('change');
+        expect(marked()).toBe(true);
+    });
+
+    for (const [name, form, category] of [
+        ["a node's tray", 'dialog-form', 'home_assistant'],
+        ["a config node's dialog", 'node-config-dialog-edit-form', 'config'],
+    ]) {
+        it(`shows what a component reports in ${name}`, () => {
+            tray(form, 'other');
+            ha.setup(node('', category));
+
+            document.querySelector('test-server-control')!.dispatchEvent(
+                new CustomEvent('ha-ws-notify', {
+                    detail: { message: 'Copied', type: 'success' },
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+
+            expect(notify).toHaveBeenCalledExactlyOnceWith('Copied', 'success');
+        });
+    }
 
     // The config server's rows are its own dialog's
     it("shows and hides the rows of a config node's dialog", () => {

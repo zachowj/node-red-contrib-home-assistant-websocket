@@ -415,6 +415,12 @@
       "documentation": "Documentation",
       "discussions": "Github Discussions",
       "discord": "Join Discord"
+    },
+    "webhookId": {
+      "copy": "Copy webhook URL",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Unable to copy to the clipboard",
+      "regenerate": "Generate a new ID"
     }
   },
   "home-assistant": {
@@ -1252,10 +1258,6 @@
     "label": {
       "allowed_methods": "Allowed Methods",
       "id": "ID"
-    },
-    "notification": {
-      "copied": "Copied to clipboard",
-      "copy_failed": "Unable to copy to the clipboard"
     },
     "node": {
       "name": "webhook"

@@ -82,6 +82,10 @@ export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
 export { HaExposeAs } from './components/HaExposeAs/HaExposeAs.js';
 export { HaIntegrationAlert } from './components/HaIntegrationAlert/HaIntegrationAlert.js';
 
+// <ha-ws-webhook-id>
+export { HaWebhookId } from './components/HaWebhookId/HaWebhookId.js';
+export type { NotifyDetail } from './utils/notify.js';
+
 // <ha-ws-device-fields>
 export type {
     DeviceCapability,

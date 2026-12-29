@@ -13,7 +13,7 @@ import { i18n } from './i18n';
 import { integrationNodes } from './integration';
 import { openInNewTab } from './links';
 import { initNoDataAlert } from './noDataAlert';
-import { bindShowWhen, onFieldChange } from './node-red/fields';
+import { bindRequireOne, bindShowWhen, onFieldChange } from './node-red/fields';
 import { HassNodeProperties } from './types';
 import { isCurrentVersion, versionCheckOnEditPrepare } from './version';
 
@@ -56,7 +56,7 @@ const isConfigNode = (node: EditorNodeInstance<HassNodeProperties>) =>
 /** The form of the dialog that is being opened. */
 function openForm(node: EditorNodeInstance<HassNodeProperties>) {
     // Dialogs stack, and repeat their ids: the newest is the last
-    const forms = document.querySelectorAll(
+    const forms = document.querySelectorAll<HTMLElement>(
         isConfigNode(node) ? '#node-config-dialog-edit-form' : '#dialog-form',
     );
     return forms[forms.length - 1];
@@ -148,12 +148,16 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     if (!form) return;
     // a config node's dialog has none of these, and can sit on top of a tray
     if (isConfigNode(node)) {
-        setupConfigDialog(node, form as HTMLElement);
+        setupConfigDialog(node, form);
     } else {
         setupIntegration(node, form);
     }
     // after the server, so that a rule on its field reads the default one
     bindShowWhen(form);
+    bindRequireOne(form);
+    form.addEventListener('ha-ws-notify', ({ detail }) => {
+        RED.notify(detail.message, detail.type);
+    });
 };
 
 const repositoryUrl =

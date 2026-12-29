@@ -48,6 +48,8 @@
     "./clipboard": "./src/utils/clipboard.ts",
     "./open-dialog": "./src/utils/open-dialog.ts",
     "./integration": "./src/utils/integration.ts",
+    "./notify": "./src/utils/notify.ts",
+    "./webhook-id": "./src/utils/webhook-id.ts",
     "./object-id": "./src/utils/object-id.ts",
     "./state-comparisons": "./src/utils/state-comparisons.ts",
     "./define-element": "./src/utils/define-element.ts",

@@ -88,6 +88,7 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 **Public API conventions.**
 
+- A component never calls `RED.notify`: it fires `ha-ws-notify` `{message, type}` with `notify` from [src/utils/notify.ts](src/utils/notify.ts), and the editor shows it.
 - Events are `CustomEvent`s with `bubbles: true, composed: true`, documented with `@fires`. A form control fires `value-changed` `{value}` (`{type, value}` from NRTypedInput), then a plain `change` `Event` (bubbles, not composed), which Node-RED revalidates a bound field on. The list components (NREditableList, NROutputProperties, HaTargetList) and the whole forms (HaEntityConfigForm, HaDeviceFields) fire `change` `{value}` instead, and stop their rows' own events.
 - The conditions editors expose `getValues()`/`setValues()` and a `value` getter and setter for jQuery `.val()` compatibility. The setter accepts a JSON string or an array.
 - Use `@property()` for external API and `@state()` for UI-only state. Tags are kebab-case and classes are PascalCase.

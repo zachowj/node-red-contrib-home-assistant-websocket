@@ -70,6 +70,25 @@ export function bindShowWhen(form: ParentNode): void {
 }
 
 /**
+ * Marks each element under `root` with a `data-require-one` attribute as an
+ * error while none of the checkboxes in it is ticked, now and on each change.
+ */
+export function bindRequireOne(root: Element): void {
+    root.querySelectorAll('[data-require-one]').forEach((group) => {
+        const boxes = [
+            ...group.querySelectorAll<HTMLInputElement>('[type=checkbox]'),
+        ];
+        const mark = () =>
+            group.classList.toggle(
+                'input-error',
+                !boxes.some(({ checked }) => checked),
+            );
+        boxes.forEach((box) => onFieldChange(box, mark));
+        mark();
+    });
+}
+
+/**
  * Shows the rows that match the selector `rows` while `test` passes for the
  * field's value, starting now. A checkbox's value is whether it is checked.
  * Works on Node-RED's rows and on lib rows.

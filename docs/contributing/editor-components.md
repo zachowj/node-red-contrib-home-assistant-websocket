@@ -277,6 +277,23 @@ A row that shows only for some values of another field says so in
 - `showRowsWhen(rows, field, test)`, from `src/editor/node-red/`, is for a rule
   that shared editor code applies.
 
+### Requiring a choice
+
+`data-require-one` on a group of checkboxes marks the group as an error while
+none of them is ticked; `ha.setup` applies it. It only marks: keep the
+`validate` in `defaults`, which makes the node invalid.
+
+```html
+<div class="ha-checkbox-group" data-require-one>...</div>
+```
+
+### Notifications
+
+A component with something to tell the user fires `ha-ws-notify`
+`{message, type}`, with the message translated, through `notify(host, detail)`
+from the package's `utils/notify.ts`. `ha.setup` shows it with `RED.notify`, so
+the node editor does nothing.
+
 ### Field changes and requests
 
 Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.

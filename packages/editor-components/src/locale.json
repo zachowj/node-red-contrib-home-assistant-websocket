@@ -415,6 +415,12 @@
       "documentation": "Documentation",
       "discussions": "Github Discussions",
       "discord": "Join Discord"
+    },
+    "webhookId": {
+      "copy": "Copy webhook URL",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Unable to copy to the clipboard",
+      "regenerate": "Generate a new ID"
     }
   }
 }
