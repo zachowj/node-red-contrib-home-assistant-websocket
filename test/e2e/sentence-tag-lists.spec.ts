@@ -4,6 +4,7 @@ import {
     done,
     exportNode,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -66,6 +67,7 @@ for (const [id, valueType] of [
     ['tag-lists', 'triggerId'],
 ] as const) {
     test(`${id} saves an added custom output property`, async ({ editor }) => {
+        await receiveData(editor);
         const before = await exportNode(editor, id);
         await openNode(editor, id);
         const outputs = editor.locator('ha-ws-output-properties');
@@ -100,6 +102,7 @@ for (const [id, valueType] of [
 test('sentence list adds, removes, and drops empty rows on save', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const id = 'sentence-list';
     await openNode(editor, id);
 
@@ -120,6 +123,7 @@ test('sentence list adds, removes, and drops empty rows on save', async ({
 test('the tag tray warns while Home Assistant has no tags', async ({
     editor,
 }) => {
+    await receiveData(editor);
     let tags: object[] = [];
     await editor.route('**/homeassistant/tags/**', (route) =>
         route.fulfill({ json: tags }),
@@ -138,6 +142,7 @@ test('the tag tray warns while Home Assistant has no tags', async ({
 test('tag lists keep refresh in the header and clean values on save', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const id = 'tag-lists';
     await editor.route('**/homeassistant/tags/**', (route) =>
         route.fulfill({

@@ -6,6 +6,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -122,6 +123,7 @@ test.describe('poll state conditions', () => {
     }
 
     test('offers its condition and value types', async ({ editor }) => {
+        await receiveData(editor);
         await openNode(editor, 'poll-state-default');
         const conditions = editor.locator(editorId);
         await conditions
@@ -261,6 +263,7 @@ test.describe('current state conditions', () => {
     }
 
     test('offers msg as a value type', async ({ editor }) => {
+        await receiveData(editor);
         await openNode(editor, 'current-state-default');
         const conditions = editor.locator(editorId);
         await conditions
@@ -287,6 +290,7 @@ test.describe('current state conditions', () => {
     });
 
     test('offers msg as a Context source', async ({ editor }) => {
+        await receiveData(editor);
         await openNode(editor, 'current-state-default');
         await addCondition(editor, 'Context');
 
@@ -327,6 +331,7 @@ test.describe('current state conditions', () => {
     test('shows For only where it applies, keeping its value', async ({
         editor,
     }) => {
+        await receiveData(editor);
         const id = 'current-state-default';
         await openNode(editor, id);
         const forRow = editor.locator('#for-row');

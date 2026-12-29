@@ -9,6 +9,7 @@ import {
     exportNode,
     openNode,
     pickOption,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -56,6 +57,7 @@ test('events: all: the all events alert wraps instead of widening the tray', asy
 });
 
 test('api: saves the typed data and an added output', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'api-default';
     await openNode(editor, id);
     await textbox(editor, 'Data').fill('{"type":"ping"}');
@@ -82,6 +84,7 @@ test('api: saves the typed data and an added output', async ({ editor }) => {
 test('api: names the data row after what the request sends', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'api-http-get');
     await expect(textbox(editor, 'Parameters')).toBeVisible();
 
@@ -97,6 +100,7 @@ test('api: names the data row after what the request sends', async ({
 });
 
 test('events-all: saves the event data filter', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'events-all-default';
     await openNode(editor, id);
     await textbox(editor, 'Event data').fill('{"a":1}');
@@ -109,6 +113,7 @@ test('events-all: saves the event data filter', async ({ editor }) => {
 });
 
 test('fire-event: saves the typed data', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'fire-event-default';
     await openNode(editor, id);
     await textbox(editor, 'Data').fill('$random()');
@@ -122,6 +127,7 @@ test('fire-event: saves the typed data', async ({ editor }) => {
 });
 
 test('render-template: saves the locations', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'render-template-default';
     await openNode(editor, id);
     await editor
@@ -163,6 +169,7 @@ test('render-template: fits the template editor in the tray', async ({
 test('events-all: says why the JSON is invalid only when asked', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'events-all-default');
     await textbox(editor, 'Event data').fill('{');
     await textbox(editor, 'Event data').blur();
@@ -189,6 +196,7 @@ for (const [id, field] of [
 }
 
 test('api: accepts blank JSON data for HTTP only', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'api-default');
     await editor
         .locator('#node-input-data')
@@ -201,6 +209,7 @@ test('api: accepts blank JSON data for HTTP only', async ({ editor }) => {
 test('api: shows the method, path and response type for HTTP only', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'api-http-get');
     const rows = [
         '#node-input-method',
@@ -216,6 +225,7 @@ test('api: shows the method, path and response type for HTTP only', async ({
 test('events-all: warns while there is no event type, and trims it', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'events-all-filtered');
     const alert = editor.locator('#eventAlert');
     const type = editor.locator('#node-input-eventType input');

@@ -7,6 +7,7 @@ import {
     exportNode,
     openNode,
     pickOption,
+    receiveData,
     setCompanionVersion,
     test,
 } from './helpers/editor';
@@ -24,6 +25,7 @@ async function pickType(page: Page, inputId: string, type: string) {
 
 for (const node of NODES) {
     test(`${node}: saves what the user picks and types`, async ({ editor }) => {
+        await receiveData(editor);
         const id = `${node}-set`;
         await openNode(editor, id);
         await pickType(editor, 'node-input-value', 'flow');
@@ -56,6 +58,7 @@ for (const node of NODES) {
     test(`${node}: shows the value and available rows only in set mode`, async ({
         editor,
     }) => {
+        await receiveData(editor);
         const id = `${node}-default`;
         await openNode(editor, id);
         await expect(valueRow(editor)).toBeHidden();
@@ -102,6 +105,7 @@ for (const node of NODES) {
 test('warns when the companion is too old for the stored available type', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await setCompanionVersion(editor, '1.0.0');
     const alert = editor.locator('#availableCompanionAlert');
 

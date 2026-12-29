@@ -18,6 +18,9 @@ import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
 
+// Editing one of these without the server's data could lose stored values
+const BUILT_FROM_SERVER_DATA: string[] = [NodeType.Action, NodeType.Device];
+
 let serverField: HTMLSelectElement | null;
 let serverId: string;
 let node: EditorNodeInstance<HassNodeProperties>;
@@ -54,7 +57,7 @@ export function init(
         serverId = selected;
         onChange?.(serverId);
     });
-    initNoDataAlert();
+    initNoDataAlert({ lock: BUILT_FROM_SERVER_DATA.includes(n.type) });
 }
 /** The value of the server row */
 function selectedValue() {

@@ -10,6 +10,7 @@ import {
     exportNode,
     libDialog,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -119,6 +120,7 @@ test('action controls align with the name row', async ({ editor }) => {
 });
 
 test('action data override sits folded under Advanced', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'action-default');
     const advanced = editor.locator('#action-advanced');
     await expect(advanced).not.toHaveAttribute('open', '');
@@ -137,6 +139,8 @@ test('action plain rows widen with the lib rows', async ({ editor }) => {
 
 test('action selector follows the server row', async ({ editor }) => {
     await seedCommsStores(editor);
+    // the other server has entities, so the form stays open, but no actions
+    await receiveData(editor, 'e2e-server-other');
     await openNode(editor, 'action-default');
     const action = editor.locator('#ha-action');
     const option = action.getByRole('option', { name: /light.turn_on/ });
@@ -147,7 +151,7 @@ test('action selector follows the server row', async ({ editor }) => {
     await editor.waitForTimeout(600);
     await editor.locator('#node-input-server').selectOption('e2e-server-other');
     await action.locator('.field').click();
-    await expect(editor.locator('#noDataAlert')).toBeVisible();
+    await expect(editor.locator('#noDataAlert')).toBeHidden();
     await expect(option).toHaveCount(0);
 });
 
@@ -430,6 +434,7 @@ test('action keeps showing a target added before the action turned out to take n
 });
 
 test('action can be cleared with the mouse', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'action-default');
     await editor
         .locator('#ha-action')
@@ -507,6 +512,7 @@ test('action form is given nothing new by a push that changes nothing', async ({
 test('Escape closes the action import dialog and leaves the tray open', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'action-empty');
     const opener = editor.locator('#ha-action-import');
     await opener.click();
@@ -521,6 +527,7 @@ test('Escape closes the action import dialog and leaves the tray open', async ({
 test('Node-RED ignores keys in the action import dialog', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'action-empty');
     await editor.locator('#ha-action-import').click();
     const dialog = importDialog(editor);

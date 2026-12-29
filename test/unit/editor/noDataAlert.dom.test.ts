@@ -2,13 +2,15 @@
 import jQuery from 'jquery';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-let initNoDataAlert: () => void;
+let initNoDataAlert: (options?: { lock: boolean }) => void;
 let updateEntities: (topic: string, data: Record<string, never>) => void;
 
 function setupDialog(serverId: string) {
     document.body.innerHTML = `
         <div id="dialog-form">
+            <input id="node-input-name" />
             <input id="node-input-server" value="${serverId}" />
+            <input id="node-input-queue" />
         </div>`;
 }
 
@@ -68,6 +70,43 @@ describe('no data warning', () => {
 
         expect(earlier.hidden).toBe(false);
         expect(isShown()).toBe(true);
+    });
+
+    it('sits directly below the server row', () => {
+        setupDialog('server1');
+        initNoDataAlert();
+        expect(
+            document.getElementById('node-input-server')!.nextElementSibling
+                ?.id,
+        ).toBe('noDataAlert');
+    });
+
+    it('locks the rows below itself when asked to', () => {
+        setupDialog('server1');
+        initNoDataAlert({ lock: true });
+        const inert = (id: string) =>
+            document.getElementById(id)!.hasAttribute('inert');
+
+        expect(inert('noDataAlert')).toBe(false);
+        expect(inert('node-input-queue')).toBe(true);
+        expect(document.getElementById('noDataAlert')!.textContent).toMatch(
+            /home-assistant\.ui\.no_data_locked$/,
+        );
+
+        receiveData('server1');
+        expect(inert('node-input-queue')).toBe(false);
+    });
+
+    it('leaves the rows alone otherwise', () => {
+        setupDialog('server1');
+        initNoDataAlert();
+
+        expect(
+            document.getElementById('node-input-queue')!.hasAttribute('inert'),
+        ).toBe(false);
+        expect(document.getElementById('noDataAlert')!.textContent).toMatch(
+            /home-assistant\.ui\.no_data$/,
+        );
     });
 
     it('is added once', () => {

@@ -5,6 +5,7 @@ import {
     done,
     exportNode,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -89,6 +90,7 @@ test('the calendar picker follows the server row', async ({ editor }) => {
 test('saves what the user types into the converted rows', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const id = 'events-calendar-default';
     await openNode(editor, id);
     await editor

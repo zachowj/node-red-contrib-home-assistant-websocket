@@ -8,6 +8,7 @@ import {
     exportNode,
     openNode,
     pickOption,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -88,6 +89,7 @@ test('get-history: takes a pattern, and marks none as not found', async ({
 test('get-history: shows the output location only for an array', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'get-history-regex');
     const row = editor.locator('#get-history-output-location');
     await expect(row).toBeHidden();
@@ -107,6 +109,7 @@ test('get-history: opens on a stored pattern as a typed one', async ({
 test('get-history: shows the relative time or the two dates', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'get-history-equals');
     const relative = editor.locator('#node-input-relativeTime');
     const start = editor.locator('#node-input-startDate');
@@ -148,6 +151,7 @@ test('time: says that an empty entity is required', async ({ editor }) => {
 });
 
 test('time: shows the days only when repeating daily', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'time-default');
     const days = editor.locator('#days-of-the-week');
     await expect(days).toBeHidden();

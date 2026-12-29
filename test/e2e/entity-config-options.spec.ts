@@ -5,6 +5,7 @@ import {
     exportNode,
     openNode,
     pickOption,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -89,6 +90,7 @@ test('entity type is hidden once something has set it', async ({ editor }) => {
 test('entity type can be selected when the node does not set it', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'update-config-default');
     await editor.locator('#node-input-btn-entityConfig-add').click();
 
