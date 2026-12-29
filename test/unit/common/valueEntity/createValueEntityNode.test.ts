@@ -22,7 +22,7 @@ import {
 setupNodeHarnessGlobals();
 
 function setup(
-    mode: string,
+    mode: string | undefined,
     constructor: (this: any, config: any) => void = numberNode,
 ) {
     const server = createServer();
@@ -181,6 +181,27 @@ describe('createValueEntityNode', () => {
         expect(entityConfig.listenerCount(IntegrationEvent.ValueChange)).toBe(
             0,
         );
+    });
+
+    it('treats a node saved without a mode as set', async () => {
+        const integration = mock<InputEntityIntegration>({
+            isConnected: true,
+        });
+        integration.waitForIntegration.mockResolvedValue(true);
+        const { node } = setup(
+            undefined,
+            createValueEntityNode(valueRuleFamily(numberRule), {
+                getIntegration: () => integration,
+            }),
+        );
+        node.config.value = 'payload';
+        node.config.valueType = 'msg';
+
+        const { done } = await input(node, 5);
+
+        expect(integration.updateValue).toHaveBeenCalledOnce();
+        expect(integration.updateValue.mock.calls[0][0]).toBe(5);
+        expect(done).toHaveBeenCalledExactlyOnceWith();
     });
 
     it('wires up nothing for an unknown mode', () => {

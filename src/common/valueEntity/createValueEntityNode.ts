@@ -65,6 +65,8 @@ export function createValueEntityNode<
     return function valueEntityNode(this: N, config: P) {
         createNode(this, config);
         this.config = migrate(config);
+        // Some nodes were saved without a mode, which the editor shows as set
+        this.config.mode ||= ValueIntegrationMode.Set;
 
         const { entityConfigNode, serverConfigNode } = getConfigNodes(this);
         const homeAssistant = getHomeAssistant(serverConfigNode);
