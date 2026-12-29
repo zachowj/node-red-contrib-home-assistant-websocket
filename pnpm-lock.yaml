@@ -200,7 +200,7 @@ overrides:
   rollup@>=4 <4.59.0: ^4.71.1
   socket.io-parser@>=4 <4.2.7: ^4.2.8
   source-map-js@>=1 <1.2.2: ^1.3.0
-  tar@>=7 <7.5.24: ^8.1.10
+  tar@>=7 <7.5.24: ^8.2.1
   terser@>=5 <5.51.3: ^5.51.4
   undici@>=7 <7.30.1: ^7.30.5
   ws@>=8 <8.21.0: ^8.23.4
@@ -326,7 +326,7 @@ importers:
         version: 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/theme-default':
         specifier: ^2.0.0-rc.144
-        version: 2.0.0-rc.144(@types/markdown-it@14.2.0)(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(markdown-it@14.4.1)(rolldown@1.3.4)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
+        version: 2.0.0-rc.144(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(markdown-it@14.4.1)(rolldown@1.3.4)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       autoprefixer:
         specifier: ^10.7.1
         version: 10.7.1(postcss@8.5.35)
@@ -380,7 +380,7 @@ importers:
         version: 3.8.0
       jsdom:
         specifier: ^29.1.1
-        version: 29.1.1(@noble/hashes@1.8.0)
+        version: 29.1.1
       lint-staged:
         specifier: ^17.7.1
         version: 17.7.1
@@ -422,7 +422,7 @@ importers:
         version: 8.77.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       vitest:
         specifier: ^5.0.3
-        version: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+        version: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
       vitest-mock-extended:
         specifier: ^5.1.1
         version: 5.1.1(typescript@6.0.3)(vitest@5.0.3)
@@ -492,7 +492,7 @@ importers:
         version: 3.8.0
       jsdom:
         specifier: ^29.1.1
-        version: 29.1.1(@noble/hashes@1.8.0)
+        version: 29.1.1
       jsonata:
         specifier: 2.2.2
         version: 2.2.2
@@ -507,7 +507,7 @@ importers:
         version: 6.0.3
       vitest:
         specifier: ^5.1.2
-        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+        version: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
   packages/migrations: {}
 
@@ -1103,10 +1103,6 @@ packages:
 
   '@neoconfetti/react@1.0.0':
     resolution: {integrity: sha512-klcSooChXXOzIm+SE5IISIAn3bYzYfPjbX7D7HoqZL84oAfgREeSg5vSIaSFH+DaGzzvImTyWe1OyrJ67vik4A==}
-
-  '@noble/hashes@1.8.0':
-    resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
-    engines: {node: ^14.21.3 || >=16}
 
   '@node-red/editor-api@5.0.12':
     resolution: {integrity: sha512-V374ZSZV/HNzxVveTTVkyTGVPuD6qT2HcMGyZdGyaDYD+uDS1oUtUA2oGxOQmmG10qGPrVLxF/75K5JlZN1drQ==}
@@ -1949,20 +1945,11 @@ packages:
   '@types/jsonfile@6.1.4':
     resolution: {integrity: sha512-D5qGUYwjvnNNextdU59/+fI+spnwtTFmyQP0h+PfIOSkNfpU6AOICUOkm4i0OnSk+NyjdPJrxCDro0sJsWlRpQ==}
 
-  '@types/linkify-it@5.0.0':
-    resolution: {integrity: sha512-sVDA58zAw4eWAffKOaQH5/5j3XeayukzDk+ewSsnv3p4yJEZHCCzMDiZM8e0OUrRvmpGZ85jf4yDHkHsgBNr9Q==}
-
   '@types/lodash@4.17.28':
     resolution: {integrity: sha512-2iP9dTMtHQOGZq086o7CyIVz5h3hCS7xqG1dZg3hfbxqcB5/ZaFD+vOp9ebR8YlbCQr84OQjBiv/qgITjHSrYA==}
 
-  '@types/markdown-it@14.2.0':
-    resolution: {integrity: sha512-NoQ2yGlLWj4wpxMs+TYmRKk3thDrQ97agr7sFqfLsAlvoS8SNQuTrlObhFqG9iugdTtgOE9jpJ6FNM4ZGsa5xQ==}
-
   '@types/mdast@4.0.4':
     resolution: {integrity: sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==}
-
-  '@types/mdurl@2.0.0':
-    resolution: {integrity: sha512-RGdgjQUZba5p6QEFAVx2OGb8rQDL/cPRG7GiedRzMcJ1tYnUANBncjbSB1NRGwbvjcPeikRABz2nshyPk1bhWg==}
 
   '@types/mdx@2.0.14':
     resolution: {integrity: sha512-T48PeuJtvLosNTPVhfnIp3i/n3a4g4Bad7YCq5k64D4u7NwDrAotikQ+5+sjtUvBmxCMlbo3dVL+C2dP0rWHzg==}
@@ -6415,9 +6402,7 @@ snapshots:
       '@eslint/core': 1.2.1
       levn: 0.4.1
 
-  '@exodus/bytes@1.16.0(@noble/hashes@1.8.0)':
-    optionalDependencies:
-      '@noble/hashes': 1.8.0
+  '@exodus/bytes@1.16.0': {}
 
   '@hapi/address@5.1.1':
     dependencies:
@@ -6648,9 +6633,6 @@ snapshots:
     optional: true
 
   '@neoconfetti/react@1.0.0': {}
-
-  '@noble/hashes@1.8.0':
-    optional: true
 
   '@node-red/editor-api@5.0.12(supports-color@7.2.0)(typescript@6.0.3)':
     dependencies:
@@ -7218,7 +7200,7 @@ snapshots:
     optionalDependencies:
       '@vitest/browser': 5.1.2(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - react
 
@@ -7335,23 +7317,11 @@ snapshots:
     dependencies:
       '@types/node': 24.10.9
 
-  '@types/linkify-it@5.0.0':
-    optional: true
-
   '@types/lodash@4.17.28': {}
-
-  '@types/markdown-it@14.2.0':
-    dependencies:
-      '@types/linkify-it': 5.0.0
-      '@types/mdurl': 2.0.0
-    optional: true
 
   '@types/mdast@4.0.4':
     dependencies:
       '@types/unist': 3.0.3
-
-  '@types/mdurl@2.0.0':
-    optional: true
 
   '@types/mdx@2.0.14': {}
 
@@ -7705,7 +7675,7 @@ snapshots:
       '@vitest/mocker': 5.1.2(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
       playwright: 1.66.1
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - bufferutil
       - msw
@@ -7722,7 +7692,7 @@ snapshots:
       pngjs: 7.0.0
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
       ws: 8.23.4
     transitivePeerDependencies:
       - bufferutil
@@ -7740,7 +7710,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.2.0
       tinyrainbow: 3.1.1
-      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
   '@vitest/coverage-v8@5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)':
     dependencies:
@@ -7752,7 +7722,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
     optionalDependencies:
       '@vitest/browser': 5.1.2(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
 
@@ -7764,7 +7734,7 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/eslint-plugin': 8.77.0(@typescript-eslint/parser@8.77.0(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@10.17.0(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       typescript: 6.0.3
-      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@typescript/native'
       - supports-color
@@ -7816,7 +7786,7 @@ snapshots:
       pathe: 2.0.3
       sirv: 3.0.2
       tinyrainbow: 3.2.1
-      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
   '@vitest/utils@5.1.2':
     dependencies:
@@ -8218,7 +8188,7 @@ snapshots:
       - markdown-it
       - typescript
 
-  '@vuepress/plugin-markdown-ext@2.0.0-rc.144(@types/markdown-it@14.2.0)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))':
+  '@vuepress/plugin-markdown-ext@2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))':
     dependencies:
       '@mdit/helper': 1.2.1(markdown-it@14.4.1)
       '@mdit/plugin-container': 2.2.0(markdown-it@14.4.1)
@@ -8226,7 +8196,7 @@ snapshots:
       '@mdit/plugin-tasklist': 1.3.1(markdown-it@14.4.1)
       '@vuepress/helper': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       js-yaml: 5.5.0
-      markdown-it-cjk-friendly: 3.0.0(@types/markdown-it@14.2.0)(markdown-it@14.4.1)
+      markdown-it-cjk-friendly: 3.0.0(markdown-it@14.4.1)
       vuepress: 2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3))
     transitivePeerDependencies:
       - '@types/markdown-it'
@@ -8409,7 +8379,7 @@ snapshots:
     dependencies:
       '@mdit-vue/types': 4.0.0
 
-  '@vuepress/theme-default@2.0.0-rc.144(@types/markdown-it@14.2.0)(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(markdown-it@14.4.1)(rolldown@1.3.4)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))':
+  '@vuepress/theme-default@2.0.0-rc.144(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(markdown-it@14.4.1)(rolldown@1.3.4)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))':
     dependencies:
       '@vuepress/helper': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-active-header-links': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
@@ -8418,7 +8388,7 @@ snapshots:
       '@vuepress/plugin-git': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-icon': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-links-check': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
-      '@vuepress/plugin-markdown-ext': 2.0.0-rc.144(@types/markdown-it@14.2.0)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
+      '@vuepress/plugin-markdown-ext': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-markdown-hint': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vue@3.5.48(typescript@6.0.3))(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-markdown-raw': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
       '@vuepress/plugin-markdown-tab': 2.0.0-rc.144(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(markdown-it@14.4.1)(typescript@6.0.3)(vuepress@2.0.0-rc.33(@vue/compiler-sfc@3.5.46)(@vuepress/bundler-vite@2.0.0-rc.33(@types/node@22.20.8)(@vue/compiler-sfc@3.5.46)(esbuild@0.28.2)(sass@1.109.0)(supports-color@7.2.0)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vue@3.5.48(typescript@6.0.3)))
@@ -9173,10 +9143,10 @@ snapshots:
 
   custom-elements-manifest@2.1.0: {}
 
-  data-urls@7.0.0(@noble/hashes@1.8.0):
+  data-urls@7.0.0:
     dependencies:
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1(@noble/hashes@1.8.0)
+      whatwg-url: 16.0.1
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -9935,9 +9905,9 @@ snapshots:
 
   hpagent@1.2.0: {}
 
-  html-encoding-sniffer@6.0.0(@noble/hashes@1.8.0):
+  html-encoding-sniffer@6.0.0:
     dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
+      '@exodus/bytes': 1.16.0
     transitivePeerDependencies:
       - '@noble/hashes'
 
@@ -10125,17 +10095,17 @@ snapshots:
     dependencies:
       argparse: 3.0.4
 
-  jsdom@29.1.1(@noble/hashes@1.8.0):
+  jsdom@29.1.1:
     dependencies:
       '@asamuzakjp/css-color': 5.1.11
       '@asamuzakjp/dom-selector': 7.1.1
       '@bramus/specificity': 2.4.5
       '@csstools/css-syntax-patches-for-csstree': 1.1.17(css-tree@3.2.1)
-      '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
+      '@exodus/bytes': 1.16.0
       css-tree: 3.2.1
-      data-urls: 7.0.0(@noble/hashes@1.8.0)
+      data-urls: 7.0.0
       decimal.js: 10.6.0
-      html-encoding-sniffer: 6.0.0(@noble/hashes@1.8.0)
+      html-encoding-sniffer: 6.0.0
       is-potential-custom-element-name: 1.0.1
       lru-cache: 11.5.4
       parse5: 8.1.1
@@ -10146,7 +10116,7 @@ snapshots:
       w3c-xmlserializer: 5.0.0
       webidl-conversions: 8.0.1
       whatwg-mimetype: 5.0.0
-      whatwg-url: 16.0.1(@noble/hashes@1.8.0)
+      whatwg-url: 16.0.1
       xml-name-validator: 5.0.0
     transitivePeerDependencies:
       - '@noble/hashes'
@@ -10331,12 +10301,10 @@ snapshots:
       '@babel/types': 7.29.8
       source-map-js: 1.3.0
 
-  markdown-it-cjk-friendly@3.0.0(@types/markdown-it@14.2.0)(markdown-it@14.4.1):
+  markdown-it-cjk-friendly@3.0.0(markdown-it@14.4.1):
     dependencies:
       get-east-asian-width: 1.7.0
       markdown-it: 14.4.1
-    optionalDependencies:
-      '@types/markdown-it': 14.2.0
 
   markdown-it-container@4.0.0: {}
 
@@ -11891,9 +11859,9 @@ snapshots:
     dependencies:
       ts-essentials: 10.2.1(typescript@6.0.3)
       typescript: 6.0.3
-      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
+      vitest: 5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
 
-  vitest@5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)):
+  vitest@5.0.3(@types/node@22.20.8)(@vitest/coverage-v8@5.0.3)(jsdom@29.1.1)(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.0.3(vite@8.3.8(@types/node@22.20.8)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
@@ -11912,11 +11880,11 @@ snapshots:
     optionalDependencies:
       '@types/node': 22.20.8
       '@vitest/coverage-v8': 5.0.3(vitest@5.0.3)
-      jsdom: 29.1.1(@noble/hashes@1.8.0)
+      jsdom: 29.1.1
     transitivePeerDependencies:
       - msw
 
-  vitest@5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1(@noble/hashes@1.8.0))(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)):
+  vitest@5.1.2(@types/node@24.19.5)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@29.1.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1)):
     dependencies:
       '@types/chai': 5.2.3
       '@vitest/mocker': 5.1.2(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))
@@ -11937,7 +11905,7 @@ snapshots:
       '@vitest/browser-playwright': 5.1.2(playwright@1.66.1)(vite@8.3.8(@types/node@24.19.5)(esbuild@0.28.2)(sass@1.109.0)(yaml@2.9.1))(vitest@5.1.2)
       '@vitest/coverage-v8': 5.1.2(@vitest/browser@5.1.2)(vitest@5.1.2)
       '@vitest/ui': 5.1.2(vitest@5.1.2)
-      jsdom: 29.1.1(@noble/hashes@1.8.0)
+      jsdom: 29.1.1
     transitivePeerDependencies:
       - msw
 
@@ -12072,9 +12040,9 @@ snapshots:
 
   whatwg-mimetype@5.0.0: {}
 
-  whatwg-url@16.0.1(@noble/hashes@1.8.0):
+  whatwg-url@16.0.1:
     dependencies:
-      '@exodus/bytes': 1.16.0(@noble/hashes@1.8.0)
+      '@exodus/bytes': 1.16.0
       tr46: 6.0.0
       webidl-conversions: 8.0.1
     transitivePeerDependencies:
