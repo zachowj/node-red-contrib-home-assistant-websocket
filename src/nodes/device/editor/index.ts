@@ -193,7 +193,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         device.label = i18n('editor-components.common.kind.device');
         device.value = this.device;
         const eventSelect = element<NRSelectField>('event');
-        const eventIcon = element('ha-device-event-icon');
         const spinner = element('ha-device-event-spinner');
         const extraFields = element<HaDeviceFields>('ha-device-fields');
         extraFields.labels = {
@@ -278,13 +277,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             ]);
         };
 
-        const updateEventIcon = (item?: DeviceEvent) => {
-            const path = getDomainIcon(icons, item?.domain);
-            eventIcon.replaceChildren(
-                ...(path ? [haResources.renderHaIcon(path)] : []),
-            );
-        };
-
         device.addEventListener('value-changed', (event) => {
             const { value } = (event as CustomEvent<{ value: string }>).detail;
             withSpinner(() => updateEvents(value));
@@ -292,7 +284,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
         eventSelect.addEventListener('change', () => {
             const selected = events[Number(eventSelect.value)];
-            updateEventIcon(selected);
             if (selected) withSpinner(() => updateCapabilities(selected));
         });
 
@@ -353,7 +344,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 ),
             );
             eventSelect.value = '__NONE__';
-            updateEventIcon();
             eventSelect.disabled = true;
         };
 
@@ -400,13 +390,19 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
             events = data;
             eventSelect.replaceChildren(
-                ...data.map(
-                    (item, index) =>
-                        new Option(
-                            localizeDeviceEvent(typeField.value, item),
-                            index.toString(),
-                        ),
-                ),
+                ...data.map((item, index) => {
+                    const option = new Option(
+                        localizeDeviceEvent(typeField.value, item),
+                        index.toString(),
+                    );
+                    const path = getDomainIcon(icons, item.domain);
+                    if (path) {
+                        // serialized from the DOM, which escapes the path
+                        option.dataset.icon =
+                            haResources.renderHaIcon(path).outerHTML;
+                    }
+                    return option;
+                }),
             );
             eventSelect.disabled = false;
 
@@ -415,7 +411,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             );
             selectedIndex = selectedIndex === -1 ? 0 : selectedIndex;
             eventSelect.value = selectedIndex.toString();
-            updateEventIcon(data[selectedIndex]);
             await updateCapabilities(data[selectedIndex], capabilities);
         };
 

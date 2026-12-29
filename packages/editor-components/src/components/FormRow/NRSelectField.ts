@@ -18,6 +18,8 @@ import { FormRow } from './FormRow.js';
  * empty one: unlike a `<select>`, the row never picks its first option by
  * itself.
  *
+ * An option's `data-icon`, an inline SVG string, is shown before its label.
+ *
  * Tag: `<ha-ws-select-field>`
  *
  * @fires value-changed - `{value}` when the user picks another option
@@ -57,7 +59,7 @@ export class NRSelectField extends ValueElementMixin(FormRow) {
             childList: true,
             characterData: true,
             attributes: true,
-            attributeFilter: ['value', 'label'],
+            attributeFilter: ['value', 'label', 'data-icon'],
         });
         this.requestUpdate();
     }
@@ -70,7 +72,11 @@ export class NRSelectField extends ValueElementMixin(FormRow) {
     private get _items(): NRSelectItem[] {
         return Array.from(
             this.querySelectorAll<HTMLOptionElement>(':scope > option'),
-            ({ value, label }) => ({ value, label }),
+            ({ value, label, dataset }) => ({
+                value,
+                label,
+                icon: dataset.icon,
+            }),
         );
     }
 
@@ -94,6 +100,7 @@ export class NRSelectField extends ValueElementMixin(FormRow) {
             .invalid=${!!this.error}
             .required=${this.required}
             ?disabled=${this.disabled}
+            show-label
             @value-changed=${this._onPick}
         ></ha-ws-select>`;
     }

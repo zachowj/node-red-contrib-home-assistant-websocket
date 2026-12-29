@@ -31,7 +31,7 @@ export interface NRSelectItem {
  * listbox in a popover.
  *
  * An item with an SVG `icon` shows only the icon on the button (its label stays
- * the accessible name) and both in the list. A `value` that is not among the
+ * the accessible name), or both with `showLabel`, and both in the list. A `value` that is not among the
  * items is kept and shown as it is.
  *
  * Enter, Space, ArrowUp/ArrowDown or a click open it. Inside, arrows, Home,
@@ -127,6 +127,20 @@ export class NRSelect extends ValueElementMixin(LitElement) {
                 display: block;
             }
 
+            .text {
+                min-width: 0;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .value .nrwc-icon {
+                margin-inline-end: 6px;
+            }
+
+            .value .nrwc-icon:has(+ .sr-only) {
+                margin: 0;
+            }
+
             .arrow {
                 flex: none;
                 width: 8px;
@@ -168,6 +182,12 @@ export class NRSelect extends ValueElementMixin(LitElement) {
 
     @property({ type: Boolean, reflect: true, attribute: 'hide-arrow' })
     hideArrow = false;
+
+    /**
+     * Show the label beside the icon on the button too, and line up the list's
+     * items without an icon with those that have one.
+     */
+    @property({ type: Boolean, attribute: 'show-label' }) showLabel = false;
 
     @state() private _listId = '';
     @query('button') private _button!: HTMLButtonElement;
@@ -267,7 +287,9 @@ export class NRSelect extends ValueElementMixin(LitElement) {
             >`;
         }
         return html`<span class="value"
-            >${renderIcon(item.icon)}<span class="sr-only"
+            >${renderIcon(item.icon)}<span
+                class=${this.showLabel ? 'text' : 'sr-only'}
+                @pointerenter=${titleWhenCut(item.label)}
                 >${item.label}</span
             ></span
         >`;
@@ -315,6 +337,7 @@ export class NRSelect extends ValueElementMixin(LitElement) {
                               label=${this.label || text}
                               value=${this.value}
                               .items=${this.items}
+                              ?align-icons=${this.showLabel}
                               @keydown=${this._onListKeydown}
                               @option-select=${this._onOptionSelect}
                           ></ha-ws-listbox>`

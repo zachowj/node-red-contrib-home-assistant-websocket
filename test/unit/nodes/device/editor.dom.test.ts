@@ -71,7 +71,6 @@ function deviceHtml() {
             </ha-ws-select-field>
             <ha-ws-device-selector id="ha-device"></ha-ws-device-selector>
             <ha-ws-select-field id="event" disabled></ha-ws-select-field>
-            <span id="ha-device-event-icon"></span>
             <ha-ws-device-fields id="ha-device-fields"></ha-ws-device-fields>
             <input type="text" id="node-input-exposeAsEntityConfig" />
             <ha-ws-output-properties id="device-outputs"></ha-ws-output-properties>
@@ -255,8 +254,9 @@ describe('device editor', () => {
 
             expect(selectedText()).toBe('Held "turn_off"');
             expect(
-                document.querySelector('#ha-device-event-icon path'),
-            ).not.toBeNull();
+                document.querySelector<HTMLOptionElement>('#event option')
+                    ?.dataset.icon,
+            ).toContain('d="M0 0h1v1z"');
         });
     });
 

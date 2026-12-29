@@ -165,6 +165,29 @@ export const SelectField: Story = {
     },
 };
 
+const bolt =
+    '<svg viewBox="0 0 13 13"><path d="M7 0 2 8h4l-1 5 6-8H7z"/></svg>';
+
+export const SelectFieldWithOptionIcons: Story = {
+    render: () =>
+        html`<ha-ws-select-field label="Event" value="on">
+            <option value="on" data-icon=${bolt}>Turned on</option>
+            <option value="other">Other event</option>
+        </ha-ws-select-field>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host<NRSelectField>(canvasElement, 'ha-ws-select-field');
+        const select = shadow<NRSelect>(el, 'ha-ws-select');
+
+        await expect(
+            shadow(select, 'button').querySelector('.nrwc-icon svg'),
+        ).not.toBeNull();
+        await pick(userEvent, select, 'other');
+        await expect(
+            shadow(select, 'button').querySelector('.nrwc-icon svg'),
+        ).toBeNull();
+    },
+};
+
 export const SelectFieldWithUnknownValue: Story = {
     args: { label: 'Event type', error: 'Pick one.' },
     render: (args) =>
