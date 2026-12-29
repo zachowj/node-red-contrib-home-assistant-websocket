@@ -17,14 +17,13 @@ import {
 
 import {
     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-    EntityType,
     NodeType,
     ValueIntegrationMode,
 } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import * as integration from '../../editor/integration';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -36,7 +35,6 @@ import {
 } from '../../editor/sensor-mode-rows';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface SensorEditorNodeProperties extends HassNodeProperties {
     entityConfig: any;
@@ -82,7 +80,7 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
                 this: EditorNodeInstance<SensorEditorNodeProperties>,
                 v: string,
             ) {
-                return exposeNode.validateAvailableCompanion(
+                return integration.validateAvailableCompanion(
                     COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
                     v,
                     this.availableType,
@@ -100,12 +98,9 @@ const SensorEditor: EditorNodeDef<SensorEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-        exposeNode.setupAvailableCompanionWarning(
+        integration.setupAvailableCompanionWarning(
             COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
         );
-        saveEntityType(EntityType.Sensor);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes = element<HaAttributeList>('attributes');
         attributes.value = [...(this.attributes ?? [])];
         setOutputProperties('sensor-output-properties', this.outputProperties);

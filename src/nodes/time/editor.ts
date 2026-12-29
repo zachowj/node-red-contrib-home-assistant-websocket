@@ -11,7 +11,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
@@ -23,7 +22,6 @@ import {
 import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { editorRules } from './editorRules';
 
 interface TimeEditorNodeProperties extends EditorNodeProperties {
@@ -132,9 +130,6 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
 
         requireValue(element<HaEntitySelector>('node-input-entityId'));
         followFields(['entityId'], editorRules);
-
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setOutputProperties('time-outputs', this.outputProperties, [
             'entityState',

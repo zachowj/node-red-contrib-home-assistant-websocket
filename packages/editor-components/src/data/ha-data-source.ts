@@ -105,6 +105,11 @@ export interface HaDataMap extends Record<HaChoiceKind, HaChoice[]> {
     entityRegistry: HaEntityRegistryEntry[];
     /** Service definitions by domain, then by service. */
     services: Record<string, Record<string, HaService>>;
+    /**
+     * The version of the Node-RED Companion integration in Home Assistant.
+     * `undefined` while it isn't known to be loaded.
+     */
+    integrationVersion: string;
     /** Optional: a source without icons never has this kind. */
     icons: HaIcons;
 }

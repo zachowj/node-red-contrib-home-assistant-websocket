@@ -16,7 +16,6 @@ import { EditorNodeDef, EditorRED } from 'node-red';
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
 import * as haData from '../../../editor/data';
 import { element, show } from '../../../editor/element';
-import * as exposeNode from '../../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import * as haResources from '../../../editor/haResources';
 import * as haServer from '../../../editor/haserver';
@@ -38,7 +37,6 @@ import {
     HassIcons,
     HassTranslations,
 } from '../../../types/home-assistant';
-import { saveEntityType } from '../../entity-config/editor/helpers';
 import { DeviceType } from '../const';
 import * as action from './action';
 import * as trigger from './trigger';
@@ -257,8 +255,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         });
         // read after `ha.setup`, which selects the default server for a new node
         currentServerId = serverField.value;
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         // Translations and icons for the domains in the event list; both
         // are optional, so missing ones fall back to raw keys and no icon
@@ -328,10 +324,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         /** The parts of the tray that only say or depend on the type. */
         const showType = (type: DeviceType) => {
             eventSelect.label = i18n(`ha-device.label.${type}`);
-            const exposeRow = document
-                .getElementById('node-input-exposeAsEntityConfig')
-                ?.closest<HTMLElement>('div.form-row');
-            show(exposeRow, type === DeviceType.Trigger);
         };
 
         const clearEventSelect = () => {

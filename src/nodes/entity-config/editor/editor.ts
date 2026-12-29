@@ -7,20 +7,21 @@ import type {
     EntityConfigEntry,
     EntityConfigField,
 } from '@ha-websocket/editor-components/components/HaEntityConfigForm/HaEntityConfigForm';
+import { COMPANION_RELEASES_URL } from '@ha-websocket/editor-components/integration';
 import { isValidObjectId } from '@ha-websocket/editor-components/object-id';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { NodeType } from '../../../const';
 import { element, show } from '../../../editor/element';
+import { setEntityType } from '../../../editor/entityType';
+import ha, { NodeCategory } from '../../../editor/ha';
+import { i18n } from '../../../editor/i18n';
 import {
     ENTITY_ID_MIN_INTEGRATION_VERSION,
     isIntegrationOlderThan,
     onIntegrationVersion,
-    RELEASES_URL,
-} from '../../../editor/exposenode';
-import ha, { NodeCategory } from '../../../editor/ha';
-import { i18n } from '../../../editor/i18n';
+} from '../../../editor/integration';
 import { onFieldChange, showRowsWhen } from '../../../editor/node-red/fields';
 import { adminGet } from '../../../editor/node-red/requests';
 import {
@@ -28,7 +29,6 @@ import {
     HaConfigOption,
     haConfigOptions,
 } from './data';
-import { setEntityType } from './helpers';
 
 declare const RED: EditorRED;
 
@@ -94,10 +94,10 @@ function setupForm(nodeId: string, haConfig: EntityConfigEntry[]) {
             'ha-entity-config.data.label.object_id_companion_alert',
             { version: ENTITY_ID_MIN_INTEGRATION_VERSION },
         ),
-        releases: i18n('home-assistant.ui.integration_alert.update_link'),
+        releases: i18n('editor-components.common.companionReleases'),
         option: label('option'),
     };
-    form.releasesUrl = RELEASES_URL;
+    form.releasesUrl = COMPANION_RELEASES_URL;
     form.value = haConfig;
 
     onFieldChange(

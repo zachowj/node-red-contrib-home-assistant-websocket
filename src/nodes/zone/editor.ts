@@ -8,11 +8,9 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { savedIds } from './editorSave';
 
 interface ZoneEditorNodeProperties extends EditorNodeProperties {
@@ -69,9 +67,6 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         listElement('zone-entities').value = [...(this.entities ?? [])];
         listElement('zone-zones').value = [...(this.zones ?? [])];

@@ -11,7 +11,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
@@ -22,7 +21,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { SentenceMode, SentenceResponseType } from './const';
 import { editorRules } from './editorRules';
 import { inputCount, savedSentences } from './editorSave';
@@ -97,8 +95,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const sentences = element<HaStringList>('sentences');
         sentences.value = this.sentences.length ? [...this.sentences] : [''];

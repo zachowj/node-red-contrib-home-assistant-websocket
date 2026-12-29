@@ -191,7 +191,8 @@
       "results": "Výsledky: __count__",
       "seconds": "sekundy",
       "string": "reťazec",
-      "value": "Hodnota"
+      "value": "Hodnota",
+      "companionReleases": "Vydania Node-RED Companion"
     },
     "actionImport": {
       "done": "Importované. Kam sa presunuli jednotlivé kľúče:",
@@ -214,6 +215,15 @@
         "skipped": "Neimportované"
       },
       "title": "Importovať z Home Assistant"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Pri žiadosti o pomoc priložte diagnostiku",
+      "entityConfigNoServer": "Konfigurácia entity tohto uzla nemá server Home Assistant. Upravte konfiguráciu entity a vyberte server.",
+      "installationLink": "Postup inštalácie",
+      "noEntityConfig": "Vyberte pre tento uzol konfiguráciu entity alebo ju vytvorte.",
+      "noServer": "Vyberte pre tento uzol server Home Assistant.",
+      "notLoaded": "Integrácia Node-RED Companion nie je v Home Assistant načítaná. Skontrolujte, či je nainštalovaná a pridaná v Nastavenia → Zariadenia a služby, a potom reštartujte Home Assistant.",
+      "outdated": "Tento uzol vyžaduje Node-RED Companion verzie __minVersion__+; Home Assistant má __currentVersion__. Aktualizujte integráciu."
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "Iné nastavenia dostupnosti ako <code>bool</code>/<code>true</code> vyžadujú <a href=\"__url__\">vlastnú integráciu Node-RED verzie __version__+</a>.",
       "beta_warning": "Beta verzia: konfigurácia by mala byť stabilná a dúfajme bez väčšieho množstva chýb.<br />Našli ste problém? Nahláste ho v <a href=\"__issuesUrl__\">issues</a>. Máte otázky alebo pripomienky? Napíšte ich <a href=\"__discussionUrl__\">sem</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Pri žiadosti o pomoc priložte diagnostiku",
-        "entity_config_no_server": "Konfigurácia entity tohto uzla nemá server Home Assistant. Upravte konfiguráciu entity a vyberte server.",
-        "installation_link": "Postup inštalácie",
-        "no_entity_config": "Vyberte pre tento uzol konfiguráciu entity alebo ju vytvorte.",
-        "no_server": "Vyberte pre tento uzol server Home Assistant.",
-        "not_loaded": "Integrácia Node-RED Companion nie je v Home Assistant načítaná. Skontrolujte, či je nainštalovaná a pridaná v Nastavenia → Zariadenia a služby, a potom reštartujte Home Assistant.",
-        "outdated": "Tento uzol vyžaduje Node-RED Companion verzie __minVersion__+; Home Assistant má __currentVersion__. Aktualizujte integráciu.",
-        "update_link": "Vydania Node-RED Companion"
-      },
       "migrations": {
         "adds_entity_config": "+ konfigurácia entity",
         "all_nodes_updated": "Uzly Home Assistant boli aktualizované. Nasadiť na uloženie zmien.",

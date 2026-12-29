@@ -24,7 +24,9 @@ const valueInput = () =>
 
 const isUpgraded = (element: Element) => {
     const ctor = customElements.get(element.localName);
-    return !!ctor && element instanceof ctor && !!element.shadowRoot;
+    // the light-DOM elements render into themselves
+    const { renderRoot } = element as Element & { renderRoot?: Node };
+    return !!ctor && element instanceof ctor && !!renderRoot;
 };
 
 RED.nodes.registerType<TrayCheckProperties>('tray-check', {

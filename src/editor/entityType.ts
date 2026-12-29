@@ -1,10 +1,11 @@
-import type { EntityType } from '../../../const';
+import type { EntityType } from '../const';
 
 type EntityTypeSelector = 'entityConfig' | 'exposeAsEntityConfig';
 
 // The type for the entity config being added, until its tray takes it
 let savedEntityType: EntityType | undefined;
 
+/** An entity config added from the tray's `selector` field gets `type`. */
 export const saveEntityType = (
     type: EntityType,
     selector: EntityTypeSelector = 'entityConfig',

@@ -3,7 +3,7 @@ import jQuery from 'jquery';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EntityType } from '../../../../src/const';
-import type * as ExposeNode from '../../../../src/editor/exposenode';
+import type * as Integration from '../../../../src/editor/integration';
 import type EntityConfigEditorType from '../../../../src/nodes/entity-config/editor/editor';
 
 vi.mock('../../../../src/editor/ha', () => ({
@@ -16,7 +16,7 @@ type HaConfig = { property: string; value: any }[];
 type Form = HTMLElementTagNameMap['ha-ws-entity-config-form'];
 
 let editor: Editor;
-let exposeNode: typeof ExposeNode;
+let integration: typeof Integration;
 
 function setupDialog() {
     document.body.innerHTML = `
@@ -119,7 +119,7 @@ describe('entity config editor', () => {
         editor = (
             await import('../../../../src/nodes/entity-config/editor/editor')
         ).default;
-        exposeNode = await import('../../../../src/editor/exposenode');
+        integration = await import('../../../../src/editor/integration');
     });
 
     it('changes the entity ID prefix when the entity type changes', async () => {
@@ -224,7 +224,7 @@ describe('entity config editor', () => {
 
     it('hides the type set by the node a new config is added from', async () => {
         const { saveEntityType } =
-            await import('../../../../src/nodes/entity-config/editor/helpers');
+            await import('../../../../src/editor/entityType');
         const addButton = document.createElement('a');
         addButton.id = 'node-input-btn-entityConfig-add';
         document.body.append(addButton);
@@ -318,7 +318,7 @@ describe('entity config editor', () => {
 
     describe('companion version hint', () => {
         function setCompanionVersion(version: string) {
-            exposeNode.updateIntegration('homeassistant/integration/server1', {
+            integration.updateIntegration('homeassistant/integration/server1', {
                 version,
             });
         }
@@ -396,7 +396,7 @@ describe('entity config editor', () => {
 
         it('rechecks when another server is selected', async () => {
             setCompanionVersion('5.1.0');
-            exposeNode.updateIntegration('homeassistant/integration/server2', {
+            integration.updateIntegration('homeassistant/integration/server2', {
                 version: '5.2.0',
             });
             jQuery('#node-config-input-server').append(
@@ -423,7 +423,7 @@ describe('entity config editor', () => {
         it('ignores a companion version from another server', async () => {
             await openEditor([{ property: 'object_id', value: 'lamp' }]);
 
-            exposeNode.updateIntegration('homeassistant/integration/server2', {
+            integration.updateIntegration('homeassistant/integration/server2', {
                 version: '5.1.0',
             });
 

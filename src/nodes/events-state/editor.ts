@@ -25,7 +25,6 @@ import {
     getEntityTargets,
     setEntityTargets,
 } from '../../editor/entity-targets-row';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import {
@@ -40,7 +39,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -239,9 +237,6 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;
-
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setOutputProperties('events-state-outputs', this.outputProperties, [
             'eventData',

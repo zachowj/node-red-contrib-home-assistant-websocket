@@ -12,7 +12,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import {
@@ -23,7 +22,6 @@ import {
 import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { CalendarEventType } from './const';
 
 interface EventsCalendarEditorNodeProperties extends EditorNodeProperties {
@@ -88,9 +86,6 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
 
             const calendar = element<HaEntitySelector>('node-input-entityId');
             requireValue(calendar);
-
-            exposeNode.init(this);
-            saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
             const offsetRow = element<NRCompoundField>(
                 'events-calendar-offset',

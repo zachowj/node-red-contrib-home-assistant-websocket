@@ -20,12 +20,10 @@ import {
     getEntityTargets,
     setEntityTargets,
 } from '../../editor/entity-targets-row';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import {
     ComparatorPropertyType,
     Constraint,
@@ -177,9 +175,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         const outputs = element<NREditableList<OutputRow>>('output-list');
         setupConditions(conditions, this.constraints);
         setEntityTargets('entity-list', this.entities);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        exposeNode.init(this);
 
         setupOutputs(outputs, this.customOutputs, (map) => {
             element<HTMLInputElement>('node-input-outputs').value =

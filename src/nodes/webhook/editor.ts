@@ -7,7 +7,6 @@ import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { onFieldChange } from '../../editor/node-red/fields';
@@ -18,7 +17,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 declare const RED: EditorRED;
 
@@ -124,9 +122,7 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
         const webhookId = element<HTMLInputElement>('node-input-webhookId');
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         element('copyId').addEventListener('click', async () => {
             const copied = await clipboard(

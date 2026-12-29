@@ -148,3 +148,134 @@ describe('ha.setup server wiring', () => {
         expect(controls()).toEqual(['', '']);
     });
 });
+
+describe('ha.setup companion integration wiring', () => {
+    const configs: Record<string, unknown> = {
+        entity: { server: 'two' },
+        serverless: { server: '' },
+    };
+
+    beforeEach(async () => {
+        vi.resetModules();
+        vi.stubGlobal('$', jQuery);
+        vi.stubGlobal('RED', {
+            _: (id: string) => id,
+            settings: { get: (_key: string, def: unknown) => def },
+            nodes: {
+                node: (id: string) => configs[id],
+                eachConfig: () => {},
+                registry: { getNodeSetForType: () => undefined },
+            },
+        });
+        ({ default: ha } = await import('../../../src/editor/ha'));
+        ({ setEntityType } = await import('../../../src/editor/entityType'));
+    });
+
+    afterEach(() => {
+        setEntityType();
+        vi.unstubAllGlobals();
+    });
+
+    let setEntityType: typeof import('../../../src/editor/entityType').setEntityType;
+
+    function open(type: string, row: string) {
+        document.body.innerHTML = `
+            <form id="dialog-form">
+                <ha-ws-integration-alert></ha-ws-integration-alert>
+                <div>${row}</div>
+                <a id="node-input-btn-entityConfig-add"></a>
+                <a id="node-input-btn-exposeAsEntityConfig-add"></a>
+                <ha-ws-expose-as></ha-ws-expose-as>
+                <test-server-control></test-server-control>
+            </form>`;
+        ha.setup({
+            server: 'one',
+            type,
+            _def: { category: 'home_assistant' },
+        } as unknown as Parameters<typeof ha.setup>[0]);
+    }
+
+    const serverRow =
+        '<select id="node-input-server"><option selected>one</option></select>';
+    const entityConfigRow = (id: string) =>
+        `<select id="node-input-entityConfig">
+            <option value="${id}" selected></option>
+            <option value="entity"></option>
+            <option value="_ADD_"></option>
+        </select>`;
+    const alert = () => document.querySelector('ha-ws-integration-alert')!;
+    const exposeAs = () => document.querySelector('ha-ws-expose-as')!;
+
+    it('tells the alert what the node needs', () => {
+        open('ha-webhook', serverRow);
+
+        expect(alert().minVersion).toBe('1.6.0');
+        expect(alert().serverId).toBe('one');
+        expect(alert().entityConfigSelected).toBeUndefined();
+        expect(exposeAs().requiresIntegration).toBe(false);
+    });
+
+    it('requires the integration to expose a node that works without it', () => {
+        open('ha-tag', serverRow);
+
+        expect(alert().minVersion).toBeUndefined();
+        expect(exposeAs().requiresIntegration).toBe(true);
+        expect(exposeAs().serverId).toBe('one');
+    });
+
+    it("follows an entity node's entity config to its server", () => {
+        open('ha-button', entityConfigRow(''));
+        expect(alert().entityConfigSelected).toBe(false);
+        expect(controls()).toEqual(['']);
+
+        jQuery('#node-input-entityConfig').val('entity').trigger('change');
+        expect(alert().entityConfigSelected).toBe(true);
+        expect(alert().serverId).toBe('two');
+        expect(controls()).toEqual(['two']);
+
+        jQuery('#node-input-entityConfig').val('_ADD_').trigger('change');
+        expect(alert().entityConfigSelected).toBe(false);
+        expect(alert().serverId).toBe('');
+    });
+
+    it('takes an entity config without a server as selected', () => {
+        open('ha-button', entityConfigRow('serverless'));
+
+        expect(alert().entityConfigSelected).toBe(true);
+        expect(alert().serverId).toBe('');
+    });
+
+    it("warns below an entity node's entity config row until data arrives", () => {
+        open('ha-button', entityConfigRow('entity'));
+
+        const warning = document.getElementById('noDataAlert')!;
+        expect(warning.hidden).toBe(false);
+        expect(
+            warning.previousElementSibling?.querySelector('select')?.id,
+        ).toBe('node-input-entityConfig');
+    });
+
+    it.each([
+        ['ha-button', 'entityConfig', 'button'],
+        ['ha-time-entity', 'entityConfig', 'time'],
+        ['ha-binary-sensor', 'entityConfig', 'binary_sensor'],
+        ['ha-switch', 'entityConfig', 'switch'],
+        ['ha-button', 'exposeAsEntityConfig', 'switch'],
+        ['ha-tag', 'exposeAsEntityConfig', 'switch'],
+    ])('%s: a config added from %s is a %s', (type, field, entityType) => {
+        open(type, entityConfigRow(''));
+
+        document.getElementById(`node-input-btn-${field}-add`)!.click();
+
+        document.body.insertAdjacentHTML(
+            'beforeend',
+            '<input id="node-config-input-entityType" />',
+        );
+        expect(setEntityType()).toBe(true);
+        expect(
+            document.querySelector<HTMLInputElement>(
+                '#node-config-input-entityType',
+            )!.value,
+        ).toBe(entityType);
+    });
+});

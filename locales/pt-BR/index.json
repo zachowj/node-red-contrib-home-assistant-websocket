@@ -191,7 +191,8 @@
       "results": "Resultados: __count__",
       "seconds": "segundos",
       "string": "cadeia de caracteres",
-      "value": "Valor"
+      "value": "Valor",
+      "companionReleases": "Versões do Node-RED Companion"
     },
     "actionImport": {
       "done": "Importado. Para onde foi cada chave:",
@@ -214,6 +215,15 @@
         "skipped": "Não importado"
       },
       "title": "Importar do Home Assistant"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Inclua os diagnósticos ao pedir ajuda",
+      "entityConfigNoServer": "A configuração de entidade deste nó não tem um servidor do Home Assistant. Edite a configuração de entidade e selecione um servidor.",
+      "installationLink": "Etapas de instalação",
+      "noEntityConfig": "Selecione uma configuração de entidade para este nó ou crie uma.",
+      "noServer": "Selecione um servidor do Home Assistant para este nó.",
+      "notLoaded": "A integração Node-RED Companion não está carregada no Home Assistant. Verifique se está instalada e adicionada em Configurações → Dispositivos e serviços e reinicie o Home Assistant.",
+      "outdated": "Este nó exige o Node-RED Companion versão __minVersion__ ou superior; o Home Assistant tem a __currentVersion__. Atualize a integração."
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "Configurações de “Disponível” diferentes de <code>bool</code>/<code>true</code> exigem a <a href=\"__url__\">integração personalizada do Node-RED versão __version__ ou superior</a>.",
       "beta_warning": "Versão beta: a configuração deve estar estável e, com sorte, sem muitos bugs.<br />Encontrou um problema? Publique em <a href=\"__issuesUrl__\">issues</a>. Tem perguntas ou comentários? Publique-os <a href=\"__discussionUrl__\">aqui</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Inclua os diagnósticos ao pedir ajuda",
-        "entity_config_no_server": "A configuração de entidade deste nó não tem um servidor do Home Assistant. Edite a configuração de entidade e selecione um servidor.",
-        "installation_link": "Etapas de instalação",
-        "no_entity_config": "Selecione uma configuração de entidade para este nó ou crie uma.",
-        "no_server": "Selecione um servidor do Home Assistant para este nó.",
-        "not_loaded": "A integração Node-RED Companion não está carregada no Home Assistant. Verifique se está instalada e adicionada em Configurações → Dispositivos e serviços e reinicie o Home Assistant.",
-        "outdated": "Este nó exige o Node-RED Companion versão __minVersion__ ou superior; o Home Assistant tem a __currentVersion__. Atualize a integração.",
-        "update_link": "Versões do Node-RED Companion"
-      },
       "migrations": {
         "adds_entity_config": "+ configuração de entidade",
         "all_nodes_updated": "Os nós do Home Assistant foram atualizados. Implemente para salvar as alterações.",

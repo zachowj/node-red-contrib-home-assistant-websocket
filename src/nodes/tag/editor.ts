@@ -13,7 +13,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TAGS_ALL } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
@@ -27,7 +26,6 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
 import { HassTag } from '../../types/home-assistant';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { savedList } from './editorSave';
 
 interface TagEditorNodeProperties extends EditorNodeProperties {
@@ -99,7 +97,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
         let tags: HassTag[] = [];
         const tagList = element<NREditableList<string>>('tags');
         const deviceList = element<HaStringList>('devices');
@@ -113,8 +110,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
                 label: tag.name || tag.id,
             })),
         ];
-
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         tagList.createItem = () => TAGS_ALL;
         tagList.renderItem = (value, _index, update) =>

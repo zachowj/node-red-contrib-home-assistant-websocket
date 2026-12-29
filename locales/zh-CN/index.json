@@ -191,7 +191,8 @@
       "results": "结果：__count__",
       "seconds": "秒",
       "string": "字符串",
-      "value": "值"
+      "value": "值",
+      "companionReleases": "Node-RED Companion 发布版本"
     },
     "actionImport": {
       "done": "已导入。各键的去向：",
@@ -214,6 +215,15 @@
         "skipped": "未导入"
       },
       "title": "从 Home Assistant 导入"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "寻求帮助时请附上诊断信息",
+      "entityConfigNoServer": "此节点的实体配置没有 Home Assistant 服务器。请编辑实体配置并选择服务器。",
+      "installationLink": "安装步骤",
+      "noEntityConfig": "请为此节点选择或创建实体配置。",
+      "noServer": "请为此节点选择 Home Assistant 服务器。",
+      "notLoaded": "Home Assistant 中未加载 Node-RED Companion 集成。请检查是否已安装并在“设置 → 设备与服务”中添加，然后重启 Home Assistant。",
+      "outdated": "此节点需要 Node-RED Companion __minVersion__+ 版本；Home Assistant 中的版本为 __currentVersion__。请更新该集成。"
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "除 <code>bool</code>/<code>true</code> 以外的可用性设置需要 <a href=\"__url__\">Node-RED 自定义集成 __version__+ 版本</a>。",
       "beta_warning": "测试版：配置应该是稳定的，希望不会有太多错误。<br />发现问题？请在 <a href=\"__issuesUrl__\">issues</a> 中提交。有问题或意见？请在<a href=\"__discussionUrl__\">这里</a>发布。",
-      "integration_alert": {
-        "diagnostics_link": "寻求帮助时请附上诊断信息",
-        "entity_config_no_server": "此节点的实体配置没有 Home Assistant 服务器。请编辑实体配置并选择服务器。",
-        "installation_link": "安装步骤",
-        "no_entity_config": "请为此节点选择或创建实体配置。",
-        "no_server": "请为此节点选择 Home Assistant 服务器。",
-        "not_loaded": "Home Assistant 中未加载 Node-RED Companion 集成。请检查是否已安装并在“设置 → 设备与服务”中添加，然后重启 Home Assistant。",
-        "outdated": "此节点需要 Node-RED Companion __minVersion__+ 版本；Home Assistant 中的版本为 __currentVersion__。请更新该集成。",
-        "update_link": "Node-RED Companion 发布版本"
-      },
       "migrations": {
         "adds_entity_config": "+ 实体配置",
         "all_nodes_updated": "Home Assistant节点已更新。 部署以保存更改。",

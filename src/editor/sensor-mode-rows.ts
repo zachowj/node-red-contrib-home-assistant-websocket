@@ -28,7 +28,7 @@ export const sensorModeDefaults = {
  * The mode select of a sensor or binary sensor node, for `oneditprepare`, after
  * the output properties are filled. Elements with `ha-sensor-set-only` show
  * only in set mode, and each mode offers its own output values. Listen has no
- * input. `exposenode` shows the expose-as row.
+ * input.
  */
 export function setupSensorModeRows(outputsId: string): void {
     // A node saved at the current version can be without a mode, so no

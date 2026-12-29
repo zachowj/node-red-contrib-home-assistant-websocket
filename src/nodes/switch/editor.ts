@@ -5,9 +5,8 @@ import type { NRCheckbox } from '@ha-websocket/editor-components/components/Form
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
-import { EntityStateCastType, EntityType, NodeType } from '../../const';
+import { EntityStateCastType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import {
@@ -17,7 +16,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface SwitchEditorNodeProperties extends HassNodeProperties {
     enableInput: boolean;
@@ -73,9 +71,6 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-
-        saveEntityType(EntityType.Switch);
 
         setOutputProperties('switch-outputs', this.outputProperties, [
             'entityState',

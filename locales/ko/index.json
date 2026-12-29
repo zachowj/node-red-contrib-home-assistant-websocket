@@ -191,7 +191,8 @@
       "results": "결과: __count__",
       "seconds": "초",
       "string": "문자열",
-      "value": "값"
+      "value": "값",
+      "companionReleases": "Node-RED Companion 릴리스"
     },
     "actionImport": {
       "done": "가져왔습니다. 각 키가 이동한 위치:",
@@ -214,6 +215,15 @@
         "skipped": "가져오지 않음"
       },
       "title": "Home Assistant에서 가져오기"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "도움을 요청할 때 진단 정보를 포함하세요",
+      "entityConfigNoServer": "이 노드의 구성요소 설정에 Home Assistant 서버가 없습니다. 구성요소 설정을 편집하여 서버를 선택하세요.",
+      "installationLink": "설치 방법",
+      "noEntityConfig": "이 노드의 구성요소 설정을 선택하거나 새로 만드세요.",
+      "noServer": "이 노드의 Home Assistant 서버를 선택하세요.",
+      "notLoaded": "Node-RED Companion 통합 구성요소가 Home Assistant에 로드되지 않았습니다. 설치되어 있고 설정 → 기기 및 서비스에 추가되었는지 확인한 다음 Home Assistant를 다시 시작하세요.",
+      "outdated": "이 노드에는 Node-RED Companion 버전 __minVersion__ 이상이 필요합니다. Home Assistant의 버전은 __currentVersion__입니다. 통합 구성요소를 업데이트하세요."
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "<code>bool</code>/<code>true</code> 이외의 '사용 가능' 설정에는 <a href=\"__url__\">Node-RED 사용자 지정 통합 구성요소 버전 __version__ 이상</a>이 필요합니다.",
       "beta_warning": "베타 버전: 설정은 안정적이며 버그가 많지 않을 것입니다.<br />문제를 발견하셨나요? <a href=\"__issuesUrl__\">issues</a>에 올려 주세요. 질문이나 의견이 있으신가요? <a href=\"__discussionUrl__\">여기</a>에 올려 주세요.",
-      "integration_alert": {
-        "diagnostics_link": "도움을 요청할 때 진단 정보를 포함하세요",
-        "entity_config_no_server": "이 노드의 구성요소 설정에 Home Assistant 서버가 없습니다. 구성요소 설정을 편집하여 서버를 선택하세요.",
-        "installation_link": "설치 방법",
-        "no_entity_config": "이 노드의 구성요소 설정을 선택하거나 새로 만드세요.",
-        "no_server": "이 노드의 Home Assistant 서버를 선택하세요.",
-        "not_loaded": "Node-RED Companion 통합 구성요소가 Home Assistant에 로드되지 않았습니다. 설치되어 있고 설정 → 기기 및 서비스에 추가되었는지 확인한 다음 Home Assistant를 다시 시작하세요.",
-        "outdated": "이 노드에는 Node-RED Companion 버전 __minVersion__ 이상이 필요합니다. Home Assistant의 버전은 __currentVersion__입니다. 통합 구성요소를 업데이트하세요.",
-        "update_link": "Node-RED Companion 릴리스"
-      },
       "migrations": {
         "adds_entity_config": "+ 구성요소 설정",
         "all_nodes_updated": "Home Assistant 노드를 업데이트했습니다. 변경 사항을 저장하려면 배포하세요.",

@@ -1,14 +1,22 @@
 import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
+import '@ha-websocket/editor-components/components/HaExposeAs/HaExposeAs';
+import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrationAlert';
 
-import { EditorNodeInstance } from 'node-red';
+import { EditorNodeInstance, EditorRED } from 'node-red';
 
+import { EntityType, NodeType } from '../const';
 import { element, findField } from './element';
+import { saveEntityType } from './entityType';
 import * as haServer from './haserver';
 import { i18n } from './i18n';
+import { integrationNodes } from './integration';
 import { openInNewTab } from './links';
-import { bindShowWhen } from './node-red/fields';
+import { initNoDataAlert } from './noDataAlert';
+import { bindShowWhen, onFieldChange } from './node-red/fields';
 import { HassNodeProperties } from './types';
 import { isCurrentVersion, versionCheckOnEditPrepare } from './version';
+
+declare const RED: EditorRED;
 
 export enum NodeCategory {
     Config = 'config',
@@ -41,14 +49,13 @@ const isConfigNode = (node: EditorNodeInstance<HassNodeProperties>) =>
     (node as unknown as { _def: { category: string } })._def.category ===
     NodeCategory.Config;
 
-/** The `data-show-when` rows of the dialog that is being opened. */
-function setupShowWhen(node: EditorNodeInstance<HassNodeProperties>) {
+/** The form of the dialog that is being opened. */
+function openForm(node: EditorNodeInstance<HassNodeProperties>) {
     // Dialogs stack, and repeat their ids: the newest is the last
     const forms = document.querySelectorAll(
         isConfigNode(node) ? '#node-config-dialog-edit-form' : '#dialog-form',
     );
-    const form = forms[forms.length - 1];
-    if (form) bindShowWhen(form);
+    return forms[forms.length - 1];
 }
 
 /**
@@ -65,14 +72,61 @@ function setupServer(node: EditorNodeInstance<HassNodeProperties>) {
     setTrayServerId(haServer.getSelectedServerId());
 }
 
+/**
+ * The server of an entity node's tray: its entity config's, for the integration
+ * alert and every control that shows its data.
+ */
+function followEntityConfig(form: Element) {
+    const alert = form.querySelector('ha-ws-integration-alert');
+    onFieldChange<HTMLSelectElement>(
+        '#node-input-entityConfig',
+        ({ value }) => {
+            const id = value === '_ADD_' ? '' : value;
+            const config = id
+                ? (RED.nodes.node(id) as { server?: string } | undefined)
+                : undefined;
+            setTrayServerId(config?.server ?? '');
+            if (alert) alert.entityConfigSelected = !!id;
+        },
+        { immediate: true },
+    );
+    initNoDataAlert();
+}
+
+/**
+ * What a node's tray has to do with the Node-RED Companion integration: the
+ * integration alert, the "Expose as" row, and the type of an entity config
+ * added from the tray.
+ */
+function setupIntegration(
+    node: EditorNodeInstance<HassNodeProperties>,
+    form: Element,
+) {
+    const needs = integrationNodes[node.type as unknown as NodeType];
+    const alert = form.querySelector('ha-ws-integration-alert');
+    if (alert) alert.minVersion = needs?.minVersion;
+    const exposeAs = form.querySelector('ha-ws-expose-as');
+    if (exposeAs) exposeAs.requiresIntegration = !needs;
+
+    if (needs?.entityType) {
+        saveEntityType(needs.entityType);
+        followEntityConfig(form);
+    }
+    saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
+}
+
 const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     document
         .querySelectorAll('#dialog-form, #node-config-dialog-edit-form')
         .forEach((form) => form.classList.add('home-assistant'));
     versionCheckOnEditPrepare(node);
     setupServer(node);
+    const form = openForm(node);
+    if (!form) return;
+    // a config node's dialog has none of these, and can sit on top of a tray
+    if (!isConfigNode(node)) setupIntegration(node, form);
     // after the server, so that a rule on its field reads the default one
-    setupShowWhen(node);
+    bindShowWhen(form);
 };
 
 const repositoryUrl =

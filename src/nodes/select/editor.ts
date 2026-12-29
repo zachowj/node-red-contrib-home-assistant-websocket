@@ -12,9 +12,9 @@ import {
     ValueIntegrationMode,
 } from '../../const';
 import { setupEntityValueRows } from '../../editor/entity-value-rows';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import * as integration from '../../editor/integration';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -22,7 +22,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface SelectEditorNodeProperties extends HassNodeProperties {
     available: string;
@@ -74,7 +73,7 @@ const SelectEditor: EditorNodeDef<SelectEditorNodeProperties> = {
                 this: EditorNodeInstance<SelectEditorNodeProperties>,
                 v: string,
             ) {
-                return exposeNode.validateAvailableCompanion(
+                return integration.validateAvailableCompanion(
                     COMPANION_MIN_VERSION_INPUT_ENTITY,
                     v,
                     this.availableType,
@@ -103,10 +102,6 @@ const SelectEditor: EditorNodeDef<SelectEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-
-        saveEntityType(EntityType.Select);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setupEntityValueRows();
 

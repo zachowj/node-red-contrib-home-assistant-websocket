@@ -9,7 +9,6 @@ import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
@@ -20,7 +19,6 @@ import {
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { editorRules } from './editorRules';
 import { trimEventType } from './editorSave';
 
@@ -102,8 +100,6 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         followFields(['eventType'], editorRules);
 

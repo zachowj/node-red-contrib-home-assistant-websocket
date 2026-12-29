@@ -23,18 +23,6 @@ export function compareObjects(whole: any, subset: any) {
     return true;
 }
 
-export function compareVersion(required: string, current: string) {
-    required = required
-        .split('.')
-        .map((s) => s.padStart(5))
-        .join('.');
-    current = current
-        .split('.')
-        .map((s) => s.padStart(5))
-        .join('.');
-    return required <= current;
-}
-
 export function deepFind(p: string, o: any) {
     return p.split('.').reduce((a, v) => a[v], o);
 }

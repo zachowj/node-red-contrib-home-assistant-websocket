@@ -8,7 +8,7 @@ import {
     ValueIntegrationMode,
 } from '../const';
 import { element } from './element';
-import * as exposeNode from './exposenode';
+import * as integration from './integration';
 import { onFieldChange, showRowsWhen } from './node-red/fields';
 
 /**
@@ -27,7 +27,7 @@ export function setupEntityValueRows(): void {
             mode.value === ValueIntegrationMode.Listen ? '0' : '1';
     });
 
-    exposeNode.setupAvailableCompanionWarning(
+    integration.setupAvailableCompanionWarning(
         COMPANION_MIN_VERSION_INPUT_ENTITY,
     );
 }

@@ -3,10 +3,7 @@ import jQuery from 'jquery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EntityType } from '../../../src/const';
-import {
-    saveEntityType,
-    setEntityType,
-} from '../../../src/nodes/entity-config/editor/helpers';
+import { saveEntityType, setEntityType } from '../../../src/editor/entityType';
 
 const field = () =>
     document.getElementById('node-config-input-entityType') as HTMLInputElement;

@@ -9,12 +9,8 @@ vi.mock('../../../../src/editor/ha', () => ({
     NodeCategory: { HomeAssistant: 'home_assistant' },
     NodeColor: { Beta: '#77DD77' },
 }));
-vi.mock('../../../../src/editor/exposenode', () => ({ init: vi.fn() }));
 vi.mock('../../../../src/editor/socialbar', () => ({
     insertSocialBar: vi.fn(),
-}));
-vi.mock('../../../../src/nodes/entity-config/editor/helpers', () => ({
-    saveEntityType: vi.fn(),
 }));
 
 const SERVER_ID = 'server1';

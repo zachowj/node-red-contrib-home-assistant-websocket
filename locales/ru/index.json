@@ -191,7 +191,8 @@
       "results": "Результатов: __count__",
       "seconds": "секунды",
       "string": "строка",
-      "value": "Значение"
+      "value": "Значение",
+      "companionReleases": "Релизы Node-RED Companion"
     },
     "actionImport": {
       "done": "Импортировано. Куда попал каждый ключ:",
@@ -214,6 +215,15 @@
         "skipped": "Не импортировано"
       },
       "title": "Импорт из Home Assistant"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Прикладывайте диагностику, когда просите о помощи",
+      "entityConfigNoServer": "В конфигурации объекта этого узла нет сервера Home Assistant. Измените конфигурацию объекта и выберите сервер.",
+      "installationLink": "Инструкция по установке",
+      "noEntityConfig": "Выберите конфигурацию объекта для этого узла или создайте ее.",
+      "noServer": "Выберите сервер Home Assistant для этого узла.",
+      "notLoaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
+      "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию."
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "Значения «Доступно», отличные от <code>bool</code>/<code>true</code>, требуют <a href=\"__url__\">пользовательской интеграции Node-RED версии __version__ или новее</a>.",
       "beta_warning": "Бета-версия: конфигурация должна быть стабильной, и, надеемся, ошибок немного.<br />Нашли проблему? Напишите о ней в <a href=\"__issuesUrl__\">issues</a>. Есть вопросы или замечания? Напишите их <a href=\"__discussionUrl__\">здесь</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Прикладывайте диагностику, когда просите о помощи",
-        "entity_config_no_server": "В конфигурации объекта этого узла нет сервера Home Assistant. Измените конфигурацию объекта и выберите сервер.",
-        "installation_link": "Инструкция по установке",
-        "no_entity_config": "Выберите конфигурацию объекта для этого узла или создайте ее.",
-        "no_server": "Выберите сервер Home Assistant для этого узла.",
-        "not_loaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
-        "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию.",
-        "update_link": "Релизы Node-RED Companion"
-      },
       "migrations": {
         "adds_entity_config": "+ конфигурация объекта",
         "all_nodes_updated": "Узлы Home Assistant обновлены. Разверните, чтобы сохранить изменения.",

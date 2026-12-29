@@ -77,7 +77,37 @@ element of the tray that has that property. So:
   calls `haServer.followServer(handler)` after `ha.setup`.
 
 `ha.setup` leaves a config node's dialog alone: its editor follows its own
-server row.
+server row. An entity node has no server row: its server is its entity
+config's, and `ha.setup` sets that one the same way.
+
+### The companion integration
+
+`ha.setup` also does everything a tray has to do with the Node-RED Companion
+integration, so a node editor writes none of it. `integrationNodes`, in
+`src/editor/integration.ts`, lists the nodes that can't work without it, each
+with the oldest version it works with and, for an entity node, the type of its
+entity config.
+
+- A node in the table has `<ha-ws-integration-alert id="integrationAlert">` at
+  the top of its `editor.html`.
+- The "Expose as" row is `<ha-ws-expose-as>` around the label and the input.
+  For a node outside the table it shows only with the integration loaded. A
+  mode or type rule goes on a `<div>` around it.
+
+```html
+<div data-show-when="node-input-mode=listen">
+  <ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
+    <label
+      for="node-input-exposeAsEntityConfig"
+      data-i18n="ha-tag.label.expose_as"
+    ></label>
+    <input type="text" id="node-input-exposeAsEntityConfig" />
+  </ha-ws-expose-as>
+</div>
+```
+
+An entity config added from the tray gets its type preset: the node's from the
+entity config row, `switch` from the "Expose as" row.
 
 Output properties go through `src/editor/output-properties-row.ts`:
 `setOutputProperties(id, this.outputProperties, [...])` in `oneditprepare`, with

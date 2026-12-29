@@ -77,6 +77,10 @@ export { HaAlert } from './components/HaAlert/HaAlert.js';
 export type { HelpBarLabels } from './components/HaHelpBar/HaHelpBar.js';
 export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
 
+// <ha-ws-integration-alert> and <ha-ws-expose-as>
+export { HaExposeAs } from './components/HaExposeAs/HaExposeAs.js';
+export { HaIntegrationAlert } from './components/HaIntegrationAlert/HaIntegrationAlert.js';
+
 // <ha-ws-device-fields>
 export type {
     DeviceCapability,

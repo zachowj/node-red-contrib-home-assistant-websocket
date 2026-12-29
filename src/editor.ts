@@ -11,8 +11,8 @@ import {
     updateLabels,
     updateServices,
 } from './editor/data';
-import { updateIntegration } from './editor/exposenode';
 import { registerHaDataSource } from './editor/haDataSource';
+import { updateIntegration } from './editor/integration';
 import { updateIssues } from './editor/issues';
 import { keepTypedCharactersFromShortcuts } from './editor/keyboard';
 import { printToDebugPanel } from './editor/print-to-debug';

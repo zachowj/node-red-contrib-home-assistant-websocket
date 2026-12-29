@@ -191,7 +191,8 @@
       "results": "Ergebnisse: __count__",
       "seconds": "Sekunden",
       "string": "string",
-      "value": "Wert"
+      "value": "Wert",
+      "companionReleases": "Node-RED-Companion-Releases"
     },
     "actionImport": {
       "done": "Importiert. Wohin die einzelnen Schlüssel übernommen wurden:",
@@ -214,6 +215,15 @@
         "skipped": "Nicht importiert"
       },
       "title": "Aus Home Assistant importieren"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Bei Hilfeanfragen Diagnosedaten beifügen",
+      "entityConfigNoServer": "Die Entitätskonfiguration dieses Nodes hat keinen Home-Assistant-Server. Bearbeiten Sie die Entitätskonfiguration und wählen Sie einen Server.",
+      "installationLink": "Installationsschritte",
+      "noEntityConfig": "Wählen Sie eine Entitätskonfiguration für diesen Node oder erstellen Sie eine.",
+      "noServer": "Wählen Sie einen Home-Assistant-Server für diesen Node.",
+      "notLoaded": "Die Integration Node-RED Companion ist in Home Assistant nicht geladen. Prüfen Sie, ob sie installiert und unter Einstellungen → Geräte & Dienste hinzugefügt ist, und starten Sie dann Home Assistant neu.",
+      "outdated": "Dieser Node benötigt Node-RED Companion ab Version __minVersion__; Home Assistant hat __currentVersion__. Aktualisieren Sie die Integration."
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "Andere Einstellungen für „Verfügbar“ als <code>bool</code>/<code>true</code> erfordern die <a href=\"__url__\">benutzerdefinierte Node-RED-Integration ab Version __version__</a>.",
       "beta_warning": "Beta-Version: Die Konfiguration sollte stabil sein und hoffentlich nicht zu viele Fehler enthalten.<br />Fehler gefunden? Melden Sie ihn unter <a href=\"__issuesUrl__\">Issues</a>. Fragen oder Anmerkungen? Schreiben Sie sie <a href=\"__discussionUrl__\">hier</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Bei Hilfeanfragen Diagnosedaten beifügen",
-        "entity_config_no_server": "Die Entitätskonfiguration dieses Nodes hat keinen Home-Assistant-Server. Bearbeiten Sie die Entitätskonfiguration und wählen Sie einen Server.",
-        "installation_link": "Installationsschritte",
-        "no_entity_config": "Wählen Sie eine Entitätskonfiguration für diesen Node oder erstellen Sie eine.",
-        "no_server": "Wählen Sie einen Home-Assistant-Server für diesen Node.",
-        "not_loaded": "Die Integration Node-RED Companion ist in Home Assistant nicht geladen. Prüfen Sie, ob sie installiert und unter Einstellungen → Geräte & Dienste hinzugefügt ist, und starten Sie dann Home Assistant neu.",
-        "outdated": "Dieser Node benötigt Node-RED Companion ab Version __minVersion__; Home Assistant hat __currentVersion__. Aktualisieren Sie die Integration.",
-        "update_link": "Node-RED-Companion-Releases"
-      },
       "migrations": {
         "adds_entity_config": "+ Entitätskonfiguration",
         "all_nodes_updated": "Die Home-Assistant-Nodes wurden aktualisiert. Zum Speichern der Änderungen übernehmen (deploy).",

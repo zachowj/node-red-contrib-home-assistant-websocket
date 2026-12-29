@@ -22,6 +22,8 @@ const labels: { [serverId: string]: HassLabel[] } = {};
 const services: { [serverId: string]: HassServices } = {};
 const entityRegistry: { [serverId: string]: SlimHassEntityRegistryEntry[] } =
     {};
+// Only of the servers whose companion integration is loaded
+const integrationVersion: { [serverId: string]: string } = {};
 
 interface Stores {
     areas: HassArea[];
@@ -29,6 +31,7 @@ interface Stores {
     entities: { [entity_id: string]: SlimHassEntity };
     entityRegistry: SlimHassEntityRegistryEntry[];
     floors: HassFloor[];
+    integrationVersion: string;
     labels: HassLabel[];
     services: HassServices;
 }
@@ -39,6 +42,7 @@ const stores: { [K in StoreKind]: { [serverId: string]: Stores[K] } } = {
     entities,
     entityRegistry,
     floors,
+    integrationVersion,
     labels,
     services,
 };
@@ -117,6 +121,12 @@ export function updateFloors(topic: string, data: HassFloor[]): void {
     const serverId = parseServerId(topic);
     floors[serverId] = data;
     changed(serverId, 'floors');
+}
+
+export function setIntegrationVersion(serverId: string, version?: string) {
+    if (version) integrationVersion[serverId] = version;
+    else delete integrationVersion[serverId];
+    changed(serverId, 'integrationVersion');
 }
 
 export function updateLabels(topic: string, data: HassLabel[]): void {

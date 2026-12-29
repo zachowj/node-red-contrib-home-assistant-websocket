@@ -191,7 +191,8 @@
       "results": "結果：__count__",
       "seconds": "秒",
       "string": "字串",
-      "value": "值"
+      "value": "值",
+      "companionReleases": "Node-RED Companion 版本發布"
     },
     "actionImport": {
       "done": "已匯入。各個鍵的去向：",
@@ -214,6 +215,15 @@
         "skipped": "未匯入"
       },
       "title": "從 Home Assistant 匯入"
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "尋求協助時請附上診斷資訊",
+      "entityConfigNoServer": "此節點的實體設定沒有 Home Assistant 伺服器。請編輯實體設定並選擇伺服器。",
+      "installationLink": "安裝步驟",
+      "noEntityConfig": "請為此節點選擇或建立實體設定。",
+      "noServer": "請為此節點選擇 Home Assistant 伺服器。",
+      "notLoaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
+      "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。"
     }
   },
   "home-assistant": {
@@ -374,16 +384,6 @@
     "ui": {
       "available_companion_alert": "<code>bool</code>/<code>true</code> 以外的「可用」設定需要 <a href=\"__url__\">Node-RED 自訂整合 __version__ 以上版本</a>。",
       "beta_warning": "測試版：設定應已穩定，希望錯誤不多。<br />發現問題？請回報到 <a href=\"__issuesUrl__\">issues</a>。有疑問或意見？請<a href=\"__discussionUrl__\">在此</a>發表。",
-      "integration_alert": {
-        "diagnostics_link": "尋求協助時請附上診斷資訊",
-        "entity_config_no_server": "此節點的實體設定沒有 Home Assistant 伺服器。請編輯實體設定並選擇伺服器。",
-        "installation_link": "安裝步驟",
-        "no_entity_config": "請為此節點選擇或建立實體設定。",
-        "no_server": "請為此節點選擇 Home Assistant 伺服器。",
-        "not_loaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
-        "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。",
-        "update_link": "Node-RED Companion 版本發布"
-      },
       "migrations": {
         "adds_entity_config": "+ 實體設定",
         "all_nodes_updated": "Home Assistant 節點已更新。請部署以儲存變更。",

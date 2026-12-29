@@ -13,7 +13,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import {
@@ -31,7 +30,6 @@ import {
 import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface PollStateEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -138,8 +136,6 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         const entity = element<HaEntitySelector>('node-input-entityId');
         const conditions = element<HaConditionsEditor>('poll-state-conditions');
         requireValue(entity);
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,
