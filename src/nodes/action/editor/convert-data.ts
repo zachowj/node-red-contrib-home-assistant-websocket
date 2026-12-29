@@ -41,11 +41,11 @@ export interface ConvertContext {
 /**
  * Why Data stays as it is. `parse`, `parseJsonata`: it isn't JSON, or isn't
  * JSONata. `notObject`: the expression isn't a plain object literal. `assigns`:
- * it assigns a variable, which another value may read. `nothing`: no key can
- * move.
+ * it assigns a variable, which another value may read. `template`: no key can
+ * move, and one that has a field holds a template. `nothing`: no key can move.
  */
 export type ConvertStop =
-    'parse' | 'parseJsonata' | 'notObject' | 'assigns' | 'nothing';
+    'parse' | 'parseJsonata' | 'notObject' | 'assigns' | 'template' | 'nothing';
 
 export type ConvertResult =
     | { ok: true; fields: FieldValue; data: string }
@@ -203,6 +203,7 @@ function movePairs(
 
 function toResult(
     moved: FieldValue,
+    data: Record<string, unknown>,
     context: ConvertContext,
     remainingData: () => string,
 ): ConvertResult {
@@ -212,7 +213,22 @@ function toResult(
               fields: { ...context.fields, ...moved },
               data: remainingData(),
           }
-        : { ok: false, reason: 'nothing' };
+        : { ok: false, reason: stopFor(data, context) };
+}
+
+/** Why none of the keys of `data` moved. */
+function stopFor(
+    data: Record<string, unknown>,
+    { schema, altTags }: ConvertContext,
+): ConvertStop {
+    const known = fieldsByName(schema);
+    const templated = Object.entries(data).some(
+        ([key, value]) =>
+            known.has(key) &&
+            !(value instanceof Expression) &&
+            isRendered(value, altTags),
+    );
+    return templated ? 'template' : 'nothing';
 }
 
 /**
@@ -232,7 +248,10 @@ export function convertData(
             split.join,
             context,
         );
-        return toResult(moved, context, () => rest);
+        const values = Object.fromEntries(
+            split.entries.map((e) => [e.key, e.value]),
+        );
+        return toResult(moved, values, context, () => rest);
     }
 
     let parsed: unknown;
@@ -243,7 +262,7 @@ export function convertData(
     }
     if (!isPlainObject(parsed)) return { ok: false, reason: 'nothing' };
     const { moved, left } = moveKeys(parsed, context);
-    return toResult(moved, context, () =>
+    return toResult(moved, parsed, context, () =>
         left.length
             ? JSON.stringify(
                   Object.fromEntries(left.map((key) => [key, parsed[key]])),

@@ -193,14 +193,29 @@ describe('convertData', () => {
         ['a date without a time for a date and time', 'datetime', '2026-03-04'],
         ['null', 'text', null],
         ['null for an object field', 'object', null],
-        ['a template', 'text', '{{ payload }}'],
-        ['a block template', 'text', '{% if x %}{% endif %}'],
-        ['a template inside an object', 'object', { a: '{{ x }}' }],
         ['a one-item list for a single-value quirk', 'chat_id', ['1']],
         ['a key that is no field', 'other', 1],
         ['a target key', 'entity_id', 'light.a'],
     ])('leaves %s in Data', (_, name, input) => {
         expect(convert({ [name]: input })).toEqual({
+            ok: false,
+            reason: 'nothing',
+        });
+    });
+
+    it.each([
+        ['a template', 'text', '{{ payload }}'],
+        ['a block template', 'text', '{% if x %}{% endif %}'],
+        ['a template inside an object', 'object', { a: '{{ x }}' }],
+    ])('says %s is what keeps it in Data', (_, name, input) => {
+        expect(convert({ [name]: input })).toEqual({
+            ok: false,
+            reason: 'template',
+        });
+    });
+
+    it('does not blame a template for a key that is no field', () => {
+        expect(convert({ other: '{{ x }}' })).toEqual({
             ok: false,
             reason: 'nothing',
         });
