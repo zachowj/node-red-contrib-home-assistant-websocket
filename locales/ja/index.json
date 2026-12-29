@@ -409,6 +409,12 @@
       },
       "step_value": "ステップ",
       "unit_of_measurement": "測定単位"
+    },
+    "helpBar": {
+      "lookingForHelp": "お困りですか？",
+      "documentation": "ドキュメント",
+      "discussions": "GitHub Discussions",
+      "discord": "Discordに参加"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "Home Assistantのデータがまだありません。サーバー設定をデプロイするか、接続を確認してください",
       "notifications": {
         "attention": "注意"
-      },
-      "text": {
-        "discord": "Discordに参加",
-        "discussions": "GitHub Discussions",
-        "documentation": "ドキュメント",
-        "looking_for_help": "お困りですか？"
       }
     },
     "conditions": {

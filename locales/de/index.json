@@ -409,6 +409,12 @@
       },
       "step_value": "Schrittweite",
       "unit_of_measurement": "Maßeinheit"
+    },
+    "helpBar": {
+      "lookingForHelp": "Hilfe?",
+      "documentation": "Dokumentation",
+      "discussions": "Diskussionen",
+      "discord": "Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "Noch keine Daten von Home Assistant: Serverkonfiguration übernehmen oder Verbindung prüfen",
       "notifications": {
         "attention": "Achtung"
-      },
-      "text": {
-        "discord": "Discord",
-        "discussions": "Diskussionen",
-        "documentation": "Dokumentation",
-        "looking_for_help": "Hilfe?"
       }
     },
     "conditions": {

@@ -20,7 +20,6 @@ import {
     validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { CalendarEventType } from './const';
 
@@ -98,8 +97,6 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
                 this.outputProperties,
                 ['calendarItem'],
             );
-
-            insertSocialBar('events-calendar');
         },
         oneditsave: function () {
             this.outputProperties = getOutputProperties(

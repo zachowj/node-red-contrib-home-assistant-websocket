@@ -15,7 +15,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 
 declare const RED: EditorRED;
@@ -166,8 +165,6 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
             'params',
             'triggerId',
         ]);
-
-        insertSocialBar('webhook');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('webhook-outputs');

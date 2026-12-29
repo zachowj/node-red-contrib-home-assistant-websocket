@@ -19,7 +19,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { SentenceMode, SentenceResponseType } from './const';
 import { editorRules } from './editorRules';
@@ -106,8 +105,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             TypedInputTypes.Results,
             TypedInputTypes.DeviceId,
         ]);
-
-        insertSocialBar('sentence');
     },
     oneditsave: function () {
         this.sentences = savedSentences(

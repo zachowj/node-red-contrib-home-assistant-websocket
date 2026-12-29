@@ -12,7 +12,6 @@ import { NodeType, TypedInputTypes } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
-import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
 import { editorRules } from './editorRules';
 
@@ -87,8 +86,6 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         followFields(['entityIdType'], editorRules);
-
-        insertSocialBar('get-history');
     },
 };
 

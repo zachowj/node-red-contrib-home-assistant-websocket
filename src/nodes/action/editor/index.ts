@@ -39,7 +39,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../../editor/output-properties-row';
-import { insertSocialBar } from '../../../editor/socialbar';
 import { OutputProperty } from '../../../editor/types';
 import {
     type ActionName,
@@ -448,8 +447,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             'results',
             'msg',
         ]);
-
-        insertSocialBar('action');
     },
     oneditsave: function () {
         this.action = element<HaActionSelector>('ha-action').value as string;

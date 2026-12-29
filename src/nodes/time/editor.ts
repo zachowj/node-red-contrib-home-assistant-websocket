@@ -20,7 +20,6 @@ import {
     validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 
@@ -137,8 +136,6 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
             'entity',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('time');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('time-outputs');

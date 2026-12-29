@@ -24,7 +24,6 @@ import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 
@@ -104,8 +103,6 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             'timeSinceChangedMs',
             'timedOut',
         ]);
-
-        insertSocialBar('wait-until');
     },
     oneditsave: function () {
         this.entities = getEntityTargets('entity-list');

@@ -37,7 +37,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
@@ -244,8 +243,6 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             'entityState',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('events-state');
     },
     oneditsave: function () {
         this.conditions = saveConditions('events-state-conditions');

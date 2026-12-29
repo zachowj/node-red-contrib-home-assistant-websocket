@@ -1,14 +1,8 @@
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
-
-export interface HelpBarLabels {
-    title: string;
-    documentation: string;
-    discussions: string;
-    discord: string;
-}
+import { t } from '../../utils/translate.js';
 
 const SITE =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/';
@@ -21,7 +15,7 @@ const DISCORD = 'https://discord.gg/QNdsZgNBnU';
  * top of an edit tray. Every link opens in a new tab.
  *
  * `page` is the node's documentation page, as in `node/<page>.html`; without it
- * the link goes to the documentation home. Shows nothing until it has `labels`.
+ * the link goes to the documentation home.
  *
  * Tag: `<ha-ws-help-bar>`
  */
@@ -55,11 +49,7 @@ export class HaHelpBar extends LitElement {
 
     @property() page?: string;
 
-    @property({ attribute: false }) labels?: HelpBarLabels;
-
     override render() {
-        const { labels } = this;
-        if (!labels) return nothing;
         const link = (href: string, text: string, title = text) =>
             html`<a
                 href=${href}
@@ -72,12 +62,12 @@ export class HaHelpBar extends LitElement {
             ? `${SITE}node/${this.page}.html`
             : SITE;
 
-        return html`<span>${labels.title}</span>${link(
+        return html`<span>${t('helpBar.lookingForHelp')}</span>${link(
                 documentation,
-                labels.documentation,
-            )}<span> / </span>${link(DISCUSSIONS, labels.discussions)}<span>
-                / </span
-            >${link(DISCORD, labels.discord, 'Discord')}`;
+                t('helpBar.documentation'),
+            )}<span> / </span
+            >${link(DISCUSSIONS, t('helpBar.discussions'))}<span> / </span
+            >${link(DISCORD, t('helpBar.discord'), 'Discord')}`;
     }
 }
 

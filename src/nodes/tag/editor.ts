@@ -16,7 +16,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
 import { savedList } from './editorSave';
@@ -100,8 +99,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             'eventData',
             'tagId',
         ]);
-
-        insertSocialBar('tag');
     },
     oneditsave: function () {
         this.tags = savedList(element<HaTagList>('tags').value);

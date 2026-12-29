@@ -76,7 +76,6 @@ export type { AlertType } from './components/HaAlert/HaAlert.js';
 export { HaAlert } from './components/HaAlert/HaAlert.js';
 
 // <ha-ws-help-bar>
-export type { HelpBarLabels } from './components/HaHelpBar/HaHelpBar.js';
 export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
 
 // <ha-ws-integration-alert> and <ha-ws-expose-as>

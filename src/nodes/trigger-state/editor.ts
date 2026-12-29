@@ -27,7 +27,6 @@ import {
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { bindPortMap } from '../../editor/node-red/fields';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 import {
     ComparatorPropertyType,
@@ -178,8 +177,6 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         outputs.value = this.customOutputs.map((row) => ({ ...row }));
         bindPortMap(outputs);
         setEntityTargets('entity-list', this.entities);
-
-        insertSocialBar('trigger-state');
     },
     oneditsave: function () {
         element<HTMLInputElement>('node-input-inputs').value = inputCount(

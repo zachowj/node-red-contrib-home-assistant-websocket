@@ -409,6 +409,12 @@
       },
       "step_value": "Step",
       "unit_of_measurement": "Unit of measurement"
+    },
+    "helpBar": {
+      "lookingForHelp": "Looking for help?",
+      "documentation": "Documentation",
+      "discussions": "Github Discussions",
+      "discord": "Join Discord"
     }
   },
   "home-assistant": {
@@ -587,12 +593,6 @@
       "no_data_locked": "No data from Home Assistant yet, so the fields below are locked to protect their saved values. Deploy the server config or check the connection.",
       "notifications": {
         "attention": "Attention"
-      },
-      "text": {
-        "discord": "Join Discord",
-        "discussions": "Github Discussions",
-        "documentation": "Documentation",
-        "looking_for_help": "Looking for help?"
       }
     },
     "conditions": {

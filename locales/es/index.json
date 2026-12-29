@@ -409,6 +409,12 @@
       },
       "step_value": "Paso",
       "unit_of_measurement": "Unidad de medida"
+    },
+    "helpBar": {
+      "lookingForHelp": "¿Ayuda?",
+      "documentation": "Documentación",
+      "discussions": "Debates",
+      "discord": "Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "Aún no hay datos de Home Assistant: instancie la configuración del servidor o compruebe la conexión",
       "notifications": {
         "attention": "Atención"
-      },
-      "text": {
-        "discord": "Discord",
-        "discussions": "Debates",
-        "documentation": "Documentación",
-        "looking_for_help": "¿Ayuda?"
       }
     },
     "conditions": {

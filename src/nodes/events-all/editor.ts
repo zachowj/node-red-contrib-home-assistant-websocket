@@ -17,7 +17,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 import { trimEventType } from './editorSave';
@@ -106,8 +105,6 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         setOutputProperties('events-all-outputs', this.outputProperties, [
             'eventData',
         ]);
-
-        insertSocialBar('events-all');
     },
     oneditsave: function () {
         const eventType = element<HTMLInputElement>('node-input-eventType');

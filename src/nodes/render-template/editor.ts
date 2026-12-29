@@ -9,7 +9,6 @@ import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 
 declare const RED: EditorRED;
@@ -59,8 +58,6 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
                 mode: 'ace/mode/text',
                 value: element<HTMLInputElement>('node-input-template').value,
             });
-
-            insertSocialBar('render-template');
         },
         oneditresize: function () {
             templateEditor?.resize();

@@ -9,9 +9,6 @@ vi.mock('../../../../src/editor/ha', () => ({
     NodeCategory: { HomeAssistant: 'home_assistant' },
     NodeColor: { Beta: '#77DD77' },
 }));
-vi.mock('../../../../src/editor/socialbar', () => ({
-    insertSocialBar: vi.fn(),
-}));
 
 const SERVER_ID = 'server1';
 const DEVICE_ID = 'device1';

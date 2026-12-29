@@ -9,7 +9,6 @@ import { NodeType, TypedInputTypes } from '../../const';
 import { dataValidator } from '../../editor/data-validator';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { insertSocialBar } from '../../editor/socialbar';
 
 interface FireEventEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -49,8 +48,6 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-
-        insertSocialBar('fire-event');
     },
 };
 

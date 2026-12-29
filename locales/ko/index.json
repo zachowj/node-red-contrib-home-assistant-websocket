@@ -409,6 +409,12 @@
       },
       "step_value": "단계",
       "unit_of_measurement": "측정 단위"
+    },
+    "helpBar": {
+      "lookingForHelp": "도움이 필요하신가요?",
+      "documentation": "문서",
+      "discussions": "GitHub Discussions",
+      "discord": "Discord 참여"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "아직 Home Assistant의 데이터가 없습니다. 서버 설정을 배포하거나 연결을 확인하세요",
       "notifications": {
         "attention": "주의"
-      },
-      "text": {
-        "discord": "Discord 참여",
-        "discussions": "GitHub Discussions",
-        "documentation": "문서",
-        "looking_for_help": "도움이 필요하신가요?"
       }
     },
     "conditions": {

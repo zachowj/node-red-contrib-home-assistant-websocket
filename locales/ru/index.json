@@ -409,6 +409,12 @@
       },
       "step_value": "Шаг",
       "unit_of_measurement": "Единица измерения"
+    },
+    "helpBar": {
+      "lookingForHelp": "Помощь?",
+      "documentation": "Документация",
+      "discussions": "GitHub Discussions",
+      "discord": "Наш Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "Данных из Home Assistant пока нет: разверните конфигурацию сервера или проверьте соединение",
       "notifications": {
         "attention": "Внимание"
-      },
-      "text": {
-        "discord": "Наш Discord",
-        "discussions": "GitHub Discussions",
-        "documentation": "Документация",
-        "looking_for_help": "Помощь?"
       }
     },
     "conditions": {

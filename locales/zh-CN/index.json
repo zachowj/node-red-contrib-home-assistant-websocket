@@ -409,6 +409,12 @@
       },
       "step_value": "步长",
       "unit_of_measurement": "计量单位"
+    },
+    "helpBar": {
+      "lookingForHelp": "需要帮助？",
+      "documentation": "文档",
+      "discussions": "Github Discussions",
+      "discord": "加入 Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "尚无来自 Home Assistant 的数据：请部署服务器配置或检查连接",
       "notifications": {
         "attention": "注意"
-      },
-      "text": {
-        "discord": "加入 Discord",
-        "discussions": "Github Discussions",
-        "documentation": "文档",
-        "looking_for_help": "需要帮助？"
       }
     },
     "conditions": {

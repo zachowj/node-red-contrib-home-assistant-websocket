@@ -15,7 +15,6 @@ import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
 import { element, findField } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
 import { Rule } from './types';
 
@@ -87,8 +86,6 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         element<HaRuleList>('conditions-list').value = this.rules;
-
-        insertSocialBar('get-entities');
     },
     oneditsave: function () {
         this.rules = element<HaRuleList>('conditions-list').value;

@@ -12,7 +12,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface UpdateConfigEditorNodeProperties extends HassNodeProperties {
@@ -56,8 +55,6 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
         }
 
         setOutputProperties('update-config-outputs', this.outputProperties);
-
-        insertSocialBar('update-config');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('update-config-outputs');

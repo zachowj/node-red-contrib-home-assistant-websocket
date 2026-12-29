@@ -409,6 +409,12 @@
       },
       "step_value": "Step",
       "unit_of_measurement": "Unit of measurement"
+    },
+    "helpBar": {
+      "lookingForHelp": "Looking for help?",
+      "documentation": "Documentation",
+      "discussions": "Github Discussions",
+      "discord": "Join Discord"
     }
   }
 }

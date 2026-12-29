@@ -11,7 +11,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 
 interface ButtonEditorNodeProperties extends EditorNodeProperties {
@@ -77,8 +76,6 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
             'entityState',
             'entityId',
         ]);
-
-        insertSocialBar('button');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('button-outputs');

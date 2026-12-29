@@ -409,6 +409,12 @@
       },
       "step_value": "Krok",
       "unit_of_measurement": "Jednotka merania"
+    },
+    "helpBar": {
+      "lookingForHelp": "Hľadáte pomoc?",
+      "documentation": "Dokumentácia",
+      "discussions": "Diskusie na Github",
+      "discord": "Pripojiť sa na Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "Z Home Assistant zatiaľ nie sú žiadne údaje: nasaďte konfiguráciu servera alebo skontrolujte pripojenie",
       "notifications": {
         "attention": "Pozor"
-      },
-      "text": {
-        "discord": "Pripojiť sa na Discord",
-        "discussions": "Diskusie na Github",
-        "documentation": "Dokumentácia",
-        "looking_for_help": "Hľadáte pomoc?"
       }
     },
     "conditions": {

@@ -409,6 +409,12 @@
       },
       "step_value": "間隔值",
       "unit_of_measurement": "測量單位"
+    },
+    "helpBar": {
+      "lookingForHelp": "需要協助嗎？",
+      "documentation": "說明文件",
+      "discussions": "GitHub Discussions",
+      "discord": "加入 Discord"
     }
   },
   "home-assistant": {
@@ -586,12 +592,6 @@
       "no_data": "尚無來自 Home Assistant 的資料：請部署伺服器設定或檢查連線",
       "notifications": {
         "attention": "注意"
-      },
-      "text": {
-        "discord": "加入 Discord",
-        "discussions": "GitHub Discussions",
-        "documentation": "說明文件",
-        "looking_for_help": "需要協助嗎？"
       }
     },
     "conditions": {

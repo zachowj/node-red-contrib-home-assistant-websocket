@@ -8,9 +8,6 @@ vi.mock('../../../../src/editor/ha', () => ({
     NodeCategory: { HomeAssistant: 'home_assistant' },
     NodeColor: { HaBlue: '#41BDF5' },
 }));
-vi.mock('../../../../src/editor/socialbar', () => ({
-    insertSocialBar: vi.fn(),
-}));
 vi.mock('../../../../src/editor/output-properties-row', () => ({
     getOutputProperties: () => [],
     setOutputProperties: vi.fn(),

@@ -34,7 +34,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from './output-properties-row';
-import { insertSocialBar } from './socialbar';
 import { HassNodeProperties, OutputProperty } from './types';
 import { inputsRule, sensorEditorRules } from './valueEntityRules';
 import { inputCount } from './valueEntitySave';
@@ -169,7 +168,6 @@ export function numberEntityEditor(
                 TypedInputTypes.Value,
                 TypedInputTypes.PreviousValue,
             ]);
-            insertSocialBar(nodeName(facts.type));
         },
         oneditsave: function () {
             setInputCount();
@@ -228,7 +226,6 @@ export function sensorEntityEditor(
             ];
             setOutputProperties(outputsId, this.outputProperties);
             followFields(['mode'], sensorEditorRules(outputsId));
-            insertSocialBar(nodeName(facts.type));
         },
         oneditsave: function () {
             setInputCount();

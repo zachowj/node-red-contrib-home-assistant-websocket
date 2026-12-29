@@ -1,5 +1,6 @@
 import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/HaExposeAs/HaExposeAs';
+import '@ha-websocket/editor-components/components/HaHelpBar/HaHelpBar';
 import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrationAlert';
 
 import { EditorNodeInstance, EditorRED } from 'node-red';

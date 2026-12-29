@@ -28,7 +28,6 @@ import {
     validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 
 interface PollStateEditorNodeProperties extends EditorNodeProperties {
@@ -146,8 +145,6 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
             'entityState',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('poll-state');
     },
     oneditsave: function () {
         this.conditions = saveConditions('poll-state-conditions');

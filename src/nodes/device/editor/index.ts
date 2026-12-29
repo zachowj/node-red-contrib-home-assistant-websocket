@@ -14,6 +14,7 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../../const';
+import { prependToTray } from '../../../editor/alert';
 import * as haData from '../../../editor/data';
 import { element, show } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
@@ -28,7 +29,6 @@ import {
     setOutputTypes,
     validateOutputProperties,
 } from '../../../editor/output-properties-row';
-import { insertSocialBar } from '../../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import * as haUtils from '../../../editor/utils';
 import {
@@ -517,14 +517,12 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             return extraTypes[type];
         };
 
-        document.getElementById('dialog-form')?.prepend(ha.betaWarning(1467));
+        prependToTray(ha.betaWarning(1467));
         setOutputProperties(
             'device-outputs',
             this.outputProperties,
             getExtraTypes(typeField.value as DeviceType),
         );
-
-        insertSocialBar('device');
 
         showType(typeField.value as DeviceType);
         restoreSavedConfig();

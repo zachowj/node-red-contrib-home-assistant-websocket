@@ -14,7 +14,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface SwitchEditorNodeProperties extends HassNodeProperties {
@@ -75,8 +74,6 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
         setOutputProperties('switch-outputs', this.outputProperties, [
             'entityState',
         ]);
-
-        insertSocialBar('switch');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('switch-outputs');

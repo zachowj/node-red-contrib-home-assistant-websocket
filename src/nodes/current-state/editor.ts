@@ -32,7 +32,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 
@@ -136,8 +135,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             'entityState',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('current-state');
     },
     oneditsave: function () {
         this.conditions = saveConditions('current-state-conditions');

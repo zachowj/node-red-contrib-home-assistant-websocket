@@ -17,7 +17,6 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
 import { editorRules } from './editorRules';
@@ -85,8 +84,6 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         followFields(['protocol', 'method'], editorRules);
 
         setOutputProperties('api-outputs', this.outputProperties, ['results']);
-
-        insertSocialBar('api');
     },
     oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
         this.outputProperties = getOutputProperties('api-outputs');

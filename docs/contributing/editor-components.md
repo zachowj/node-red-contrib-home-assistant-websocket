@@ -89,6 +89,13 @@ A host field's `search` is `createHostSearch()` from `src/editor/hostSearch.ts`:
 it asks for the Home Assistant instances on the network once per dialog, again
 after a failure.
 
+### The help bar
+
+A node's `editor.html` starts with `<ha-ws-help-bar page="...">`, `page` being
+its documentation page (`docs/node/<page>.md`). Config nodes have none. A banner
+added to the tray from code goes below it, through `prependToTray` or
+`prependAlert` in `src/editor/alert.ts`.
+
 ### The companion integration
 
 `ha.setup` also does everything a tray has to do with the Node-RED Companion
@@ -97,8 +104,8 @@ integration, so a node editor writes none of it. `integrationNodes`, in
 with the oldest version it works with and, for an entity node, the type of its
 entity config.
 
-- A node in the table has `<ha-ws-integration-alert id="integrationAlert">` at
-  the top of its `editor.html`.
+- A node in the table has `<ha-ws-integration-alert id="integrationAlert">`
+  below the help bar in its `editor.html`.
 - The "Expose as" row is `<ha-ws-expose-as>` around the label and the input.
   For a node outside the table it shows only with the integration loaded. A
   mode or type rule goes on a `<div>` around it.
@@ -142,8 +149,8 @@ and the locale key of its default name:
   Its output value types follow the mode.
 
 The module owns the defaults, the input count of each mode and the "Expose as"
-default. The palette name comes from the `<type>.node.name` locale key, and the
-help page is the type without `ha-`. `editor.html` stays one copy per node, with
+default. The palette name comes from the `<type>.node.name` locale key.
+`editor.html` stays one copy per node, with
 its type lists written out and `data-show-when="node-input-mode=set"` on each set
 mode row. Switch and button are ordinary editors.
 
