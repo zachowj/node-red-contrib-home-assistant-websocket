@@ -31,6 +31,10 @@ export const sensorModeDefaults = {
  * input. `exposenode` shows the expose-as row.
  */
 export function setupSensorModeRows(outputsId: string): void {
+    // A node saved at the current version can be without a mode, so no
+    // migration fills it in; Done saves what is selected here
+    const select = element<NRSelectField>('node-input-mode');
+    if (!select.value) select.value = ValueIntegrationMode.Set;
     showRowsWhen(
         '.ha-sensor-set-only',
         '#node-input-mode',
