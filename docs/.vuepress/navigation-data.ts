@@ -364,6 +364,7 @@ export const guideGroups: NavGroup[] = [
             { link: '/contributing/development' },
             { link: '/contributing/documentation' },
             { link: '/contributing/editor-components' },
+            { link: '/contributing/translations' },
         ],
     },
 ];
