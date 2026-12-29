@@ -334,3 +334,16 @@ test('the event row and its extra fields widen with the tray', async ({
         expect((await box(editor, selector)).width, selector).toBeLessThan(40);
     }
 });
+
+test('a failed trigger list says triggers', async ({ editor }) => {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({ json: { success: false, message: 'e2e failure' } }),
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-default');
+    await expect(
+        editor
+            .locator('.red-ui-notification')
+            .filter({ hasText: 'e2e failure' }),
+    ).toContainText('Failed to fetch triggers.');
+});

@@ -21,6 +21,6 @@ export async function getEventList(
     return fetchDeviceData<HassDeviceTriggers>(
         DeviceEndpoint.DeviceTriggers,
         { deviceId },
-        'ha-device.error.failed_to_fetch_actions',
+        'ha-device.error.failed_to_fetch_triggers',
     );
 }
