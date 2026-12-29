@@ -59,11 +59,13 @@ Shadow DOM changes how `play` functions query and type, because every component 
 
 **Finding a component.** Each component's doc comment, above its class in `src/components/<folder>/<file>.ts`, describes its properties, keys and events. Read it before using or changing the component, and update it with the code. Build new UI on these:
 
-- a list: `NREditableList`, or `HaStringList`, `HaEntityList` or `HaAttributeList` when the items are those (`NRRequiredList` is the base for a list of strings that can be `required`); a field form list with a control per row: `HaListField`, which wraps it
+- a list: `NREditableList`, or `HaStringList`, `HaEntityList` or `HaAttributeList` when the items are those (`NRRequiredList` is the base for a list of strings that can be `required`); `HaStateConstraintList` and `HaCustomOutputList` are trigger-state's, and the second wraps a list instead of extending it, to keep a port beside each item without it being in `value`; a field form list with a control per row: `HaListField`, which wraps it
 - a form row: `FormRow`, which gives every row `stacked` and `bare`
 - a dropdown, menu or popover: `NRSelect`, `NRMenu`, `AnchoredPopover`
 - a text input with suggestions: `NRCombobox`; its options list: `NRListbox`, the one component that renders into light DOM, because IDREFs do not cross shadow roots
 - a picker over registry data: `HaRegistrySelector`
+
+**Shared shapes** of node config, such as `Constraint` and its enums, come from `@ha-websocket/migrations`, runtime values included: this package is only ever bundled, so the rule that server files go through `src/helpers/migrate.ts` (ADR 0004) is off here.
 
 **One-node components.** A component that only one node uses may live here, such as `HaActionImportDialog`. It imports nothing from the node: what the node's pure modules do (parsing, asking about its form) is passed in as a `logic` property, whose interface the component declares and documents, and results go back as events. Its own strings are in the package's `locale.json`; labels the node's form shares are passed in already translated.
 

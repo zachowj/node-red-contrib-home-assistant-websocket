@@ -192,6 +192,8 @@
       "seconds": "Sekunden",
       "string": "string",
       "value": "Wert",
+      "comparatorLabel": "Vergleich",
+      "haStateBoolean": "Home-Assistant-Zustandsboolean",
       "companionReleases": "Node-RED-Companion-Releases"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "Nicht importiert"
       },
       "title": "Aus Home Assistant importieren"
+    },
+    "stateConstraintList": {
+      "target": "Ziel",
+      "targetEntity": "Zielentität",
+      "targetValue": {
+        "thisEntity": "diese Entität",
+        "entityId": "Entitäts-ID"
+      },
+      "propertyTypeLabel": "Eigenschafts­typ",
+      "propertyType": {
+        "current_state": "akt. Zustand",
+        "previous_state": "vorh. Zustand",
+        "property": "Eigenschaft"
+      }
+    },
+    "customOutputList": {
+      "message": "Nachricht",
+      "messageValue": "Nachrichtenwert",
+      "messageType": {
+        "default": "Standardnachricht",
+        "custom": "eigene Nachricht",
+        "payload": "eigene Payload"
+      },
+      "sendIf": "Senden, wenn",
+      "sendWhen": {
+        "always": "immer",
+        "current_state": "wenn Zustand",
+        "previous_state": "wenn vorheriger Zustand",
+        "property": "wenn Eigenschaft"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Bei Hilfeanfragen Diagnosedaten beifügen",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "Benutzerdefinierte Ausgabe __row__: „Home-Assistant-Zustandsboolean“ funktioniert nur mit „in“ und „nicht in“. Stellen Sie den Vergleichsoperator auf einen davon um."
     },
     "label": {
-      "comparator": "Vergleich",
-      "comparator_property_value_option": {
-        "always": "immer",
-        "if_prev_state": "wenn vorheriger Zustand",
-        "if_property": "wenn Eigenschaft",
-        "if_state": "wenn Zustand"
-      },
       "custom_outputs": "Benutzerdefinierte Ausgaben",
-      "ha_state_boolean": "Home-Assistant-Zustandsboolean",
-      "message": "Nachricht",
-      "message_value": "Nachrichtenwert",
-      "message_value_option": {
-        "custom": "eigene Nachricht",
-        "custom_payload": "eigene Payload",
-        "default": "Standardnachricht"
-      },
-      "property_type": "Eigenschafts­typ",
-      "send_if": "Senden, wenn",
-      "state_type": "Zustandstyp",
-      "target": "Ziel",
-      "target_entity": "Zielentität",
-      "target_type_option": {
-        "current_state": "akt. Zustand",
-        "previous_state": "vorh. Zustand",
-        "property": "Eigenschaft"
-      },
-      "target_value_option": {
-        "entity_id": "Entitäts-ID",
-        "this_entity": "diese Entität"
-      }
+      "state_type": "Zustandstyp"
     },
     "legacy": {
       "text": "Dieser Node ist veraltet: Er ist funktional vollständig und erhält nur noch Fehlerbehebungen, bleibt aber verfügbar und wird nicht entfernt. Verwenden Sie für neue Flows „Ereignisse: Zustand“.",

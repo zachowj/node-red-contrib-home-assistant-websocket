@@ -620,3 +620,19 @@ test('the outputs list ends where the Node-RED rows do', async ({ editor }) => {
         '#node-input-name',
     ]);
 });
+
+test('wires stay right when the outputs are edited again', async ({
+    editor,
+}) => {
+    await receiveData(editor);
+    await openNode(editor, wiredId);
+    await addOutput(editor).click();
+    await done(editor);
+
+    await openNode(editor, wiredId);
+    await handle(outputRows(editor).last()).press('Alt+ArrowUp');
+    await remove(outputRows(editor).first()).click();
+    await done(editor);
+
+    await expectOutputs(editor, ['b', '', 'c'], [wiresB, [], wiresC]);
+});

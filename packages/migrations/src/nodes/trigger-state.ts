@@ -1,5 +1,5 @@
 import { IdSelectorType } from '../common/const';
-import { ComparatorType, TypedInputTypes } from '../const';
+import { comparatorGroup, ComparatorType, TypedInputTypes } from '../const';
 
 export enum TargetType {
     ThisEntity = 'this_entity',
@@ -45,6 +45,10 @@ export interface CustomOutput {
     comparatorValue: string;
     comparatorValueDataType: TypedInputTypes;
 }
+
+/** Whether the comparator checks the value against a list. */
+export const isListComparator = (comparator: string) =>
+    comparatorGroup(comparator) === 'list';
 
 // State Type Boolean casts the state to true or false before it's compared
 const statePaths = ['new_state.state', 'old_state.state'];

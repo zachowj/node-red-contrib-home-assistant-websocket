@@ -192,6 +192,8 @@
       "seconds": "seconds",
       "string": "string",
       "value": "Value",
+      "comparatorLabel": "Comparator",
+      "haStateBoolean": "Home Assistant State Boolean",
       "companionReleases": "Node-RED Companion releases"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "Not imported"
       },
       "title": "Import from Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Target",
+      "targetEntity": "Target entity",
+      "targetValue": {
+        "thisEntity": "this entity",
+        "entityId": "entity id"
+      },
+      "propertyTypeLabel": "Property type",
+      "propertyType": {
+        "current_state": "current state",
+        "previous_state": "previous state",
+        "property": "property"
+      }
+    },
+    "customOutputList": {
+      "message": "Message",
+      "messageValue": "Message value",
+      "messageType": {
+        "default": "default message",
+        "custom": "custom message",
+        "payload": "custom payload"
+      },
+      "sendIf": "Send if",
+      "sendWhen": {
+        "always": "always",
+        "current_state": "if state",
+        "previous_state": "if previous state",
+        "property": "if property"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Include diagnostics when asking for help",

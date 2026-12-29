@@ -192,6 +192,8 @@
       "seconds": "segundos",
       "string": "texto",
       "value": "Valor",
+      "comparatorLabel": "Comparador",
+      "haStateBoolean": "Booleano de estado de Home Assistant",
       "companionReleases": "Versiones de Node-RED Companion"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "No importado"
       },
       "title": "Importar desde Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Objetivo",
+      "targetEntity": "Entidad objetivo",
+      "targetValue": {
+        "thisEntity": "esta entidad",
+        "entityId": "id de entidad"
+      },
+      "propertyTypeLabel": "Tipo de propiedad",
+      "propertyType": {
+        "current_state": "estado actual",
+        "previous_state": "estado anterior",
+        "property": "propiedad"
+      }
+    },
+    "customOutputList": {
+      "message": "Mensaje",
+      "messageValue": "Valor del mensaje",
+      "messageType": {
+        "default": "mensaje predeterminado",
+        "custom": "mensaje personalizado",
+        "payload": "payload personalizado"
+      },
+      "sendIf": "Enviar si",
+      "sendWhen": {
+        "always": "siempre",
+        "current_state": "si estado",
+        "previous_state": "si estado anterior",
+        "property": "si propiedad"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Incluya los diagnósticos al pedir ayuda",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "Salida personalizada __row__: «Booleano de estado de Home Assistant» solo funciona con «en» y «no en». Cambie el comparador a uno de ellos."
     },
     "label": {
-      "comparator": "Comparador",
-      "comparator_property_value_option": {
-        "always": "siempre",
-        "if_prev_state": "si estado anterior",
-        "if_property": "si propiedad",
-        "if_state": "si estado"
-      },
       "custom_outputs": "Salidas personalizadas",
-      "ha_state_boolean": "Booleano de estado de Home Assistant",
-      "message": "Mensaje",
-      "message_value": "Valor del mensaje",
-      "message_value_option": {
-        "custom": "mensaje personalizado",
-        "custom_payload": "payload personalizado",
-        "default": "mensaje predeterminado"
-      },
-      "property_type": "Tipo de propiedad",
-      "send_if": "Enviar si",
-      "state_type": "Tipo de estado",
-      "target": "Objetivo",
-      "target_entity": "Entidad objetivo",
-      "target_type_option": {
-        "current_state": "estado actual",
-        "previous_state": "estado anterior",
-        "property": "propiedad"
-      },
-      "target_value_option": {
-        "entity_id": "id de entidad",
-        "this_entity": "esta entidad"
-      }
+      "state_type": "Tipo de estado"
     },
     "legacy": {
       "text": "Este nodo es heredado: está completo en funciones y solo recibe correcciones de errores, pero sigue disponible y no se eliminará. Use «eventos: estado» en los flujos nuevos.",

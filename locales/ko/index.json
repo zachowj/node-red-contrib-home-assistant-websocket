@@ -192,6 +192,8 @@
       "seconds": "초",
       "string": "문자열",
       "value": "값",
+      "comparatorLabel": "비교 연산자",
+      "haStateBoolean": "Home Assistant 상태 불리언",
       "companionReleases": "Node-RED Companion 릴리스"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "가져오지 않음"
       },
       "title": "Home Assistant에서 가져오기"
+    },
+    "stateConstraintList": {
+      "target": "대상",
+      "targetEntity": "대상 구성요소",
+      "targetValue": {
+        "thisEntity": "이 구성요소",
+        "entityId": "구성요소 ID"
+      },
+      "propertyTypeLabel": "속성 유형",
+      "propertyType": {
+        "current_state": "현재 상태",
+        "previous_state": "이전 상태",
+        "property": "속성"
+      }
+    },
+    "customOutputList": {
+      "message": "메시지",
+      "messageValue": "메시지 값",
+      "messageType": {
+        "default": "기본 메시지",
+        "custom": "사용자 지정 메시지",
+        "payload": "사용자 지정 페이로드"
+      },
+      "sendIf": "보내는 조건",
+      "sendWhen": {
+        "always": "항상",
+        "current_state": "상태 조건",
+        "previous_state": "이전 상태 조건",
+        "property": "속성 조건"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "도움을 요청할 때 진단 정보를 포함하세요",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "사용자 지정 출력 __row__: 'Home Assistant 상태 불리언'은 '다음 중 하나'와 '다음 중 없음'에서만 작동합니다. 비교 연산자를 둘 중 하나로 바꾸세요."
     },
     "label": {
-      "comparator": "비교 연산자",
-      "comparator_property_value_option": {
-        "always": "항상",
-        "if_prev_state": "이전 상태 조건",
-        "if_property": "속성 조건",
-        "if_state": "상태 조건"
-      },
       "custom_outputs": "사용자 지정 출력",
-      "ha_state_boolean": "Home Assistant 상태 불리언",
-      "message": "메시지",
-      "message_value": "메시지 값",
-      "message_value_option": {
-        "custom": "사용자 지정 메시지",
-        "custom_payload": "사용자 지정 페이로드",
-        "default": "기본 메시지"
-      },
-      "property_type": "속성 유형",
-      "send_if": "보내는 조건",
-      "state_type": "상태 유형",
-      "target": "대상",
-      "target_entity": "대상 구성요소",
-      "target_type_option": {
-        "current_state": "현재 상태",
-        "previous_state": "이전 상태",
-        "property": "속성"
-      },
-      "target_value_option": {
-        "entity_id": "구성요소 ID",
-        "this_entity": "이 구성요소"
-      }
+      "state_type": "상태 유형"
     },
     "legacy": {
       "text": "이 노드는 레거시입니다. 기능은 완성되어 버그 수정만 하지만, 계속 사용할 수 있으며 제거되지 않습니다. 새 플로우에는 '이벤트: 상태'를 사용하세요.",

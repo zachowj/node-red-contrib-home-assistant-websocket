@@ -48,19 +48,6 @@ describe('output value types', () => {
     });
 });
 
-describe('trigger state value types', () => {
-    it('translate the Home Assistant State Boolean', async () => {
-        const { valueTypesFor } =
-            await import('../../../src/nodes/trigger-state/editor/options');
-
-        expect(valueTypesFor('includes')).toContainEqual({
-            value: 'habool',
-            label: 't(trigger-state.label.ha_state_boolean)',
-            hasValue: false,
-        });
-    });
-});
-
 describe('get entities rule operators', () => {
     it('are labelled from the locale files', async () => {
         const { setupRules } =

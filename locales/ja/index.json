@@ -192,6 +192,8 @@
       "seconds": "秒",
       "string": "文字列",
       "value": "値",
+      "comparatorLabel": "比較演算子",
+      "haStateBoolean": "Home Assistantの状態の真偽値",
       "companionReleases": "Node-RED Companionのリリース"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "読み込まれなかったもの"
       },
       "title": "Home Assistantから読み込み"
+    },
+    "stateConstraintList": {
+      "target": "対象",
+      "targetEntity": "対象エンティティ",
+      "targetValue": {
+        "thisEntity": "自身",
+        "entityId": "エンティティID"
+      },
+      "propertyTypeLabel": "プロパティの型",
+      "propertyType": {
+        "current_state": "現在の状態",
+        "previous_state": "以前の状態",
+        "property": "プロパティ"
+      }
+    },
+    "customOutputList": {
+      "message": "メッセージ",
+      "messageValue": "メッセージの値",
+      "messageType": {
+        "default": "デフォルトのメッセージ",
+        "custom": "カスタムメッセージ",
+        "payload": "カスタムペイロード"
+      },
+      "sendIf": "送信条件",
+      "sendWhen": {
+        "always": "常に",
+        "current_state": "状態が次の場合",
+        "previous_state": "以前の状態が次の場合",
+        "property": "プロパティが次の場合"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "助けを求めるときは診断情報を添付してください",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "カスタム出力 __row__: 「Home Assistantの状態の真偽値」は「のいずれか」と「のいずれでもない」でのみ使えます。比較演算子をどちらかに変更してください。"
     },
     "label": {
-      "comparator": "比較演算子",
-      "comparator_property_value_option": {
-        "always": "常に",
-        "if_prev_state": "以前の状態が次の場合",
-        "if_property": "プロパティが次の場合",
-        "if_state": "状態が次の場合"
-      },
       "custom_outputs": "カスタム出力",
-      "ha_state_boolean": "Home Assistantの状態の真偽値",
-      "message": "メッセージ",
-      "message_value": "メッセージの値",
-      "message_value_option": {
-        "custom": "カスタムメッセージ",
-        "custom_payload": "カスタムペイロード",
-        "default": "デフォルトのメッセージ"
-      },
-      "property_type": "プロパティの型",
-      "send_if": "送信条件",
-      "state_type": "状態の型",
-      "target": "対象",
-      "target_entity": "対象エンティティ",
-      "target_type_option": {
-        "current_state": "現在の状態",
-        "previous_state": "以前の状態",
-        "property": "プロパティ"
-      },
-      "target_value_option": {
-        "entity_id": "エンティティID",
-        "this_entity": "自身"
-      }
+      "state_type": "状態の型"
     },
     "legacy": {
       "text": "このノードはレガシーです。機能は完成しており不具合修正のみ行いますが、引き続き利用でき、削除されることはありません。新しいフローには「イベント: 状態」を使用してください。",

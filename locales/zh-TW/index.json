@@ -192,6 +192,8 @@
       "seconds": "秒",
       "string": "字串",
       "value": "值",
+      "comparatorLabel": "比較運算子",
+      "haStateBoolean": "Home Assistant 狀態布林",
       "companionReleases": "Node-RED Companion 版本發布"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "未匯入"
       },
       "title": "從 Home Assistant 匯入"
+    },
+    "stateConstraintList": {
+      "target": "目標",
+      "targetEntity": "目標實體",
+      "targetValue": {
+        "thisEntity": "此實體",
+        "entityId": "實體 ID"
+      },
+      "propertyTypeLabel": "屬性類型",
+      "propertyType": {
+        "current_state": "目前狀態",
+        "previous_state": "先前狀態",
+        "property": "屬性"
+      }
+    },
+    "customOutputList": {
+      "message": "訊息",
+      "messageValue": "訊息值",
+      "messageType": {
+        "default": "預設訊息",
+        "custom": "自訂訊息",
+        "payload": "自訂 payload"
+      },
+      "sendIf": "傳送條件",
+      "sendWhen": {
+        "always": "一律",
+        "current_state": "如果狀態",
+        "previous_state": "如果先前狀態",
+        "property": "如果屬性"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "尋求協助時請附上診斷資訊",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "自訂輸出 __row__：「Home Assistant 狀態布林」僅適用於「屬於」和「不屬於」。請將比較運算子改為其中之一。"
     },
     "label": {
-      "comparator": "比較運算子",
-      "comparator_property_value_option": {
-        "always": "一律",
-        "if_prev_state": "如果先前狀態",
-        "if_property": "如果屬性",
-        "if_state": "如果狀態"
-      },
       "custom_outputs": "自訂輸出",
-      "ha_state_boolean": "Home Assistant 狀態布林",
-      "message": "訊息",
-      "message_value": "訊息值",
-      "message_value_option": {
-        "custom": "自訂訊息",
-        "custom_payload": "自訂 payload",
-        "default": "預設訊息"
-      },
-      "property_type": "屬性類型",
-      "send_if": "傳送條件",
-      "state_type": "狀態類型",
-      "target": "目標",
-      "target_entity": "目標實體",
-      "target_type_option": {
-        "current_state": "目前狀態",
-        "previous_state": "先前狀態",
-        "property": "屬性"
-      },
-      "target_value_option": {
-        "entity_id": "實體 ID",
-        "this_entity": "此實體"
-      }
+      "state_type": "狀態類型"
     },
     "legacy": {
       "text": "這是舊版節點：功能已完備，僅修正錯誤，但仍可使用且不會移除。新流程請使用「事件：狀態」。",

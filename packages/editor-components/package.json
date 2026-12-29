@@ -26,6 +26,9 @@
       "field-values": [
         "./src/utils/field-values.ts"
       ],
+      "state-comparisons": [
+        "./src/utils/state-comparisons.ts"
+      ],
       "components/*": [
         "./src/components/*"
       ]
@@ -46,6 +49,7 @@
     "./open-dialog": "./src/utils/open-dialog.ts",
     "./integration": "./src/utils/integration.ts",
     "./object-id": "./src/utils/object-id.ts",
+    "./state-comparisons": "./src/utils/state-comparisons.ts",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",
     "./mustache-tags": "./src/utils/mustache-tags.ts",
@@ -60,6 +64,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@ha-websocket/migrations": "workspace:*",
     "@lit-labs/virtualizer": "^2.1.1",
     "lit": "^3.3.3",
     "sortablejs": "^1.15.7"

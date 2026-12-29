@@ -192,6 +192,8 @@
       "seconds": "秒",
       "string": "字符串",
       "value": "值",
+      "comparatorLabel": "比较符",
+      "haStateBoolean": "Home Assistant 状态布尔值",
       "companionReleases": "Node-RED Companion 发布版本"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "未导入"
       },
       "title": "从 Home Assistant 导入"
+    },
+    "stateConstraintList": {
+      "target": "目标",
+      "targetEntity": "目标实体",
+      "targetValue": {
+        "thisEntity": "本实体",
+        "entityId": "实体id"
+      },
+      "propertyTypeLabel": "属性类型",
+      "propertyType": {
+        "current_state": "当前状态",
+        "previous_state": "之前的状态",
+        "property": "属性"
+      }
+    },
+    "customOutputList": {
+      "message": "消息",
+      "messageValue": "消息值",
+      "messageType": {
+        "default": "默认消息",
+        "custom": "自定义消息",
+        "payload": "自定义负载"
+      },
+      "sendIf": "发送条件",
+      "sendWhen": {
+        "always": "始终",
+        "current_state": "如果状态",
+        "previous_state": "如果先前状态",
+        "property": "如果属性"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "寻求帮助时请附上诊断信息",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "自定义输出 __row__：Home Assistant 状态布尔值仅适用于“在”和“不在”。请将比较符切换为其中之一。"
     },
     "label": {
-      "comparator": "比较符",
-      "comparator_property_value_option": {
-        "always": "始终",
-        "if_prev_state": "如果先前状态",
-        "if_property": "如果属性",
-        "if_state": "如果状态"
-      },
       "custom_outputs": "自定义输出",
-      "ha_state_boolean": "Home Assistant 状态布尔值",
-      "message": "消息",
-      "message_value": "消息值",
-      "message_value_option": {
-        "custom": "自定义消息",
-        "custom_payload": "自定义负载",
-        "default": "默认消息"
-      },
-      "property_type": "属性类型",
-      "send_if": "发送条件",
-      "state_type": "状态类型",
-      "target": "目标",
-      "target_entity": "目标实体",
-      "target_type_option": {
-        "current_state": "当前状态",
-        "previous_state": "之前的状态",
-        "property": "属性"
-      },
-      "target_value_option": {
-        "entity_id": "实体id",
-        "this_entity": "本实体"
-      }
+      "state_type": "状态类型"
     },
     "legacy": {
       "text": "此节点为旧版节点：功能已完备，仅修复错误，但会继续提供，不会移除。新流程请使用“事件：状态”。",

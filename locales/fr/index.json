@@ -192,6 +192,8 @@
       "seconds": "secondes",
       "string": "chaîne",
       "value": "Valeur",
+      "comparatorLabel": "Comparateur",
+      "haStateBoolean": "Booléen d'état Home Assistant",
       "companionReleases": "Versions de Node-RED Companion"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "Non importé"
       },
       "title": "Importer depuis Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Cible",
+      "targetEntity": "Entité cible",
+      "targetValue": {
+        "thisEntity": "cette entité",
+        "entityId": "id d'entité"
+      },
+      "propertyTypeLabel": "Type de propriété",
+      "propertyType": {
+        "current_state": "état actuel",
+        "previous_state": "état précédent",
+        "property": "propriété"
+      }
+    },
+    "customOutputList": {
+      "message": "Message",
+      "messageValue": "Valeur du message",
+      "messageType": {
+        "default": "message par défaut",
+        "custom": "message personnalisé",
+        "payload": "payload personnalisée"
+      },
+      "sendIf": "Envoyer si",
+      "sendWhen": {
+        "always": "toujours",
+        "current_state": "si état",
+        "previous_state": "si état précédent",
+        "property": "si propriété"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Joignez les diagnostics quand vous demandez de l'aide",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "Sortie personnalisée __row__ : « Booléen d'état Home Assistant » fonctionne uniquement avec « dans » et « pas dans ». Choisissez l'un de ces comparateurs."
     },
     "label": {
-      "comparator": "Comparateur",
-      "comparator_property_value_option": {
-        "always": "toujours",
-        "if_prev_state": "si état précédent",
-        "if_property": "si propriété",
-        "if_state": "si état"
-      },
       "custom_outputs": "Sorties personnalisées",
-      "ha_state_boolean": "Booléen d'état Home Assistant",
-      "message": "Message",
-      "message_value": "Valeur du message",
-      "message_value_option": {
-        "custom": "message personnalisé",
-        "custom_payload": "payload personnalisée",
-        "default": "message par défaut"
-      },
-      "property_type": "Type de propriété",
-      "send_if": "Envoyer si",
-      "state_type": "Type d'état",
-      "target": "Cible",
-      "target_entity": "Entité cible",
-      "target_type_option": {
-        "current_state": "état actuel",
-        "previous_state": "état précédent",
-        "property": "propriété"
-      },
-      "target_value_option": {
-        "entity_id": "id d'entité",
-        "this_entity": "cette entité"
-      }
+      "state_type": "Type d'état"
     },
     "legacy": {
       "text": "Ce noeud est obsolète : ses fonctions sont complètes et il ne reçoit que des correctifs, mais il reste disponible et ne sera pas supprimé. Utilisez « événements : état » pour les nouveaux flux.",

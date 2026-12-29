@@ -1,8 +1,12 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
+import '@ha-websocket/editor-components/components/HaCustomOutputList/HaCustomOutputList';
+import '@ha-websocket/editor-components/components/HaStateConstraintList/HaStateConstraintList';
 
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import type { HaCustomOutputList } from '@ha-websocket/editor-components/components/HaCustomOutputList/HaCustomOutputList';
+import type { HaStateConstraintList } from '@ha-websocket/editor-components/components/HaStateConstraintList/HaStateConstraintList';
+import { comparatorLabel } from '@ha-websocket/editor-components/state-comparisons';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
@@ -22,6 +26,7 @@ import {
 } from '../../editor/entity-targets-row';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import { bindPortMap } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
 import {
@@ -31,9 +36,7 @@ import {
     PropertyType,
     TargetType,
 } from './const';
-import { getConditions, setupConditions } from './editor/conditions';
-import { comparators } from './editor/options';
-import { getOutputs, type OutputRow, setupOutputs } from './editor/outputs';
+import { inputCount, savedConstraints, savedOutputs } from './editorSave';
 
 interface TriggerStateEditorNodeProperties extends HassNodeProperties {
     entities: WatchedEntitiesConfig;
@@ -73,13 +76,12 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
             return i18n('trigger-state.node.output.always');
         }
         const property = i18n(
-            `trigger-state.label.target_type_option.${co.comparatorPropertyType}`,
+            `editor-components.stateConstraintList.propertyType.${co.comparatorPropertyType}`,
         );
         // older rows store comparators that are no longer offered
-        const comparator = comparators.find(
-            ([type]) => type === co.comparatorType,
-        );
-        return `${property} ${comparator ? i18n(comparator[1]) : co.comparatorType} ${co.comparatorValue}`;
+        const comparator =
+            comparatorLabel(co.comparatorType) ?? co.comparatorType;
+        return `${property} ${comparator} ${co.comparatorValue}`;
     },
     icon: 'font-awesome/fa-map-signs',
     paletteLabel: () => i18n('trigger-state.node.name'),
@@ -170,30 +172,25 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const conditions =
-            element<NREditableList<Constraint>>('constraint-list');
-        const outputs = element<NREditableList<OutputRow>>('output-list');
-        setupConditions(conditions, this.constraints);
+        const conditions = element<HaStateConstraintList>('constraint-list');
+        const outputs = element<HaCustomOutputList>('output-list');
+        conditions.value = this.constraints.map((row) => ({ ...row }));
+        outputs.value = this.customOutputs.map((row) => ({ ...row }));
+        bindPortMap(outputs);
         setEntityTargets('entity-list', this.entities);
-
-        setupOutputs(outputs, this.customOutputs, (map) => {
-            element<HTMLInputElement>('node-input-outputs').value =
-                JSON.stringify(map);
-        });
 
         insertSocialBar('trigger-state');
     },
     oneditsave: function () {
-        element<HTMLInputElement>('node-input-inputs').value =
-            element<HTMLInputElement>('node-input-enableInput').checked
-                ? '1'
-                : '0';
-
-        this.constraints = getConditions(
-            element<NREditableList<Constraint>>('constraint-list'),
+        element<HTMLInputElement>('node-input-inputs').value = inputCount(
+            element<HTMLInputElement>('node-input-enableInput').checked,
         );
-        this.customOutputs = getOutputs(
-            element<NREditableList<OutputRow>>('output-list'),
+
+        this.constraints = savedConstraints(
+            element<HaStateConstraintList>('constraint-list').value,
+        );
+        this.customOutputs = savedOutputs(
+            element<HaCustomOutputList>('output-list').value,
         );
 
         this.entities = getEntityTargets('entity-list');

@@ -13,6 +13,10 @@ export default defineConfig([
     {
         rules: {
             'no-console': ['warn', { allow: ['warn', 'error'] }],
+            // The root's rule for server files, whose `src/**` matches here
+            // too: esbuild bundles this package, so it can take runtime
+            // values from the migrations package (ADR 0004).
+            '@typescript-eslint/no-restricted-imports': 'off',
             // Types and decorated classes are declared after use in this package.
             'no-use-before-define': 'off',
             '@typescript-eslint/no-unused-vars': [

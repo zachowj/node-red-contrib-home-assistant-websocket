@@ -192,6 +192,8 @@
       "seconds": "секунды",
       "string": "строка",
       "value": "Значение",
+      "comparatorLabel": "Оператор сравнения",
+      "haStateBoolean": "Логическое состояние Home Assistant",
       "companionReleases": "Релизы Node-RED Companion"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "Не импортировано"
       },
       "title": "Импорт из Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Цель",
+      "targetEntity": "Целевой объект",
+      "targetValue": {
+        "thisEntity": "этот объект",
+        "entityId": "id объекта"
+      },
+      "propertyTypeLabel": "Тип свойства",
+      "propertyType": {
+        "current_state": "текущее",
+        "previous_state": "предыдущее",
+        "property": "свойство"
+      }
+    },
+    "customOutputList": {
+      "message": "Сообщение",
+      "messageValue": "Значение сообщения",
+      "messageType": {
+        "default": "сообщение по умолчанию",
+        "custom": "свое сообщение",
+        "payload": "свой payload"
+      },
+      "sendIf": "Отправлять, если",
+      "sendWhen": {
+        "always": "всегда",
+        "current_state": "если состояние",
+        "previous_state": "если предыдущее состояние",
+        "property": "если свойство"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Прикладывайте диагностику, когда просите о помощи",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "Пользовательский вывод __row__: «Логическое состояние Home Assistant» работает только с «в списке» и «не в списке». Выберите один из этих операторов."
     },
     "label": {
-      "comparator": "Оператор сравнения",
-      "comparator_property_value_option": {
-        "always": "всегда",
-        "if_prev_state": "если предыдущее состояние",
-        "if_property": "если свойство",
-        "if_state": "если состояние"
-      },
       "custom_outputs": "Пользовательские выходы",
-      "ha_state_boolean": "Логическое состояние Home Assistant",
-      "message": "Сообщение",
-      "message_value": "Значение сообщения",
-      "message_value_option": {
-        "custom": "свое сообщение",
-        "custom_payload": "свой payload",
-        "default": "сообщение по умолчанию"
-      },
-      "property_type": "Тип свойства",
-      "send_if": "Отправлять, если",
-      "state_type": "Тип состояния",
-      "target": "Цель",
-      "target_entity": "Целевой объект",
-      "target_type_option": {
-        "current_state": "текущее",
-        "previous_state": "предыдущее",
-        "property": "свойство"
-      },
-      "target_value_option": {
-        "entity_id": "id объекта",
-        "this_entity": "этот объект"
-      }
+      "state_type": "Тип состояния"
     },
     "legacy": {
       "text": "Это устаревший узел: его функциональность завершена, исправляются только ошибки, но он остается доступным и не будет удален. Для новых потоков используйте «события: состояние».",

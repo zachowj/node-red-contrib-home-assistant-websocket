@@ -192,6 +192,8 @@
       "seconds": "sekundy",
       "string": "reťazec",
       "value": "Hodnota",
+      "comparatorLabel": "Porovnávač",
+      "haStateBoolean": "Boolean stav Home Assistant",
       "companionReleases": "Vydania Node-RED Companion"
     },
     "actionImport": {
@@ -215,6 +217,36 @@
         "skipped": "Neimportované"
       },
       "title": "Importovať z Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Cieľ",
+      "targetEntity": "Cieľová entita",
+      "targetValue": {
+        "thisEntity": "táto entita",
+        "entityId": "ID entity"
+      },
+      "propertyTypeLabel": "Typ vlastnosti",
+      "propertyType": {
+        "current_state": "aktuálny stav",
+        "previous_state": "predchádzajúci stav",
+        "property": "vlastnosť"
+      }
+    },
+    "customOutputList": {
+      "message": "Správa",
+      "messageValue": "Hodnota správy",
+      "messageType": {
+        "default": "predvolená správa",
+        "custom": "vlastná správa",
+        "payload": "vlastný payload"
+      },
+      "sendIf": "Odoslať, ak",
+      "sendWhen": {
+        "always": "vždy",
+        "current_state": "ak stav",
+        "previous_state": "ak predchádzajúci stav",
+        "property": "ak vlastnosť"
+      }
     },
     "integrationAlert": {
       "diagnosticsLink": "Pri žiadosti o pomoc priložte diagnostiku",
@@ -1153,36 +1185,8 @@
       "habool_comparator_output": "Vlastný výstup __row__: Boolean stav Home Assistant funguje iba s „v“ a „nie je v“. Prepnite porovnávač na jeden z nich."
     },
     "label": {
-      "comparator": "Porovnávač",
-      "comparator_property_value_option": {
-        "always": "vždy",
-        "if_prev_state": "ak predchádzajúci stav",
-        "if_property": "ak vlastnosť",
-        "if_state": "ak stav"
-      },
       "custom_outputs": "Vlastné výstupy",
-      "ha_state_boolean": "Boolean stav Home Assistant",
-      "message": "Správa",
-      "message_value": "Hodnota správy",
-      "message_value_option": {
-        "custom": "vlastná správa",
-        "custom_payload": "vlastný payload",
-        "default": "predvolená správa"
-      },
-      "property_type": "Typ vlastnosti",
-      "send_if": "Odoslať, ak",
-      "state_type": "Typ stavu",
-      "target": "Cieľ",
-      "target_entity": "Cieľová entita",
-      "target_type_option": {
-        "current_state": "aktuálny stav",
-        "previous_state": "predchádzajúci stav",
-        "property": "vlastnosť"
-      },
-      "target_value_option": {
-        "entity_id": "ID entity",
-        "this_entity": "táto entita"
-      }
+      "state_type": "Typ stavu"
     },
     "legacy": {
       "text": "Toto je starší uzol: je funkčne úplný a dostáva iba opravy chýb, ale zostáva dostupný a nebude odstránený. Pre nové toky použite udalosti: stav.",

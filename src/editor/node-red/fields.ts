@@ -131,3 +131,18 @@ export function followFields<Values>(
     });
     apply();
 }
+
+/**
+ * Keeps the outputs field on the port map of `list`, now and on each change:
+ * not only on Done, as the Appearance tab's port labels read it too.
+ */
+export function bindPortMap(
+    list: HTMLElement & { portMap: Record<number, number> },
+): void {
+    const write = () => {
+        const field = control('outputs') as HTMLInputElement;
+        field.value = JSON.stringify(list.portMap);
+    };
+    list.addEventListener('change', write);
+    write();
+}

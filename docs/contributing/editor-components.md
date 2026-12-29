@@ -313,6 +313,10 @@ In an e2e test, find it with `libDialog(page, title)`.
   in a function in `editorSave.ts`. Declare `item-label`
   (`data-i18n="[item-label]..."`) when a row's control isn't named by the list's
   label, and `required` on a string or entity list that must have a value.
+- trigger-state's conditions are `<ha-ws-state-constraint-list>` and its
+  custom outputs `<ha-ws-custom-output-list>`. The second has a `portMap`:
+  `bindPortMap` from the wrapper folder keeps the node's outputs field on it,
+  so wires stay with their output.
 - Any other list is `<ha-ws-editable-list>`. Write its `renderItem` with `html`
   from `@ha-websocket/editor-components/template`, and call `requestUpdate()` on
   the list when something else it reads changes.

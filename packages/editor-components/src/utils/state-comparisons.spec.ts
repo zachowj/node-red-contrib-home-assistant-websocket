@@ -1,22 +1,46 @@
-import { describe, expect, it, vi } from 'vitest';
+import { ComparatorType, TypedInputTypes } from '@ha-websocket/migrations';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import {
+    comparatorLabel,
     valueTypeFor,
     valueTypesFor,
-} from '../../../../src/nodes/trigger-state/editor/options';
+} from './state-comparisons.js';
 
-// the module translates its labels as it loads
-vi.hoisted(() => {
-    Object.assign(globalThis, { RED: { _: (id: string) => id } });
+// every translation reads as its key
+beforeEach(() => {
+    vi.stubGlobal('window', { RED: { _: (id: string) => id } });
 });
+afterEach(() => {
+    vi.unstubAllGlobals();
+});
+
+const key = (name: string) =>
+    `node-red-contrib-home-assistant-websocket/all:editor-components.${name}`;
 
 const names = (comparator: ComparatorType) =>
     valueTypesFor(comparator).map((type) =>
         typeof type === 'string' ? type : type.value,
     );
 
-describe('trigger-state value types', () => {
+describe('state comparisons', () => {
+    it('translates the Home Assistant State Boolean', () => {
+        const haBoolean = valueTypesFor(ComparatorType.Includes).at(-1);
+
+        expect(haBoolean).toMatchObject({ value: 'habool', hasValue: false });
+        expect((haBoolean as { label: string }).label).toBe(
+            key('common.haStateBoolean'),
+        );
+    });
+
+    it('names the comparators it offers, and no others', () => {
+        expect(comparatorLabel(ComparatorType.Is)).toBe(
+            key('common.comparator.is'),
+        );
+        expect(comparatorLabel(ComparatorType.IsGreaterThanOrEqual)).toBe('>=');
+        expect(comparatorLabel('cont')).toBeUndefined();
+    });
+
     it.each([ComparatorType.Is, ComparatorType.IsNot])(
         'offers no habool with %s',
         (comparator) => {

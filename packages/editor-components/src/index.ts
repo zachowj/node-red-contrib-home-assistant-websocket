@@ -196,6 +196,11 @@ export { HaAttributeList } from './components/HaAttributeList/HaAttributeList.js
 export { HaEntityList } from './components/HaEntityList/HaEntityList.js';
 export { HaStringList } from './components/HaStringList/HaStringList.js';
 
+// <ha-ws-state-constraint-list> and -custom-output-list
+export { HaCustomOutputList } from './components/HaCustomOutputList/HaCustomOutputList.js';
+export { HaStateConstraintList } from './components/HaStateConstraintList/HaStateConstraintList.js';
+export type { Constraint, CustomOutput } from '@ha-websocket/migrations';
+
 // <ha-ws-output-properties>
 export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';
