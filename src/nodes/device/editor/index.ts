@@ -51,6 +51,9 @@ function getDevice(type: string) {
 
 type DeviceEvent = HassDeviceTrigger | HassDeviceAction;
 
+// A load shorter than this shows no spinner, so the tray doesn't flicker
+const SPINNER_DELAY_MS = 200;
+
 // The open tray's event, set while its extra fields are loaded
 let loadedEvent: DeviceEvent | undefined;
 
@@ -191,6 +194,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         device.value = this.device;
         const eventSelect = element<NRSelectField>('event');
         const eventIcon = element('ha-device-event-icon');
+        const spinner = element('ha-device-event-spinner');
         const extraFields = element<HaDeviceFields>('ha-device-fields');
         extraFields.labels = {
             hours: i18n('editor-components.common.hours'),
@@ -215,6 +219,28 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         let events: DeviceEvent[] = [];
         loadedEvent = undefined;
 
+        // The spinner follows the newest load of events or capabilities
+        let newestLoad = 0;
+        let spinnerTimer: number | undefined;
+        const stopSpinner = () => {
+            newestLoad++;
+            window.clearTimeout(spinnerTimer);
+            show(spinner, false);
+        };
+        const withSpinner = async (load: () => Promise<void>) => {
+            stopSpinner();
+            const current = newestLoad;
+            spinnerTimer = window.setTimeout(
+                () => show(spinner, true),
+                SPINNER_DELAY_MS,
+            );
+            try {
+                await load();
+            } finally {
+                if (current === newestLoad) stopSpinner();
+            }
+        };
+
         // Node-RED doesn't await oneditprepare and fires `change` on every
         // input as soon as it returns, so everything below that has to see
         // those events is set up before anything is awaited.
@@ -227,7 +253,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
 
             if (serverId === SERVER_ADD) return;
 
-            updateEvents(device.value as string);
+            withSpinner(() => updateEvents(device.value as string));
         });
         // read after init, which selects the default server for a new node
         currentServerId = serverField.value;
@@ -260,18 +286,18 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         };
 
         device.addEventListener('value-changed', (event) => {
-            updateEvents(
-                (event as CustomEvent<{ value: string }>).detail.value,
-            );
+            const { value } = (event as CustomEvent<{ value: string }>).detail;
+            withSpinner(() => updateEvents(value));
         });
 
         eventSelect.addEventListener('change', () => {
             const selected = events[Number(eventSelect.value)];
             updateEventIcon(selected);
-            if (selected) updateCapabilities(selected);
+            if (selected) withSpinner(() => updateCapabilities(selected));
         });
 
         const resetElements = () => {
+            stopSpinner();
             eventsRequest++;
             capabilitiesRequest++;
             clearEventSelect();
@@ -293,7 +319,7 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             event = getDevice(type);
             resetElements();
             if (deviceId) {
-                updateEvents(deviceId);
+                withSpinner(() => updateEvents(deviceId));
             }
             if (untouched) {
                 setOutputProperties(
@@ -422,7 +448,9 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             resetElements();
             if (!currentServerId || currentServerId === SERVER_ADD) return;
 
-            await updateEvents(this.device, this.event, this.capabilities);
+            await withSpinner(() =>
+                updateEvents(this.device, this.event, this.capabilities),
+            );
         };
 
         const localizeDeviceEvent = (
