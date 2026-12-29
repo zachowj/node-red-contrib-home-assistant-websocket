@@ -85,6 +85,10 @@ is its entity config's, and `ha.setup` sets that one the same way.
 only from that node's dialog, for a validator that Node-RED runs on every config
 node while one of them is open.
 
+A host field's `search` is `createHostSearch()` from `src/editor/hostSearch.ts`:
+it asks for the Home Assistant instances on the network once per dialog, again
+after a failure.
+
 ### The companion integration
 
 `ha.setup` also does everything a tray has to do with the Node-RED Companion

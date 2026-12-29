@@ -8,23 +8,21 @@ import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 
 import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import type { NRCombobox } from '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
-import type { ListboxItem } from '@ha-websocket/editor-components/components/NRListbox/NRListbox';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { SelectorType } from '../../common/const';
 import { NodeType } from '../../const';
-import { element } from '../../editor/element';
+import { element, findConfigField } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
+import { createHostSearch } from '../../editor/hostSearch';
 import { i18nPlain } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
-import { adminGet } from '../../editor/node-red/requests';
+import { followFields } from '../../editor/node-red/fields';
 import { notifyText } from '../../editor/notify';
-import { formatDate } from '../../helpers/date';
-import { normalizeBaseUrl } from '../../helpers/url';
-import { isNodeRedEnvVar } from '../../helpers/utils';
 import { Credentials } from '../../homeAssistant/index';
 import { DateTimeFormatOptions } from '../../types/DateTimeFormatOptions';
+import { editorRules, isAddonUrl } from './editorRules';
+import { hasBaseUrlFormat, hostToSave, savedFlags } from './editorSave';
 
 declare const RED: EditorRED;
 
@@ -68,9 +66,7 @@ const ConfigServerEditor: EditorNodeDef<
         heartbeatInterval: {
             value: 30,
             validate: function (v: string) {
-                const heartbeat = document.querySelector<HTMLInputElement>(
-                    '#node-config-input-heartbeat',
-                );
+                const heartbeat = findConfigField('heartbeat', this.id);
                 return (
                     !heartbeat?.checked ||
                     (RED.validators.number()(v) && Number(v) >= 10)
@@ -98,22 +94,8 @@ const ConfigServerEditor: EditorNodeDef<
     },
     oneditprepare: function () {
         ha.setup(this);
-        const hostInput = element<NRCombobox>('node-config-input-host');
-        let hostSuggestions: Promise<ListboxItem[]> | undefined;
-        hostInput.search = async (query) => {
-            // past the browser's cache
-            hostSuggestions ??= adminGet<ListboxItem[]>(
-                'homeassistant/discover',
-                { _: Date.now() },
-            ).catch((error: unknown) => {
-                hostSuggestions = undefined;
-                throw error;
-            });
-            const normalizedQuery = query.toLowerCase();
-            return (await hostSuggestions).filter(({ label, value }) =>
-                `${label} ${value}`.toLowerCase().includes(normalizedQuery),
-            );
-        };
+        const host = element<NRCombobox>('node-config-input-host');
+        host.search = createHostSearch();
 
         if (this.rejectUnauthorizedCerts === false) {
             element<HTMLInputElement>('accept_unauthorized_certs').checked =
@@ -121,90 +103,39 @@ const ConfigServerEditor: EditorNodeDef<
         }
 
         // Still need to check if host is hassio url for backward compatibility
-        const addonBaseUrls = [
-            'http://hassio/homeassistant',
-            'http://supervisor/core',
-        ];
-        if (addonBaseUrls.includes(hostInput.value)) {
+        if (isAddonUrl(host.value)) {
             element<HTMLInputElement>('node-config-input-addon').checked = true;
         }
 
-        const timeFormats = element(
-            'node-config-input-statusTimeFormat',
-        ).querySelectorAll('option');
-        onFieldChange<HTMLSelectElement>(
-            '#node-config-input-statusHourCycle',
-            ({ value }) => {
-                const options: DateTimeFormatOptions = {
-                    hour: 'numeric',
-                    minute: 'numeric',
-                };
-                if (value && value !== 'default') {
-                    options.hourCycle =
-                        value as DateTimeFormatOptions['hourCycle'];
-                }
-                // each format adds to the one before it
-                for (const option of timeFormats) {
-                    switch (option.value) {
-                        case 'h:m:s':
-                            options.second = 'numeric';
-                            break;
-                        case 'h:m:s.ms':
-                            options.second = 'numeric';
-                            options.fractionalSecondDigits = 3;
-                            break;
-                        default:
-                            break;
-                    }
-                    option.textContent = formatDate({
-                        date: new Date(2022, 1, 1, 3, 4, 5, 6),
-                        options,
-                    });
-                }
-            },
-            { immediate: true },
-        );
+        followFields(['statusHourCycle'], editorRules);
 
         element<HaStringList>('ha-boolean-list').value = [
             ...(this.ha_boolean || []),
         ];
-        element('node-config-dialog-edit-form').classList.add(
-            'ha-config-server-editor',
-        );
     },
     oneditsave: function () {
         const addon = element<HTMLInputElement>(
             'node-config-input-addon',
         ).checked;
         const host = element<NRCombobox>('node-config-input-host');
-        const hostname = normalizeBaseUrl(host.value);
-        // Save the normalized base URL, a trailing slash breaks the connection
-        if (hostname) {
-            host.value = hostname;
-        }
+        const hostname = hostToSave(host.value);
+        host.value = hostname;
         this.ha_boolean = element<HaStringList>('ha-boolean-list').value;
 
-        if (addon) {
-            this.addon = true;
-            this.rejectUnauthorizedCerts = true;
-        } else {
-            const parser = document.createElement('a');
-            parser.href = hostname;
-
-            if (hostname !== parser.origin && !isNodeRedEnvVar(hostname)) {
-                notifyText(
-                    i18nPlain('config-server.error.invalid_base_url_format', {
-                        url: hostname,
-                    }),
-                );
-            }
-
-            // Save the inverse of the checkbox
-            this.rejectUnauthorizedCerts = !element<HTMLInputElement>(
-                'accept_unauthorized_certs',
-            ).checked;
-            this.connectionDelay = false;
+        if (!addon && !hasBaseUrlFormat(hostname)) {
+            notifyText(
+                i18nPlain('config-server.error.invalid_base_url_format', {
+                    url: hostname,
+                }),
+            );
         }
+        Object.assign(
+            this,
+            savedFlags(
+                addon,
+                element<HTMLInputElement>('accept_unauthorized_certs').checked,
+            ),
+        );
     },
 };
 
