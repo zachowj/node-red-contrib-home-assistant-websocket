@@ -162,3 +162,48 @@ export function seedData() {
         },
     };
 }
+
+/**
+ * What the device node's admin routes answer for the seeded thermometer, keyed
+ * by route. `pnpm tray-shot --seeded` serves these; specs mock their own.
+ */
+export function seedDeviceRoutes() {
+    const trigger = (domain: string, type: string) => ({
+        device_id: 'device-thermometer',
+        domain,
+        platform: 'device',
+        type,
+    });
+    const action = (domain: string, type: string) => ({
+        device_id: 'device-thermometer',
+        domain,
+        entity_id: `${domain}.kitchen`,
+        type,
+    });
+
+    return {
+        deviceTriggers: [
+            trigger('sensor', 'temperature'),
+            trigger('zha', 'remote_press'),
+            trigger('light', 'turned_on'),
+        ],
+        deviceTriggerCapabilities: [
+            { name: 'above', type: 'float', description: { suffix: '°C' } },
+            { name: 'for', type: 'positive_time_period_dict' },
+        ],
+        deviceActions: [action('light', 'turn_on'), action('light', 'toggle')],
+        deviceActionCapabilities: [
+            { name: 'brightness_pct', type: 'integer', valueMax: 100 },
+            { name: 'flag', type: 'boolean' },
+            {
+                name: 'flash',
+                type: 'select',
+                options: [
+                    ['short', 'short'],
+                    ['long', 'long'],
+                ],
+            },
+            { name: 'note', type: 'string' },
+        ],
+    };
+}
