@@ -169,6 +169,38 @@ export const IconsAndTypeAhead: Story = {
     },
 };
 
+export const MixedIcons: Story = {
+    render: () => {
+        const items = [
+            {
+                value: 'with',
+                label: 'With an icon',
+                icon: '<svg viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="4"/></svg>',
+            },
+            { value: 'without', label: 'Without one' },
+        ];
+        return html`<ha-ws-listbox
+                label="Aligned"
+                align-icons
+                .items=${items}
+                style="width: 260px;"
+            ></ha-ws-listbox>
+            <ha-ws-listbox
+                label="Not aligned"
+                .items=${items}
+                style="width: 260px;"
+            ></ha-ws-listbox>`;
+    },
+    play: async ({ canvasElement }) => {
+        const [aligned, plain] =
+            canvasElement.querySelectorAll('ha-ws-listbox');
+        const iconBoxes = (el: Element) =>
+            el.querySelectorAll('[role="option"] .nrwc-icon');
+        await waitFor(() => expect(iconBoxes(aligned)).toHaveLength(2));
+        await waitFor(() => expect(iconBoxes(plain)).toHaveLength(1));
+    },
+};
+
 export const MultiSelectWithDescriptions: Story = {
     render: () => html`
         <ha-ws-listbox

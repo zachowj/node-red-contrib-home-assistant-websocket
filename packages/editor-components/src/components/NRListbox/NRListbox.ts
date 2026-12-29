@@ -4,7 +4,12 @@ import { property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
-import { ICON_STYLES, renderIcon } from '../../utils/icons.js';
+import {
+    ICON_STYLES,
+    isSvgIcon,
+    renderIcon,
+    renderIconSpace,
+} from '../../utils/icons.js';
 
 export interface ListboxItem {
     value: string;
@@ -129,6 +134,7 @@ export class NRListbox extends LitElement {
         const before = this._activeIndex;
         const active = this._items[before]?.value;
         this._items = items;
+        this._hasIcons = items.some((item) => isSvgIcon(item.icon));
         this._activeIndex = this._enabledIndexOf(active);
         this._activeMoved =
             this._activeIndex >= 0 && this._activeIndex !== before;
@@ -150,12 +156,15 @@ export class NRListbox extends LitElement {
     @property({ type: Number, attribute: 'row-height' }) rowHeight = 28;
     /** Put descriptions under the labels; needs a `rowHeight` for two lines. */
     @property({ type: Boolean, attribute: 'two-line' }) twoLine = false;
+    /** In a list with icons, keep their room on the rows without one. */
+    @property({ type: Boolean, attribute: 'align-icons' }) alignIcons = false;
 
     @state() private _activeIndex = -1;
     // the rows the virtualizer currently has in the DOM
     @state() private _range = { first: 0, last: -1 };
     private _items: ListboxItem[] = [];
     private _activeMoved = false;
+    private _hasIcons = false;
     private _refocus = false;
     private _revealFrame = 0;
     private _focusFrame = 0;
@@ -501,8 +510,13 @@ export class NRListbox extends LitElement {
             ?data-active=${active}
             @click=${() => this._select(index)}
         >
-            ${item.icon ? renderIcon(item.icon) : nothing}${this._renderText(item)}
+            ${this._renderIcon(item.icon)}${this._renderText(item)}
         </div>`;
+    }
+
+    private _renderIcon(icon: string | undefined) {
+        if (isSvgIcon(icon)) return renderIcon(icon);
+        return this.alignIcons && this._hasIcons ? renderIconSpace() : nothing;
     }
 
     private _isSelected(item: ListboxItem): boolean {

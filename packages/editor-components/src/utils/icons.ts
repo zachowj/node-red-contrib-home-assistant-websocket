@@ -21,6 +21,11 @@ export function renderIcon(icon: string | undefined) {
     >`;
 }
 
+/** An empty icon box, to line a text up with ones that have an icon. */
+export function renderIconSpace() {
+    return html`<span class="nrwc-icon" aria-hidden="true"></span>`;
+}
+
 export const ICON_STYLES = `
 .nrwc-icon {
     display: inline-flex;
@@ -33,4 +38,6 @@ export const ICON_STYLES = `
 /* a flex item, so it can overflow the box evenly */
 .nrwc-icon svg { display: block; flex: none; width: 13px; height: 13px; }
 .nrwc-icon svg.nr-type-icon { height: 18px; }
+/* a Home Assistant icon, drawn for a larger box than the glyphs */
+.nrwc-icon svg.ha-icon { width: 16px; height: 16px; fill: currentcolor; }
 `;

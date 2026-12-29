@@ -106,6 +106,44 @@ describe('ha-ws-select button', () => {
     });
 });
 
+describe('ha-ws-select button with show-label', () => {
+    it('shows the label beside the icon', async () => {
+        const { el } = await mount({
+            items: [{ value: 'num', label: 'number', icon: '<svg></svg>' }],
+            value: 'num',
+            showLabel: true,
+        });
+        expect(button(el).querySelector('svg')).not.toBeNull();
+        const label = button(el).querySelector<HTMLElement>('.text')!;
+        expect(label.textContent?.trim()).toBe('number');
+        expect(label.getBoundingClientRect().width).toBeGreaterThan(1);
+    });
+});
+
+describe('ha-ws-select list icons', () => {
+    it.each([true, false])(
+        'aligns a row without an icon only with show-label: %s',
+        async (showLabel) => {
+            const { el } = await mount({
+                items: [
+                    { value: 'a', label: 'With', icon: '<svg></svg>' },
+                    { value: 'b', label: 'Without' },
+                ],
+                value: 'a',
+                showLabel,
+            });
+            await userEvent.click(button(el));
+            const rows = () => [
+                ...el.shadowRoot!.querySelectorAll('[role="option"]'),
+            ];
+            await expect.poll(() => rows().length).toBe(2);
+            expect(rows()[1].querySelector('.nrwc-icon') !== null).toBe(
+                showLabel,
+            );
+        },
+    );
+});
+
 describe('ha-ws-select opening', () => {
     it.each(['{Enter}', ' ', '{ArrowDown}', '{ArrowUp}'])(
         'opens with %j and focuses the selected option',

@@ -66,6 +66,41 @@ describe('ha-ws-listbox semantics', () => {
     });
 });
 
+describe('ha-ws-listbox icons', () => {
+    const textStart = (row: HTMLElement) => {
+        const range = document.createRange();
+        range.selectNode(
+            [...row.childNodes].find(
+                (node) =>
+                    node.nodeType === Node.TEXT_NODE &&
+                    node.textContent?.trim(),
+            )!,
+        );
+        return range.getBoundingClientRect().left;
+    };
+
+    async function textStarts(alignIcons: boolean) {
+        const el = await mount(
+            [
+                { value: 'a', label: 'With', icon: '<svg></svg>' },
+                { value: 'b', label: 'Without' },
+            ],
+            { alignIcons },
+        );
+        return options(el).map(textStart);
+    }
+
+    it('lines up a row without an icon with `alignIcons`', async () => {
+        const [withIcon, without] = await textStarts(true);
+        expect(without).toBe(withIcon);
+    });
+
+    it('does not indent a row without an icon by default', async () => {
+        const [withIcon, without] = await textStarts(false);
+        expect(without).toBeLessThan(withIcon);
+    });
+});
+
 describe('ha-ws-listbox hover text', () => {
     it('gives both lines of a two-line row in full', async () => {
         const el = await mount(

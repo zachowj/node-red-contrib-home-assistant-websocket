@@ -292,7 +292,7 @@ test('the event row and its extra fields widen with the tray', async ({
     const fields = '#ha-device-fields';
     const field = (name: string) => `${fields} [data-field="${name}"]`;
     await expect(editor.locator(field('note'))).toBeVisible();
-    await expect(editor.locator('#ha-device-event-icon svg')).toBeVisible();
+    await expect(editor.locator('#event button .nrwc-icon')).toBeVisible();
 
     const name = await box(editor, '#node-input-name input');
     const end = name.x + name.width;
@@ -301,7 +301,7 @@ test('the event row and its extra fields widen with the tray', async ({
         return control.x + control.width;
     };
     for (const selector of [
-        '#ha-device-event-icon',
+        '#event button',
         // the unit is inside this input
         `${field('above')} input`,
         `${field('for')} ha-ws-select`,
@@ -327,12 +327,57 @@ test('the event row and its extra fields widen with the tray', async ({
     }
     // what sits beside a control takes only its own room
     for (const selector of [
-        '#ha-device-event-icon',
         `${field('flag')} input`,
         `${field('above')} .suffix`,
     ]) {
         expect((await box(editor, selector)).width, selector).toBeLessThan(40);
     }
+});
+
+test('each event in the list has its domain icon', async ({ editor }) => {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({
+            json: {
+                success: true,
+                data: [
+                    temperature,
+                    // a domain that has no icon
+                    { ...temperature, domain: 'zha', type: 'remote_press' },
+                ],
+            },
+        }),
+    );
+    await editor.route('**/homeassistant/icons/**', (route) =>
+        route.fulfill({ json: { sensor: { _: { default: 'M0 0h24v24z' } } } }),
+    );
+    await openNode(editor, 'device-default');
+    const button = editor.locator('#event button');
+    await expect(button).toBeEnabled();
+    // the selected event keeps its name beside its icon
+    await expect(button.locator('path[d="M0 0h24v24z"]')).toBeVisible();
+    await expect(button.locator('.text')).toHaveText('temperature');
+    await expect(button.locator('.text')).toBeVisible();
+    await expect(editor.locator('#ha-device-event-icon')).toHaveCount(0);
+
+    await button.click();
+    const options = editor.locator('#event [role="option"]');
+    await expect(options).toHaveText(['temperature', 'remote_press']);
+    await expect(options.nth(0).locator('path[d="M0 0h24v24z"]')).toBeVisible();
+    await expect(options.nth(1).locator('svg')).toHaveCount(0);
+    const textStarts = await options.evaluateAll((rows) =>
+        rows.map((row) => {
+            const range = document.createRange();
+            range.selectNode(
+                [...row.childNodes].find(
+                    (node) =>
+                        node.nodeType === Node.TEXT_NODE &&
+                        node.textContent?.trim(),
+                )!,
+            );
+            return range.getBoundingClientRect().left;
+        }),
+    );
+    expect(textStarts[1]).toBe(textStarts[0]);
 });
 
 test('a failed trigger list says triggers', async ({ editor }) => {

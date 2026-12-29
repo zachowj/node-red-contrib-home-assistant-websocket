@@ -8,16 +8,11 @@
     }
 }
 
-#ha-device-event-spinner,
-#ha-device-event-icon {
+#ha-device-event-spinner {
     // centred on the select's control
     display: flex;
     align-items: center;
     height: 34px;
     flex: none;
     margin-left: 6px;
-
-    &:empty {
-        display: none;
-    }
 }

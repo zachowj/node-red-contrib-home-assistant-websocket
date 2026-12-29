@@ -44,6 +44,7 @@ const meta: Meta = {
             arrowSide?: 'left' | 'right';
             hideArrow?: boolean;
             disabled?: boolean;
+            showLabel?: boolean;
             onValueChanged?: (value: string) => void;
         };
         return html`
@@ -54,6 +55,7 @@ const meta: Meta = {
                 arrow-side=${a.arrowSide ?? 'right'}
                 ?hide-arrow=${a.hideArrow}
                 ?disabled=${a.disabled}
+                ?show-label=${a.showLabel}
                 style="width: 200px;"
                 @value-changed=${(e: CustomEvent<{ value: string }>) => a.onValueChanged?.(e.detail.value)}
             ></ha-ws-select>
@@ -65,6 +67,7 @@ const meta: Meta = {
         arrowSide: { control: { type: 'radio' }, options: ['right', 'left'] },
         hideArrow: { control: 'boolean' },
         disabled: { control: 'boolean' },
+        showLabel: { control: 'boolean' },
     },
 };
 
@@ -130,6 +133,30 @@ export const WithSvgIcons: Story = {
             await expect(args.onValueChanged).toHaveBeenLastCalledWith('num');
             await waitFor(() => expect(shown(el).svg?.textContent).toBe('#'));
         });
+    },
+};
+
+export const WithShownLabel: Story = {
+    args: {
+        items: [
+            { label: 'number', value: 'num', icon: svgIconNum },
+            { label: 'no icon', value: 'none' },
+        ],
+        value: 'num',
+        showLabel: true,
+    },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = select(canvasElement);
+        await waitFor(() => expect(shown(el).svg).not.toBeNull());
+        const label = shadow(el, '.value .text');
+        await expect(label.textContent?.trim()).toBe('number');
+        await expect(label.getBoundingClientRect().width).toBeGreaterThan(1);
+
+        // the row without an icon keeps its room, so the texts line up
+        await userEvent.click(selectButton(el));
+        await waitFor(() =>
+            expect(shadowAll(el, '[role="option"] .nrwc-icon')).toHaveLength(2),
+        );
     },
 };
 
