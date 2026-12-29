@@ -14,6 +14,7 @@ const ids = (process.env.TRAY_SHOT ?? '').split(',').filter(Boolean);
 const seeded = process.env.TRAY_SHOT_SEEDED === '1';
 const dark = process.env.TRAY_SHOT_DARK === '1';
 const open = process.env.TRAY_SHOT_OPEN;
+const padding = 16;
 const outDir = path.resolve(__dirname, '../../test-results/tray-shots');
 
 test.describe('tray shot', () => {
@@ -57,7 +58,16 @@ test.describe('tray shot', () => {
                 // a popup can reach past the form, so take the whole page
                 await editor.screenshot({ path: file });
             } else {
-                await editor.locator(form).screenshot({ path: file });
+                // some room left and right, without changing the layout
+                const box = (await editor.locator(form).boundingBox())!;
+                await editor.screenshot({
+                    path: file,
+                    clip: {
+                        ...box,
+                        x: box.x - padding,
+                        width: box.width + padding * 2,
+                    },
+                });
             }
             console.log(file);
         });
