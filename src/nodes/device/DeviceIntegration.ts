@@ -3,12 +3,13 @@ import BidirectionalIntegration, {
     IntegrationMessage,
 } from '../../common/integration/BidrectionalIntegration';
 import { MessageType } from '../../common/integration/Integration';
-import { DeviceCapabilityType, TimeUnit } from '../../const';
+import { DeviceCapabilityType } from '../../const';
 import {
     HassDeviceCapability,
     HassDeviceTrigger,
 } from '../../types/home-assistant';
 import { DeviceNode } from '.';
+import { fixedValue } from './resolveCapabilities';
 
 interface DeviceIntegrationMessage extends IntegrationMessage {
     type: MessageType.DeviceTrigger;
@@ -38,16 +39,11 @@ export default class DeviceIntegration extends BidirectionalIntegration<DeviceNo
 
     #getCapabilitiesValue(cap: HassDeviceCapability) {
         switch (cap.type) {
-            case DeviceCapabilityType.PositiveTimePeriod: {
-                const unit = cap.unit || TimeUnit.Seconds;
-                return { [unit]: cap.value };
-            }
             case DeviceCapabilityType.Float:
             case DeviceCapabilityType.Number:
                 return Number(cap.value);
-            case DeviceCapabilityType.String:
             default:
-                return cap.value;
+                return fixedValue(cap);
         }
     }
 

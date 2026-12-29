@@ -2,10 +2,17 @@ import './HaDeviceFields.js';
 
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import { expect, fn } from 'storybook/test';
+import { expect, fn, waitFor } from 'storybook/test';
 
 import { deviceFieldLabels } from '../../test-helpers/device-fields.js';
-import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
+import {
+    host,
+    pick,
+    retype,
+    type SelectLike,
+    shadow,
+    shadowAll,
+} from '../../test-helpers/play.js';
 import type {
     DeviceCapability,
     DeviceField,
@@ -15,6 +22,7 @@ import type {
 interface Args {
     fields: DeviceField[];
     value: DeviceCapability[];
+    typed?: boolean;
     onChange: (value: DeviceCapability[]) => void;
 }
 
@@ -29,6 +37,7 @@ const meta: Meta<Args> = {
             .labels=${deviceFieldLabels}
             .fields=${args.fields}
             .value=${args.value}
+            .typed=${args.typed ?? false}
             @change=${(e: CustomEvent) => args.onChange(e.detail.value)}
         ></ha-ws-device-fields>`,
     // one row per field, and nothing changed by showing them
@@ -187,5 +196,92 @@ export const IntegerLimitsAndDefaults: Story = {
             level(10),
             period,
         ]);
+    },
+};
+
+// with `typed`, a button beside each fixed value picks another source
+export const Typed: Story = {
+    args: {
+        typed: true,
+        fields: [
+            { name: 'level', type: 'float' },
+            { name: 'count', type: 'integer', optional: true },
+            { name: 'note', type: 'string' },
+        ],
+    },
+    play: async ({ canvasElement, args, userEvent }) => {
+        const el = host(canvasElement, 'ha-ws-device-fields') as HaDeviceFields;
+        await el.updateComplete;
+        await expect(shadowAll(el, 'ha-ws-select.source')).toHaveLength(3);
+
+        await pick(
+            userEvent,
+            shadow<SelectLike>(el, '[data-field="note"] ha-ws-select.source'),
+            'msg',
+        );
+        await waitFor(() =>
+            expect(shadowAll(el, 'ha-ws-typed-input')).toHaveLength(1),
+        );
+        await expect(args.onChange).toHaveBeenLastCalledWith([
+            { name: 'note', type: 'string', value: '', valueType: 'msg' },
+        ]);
+    },
+};
+
+export const TypedStoredSources: Story = {
+    args: {
+        typed: true,
+        fields: [
+            { name: 'level', type: 'float' },
+            { name: 'note', type: 'string' },
+        ],
+        value: [
+            {
+                name: 'level',
+                type: 'float',
+                value: 'payload.level',
+                valueType: 'msg',
+            },
+            {
+                name: 'note',
+                type: 'string',
+                value: '$now()',
+                valueType: 'jsonata',
+            },
+        ],
+    },
+    play: async ({ canvasElement, args }) => {
+        const el = host(canvasElement, 'ha-ws-device-fields') as HaDeviceFields;
+        await el.updateComplete;
+        await expect(shadowAll(el, 'ha-ws-typed-input')).toHaveLength(2);
+        await expect(el.value).toEqual(args.value);
+        await expect(args.onChange).not.toHaveBeenCalled();
+    },
+};
+
+// a boolean, a select and a duration take a source too
+export const TypedOtherKinds: Story = {
+    args: {
+        typed: true,
+        fields: [
+            { name: 'flag', selector: { boolean: {} } },
+            { name: 'mode', selector: { select: { options: ['a', 'b'] } } },
+            { name: 'hold', selector: { duration: {} } },
+        ],
+        value: [
+            {
+                name: 'hold',
+                type: 'duration',
+                value: 'payload.hold',
+                valueType: 'msg',
+            },
+        ],
+    },
+    play: async ({ canvasElement, args }) => {
+        const el = host(canvasElement, 'ha-ws-device-fields') as HaDeviceFields;
+        await el.updateComplete;
+        await expect(shadowAll(el, 'ha-ws-select.source')).toHaveLength(2);
+        await expect(shadowAll(el, 'ha-ws-typed-input')).toHaveLength(1);
+        await expect(args.onChange).not.toHaveBeenCalled();
     },
 };

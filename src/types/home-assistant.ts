@@ -1,3 +1,4 @@
+import type { FieldSource } from '@ha-websocket/editor-components/field-schema';
 import {
     HassEntityState as HomeAssistantEntity,
     HassEntityStateAttributeBase,
@@ -83,11 +84,18 @@ export type HassIconsResponse = {
     resources: HassIcons;
 };
 
+/**
+ * Where an action's field reads its value: `value` is the stored value itself,
+ * and for any other the stored value names what to read.
+ */
+export type DeviceValueType = FieldSource;
+
 export interface HassDeviceCapability {
     name: string;
     type: DeviceCapabilityType;
     value: unknown;
     unit?: string;
+    valueType?: DeviceValueType;
 }
 export type HassDeviceCapabilities = HassDeviceCapability[];
 

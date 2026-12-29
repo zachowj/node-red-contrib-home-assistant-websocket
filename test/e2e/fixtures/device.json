@@ -8,7 +8,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 0,
     "deviceType": "trigger",
@@ -39,7 +39,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 1,
     "deviceType": "action",
@@ -64,7 +64,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 0,
     "deviceType": "trigger",
@@ -155,7 +155,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 0,
     "deviceType": "trigger",
@@ -180,7 +180,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 0,
     "deviceType": "trigger",
@@ -198,7 +198,7 @@
     "type": "ha-device",
     "z": "flow-device",
     "server": "e2e-server",
-    "version": 1,
+    "version": 2,
     "exposeAsEntityConfig": "",
     "inputs": 0,
     "deviceType": "trigger",
@@ -235,5 +235,64 @@
     "id": "device-event",
     "name": "event",
     "y": 360
+  },
+  {
+    "type": "ha-device",
+    "z": "flow-device",
+    "server": "e2e-server",
+    "version": 2,
+    "exposeAsEntityConfig": "",
+    "inputs": 1,
+    "deviceType": "action",
+    "device": "device-thermometer",
+    "event": {
+      "device_id": "device-thermometer",
+      "domain": "number",
+      "type": "set_value"
+    },
+    "capabilities": [
+      {
+        "name": "level",
+        "type": "float",
+        "value": "payload.level",
+        "valueType": "msg"
+      },
+      {
+        "name": "count",
+        "type": "integer",
+        "value": 3,
+        "valueType": "value"
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "value": "payload & \"!\"",
+        "valueType": "jsonata"
+      },
+      {
+        "name": "flag",
+        "type": "boolean",
+        "value": true,
+        "valueType": "value"
+      },
+      {
+        "name": "mode",
+        "type": "select",
+        "value": "mode",
+        "valueType": "flow"
+      },
+      {
+        "name": "hold",
+        "type": "duration",
+        "value": "HOLD",
+        "valueType": "env"
+      }
+    ],
+    "outputProperties": [],
+    "x": 200,
+    "wires": [[]],
+    "id": "device-action-typed",
+    "name": "typed action",
+    "y": 420
   }
 ]

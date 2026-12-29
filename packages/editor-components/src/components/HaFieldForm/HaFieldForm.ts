@@ -26,7 +26,6 @@ import { html as staticHtml, unsafeStatic } from 'lit/static-html.js';
 
 import { getHaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
-import { FA_ICONS } from '../../utils/fa-icons.js';
 import {
     colorTempUnit,
     fieldKind,
@@ -41,17 +40,14 @@ import {
     fieldProblems,
 } from '../../utils/field-problems.js';
 import {
-    DYNAMIC_SOURCES,
     entityConfig,
     type FieldDef,
     type FieldEntry,
     type FieldSection,
-    type FieldSource,
     fieldSupported,
     type FieldValue,
     FIXED_VALUE,
     hasIncludeCheckbox,
-    JSONATA,
     rangeText,
     sectionIsOpen,
     startingEntry,
@@ -60,6 +56,11 @@ import {
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
+import {
+    focusControl,
+    sourceItems,
+    sourceTypes,
+} from '../../utils/field-sources.js';
 import {
     acceptsString,
     constantConfig,
@@ -76,17 +77,6 @@ import {
 } from '../../utils/suggestions.js';
 import { t } from '../../utils/translate.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
-import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
-
-// env and jsonata are named like the typed input's types
-const SOURCE_LABELS: Record<FieldSource, string> = {
-    [FIXED_VALUE]: 'fieldForm.source.value',
-    msg: 'fieldForm.source.msg',
-    flow: 'fieldForm.source.flow',
-    global: 'fieldForm.source.global',
-    env: 'common.env',
-    [JSONATA]: 'common.jsonata',
-};
 
 /** What the user last had in a field, to bring back on a way back. */
 interface Remembered {
@@ -406,12 +396,8 @@ export class HaFieldForm extends LitElement {
     protected override updated(_changed: PropertyValues): void {
         this._reportProblems();
         if (!this._focusName) return;
-        const name = this._focusName;
+        focusControl(this.renderRoot, this._focusName);
         this._focusName = undefined;
-        const control = Array.from(
-            this.renderRoot.querySelectorAll<HTMLElement>('[data-control]'),
-        ).find((el) => el.dataset.control === name);
-        control?.focus();
     }
 
     private _findProblems(): FieldProblem[] {
@@ -767,21 +753,10 @@ export class HaFieldForm extends LitElement {
     }
 
     private _renderSourceButton(field: FieldDef) {
-        const items: NRSelectItem[] = [
-            {
-                value: FIXED_VALUE,
-                label: t(SOURCE_LABELS[FIXED_VALUE]),
-                icon: FA_ICONS.exchange,
-            },
-            ...DYNAMIC_SOURCES.map((source) => ({
-                value: source,
-                label: t(SOURCE_LABELS[source]),
-            })),
-        ];
         return html`<ha-ws-select
             hide-arrow
             .label=${`${field.label}: ${t('fieldForm.source.label')}`}
-            .items=${items}
+            .items=${sourceItems()}
             .value=${FIXED_VALUE}
             @value-changed=${(e: CustomEvent) =>
                 this._toSource(field, e.detail.value)}
@@ -789,27 +764,11 @@ export class HaFieldForm extends LitElement {
     }
 
     private _renderDynamic(field: FieldDef, entry: FieldEntry) {
-        const types: (string | TypedInputType)[] = [
-            ...(fieldKind(field.selector)
-                ? [
-                      {
-                          value: FIXED_VALUE,
-                          label: t(SOURCE_LABELS[FIXED_VALUE]),
-                          hasValue: false,
-                      },
-                  ]
-                : []),
-            'msg',
-            'flow',
-            'global',
-            'env',
-            JSONATA,
-        ];
         return html`<ha-ws-typed-input
             data-control=${field.name}
             style="flex: 1 1 0"
             .label=${field.label}
-            .types=${types}
+            .types=${sourceTypes(Boolean(fieldKind(field.selector)))}
             .type=${entry.type}
             .value=${String(entry.value ?? '')}
             @value-changed=${(e: CustomEvent) => {

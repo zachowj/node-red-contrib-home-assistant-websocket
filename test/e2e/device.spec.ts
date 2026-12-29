@@ -510,3 +510,78 @@ test('a load under 200 ms shows no spinner', async ({ editor }) => {
     await expect(editor.locator(spinner)).toBeVisible();
     release();
 });
+
+test('an action field takes a source and keeps it across reopen', async ({
+    editor,
+}) => {
+    const action = {
+        device_id: 'device-thermometer',
+        domain: 'number',
+        type: 'set_value',
+    };
+    await editor.route('**/homeassistant/deviceActions/**', (route) =>
+        route.fulfill({ json: { success: true, data: [action] } }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceActionCapabilities/**',
+        (route) =>
+            route.fulfill({
+                json: {
+                    success: true,
+                    data: [
+                        { name: 'level', type: 'float' },
+                        { name: 'count', type: 'integer', optional: false },
+                        { name: 'note', type: 'string' },
+                        { name: 'flag', type: 'boolean' },
+                        { name: 'mode', selector: { select: { options: [] } } },
+                        { name: 'hold', selector: { duration: {} } },
+                    ],
+                },
+            }),
+    );
+    // without the server's data the form is locked
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-action-typed');
+    const fields = editor.locator('#ha-device-fields');
+    const field = (name: string) => fields.locator(`[data-field="${name}"]`);
+    await expect(field('level').locator('input')).toHaveValue('payload.level');
+    const stored = await exportNode(editor, 'device-action-typed');
+    await done(editor);
+    expect(await exportNode(editor, 'device-action-typed')).toEqual(stored);
+
+    await openNode(editor, 'device-action-typed');
+    await pickOption(
+        editor,
+        '#ha-device-fields [data-field="count"] ha-ws-select.source',
+        'flow.',
+    );
+    // the typed input of the new source has the focus
+    await expect(field('count').locator('ha-ws-typed-input')).toBeFocused();
+    await field('count').locator('input').fill('counter');
+    await pickOption(
+        editor,
+        '#ha-device-fields [data-field="flag"] ha-ws-select.source',
+        'msg.',
+    );
+    await field('flag').locator('input').fill('flag');
+    await done(editor);
+    expect(
+        (await exportNode(editor, 'device-action-typed')).capabilities,
+    ).toContainEqual({
+        name: 'count',
+        type: 'integer',
+        value: 'counter',
+        valueType: 'flow',
+    });
+    expect(
+        (await exportNode(editor, 'device-action-typed')).capabilities,
+    ).toContainEqual({
+        name: 'flag',
+        type: 'boolean',
+        value: 'flag',
+        valueType: 'msg',
+    });
+
+    await openNode(editor, 'device-action-typed');
+    await expect(field('count').locator('input')).toHaveValue('counter');
+});
