@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
     box,
@@ -346,4 +346,117 @@ test('a failed trigger list says triggers', async ({ editor }) => {
             .locator('.red-ui-notification')
             .filter({ hasText: 'e2e failure' }),
     ).toContainText('Failed to fetch triggers.');
+});
+
+const spinner = '#ha-device-event-spinner';
+
+/** Answers the requests to a list only once `release` is called. */
+async function holdRoute(editor: Page, list: string, json: unknown) {
+    let release = () => {};
+    const released = new Promise<void>((resolve) => (release = resolve));
+    await editor.route(`**/homeassistant/${list}/**`, async (route) => {
+        await released;
+        await route.fulfill({ json });
+    });
+    return release;
+}
+
+const temperature = {
+    device_id: 'device-thermometer',
+    domain: 'sensor',
+    platform: 'device',
+    type: 'temperature',
+};
+
+test('a slow load shows a spinner until the capabilities arrive', async ({
+    editor,
+}) => {
+    const releaseEvents = await holdRoute(editor, 'deviceTriggers', {
+        success: true,
+        data: [temperature],
+    });
+    const releaseCapabilities = await holdRoute(
+        editor,
+        'deviceTriggerCapabilities',
+        { success: true, data: [{ name: 'threshold', type: 'float' }] },
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-default');
+    await expect(editor.locator(spinner)).toBeVisible();
+
+    releaseEvents();
+    await expect(editor.locator('#event button')).toBeEnabled();
+    await expect(editor.locator(spinner)).toBeVisible();
+
+    releaseCapabilities();
+    await expect(
+        editor.locator('#ha-device-fields [data-field="threshold"]'),
+    ).toBeVisible();
+    await expect(editor.locator(spinner)).toBeHidden();
+});
+
+for (const list of ['deviceTriggers', 'deviceTriggerCapabilities']) {
+    test(`the spinner goes when ${list} fails`, async ({ editor }) => {
+        await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+            route.fulfill({ json: { success: true, data: [temperature] } }),
+        );
+        const release = await holdRoute(editor, list, {
+            success: false,
+            message: 'e2e failure',
+        });
+        await seedCommsStores(editor);
+        await openNode(editor, 'device-default');
+        await expect(editor.locator(spinner)).toBeVisible();
+
+        release();
+        await expect(
+            editor
+                .locator('.red-ui-notification')
+                .filter({ hasText: 'e2e failure' }),
+        ).toBeVisible();
+        await expect(editor.locator(spinner)).toBeHidden();
+    });
+}
+
+test('a newer load replaces the spinner of the one before', async ({
+    editor,
+}) => {
+    await holdRoute(editor, 'deviceTriggers', { success: true, data: [] });
+    await editor.route('**/homeassistant/deviceActions/**', (route) =>
+        route.fulfill({ json: { success: true, data: [] } }),
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-default');
+    await expect(editor.locator(spinner)).toBeVisible();
+
+    // the trigger list is still loading
+    await pickOption(editor, '#node-input-deviceType', 'Action');
+    await expect(editor.locator(spinner)).toBeHidden();
+});
+
+test('a load under 200 ms shows no spinner', async ({ editor }) => {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({ json: { success: true, data: [temperature] } }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) => route.fulfill({ json: { success: true, data: [] } }),
+    );
+    await seedCommsStores(editor);
+    await editor.clock.install();
+    await openNode(editor, 'device-default');
+    await expect(editor.locator('#event button')).toBeEnabled();
+
+    // a new load, with the page's timers stopped
+    const release = await holdRoute(editor, 'deviceTriggerCapabilities', {
+        success: true,
+        data: [],
+    });
+    await editor.clock.pauseAt(Date.now() + 60_000);
+    await editor.locator('#event').dispatchEvent('change');
+    await editor.clock.runFor(199);
+    await expect(editor.locator(spinner)).toBeHidden();
+    await editor.clock.runFor(1);
+    await expect(editor.locator(spinner)).toBeVisible();
+    release();
 });
