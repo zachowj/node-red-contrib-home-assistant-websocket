@@ -18,6 +18,33 @@ const migrationsPackageMessage =
 const jqueryMessage =
     'Use the DOM, a lib component or a function of src/editor/node-red/ instead of jQuery.';
 
+const jqueryGlobals = ['$', 'jQuery'].map((name) => ({
+    name,
+    message: jqueryMessage,
+}));
+const jqueryPath = { name: 'jquery', message: jqueryMessage };
+// The types: JQuery, JQuery.TriggeredEvent, typeof jQuery...
+const jquerySyntax = {
+    selector:
+        ':matches(TSTypeReference, TSQualifiedName, TSTypeQuery, TSInterfaceHeritage) > Identifier[name=/^(jquery|\\$$)/i]',
+    message: jqueryMessage,
+};
+
+// A node editor only wires (agents/adr/0010)
+const thinEditorMessage =
+    'A node editor only wires (agents/adr/0010): use editor.html, a lib component, editorRules.ts or a shared helper of src/editor/.';
+const domMembers =
+    '/^(addEventListener|querySelector(All)?|classList|style|innerHTML|textContent|append|prepend|createEditor)$/';
+const viewProperties = '/^(renderItem|hidden|disabled|dataset)$/';
+const thinEditorSyntax = [
+    `MemberExpression[property.name=${domMembers}]`,
+    `MemberExpression[computed=true][property.value=${domMembers}]`,
+    `ObjectPattern > Property[key.name=${domMembers}]`,
+    `AssignmentExpression > MemberExpression.left[property.name=${viewProperties}]`,
+    // element.dataset.name = value
+    'AssignmentExpression > MemberExpression.left > MemberExpression.object[property.name="dataset"]',
+].map((selector) => ({ selector, message: thinEditorMessage }));
+
 export default defineConfig([
     globalIgnores([
         '**/.*',
@@ -108,7 +135,7 @@ export default defineConfig([
             'src/editor.ts',
             'src/editor/**',
             'src/nodes/**/editor/**',
-            'src/nodes/**/editor.*',
+            'src/nodes/**/editor*.*',
         ],
         rules: {
             '@typescript-eslint/no-restricted-imports': [
@@ -137,33 +164,67 @@ export default defineConfig([
         files: [
             'src/editor.ts',
             'src/editor/**/*.ts',
-            'src/nodes/**/editor.ts',
+            'src/nodes/**/editor*.ts',
             'src/nodes/**/editor/**/*.ts',
         ],
         ignores: ['src/editor/node-red/**'],
         rules: {
             'no-restricted-globals': [
                 'error',
+                { globals: jqueryGlobals, checkGlobalObject: true },
+            ],
+            '@typescript-eslint/no-restricted-imports': [
+                'error',
+                { paths: [jqueryPath] },
+            ],
+            'no-restricted-syntax': ['error', jquerySyntax],
+        },
+    },
+    // Node editors, not the shared code of src/editor/. Each rule replaces the
+    // one above, so it repeats the jQuery entries
+    {
+        files: ['src/nodes/*/editor*.ts', 'src/nodes/*/editor/**/*.ts'],
+        // no eslint-disable
+        linterOptions: { noInlineConfig: true },
+        rules: {
+            'no-restricted-globals': [
+                'error',
                 {
-                    globals: ['$', 'jQuery'].map((name) => ({
-                        name,
-                        message: jqueryMessage,
-                    })),
+                    globals: [
+                        ...jqueryGlobals,
+                        ...['document', 'window', 'addEventListener'].map(
+                            (name) => ({ name, message: thinEditorMessage }),
+                        ),
+                    ],
                     checkGlobalObject: true,
                 },
             ],
             '@typescript-eslint/no-restricted-imports': [
                 'error',
-                { paths: [{ name: 'jquery', message: jqueryMessage }] },
+                {
+                    paths: [jqueryPath],
+                    patterns: [
+                        {
+                            regex: '^(lit|lit-html|lit-element|@lit)($|/)|^@ha-websocket/editor-components/template$',
+                            message: thinEditorMessage,
+                        },
+                        {
+                            regex: '(^|/)editor/element$',
+                            importNames: ['show'],
+                            message: thinEditorMessage,
+                        },
+                        {
+                            regex: '(^|/)node-red/fields$',
+                            importNames: ['showRowsWhen', 'onFieldChange'],
+                            message: thinEditorMessage,
+                        },
+                    ],
+                },
             ],
-            // The types: JQuery, JQuery.TriggeredEvent, typeof jQuery...
             'no-restricted-syntax': [
                 'error',
-                {
-                    selector:
-                        ':matches(TSTypeReference, TSQualifiedName, TSTypeQuery, TSInterfaceHeritage) > Identifier[name=/^(jquery|\\$$)/i]',
-                    message: jqueryMessage,
-                },
+                jquerySyntax,
+                ...thinEditorSyntax,
             ],
         },
     },

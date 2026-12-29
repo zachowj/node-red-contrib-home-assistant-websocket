@@ -19,6 +19,13 @@ export interface OutputProperty {
     valueType: string;
 }
 
+/** Whether two lists have the same rows, with their keys in any order. */
+function sameRows(a: OutputProperty[], b: OutputProperty[]): boolean {
+    const sorted = (rows: OutputProperty[]) =>
+        JSON.stringify(rows.map((row) => Object.entries(row).sort()));
+    return sorted(a) === sorted(b);
+}
+
 /**
  * The list of a node's output properties: what to set, and what to set it to.
  *
@@ -28,6 +35,10 @@ export interface OutputProperty {
  *
  * `valueTypes` takes the node's custom types as full type objects: the object's
  * `value` is what a row stores, e.g. `triggerId` for "entity id".
+ *
+ * `defaults` are the rows of a node whose kind decides them: when it changes
+ * while `value` still equals the old ones, `value` takes the new ones. Setting
+ * it the first time leaves `value` alone.
  *
  * Fires `change` `{value}` with the new array, on user input only.
  *
@@ -54,8 +65,28 @@ export class NROutputProperties extends ValueElementMixin<
     @property({ attribute: 'default-value-type' }) defaultValueType = 'str';
     @property({ attribute: false }) showHeader = true;
 
+    private _defaults?: OutputProperty[];
+
+    get defaults(): OutputProperty[] | undefined {
+        return this._defaults;
+    }
+
+    set defaults(defaults: OutputProperty[] | undefined) {
+        const previous = this._defaults;
+        this._defaults = defaults;
+        if (
+            previous &&
+            defaults &&
+            !sameRows(previous, defaults) &&
+            sameRows(this.value, previous)
+        ) {
+            this.value = defaults.map((row) => ({ ...row }));
+        }
+    }
+
     constructor() {
         super();
+        this.upgradeProperties('defaults');
         // a value set before the element was defined is already in place
         if (!this.value) this.value = [];
     }

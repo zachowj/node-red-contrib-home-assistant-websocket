@@ -3,25 +3,19 @@ import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
+import '@ha-websocket/editor-components/components/HaRuleList/HaRuleList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
+import type { HaRuleList } from '@ha-websocket/editor-components/components/HaRuleList/HaRuleList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { PropertySelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
-import { element } from '../../editor/element';
+import { element, findField } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { showRowsWhen } from '../../editor/node-red/fields';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
-import { setupRules } from './editor/rules';
 import { Rule } from './types';
 
 interface GetEntitiesEditorNodeProperties extends EditorNodeProperties {
@@ -75,10 +69,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         outputResultsCount: {
             value: 1,
             validate: function (v) {
-                const outputType = document.querySelector<NRSelectField>(
-                    '#node-input-outputType',
-                );
-                if (outputType?.value === OutputType.Random) {
+                if (findField('outputType')?.value === OutputType.Random) {
                     return Number.isInteger(Number(v));
                 }
                 return true;
@@ -94,37 +85,10 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const rules = element<NREditableList<Rule>>('conditions-list');
-        haServer.init(this, '#node-input-server', () => rules.requestUpdate());
-        setupRules(rules, this.rules, haServer.getSelectedServerId);
-
-        const locationRow = element<NRCompoundField>('output_location');
-        locationRow.label = i18n('home-assistant.common.output_location');
-        const location = element<NRTypedInput>('node-input-outputLocation');
-        location.label = locationRow.label;
-        location.types = [
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-
-        const showForOutputTypes = (row: string, ...types: OutputType[]) =>
-            showRowsWhen(row, '#node-input-outputType', (type) =>
-                types.includes(type as OutputType),
-            );
-        showForOutputTypes('#node-input-outputEmptyResults', OutputType.Array);
-        showForOutputTypes(
-            '#output_location',
-            OutputType.Array,
-            OutputType.Count,
-            OutputType.Random,
-        );
-        showForOutputTypes('#node-input-outputResultsCount', OutputType.Random);
-
-        insertSocialBar('get-entities');
+        element<HaRuleList>('conditions-list').value = this.rules;
     },
     oneditsave: function () {
-        this.rules = element<NREditableList<Rule>>('conditions-list').value;
+        this.rules = element<HaRuleList>('conditions-list').value;
     },
 };
 

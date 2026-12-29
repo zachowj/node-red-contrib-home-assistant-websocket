@@ -4,7 +4,7 @@ import {
     type FieldValue,
     fixedEntryFor,
 } from '@ha-websocket/editor-components/field-schema';
-import type { HassServices } from 'home-assistant-js-websocket';
+import type { HaDataMap } from '@ha-websocket/editor-components/ha-data-source';
 
 import { type ActionTargets, findService } from '../shared';
 import { buildFieldSchema } from './field-schema';
@@ -52,7 +52,7 @@ function entriesForPickedAction(
 export function pickAction(
     action: string,
     { targets, fields }: ActionValues,
-    services: HassServices,
+    services: HaDataMap['services'],
 ): ActionValues {
     return {
         targets: takesTargets(action, services) ? targets : {},

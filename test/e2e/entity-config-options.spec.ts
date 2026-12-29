@@ -125,3 +125,70 @@ test('entity config shows the values changed at runtime', async ({
         haConfig: expect.arrayContaining([{ property: 'icon', value: '' }]),
     });
 });
+
+test('a config added with a picked type is saved with its values', async ({
+    editor,
+}) => {
+    // a new config has no values changed at runtime to ask for
+    const asked: string[] = [];
+    editor.on('request', (request) => {
+        if (request.url().includes('/runtimeConfig/')) {
+            asked.push(request.url());
+        }
+    });
+    await receiveData(editor);
+    await openNode(editor, 'update-config-default');
+    await editor.locator('#node-input-btn-entityConfig-add').click();
+    const prefix = editor.locator(
+        'ha-ws-entity-config-form [data-field="object_id"] .prefix',
+    );
+    await editor
+        .locator('#node-config-input-server')
+        .selectOption('e2e-server');
+    await pickOption(editor, '#node-config-input-entityType', 'sensor');
+    await expect(prefix).toHaveText('sensor.');
+    await editor
+        .locator('ha-ws-entity-config-form [data-field="name"] input')
+        .fill('Added');
+    await editor.locator('#node-config-input-resend input').check();
+    await editor.locator('#node-config-dialog-ok').click();
+    await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
+
+    const added = await editor.evaluate(() => {
+        const { RED } = window as any;
+        let found: any;
+        RED.nodes.eachConfig((node: any) => {
+            if (
+                node.haConfig?.some(
+                    (c: { value: unknown }) => c.value === 'Added',
+                )
+            ) {
+                found = node;
+            }
+        });
+        return {
+            entityType: found.entityType,
+            resend: found.resend,
+            valid: found.valid,
+            haConfig: found.haConfig.map(
+                (c: { property: string }) => c.property,
+            ),
+        };
+    });
+    expect(asked).toEqual([]);
+    expect(added).toStrictEqual({
+        entityType: 'sensor',
+        resend: true,
+        valid: true,
+        haConfig: [
+            'name',
+            'object_id',
+            'icon',
+            'entity_picture',
+            'entity_category',
+            'device_class',
+            'unit_of_measurement',
+            'state_class',
+        ],
+    });
+});

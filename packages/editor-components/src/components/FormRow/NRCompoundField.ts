@@ -14,6 +14,9 @@ import { FormRow } from './FormRow.js';
  * `markedControl` when the two are about one of them; the error and helper
  * describe the group, as ids can't point into its shadow root.
  *
+ * The row passes its `label` to each child that has a `label` property and no
+ * label of its own, so a control that needs another name sets one.
+ *
  * Tag: `<ha-ws-compound-field>`
  */
 export class NRCompoundField extends FormRow {
@@ -80,6 +83,9 @@ export class NRCompoundField extends FormRow {
     /** The one child that `required` and `error` are about; unset, all. */
     @property({ attribute: false }) markedControl?: Element;
 
+    /** The label this row gave each child, so it replaces only its own. */
+    private readonly _given = new WeakMap<Element, string>();
+
     /** Attributes this row added, so it removes only its own. */
     private readonly _marked = new WeakMap<Element, Set<string>>();
 
@@ -91,6 +97,21 @@ export class NRCompoundField extends FormRow {
 
     protected override get focusTarget() {
         return this._controls[0] ?? null;
+    }
+
+    private _nameControls() {
+        for (const control of this._controls) {
+            if (!('label' in control)) continue;
+            const given = this._given.get(control);
+            if (control.label && control.label !== given) continue;
+            control.label = this.label;
+            this._given.set(control, this.label);
+        }
+    }
+
+    private _setUpControls() {
+        this._nameControls();
+        this._markControls();
     }
 
     private _markControls() {
@@ -117,7 +138,7 @@ export class NRCompoundField extends FormRow {
 
     protected override updated(changed: PropertyValues) {
         super.updated(changed);
-        this._markControls();
+        this._setUpControls();
     }
 
     protected renderControl() {
@@ -127,7 +148,7 @@ export class NRCompoundField extends FormRow {
             aria-labelledby="label"
             aria-describedby=${this.describedBy}
         >
-            <slot @slotchange=${this._markControls}></slot>
+            <slot @slotchange=${this._setUpControls}></slot>
         </div>`;
     }
 }

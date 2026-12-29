@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import {
-    entityConfigLabels,
-    entityConfigOptions,
-} from '../../test-helpers/entity-config.js';
+import { setHaDataSource } from '../../data/ha-data-source.js';
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
+import { entityConfigOptions } from './fields/index.js';
 import type {
     EntityConfigEntry,
-    EntityConfigField,
     HaEntityConfigForm,
 } from './HaEntityConfigForm.js';
 
@@ -25,16 +23,10 @@ async function settle(el: Element) {
     }
 }
 
-async function mount(
-    type: string,
-    value: EntityConfigEntry[],
-    options = entityConfigOptions(type),
-) {
+async function mount(type: string, value: EntityConfigEntry[]) {
     await import('./HaEntityConfigForm.js');
     const el = document.createElement('ha-ws-entity-config-form');
-    el.labels = entityConfigLabels;
     el.entityType = type;
-    el.options = options;
     el.value = value;
     const events: EntityConfigEntry[][] = [];
     el.addEventListener('change', (e) =>
@@ -119,17 +111,12 @@ const complete = (type: string) =>
             }[id] ?? '',
     }));
 
-const dateField: EntityConfigField[] = [
-    { id: 'day', label: 'Day', type: 'date' },
-];
-
 describe('ha-ws-entity-config-form value', () => {
     // runs first: the element must not be defined yet
     it('keeps a value set before it is defined', async () => {
         const el = document.createElement('ha-ws-entity-config-form');
         document.body.append(el);
         el.entityType = 'switch';
-        el.options = entityConfigOptions('switch');
         el.value = complete('switch');
         expect(customElements.get('ha-ws-entity-config-form')).toBeUndefined();
 
@@ -169,19 +156,6 @@ describe('ha-ws-entity-config-form value', () => {
         await settle(el);
         expect(get(el, 'unit_of_measurement')).toBe('GW');
         expect(select(el, 'unit_of_measurement').value).toBe('GW');
-    });
-
-    it('reads back a date, and leaves a blank one out', async () => {
-        const value = [{ property: 'day', value: '2024-03-04T00:00:00.000Z' }];
-        const { el } = await mount('sensor', value, dateField);
-        expect(input(el, 'day').type).toBe('date');
-        expect(input(el, 'day').value).toBe('2024-03-04');
-        expect(el.value).toEqual(value);
-
-        await type(el, 'day', '2025-01-02');
-        expect(get(el, 'day')).toBe('2025-01-02T00:00:00.000Z');
-        await type(el, 'day', '');
-        expect(el.value).toEqual([]);
     });
 
     it('shows a datetime in local time and reads it as an ISO string', async () => {
@@ -262,7 +236,6 @@ describe('ha-ws-entity-config-form value', () => {
         ]);
         await type(el, 'name', 'Typed');
         el.entityType = 'button';
-        el.options = entityConfigOptions('button');
         await settle(el);
         expect(get(el, 'name')).toBe('Stored');
         expect(input(el, 'name').value).toBe('Stored');
@@ -322,26 +295,89 @@ describe('ha-ws-entity-config-form entity ID', () => {
         await type(el, 'object_id', 'valid_1');
         expect(invalid()).toBeNull();
     });
+});
 
-    it('shows the companion hint only while there is an ID', async () => {
-        const { el } = await mount('sensor', []);
-        const hint = () => row(el, 'object_id').querySelector('ha-ws-alert');
-        el.companionHint = true;
+describe('ha-ws-entity-config-form companion hint', () => {
+    let source: ReturnType<typeof installFakeHaDataSource>;
+
+    beforeEach(() => {
+        setHaDataSource(undefined);
+        source = installFakeHaDataSource();
+    });
+
+    async function mountWithId(version?: string, id = 'abc') {
+        if (version) source.set('server', 'integrationVersion', version);
+        const { el } = await mount('sensor', [
+            { property: 'object_id', value: id },
+        ]);
+        el.serverId = 'server';
         await settle(el);
-        expect(hint()).toBeNull();
-        await type(el, 'object_id', 'abc');
-        expect(hint()!.textContent).toContain(
-            entityConfigLabels.companionAlert,
+        return el;
+    }
+
+    const hint = async (el: HaEntityConfigForm) => {
+        await settle(el);
+        return row(el, 'object_id').querySelector('ha-ws-alert');
+    };
+
+    it('says which version is needed and links to the releases', async () => {
+        const el = await mountWithId('5.1.0');
+        const alert = (await hint(el))!;
+        expect(alert.textContent).toContain('5.2.0 or newer');
+        const link = alert.querySelector('a')!;
+        expect(link.getAttribute('href')).toBe(
+            'https://github.com/zachowj/hass-node-red/releases',
         );
-        expect(hint()!.querySelector('a')).toBeNull();
-        el.releasesUrl = 'https://example.com/releases';
+        expect(link.target).toBe('_blank');
+    });
+
+    it.each(['5.2.0', '5.10.0', '6.0.0', undefined])(
+        'has no hint when the companion is %s',
+        async (version) => {
+            expect(await hint(await mountWithId(version))).toBeNull();
+        },
+    );
+
+    it('has no hint without a server', async () => {
+        const el = await mountWithId('5.1.0');
+        el.serverId = '_ADD_';
+        expect(await hint(el)).toBeNull();
+    });
+
+    it('follows the entity ID as it is typed, a blank one included', async () => {
+        const el = await mountWithId('5.1.0', '');
+        expect(await hint(el)).toBeNull();
+        // invalid, as validation reads it, and so entered
+        await type(el, 'object_id', '  ');
+        expect(input(el, 'object_id').getAttribute('aria-invalid')).toBe(
+            'true',
+        );
+        expect(await hint(el)).not.toBeNull();
+        await type(el, 'object_id', '');
+        expect(await hint(el)).toBeNull();
+    });
+
+    it('follows the version and the server', async () => {
+        const el = await mountWithId();
+        expect(await hint(el)).toBeNull();
+
+        source.set('server', 'integrationVersion', '5.1.0');
+        expect(await hint(el)).not.toBeNull();
+
+        source.set('other', 'integrationVersion', '5.2.0');
+        el.serverId = 'other';
+        expect(await hint(el)).toBeNull();
+        source.set('server', 'integrationVersion', '5.0.0');
+        expect(await hint(el)).toBeNull();
+    });
+
+    it('stays single after the type changes', async () => {
+        const el = await mountWithId('5.1.0');
+        el.entityType = 'switch';
         await settle(el);
-        const link = hint()!.querySelector('a')!;
-        expect(link.getAttribute('href')).toBe(el.releasesUrl);
-        expect(link.textContent).toContain(entityConfigLabels.releases);
-        el.companionHint = false;
-        await settle(el);
-        expect(hint()).toBeNull();
+        expect(
+            row(el, 'object_id').querySelectorAll('ha-ws-alert'),
+        ).toHaveLength(1);
     });
 });
 
@@ -369,53 +405,82 @@ describe('ha-ws-entity-config-form runtime values', () => {
         await type(el, 'name', 'Typed');
         expect(note(el, 'name')).toBeUndefined();
     });
+
+    it('keeps the value, and shows markup as text after a type change', async () => {
+        const { el } = await mount('switch', [
+            { property: 'icon', value: 'mdi:sun' },
+        ]);
+        el.runtimeValues = { name: '<b>New</b>', icon: 'mdi:moon' };
+        el.entityType = 'sensor';
+        await settle(el);
+        expect(note(el, 'name')).toContain('<b>New</b>');
+        expect(get(el, 'icon')).toBe('mdi:sun');
+        expect(el.shadowRoot!.querySelectorAll('.runtime')).toHaveLength(2);
+    });
 });
 
-describe('ha-ws-entity-config-form edge values', () => {
-    const field = (id: string, type: string, extra = {}) =>
-        ({ id, type, label: id, ...extra }) as unknown as EntityConfigField;
+describe('ha-ws-entity-config-form options', () => {
+    it.each(Object.keys(stored))(
+        'labels every row and choice of a %s',
+        async (entityType) => {
+            const { el } = await mount(entityType, []);
+            const texts = entityConfigOptions(entityType).flatMap((option) => {
+                const field = row(el, option.id).querySelector<
+                    HTMLElement & { label: string }
+                >(
+                    '[label], ha-ws-text-field, ha-ws-number-field, ha-ws-compound-field, ha-ws-editable-list',
+                )!;
+                const choices =
+                    option.type === 'select'
+                        ? select(el, option.id).items.map((item) => item.label)
+                        : [];
+                return [field.label, ...choices];
+            });
+            // a string that is missing reads as its key
+            expect(
+                texts.filter((t) => t?.startsWith('entityConfigForm')),
+            ).toEqual([]);
+        },
+    );
 
-    it('copes with options and values that are missing', async () => {
-        const { el } = await mount(
-            'sensor',
-            [{ property: 'count', value: 'abc' }],
+    it('gives a type without options of its own the shared ones', () => {
+        const shared = entityConfigOptions('mystery').map((o) => o.id);
+        expect(shared.length).toBeGreaterThan(0);
+        expect(
+            entityConfigOptions('sensor')
+                .map((o) => o.id)
+                .slice(0, shared.length),
+        ).toEqual(shared);
+    });
+
+    it('has a row and a value per option, in order', async () => {
+        const { el } = await mount('sensor', []);
+        const ids = entityConfigOptions('sensor').map((o) => o.id);
+        expect(
             [
-                field('count', 'number'),
-                field('choice', 'select'),
-                field('blank', 'select', { values: ['', 'a'] }),
-                field('list', 'editableList'),
-                field('other', 'nope'),
-                field('object_id', 'object_id'),
-            ],
-        );
-
-        expect(el.value.map((c) => c.value)).toEqual([
-            'abc',
-            '',
-            '',
-            [],
-            '',
-            '',
+                ...el.shadowRoot!.querySelectorAll<HTMLElement>('[data-field]'),
+            ].map((r) => r.dataset.field),
+        ).toEqual(ids);
+        expect(ids.slice(0, 4)).toEqual([
+            'name',
+            'object_id',
+            'icon',
+            'entity_picture',
         ]);
     });
 
-    it('takes a unit from the list only when the class has one', async () => {
-        const { el } = await mount(
-            'sensor',
-            [],
-            [
-                field('device_class', 'select', { values: ['x'] }),
-                field('unit_of_measurement', 'unit_of_measurement', {
-                    values: { x: [] },
-                }),
-                field('second_unit', 'unit_of_measurement', {
-                    values: ['m'],
-                }),
-            ],
-        );
+    it('has no rows without a type', async () => {
+        expect(entityConfigOptions('')).toEqual([]);
+        const { el } = await mount('', []);
+        expect(el.value).toEqual([]);
+        expect(el.shadowRoot!.querySelector('[data-field]')).toBeNull();
+    });
 
-        expect(get(el, 'unit_of_measurement')).toBe('');
-        expect(get(el, 'second_unit')).toBe('');
+    it('keeps a number that is no number as it is', async () => {
+        const { el } = await mount('number', [
+            { property: 'min_value', value: 'abc' },
+        ]);
+        expect(get(el, 'min_value')).toBe('abc');
     });
 
     it('keeps edits when the same type is set again', async () => {

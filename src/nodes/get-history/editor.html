@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="get-history"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -13,7 +15,11 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-compound-field id="get-history-entity" joined>
+<ha-ws-compound-field
+    id="get-history-entity"
+    joined
+    data-i18n="[label]home-assistant.common.entity_id"
+>
     <select
         id="node-input-entityIdType"
         style="flex: none; width: 90px"
@@ -44,20 +50,20 @@
 
 <ha-ws-text-field
     id="node-input-relativeTime"
-    class="relative_row"
+    data-show-when="node-input-useRelativeTime"
     data-i18n="[label]api-get-history.label.in_the_last;[placeholder]api-get-history.placeholder.relative_time"
 ></ha-ws-text-field>
 
 <ha-ws-text-field
     id="node-input-startDate"
-    class="date_row"
+    data-show-when="!node-input-useRelativeTime"
     type="datetime-local"
     data-i18n="[label]api-get-history.label.start_date"
 ></ha-ws-text-field>
 
 <ha-ws-text-field
     id="node-input-endDate"
-    class="date_row"
+    data-show-when="!node-input-useRelativeTime"
     type="datetime-local"
     data-i18n="[label]api-get-history.label.end_date"
 ></ha-ws-text-field>
@@ -82,11 +88,16 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="get-history-output-location" class="output-option">
+<ha-ws-compound-field
+    id="get-history-output-location"
+    data-show-when="node-input-outputType=array"
+    data-i18n="[label]home-assistant.common.output_location"
+>
     <ha-ws-typed-input
         id="node-input-outputLocation"
         type-field="outputLocationType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-outputLocationType" />

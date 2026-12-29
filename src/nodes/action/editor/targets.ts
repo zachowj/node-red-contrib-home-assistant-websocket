@@ -1,4 +1,4 @@
-import type { HassServices } from 'home-assistant-js-websocket';
+import type { HaDataMap } from '@ha-websocket/editor-components/ha-data-source';
 
 import { containsMustache } from '../../../helpers/utils';
 import { findService } from '../shared';
@@ -60,7 +60,10 @@ export function getActionTargetFilter(
  Entity selector parameters will automatically be applied to device and area, and 
  device selector parameters will automatically be applied to area.
  */
-export function takesTargets(action: string, services: HassServices): boolean {
+export function takesTargets(
+    action: string,
+    services: HaDataMap['services'],
+): boolean {
     if (containsMustache(action)) return true;
 
     const service = findService(action, services);
@@ -71,7 +74,7 @@ export function takesTargets(action: string, services: HassServices): boolean {
 /** What an action's target accepts; empty when it accepts anything. */
 export function actionTargetFilters(
     action: string,
-    services: HassServices,
+    services: HaDataMap['services'],
 ): ActionTargetFilter[] {
     const target = findService(action, services)?.target;
 

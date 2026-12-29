@@ -39,6 +39,7 @@
       "showPassword": "パスワードを表示",
       "hidePassword": "パスワードを非表示",
       "type": {
+        "none": "なし",
         "json": "JSON",
         "re": "正規表現",
         "date": "日時",
@@ -190,7 +191,251 @@
       "results": "結果: __count__",
       "seconds": "秒",
       "string": "文字列",
-      "value": "値"
+      "value": "値",
+      "comparatorLabel": "比較演算子",
+      "haStateBoolean": "Home Assistantの状態の真偽値",
+      "companionReleases": "Node-RED Companionのリリース"
+    },
+    "actionImport": {
+      "done": "読み込みました。各キーの移動先:",
+      "error": {
+        "empty": "先にアクションのステップを貼り付けてください。",
+        "invalid": "テキストは有効なYAMLでもJSONでもありません。",
+        "no_action": "ステップにアクションがありません。action: または service: キーを追加してください。",
+        "not_a_step": "単純な値ではなく、アクションのステップが1つ必要です。",
+        "not_one_step": "アクションのステップを1つだけ貼り付けてください。リストはステップが1つの場合のみ受け付けます。"
+      },
+      "help": "Home Assistantのオートメーションまたはスクリプトからコピーしたアクションのステップを1つ、YAMLまたはJSONで貼り付けてください。",
+      "import": "読み込み",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "設定済みのアクション、対象、アクションの項目、データが置き換えられます。置き換えますか？",
+      "replace_button": "置き換え",
+      "summary": {
+        "fields": "アクションの項目",
+        "jsonata_kept": "JSONataのデータはそのまま保持しました。アクションの項目にできなかったキーは「読み込まれなかったもの」に表示されます。",
+        "moved": "対象に移動",
+        "skipped": "読み込まれなかったもの"
+      },
+      "title": "Home Assistantから読み込み"
+    },
+    "stateConstraintList": {
+      "target": "対象",
+      "targetEntity": "対象エンティティ",
+      "targetValue": {
+        "thisEntity": "自身",
+        "entityId": "エンティティID"
+      },
+      "propertyTypeLabel": "プロパティの型",
+      "propertyType": {
+        "current_state": "現在の状態",
+        "previous_state": "以前の状態",
+        "property": "プロパティ"
+      }
+    },
+    "customOutputList": {
+      "message": "メッセージ",
+      "messageValue": "メッセージの値",
+      "messageType": {
+        "default": "デフォルトのメッセージ",
+        "custom": "カスタムメッセージ",
+        "payload": "カスタムペイロード"
+      },
+      "sendIf": "送信条件",
+      "sendWhen": {
+        "always": "常に",
+        "current_state": "状態が次の場合",
+        "previous_state": "以前の状態が次の場合",
+        "property": "プロパティが次の場合"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "助けを求めるときは診断情報を添付してください",
+      "entityConfigNoServer": "このノードのエンティティ設定にHome Assistantサーバーがありません。エンティティ設定を編集してサーバーを選択してください。",
+      "installationLink": "インストール手順",
+      "noEntityConfig": "このノードのエンティティ設定を選択するか、作成してください。",
+      "noServer": "このノードのHome Assistantサーバーを選択してください。",
+      "notLoaded": "Node-RED Companion統合がHome Assistantに読み込まれていません。インストールされていること、「設定 → デバイスとサービス」に追加されていることを確認してから、Home Assistantを再起動してください。",
+      "outdated": "このノードにはNode-RED Companionバージョン __minVersion__ 以上が必要ですが、Home Assistantのバージョンは __currentVersion__ です。統合を更新してください。"
+    },
+    "tagList": {
+      "noTags": "Home Assistantにタグが見つかりません",
+      "allTags": "すべてのタグ",
+      "tag": "タグ",
+      "refresh": "更新",
+      "refreshTitle": "タグの一覧を更新"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "エリアを追加",
+        "device_registry": "デバイスを追加",
+        "floor_registry": "フロアを追加",
+        "label_registry": "ラベルを追加",
+        "state_object": "エンティティを追加"
+      },
+      "property": {
+        "area_registry": "エリアのプロパティ",
+        "device_registry": "デバイスのプロパティ",
+        "floor_registry": "フロアのプロパティ",
+        "label_registry": "ラベルのプロパティ",
+        "state_object": "エンティティのプロパティ"
+      },
+      "operator": {
+        "doesNotContain": "要素に含まない",
+        "inGroup": "グループ内",
+        "isNotNull": "nullでない",
+        "isNull": "nullである"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "現在の値（実行時に変更）:",
+      "device_class": "デバイスクラス",
+      "device_class_options": {
+        "apparent_power": "皮相電力",
+        "aqi": "AQI",
+        "area": "面積",
+        "atmospheric_pressure": "大気圧",
+        "battery": "バッテリー",
+        "battery_charging": "バッテリー充電中",
+        "blood_glucose_concentration": "血糖値",
+        "carbon_dioxide": "二酸化炭素",
+        "carbon_monoxide": "一酸化炭素",
+        "co": "一酸化炭素検知",
+        "conductivity": "導電率",
+        "cold": "低温",
+        "connectivity": "接続",
+        "current": "電流",
+        "data_rate": "データ速度",
+        "data_size": "データサイズ",
+        "date": "日付",
+        "distance": "距離",
+        "door": "ドア",
+        "duration": "期間",
+        "energy": "エネルギー",
+        "energy_storage": "蓄電量",
+        "enum": "列挙型",
+        "frequency": "周波数",
+        "garage_door": "ガレージドア",
+        "glass_break": "ガラス破損",
+        "gas": "ガス",
+        "heat": "高温",
+        "humidity": "湿度",
+        "illuminance": "照度",
+        "irradiance": "放射照度",
+        "light": "光",
+        "lock": "錠",
+        "moisture": "水分",
+        "monetary": "金額",
+        "motion": "動き",
+        "moving": "移動中",
+        "nitrogen_dioxide": "二酸化窒素",
+        "nitrogen_monoxide": "一酸化窒素",
+        "nitrous_oxide": "亜酸化窒素",
+        "occupancy": "在室",
+        "opening": "開口部",
+        "outlet": "コンセント",
+        "ozone": "オゾン",
+        "plug": "プラグ",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2.5",
+        "potential_hydrogen": "水素イオン指数",
+        "power": "電力",
+        "power_factor": "力率",
+        "precipitation": "降水量",
+        "precipitation_intensity": "降水強度",
+        "presence": "在宅",
+        "pressure": "圧力",
+        "problem": "問題",
+        "reactive_power": "無効電力",
+        "restart": "再起動",
+        "running": "実行中",
+        "safety": "安全",
+        "signal_strength": "信号強度",
+        "smoke": "煙",
+        "sound": "音",
+        "sound_pressure": "音圧",
+        "speed": "速度",
+        "sulphur_dioxide": "二酸化硫黄",
+        "switch": "スイッチ",
+        "tamper": "改ざん",
+        "temperature": "温度",
+        "temperature_delta": "温度差",
+        "timestamp": "タイムスタンプ",
+        "update": "アップデート",
+        "vibration": "振動",
+        "volatile_organic_compounds": "揮発性有機化合物",
+        "volatile_organic_compounds_parts": "揮発性有機化合物（割合）",
+        "voltage": "電圧",
+        "volume": "体積",
+        "volume_flow_rate": "体積流量",
+        "volume_storage": "貯蔵量",
+        "water": "水",
+        "weight": "重量",
+        "wind_speed": "風速",
+        "window": "窓"
+      },
+      "entity_category": "カテゴリ",
+      "entity_category_options": {
+        "config": "設定",
+        "diagnostic": "診断"
+      },
+      "entity_picture": "エンティティの画像",
+      "icon": "アイコン",
+      "last_reset": "最終リセット",
+      "max_length": "最大長",
+      "max_value": "最大値",
+      "min_length": "最小長",
+      "min_value": "最小値",
+      "mode": "モード",
+      "mode_options": {
+        "auto": "自動",
+        "box": "入力欄",
+        "password": "パスワード",
+        "slider": "スライダー",
+        "text": "テキスト"
+      },
+      "name": "フレンドリー名",
+      "object_id": "エンティティID",
+      "companionAlert": "エンティティIDにはNode-REDカスタム統合 __version__ 以降が必要です。それより古いバージョンでは無視されます。",
+      "objectIdHelp": "Home Assistantでエンティティを最初に作成するときにのみ使用されます。既存のエンティティの名前はHome Assistantで変更してください。",
+      "option": "選択肢",
+      "options": "選択肢",
+      "pattern": "パターン",
+      "state_class": "状態クラス",
+      "state_class_options": {
+        "measurement": "測定値",
+        "total": "合計",
+        "total_increasing": "増加する合計"
+      },
+      "step_value": "ステップ",
+      "unit_of_measurement": "測定単位"
+    },
+    "helpBar": {
+      "lookingForHelp": "お困りですか？",
+      "documentation": "ドキュメント",
+      "discussions": "GitHub Discussions",
+      "discord": "Discordに参加"
+    },
+    "actionConvert": {
+      "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
+      "button": "項目に変換",
+      "nothing": "アクションの項目に移せるキーがデータにありません。",
+      "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
+      "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
+      "parseJsonata": "データは有効なJSONata式ではありません。"
+    },
+    "actionForm": {
+      "documentation": "__action__ のドキュメント"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "デバイスの機能を取得できませんでした: __event__",
+      "failedToFetchActions": "アクションを取得できませんでした。",
+      "eventTranslation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
+      "report": "レポート",
+      "unknownFieldType": "不明な項目タイプです: __type__",
+      "noActions": "アクションがありません",
+      "noTriggers": "トリガーがありません",
+      "unknown": "不明"
     }
   },
   "home-assistant": {
@@ -351,16 +596,6 @@
     "ui": {
       "available_companion_alert": "<code>bool</code>/<code>true</code> 以外の「利用可能」設定には、<a href=\"__url__\">Node-REDカスタム統合バージョン __version__ 以上</a>が必要です。",
       "beta_warning": "ベータ版: 設定は安定しているはずで、バグも多くないと思われます。<br />問題を見つけた場合は<a href=\"__issuesUrl__\">issues</a>に投稿してください。質問やコメントは<a href=\"__discussionUrl__\">こちら</a>に投稿してください。",
-      "integration_alert": {
-        "diagnostics_link": "助けを求めるときは診断情報を添付してください",
-        "entity_config_no_server": "このノードのエンティティ設定にHome Assistantサーバーがありません。エンティティ設定を編集してサーバーを選択してください。",
-        "installation_link": "インストール手順",
-        "no_entity_config": "このノードのエンティティ設定を選択するか、作成してください。",
-        "no_server": "このノードのHome Assistantサーバーを選択してください。",
-        "not_loaded": "Node-RED Companion統合がHome Assistantに読み込まれていません。インストールされていること、「設定 → デバイスとサービス」に追加されていることを確認してから、Home Assistantを再起動してください。",
-        "outdated": "このノードにはNode-RED Companionバージョン __minVersion__ 以上が必要ですが、Home Assistantのバージョンは __currentVersion__ です。統合を更新してください。",
-        "update_link": "Node-RED Companionのリリース"
-      },
       "migrations": {
         "adds_entity_config": "+ エンティティ設定",
         "all_nodes_updated": "Home Assistantノードを更新しました。変更を保存するにはデプロイしてください。",
@@ -378,12 +613,6 @@
       "no_data": "Home Assistantのデータがまだありません。サーバー設定をデプロイするか、接続を確認してください",
       "notifications": {
         "attention": "注意"
-      },
-      "text": {
-        "discord": "Discordに参加",
-        "discussions": "GitHub Discussions",
-        "documentation": "ドキュメント",
-        "looking_for_help": "お困りですか？"
       }
     },
     "conditions": {
@@ -484,14 +713,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
-      "button": "項目に変換",
-      "nothing": "アクションの項目に移せるキーがデータにありません。",
-      "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
-      "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
-      "parseJsonata": "データは有効なJSONata式ではありません。"
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain と msg.payload.service は廃止されました。代わりに msg.payload.action を使用してください（例: \"light.turn_on\"）。",
       "field_read_failed": "アクションの項目 __field__ を読み取れませんでした: __error__",
@@ -500,34 +721,11 @@
       "invalid_json": "無効なJSONです: __json__",
       "required_field": "必須項目がありません: __field__。アクションに必要な場合、Home Assistantは呼び出しを拒否します。"
     },
-    "import": {
-      "done": "読み込みました。各キーの移動先:",
-      "error": {
-        "empty": "先にアクションのステップを貼り付けてください。",
-        "invalid": "テキストは有効なYAMLでもJSONでもありません。",
-        "no_action": "ステップにアクションがありません。action: または service: キーを追加してください。",
-        "not_a_step": "単純な値ではなく、アクションのステップが1つ必要です。",
-        "not_one_step": "アクションのステップを1つだけ貼り付けてください。リストはステップが1つの場合のみ受け付けます。"
-      },
-      "help": "Home Assistantのオートメーションまたはスクリプトからコピーしたアクションのステップを1つ、YAMLまたはJSONで貼り付けてください。",
-      "import": "読み込み",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "設定済みのアクション、対象、アクションの項目、データが置き換えられます。置き換えますか？",
-      "replace_button": "置き換え",
-      "summary": {
-        "fields": "アクションの項目",
-        "jsonata_kept": "JSONataのデータはそのまま保持しました。アクションの項目にできなかったキーは「読み込まれなかったもの」に表示されます。",
-        "moved": "対象に移動",
-        "skipped": "読み込まれなかったもの"
-      },
-      "title": "Home Assistantから読み込み"
-    },
     "label": {
       "action": "アクション",
       "advanced": "詳細設定",
       "alternate_tags": "データの上書きに別のテンプレートタグを使用",
       "data": "データの上書き",
-      "documentation": "__action__ のドキュメント",
       "merge_context": "コンテキストをマージ",
       "queue": "キュー",
       "queue_option": {
@@ -667,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "デバイスの機能を取得できませんでした: __event__",
-      "event_translation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
-      "failed_to_fetch_actions": "アクションを取得できませんでした。",
       "invalid_device_config": "デバイストリガーの設定が無効です",
-      "invalid_device_type": "無効なデバイスタイプです: __type__",
-      "report": "レポート",
-      "unknown_field_type": "不明な項目タイプです: __type__"
+      "invalid_device_type": "無効なデバイスタイプです: __type__"
     },
     "label": {
       "action": "アクション",
-      "no_actions": "アクションがありません",
-      "no_triggers": "トリガーがありません",
-      "trigger": "トリガー",
-      "unknown": "不明"
+      "trigger": "トリガー"
     },
     "node": {
       "name": "デバイス",
@@ -692,132 +882,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "現在の値（実行時に変更）:",
-        "device_class": "デバイスクラス",
-        "device_class_options": {
-          "apparent_power": "皮相電力",
-          "aqi": "AQI",
-          "area": "面積",
-          "atmospheric_pressure": "大気圧",
-          "battery": "バッテリー",
-          "battery_charging": "バッテリー充電中",
-          "blood_glucose_concentration": "血糖値",
-          "carbon_dioxide": "二酸化炭素",
-          "carbon_monoxide": "一酸化炭素",
-          "co": "一酸化炭素検知",
-          "conductivity": "導電率",
-          "cold": "低温",
-          "connectivity": "接続",
-          "current": "電流",
-          "data_rate": "データ速度",
-          "data_size": "データサイズ",
-          "date": "日付",
-          "distance": "距離",
-          "door": "ドア",
-          "duration": "期間",
-          "energy": "エネルギー",
-          "energy_storage": "蓄電量",
-          "enum": "列挙型",
-          "frequency": "周波数",
-          "garage_door": "ガレージドア",
-          "glass_break": "ガラス破損",
-          "gas": "ガス",
-          "heat": "高温",
-          "humidity": "湿度",
-          "illuminance": "照度",
-          "irradiance": "放射照度",
-          "light": "光",
-          "lock": "錠",
-          "moisture": "水分",
-          "monetary": "金額",
-          "motion": "動き",
-          "moving": "移動中",
-          "nitrogen_dioxide": "二酸化窒素",
-          "nitrogen_monoxide": "一酸化窒素",
-          "nitrous_oxide": "亜酸化窒素",
-          "occupancy": "在室",
-          "opening": "開口部",
-          "outlet": "コンセント",
-          "ozone": "オゾン",
-          "plug": "プラグ",
-          "pm1": "PM1",
-          "pm10": "PM10",
-          "pm25": "PM2.5",
-          "potential_hydrogen": "水素イオン指数",
-          "power": "電力",
-          "power_factor": "力率",
-          "precipitation": "降水量",
-          "precipitation_intensity": "降水強度",
-          "presence": "在宅",
-          "pressure": "圧力",
-          "problem": "問題",
-          "reactive_power": "無効電力",
-          "restart": "再起動",
-          "running": "実行中",
-          "safety": "安全",
-          "signal_strength": "信号強度",
-          "smoke": "煙",
-          "sound": "音",
-          "sound_pressure": "音圧",
-          "speed": "速度",
-          "sulphur_dioxide": "二酸化硫黄",
-          "switch": "スイッチ",
-          "tamper": "改ざん",
-          "temperature": "温度",
-          "temperature_delta": "温度差",
-          "timestamp": "タイムスタンプ",
-          "update": "アップデート",
-          "vibration": "振動",
-          "volatile_organic_compounds": "揮発性有機化合物",
-          "volatile_organic_compounds_parts": "揮発性有機化合物（割合）",
-          "voltage": "電圧",
-          "volume": "体積",
-          "volume_flow_rate": "体積流量",
-          "volume_storage": "貯蔵量",
-          "water": "水",
-          "weight": "重量",
-          "wind_speed": "風速",
-          "window": "窓"
-        },
-        "entity_category": "カテゴリ",
-        "entity_category_options": {
-          "config": "設定",
-          "diagnostic": "診断"
-        },
-        "entity_picture": "エンティティの画像",
-        "icon": "アイコン",
-        "last_reset": "最終リセット",
-        "max_length": "最大長",
-        "max_value": "最大値",
-        "min_length": "最小長",
-        "min_value": "最小値",
-        "mode": "モード",
-        "mode_options": {
-          "auto": "自動",
-          "box": "入力欄",
-          "password": "パスワード",
-          "slider": "スライダー",
-          "text": "テキスト"
-        },
-        "name": "フレンドリー名",
-        "object_id": "エンティティID",
-        "object_id_companion_alert": "エンティティIDにはNode-REDカスタム統合 __version__ 以降が必要です。それより古いバージョンでは無視されます。",
-        "object_id_help": "Home Assistantでエンティティを最初に作成するときにのみ使用されます。既存のエンティティの名前はHome Assistantで変更してください。",
-        "option": "選択肢",
-        "options": "選択肢",
-        "pattern": "パターン",
-        "state_class": "状態クラス",
-        "state_class_options": {
-          "measurement": "測定値",
-          "total": "合計",
-          "total_increasing": "増加する合計"
-        },
-        "step_value": "ステップ",
-        "unit_of_measurement": "測定単位"
-      }
-    },
     "label": {
       "persist_config": "実行時の設定変更をコンテキストに保持",
       "resend": "状態、属性、利用可否を再送信",
@@ -926,27 +990,7 @@
         "count": "件数",
         "random": "ランダム"
       },
-      "send_empty_results": "空の結果も送信",
-      "add_rule": {
-        "area_registry": "エリアを追加",
-        "device_registry": "デバイスを追加",
-        "floor_registry": "フロアを追加",
-        "label_registry": "ラベルを追加",
-        "state_object": "エンティティを追加"
-      },
-      "property": {
-        "area_registry": "エリアのプロパティ",
-        "device_registry": "デバイスのプロパティ",
-        "floor_registry": "フロアのプロパティ",
-        "label_registry": "ラベルのプロパティ",
-        "state_object": "エンティティのプロパティ"
-      },
-      "operator": {
-        "does_not_contain": "要素に含まない",
-        "in_group": "グループ内",
-        "is_not_null": "nullでない",
-        "is_null": "nullである"
-      }
+      "send_empty_results": "空の結果も送信"
     },
     "node": {
       "name": "エンティティ取得"
@@ -1011,8 +1055,7 @@
   "api-render-template": {
     "label": {
       "results": "結果",
-      "template": "テンプレート",
-      "none": "なし"
+      "template": "テンプレート"
     },
     "node": {
       "name": "テンプレート描画",
@@ -1070,18 +1113,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "Home Assistantにタグが見つかりません"
-    },
     "label": {
-      "all_tags": "すべてのタグ",
       "device_id": "デバイスID",
       "devices": "デバイス",
       "expose_as": "公開形式",
-      "refresh": "更新",
-      "tag": "タグ",
-      "tags": "タグ",
-      "refresh_tag_list": "タグの一覧を更新"
+      "tags": "タグ"
     },
     "node": {
       "name": "タグ"
@@ -1153,36 +1189,8 @@
       "habool_comparator_output": "カスタム出力 __row__: 「Home Assistantの状態の真偽値」は「のいずれか」と「のいずれでもない」でのみ使えます。比較演算子をどちらかに変更してください。"
     },
     "label": {
-      "comparator": "比較演算子",
-      "comparator_property_value_option": {
-        "always": "常に",
-        "if_prev_state": "以前の状態が次の場合",
-        "if_property": "プロパティが次の場合",
-        "if_state": "状態が次の場合"
-      },
       "custom_outputs": "カスタム出力",
-      "ha_state_boolean": "Home Assistantの状態の真偽値",
-      "message": "メッセージ",
-      "message_value": "メッセージの値",
-      "message_value_option": {
-        "custom": "カスタムメッセージ",
-        "custom_payload": "カスタムペイロード",
-        "default": "デフォルトのメッセージ"
-      },
-      "property_type": "プロパティの型",
-      "send_if": "送信条件",
-      "state_type": "状態の型",
-      "target": "対象",
-      "target_entity": "対象エンティティ",
-      "target_type_option": {
-        "current_state": "現在の状態",
-        "previous_state": "以前の状態",
-        "property": "プロパティ"
-      },
-      "target_value_option": {
-        "entity_id": "エンティティID",
-        "this_entity": "自身"
-      }
+      "state_type": "状態の型"
     },
     "legacy": {
       "text": "このノードはレガシーです。機能は完成しており不具合修正のみ行いますが、引き続き利用でき、削除されることはありません。新しいフローには「イベント: 状態」を使用してください。",

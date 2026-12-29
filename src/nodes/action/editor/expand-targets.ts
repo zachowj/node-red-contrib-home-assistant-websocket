@@ -1,7 +1,7 @@
+import type { ActionFormRegistries } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
 import { isDynamicValue } from '@ha-websocket/editor-components/dynamic-value';
 
 import type { ActionTargets } from '../shared';
-import type { TargetRegistries } from './target-filter';
 
 /** The entity target that names every entity. */
 const ALL_ENTITIES = 'all';
@@ -14,7 +14,7 @@ const ALL_ENTITIES = 'all';
  */
 export function expandTargets(
     targets: ActionTargets,
-    { entityRegistry, devices, areas }: TargetRegistries,
+    { entityRegistry, devices, areas }: ActionFormRegistries,
 ): string[] | undefined {
     const {
         entity = [],

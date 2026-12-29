@@ -9,7 +9,11 @@ import {
     test,
 } from './helpers/editor';
 
+declare const RED: any;
+
 const outputs = (page: Page) => page.locator('ha-ws-output-properties');
+const webhookIdInput = (page: Page) =>
+    page.getByRole('textbox', { name: 'ID', exact: true });
 
 for (const [id, controls] of [
     [
@@ -143,7 +147,7 @@ for (const api of ['with', 'without'] as const) {
             .context()
             .grantPermissions(['clipboard-read', 'clipboard-write']);
         await openNode(editor, 'webhook-default');
-        const id = await editor.locator('#node-input-webhookId').inputValue();
+        const id = await webhookIdInput(editor).inputValue();
         await editor.evaluate((api) => {
             (window as any).realClipboard = navigator.clipboard;
             if (api === 'without') {
@@ -160,20 +164,66 @@ for (const api of ['with', 'without'] as const) {
                 editor.evaluate(() => (window as any).realClipboard.readText()),
             )
             .toBe(`https://<ip>:<port>/api/webhook/${id}`);
-        await expect(editor.locator('#node-input-webhookId')).toHaveValue(id);
+        await expect(webhookIdInput(editor)).toHaveValue(id);
     });
 }
 
 test('webhook: refresh gives a new id', async ({ editor }) => {
     await receiveData(editor);
     await openNode(editor, 'webhook-default');
-    const field = editor.locator('#node-input-webhookId');
+    const field = webhookIdInput(editor);
     const before = await field.inputValue();
 
     await editor.locator('#refresh').click();
     await expect(field).not.toHaveValue(before);
     await expect(field).toHaveValue(/^[A-Za-z0-9]{32}$/);
 });
+
+for (const change of ['refreshed', 'typed'] as const) {
+    test(`webhook: saves a ${change} id`, async ({ editor }) => {
+        await receiveData(editor);
+        await openNode(editor, 'webhook-default');
+        const field = webhookIdInput(editor);
+        const before = await field.inputValue();
+        if (change === 'typed') {
+            await field.fill('my-webhook');
+        } else {
+            await editor.locator('#refresh').click();
+            await expect(field).not.toHaveValue(before);
+        }
+        const id = await field.inputValue();
+        await done(editor);
+
+        expect((await exportNode(editor, 'webhook-default')).webhookId).toBe(
+            id,
+        );
+    });
+}
+
+for (const [name, field] of [
+    ['an id', 'id'],
+    ['a method', 'methods'],
+] as const) {
+    test(`webhook: a node saved without ${name} is invalid`, async ({
+        editor,
+    }) => {
+        await receiveData(editor);
+        await openNode(editor, 'webhook-default');
+        if (field === 'id') {
+            await webhookIdInput(editor).fill('');
+        } else {
+            await editor.locator('#node-input-method_post input').uncheck();
+            await editor.locator('#node-input-method_put input').uncheck();
+        }
+        await done(editor);
+
+        expect(
+            await editor.evaluate(
+                () => (window as any).RED.nodes.node('webhook-default').valid,
+            ),
+        ).toBe(false);
+    });
+}
 
 test('webhook: marks the methods until one is picked', async ({ editor }) => {
     await receiveData(editor);
@@ -219,3 +269,21 @@ for (const [name, works, type, message] of [
         ).toContainText(message);
     });
 }
+
+test('update-config: keeps "Add new" picked in the entity config row', async ({
+    editor,
+}) => {
+    await editor.evaluate(() => {
+        const [config] = RED.nodes.createExportableNodeSet([
+            RED.nodes.node('update-config-default'),
+        ]);
+        RED.nodes.import([
+            { ...config, id: 'update-config-add', entityConfig: '_ADD_' },
+        ]);
+    });
+    await openNode(editor, 'update-config-add');
+
+    await expect(editor.locator('#node-input-entityConfig')).toHaveValue(
+        '_ADD_',
+    );
+});

@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="events-all"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -23,12 +25,16 @@
     <span data-i18n="server-events.alert_message"></span>
 </ha-ws-alert>
 
-<ha-ws-compound-field id="events-all-event-data">
+<ha-ws-compound-field
+    id="events-all-event-data"
+    data-i18n="[label]server-events.label.event_data"
+>
     <ha-ws-typed-input
         id="node-input-eventData"
         type="json"
         allow-blank
         style="flex: 1 1 0%"
+        types='["json"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 
@@ -36,13 +42,13 @@
     <ha-ws-output-properties id="events-all-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>
 
 <ha-ws-checkbox
     type="checkbox"

@@ -4,9 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { EntityType } from '../../../src/const';
 import {
+    restoreAddEntityConfig,
     saveEntityType,
     setEntityType,
-} from '../../../src/nodes/entity-config/editor/helpers';
+} from '../../../src/editor/entityType';
 
 const field = () =>
     document.getElementById('node-config-input-entityType') as HTMLInputElement;
@@ -53,5 +54,25 @@ describe('the entity type of a new entity config', () => {
         add('entityConfig');
 
         expect(jQuery('body').data('haEntityType')).toBeUndefined();
+    });
+});
+
+describe('a node saved with "Add new" in its entity config row', () => {
+    const picked = (stored: string) => {
+        document.body.innerHTML = `
+            <select id="node-input-entityConfig">
+                <option value="abc" selected></option>
+                <option value="_ADD_"></option>
+            </select>`;
+        restoreAddEntityConfig(stored);
+        return document.querySelector('select')!.value;
+    };
+
+    it('has it picked again', () => {
+        expect(picked('_ADD_')).toBe('_ADD_');
+    });
+
+    it('leaves the picker alone otherwise', () => {
+        expect(picked('abc')).toBe('abc');
     });
 });

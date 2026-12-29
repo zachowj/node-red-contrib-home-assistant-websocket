@@ -3,6 +3,7 @@ export * from './common/conditions/types';
 export * from './common/const';
 export * from './const';
 export * from './migrate';
+export * from './nodes/get-entities';
 export * from './nodes/trigger-state';
 export { repointScope } from './repoint';
 export * from './upgradeFlow';

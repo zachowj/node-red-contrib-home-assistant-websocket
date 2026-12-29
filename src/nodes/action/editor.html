@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="action"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -13,70 +15,49 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="ha-action-import-row">
-    <button
-        type="button"
-        id="ha-action-import"
-        class="red-ui-button red-ui-button-small"
-    >
-        <i class="fa fa-clipboard" aria-hidden="true"></i>
-        <span data-i18n="ha-action.import.title"></span>
-    </button>
-</div>
-<ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
-<div id="ha-action-info" class="ha-action-info" hidden>
-    <span id="ha-action-description"></span>
-    <a
-        id="ha-action-docs"
-        class="ha-action-docs"
-        target="_blank"
-        rel="noopener noreferrer"
-        hidden
-    >
-        <i class="fa fa-question-circle" aria-hidden="true"></i>
-    </a>
-</div>
-<div class="form-row">
-    <ha-ws-target-list id="target-list"></ha-ws-target-list>
-</div>
-<ha-ws-field-form id="action-fields"></ha-ws-field-form>
-<details id="action-advanced" class="ha-action-advanced">
-    <summary data-i18n="ha-action.label.advanced"></summary>
-    <div>
-        <ha-ws-compound-field id="action-data">
-            <ha-ws-typed-input
-                id="node-input-data"
-                type-field="dataType"
-                allow-templates
-                allow-blank
-                style="flex: 1 1 0%"
-            ></ha-ws-typed-input>
-        </ha-ws-compound-field>
-        <div id="ha-action-convert-row" class="ha-action-convert" hidden>
-            <button
-                type="button"
-                id="ha-action-convert"
-                class="red-ui-button red-ui-button-small"
-                aria-describedby="ha-action-convert-reason"
-                data-i18n="ha-action.convert.button"
-            ></button>
-            <span id="ha-action-convert-reason"></span>
+<ha-ws-action-form
+    id="action-form"
+    data-i18n="[label]ha-action.label.action;[targets-label]home-assistant.common.targets;[data-label]home-assistant.common.data;[close-label]home-assistant.common.close"
+>
+    <details id="action-advanced" class="ha-action-advanced">
+        <summary data-i18n="ha-action.label.advanced"></summary>
+        <div>
+            <ha-ws-compound-field
+                id="action-data"
+                data-i18n="[label]ha-action.label.data"
+            >
+                <ha-ws-typed-input
+                    id="node-input-data"
+                    data-action-data
+                    type-field="dataType"
+                    allow-templates
+                    allow-blank
+                    style="flex: 1 1 0%"
+                    types='["jsonata","json"]'
+                ></ha-ws-typed-input>
+            </ha-ws-compound-field>
+            <ha-ws-action-convert
+                id="ha-action-convert-row"
+                hidden
+            ></ha-ws-action-convert>
+            <input type="hidden" id="node-input-dataType" />
+
+            <ha-ws-checkbox
+                type="checkbox"
+                id="node-input-mustacheAltTags"
+                data-action-alt-tags
+                data-i18n="[label]ha-action.label.alternate_tags"
+            ></ha-ws-checkbox>
+
+            <ha-ws-text-field
+                id="node-input-mergeContext"
+                data-action-merge-context
+                placeholder="lightOptions"
+                data-i18n="[label]ha-action.label.merge_context"
+            ></ha-ws-text-field>
         </div>
-        <input type="hidden" id="node-input-dataType" />
-
-        <ha-ws-checkbox
-            type="checkbox"
-            id="node-input-mustacheAltTags"
-            data-i18n="[label]ha-action.label.alternate_tags"
-        ></ha-ws-checkbox>
-
-        <ha-ws-text-field
-            id="node-input-mergeContext"
-            placeholder="lightOptions"
-            data-i18n="[label]ha-action.label.merge_context"
-        ></ha-ws-text-field>
-    </div>
-</details>
+    </details>
+</ha-ws-action-form>
 
 <ha-ws-select-field
     id="node-input-queue"

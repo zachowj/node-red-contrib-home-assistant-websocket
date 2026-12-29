@@ -14,6 +14,7 @@ import { property } from 'lit/decorators.js';
 import { live } from 'lit/directives/live.js';
 import { repeat } from 'lit/directives/repeat.js';
 
+import type { DeviceField } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
 import { FIXED_VALUE } from '../../utils/field-schema.js';
 import {
@@ -24,19 +25,7 @@ import {
 import { t } from '../../utils/translate.js';
 import { upgradeProperties } from '../../utils/value-element.js';
 
-/** An entry of the field list of a device trigger or action. */
-export interface DeviceField {
-    name: string;
-    /** The older shape; newer fields have a `selector` instead. */
-    type?: string;
-    selector?: Record<string, unknown>;
-    optional?: boolean;
-    default?: unknown;
-    options?: unknown[];
-    valueMin?: number;
-    valueMax?: number;
-    description?: { suffix?: string };
-}
+export type { DeviceField };
 
 /** A stored capability of a device node. */
 export interface DeviceCapability {

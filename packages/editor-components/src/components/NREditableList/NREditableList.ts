@@ -1,6 +1,13 @@
 import '../NRMenu/NRMenu.js';
 
-import { css, html, LitElement, nothing, PropertyValues } from 'lit';
+import {
+    css,
+    type CSSResultGroup,
+    html,
+    LitElement,
+    nothing,
+    PropertyValues,
+} from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import Sortable from 'sortablejs';
@@ -12,11 +19,15 @@ import { errorStyles, renderError } from '../FormRow/error-message.js';
 import { errorBorderColor } from '../FormRow/form-row-styles.js';
 import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
 
-/** `update` replaces this row's item; it fires `change`. */
+/**
+ * `update` replaces this row's item; it fires `change`. `serverId` is the
+ * list's own, for a control that shows a server's data.
+ */
 export type RenderItem<T> = (
     item: T,
     index: number,
     update: (item: T) => void,
+    serverId: string,
 ) => unknown;
 
 /** One of several add buttons, each making its own kind of item. */
@@ -59,6 +70,8 @@ export interface AddMenu<T> {
  * consumer's styles don't reach the rows: style row content inline (its
  * elements share the width equally by default).
  *
+ * A `serverId` (`server-id`) reaches the rows through `renderItem`.
+ *
  * An `error`, already translated, shows under the list and marks it invalid,
  * only while the node editor sets it.
  *
@@ -77,6 +90,8 @@ export class NREditableList<T = string> extends ValueElementMixin<
 
     @property() label = '';
     @property() error = '';
+    /** The server config whose data the rows' controls show. */
+    @property({ attribute: 'server-id' }) serverId = '';
     @property({ type: Boolean }) required = false;
     @property({ type: Boolean }) sortable = false;
     @property({ attribute: false }) renderItem: RenderItem<T> = () => nothing;
@@ -103,7 +118,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
         if (!this.value) this.value = [];
     }
 
-    static styles = css`
+    static styles: CSSResultGroup = css`
         :host {
             display: block;
             color: var(--nrwc-text-color, #555);
@@ -506,8 +521,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
                     : nothing
             }
             <div class="content">
-                ${this.renderItem(item, index, (next) =>
-                    this._replaceItem(key, next),
+                ${this.renderItem(
+                    item,
+                    index,
+                    (next) => this._replaceItem(key, next),
+                    this.serverId,
                 )}
             </div>
             <button
@@ -522,6 +540,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
         </li>`;
     }
 
+    /** What sits beside the label: the `header` slot, unless a subclass has its own. */
+    protected renderHeader(): unknown {
+        return html`<slot name="header"></slot>`;
+    }
+
     override render() {
         return html`<div class="header">
                 ${
@@ -531,7 +554,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
                           >`
                         : nothing
                 }
-                <slot name="header"></slot>
+                ${this.renderHeader()}
             </div>
             <div class=${this.error ? 'box invalid' : 'box'}>
                 <ol

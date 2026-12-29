@@ -1,3 +1,7 @@
+<ha-ws-help-bar page="device"></ha-ws-help-bar>
+
+<ha-ws-integration-alert id="integrationAlert"></ha-ws-integration-alert>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -21,25 +25,21 @@
     <option value="action" data-i18n="ha-device.label.action"></option>
 </ha-ws-select-field>
 
-<ha-ws-device-selector id="ha-device"></ha-ws-device-selector>
-
-<div class="ha-device-event">
-    <ha-ws-select-field id="event" disabled></ha-ws-select-field>
-    <span id="ha-device-event-spinner" style="display: none">
-        <i class="fa fa-refresh fa-spin" aria-hidden="true"></i>
-    </span>
-</div>
-
-<ha-ws-device-fields id="ha-device-fields"></ha-ws-device-fields>
+<ha-ws-device-form
+    id="device-form"
+    data-i18n="[label]editor-components.common.kind.device;[trigger-label]ha-device.label.trigger;[action-label]ha-device.label.action"
+></ha-ws-device-form>
 
 <div class="form-row">
     <ha-ws-output-properties id="device-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
-    <label
-        for="node-input-exposeAsEntityConfig"
-        data-i18n="ha-tag.label.expose_as"
-    ></label>
-    <input type="text" id="node-input-exposeAsEntityConfig" />
+<div data-show-when="node-input-deviceType=trigger">
+    <ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
+        <label
+            for="node-input-exposeAsEntityConfig"
+            data-i18n="ha-tag.label.expose_as"
+        ></label>
+        <input type="text" id="node-input-exposeAsEntityConfig" />
+    </ha-ws-expose-as>
 </div>

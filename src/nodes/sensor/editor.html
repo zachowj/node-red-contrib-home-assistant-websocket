@@ -1,3 +1,7 @@
+<ha-ws-help-bar page="sensor"></ha-ws-help-bar>
+
+<ha-ws-integration-alert id="integrationAlert"></ha-ws-integration-alert>
+
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-inputs" />
 
@@ -31,26 +35,40 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="sensor-state-row" class="ha-sensor-set-only">
+<ha-ws-compound-field
+    id="sensor-state-row"
+    data-show-when="node-input-mode=set"
+    data-i18n="[label]home-assistant.common.state"
+>
     <ha-ws-typed-input
         id="node-input-state"
         type-field="stateType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","jsonata","str","num","bool"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-stateType" />
 
-<ha-ws-compound-field id="sensor-available-row" class="ha-sensor-set-only">
+<ha-ws-compound-field
+    id="sensor-available-row"
+    data-show-when="node-input-mode=set"
+    data-i18n="[label]home-assistant.common.available"
+>
     <ha-ws-typed-input
         id="node-input-available"
         type-field="availableType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","bool","jsonata"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-availableType" />
 
-<div class="form-row ha-sensor-set-only">
-    <ha-ws-editable-list id="attributes" sortable></ha-ws-editable-list>
+<div class="form-row" data-show-when="node-input-mode=set">
+    <ha-ws-attribute-list
+        id="attributes"
+        sortable
+        data-i18n="[label]home-assistant.common.attribute_key"
+    ></ha-ws-attribute-list>
 </div>
 
 <div class="form-row">
@@ -61,7 +79,7 @@
 
 <ha-ws-select-field
     id="node-input-inputOverride"
-    class="ha-sensor-set-only"
+    data-show-when="node-input-mode=set"
     data-i18n="[label]home-assistant.common.input_override"
 >
     <option
@@ -78,10 +96,12 @@
     ></option>
 </ha-ws-select-field>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
-    <label
-        for="node-input-exposeAsEntityConfig"
-        data-i18n="ha-tag.label.expose_as"
-    ></label>
-    <input type="text" id="node-input-exposeAsEntityConfig" />
+<div data-show-when="node-input-mode=listen">
+    <ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
+        <label
+            for="node-input-exposeAsEntityConfig"
+            data-i18n="ha-tag.label.expose_as"
+        ></label>
+        <input type="text" id="node-input-exposeAsEntityConfig" />
+    </ha-ws-expose-as>
 </div>

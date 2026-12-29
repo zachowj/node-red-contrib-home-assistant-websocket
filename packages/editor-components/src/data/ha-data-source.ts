@@ -16,6 +16,7 @@ export interface HaEntity {
         device_class?: string;
         /** An `mdi:` name the entity or its registry entry sets. */
         icon?: string;
+        supported_features?: number;
         [key: string]: unknown;
     };
 }
@@ -24,6 +25,7 @@ export interface HaArea {
     area_id: string;
     name: string;
     floor_id?: string | null;
+    labels?: string[];
 }
 
 export interface HaDevice {
@@ -56,8 +58,43 @@ export interface HaEntityRegistryEntry {
     translation_key?: string | null;
 }
 
+/** An action as Home Assistant's `get_services` describes it. */
 export interface HaService {
+    name?: string;
     description?: string;
+    /** What it acts on; one without `target` takes none. */
+    target?: Record<string, unknown> | null;
+    fields?: Record<string, unknown>;
+    /** Fills the `{name}` tokens of the descriptions. */
+    description_placeholders?: Record<string, unknown>;
+}
+
+/** The two kinds of device automation. */
+export type DeviceKind = 'action' | 'trigger';
+
+/** A trigger or action of a device, as Home Assistant lists it. */
+export interface DeviceEvent {
+    device_id: string;
+    domain: string;
+    type: string;
+    subtype?: string;
+    /** The registry id of the entity it acts on. */
+    entity_id?: string;
+    [key: string]: unknown;
+}
+
+/** An entry of the field list of a device trigger or action. */
+export interface DeviceField {
+    name: string;
+    /** The older shape; newer fields have a `selector` instead. */
+    type?: string;
+    selector?: Record<string, unknown>;
+    optional?: boolean;
+    default?: unknown;
+    options?: unknown[];
+    valueMin?: number;
+    valueMax?: number;
+    description?: { suffix?: string };
 }
 
 /** An icon by state, with a default, as Home Assistant's icon files give it. */
@@ -87,6 +124,14 @@ export interface HaChoice {
     domain?: string;
 }
 
+export interface HaTag {
+    id: string;
+    name?: string;
+}
+
+/** The kinds `HaDataSource.load` asks for: what it holds isn't kept. */
+export type HaLoadKind = 'tags';
+
 /** The kinds of data that are a list of choices, loaded when first asked for. */
 export const HA_CHOICE_KINDS = [
     'configEntries',
@@ -105,6 +150,13 @@ export interface HaDataMap extends Record<HaChoiceKind, HaChoice[]> {
     entityRegistry: HaEntityRegistryEntry[];
     /** Service definitions by domain, then by service. */
     services: Record<string, Record<string, HaService>>;
+    /**
+     * The version of the Node-RED Companion integration in Home Assistant.
+     * `undefined` while it isn't known to be loaded.
+     */
+    integrationVersion: string;
+    /** As the last `load` answered. */
+    tags: HaTag[];
     /** Optional: a source without icons never has this kind. */
     icons: HaIcons;
 }
@@ -126,6 +178,18 @@ export interface HaDataSource {
     /** Calls `cb` when that data changes. Returns the unsubscribe function. */
     subscribe(serverId: string, kind: HaDataKind, cb: () => void): () => void;
     /**
+     * Asks the server for data of this kind, and tells the subscribers when
+     * it arrives. What the source held is dropped first, so `get` is
+     * `undefined` until then. With `update`, Home Assistant reads the data
+     * again and the source keeps what it holds until the answer, also if that
+     * fails.
+     */
+    load(
+        serverId: string,
+        kind: HaLoadKind,
+        options?: { update?: boolean },
+    ): void;
+    /**
      * The property paths (`state`, `attributes.brightness`) of one entity, or
      * of all of them when `entityId` isn't a known one. `undefined` until the
      * server's entities have arrived; they change with `entities`.
@@ -133,6 +197,40 @@ export interface HaDataSource {
     properties(serverId: string, entityId?: string): string[] | undefined;
     /** Whether the server's selectors show ids or names. */
     displayMode(serverId: string, selector: HaDisplaySelector): HaDisplayMode;
+    /**
+     * Home Assistant's strings of one category for these integrations, in the
+     * editor's language; empty when it gives none.
+     */
+    translations(
+        serverId: string,
+        category: string,
+        domains: string[],
+    ): Promise<Record<string, string>>;
+    /** An integration's documentation page; empty when there is none. */
+    documentationUrl(serverId: string, domain: string): Promise<string>;
+    /**
+     * The triggers or actions of a device, asked for each time. Rejects with
+     * an `Error` whose message is Home Assistant's, if it gave one.
+     */
+    deviceEvents(
+        serverId: string,
+        kind: DeviceKind,
+        deviceId: string,
+    ): Promise<DeviceEvent[]>;
+    /** The extra fields of one of them. Asked for and rejects the same way. */
+    deviceCapabilities(
+        serverId: string,
+        kind: DeviceKind,
+        event: DeviceEvent,
+    ): Promise<DeviceField[]>;
+    /**
+     * The default icon of each domain that has one, as an SVG path. Missing
+     * icons are left out.
+     */
+    domainIcons(
+        serverId: string,
+        domains: string[],
+    ): Promise<Record<string, string>>;
 }
 
 // On `globalThis`: after a palette upgrade the elements still defined belong to

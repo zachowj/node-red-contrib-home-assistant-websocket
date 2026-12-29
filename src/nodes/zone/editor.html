@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="zone"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -12,7 +14,12 @@
     <input type="text" id="node-input-server" />
 </div>
 <div class="form-row">
-    <ha-ws-editable-list id="zone-entities"></ha-ws-editable-list>
+    <ha-ws-entity-list
+        id="zone-entities"
+        domain="person device_tracker"
+        required
+        data-i18n="[label]home-assistant.common.entities"
+    ></ha-ws-entity-list>
 </div>
 <ha-ws-select-field
     id="node-input-event"
@@ -26,13 +33,18 @@
     ></option>
 </ha-ws-select-field>
 <div class="form-row">
-    <ha-ws-editable-list id="zone-zones"></ha-ws-editable-list>
+    <ha-ws-entity-list
+        id="zone-zones"
+        domain="zone"
+        required
+        data-i18n="[label]ha-zone.label.zones;[item-label]ha-zone.label.zone"
+    ></ha-ws-entity-list>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>

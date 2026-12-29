@@ -39,6 +39,7 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "type": {
+        "none": "none",
         "json": "JSON",
         "re": "regular expression",
         "date": "timestamp",
@@ -190,7 +191,259 @@
       "results": "Results: __count__",
       "seconds": "seconds",
       "string": "string",
-      "value": "Value"
+      "value": "Value",
+      "comparatorLabel": "Comparator",
+      "haStateBoolean": "Home Assistant State Boolean",
+      "companionReleases": "Node-RED Companion releases"
+    },
+    "actionImport": {
+      "done": "Imported. Where each key went:",
+      "error": {
+        "empty": "Paste an action step first.",
+        "invalid": "The text is neither valid YAML nor valid JSON.",
+        "no_action": "The step has no action. Add an action: or service: key.",
+        "not_a_step": "Expected one action step, not a plain value.",
+        "not_one_step": "Paste exactly one action step. A list is accepted only with one step."
+      },
+      "help": "Paste one action step copied from a Home Assistant automation or script, as YAML or JSON.",
+      "import": "Import",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
+      "replace_button": "Replace",
+      "summary": {
+        "fields": "Action fields",
+        "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
+        "moved": "Moved to targets",
+        "skipped": "Not imported"
+      },
+      "title": "Import from Home Assistant"
+    },
+    "actionConvert": {
+      "assigns": "The expression in Data assigns a variable, which another value may read.",
+      "button": "Convert to fields",
+      "nothing": "No key in Data can move into an action field.",
+      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
+      "parseJsonata": "Data isn't a valid JSONata expression.",
+      "template": "A key in Data holds a mustache template, which can't move into an action field."
+    },
+    "actionForm": {
+      "documentation": "Documentation for __action__"
+    },
+    "stateConstraintList": {
+      "target": "Target",
+      "targetEntity": "Target entity",
+      "targetValue": {
+        "thisEntity": "this entity",
+        "entityId": "entity id"
+      },
+      "propertyTypeLabel": "Property type",
+      "propertyType": {
+        "current_state": "current state",
+        "previous_state": "previous state",
+        "property": "property"
+      }
+    },
+    "customOutputList": {
+      "message": "Message",
+      "messageValue": "Message value",
+      "messageType": {
+        "default": "default message",
+        "custom": "custom message",
+        "payload": "custom payload"
+      },
+      "sendIf": "Send if",
+      "sendWhen": {
+        "always": "always",
+        "current_state": "if state",
+        "previous_state": "if previous state",
+        "property": "if property"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Include diagnostics when asking for help",
+      "entityConfigNoServer": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
+      "installationLink": "Installation steps",
+      "noEntityConfig": "Select an entity config for this node or create one.",
+      "noServer": "Select a Home Assistant server for this node.",
+      "notLoaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
+      "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration."
+    },
+    "tagList": {
+      "noTags": "No tags found in Home Assistant",
+      "allTags": "ALL TAGS",
+      "tag": "Tag",
+      "refresh": "Refresh",
+      "refreshTitle": "refresh tag list"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "add area",
+        "device_registry": "add device",
+        "floor_registry": "add floor",
+        "label_registry": "add label",
+        "state_object": "add entity"
+      },
+      "property": {
+        "area_registry": "Area Property",
+        "device_registry": "Device Property",
+        "floor_registry": "Floor Property",
+        "label_registry": "Label Property",
+        "state_object": "Entity Property"
+      },
+      "operator": {
+        "doesNotContain": "does not contain",
+        "inGroup": "in group",
+        "isNotNull": "is not null",
+        "isNull": "is null"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "Current value, changed at runtime:",
+      "device_class": "Device class",
+      "device_class_options": {
+        "apparent_power": "apparent power",
+        "aqi": "aqi",
+        "area": "area",
+        "atmospheric_pressure": "atmospheric pressure",
+        "battery": "battery",
+        "battery_charging": "battery charging",
+        "blood_glucose_concentration": "blood glucose concentration",
+        "carbon_dioxide": "carbon dioxide",
+        "carbon_monoxide": "carbon monoxide",
+        "co": "co",
+        "conductivity": "conductivity",
+        "cold": "cold",
+        "connectivity": "connectivity",
+        "current": "current",
+        "data_rate": "data rate",
+        "data_size": "data size",
+        "date": "date",
+        "distance": "distance",
+        "door": "door",
+        "duration": "duration",
+        "energy": "energy",
+        "energy_storage": "energy storage",
+        "enum": "enum",
+        "frequency": "frequency",
+        "garage_door": "garage door",
+        "glass_break": "glass break",
+        "gas": "gas",
+        "heat": "heat",
+        "humidity": "humidity",
+        "illuminance": "illuminance",
+        "irradiance": "irradiance",
+        "light": "light",
+        "lock": "lock",
+        "moisture": "moisture",
+        "monetary": "monetary",
+        "motion": "motion",
+        "moving": "moving",
+        "nitrogen_dioxide": "nitrogen dioxide",
+        "nitrogen_monoxide": "nitrogen monoxide",
+        "nitrous_oxide": "nitrous oxide",
+        "occupancy": "occupancy",
+        "opening": "opening",
+        "outlet": "outlet",
+        "ozone": "ozone",
+        "plug": "plug",
+        "pm1": "pm1",
+        "pm10": "pm10",
+        "pm25": "pm25",
+        "potential_hydrogen": "potential hydrogen",
+        "power": "power",
+        "power_factor": "power factor",
+        "precipitation": "precipitation",
+        "precipitation_intensity": "precipitation intensity",
+        "presence": "presence",
+        "pressure": "pressure",
+        "problem": "problem",
+        "reactive_power": "reactive power",
+        "restart": "restart",
+        "running": "running",
+        "safety": "safety",
+        "signal_strength": "signal strength",
+        "smoke": "smoke",
+        "sound": "sound",
+        "sound_pressure": "sound pressure",
+        "speed": "speed",
+        "sulphur_dioxide": "sulfur dioxide",
+        "switch": "switch",
+        "tamper": "tamper",
+        "temperature": "temperature",
+        "temperature_delta": "temperature delta",
+        "timestamp": "timestamp",
+        "update": "update",
+        "vibration": "vibration",
+        "volatile_organic_compounds": "volatile organic compounds",
+        "volatile_organic_compounds_parts": "volatile organic compounds parts",
+        "voltage": "voltage",
+        "volume": "volume",
+        "volume_flow_rate": "volume flow rate",
+        "volume_storage": "volume storage",
+        "water": "water",
+        "weight": "weight",
+        "wind_speed": "wind speed",
+        "window": "window"
+      },
+      "entity_category": "Category",
+      "entity_category_options": {
+        "config": "config",
+        "diagnostic": "diagnostic"
+      },
+      "entity_picture": "Entity picture",
+      "icon": "Icon",
+      "last_reset": "Last reset",
+      "max_length": "Max length",
+      "max_value": "Max value",
+      "min_length": "Min length",
+      "min_value": "Min value",
+      "mode": "Mode",
+      "mode_options": {
+        "auto": "auto",
+        "box": "box",
+        "password": "password",
+        "slider": "slider",
+        "text": "text"
+      },
+      "name": "Friendly name",
+      "object_id": "Entity ID",
+      "companionAlert": "Entity ID needs Node-RED custom integration __version__ or newer. Older versions ignore it.",
+      "objectIdHelp": "Used only when the entity is first created in Home Assistant. Rename existing entities in Home Assistant.",
+      "option": "Option",
+      "options": "Options",
+      "pattern": "Pattern",
+      "state_class": "State class",
+      "state_class_options": {
+        "measurement": "measurement",
+        "total": "total",
+        "total_increasing": "total increasing"
+      },
+      "step_value": "Step",
+      "unit_of_measurement": "Unit of measurement"
+    },
+    "helpBar": {
+      "lookingForHelp": "Looking for help?",
+      "documentation": "Documentation",
+      "discussions": "Github Discussions",
+      "discord": "Join Discord"
+    },
+    "webhookId": {
+      "copy": "Copy webhook URL",
+      "copied": "Copied to clipboard",
+      "copyFailed": "Unable to copy to the clipboard",
+      "regenerate": "Generate a new ID"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Failed to fetch capabilities for device: __event__",
+      "failedToFetchActions": "Failed to fetch actions.",
+      "failedToFetchTriggers": "Failed to fetch triggers.",
+      "eventTranslation": "Error fetching translation for a device event: __error__",
+      "report": "Report",
+      "unknownFieldType": "Unknown field type: __type__",
+      "noActions": "No actions",
+      "noTriggers": "No triggers",
+      "unknown": "unknown"
     }
   },
   "home-assistant": {
@@ -351,16 +604,6 @@
     "ui": {
       "available_companion_alert": "Available settings other than <code>bool</code>/<code>true</code> require the <a href=\"__url__\">Node-RED custom integration version __version__+</a>.",
       "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Include diagnostics when asking for help",
-        "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
-        "installation_link": "Installation steps",
-        "no_entity_config": "Select an entity config for this node or create one.",
-        "no_server": "Select a Home Assistant server for this node.",
-        "not_loaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
-        "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration.",
-        "update_link": "Node-RED Companion releases"
-      },
       "migrations": {
         "adds_entity_config": "+ entity config",
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
@@ -379,12 +622,6 @@
       "no_data_locked": "No data from Home Assistant yet, so the fields below are locked to protect their saved values. Deploy the server config or check the connection.",
       "notifications": {
         "attention": "Attention"
-      },
-      "text": {
-        "discord": "Join Discord",
-        "discussions": "Github Discussions",
-        "documentation": "Documentation",
-        "looking_for_help": "Looking for help?"
       }
     },
     "conditions": {
@@ -485,15 +722,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "The expression in Data assigns a variable, which another value may read.",
-      "button": "Convert to fields",
-      "nothing": "No key in Data can move into an action field.",
-      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
-      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
-      "parseJsonata": "Data isn't a valid JSONata expression.",
-      "template": "A key in Data holds a mustache template, which can't move into an action field."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",
       "field_read_failed": "Could not read action field __field__: __error__",
@@ -502,34 +730,11 @@
       "invalid_json": "Invalid JSON: __json__",
       "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
     },
-    "import": {
-      "done": "Imported. Where each key went:",
-      "error": {
-        "empty": "Paste an action step first.",
-        "invalid": "The text is neither valid YAML nor valid JSON.",
-        "no_action": "The step has no action. Add an action: or service: key.",
-        "not_a_step": "Expected one action step, not a plain value.",
-        "not_one_step": "Paste exactly one action step. A list is accepted only with one step."
-      },
-      "help": "Paste one action step copied from a Home Assistant automation or script, as YAML or JSON.",
-      "import": "Import",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "This replaces the action, targets, action fields and data you have set. Replace them?",
-      "replace_button": "Replace",
-      "summary": {
-        "fields": "Action fields",
-        "jsonata_kept": "Your JSONata data was kept. Keys that could not become action fields are listed under Not imported.",
-        "moved": "Moved to targets",
-        "skipped": "Not imported"
-      },
-      "title": "Import from Home Assistant"
-    },
     "label": {
       "action": "Action",
       "advanced": "Advanced",
       "alternate_tags": "Use alternate template tags for the data override",
       "data": "Data override",
-      "documentation": "Documentation for __action__",
       "merge_context": "Merge context",
       "queue": "Queue",
       "queue_option": {
@@ -669,10 +874,6 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Failed to fetch capabilities for device: __event__",
-      "event_translation": "Error fetching translation for a device event: __error__",
-      "failed_to_fetch_actions": "Failed to fetch actions.",
-      "failed_to_fetch_triggers": "Failed to fetch triggers.",
       "field_no_value": "Field __field__: __source__ __value__ has no value",
       "field_not_boolean": "Field __field__: __value__ is not true or false",
       "field_not_duration": "Field __field__: __value__ is not a duration",
@@ -681,16 +882,11 @@
       "field_not_text": "Field __field__: __value__ is not text",
       "field_read_failed": "Could not read field __field__: __error__",
       "invalid_device_config": "Invalid config for device trigger",
-      "invalid_device_type": "Invalid device type: __type__",
-      "report": "Report",
-      "unknown_field_type": "Unknown field type: __type__"
+      "invalid_device_type": "Invalid device type: __type__"
     },
     "label": {
       "action": "Action",
-      "no_actions": "No actions",
-      "no_triggers": "No triggers",
-      "trigger": "Trigger",
-      "unknown": "unknown"
+      "trigger": "Trigger"
     },
     "node": {
       "name": "device",
@@ -702,132 +898,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "Current value, changed at runtime:",
-        "device_class": "Device class",
-        "device_class_options": {
-          "apparent_power": "apparent power",
-          "aqi": "aqi",
-          "area": "area",
-          "atmospheric_pressure": "atmospheric pressure",
-          "battery": "battery",
-          "battery_charging": "battery charging",
-          "blood_glucose_concentration": "blood glucose concentration",
-          "carbon_dioxide": "carbon dioxide",
-          "carbon_monoxide": "carbon monoxide",
-          "co": "co",
-          "conductivity": "conductivity",
-          "cold": "cold",
-          "connectivity": "connectivity",
-          "current": "current",
-          "data_rate": "data rate",
-          "data_size": "data size",
-          "date": "date",
-          "distance": "distance",
-          "door": "door",
-          "duration": "duration",
-          "energy": "energy",
-          "energy_storage": "energy storage",
-          "enum": "enum",
-          "frequency": "frequency",
-          "garage_door": "garage door",
-          "glass_break": "glass break",
-          "gas": "gas",
-          "heat": "heat",
-          "humidity": "humidity",
-          "illuminance": "illuminance",
-          "irradiance": "irradiance",
-          "light": "light",
-          "lock": "lock",
-          "moisture": "moisture",
-          "monetary": "monetary",
-          "motion": "motion",
-          "moving": "moving",
-          "nitrogen_dioxide": "nitrogen dioxide",
-          "nitrogen_monoxide": "nitrogen monoxide",
-          "nitrous_oxide": "nitrous oxide",
-          "occupancy": "occupancy",
-          "opening": "opening",
-          "outlet": "outlet",
-          "ozone": "ozone",
-          "plug": "plug",
-          "pm1": "pm1",
-          "pm10": "pm10",
-          "pm25": "pm25",
-          "potential_hydrogen": "potential hydrogen",
-          "power": "power",
-          "power_factor": "power factor",
-          "precipitation": "precipitation",
-          "precipitation_intensity": "precipitation intensity",
-          "presence": "presence",
-          "pressure": "pressure",
-          "problem": "problem",
-          "reactive_power": "reactive power",
-          "restart": "restart",
-          "running": "running",
-          "safety": "safety",
-          "signal_strength": "signal strength",
-          "smoke": "smoke",
-          "sound": "sound",
-          "sound_pressure": "sound pressure",
-          "speed": "speed",
-          "sulphur_dioxide": "sulfur dioxide",
-          "switch": "switch",
-          "tamper": "tamper",
-          "temperature": "temperature",
-          "temperature_delta": "temperature delta",
-          "timestamp": "timestamp",
-          "update": "update",
-          "vibration": "vibration",
-          "volatile_organic_compounds": "volatile organic compounds",
-          "volatile_organic_compounds_parts": "volatile organic compounds parts",
-          "voltage": "voltage",
-          "volume": "volume",
-          "volume_flow_rate": "volume flow rate",
-          "volume_storage": "volume storage",
-          "water": "water",
-          "weight": "weight",
-          "wind_speed": "wind speed",
-          "window": "window"
-        },
-        "entity_category": "Category",
-        "entity_category_options": {
-          "config": "config",
-          "diagnostic": "diagnostic"
-        },
-        "entity_picture": "Entity picture",
-        "icon": "Icon",
-        "last_reset": "Last reset",
-        "max_length": "Max length",
-        "max_value": "Max value",
-        "min_length": "Min length",
-        "min_value": "Min value",
-        "mode": "Mode",
-        "mode_options": {
-          "auto": "auto",
-          "box": "box",
-          "password": "password",
-          "slider": "slider",
-          "text": "text"
-        },
-        "name": "Friendly name",
-        "object_id": "Entity ID",
-        "object_id_companion_alert": "Entity ID needs Node-RED custom integration __version__ or newer. Older versions ignore it.",
-        "object_id_help": "Used only when the entity is first created in Home Assistant. Rename existing entities in Home Assistant.",
-        "option": "Option",
-        "options": "Options",
-        "pattern": "Pattern",
-        "state_class": "State class",
-        "state_class_options": {
-          "measurement": "measurement",
-          "total": "total",
-          "total_increasing": "total increasing"
-        },
-        "step_value": "Step",
-        "unit_of_measurement": "Unit of measurement"
-      }
-    },
     "label": {
       "persist_config": "Keep runtime config changes in context",
       "resend": "Resend state, attributes, and available",
@@ -936,27 +1006,7 @@
         "count": "count",
         "random": "random"
       },
-      "send_empty_results": "Send empty results",
-      "add_rule": {
-        "area_registry": "add area",
-        "device_registry": "add device",
-        "floor_registry": "add floor",
-        "label_registry": "add label",
-        "state_object": "add entity"
-      },
-      "property": {
-        "area_registry": "Area Property",
-        "device_registry": "Device Property",
-        "floor_registry": "Floor Property",
-        "label_registry": "Label Property",
-        "state_object": "Entity Property"
-      },
-      "operator": {
-        "does_not_contain": "does not contain",
-        "in_group": "in group",
-        "is_not_null": "is not null",
-        "is_null": "is null"
-      }
+      "send_empty_results": "Send empty results"
     },
     "node": {
       "name": "get entities"
@@ -1021,8 +1071,7 @@
   "api-render-template": {
     "label": {
       "results": "Results",
-      "template": "Template",
-      "none": "none"
+      "template": "Template"
     },
     "node": {
       "name": "render template",
@@ -1080,18 +1129,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "No tags found in Home Assistant"
-    },
     "label": {
-      "all_tags": "ALL TAGS",
       "device_id": "Device ID",
       "devices": "Devices",
       "expose_as": "Expose as",
-      "refresh": "Refresh",
-      "tag": "Tag",
-      "tags": "Tags",
-      "refresh_tag_list": "refresh tag list"
+      "tags": "Tags"
     },
     "node": {
       "name": "tag"
@@ -1163,36 +1205,8 @@
       "habool_comparator_output": "Custom output __row__: Home Assistant State Boolean only works with \"in\" and \"not in\". Switch the comparator to one of them."
     },
     "label": {
-      "comparator": "Comparator",
-      "comparator_property_value_option": {
-        "always": "always",
-        "if_prev_state": "if previous state",
-        "if_property": "if property",
-        "if_state": "if state"
-      },
       "custom_outputs": "Custom outputs",
-      "ha_state_boolean": "Home Assistant State Boolean",
-      "message": "Message",
-      "message_value": "Message value",
-      "message_value_option": {
-        "custom": "custom message",
-        "custom_payload": "custom payload",
-        "default": "default message"
-      },
-      "property_type": "Property type",
-      "send_if": "Send if",
-      "state_type": "State Type",
-      "target": "Target",
-      "target_entity": "Target entity",
-      "target_type_option": {
-        "current_state": "current state",
-        "previous_state": "previous state",
-        "property": "property"
-      },
-      "target_value_option": {
-        "entity_id": "entity id",
-        "this_entity": "this entity"
-      }
+      "state_type": "State Type"
     },
     "legacy": {
       "text": "This node is legacy: it is feature complete and only gets bug fixes, but it stays available and won't be removed. Use Events: state for new flows.",
@@ -1248,10 +1262,6 @@
     "label": {
       "allowed_methods": "Allowed Methods",
       "id": "ID"
-    },
-    "notification": {
-      "copied": "Copied to clipboard",
-      "copy_failed": "Unable to copy to the clipboard"
     },
     "node": {
       "name": "webhook"

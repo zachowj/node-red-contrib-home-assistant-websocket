@@ -332,3 +332,68 @@ describe('ha-ws-output-properties value contract', () => {
         expect(inside(list(el), '.title')).toEqual([]);
     });
 });
+
+describe('ha-ws-output-properties defaults', () => {
+    const row = (property: string): OutputProperty => ({
+        property,
+        propertyType: 'msg',
+        value: '',
+        valueType: 'str',
+    });
+
+    async function mount(value: OutputProperty[]) {
+        await import('./NROutputProperties.js');
+        const el = document.createElement('ha-ws-output-properties');
+        el.value = value;
+        const changed = vi.fn();
+        el.addEventListener('change', changed);
+        document.body.append(el);
+        return { el, changed };
+    }
+
+    it('leaves the rows alone when first set', async () => {
+        const { el } = await mount([row('a')]);
+
+        el.defaults = [row('b')];
+
+        expect(el.defaults).toEqual([row('b')]);
+        expect(el.value).toEqual([row('a')]);
+    });
+
+    it('moves rows at the old defaults to the new ones, without an event', async () => {
+        // a stored row's keys can be in another order
+        const stored = {
+            valueType: 'str',
+            value: '',
+            propertyType: 'msg',
+            property: 'a',
+        };
+        const { el, changed } = await mount([stored]);
+        el.defaults = [row('a')];
+
+        el.defaults = [];
+        expect(el.value).toEqual([]);
+        el.defaults = [row('b')];
+        expect(el.value).toEqual([row('b')]);
+        expect(changed).not.toHaveBeenCalled();
+    });
+
+    it('leaves edited rows alone', async () => {
+        const { el } = await mount([row('mine')]);
+        el.defaults = [row('a')];
+
+        el.defaults = [row('b')];
+
+        expect(el.value).toEqual([row('mine')]);
+    });
+
+    it('keeps the value when set to the same defaults again', async () => {
+        const value = [row('a')];
+        const { el } = await mount(value);
+        el.defaults = [row('a')];
+
+        el.defaults = [row('a')];
+
+        expect(el.value).toBe(value);
+    });
+});

@@ -1,24 +1,7 @@
+import type { ActionFormRegistries } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
 import type { TargetType } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 
-import {
-    HassAreas,
-    HassFloor,
-    HassLabel,
-    SlimHassDevice,
-    SlimHassEntity,
-    SlimHassEntityRegistryEntry,
-} from '../../../types/home-assistant';
 import type { ActionTargetFilter } from './targets';
-
-/** The server's data the targets are filtered from. */
-export interface TargetRegistries {
-    entities: SlimHassEntity[];
-    entityRegistry: SlimHassEntityRegistryEntry[];
-    devices: SlimHassDevice[];
-    areas: HassAreas;
-    floors: HassFloor[];
-    labels: HassLabel[];
-}
 
 /** The kinds of target picked by id. */
 type TargetKind = Exclude<TargetType, 'substring' | 'regex'>;
@@ -50,7 +33,7 @@ export function allowedTargetIds(
         areas,
         floors,
         labels,
-    }: TargetRegistries,
+    }: ActionFormRegistries,
 ): Record<TargetKind, string[]> | undefined {
     if (filters.length === 0) return undefined;
 
@@ -87,16 +70,16 @@ export function allowedTargetIds(
             // an entity that reports no device class or features passes
             if (
                 deviceClass?.length &&
-                attributes.device_class !== undefined &&
-                !deviceClass.includes(attributes.device_class)
+                attributes?.device_class !== undefined &&
+                !deviceClass.includes(attributes?.device_class)
             ) {
                 continue;
             }
             if (
                 supportedFeatures !== undefined &&
-                attributes.supported_features !== undefined &&
+                attributes?.supported_features !== undefined &&
                 !supportsFeatures(
-                    attributes.supported_features,
+                    attributes?.supported_features,
                     supportedFeatures,
                 )
             ) {

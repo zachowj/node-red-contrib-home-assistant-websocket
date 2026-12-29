@@ -3,8 +3,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import { EntityStateCastType, EntityType, NodeType } from '../../const';
-import * as exposeNode from '../../editor/exposenode';
+import { EntityStateCastType, NodeType } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import {
@@ -12,9 +11,7 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface ButtonEditorNodeProperties extends EditorNodeProperties {
     version: number;
@@ -73,17 +70,12 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        exposeNode.init(this);
-
-        saveEntityType(EntityType.Button);
 
         setOutputProperties('button-outputs', this.outputProperties, [
             'entity',
             'entityState',
             'entityId',
         ]);
-
-        insertSocialBar('button');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('button-outputs');

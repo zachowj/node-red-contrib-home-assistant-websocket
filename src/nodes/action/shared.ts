@@ -1,5 +1,4 @@
 import type { FieldFilter } from '@ha-websocket/editor-components/field-schema';
-import type { HassService, HassServices } from 'home-assistant-js-websocket';
 
 /*
  * Types and names the action controller (server) and the action editor share.
@@ -38,10 +37,10 @@ export function parseActionName(action: string): ActionName {
 }
 
 /** The service an action names, in any case; `undefined` when not known. */
-export function findService(
+export function findService<Service>(
     action: string,
-    services: HassServices,
-): HassService | undefined {
+    services: Record<string, Record<string, Service>>,
+): Service | undefined {
     const { domain, service } = parseActionName(action);
     return services[domain]?.[service];
 }

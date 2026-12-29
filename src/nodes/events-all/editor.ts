@@ -4,26 +4,22 @@ import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import { element, show } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
+import { editorRules } from './editorRules';
+import { trimEventType } from './editorSave';
 
 declare const RED: EditorRED;
 
@@ -103,34 +99,16 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
     labelStyle: ha.labelStyle,
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const dataRow = element<NRCompoundField>('events-all-event-data');
-        dataRow.label = i18n('server-events.label.event_data');
-        const data = element<NRTypedInput>('node-input-eventData');
-        data.types = ['json'];
-        data.label = dataRow.label;
-
-        const eventType = element<HTMLInputElement>('node-input-eventType');
-        const alert = element('eventAlert');
-        const followEventType = () => {
-            const type = eventType.value.trim();
-            show(alert, !type);
-            eventType.value = type;
-        };
-        onFieldChange(eventType, followEventType);
-        // and as the user types
-        eventType.addEventListener('input', followEventType);
+        followFields(['eventType'], editorRules);
 
         setOutputProperties('events-all-outputs', this.outputProperties, [
             'eventData',
         ]);
-
-        insertSocialBar('events-all');
     },
     oneditsave: function () {
+        const eventType = element<HTMLInputElement>('node-input-eventType');
+        eventType.value = trimEventType(eventType.value);
         this.outputProperties = getOutputProperties('events-all-outputs');
     },
 };

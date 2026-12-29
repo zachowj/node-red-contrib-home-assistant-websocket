@@ -4,27 +4,22 @@ import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeInstance } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
 import { dataValidator } from '../../editor/data-validator';
-import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
+import { editorRules } from './editorRules';
 
 interface ApiEditorNodeProperties extends HassNodeProperties {
     server: any;
@@ -85,42 +80,10 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
         this: EditorNodeInstance<ApiEditorNodeProperties>,
     ) {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
 
-        const dataRow = element<NRCompoundField>('api-data');
-        const data = element<NRTypedInput>('node-input-data');
-        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
-
-        showRowsWhen(
-            '.http',
-            '#node-input-protocol',
-            (protocol) => protocol === ApiProtocol.Http,
-        );
-
-        // the data row is named after what the request sends
-        const protocol = element<NRSelectField>('node-input-protocol');
-        const method = element<NRSelectField>('node-input-method');
-        const updateData = () => {
-            const isHttp = protocol.value === ApiProtocol.Http;
-            const label =
-                isHttp &&
-                [ApiMethod.Get, ApiMethod.Delete].includes(
-                    method.value as ApiMethod,
-                )
-                    ? 'ha-api.label.parameters'
-                    : 'home-assistant.common.data';
-
-            dataRow.label = i18n(label);
-            data.label = dataRow.label;
-            // a websocket call needs data with a `type`
-            data.allowBlank = isHttp;
-        };
-        onFieldChange(protocol, updateData);
-        onFieldChange(method, updateData, { immediate: true });
+        followFields(['protocol', 'method'], editorRules);
 
         setOutputProperties('api-outputs', this.outputProperties, ['results']);
-
-        insertSocialBar('api');
     },
     oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
         this.outputProperties = getOutputProperties('api-outputs');

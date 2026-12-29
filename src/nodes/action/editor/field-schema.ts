@@ -7,7 +7,8 @@ import { ACTION_QUIRKS } from '../quirks';
 import type { ServiceField } from '../shared';
 
 export interface ServiceDefinition {
-    fields?: Record<string, ServiceField>;
+    /** Each a `ServiceField`, from Home Assistant: check before use. */
+    fields?: Record<string, unknown>;
     /** Fills the `{name}` tokens of the descriptions. */
     description_placeholders?: Record<string, unknown>;
 }
@@ -48,7 +49,10 @@ const toField = (key: string, field: ServiceField): FieldDef => ({
 export function buildFieldSchema(
     service?: ServiceDefinition,
 ): FieldSection[] | undefined {
-    const entries = Object.entries(service?.fields ?? {});
+    const entries = Object.entries(service?.fields ?? {}) as [
+        string,
+        ServiceField | undefined,
+    ][];
     const sections: FieldSection[] = [];
     let loose: FieldSection | undefined;
     const placeholders =

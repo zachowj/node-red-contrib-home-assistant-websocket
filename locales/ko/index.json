@@ -39,6 +39,7 @@
       "showPassword": "비밀번호 표시",
       "hidePassword": "비밀번호 숨기기",
       "type": {
+        "none": "없음",
         "json": "JSON",
         "re": "정규 표현식",
         "date": "타임스탬프",
@@ -190,7 +191,251 @@
       "results": "결과: __count__",
       "seconds": "초",
       "string": "문자열",
-      "value": "값"
+      "value": "값",
+      "comparatorLabel": "비교 연산자",
+      "haStateBoolean": "Home Assistant 상태 불리언",
+      "companionReleases": "Node-RED Companion 릴리스"
+    },
+    "actionImport": {
+      "done": "가져왔습니다. 각 키가 이동한 위치:",
+      "error": {
+        "empty": "먼저 동작 단계를 붙여넣으세요.",
+        "invalid": "텍스트가 유효한 YAML도 JSON도 아닙니다.",
+        "no_action": "단계에 동작이 없습니다. action: 또는 service: 키를 추가하세요.",
+        "not_a_step": "단순 값이 아닌 동작 단계 하나가 필요합니다.",
+        "not_one_step": "동작 단계를 정확히 하나만 붙여넣으세요. 목록은 단계가 하나일 때만 허용됩니다."
+      },
+      "help": "Home Assistant 자동화 또는 스크립트에서 복사한 동작 단계 하나를 YAML 또는 JSON으로 붙여넣으세요.",
+      "import": "가져오기",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "설정한 동작, 대상, 동작 필드, 데이터가 대체됩니다. 대체할까요?",
+      "replace_button": "대체",
+      "summary": {
+        "fields": "동작 필드",
+        "jsonata_kept": "JSONata 데이터는 그대로 유지했습니다. 동작 필드가 될 수 없는 키는 '가져오지 않음'에 표시됩니다.",
+        "moved": "대상으로 이동됨",
+        "skipped": "가져오지 않음"
+      },
+      "title": "Home Assistant에서 가져오기"
+    },
+    "stateConstraintList": {
+      "target": "대상",
+      "targetEntity": "대상 구성요소",
+      "targetValue": {
+        "thisEntity": "이 구성요소",
+        "entityId": "구성요소 ID"
+      },
+      "propertyTypeLabel": "속성 유형",
+      "propertyType": {
+        "current_state": "현재 상태",
+        "previous_state": "이전 상태",
+        "property": "속성"
+      }
+    },
+    "customOutputList": {
+      "message": "메시지",
+      "messageValue": "메시지 값",
+      "messageType": {
+        "default": "기본 메시지",
+        "custom": "사용자 지정 메시지",
+        "payload": "사용자 지정 페이로드"
+      },
+      "sendIf": "보내는 조건",
+      "sendWhen": {
+        "always": "항상",
+        "current_state": "상태 조건",
+        "previous_state": "이전 상태 조건",
+        "property": "속성 조건"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "도움을 요청할 때 진단 정보를 포함하세요",
+      "entityConfigNoServer": "이 노드의 구성요소 설정에 Home Assistant 서버가 없습니다. 구성요소 설정을 편집하여 서버를 선택하세요.",
+      "installationLink": "설치 방법",
+      "noEntityConfig": "이 노드의 구성요소 설정을 선택하거나 새로 만드세요.",
+      "noServer": "이 노드의 Home Assistant 서버를 선택하세요.",
+      "notLoaded": "Node-RED Companion 통합 구성요소가 Home Assistant에 로드되지 않았습니다. 설치되어 있고 설정 → 기기 및 서비스에 추가되었는지 확인한 다음 Home Assistant를 다시 시작하세요.",
+      "outdated": "이 노드에는 Node-RED Companion 버전 __minVersion__ 이상이 필요합니다. Home Assistant의 버전은 __currentVersion__입니다. 통합 구성요소를 업데이트하세요."
+    },
+    "tagList": {
+      "noTags": "Home Assistant에서 태그를 찾을 수 없습니다",
+      "allTags": "모든 태그",
+      "tag": "태그",
+      "refresh": "새로 고침",
+      "refreshTitle": "태그 목록 새로 고침"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "영역 추가",
+        "device_registry": "기기 추가",
+        "floor_registry": "층 추가",
+        "label_registry": "라벨 추가",
+        "state_object": "구성요소 추가"
+      },
+      "property": {
+        "area_registry": "영역 속성",
+        "device_registry": "기기 속성",
+        "floor_registry": "층 속성",
+        "label_registry": "라벨 속성",
+        "state_object": "구성요소 속성"
+      },
+      "operator": {
+        "doesNotContain": "포함하지 않음",
+        "inGroup": "그룹에 속함",
+        "isNotNull": "null이 아님",
+        "isNull": "null임"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "현재 값(런타임에 변경됨):",
+      "device_class": "기기 클래스",
+      "device_class_options": {
+        "apparent_power": "피상 전력",
+        "aqi": "AQI",
+        "area": "면적",
+        "atmospheric_pressure": "대기압",
+        "battery": "배터리",
+        "battery_charging": "배터리 충전",
+        "blood_glucose_concentration": "혈당 농도",
+        "carbon_dioxide": "이산화탄소",
+        "carbon_monoxide": "일산화탄소",
+        "co": "일산화탄소 감지",
+        "conductivity": "전도도",
+        "cold": "저온",
+        "connectivity": "연결",
+        "current": "전류",
+        "data_rate": "데이터 전송률",
+        "data_size": "데이터 크기",
+        "date": "날짜",
+        "distance": "거리",
+        "door": "문",
+        "duration": "기간",
+        "energy": "에너지",
+        "energy_storage": "에너지 저장량",
+        "enum": "열거형",
+        "frequency": "주파수",
+        "garage_door": "차고 문",
+        "glass_break": "유리 파손",
+        "gas": "가스",
+        "heat": "고온",
+        "humidity": "습도",
+        "illuminance": "조도",
+        "irradiance": "일사량",
+        "light": "빛",
+        "lock": "잠금",
+        "moisture": "수분",
+        "monetary": "금액",
+        "motion": "움직임",
+        "moving": "이동 중",
+        "nitrogen_dioxide": "이산화질소",
+        "nitrogen_monoxide": "일산화질소",
+        "nitrous_oxide": "아산화질소",
+        "occupancy": "재실",
+        "opening": "개폐",
+        "outlet": "콘센트",
+        "ozone": "오존",
+        "plug": "플러그",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2.5",
+        "potential_hydrogen": "수소 이온 농도(pH)",
+        "power": "전력",
+        "power_factor": "역률",
+        "precipitation": "강수량",
+        "precipitation_intensity": "강수 강도",
+        "presence": "재실 감지",
+        "pressure": "압력",
+        "problem": "문제",
+        "reactive_power": "무효 전력",
+        "restart": "다시 시작",
+        "running": "작동 중",
+        "safety": "안전",
+        "signal_strength": "신호 세기",
+        "smoke": "연기",
+        "sound": "소리",
+        "sound_pressure": "음압",
+        "speed": "속도",
+        "sulphur_dioxide": "이산화황",
+        "switch": "스위치",
+        "tamper": "조작 감지",
+        "temperature": "온도",
+        "temperature_delta": "온도 차",
+        "timestamp": "타임스탬프",
+        "update": "업데이트",
+        "vibration": "진동",
+        "volatile_organic_compounds": "휘발성 유기 화합물",
+        "volatile_organic_compounds_parts": "휘발성 유기 화합물(비율)",
+        "voltage": "전압",
+        "volume": "부피",
+        "volume_flow_rate": "유량",
+        "volume_storage": "저장 용량",
+        "water": "물",
+        "weight": "무게",
+        "wind_speed": "풍속",
+        "window": "창문"
+      },
+      "entity_category": "카테고리",
+      "entity_category_options": {
+        "config": "설정",
+        "diagnostic": "진단"
+      },
+      "entity_picture": "구성요소 사진",
+      "icon": "아이콘",
+      "last_reset": "마지막 초기화",
+      "max_length": "최대 길이",
+      "max_value": "최댓값",
+      "min_length": "최소 길이",
+      "min_value": "최솟값",
+      "mode": "모드",
+      "mode_options": {
+        "auto": "자동",
+        "box": "입력 상자",
+        "password": "비밀번호",
+        "slider": "슬라이더",
+        "text": "텍스트"
+      },
+      "name": "친숙한 이름",
+      "object_id": "구성요소 ID",
+      "companionAlert": "구성요소 ID에는 Node-RED 사용자 지정 통합 구성요소 __version__ 이상이 필요합니다. 이전 버전에서는 무시됩니다.",
+      "objectIdHelp": "Home Assistant에서 구성요소를 처음 만들 때만 사용됩니다. 기존 구성요소의 이름은 Home Assistant에서 변경하세요.",
+      "option": "옵션",
+      "options": "옵션",
+      "pattern": "패턴",
+      "state_class": "상태 클래스",
+      "state_class_options": {
+        "measurement": "측정값",
+        "total": "합계",
+        "total_increasing": "누적 증가 합계"
+      },
+      "step_value": "단계",
+      "unit_of_measurement": "측정 단위"
+    },
+    "helpBar": {
+      "lookingForHelp": "도움이 필요하신가요?",
+      "documentation": "문서",
+      "discussions": "GitHub Discussions",
+      "discord": "Discord 참여"
+    },
+    "actionConvert": {
+      "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
+      "button": "필드로 변환",
+      "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
+      "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
+      "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
+      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
+    },
+    "actionForm": {
+      "documentation": "__action__ 문서"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "기기의 기능을 가져오지 못했습니다: __event__",
+      "failedToFetchActions": "동작을 가져오지 못했습니다.",
+      "eventTranslation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
+      "report": "보고",
+      "unknownFieldType": "알 수 없는 필드 유형: __type__",
+      "noActions": "동작 없음",
+      "noTriggers": "트리거 없음",
+      "unknown": "알 수 없음"
     }
   },
   "home-assistant": {
@@ -351,16 +596,6 @@
     "ui": {
       "available_companion_alert": "<code>bool</code>/<code>true</code> 이외의 '사용 가능' 설정에는 <a href=\"__url__\">Node-RED 사용자 지정 통합 구성요소 버전 __version__ 이상</a>이 필요합니다.",
       "beta_warning": "베타 버전: 설정은 안정적이며 버그가 많지 않을 것입니다.<br />문제를 발견하셨나요? <a href=\"__issuesUrl__\">issues</a>에 올려 주세요. 질문이나 의견이 있으신가요? <a href=\"__discussionUrl__\">여기</a>에 올려 주세요.",
-      "integration_alert": {
-        "diagnostics_link": "도움을 요청할 때 진단 정보를 포함하세요",
-        "entity_config_no_server": "이 노드의 구성요소 설정에 Home Assistant 서버가 없습니다. 구성요소 설정을 편집하여 서버를 선택하세요.",
-        "installation_link": "설치 방법",
-        "no_entity_config": "이 노드의 구성요소 설정을 선택하거나 새로 만드세요.",
-        "no_server": "이 노드의 Home Assistant 서버를 선택하세요.",
-        "not_loaded": "Node-RED Companion 통합 구성요소가 Home Assistant에 로드되지 않았습니다. 설치되어 있고 설정 → 기기 및 서비스에 추가되었는지 확인한 다음 Home Assistant를 다시 시작하세요.",
-        "outdated": "이 노드에는 Node-RED Companion 버전 __minVersion__ 이상이 필요합니다. Home Assistant의 버전은 __currentVersion__입니다. 통합 구성요소를 업데이트하세요.",
-        "update_link": "Node-RED Companion 릴리스"
-      },
       "migrations": {
         "adds_entity_config": "+ 구성요소 설정",
         "all_nodes_updated": "Home Assistant 노드를 업데이트했습니다. 변경 사항을 저장하려면 배포하세요.",
@@ -378,12 +613,6 @@
       "no_data": "아직 Home Assistant의 데이터가 없습니다. 서버 설정을 배포하거나 연결을 확인하세요",
       "notifications": {
         "attention": "주의"
-      },
-      "text": {
-        "discord": "Discord 참여",
-        "discussions": "GitHub Discussions",
-        "documentation": "문서",
-        "looking_for_help": "도움이 필요하신가요?"
       }
     },
     "conditions": {
@@ -484,14 +713,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
-      "button": "필드로 변환",
-      "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
-      "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
-      "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
-      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain과 msg.payload.service는 더 이상 지원되지 않습니다. 대신 msg.payload.action을 사용하세요(예: \"light.turn_on\").",
       "field_read_failed": "동작 필드 __field__을(를) 읽을 수 없습니다: __error__",
@@ -500,34 +721,11 @@
       "invalid_json": "잘못된 JSON: __json__",
       "required_field": "필수 필드가 없습니다: __field__. 동작에 필요한 경우 Home Assistant가 호출을 거부합니다."
     },
-    "import": {
-      "done": "가져왔습니다. 각 키가 이동한 위치:",
-      "error": {
-        "empty": "먼저 동작 단계를 붙여넣으세요.",
-        "invalid": "텍스트가 유효한 YAML도 JSON도 아닙니다.",
-        "no_action": "단계에 동작이 없습니다. action: 또는 service: 키를 추가하세요.",
-        "not_a_step": "단순 값이 아닌 동작 단계 하나가 필요합니다.",
-        "not_one_step": "동작 단계를 정확히 하나만 붙여넣으세요. 목록은 단계가 하나일 때만 허용됩니다."
-      },
-      "help": "Home Assistant 자동화 또는 스크립트에서 복사한 동작 단계 하나를 YAML 또는 JSON으로 붙여넣으세요.",
-      "import": "가져오기",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "설정한 동작, 대상, 동작 필드, 데이터가 대체됩니다. 대체할까요?",
-      "replace_button": "대체",
-      "summary": {
-        "fields": "동작 필드",
-        "jsonata_kept": "JSONata 데이터는 그대로 유지했습니다. 동작 필드가 될 수 없는 키는 '가져오지 않음'에 표시됩니다.",
-        "moved": "대상으로 이동됨",
-        "skipped": "가져오지 않음"
-      },
-      "title": "Home Assistant에서 가져오기"
-    },
     "label": {
       "action": "동작",
       "advanced": "고급",
       "alternate_tags": "데이터 재정의에 대체 템플릿 태그 사용",
       "data": "데이터 재정의",
-      "documentation": "__action__ 문서",
       "merge_context": "컨텍스트 병합",
       "queue": "대기열",
       "queue_option": {
@@ -667,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "기기의 기능을 가져오지 못했습니다: __event__",
-      "event_translation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
-      "failed_to_fetch_actions": "동작을 가져오지 못했습니다.",
       "invalid_device_config": "기기 트리거 설정이 잘못되었습니다",
-      "invalid_device_type": "잘못된 기기 유형: __type__",
-      "report": "보고",
-      "unknown_field_type": "알 수 없는 필드 유형: __type__"
+      "invalid_device_type": "잘못된 기기 유형: __type__"
     },
     "label": {
       "action": "동작",
-      "no_actions": "동작 없음",
-      "no_triggers": "트리거 없음",
-      "trigger": "트리거",
-      "unknown": "알 수 없음"
+      "trigger": "트리거"
     },
     "node": {
       "name": "기기",
@@ -692,132 +882,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "현재 값(런타임에 변경됨):",
-        "device_class": "기기 클래스",
-        "device_class_options": {
-          "apparent_power": "피상 전력",
-          "aqi": "AQI",
-          "area": "면적",
-          "atmospheric_pressure": "대기압",
-          "battery": "배터리",
-          "battery_charging": "배터리 충전",
-          "blood_glucose_concentration": "혈당 농도",
-          "carbon_dioxide": "이산화탄소",
-          "carbon_monoxide": "일산화탄소",
-          "co": "일산화탄소 감지",
-          "conductivity": "전도도",
-          "cold": "저온",
-          "connectivity": "연결",
-          "current": "전류",
-          "data_rate": "데이터 전송률",
-          "data_size": "데이터 크기",
-          "date": "날짜",
-          "distance": "거리",
-          "door": "문",
-          "duration": "기간",
-          "energy": "에너지",
-          "energy_storage": "에너지 저장량",
-          "enum": "열거형",
-          "frequency": "주파수",
-          "garage_door": "차고 문",
-          "glass_break": "유리 파손",
-          "gas": "가스",
-          "heat": "고온",
-          "humidity": "습도",
-          "illuminance": "조도",
-          "irradiance": "일사량",
-          "light": "빛",
-          "lock": "잠금",
-          "moisture": "수분",
-          "monetary": "금액",
-          "motion": "움직임",
-          "moving": "이동 중",
-          "nitrogen_dioxide": "이산화질소",
-          "nitrogen_monoxide": "일산화질소",
-          "nitrous_oxide": "아산화질소",
-          "occupancy": "재실",
-          "opening": "개폐",
-          "outlet": "콘센트",
-          "ozone": "오존",
-          "plug": "플러그",
-          "pm1": "PM1",
-          "pm10": "PM10",
-          "pm25": "PM2.5",
-          "potential_hydrogen": "수소 이온 농도(pH)",
-          "power": "전력",
-          "power_factor": "역률",
-          "precipitation": "강수량",
-          "precipitation_intensity": "강수 강도",
-          "presence": "재실 감지",
-          "pressure": "압력",
-          "problem": "문제",
-          "reactive_power": "무효 전력",
-          "restart": "다시 시작",
-          "running": "작동 중",
-          "safety": "안전",
-          "signal_strength": "신호 세기",
-          "smoke": "연기",
-          "sound": "소리",
-          "sound_pressure": "음압",
-          "speed": "속도",
-          "sulphur_dioxide": "이산화황",
-          "switch": "스위치",
-          "tamper": "조작 감지",
-          "temperature": "온도",
-          "temperature_delta": "온도 차",
-          "timestamp": "타임스탬프",
-          "update": "업데이트",
-          "vibration": "진동",
-          "volatile_organic_compounds": "휘발성 유기 화합물",
-          "volatile_organic_compounds_parts": "휘발성 유기 화합물(비율)",
-          "voltage": "전압",
-          "volume": "부피",
-          "volume_flow_rate": "유량",
-          "volume_storage": "저장 용량",
-          "water": "물",
-          "weight": "무게",
-          "wind_speed": "풍속",
-          "window": "창문"
-        },
-        "entity_category": "카테고리",
-        "entity_category_options": {
-          "config": "설정",
-          "diagnostic": "진단"
-        },
-        "entity_picture": "구성요소 사진",
-        "icon": "아이콘",
-        "last_reset": "마지막 초기화",
-        "max_length": "최대 길이",
-        "max_value": "최댓값",
-        "min_length": "최소 길이",
-        "min_value": "최솟값",
-        "mode": "모드",
-        "mode_options": {
-          "auto": "자동",
-          "box": "입력 상자",
-          "password": "비밀번호",
-          "slider": "슬라이더",
-          "text": "텍스트"
-        },
-        "name": "친숙한 이름",
-        "object_id": "구성요소 ID",
-        "object_id_companion_alert": "구성요소 ID에는 Node-RED 사용자 지정 통합 구성요소 __version__ 이상이 필요합니다. 이전 버전에서는 무시됩니다.",
-        "object_id_help": "Home Assistant에서 구성요소를 처음 만들 때만 사용됩니다. 기존 구성요소의 이름은 Home Assistant에서 변경하세요.",
-        "option": "옵션",
-        "options": "옵션",
-        "pattern": "패턴",
-        "state_class": "상태 클래스",
-        "state_class_options": {
-          "measurement": "측정값",
-          "total": "합계",
-          "total_increasing": "누적 증가 합계"
-        },
-        "step_value": "단계",
-        "unit_of_measurement": "측정 단위"
-      }
-    },
     "label": {
       "persist_config": "런타임 설정 변경을 컨텍스트에 유지",
       "resend": "상태, 속성, 사용 가능 여부 다시 보내기",
@@ -926,27 +990,7 @@
         "count": "개수",
         "random": "무작위"
       },
-      "send_empty_results": "빈 결과도 보내기",
-      "add_rule": {
-        "area_registry": "영역 추가",
-        "device_registry": "기기 추가",
-        "floor_registry": "층 추가",
-        "label_registry": "라벨 추가",
-        "state_object": "구성요소 추가"
-      },
-      "property": {
-        "area_registry": "영역 속성",
-        "device_registry": "기기 속성",
-        "floor_registry": "층 속성",
-        "label_registry": "라벨 속성",
-        "state_object": "구성요소 속성"
-      },
-      "operator": {
-        "does_not_contain": "포함하지 않음",
-        "in_group": "그룹에 속함",
-        "is_not_null": "null이 아님",
-        "is_null": "null임"
-      }
+      "send_empty_results": "빈 결과도 보내기"
     },
     "node": {
       "name": "구성요소 가져오기"
@@ -1011,8 +1055,7 @@
   "api-render-template": {
     "label": {
       "results": "결과",
-      "template": "템플릿",
-      "none": "없음"
+      "template": "템플릿"
     },
     "node": {
       "name": "템플릿 렌더링",
@@ -1070,18 +1113,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "Home Assistant에서 태그를 찾을 수 없습니다"
-    },
     "label": {
-      "all_tags": "모든 태그",
       "device_id": "기기 ID",
       "devices": "기기",
       "expose_as": "노출 형식",
-      "refresh": "새로 고침",
-      "tag": "태그",
-      "tags": "태그",
-      "refresh_tag_list": "태그 목록 새로 고침"
+      "tags": "태그"
     },
     "node": {
       "name": "태그"
@@ -1153,36 +1189,8 @@
       "habool_comparator_output": "사용자 지정 출력 __row__: 'Home Assistant 상태 불리언'은 '다음 중 하나'와 '다음 중 없음'에서만 작동합니다. 비교 연산자를 둘 중 하나로 바꾸세요."
     },
     "label": {
-      "comparator": "비교 연산자",
-      "comparator_property_value_option": {
-        "always": "항상",
-        "if_prev_state": "이전 상태 조건",
-        "if_property": "속성 조건",
-        "if_state": "상태 조건"
-      },
       "custom_outputs": "사용자 지정 출력",
-      "ha_state_boolean": "Home Assistant 상태 불리언",
-      "message": "메시지",
-      "message_value": "메시지 값",
-      "message_value_option": {
-        "custom": "사용자 지정 메시지",
-        "custom_payload": "사용자 지정 페이로드",
-        "default": "기본 메시지"
-      },
-      "property_type": "속성 유형",
-      "send_if": "보내는 조건",
-      "state_type": "상태 유형",
-      "target": "대상",
-      "target_entity": "대상 구성요소",
-      "target_type_option": {
-        "current_state": "현재 상태",
-        "previous_state": "이전 상태",
-        "property": "속성"
-      },
-      "target_value_option": {
-        "entity_id": "구성요소 ID",
-        "this_entity": "이 구성요소"
-      }
+      "state_type": "상태 유형"
     },
     "legacy": {
       "text": "이 노드는 레거시입니다. 기능은 완성되어 버그 수정만 하지만, 계속 사용할 수 있으며 제거되지 않습니다. 새 플로우에는 '이벤트: 상태'를 사용하세요.",

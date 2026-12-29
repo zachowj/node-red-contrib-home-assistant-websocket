@@ -1,5 +1,3 @@
-.home-assistant {
-    &.ha-config-server-editor {
-        margin: 0 !important;
-    }
+.home-assistant:has(> #ha-server-settings) {
+    margin: 0 !important;
 }

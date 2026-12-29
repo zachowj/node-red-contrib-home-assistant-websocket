@@ -20,8 +20,14 @@
       "selectors": [
         "./src/utils/selectors.ts"
       ],
+      "integration": [
+        "./src/utils/integration.ts"
+      ],
       "field-values": [
         "./src/utils/field-values.ts"
+      ],
+      "state-comparisons": [
+        "./src/utils/state-comparisons.ts"
       ],
       "components/*": [
         "./src/components/*"
@@ -40,7 +46,12 @@
     "./field-problems": "./src/utils/field-problems.ts",
     "./dynamic-value": "./src/utils/dynamic-value.ts",
     "./clipboard": "./src/utils/clipboard.ts",
+    "./open-dialog": "./src/utils/open-dialog.ts",
+    "./integration": "./src/utils/integration.ts",
+    "./notify": "./src/utils/notify.ts",
+    "./webhook-id": "./src/utils/webhook-id.ts",
     "./object-id": "./src/utils/object-id.ts",
+    "./state-comparisons": "./src/utils/state-comparisons.ts",
     "./define-element": "./src/utils/define-element.ts",
     "./template": "./src/utils/template.ts",
     "./mustache-tags": "./src/utils/mustache-tags.ts",
@@ -55,6 +66,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@ha-websocket/migrations": "workspace:*",
     "@lit-labs/virtualizer": "^2.1.1",
     "lit": "^3.3.3",
     "sortablejs": "^1.15.7"

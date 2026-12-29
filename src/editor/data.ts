@@ -22,6 +22,8 @@ const labels: { [serverId: string]: HassLabel[] } = {};
 const services: { [serverId: string]: HassServices } = {};
 const entityRegistry: { [serverId: string]: SlimHassEntityRegistryEntry[] } =
     {};
+// Only of the servers whose companion integration is loaded
+const integrationVersion: { [serverId: string]: string } = {};
 
 interface Stores {
     areas: HassArea[];
@@ -29,6 +31,7 @@ interface Stores {
     entities: { [entity_id: string]: SlimHassEntity };
     entityRegistry: SlimHassEntityRegistryEntry[];
     floors: HassFloor[];
+    integrationVersion: string;
     labels: HassLabel[];
     services: HassServices;
 }
@@ -39,6 +42,7 @@ const stores: { [K in StoreKind]: { [serverId: string]: Stores[K] } } = {
     entities,
     entityRegistry,
     floors,
+    integrationVersion,
     labels,
     services,
 };
@@ -50,11 +54,11 @@ const entitySnapshots = new Set<string>();
 // deltas arrive throttled by the server, so at most one event per second.
 export const changes = new EventTarget();
 
-// `icons` and the choice lists aren't comms stores: they load on demand
-// (haIcons.ts, haChoices.ts)
+// `icons`, `tags` and the choice lists aren't comms stores: they load on demand
+// (haIcons.ts, haTags.ts, haChoices.ts)
 export const changeEvent = (
     serverId: string,
-    kind: StoreKind | HaChoiceKind | 'icons',
+    kind: StoreKind | HaChoiceKind | 'icons' | 'tags',
 ) => `${kind}/${serverId}`;
 
 function changed(serverId: string, kind: StoreKind) {
@@ -119,6 +123,12 @@ export function updateFloors(topic: string, data: HassFloor[]): void {
     changed(serverId, 'floors');
 }
 
+export function setIntegrationVersion(serverId: string, version?: string) {
+    if (version) integrationVersion[serverId] = version;
+    else delete integrationVersion[serverId];
+    changed(serverId, 'integrationVersion');
+}
+
 export function updateLabels(topic: string, data: HassLabel[]): void {
     const serverId = parseServerId(topic);
     labels[serverId] = data;
@@ -152,10 +162,6 @@ export function getAreas(serverId: string): HassArea[] {
     return areas[serverId] ?? [];
 }
 
-export function getDevices(serverId: string): SlimHassDevice[] {
-    return devices[serverId] ?? [];
-}
-
 export function getEntity(serverId: string, entityId: string): SlimHassEntity {
     return entities[serverId][entityId];
 }
@@ -167,26 +173,6 @@ export function getEntityFromRegistry(
     return entityRegistry[serverId].find((entry) => entry.id === registryId);
 }
 
-export function getEntityRegistry(
-    serverId: string,
-): SlimHassEntityRegistryEntry[] {
-    return entityRegistry[serverId] ?? [];
-}
-
-export function getEntities(serverId: string): {
-    [entity_id: string]: SlimHassEntity;
-} {
-    return entities[serverId] ?? {};
-}
-
-export function getFloors(serverId: string): HassFloor[] {
-    return floors[serverId] ?? [];
-}
-
-export function getLabels(serverId: string): HassLabel[] {
-    return labels[serverId] ?? [];
-}
-
 export function getProperties(serverId: string, entityId: string): string[] {
     if (!(serverId in entities)) return [];
 
@@ -195,8 +181,4 @@ export function getProperties(serverId: string, entityId: string): string[] {
             ? [entities[serverId][entityId]]
             : Object.values(entities[serverId]),
     );
-}
-
-export function getServices(serverId: string): HassServices {
-    return services[serverId] ?? {};
 }

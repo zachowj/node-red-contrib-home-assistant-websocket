@@ -1,9 +1,9 @@
 import '@ha-websocket/editor-components/components/HaDialog/HaDiagnosticsDialog';
 
 import clipboard from '@ha-websocket/editor-components/clipboard';
+import { openDialog } from '@ha-websocket/editor-components/open-dialog';
 import { EditorRED } from 'node-red';
 
-import { openDialog } from '../dialog';
 import { i18n } from '../i18n';
 import { adminGetText } from '../node-red/requests';
 

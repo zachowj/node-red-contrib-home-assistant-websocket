@@ -23,10 +23,10 @@ test('a response keeps the picked type through a change of mode', async ({
     await response.locator('[role="option"][data-value="global"]').click();
     await pickOption(editor, '#node-input-mode', 'trigger');
     await expect(response).toBeHidden();
-    await expect(editor.locator('ha-ws-editable-list#sentences')).toBeVisible();
+    await expect(editor.locator('#sentences')).toBeVisible();
     await pickOption(editor, '#node-input-mode', 'response');
     await expect(response).toBeVisible();
-    await expect(editor.locator('ha-ws-editable-list#sentences')).toBeHidden();
+    await expect(editor.locator('#sentences')).toBeHidden();
     await expect(response).toHaveJSProperty('type', 'global');
     await done(editor);
 
@@ -44,7 +44,7 @@ test('a trigger node saved from response mode has no input', async ({
     const id = 'sentence-response-str';
     await openNode(editor, id);
     await pickOption(editor, '#node-input-mode', 'trigger');
-    await editor.locator('ha-ws-editable-list#sentences input').fill('Hello');
+    await editor.locator('#sentences input').fill('Hello');
     await done(editor);
 
     expect(await exportNode(editor, id)).toMatchObject({

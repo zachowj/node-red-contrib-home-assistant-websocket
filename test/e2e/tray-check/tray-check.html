@@ -36,21 +36,27 @@
         <label for="tray-check-after">After</label>
         <input type="text" id="tray-check-after" />
     </div>
-    <!-- Rows that showRowsWhen shows while the box is checked -->
+    <!-- Rows that data-show-when shows while the box is checked -->
     <div class="form-row">
         <input type="checkbox" id="tray-check-show" />
     </div>
-    <div class="form-row tray-check-shown" id="tray-check-shown-plain">
+    <div
+        class="form-row tray-check-shown"
+        id="tray-check-shown-plain"
+        data-show-when="tray-check-show"
+    >
         <label>Plain</label>
         <input type="text" />
     </div>
     <ha-ws-text-field
         class="tray-check-shown"
         id="tray-check-shown-lib"
+        data-show-when="tray-check-show"
     ></ha-ws-text-field>
     <ha-ws-compound-field
         class="tray-check-shown"
         id="tray-check-shown-compound"
+        data-show-when="tray-check-show"
     >
         <input type="text" aria-label="Amount" />
     </ha-ws-compound-field>
@@ -74,15 +80,29 @@
         <ha-ws-text-list></ha-ws-text-list>
         <ha-ws-dialog></ha-ws-dialog>
         <ha-ws-diagnostics-dialog></ha-ws-diagnostics-dialog>
+        <ha-ws-action-import-dialog></ha-ws-action-import-dialog>
+        <ha-ws-action-form></ha-ws-action-form>
+        <ha-ws-action-convert></ha-ws-action-convert>
         <ha-ws-entity-config-form></ha-ws-entity-config-form>
         <ha-ws-alert></ha-ws-alert>
         <ha-ws-storage-dialog></ha-ws-storage-dialog>
         <ha-ws-upgrade-dialog></ha-ws-upgrade-dialog>
-        <ha-ws-help-bar></ha-ws-help-bar>
+        <ha-ws-help-bar page="api"></ha-ws-help-bar>
+        <ha-ws-integration-alert></ha-ws-integration-alert>
+        <ha-ws-expose-as></ha-ws-expose-as>
+        <ha-ws-webhook-id></ha-ws-webhook-id>
         <ha-ws-device-fields></ha-ws-device-fields>
+        <ha-ws-device-form></ha-ws-device-form>
         <ha-ws-issue-badge></ha-ws-issue-badge>
         <ha-ws-config-list></ha-ws-config-list>
         <ha-ws-issue-list></ha-ws-issue-list>
         <ha-ws-sidebar-panel></ha-ws-sidebar-panel>
+        <ha-ws-string-list></ha-ws-string-list>
+        <ha-ws-entity-list></ha-ws-entity-list>
+        <ha-ws-attribute-list></ha-ws-attribute-list>
+        <ha-ws-state-constraint-list></ha-ws-state-constraint-list>
+        <ha-ws-custom-output-list></ha-ws-custom-output-list>
+        <ha-ws-tag-list></ha-ws-tag-list>
+        <ha-ws-rule-list></ha-ws-rule-list>
     </div>
 </script>

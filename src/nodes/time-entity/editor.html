@@ -1,3 +1,7 @@
+<ha-ws-help-bar page="time-entity"></ha-ws-help-bar>
+
+<ha-ws-integration-alert id="integrationAlert"></ha-ws-integration-alert>
+
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-inputs" />
 
@@ -31,20 +35,30 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="value-row">
+<ha-ws-compound-field
+    id="value-row"
+    data-show-when="node-input-mode=set"
+    data-i18n="[label]editor-components.common.value"
+>
     <ha-ws-typed-input
         id="node-input-value"
         type-field="valueType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","jsonata","str"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-valueType" />
 
-<ha-ws-compound-field id="available-row">
+<ha-ws-compound-field
+    id="available-row"
+    data-show-when="node-input-mode=set"
+    data-i18n="[label]home-assistant.common.available"
+>
     <ha-ws-typed-input
         id="node-input-available"
         type-field="availableType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","bool","jsonata"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-availableType" />
@@ -53,10 +67,12 @@
     <ha-ws-output-properties id="entity-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
-    <label
-        for="node-input-exposeAsEntityConfig"
-        data-i18n="ha-tag.label.expose_as"
-    ></label>
-    <input type="text" id="node-input-exposeAsEntityConfig" />
+<div data-show-when="node-input-mode=listen">
+    <ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
+        <label
+            for="node-input-exposeAsEntityConfig"
+            data-i18n="ha-tag.label.expose_as"
+        ></label>
+        <input type="text" id="node-input-exposeAsEntityConfig" />
+    </ha-ws-expose-as>
 </div>

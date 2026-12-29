@@ -1,3 +1,4 @@
+import type { ActionConvertStop } from '@ha-websocket/editor-components/components/HaActionForm/HaActionConvert';
 import { accepts } from '@ha-websocket/editor-components/field-kind';
 import {
     type FieldDef,
@@ -38,14 +39,8 @@ export interface ConvertContext {
     jsonata?: Jsonata;
 }
 
-/**
- * Why Data stays as it is. `parse`, `parseJsonata`: it isn't JSON, or isn't
- * JSONata. `notObject`: the expression isn't a plain object literal. `assigns`:
- * it assigns a variable, which another value may read. `template`: no key can
- * move, and one that has a field holds a template. `nothing`: no key can move.
- */
-export type ConvertStop =
-    'parse' | 'parseJsonata' | 'notObject' | 'assigns' | 'template' | 'nothing';
+/** Why Data stays as it is; the convert button words each one. */
+export type ConvertStop = ActionConvertStop;
 
 export type ConvertResult =
     | { ok: true; fields: FieldValue; data: string }

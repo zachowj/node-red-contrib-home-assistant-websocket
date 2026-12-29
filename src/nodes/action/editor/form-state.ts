@@ -1,8 +1,12 @@
+import type { ActionFormRegistries } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
 import type {
     FieldSection,
     FieldValue,
 } from '@ha-websocket/editor-components/field-schema';
-import type { HassService, HassServices } from 'home-assistant-js-websocket';
+import type {
+    HaDataMap,
+    HaService,
+} from '@ha-websocket/editor-components/ha-data-source';
 
 import { type ActionTargets, findService, parseActionName } from '../shared';
 import {
@@ -13,7 +17,7 @@ import {
 import { dataKeys, type Jsonata } from './data-keys';
 import { allTargetsFixed, expandTargets } from './expand-targets';
 import { buildFieldSchema, withQuirks } from './field-schema';
-import { allowedTargetIds, type TargetRegistries } from './target-filter';
+import { allowedTargetIds } from './target-filter';
 import { actionTargetFilters, takesTargets } from './targets';
 
 /** What the node holds, and what is known about its server. */
@@ -30,8 +34,8 @@ export interface ActionFormInputs {
     dataType: string;
     /** The node renders its data with `<%` and `%>`. */
     altTags: boolean;
-    services: HassServices;
-    registries: TargetRegistries;
+    services: HaDataMap['services'];
+    registries: ActionFormRegistries;
     /** Node-RED's own parser. */
     jsonata: Jsonata;
 }
@@ -41,7 +45,7 @@ export interface ActionFormView {
     /** The action's fields; empty when it has none or isn't known. */
     schema: FieldSection[];
     /** The server's description of the action; `undefined` when not known. */
-    service: HassService | undefined;
+    service: HaService | undefined;
     targetRowShown: boolean;
     /** The targets to offer; `undefined` offers them all. */
     allowedIds: ReturnType<typeof allowedTargetIds>;
@@ -70,7 +74,10 @@ type ConvertInputs = Pick<
     | 'jsonata'
 >;
 
-function fieldSchema(action: string, services: HassServices): FieldSection[] {
+function fieldSchema(
+    action: string,
+    services: HaDataMap['services'],
+): FieldSection[] {
     const { domain, service } = parseActionName(action);
     return withQuirks(
         buildFieldSchema(findService(action, services)) ?? [],

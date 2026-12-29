@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="events-state"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
@@ -14,7 +16,11 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-target-list id="entity-list"></ha-ws-target-list>
+<ha-ws-target-list
+    id="entity-list"
+    data-i18n="[label]home-assistant.common.entities"
+    types='["entity","substring","regex"]'
+></ha-ws-target-list>
 
 <div
     class="form-row"
@@ -30,11 +36,15 @@
     ></ha-ws-conditions-editor>
 </div>
 
-<ha-ws-compound-field id="events-state-for">
+<ha-ws-compound-field
+    id="events-state-for"
+    data-i18n="[label]home-assistant.common.for"
+>
     <ha-ws-typed-input
         id="node-input-for"
         type-field="forType"
         style="flex: 1 1 0%"
+        types='["num","jsonata","flow","global"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-forUnits"
@@ -117,10 +127,10 @@
     ></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>

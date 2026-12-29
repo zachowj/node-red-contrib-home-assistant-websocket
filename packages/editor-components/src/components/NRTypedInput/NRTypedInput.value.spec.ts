@@ -1231,3 +1231,110 @@ describe('custom types', () => {
         ]);
     });
 });
+
+describe('the built-in none type', () => {
+    beforeAll(async () => {
+        installRedTranslate();
+        await load();
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('is named, takes no value and keeps the stored one', async () => {
+        const el = await mount({
+            types: ['msg', 'none'],
+            type: 'none',
+            value: 'kept',
+        });
+
+        expect(typeItems(el).map((item) => item.label)).toEqual([
+            'msg.',
+            'none',
+        ]);
+        expect(shadow(el, 'input')).toBeNull();
+        expect(el.value).toBe('kept');
+    });
+});
+
+describe('reset-type', () => {
+    afterEach(() => {
+        document.body.replaceChildren();
+        events.length = 0;
+    });
+
+    beforeAll(load);
+
+    async function change(
+        props: Partial<NRTypedInput>,
+        types: string[],
+    ): Promise<NRTypedInput> {
+        const el = await mount(props);
+        el.types = types;
+        await el.updateComplete;
+        return el;
+    }
+
+    const props = { types: ['str', 'num'], type: 'str', value: 'kept' };
+
+    it('takes the first type when new types drop the current one', async () => {
+        const el = await change({ ...props, resetType: true }, ['num', 'msg']);
+
+        expect(el.type).toBe('num');
+        expect(el.value).toBe('kept');
+        expect(events).toEqual([]);
+    });
+
+    it('takes the first of new types given as definitions', async () => {
+        const el = await change({ ...props, resetType: true }, [
+            { value: 'num', label: 'Number' },
+            'msg',
+        ] as string[]);
+
+        expect(el.type).toBe('num');
+    });
+
+    it('keeps a type the new types still offer', async () => {
+        const el = await change({ ...props, resetType: true }, ['num', 'str']);
+
+        expect(el.type).toBe('str');
+    });
+
+    it('keeps a stored type that was not on offer', async () => {
+        const el = await change({ ...props, type: 'bool', resetType: true }, [
+            'num',
+        ]);
+
+        expect(el.type).toBe('bool');
+    });
+
+    it('keeps the type through its first types', async () => {
+        const el = create({ type: 'str', resetType: true });
+        el.types = ['num'];
+        document.body.append(el);
+        await el.updateComplete;
+
+        expect(el.type).toBe('str');
+    });
+
+    it('is off without the attribute', async () => {
+        const el = await change(props, ['num']);
+
+        expect(el.type).toBe('str');
+    });
+
+    it('is read from the attribute', async () => {
+        document.body.innerHTML =
+            '<ha-ws-typed-input reset-type type="str" types="[]"></ha-ws-typed-input>';
+        const el = document.querySelector<NRTypedInput>('ha-ws-typed-input')!;
+        await el.updateComplete;
+        el.types = ['str'];
+        await el.updateComplete;
+        expect(el.type).toBe('str');
+
+        el.types = ['num'];
+        await el.updateComplete;
+        expect(el.type).toBe('num');
+    });
+});

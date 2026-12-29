@@ -56,7 +56,7 @@ test('tag refresh button is separated from the list border', async ({
 }) => {
     await openNode(editor, 'tag-lists');
     const refresh = (await editor
-        .locator('#ha-tag-update-tag-list')
+        .getByRole('button', { name: 'refresh tag list' })
         .boundingBox())!;
     const list = (await editor.locator('#tags .box').boundingBox())!;
     expect(list.y - (refresh.y + refresh.height)).toBeGreaterThanOrEqual(4);
@@ -106,7 +106,7 @@ test('sentence list adds, removes, and drops empty rows on save', async ({
     const id = 'sentence-list';
     await openNode(editor, id);
 
-    const list = editor.locator('ha-ws-editable-list#sentences');
+    const list = editor.locator('#sentences');
     await expect(list).toBeVisible();
     await list.getByRole('button', { name: 'Remove' }).first().click();
     await list.getByRole('button', { name: 'Add' }).click();
@@ -129,13 +129,13 @@ test('the tag tray warns while Home Assistant has no tags', async ({
         route.fulfill({ json: tags }),
     );
     await openNode(editor, 'tag-lists');
-    const alert = editor.locator('#no-tags-found');
+    const alert = editor.getByText('No tags found in Home Assistant');
     await expect(alert).toBeVisible();
     // the lib's banner is a block, so it spans the form
     await expect(alert).toHaveCSS('display', 'block');
 
     tags = [{ id: 'tag-evening', name: 'Evening', tag_id: 'tag-evening' }];
-    await editor.locator('#ha-tag-update-tag-list').click();
+    await editor.getByRole('button', { name: 'refresh tag list' }).click();
     await expect(alert).toBeHidden();
 });
 
@@ -157,10 +157,16 @@ test('tag lists keep refresh in the header and clean values on save', async ({
     );
     await openNode(editor, id);
 
-    const tags = editor.locator('ha-ws-editable-list#tags');
-    const refresh = tags.locator('#ha-tag-update-tag-list');
+    const tags = editor.locator('#tags');
+    const refresh = editor.getByRole('button', { name: 'refresh tag list' });
     await expect(tags).toBeVisible();
-    await expect(refresh).toHaveAttribute('slot', 'header');
+    // beside the list's label
+    const label = (await tags
+        .getByText('Tags', { exact: true })
+        .boundingBox())!;
+    const button = (await refresh.boundingBox())!;
+    expect(button.x).toBeGreaterThan(label.x + label.width);
+    expect(button.y).toBeLessThan(label.y + label.height);
 
     const refreshRequest = editor.waitForRequest((request) => {
         const url = new URL(request.url());
@@ -176,7 +182,7 @@ test('tag lists keep refresh in the header and clean values on save', async ({
     await tags.locator('ha-ws-select').first().click();
     await editor.getByRole('option', { name: 'Evening' }).click();
 
-    const devices = editor.locator('ha-ws-editable-list#devices');
+    const devices = editor.locator('#devices');
     await devices.getByRole('button', { name: 'Add' }).click();
     await devices.locator('input').last().fill('  ');
     await devices.getByRole('button', { name: 'Add' }).click();

@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="trigger-state"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-inputs" />
 <input type="hidden" id="node-input-outputs" />
@@ -30,7 +32,11 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-target-list id="entity-list"></ha-ws-target-list>
+<ha-ws-target-list
+    id="entity-list"
+    data-i18n="[label]home-assistant.common.entities"
+    types='["entity","substring","regex"]'
+></ha-ws-target-list>
 
 <!-- State Type -->
 <ha-ws-select-field
@@ -47,12 +53,18 @@
 
 <!-- Constraints List -->
 <div class="form-row ha-full-width">
-    <ha-ws-editable-list id="constraint-list"></ha-ws-editable-list>
+    <ha-ws-state-constraint-list
+        id="constraint-list"
+        data-i18n="[label]home-assistant.conditions.label"
+    ></ha-ws-state-constraint-list>
 </div>
 
 <!-- Output List -->
 <div class="form-row ha-full-width">
-    <ha-ws-editable-list id="output-list"></ha-ws-editable-list>
+    <ha-ws-custom-output-list
+        id="output-list"
+        data-i18n="[label]trigger-state.label.custom_outputs"
+    ></ha-ws-custom-output-list>
 </div>
 
 <ha-ws-checkbox
@@ -73,10 +85,10 @@
     data-i18n="[label]home-assistant.common.show_debug"
 ></ha-ws-checkbox>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>

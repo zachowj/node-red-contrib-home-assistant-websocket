@@ -5,7 +5,7 @@ import { rule } from './rule.mjs';
 export const EDITOR_FILES = [
     'src/editor.ts',
     'src/editor/**/*.ts',
-    'src/nodes/**/editor.ts',
+    'src/nodes/**/editor*.ts',
     'src/nodes/**/editor/**/*.ts',
     'packages/editor-components/src/**/*.ts',
 ];

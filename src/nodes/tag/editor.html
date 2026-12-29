@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="tag"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -13,38 +15,29 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-alert
-    id="no-tags-found"
-    hidden
-    data-i18n="ha-tag.error.no_tags_found"
-></ha-ws-alert>
-
 <div class="form-row">
-    <ha-ws-editable-list id="tags">
-        <button
-            type="button"
-            class="red-ui-button"
-            id="ha-tag-update-tag-list"
-            slot="header"
-        >
-            <i class="fa fa-refresh" aria-hidden="true"></i>
-            <span data-i18n="ha-tag.label.refresh"></span>
-        </button>
-    </ha-ws-editable-list>
+    <ha-ws-tag-list
+        id="tags"
+        required
+        data-i18n="[label]ha-tag.label.tags"
+    ></ha-ws-tag-list>
 </div>
 
 <div class="form-row">
-    <ha-ws-editable-list id="devices"></ha-ws-editable-list>
+    <ha-ws-string-list
+        id="devices"
+        data-i18n="[label]ha-tag.label.devices;[item-label]ha-tag.label.device_id"
+    ></ha-ws-string-list>
 </div>
 
 <div class="form-row">
     <ha-ws-output-properties id="tag-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>

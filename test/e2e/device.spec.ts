@@ -133,6 +133,14 @@ test('the event row is translated after a type change', async ({ editor }) => {
                 no_triggers: 'Keine Ausl\u00f6ser',
                 trigger: 'Ausl\u00f6ser',
             });
+            // the form's own strings, where the package holds them
+            const form = catalog['editor-components']?.deviceForm;
+            if (form) {
+                Object.assign(form, {
+                    noActions: 'Keine Aktionen',
+                    noTriggers: 'Keine Ausl\u00f6ser',
+                });
+            }
         }
         await route.fulfill({ response, json: catalogs });
     });
@@ -584,4 +592,92 @@ test('an action field takes a source and keeps it across reopen', async ({
 
     await openNode(editor, 'device-action-typed');
     await expect(field('count').locator('input')).toHaveValue('counter');
+});
+
+const press = (type: string) => ({ ...temperature, type });
+
+/** Trigger lists by server, and one threshold field for every trigger. */
+async function routeTriggers(editor: Page) {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({
+            json: {
+                success: true,
+                data: route.request().url().includes('e2e-server-other')
+                    ? [press('other_server_press')]
+                    : [temperature, press('humidity')],
+            },
+        }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) =>
+            route.fulfill({
+                json: {
+                    success: true,
+                    data: [{ name: 'above', type: 'float' }],
+                },
+            }),
+    );
+}
+
+const above = '#ha-device-fields [data-field="above"] input';
+
+test('another server reloads the events and their fields', async ({
+    editor,
+}) => {
+    await routeTriggers(editor);
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-event');
+    await expect(editor.locator(above)).toHaveValue('21.5');
+    await editor.waitForTimeout(600);
+    await editor.locator('#node-input-server').selectOption('e2e-server-other');
+    await expect(editor.locator('#event button')).toContainText(
+        'other_server_press',
+    );
+    // the stored values belong to the event of the other server
+    await expect(editor.locator(above)).toHaveValue('');
+});
+
+test('a picked event and an edited field are saved', async ({ editor }) => {
+    await routeTriggers(editor);
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-event');
+    await expect(editor.locator(above)).toHaveValue('21.5');
+    await pickOption(editor, '#event', 'humidity');
+    await expect(editor.locator(above)).toHaveValue('');
+    await editor.locator(above).fill('7');
+    await done(editor);
+    expect(await exportNode(editor, 'device-event')).toMatchObject({
+        device: 'device-thermometer',
+        event: press('humidity'),
+        capabilities: [{ name: 'above', type: 'float', value: 7 }],
+        inputs: 0,
+    });
+});
+
+test('Done before the events arrive keeps what is stored', async ({
+    editor,
+}) => {
+    await holdRoute(editor, 'deviceTriggers', { success: true, data: [] });
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-event');
+    const stored = await exportNode(editor, 'device-event');
+    await done(editor);
+    expect(await exportNode(editor, 'device-event')).toEqual(stored);
+});
+
+test('the type sets the input count and the "Expose as" row', async ({
+    editor,
+}) => {
+    await receiveData(editor);
+    await openNode(editor, 'device-default');
+    const exposeAs = editor.locator('#exposed-as-row');
+    await expect(exposeAs).toBeVisible();
+    await pickOption(editor, '#node-input-deviceType', 'Action');
+    await expect(exposeAs).toBeHidden();
+    await done(editor);
+    expect(await exportNode(editor, 'device-default')).toMatchObject({
+        deviceType: 'action',
+        inputs: 1,
+    });
 });

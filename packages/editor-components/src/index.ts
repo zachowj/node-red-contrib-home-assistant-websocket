@@ -24,8 +24,10 @@ export type {
     HaFloor,
     HaIcons,
     HaLabel,
+    HaLoadKind,
     HaService,
     HaStateIcons,
+    HaTag,
 } from './data/ha-data-source.js';
 export {
     getHaDataSource,
@@ -45,6 +47,14 @@ export {
 } from './components/HaAccordion/HaAccordion.js';
 
 // <ha-ws-dialog> and the dialogs built on it
+export type {
+    ActionImportCall,
+    ActionImportError,
+    ActionImportLabels,
+    ActionImportLogic,
+    ActionImportSummary,
+} from './components/HaDialog/HaActionImportDialog.js';
+export { HaActionImportDialog } from './components/HaDialog/HaActionImportDialog.js';
 export { HaDiagnosticsDialog } from './components/HaDialog/HaDiagnosticsDialog.js';
 export type { DialogButton } from './components/HaDialog/HaDialog.js';
 export { HaDialog } from './components/HaDialog/HaDialog.js';
@@ -66,8 +76,15 @@ export type { AlertType } from './components/HaAlert/HaAlert.js';
 export { HaAlert } from './components/HaAlert/HaAlert.js';
 
 // <ha-ws-help-bar>
-export type { HelpBarLabels } from './components/HaHelpBar/HaHelpBar.js';
 export { HaHelpBar } from './components/HaHelpBar/HaHelpBar.js';
+
+// <ha-ws-integration-alert> and <ha-ws-expose-as>
+export { HaExposeAs } from './components/HaExposeAs/HaExposeAs.js';
+export { HaIntegrationAlert } from './components/HaIntegrationAlert/HaIntegrationAlert.js';
+
+// <ha-ws-webhook-id>
+export { HaWebhookId } from './components/HaWebhookId/HaWebhookId.js';
+export type { NotifyDetail } from './utils/notify.js';
 
 // <ha-ws-device-fields>
 export type {
@@ -76,14 +93,15 @@ export type {
     DeviceFieldLabels,
 } from './components/HaDeviceFields/HaDeviceFields.js';
 export { HaDeviceFields } from './components/HaDeviceFields/HaDeviceFields.js';
+export type {
+    DeviceFormStored,
+    DeviceFormValue,
+} from './components/HaDeviceForm/HaDeviceForm.js';
+export { HaDeviceForm } from './components/HaDeviceForm/HaDeviceForm.js';
+export type { DeviceEvent, DeviceKind } from './data/ha-data-source.js';
 
 // <ha-ws-entity-config-form>
-export type {
-    EntityConfigEntry,
-    EntityConfigField,
-    EntityConfigFieldType,
-    EntityConfigLabels,
-} from './components/HaEntityConfigForm/HaEntityConfigForm.js';
+export type { EntityConfigEntry } from './components/HaEntityConfigForm/HaEntityConfigForm.js';
 export { HaEntityConfigForm } from './components/HaEntityConfigForm/HaEntityConfigForm.js';
 
 // <ha-ws-issue-badge>
@@ -106,6 +124,21 @@ export { HaAreaSelector } from './components/HaSelector/HaAreaSelector.js';
 export { HaDeviceSelector } from './components/HaSelector/HaDeviceSelector.js';
 export { HaFloorSelector } from './components/HaSelector/HaFloorSelector.js';
 export { HaLabelSelector } from './components/HaSelector/HaLabelSelector.js';
+
+// <ha-ws-action-form>
+export type { ActionConvertStop } from './components/HaActionForm/HaActionConvert.js';
+export { HaActionConvert } from './components/HaActionForm/HaActionConvert.js';
+export type {
+    ActionFormCurrent,
+    ActionFormImport,
+    ActionFormInputs,
+    ActionFormLogic,
+    ActionFormName,
+    ActionFormRegistries,
+    ActionFormValue,
+    ActionFormView,
+} from './components/HaActionForm/HaActionForm.js';
+export { HaActionForm } from './components/HaActionForm/HaActionForm.js';
 
 // <ha-ws-target-list>
 export type {
@@ -178,6 +211,24 @@ export type {
 } from './components/NREditableList/NREditableList.js';
 export { NREditableList } from './components/NREditableList/NREditableList.js';
 
+// <ha-ws-string-list>, -entity-list and -attribute-list
+export type { EntityAttribute } from './components/HaAttributeList/HaAttributeList.js';
+export { HaAttributeList } from './components/HaAttributeList/HaAttributeList.js';
+export { HaEntityList } from './components/HaEntityList/HaEntityList.js';
+export { HaStringList } from './components/HaStringList/HaStringList.js';
+
+// <ha-ws-state-constraint-list> and -custom-output-list
+export { HaCustomOutputList } from './components/HaCustomOutputList/HaCustomOutputList.js';
+export { HaStateConstraintList } from './components/HaStateConstraintList/HaStateConstraintList.js';
+export type { Constraint, CustomOutput } from '@ha-websocket/migrations';
+
+// <ha-ws-tag-list>
+export { HaTagList } from './components/HaTagList/HaTagList.js';
+
+// <ha-ws-rule-list>
+export { HaRuleList } from './components/HaRuleList/HaRuleList.js';
+export type { Rule } from '@ha-websocket/migrations';
+
 // <ha-ws-output-properties>
 export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';
@@ -225,4 +276,5 @@ export type {
     FieldSource,
     FieldValue,
 } from './utils/field-schema.js';
+export { openDialog, whenNoDialog } from './utils/open-dialog.js';
 export type { Suggestion } from './utils/suggestions.js';

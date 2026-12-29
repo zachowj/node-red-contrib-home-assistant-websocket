@@ -12,9 +12,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
@@ -22,9 +20,7 @@ import {
     validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { CalendarEventType } from './const';
 
 interface EventsCalendarEditorNodeProperties extends EditorNodeProperties {
@@ -88,40 +84,19 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             ha.setup(this);
 
             const calendar = element<HaEntitySelector>('node-input-entityId');
-            haServer.init(this, '#node-input-server', (serverId) => {
-                calendar.serverId = serverId;
-            });
-            calendar.serverId = haServer.getSelectedServerId();
-            calendar.label = i18n('ha-events-calendar.label.entity_id');
             requireValue(calendar);
-
-            exposeNode.init(this);
-            saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
             const offsetRow = element<NRCompoundField>(
                 'events-calendar-offset',
             );
-            offsetRow.label = i18n('home-assistant.common.offset');
             const offset = element<NRTypedInput>('node-input-offset');
-            offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-            offset.label = offsetRow.label;
             requireValue(offsetRow, offset);
-
-            const filterRow = element<NRCompoundField>(
-                'events-calendar-filter',
-            );
-            filterRow.label = i18n('ha-events-calendar.label.filter');
-            const filter = element<NRTypedInput>('node-input-filter');
-            filter.types = [TypedInputTypes.String, TypedInputTypes.JSONata];
-            filter.label = filterRow.label;
 
             setOutputProperties(
                 'events-calendar-outputs',
                 this.outputProperties,
                 ['calendarItem'],
             );
-
-            insertSocialBar('events-calendar');
         },
         oneditsave: function () {
             this.outputProperties = getOutputProperties(

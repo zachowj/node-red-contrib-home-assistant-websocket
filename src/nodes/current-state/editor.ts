@@ -5,22 +5,18 @@ import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditio
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import {
     contextConditionType,
     type HaConditionsEditor,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
-import { forApplies } from '../../common/conditions/forApplies';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityStateCastType, NodeType, TypedInputTypes } from '../../const';
-import { element, show } from '../../editor/element';
+import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     conditionsDefault,
@@ -30,13 +26,14 @@ import {
     nodeEntityConditionTypes,
     saveConditions,
 } from '../../editor/node-conditions';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
+import { editorRules } from './editorRules';
 
 interface CurrentStateEditorNodeProperties extends HassNodeProperties {
     conditions: ConditionGroup;
@@ -123,13 +120,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         const conditions = element<HaConditionsEditor>(
             'current-state-conditions',
         );
-        haServer.init(this, '#node-input-server', (serverId) => {
-            entity.serverId = serverId;
-            conditions.serverId = serverId;
-        });
-        entity.serverId = haServer.getSelectedServerId();
-        conditions.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('home-assistant.common.entity_id');
 
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,
@@ -137,25 +127,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             valueTypes: VALUE_TYPES,
         });
 
-        const forRow = element<NRCompoundField>('for-row');
-        forRow.label = i18n('home-assistant.common.for');
-        const forInput = element<NRTypedInput>('node-input-for');
-        forInput.types = [
-            TypedInputTypes.Number,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        forInput.label = forRow.label;
-        // Hidden where For is ignored, which keeps what it holds
-        const showFor = (tree: ConditionGroup | undefined) => {
-            show(forRow, forApplies(tree));
-        };
-        conditions.addEventListener('conditions-changed', (event) => {
-            showFor((event as CustomEvent).detail.conditions);
-        });
-        showFor(this.conditions);
+        followFields(['current-state-conditions'], editorRules);
 
         setOutputProperties('current-state-outputs', this.outputProperties, [
             'entity',
@@ -163,8 +135,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
             'entityState',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('current-state');
     },
     oneditsave: function () {
         this.conditions = saveConditions('current-state-conditions');

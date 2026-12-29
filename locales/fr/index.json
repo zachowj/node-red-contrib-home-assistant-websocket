@@ -39,6 +39,7 @@
       "showPassword": "Afficher le mot de passe",
       "hidePassword": "Masquer le mot de passe",
       "type": {
+        "none": "aucun",
         "json": "JSON",
         "re": "expression régulière",
         "date": "horodatage",
@@ -190,7 +191,251 @@
       "results": "Résultats : __count__",
       "seconds": "secondes",
       "string": "chaîne",
-      "value": "Valeur"
+      "value": "Valeur",
+      "comparatorLabel": "Comparateur",
+      "haStateBoolean": "Booléen d'état Home Assistant",
+      "companionReleases": "Versions de Node-RED Companion"
+    },
+    "actionImport": {
+      "done": "Importé. Destination de chaque clé :",
+      "error": {
+        "empty": "Collez d'abord une étape d'action.",
+        "invalid": "Le texte n'est ni du YAML ni du JSON valide.",
+        "no_action": "L'étape n'a pas d'action. Ajoutez une clé action: ou service:.",
+        "not_a_step": "Une étape d'action est attendue, pas une simple valeur.",
+        "not_one_step": "Collez exactement une étape d'action. Une liste n'est acceptée qu'avec une seule étape."
+      },
+      "help": "Collez une étape d'action copiée d'une automatisation ou d'un script Home Assistant, en YAML ou en JSON.",
+      "import": "Importer",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "L'action, les cibles, les champs d'action et les données définis seront remplacés. Les remplacer ?",
+      "replace_button": "Remplacer",
+      "summary": {
+        "fields": "Champs d'action",
+        "jsonata_kept": "Vos données JSONata ont été conservées. Les clés qui n'ont pas pu devenir des champs d'action sont listées sous Non importé.",
+        "moved": "Déplacé vers les cibles",
+        "skipped": "Non importé"
+      },
+      "title": "Importer depuis Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Cible",
+      "targetEntity": "Entité cible",
+      "targetValue": {
+        "thisEntity": "cette entité",
+        "entityId": "id d'entité"
+      },
+      "propertyTypeLabel": "Type de propriété",
+      "propertyType": {
+        "current_state": "état actuel",
+        "previous_state": "état précédent",
+        "property": "propriété"
+      }
+    },
+    "customOutputList": {
+      "message": "Message",
+      "messageValue": "Valeur du message",
+      "messageType": {
+        "default": "message par défaut",
+        "custom": "message personnalisé",
+        "payload": "payload personnalisée"
+      },
+      "sendIf": "Envoyer si",
+      "sendWhen": {
+        "always": "toujours",
+        "current_state": "si état",
+        "previous_state": "si état précédent",
+        "property": "si propriété"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Joignez les diagnostics quand vous demandez de l'aide",
+      "entityConfigNoServer": "La configuration d'entité de ce noeud n'a pas de serveur Home Assistant. Modifiez la configuration d'entité et sélectionnez un serveur.",
+      "installationLink": "Étapes d'installation",
+      "noEntityConfig": "Sélectionnez une configuration d'entité pour ce noeud ou créez-en une.",
+      "noServer": "Sélectionnez un serveur Home Assistant pour ce noeud.",
+      "notLoaded": "L'intégration Node-RED Companion n'est pas chargée dans Home Assistant. Vérifiez qu'elle est installée et ajoutée dans Paramètres → Appareils et services, puis redémarrez Home Assistant.",
+      "outdated": "Ce noeud nécessite Node-RED Companion version __minVersion__ ou supérieure ; Home Assistant a la version __currentVersion__. Mettez à jour l'intégration."
+    },
+    "tagList": {
+      "noTags": "Aucun tag trouvé dans Home Assistant",
+      "allTags": "TOUS LES TAGS",
+      "tag": "Tag",
+      "refresh": "Actualiser",
+      "refreshTitle": "actualiser la liste des tags"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "ajouter une pièce",
+        "device_registry": "ajouter un appareil",
+        "floor_registry": "ajouter un étage",
+        "label_registry": "ajouter une étiquette",
+        "state_object": "ajouter une entité"
+      },
+      "property": {
+        "area_registry": "Propriété de pièce",
+        "device_registry": "Propriété d'appareil",
+        "floor_registry": "Propriété d'étage",
+        "label_registry": "Propriété d'étiquette",
+        "state_object": "Propriété d'entité"
+      },
+      "operator": {
+        "doesNotContain": "ne contient pas",
+        "inGroup": "dans le groupe",
+        "isNotNull": "n'est pas nul",
+        "isNull": "est nul"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "Valeur actuelle, modifiée à l'exécution :",
+      "device_class": "Classe d'appareil",
+      "device_class_options": {
+        "apparent_power": "puissance apparente",
+        "aqi": "IQA",
+        "area": "superficie",
+        "atmospheric_pressure": "pression atmosphérique",
+        "battery": "batterie",
+        "battery_charging": "charge de la batterie",
+        "blood_glucose_concentration": "glycémie",
+        "carbon_dioxide": "dioxyde de carbone",
+        "carbon_monoxide": "monoxyde de carbone",
+        "co": "co",
+        "conductivity": "conductivité",
+        "cold": "froid",
+        "connectivity": "connectivité",
+        "current": "intensité",
+        "data_rate": "débit de données",
+        "data_size": "taille de données",
+        "date": "date",
+        "distance": "distance",
+        "door": "porte",
+        "duration": "durée",
+        "energy": "énergie",
+        "energy_storage": "énergie stockée",
+        "enum": "énumération",
+        "frequency": "fréquence",
+        "garage_door": "porte de garage",
+        "glass_break": "bris de vitre",
+        "gas": "gaz",
+        "heat": "chaleur",
+        "humidity": "humidité",
+        "illuminance": "éclairement",
+        "irradiance": "irradiance",
+        "light": "lumière",
+        "lock": "serrure",
+        "moisture": "humidité (teneur)",
+        "monetary": "monétaire",
+        "motion": "mouvement",
+        "moving": "en mouvement",
+        "nitrogen_dioxide": "dioxyde d'azote",
+        "nitrogen_monoxide": "monoxyde d'azote",
+        "nitrous_oxide": "protoxyde d'azote",
+        "occupancy": "occupation",
+        "opening": "ouverture",
+        "outlet": "prise de courant",
+        "ozone": "ozone",
+        "plug": "fiche",
+        "pm1": "pm1",
+        "pm10": "pm10",
+        "pm25": "pm25",
+        "potential_hydrogen": "potentiel hydrogène",
+        "power": "puissance",
+        "power_factor": "facteur de puissance",
+        "precipitation": "précipitations",
+        "precipitation_intensity": "intensité des précipitations",
+        "presence": "présence",
+        "pressure": "pression",
+        "problem": "problème",
+        "reactive_power": "puissance réactive",
+        "restart": "redémarrage",
+        "running": "en cours d'exécution",
+        "safety": "sûreté",
+        "signal_strength": "force du signal",
+        "smoke": "fumée",
+        "sound": "son",
+        "sound_pressure": "pression acoustique",
+        "speed": "vitesse",
+        "sulphur_dioxide": "dioxyde de soufre",
+        "switch": "interrupteur",
+        "tamper": "sabotage",
+        "temperature": "température",
+        "temperature_delta": "écart de température",
+        "timestamp": "horodatage",
+        "update": "mise à jour",
+        "vibration": "vibration",
+        "volatile_organic_compounds": "composés organiques volatils",
+        "volatile_organic_compounds_parts": "composés organiques volatils (parties)",
+        "voltage": "tension",
+        "volume": "volume",
+        "volume_flow_rate": "débit volumique",
+        "volume_storage": "volume stocké",
+        "water": "eau",
+        "weight": "poids",
+        "wind_speed": "vitesse du vent",
+        "window": "fenêtre"
+      },
+      "entity_category": "Catégorie",
+      "entity_category_options": {
+        "config": "configuration",
+        "diagnostic": "diagnostic"
+      },
+      "entity_picture": "Image de l'entité",
+      "icon": "Icône",
+      "last_reset": "Dernière réinitialisation",
+      "max_length": "Longueur max.",
+      "max_value": "Valeur max.",
+      "min_length": "Longueur min.",
+      "min_value": "Valeur min.",
+      "mode": "Mode",
+      "mode_options": {
+        "auto": "auto",
+        "box": "champ",
+        "password": "mot de passe",
+        "slider": "curseur",
+        "text": "texte"
+      },
+      "name": "Nom convivial",
+      "object_id": "ID d'entité",
+      "companionAlert": "L'ID d'entité nécessite l'intégration personnalisée Node-RED __version__ ou plus récente. Les versions antérieures l'ignorent.",
+      "objectIdHelp": "Utilisé uniquement à la première création de l'entité dans Home Assistant. Renommez les entités existantes dans Home Assistant.",
+      "option": "Option",
+      "options": "Options",
+      "pattern": "Motif",
+      "state_class": "Classe d'état",
+      "state_class_options": {
+        "measurement": "mesure",
+        "total": "total",
+        "total_increasing": "total croissant"
+      },
+      "step_value": "Pas",
+      "unit_of_measurement": "Unité de mesure"
+    },
+    "helpBar": {
+      "lookingForHelp": "Aide ?",
+      "documentation": "Documentation",
+      "discussions": "Discussions",
+      "discord": "Discord"
+    },
+    "actionConvert": {
+      "assigns": "L'expression dans Données affecte une variable qu'une autre valeur peut lire.",
+      "button": "Convertir en champs",
+      "nothing": "Aucune clé de Données ne peut être placée dans un champ d'action.",
+      "notObject": "Seul un objet simple avec des clés entre guillemets, chacune écrite une fois, peut être converti.",
+      "parse": "Données n'est pas un JSON valide, par exemple à cause d'un modèle hors guillemets.",
+      "parseJsonata": "Données n'est pas une expression JSONata valide."
+    },
+    "actionForm": {
+      "documentation": "Documentation de __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Échec de la récupération des capacités de l'appareil : __event__",
+      "failedToFetchActions": "Échec de la récupération des actions.",
+      "eventTranslation": "Erreur lors de la récupération de la traduction d'un événement d'appareil : __error__",
+      "report": "Signaler",
+      "unknownFieldType": "Type de champ inconnu : __type__",
+      "noActions": "Aucune action",
+      "noTriggers": "Aucun déclencheur",
+      "unknown": "inconnu"
     }
   },
   "home-assistant": {
@@ -351,16 +596,6 @@
     "ui": {
       "available_companion_alert": "Les réglages de « Disponible » autres que <code>bool</code>/<code>true</code> nécessitent l'<a href=\"__url__\">intégration personnalisée Node-RED version __version__ ou supérieure</a>.",
       "beta_warning": "Version bêta : la configuration devrait être stable, avec, espérons-le, peu de bogues.<br />Vous avez trouvé un problème ? Signalez-le dans les <a href=\"__issuesUrl__\">issues</a>. Des questions ou des commentaires ? Publiez-les <a href=\"__discussionUrl__\">ici</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Joignez les diagnostics quand vous demandez de l'aide",
-        "entity_config_no_server": "La configuration d'entité de ce noeud n'a pas de serveur Home Assistant. Modifiez la configuration d'entité et sélectionnez un serveur.",
-        "installation_link": "Étapes d'installation",
-        "no_entity_config": "Sélectionnez une configuration d'entité pour ce noeud ou créez-en une.",
-        "no_server": "Sélectionnez un serveur Home Assistant pour ce noeud.",
-        "not_loaded": "L'intégration Node-RED Companion n'est pas chargée dans Home Assistant. Vérifiez qu'elle est installée et ajoutée dans Paramètres → Appareils et services, puis redémarrez Home Assistant.",
-        "outdated": "Ce noeud nécessite Node-RED Companion version __minVersion__ ou supérieure ; Home Assistant a la version __currentVersion__. Mettez à jour l'intégration.",
-        "update_link": "Versions de Node-RED Companion"
-      },
       "migrations": {
         "adds_entity_config": "+ configuration d'entité",
         "all_nodes_updated": "Les noeuds Home Assistant ont été mis à jour. Déployez pour enregistrer les modifications.",
@@ -378,12 +613,6 @@
       "no_data": "Pas encore de données de Home Assistant : déployez la configuration du serveur ou vérifiez la connexion",
       "notifications": {
         "attention": "Attention"
-      },
-      "text": {
-        "discord": "Discord",
-        "discussions": "Discussions",
-        "documentation": "Documentation",
-        "looking_for_help": "Aide ?"
       }
     },
     "conditions": {
@@ -484,14 +713,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "L'expression dans Données affecte une variable qu'une autre valeur peut lire.",
-      "button": "Convertir en champs",
-      "nothing": "Aucune clé de Données ne peut être placée dans un champ d'action.",
-      "notObject": "Seul un objet simple avec des clés entre guillemets, chacune écrite une fois, peut être converti.",
-      "parse": "Données n'est pas un JSON valide, par exemple à cause d'un modèle hors guillemets.",
-      "parseJsonata": "Données n'est pas une expression JSONata valide."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain et msg.payload.service ne sont plus pris en charge. Utilisez msg.payload.action à la place, par exemple \"light.turn_on\".",
       "field_read_failed": "Impossible de lire le champ d'action __field__ : __error__",
@@ -500,34 +721,11 @@
       "invalid_json": "JSON non valide : __json__",
       "required_field": "Champ obligatoire manquant : __field__. Home Assistant refusera l'appel si l'action en a besoin."
     },
-    "import": {
-      "done": "Importé. Destination de chaque clé :",
-      "error": {
-        "empty": "Collez d'abord une étape d'action.",
-        "invalid": "Le texte n'est ni du YAML ni du JSON valide.",
-        "no_action": "L'étape n'a pas d'action. Ajoutez une clé action: ou service:.",
-        "not_a_step": "Une étape d'action est attendue, pas une simple valeur.",
-        "not_one_step": "Collez exactement une étape d'action. Une liste n'est acceptée qu'avec une seule étape."
-      },
-      "help": "Collez une étape d'action copiée d'une automatisation ou d'un script Home Assistant, en YAML ou en JSON.",
-      "import": "Importer",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "L'action, les cibles, les champs d'action et les données définis seront remplacés. Les remplacer ?",
-      "replace_button": "Remplacer",
-      "summary": {
-        "fields": "Champs d'action",
-        "jsonata_kept": "Vos données JSONata ont été conservées. Les clés qui n'ont pas pu devenir des champs d'action sont listées sous Non importé.",
-        "moved": "Déplacé vers les cibles",
-        "skipped": "Non importé"
-      },
-      "title": "Importer depuis Home Assistant"
-    },
     "label": {
       "action": "Action",
       "advanced": "Avancé",
       "alternate_tags": "Utiliser d'autres balises de modèle pour la surcharge des données",
       "data": "Surcharge des données",
-      "documentation": "Documentation de __action__",
       "merge_context": "Fusionner le contexte",
       "queue": "File d'attente",
       "queue_option": {
@@ -667,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Échec de la récupération des capacités de l'appareil : __event__",
-      "event_translation": "Erreur lors de la récupération de la traduction d'un événement d'appareil : __error__",
-      "failed_to_fetch_actions": "Échec de la récupération des actions.",
       "invalid_device_config": "Configuration non valide pour le déclencheur d'appareil",
-      "invalid_device_type": "Type d'appareil non valide : __type__",
-      "report": "Signaler",
-      "unknown_field_type": "Type de champ inconnu : __type__"
+      "invalid_device_type": "Type d'appareil non valide : __type__"
     },
     "label": {
       "action": "Action",
-      "no_actions": "Aucune action",
-      "no_triggers": "Aucun déclencheur",
-      "trigger": "Déclencheur",
-      "unknown": "inconnu"
+      "trigger": "Déclencheur"
     },
     "node": {
       "name": "appareil",
@@ -692,132 +882,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "Valeur actuelle, modifiée à l'exécution :",
-        "device_class": "Classe d'appareil",
-        "device_class_options": {
-          "apparent_power": "puissance apparente",
-          "aqi": "IQA",
-          "area": "superficie",
-          "atmospheric_pressure": "pression atmosphérique",
-          "battery": "batterie",
-          "battery_charging": "charge de la batterie",
-          "blood_glucose_concentration": "glycémie",
-          "carbon_dioxide": "dioxyde de carbone",
-          "carbon_monoxide": "monoxyde de carbone",
-          "co": "co",
-          "conductivity": "conductivité",
-          "cold": "froid",
-          "connectivity": "connectivité",
-          "current": "intensité",
-          "data_rate": "débit de données",
-          "data_size": "taille de données",
-          "date": "date",
-          "distance": "distance",
-          "door": "porte",
-          "duration": "durée",
-          "energy": "énergie",
-          "energy_storage": "énergie stockée",
-          "enum": "énumération",
-          "frequency": "fréquence",
-          "garage_door": "porte de garage",
-          "glass_break": "bris de vitre",
-          "gas": "gaz",
-          "heat": "chaleur",
-          "humidity": "humidité",
-          "illuminance": "éclairement",
-          "irradiance": "irradiance",
-          "light": "lumière",
-          "lock": "serrure",
-          "moisture": "humidité (teneur)",
-          "monetary": "monétaire",
-          "motion": "mouvement",
-          "moving": "en mouvement",
-          "nitrogen_dioxide": "dioxyde d'azote",
-          "nitrogen_monoxide": "monoxyde d'azote",
-          "nitrous_oxide": "protoxyde d'azote",
-          "occupancy": "occupation",
-          "opening": "ouverture",
-          "outlet": "prise de courant",
-          "ozone": "ozone",
-          "plug": "fiche",
-          "pm1": "pm1",
-          "pm10": "pm10",
-          "pm25": "pm25",
-          "potential_hydrogen": "potentiel hydrogène",
-          "power": "puissance",
-          "power_factor": "facteur de puissance",
-          "precipitation": "précipitations",
-          "precipitation_intensity": "intensité des précipitations",
-          "presence": "présence",
-          "pressure": "pression",
-          "problem": "problème",
-          "reactive_power": "puissance réactive",
-          "restart": "redémarrage",
-          "running": "en cours d'exécution",
-          "safety": "sûreté",
-          "signal_strength": "force du signal",
-          "smoke": "fumée",
-          "sound": "son",
-          "sound_pressure": "pression acoustique",
-          "speed": "vitesse",
-          "sulphur_dioxide": "dioxyde de soufre",
-          "switch": "interrupteur",
-          "tamper": "sabotage",
-          "temperature": "température",
-          "temperature_delta": "écart de température",
-          "timestamp": "horodatage",
-          "update": "mise à jour",
-          "vibration": "vibration",
-          "volatile_organic_compounds": "composés organiques volatils",
-          "volatile_organic_compounds_parts": "composés organiques volatils (parties)",
-          "voltage": "tension",
-          "volume": "volume",
-          "volume_flow_rate": "débit volumique",
-          "volume_storage": "volume stocké",
-          "water": "eau",
-          "weight": "poids",
-          "wind_speed": "vitesse du vent",
-          "window": "fenêtre"
-        },
-        "entity_category": "Catégorie",
-        "entity_category_options": {
-          "config": "configuration",
-          "diagnostic": "diagnostic"
-        },
-        "entity_picture": "Image de l'entité",
-        "icon": "Icône",
-        "last_reset": "Dernière réinitialisation",
-        "max_length": "Longueur max.",
-        "max_value": "Valeur max.",
-        "min_length": "Longueur min.",
-        "min_value": "Valeur min.",
-        "mode": "Mode",
-        "mode_options": {
-          "auto": "auto",
-          "box": "champ",
-          "password": "mot de passe",
-          "slider": "curseur",
-          "text": "texte"
-        },
-        "name": "Nom convivial",
-        "object_id": "ID d'entité",
-        "object_id_companion_alert": "L'ID d'entité nécessite l'intégration personnalisée Node-RED __version__ ou plus récente. Les versions antérieures l'ignorent.",
-        "object_id_help": "Utilisé uniquement à la première création de l'entité dans Home Assistant. Renommez les entités existantes dans Home Assistant.",
-        "option": "Option",
-        "options": "Options",
-        "pattern": "Motif",
-        "state_class": "Classe d'état",
-        "state_class_options": {
-          "measurement": "mesure",
-          "total": "total",
-          "total_increasing": "total croissant"
-        },
-        "step_value": "Pas",
-        "unit_of_measurement": "Unité de mesure"
-      }
-    },
     "label": {
       "persist_config": "Conserver dans le contexte les changements de configuration à l'exécution",
       "resend": "Renvoyer l'état, les attributs et la disponibilité",
@@ -926,27 +990,7 @@
         "count": "nombre",
         "random": "aléatoire"
       },
-      "send_empty_results": "Envoyer les résultats vides",
-      "add_rule": {
-        "area_registry": "ajouter une pièce",
-        "device_registry": "ajouter un appareil",
-        "floor_registry": "ajouter un étage",
-        "label_registry": "ajouter une étiquette",
-        "state_object": "ajouter une entité"
-      },
-      "property": {
-        "area_registry": "Propriété de pièce",
-        "device_registry": "Propriété d'appareil",
-        "floor_registry": "Propriété d'étage",
-        "label_registry": "Propriété d'étiquette",
-        "state_object": "Propriété d'entité"
-      },
-      "operator": {
-        "does_not_contain": "ne contient pas",
-        "in_group": "dans le groupe",
-        "is_not_null": "n'est pas nul",
-        "is_null": "est nul"
-      }
+      "send_empty_results": "Envoyer les résultats vides"
     },
     "node": {
       "name": "obtenir des entités"
@@ -1011,8 +1055,7 @@
   "api-render-template": {
     "label": {
       "results": "Résultats",
-      "template": "Modèle",
-      "none": "aucun"
+      "template": "Modèle"
     },
     "node": {
       "name": "rendre un modèle",
@@ -1070,18 +1113,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "Aucun tag trouvé dans Home Assistant"
-    },
     "label": {
-      "all_tags": "TOUS LES TAGS",
       "device_id": "ID d'appareil",
       "devices": "Appareils",
       "expose_as": "Exposer en tant que",
-      "refresh": "Actualiser",
-      "tag": "Tag",
-      "tags": "Tags",
-      "refresh_tag_list": "actualiser la liste des tags"
+      "tags": "Tags"
     },
     "node": {
       "name": "tag"
@@ -1153,36 +1189,8 @@
       "habool_comparator_output": "Sortie personnalisée __row__ : « Booléen d'état Home Assistant » fonctionne uniquement avec « dans » et « pas dans ». Choisissez l'un de ces comparateurs."
     },
     "label": {
-      "comparator": "Comparateur",
-      "comparator_property_value_option": {
-        "always": "toujours",
-        "if_prev_state": "si état précédent",
-        "if_property": "si propriété",
-        "if_state": "si état"
-      },
       "custom_outputs": "Sorties personnalisées",
-      "ha_state_boolean": "Booléen d'état Home Assistant",
-      "message": "Message",
-      "message_value": "Valeur du message",
-      "message_value_option": {
-        "custom": "message personnalisé",
-        "custom_payload": "payload personnalisée",
-        "default": "message par défaut"
-      },
-      "property_type": "Type de propriété",
-      "send_if": "Envoyer si",
-      "state_type": "Type d'état",
-      "target": "Cible",
-      "target_entity": "Entité cible",
-      "target_type_option": {
-        "current_state": "état actuel",
-        "previous_state": "état précédent",
-        "property": "propriété"
-      },
-      "target_value_option": {
-        "entity_id": "id d'entité",
-        "this_entity": "cette entité"
-      }
+      "state_type": "Type d'état"
     },
     "legacy": {
       "text": "Ce noeud est obsolète : ses fonctions sont complètes et il ne reçoit que des correctifs, mais il reste disponible et ne sera pas supprimé. Utilisez « événements : état » pour les nouveaux flux.",

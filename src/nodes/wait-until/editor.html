@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="wait-until"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -13,9 +15,16 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-target-list id="entity-list"></ha-ws-target-list>
+<ha-ws-target-list
+    id="entity-list"
+    data-i18n="[label]home-assistant.common.entities"
+    types='["entity","substring","regex"]'
+></ha-ws-target-list>
 
-<ha-ws-property-combobox id="node-input-property"></ha-ws-property-combobox>
+<ha-ws-property-combobox
+    id="node-input-property"
+    data-i18n="[label]ha-wait-until.label.wait_until"
+></ha-ws-property-combobox>
 
 <ha-ws-compound-field id="wait-until-value">
     <select
@@ -57,16 +66,23 @@
     <ha-ws-typed-input
         id="node-input-value"
         type-field="valueType"
+        types="[]"
+        reset-type
         style="flex: 1 1 0%"
+        data-i18n="[label]ha-wait-until.placeholder.value"
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input id="node-input-valueType" type="hidden" />
 
-<ha-ws-compound-field id="wait-until-timeout">
+<ha-ws-compound-field
+    id="wait-until-timeout"
+    data-i18n="[label]home-assistant.common.timeout"
+>
     <ha-ws-typed-input
         id="node-input-timeout"
         type-field="timeoutType"
         style="flex: 1 1 0%"
+        types='["num","jsonata"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-timeoutUnits"

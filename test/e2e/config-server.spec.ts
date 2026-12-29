@@ -1,4 +1,4 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 import {
     expectConfigRoundTrip,
@@ -265,4 +265,84 @@ test('config-server saves what is typed and picked in its rows', async ({
         areaSelector: 'id',
         statusMonth: 'long',
     });
+});
+
+const notices = (editor: Page) => editor.locator('.red-ui-notification');
+
+async function saveWithHost(editor: Page, host: string) {
+    await openConfig(editor, configId);
+    const input = editor.locator('ha-ws-combobox#node-config-input-host input');
+    await input.fill(host);
+    await input.press('Tab');
+    await editor.locator('#node-config-dialog-ok').click();
+    await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
+}
+
+const savedHost = (editor: Page) =>
+    editor.evaluate((id) => RED.nodes.node(id).credentials.host, configId);
+
+test('config-server tidies the base URL on save', async ({ editor }) => {
+    await saveWithHost(editor, '  http://ha.local:8123//  ');
+
+    expect(await savedHost(editor)).toBe('http://ha.local:8123');
+    await expect(notices(editor).filter({ hasText: 'Base URL' })).toHaveCount(
+        0,
+    );
+    expect(await exportNode(editor, configId)).toMatchObject({
+        addon: false,
+        rejectUnauthorizedCerts: true,
+        connectionDelay: false,
+    });
+});
+
+test('config-server warns, in text, about a base URL with a path', async ({
+    editor,
+}) => {
+    await saveWithHost(editor, 'http://ha.local:8123/<b>x</b>');
+
+    await expect(
+        notices(editor).filter({
+            hasText:
+                'Invalid format of Base URL: http://ha.local:8123/<b>x</b>',
+        }),
+    ).toBeVisible();
+});
+
+test('config-server takes an environment variable as base URL', async ({
+    editor,
+}) => {
+    // eslint-disable-next-line no-template-curly-in-string
+    const host = '${HA_URL}';
+    await saveWithHost(editor, host);
+
+    expect(await savedHost(editor)).toBe(host);
+    await expect(notices(editor).filter({ hasText: 'Base URL' })).toHaveCount(
+        0,
+    );
+});
+
+test('config-server saves the add-on with certificates checked', async ({
+    editor,
+}) => {
+    await openConfig(editor, configId);
+    await editor.locator('#accept_unauthorized_certs input').check();
+    await editor.locator('#node-config-input-addon input').check();
+    await editor.locator('#node-config-input-connectionDelay input').check();
+    await editor.locator('#node-config-dialog-ok').click();
+    await expect(editor.locator('#node-config-dialog-ok')).toHaveCount(0);
+
+    expect(await exportNode(editor, configId)).toMatchObject({
+        addon: true,
+        rejectUnauthorizedCerts: true,
+        connectionDelay: true,
+    });
+});
+
+test('config-server dialog has no margin of its own', async ({ editor }) => {
+    await openConfig(editor, configId);
+
+    await expect(editor.locator('#node-config-dialog-edit-form')).toHaveCSS(
+        'margin',
+        '0px',
+    );
 });

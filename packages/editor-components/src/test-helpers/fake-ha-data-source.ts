@@ -1,10 +1,14 @@
 import {
+    type DeviceEvent,
+    type DeviceField,
+    type DeviceKind,
     type HaDataKind,
     type HaDataMap,
     type HaDataSource,
     type HaDisplayMode,
     type HaDisplaySelector,
     type HaEntity,
+    type HaLoadKind,
     setHaDataSource,
 } from '../data/ha-data-source.js';
 
@@ -26,6 +30,12 @@ export function installFakeHaDataSource() {
     const modes = new Map<string, HaDisplayMode>();
     const paths = new Map<string, string[]>();
     const listeners = new Map<string, Set<() => void>>();
+    const loads: { serverId: string; kind: HaLoadKind; update: boolean }[] = [];
+    const translations = new Map<string, Record<string, string>>();
+    const urls = new Map<string, string>();
+    const deviceEvents = new Map<string, DeviceEvent[]>();
+    const deviceFields = new Map<string, DeviceField[]>();
+    const icons = new Map<string, Record<string, string>>();
     const listenersFor = (serverId: string, kind: HaDataKind) => {
         const key = `${serverId}/${kind}`;
         let set = listeners.get(key);
@@ -41,14 +51,31 @@ export function installFakeHaDataSource() {
             set.add(cb);
             return () => set.delete(cb);
         },
+        load(serverId, kind, options = {}) {
+            loads.push({ serverId, kind, update: !!options.update });
+            if (options.update) return;
+            data.delete(`${serverId}/${kind}`);
+            listenersFor(serverId, kind).forEach((cb) => cb());
+        },
         properties: (serverId, entityId = '') =>
             paths.get(`${serverId}/${entityId}`) ?? paths.get(`${serverId}/`),
         displayMode: (serverId, selector) =>
             modes.get(`${serverId}/${selector}`) ?? 'friendlyName',
+        translations: async (serverId, category) =>
+            translations.get(`${serverId}/${category}`) ?? {},
+        documentationUrl: async (serverId, domain) =>
+            urls.get(`${serverId}/${domain}`) ?? '',
+        deviceEvents: async (serverId, kind, deviceId) =>
+            deviceEvents.get(`${serverId}/${kind}/${deviceId}`) ?? [],
+        deviceCapabilities: async (serverId, kind, event) =>
+            deviceFields.get(`${serverId}/${kind}/${event.type}`) ?? [],
+        domainIcons: async (serverId) => icons.get(serverId) ?? {},
     };
     setHaDataSource(source);
 
     return {
+        /** What `load` was asked for; `set` answers it. */
+        loads,
         /** Stores a snapshot and tells the subscribers, as a comms push does. */
         set<K extends HaDataKind>(
             serverId: string,
@@ -71,6 +98,38 @@ export function installFakeHaDataSource() {
             mode: HaDisplayMode,
         ) {
             modes.set(`${serverId}/${selector}`, mode);
+        },
+        setTranslations(
+            serverId: string,
+            category: string,
+            strings: Record<string, string>,
+        ) {
+            translations.set(`${serverId}/${category}`, strings);
+        },
+        /** A test that needs a slow or failing load replaces these. */
+        source,
+        setDeviceEvents(
+            serverId: string,
+            kind: DeviceKind,
+            deviceId: string,
+            events: DeviceEvent[],
+        ) {
+            deviceEvents.set(`${serverId}/${kind}/${deviceId}`, events);
+        },
+        /** The fields of the events of one `type`. */
+        setDeviceFields(
+            serverId: string,
+            kind: DeviceKind,
+            type: string,
+            fields: DeviceField[],
+        ) {
+            deviceFields.set(`${serverId}/${kind}/${type}`, fields);
+        },
+        setDomainIcons(serverId: string, paths: Record<string, string>) {
+            icons.set(serverId, paths);
+        },
+        setDocumentationUrl(serverId: string, domain: string, url: string) {
+            urls.set(`${serverId}/${domain}`, url);
         },
         listenerCount: (serverId: string, kind: HaDataKind) =>
             listenersFor(serverId, kind).size,

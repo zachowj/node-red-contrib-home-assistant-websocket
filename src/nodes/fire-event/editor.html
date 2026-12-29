@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="fire-event"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 
 <ha-ws-text-field
@@ -18,13 +20,17 @@
     data-i18n="[label]home-assistant.common.event"
 ></ha-ws-text-field>
 
-<ha-ws-compound-field id="fire-event-data">
+<ha-ws-compound-field
+    id="fire-event-data"
+    data-i18n="[label]home-assistant.common.data"
+>
     <ha-ws-typed-input
         id="node-input-data"
         type-field="dataType"
         allow-templates
         allow-blank
         style="flex: 1 1 0%"
+        types='["json","jsonata"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-dataType" />

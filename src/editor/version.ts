@@ -1,11 +1,14 @@
 import '@ha-websocket/editor-components/components/HaDialog/HaUpgradeDialog';
 
 import type { UpgradeDialogGroup } from '@ha-websocket/editor-components/components/HaDialog/HaUpgradeDialog';
+import {
+    openDialog,
+    whenNoDialog,
+} from '@ha-websocket/editor-components/open-dialog';
 import { type FlowNode, getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
-import { openDialog, whenNoDialog } from './dialog';
 import { show } from './element';
 import { i18n, i18nPlain } from './i18n';
 import { HassNodeProperties } from './types';

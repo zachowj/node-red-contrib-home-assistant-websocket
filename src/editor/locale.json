@@ -10,16 +10,6 @@
     "ui": {
       "available_companion_alert": "Available settings other than <code>bool</code>/<code>true</code> require the <a href=\"__url__\">Node-RED custom integration version __version__+</a>.",
       "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Include diagnostics when asking for help",
-        "entity_config_no_server": "This node's entity config has no Home Assistant server. Edit the entity config and select a server.",
-        "installation_link": "Installation steps",
-        "no_entity_config": "Select an entity config for this node or create one.",
-        "no_server": "Select a Home Assistant server for this node.",
-        "not_loaded": "The Node-RED Companion integration isn't loaded in Home Assistant. Check that it's installed and added under Settings → Devices & services, then restart Home Assistant.",
-        "outdated": "This node requires Node-RED Companion version __minVersion__+; Home Assistant has __currentVersion__. Update the integration.",
-        "update_link": "Node-RED Companion releases"
-      },
       "migrations": {
         "adds_entity_config": "+ entity config",
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",
@@ -38,12 +28,6 @@
       "no_data_locked": "No data from Home Assistant yet, so the fields below are locked to protect their saved values. Deploy the server config or check the connection.",
       "notifications": {
         "attention": "Attention"
-      },
-      "text": {
-        "discord": "Join Discord",
-        "discussions": "Github Discussions",
-        "documentation": "Documentation",
-        "looking_for_help": "Looking for help?"
       }
     },
     "conditions": {

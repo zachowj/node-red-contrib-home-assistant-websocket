@@ -2,33 +2,27 @@ import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRTextField } from '@ha-websocket/editor-components/components/FormRow/NRTextField';
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
-import { html } from '@ha-websocket/editor-components/template';
+import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 import { SentenceMode, SentenceResponseType } from './const';
+import { editorRules } from './editorRules';
+import { inputCount, savedSentences } from './editorSave';
 
 interface SentenceEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -100,82 +94,25 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const sentences = element<NREditableList<string>>('sentences');
-        sentences.label = i18n('ha-sentence.label.sentences');
-        sentences.createItem = () => '';
-        sentences.renderItem = (value, _index, update) =>
-            html`<input
-                type="text"
-                aria-label=${i18n('ha-sentence.label.sentence')}
-                .value=${value}
-                @input=${(event: Event) =>
-                    update((event.target as HTMLInputElement).value)}
-            />`;
+        const sentences = element<HaStringList>('sentences');
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
 
-        const responseRow = element<NRCompoundField>('sentence-response-row');
-        responseRow.label = i18n('ha-sentence.label.response');
-        const response = element<NRTypedInput>('node-input-response');
-        response.types = [
-            TypedInputTypes.String,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        response.label = responseRow.label;
-
-        onFieldChange<HTMLSelectElement>('#node-input-mode', ({ value }) => {
-            element<HTMLInputElement>('node-input-inputs').value =
-                value === SentenceMode.Trigger ? '0' : '1';
-        });
-        showRowsWhen(
-            '.sentence-trigger',
-            '#node-input-mode',
-            (mode) => mode === SentenceMode.Trigger,
-        );
-        showRowsWhen(
-            '.sentence-response',
-            '#node-input-mode',
-            (mode) => mode === SentenceMode.Response,
-        );
-
-        showRowsWhen(
-            '#node-input-responseTimeout',
-            '#node-input-triggerResponseType',
-            (type) => type === SentenceResponseType.Dynamic,
-        );
-        const triggerResponse = element<NRTextField>(
-            'node-input-triggerResponse',
-        );
-        onFieldChange<HTMLSelectElement>(
-            '#node-input-triggerResponseType',
-            ({ value }) => {
-                triggerResponse.label = i18n(
-                    value === SentenceResponseType.Fixed
-                        ? 'ha-sentence.label.response'
-                        : 'ha-sentence.label.fallback_response',
-                );
-            },
-            { immediate: true },
-        );
+        followFields(['mode', 'triggerResponseType'], editorRules);
 
         setOutputProperties('sentence-outputs', this.outputProperties, [
             TypedInputTypes.TriggerId,
             TypedInputTypes.Results,
             TypedInputTypes.DeviceId,
         ]);
-
-        insertSocialBar('sentence');
     },
     oneditsave: function () {
-        this.sentences = element<NREditableList<string>>(
-            'sentences',
-        ).value.filter((value) => !!value);
+        this.sentences = savedSentences(
+            element<HaStringList>('sentences').value,
+        );
+        element<HTMLInputElement>('node-input-inputs').value = String(
+            inputCount(element<HTMLSelectElement>('node-input-mode').value),
+        );
         this.outputProperties = getOutputProperties('sentence-outputs');
     },
 };

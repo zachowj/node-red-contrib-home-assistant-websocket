@@ -7,6 +7,7 @@ import {
     exportNode,
     openConfig,
     seedCommsStores,
+    setCompanionVersion,
     test,
 } from './helpers/editor';
 
@@ -101,4 +102,47 @@ test('a select without options is invalid with and without its tray open', async
         ),
     ).toBe(false);
     expect(await isValid(editor, 'config-select')).toBe(false);
+});
+
+const companionHint = (page: Page) =>
+    form(page).locator('[data-field="object_id"] ha-ws-alert');
+
+test('the companion hint follows the version and the selected server', async ({
+    editor,
+}) => {
+    const server = editor.locator('#node-config-input-server');
+    await openConfig(editor, 'config-switch');
+    await expect(companionHint(editor)).toBeHidden();
+
+    // the version arrives while the dialog is open
+    await setCompanionVersion(editor, '5.1.0');
+    await expect(companionHint(editor)).toContainText('5.2.0');
+    await expect(companionHint(editor).getByRole('link')).toHaveAttribute(
+        'href',
+        'https://github.com/zachowj/hass-node-red/releases',
+    );
+
+    await server.selectOption('e2e-server-other');
+    await expect(companionHint(editor)).toBeHidden();
+    await server.selectOption('e2e-server');
+    await expect(companionHint(editor)).toBeVisible();
+
+    await setCompanionVersion(editor, '5.2.0');
+    await expect(companionHint(editor)).toBeHidden();
+});
+
+test('only a sensor or binary sensor has the resend row', async ({
+    editor,
+}) => {
+    for (const [id, shown] of [
+        ['config-binary-sensor', true],
+        ['config-sensor', true],
+        ['config-switch', false],
+    ] as const) {
+        await openConfig(editor, id);
+        await expect(editor.locator('#node-config-input-resend')).toBeVisible({
+            visible: shown,
+        });
+        await update(editor);
+    }
 });

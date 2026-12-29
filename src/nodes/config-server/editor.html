@@ -1,6 +1,10 @@
 <input type="hidden" id="node-input-version" />
 <ha-ws-accordion id="ha-server-settings">
-    <ha-ws-accordion-item id="connection-settings" open>
+    <ha-ws-accordion-item
+        id="connection-settings"
+        open
+        data-i18n="[label]config-server.label.connection_settings"
+    >
         <div>
             <ha-ws-text-field
                 id="node-config-input-name"
@@ -14,13 +18,13 @@
             ></ha-ws-checkbox>
 
             <ha-ws-checkbox
-                class="addon"
+                data-show-when="node-config-input-addon"
                 type="checkbox"
                 id="node-config-input-connectionDelay"
                 data-i18n="[label]config-server.label.delay_connection_attempts"
             ></ha-ws-checkbox>
 
-            <div id="server-info">
+            <div id="server-info" data-show-when="!node-config-input-addon">
                 <div class="form-row ha-full-width">
                     <label
                         for="node-config-input-host"
@@ -29,6 +33,7 @@
                     <ha-ws-combobox
                         id="node-config-input-host"
                         placeholder="http://localhost:8123"
+                        data-i18n="[label]config-server.label.base_url"
                     ></ha-ws-combobox>
                 </div>
                 <ha-ws-text-field
@@ -51,15 +56,22 @@
 
             <ha-ws-number-field
                 id="node-config-input-heartbeatInterval"
+                data-show-when="node-config-input-heartbeat"
                 min="10"
                 data-i18n="[label]config-server.label.heartbeat_interval;[unit]config-server.label.seconds"
             ></ha-ws-number-field>
         </div>
     </ha-ws-accordion-item>
-    <ha-ws-accordion-item id="config-settings">
+    <ha-ws-accordion-item
+        id="config-settings"
+        data-i18n="[label]config-server.label.config_settings"
+    >
         <div>
             <div class="form-row">
-                <ha-ws-editable-list id="ha-boolean-list"></ha-ws-editable-list>
+                <ha-ws-string-list
+                    id="ha-boolean-list"
+                    data-i18n="[label]config-server.label.state_boolean_list"
+                ></ha-ws-string-list>
             </div>
             <ha-ws-checkbox
                 type="checkbox"
@@ -68,7 +80,10 @@
             ></ha-ws-checkbox>
         </div>
     </ha-ws-accordion-item>
-    <ha-ws-accordion-item id="ui-settings">
+    <ha-ws-accordion-item
+        id="ui-settings"
+        data-i18n="[label]config-server.label.ui_settings"
+    >
         <div>
             <ha-ws-checkbox
                 type="checkbox"
@@ -215,9 +230,9 @@
                 id="node-config-input-statusTimeFormat"
                 data-i18n="[label]config-server.label.time_format"
             >
-                <option value="h:m"></option>
-                <option value="h:m:s"></option>
-                <option value="h:m:s.ms"></option>
+                <option id="time-format-minutes" value="h:m"></option>
+                <option id="time-format-seconds" value="h:m:s"></option>
+                <option id="time-format-milliseconds" value="h:m:s.ms"></option>
             </ha-ws-select-field>
         </div>
     </ha-ws-accordion-item>

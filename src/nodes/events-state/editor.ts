@@ -4,12 +4,10 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import {
     type ConditionType,
     type HaConditionsEditor,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -26,11 +24,8 @@ import { element } from '../../editor/element';
 import {
     getEntityTargets,
     setEntityTargets,
-    setEntityTargetsServer,
 } from '../../editor/entity-targets-row';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     conditionsDefault,
@@ -42,9 +37,7 @@ import {
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -238,34 +231,11 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         const conditions = element<HaConditionsEditor>(
             'events-state-conditions',
         );
-        haServer.init(this, '#node-input-server', (serverId) => {
-            setEntityTargetsServer('entity-list', serverId);
-            conditions.serverId = serverId;
-        });
-        setEntityTargets(
-            'entity-list',
-            this.entities,
-            haServer.getSelectedServerId(),
-        );
+        setEntityTargets('entity-list', this.entities);
 
-        conditions.serverId = haServer.getSelectedServerId();
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;
-
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const forRow = element<NRCompoundField>('events-state-for');
-        forRow.label = i18n('home-assistant.common.for');
-        const forInput = element<NRTypedInput>('node-input-for');
-        forInput.types = [
-            TypedInputTypes.Number,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        forInput.label = forRow.label;
 
         setOutputProperties('events-state-outputs', this.outputProperties, [
             'eventData',
@@ -273,8 +243,6 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
             'entityState',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('events-state');
     },
     oneditsave: function () {
         this.conditions = saveConditions('events-state-conditions');

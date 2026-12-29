@@ -246,11 +246,28 @@ export async function expectConfigRoundTrip(
 
     await openConfig(page, id);
     await expectNoRawKeys(page);
+    await expectShowWhenFields(page, '#node-config-dialog-edit-form');
     await page.locator('#node-config-dialog-ok').click();
     await expect(page.locator('#node-config-dialog-ok')).toHaveCount(0);
 
     expect(await exportNode(page, id)).toStrictEqual(before);
     expect(await page.evaluate(() => RED.nodes.dirty())).toBe(false);
+}
+
+/**
+ * Each `data-show-when` rule of the open dialog names one of its fields. A
+ * typo would otherwise only leave the row shown.
+ */
+async function expectShowWhenFields(page: Page, form: string): Promise<void> {
+    const unknown = await page.locator(form).evaluate((form) =>
+        [...form.querySelectorAll<HTMLElement>('[data-show-when]')]
+            .map((row) => row.dataset.showWhen as string)
+            .filter((rule) => {
+                const [id] = rule.replace(/^!/, '').split('=');
+                return !form.querySelector(`#${CSS.escape(id)}`);
+            }),
+    );
+    expect(unknown, 'data-show-when rules without a field').toEqual([]);
 }
 
 /**
@@ -311,6 +328,7 @@ export async function expectRoundTrip(
 
     await openNode(page, id);
     await expectNoRawKeys(page);
+    await expectShowWhenFields(page, '#dialog-form');
     await page.locator('#node-dialog-ok').click();
     await expectTrayClosed(page);
 

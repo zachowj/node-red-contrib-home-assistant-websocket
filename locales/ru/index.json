@@ -39,6 +39,7 @@
       "showPassword": "Показать пароль",
       "hidePassword": "Скрыть пароль",
       "type": {
+        "none": "нет",
         "json": "JSON",
         "re": "регул. выражение",
         "date": "метка времени",
@@ -190,7 +191,251 @@
       "results": "Результатов: __count__",
       "seconds": "секунды",
       "string": "строка",
-      "value": "Значение"
+      "value": "Значение",
+      "comparatorLabel": "Оператор сравнения",
+      "haStateBoolean": "Логическое состояние Home Assistant",
+      "companionReleases": "Релизы Node-RED Companion"
+    },
+    "actionImport": {
+      "done": "Импортировано. Куда попал каждый ключ:",
+      "error": {
+        "empty": "Сначала вставьте шаг действия.",
+        "invalid": "Текст не является ни допустимым YAML, ни допустимым JSON.",
+        "no_action": "В шаге нет действия. Добавьте ключ action: или service:.",
+        "not_a_step": "Ожидается один шаг действия, а не простое значение.",
+        "not_one_step": "Вставьте ровно один шаг действия. Список принимается только с одним шагом."
+      },
+      "help": "Вставьте один шаг действия, скопированный из автоматизации или скрипта Home Assistant, в формате YAML или JSON.",
+      "import": "Импортировать",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "Заданные действие, цели, поля действия и данные будут заменены. Заменить?",
+      "replace_button": "Заменить",
+      "summary": {
+        "fields": "Поля действия",
+        "jsonata_kept": "Данные JSONata сохранены. Ключи, которые не удалось превратить в поля действия, перечислены в разделе «Не импортировано».",
+        "moved": "Перенесено в цели",
+        "skipped": "Не импортировано"
+      },
+      "title": "Импорт из Home Assistant"
+    },
+    "stateConstraintList": {
+      "target": "Цель",
+      "targetEntity": "Целевой объект",
+      "targetValue": {
+        "thisEntity": "этот объект",
+        "entityId": "id объекта"
+      },
+      "propertyTypeLabel": "Тип свойства",
+      "propertyType": {
+        "current_state": "текущее",
+        "previous_state": "предыдущее",
+        "property": "свойство"
+      }
+    },
+    "customOutputList": {
+      "message": "Сообщение",
+      "messageValue": "Значение сообщения",
+      "messageType": {
+        "default": "сообщение по умолчанию",
+        "custom": "свое сообщение",
+        "payload": "свой payload"
+      },
+      "sendIf": "Отправлять, если",
+      "sendWhen": {
+        "always": "всегда",
+        "current_state": "если состояние",
+        "previous_state": "если предыдущее состояние",
+        "property": "если свойство"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "Прикладывайте диагностику, когда просите о помощи",
+      "entityConfigNoServer": "В конфигурации объекта этого узла нет сервера Home Assistant. Измените конфигурацию объекта и выберите сервер.",
+      "installationLink": "Инструкция по установке",
+      "noEntityConfig": "Выберите конфигурацию объекта для этого узла или создайте ее.",
+      "noServer": "Выберите сервер Home Assistant для этого узла.",
+      "notLoaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
+      "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию."
+    },
+    "tagList": {
+      "noTags": "В Home Assistant не найдено тегов",
+      "allTags": "ВСЕ ТЕГИ",
+      "tag": "Тег",
+      "refresh": "Обновить",
+      "refreshTitle": "обновить список тегов"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "добавить пространство",
+        "device_registry": "добавить устройство",
+        "floor_registry": "добавить этаж",
+        "label_registry": "добавить метку",
+        "state_object": "добавить объект"
+      },
+      "property": {
+        "area_registry": "Свойство пространства",
+        "device_registry": "Свойство устройства",
+        "floor_registry": "Свойство этажа",
+        "label_registry": "Свойство метки",
+        "state_object": "Свойство объекта"
+      },
+      "operator": {
+        "doesNotContain": "не содержит",
+        "inGroup": "в группе",
+        "isNotNull": "не равно null",
+        "isNull": "равно null"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "Текущее значение, измененное во время работы:",
+      "device_class": "Класс устройства",
+      "device_class_options": {
+        "apparent_power": "полная мощность",
+        "aqi": "индекс качества воздуха",
+        "area": "площадь",
+        "atmospheric_pressure": "атмосферное давление",
+        "battery": "батарея",
+        "battery_charging": "зарядка батареи",
+        "blood_glucose_concentration": "уровень глюкозы в крови",
+        "carbon_dioxide": "углекислый газ",
+        "carbon_monoxide": "угарный газ",
+        "co": "угарный газ (обнаружение)",
+        "conductivity": "проводимость",
+        "cold": "холод",
+        "connectivity": "подключение",
+        "current": "сила тока",
+        "data_rate": "скорость передачи данных",
+        "data_size": "объем данных",
+        "date": "дата",
+        "distance": "расстояние",
+        "door": "дверь",
+        "duration": "длительность",
+        "energy": "энергия",
+        "energy_storage": "запас энергии",
+        "enum": "перечисление",
+        "frequency": "частота",
+        "garage_door": "гаражные ворота",
+        "glass_break": "разбитие стекла",
+        "gas": "газ",
+        "heat": "нагрев",
+        "humidity": "влажность",
+        "illuminance": "освещенность",
+        "irradiance": "интенсивность излучения",
+        "light": "свет",
+        "lock": "замок",
+        "moisture": "влага",
+        "monetary": "денежная сумма",
+        "motion": "движение",
+        "moving": "перемещение",
+        "nitrogen_dioxide": "диоксид азота",
+        "nitrogen_monoxide": "оксид азота",
+        "nitrous_oxide": "закись азота",
+        "occupancy": "занятость",
+        "opening": "открытие",
+        "outlet": "розетка",
+        "ozone": "озон",
+        "plug": "вилка",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2.5",
+        "potential_hydrogen": "водородный показатель",
+        "power": "мощность",
+        "power_factor": "коэффициент мощности",
+        "precipitation": "осадки",
+        "precipitation_intensity": "интенсивность осадков",
+        "presence": "присутствие",
+        "pressure": "давление",
+        "problem": "проблема",
+        "reactive_power": "реактивная мощность",
+        "restart": "перезапуск",
+        "running": "работает",
+        "safety": "безопасность",
+        "signal_strength": "уровень сигнала",
+        "smoke": "дым",
+        "sound": "звук",
+        "sound_pressure": "звуковое давление",
+        "speed": "скорость",
+        "sulphur_dioxide": "диоксид серы",
+        "switch": "выключатель",
+        "tamper": "вмешательство",
+        "temperature": "температура",
+        "temperature_delta": "разница температур",
+        "timestamp": "метка времени",
+        "update": "обновление",
+        "vibration": "вибрация",
+        "volatile_organic_compounds": "летучие органические соединения",
+        "volatile_organic_compounds_parts": "доля летучих органических соединений",
+        "voltage": "напряжение",
+        "volume": "объем",
+        "volume_flow_rate": "объемный расход",
+        "volume_storage": "запас объема",
+        "water": "вода",
+        "weight": "вес",
+        "wind_speed": "скорость ветра",
+        "window": "окно"
+      },
+      "entity_category": "Категория",
+      "entity_category_options": {
+        "config": "конфигурация",
+        "diagnostic": "диагностика"
+      },
+      "entity_picture": "Картинка объекта",
+      "icon": "Значок",
+      "last_reset": "Последний сброс",
+      "max_length": "Макс. длина",
+      "max_value": "Макс. значение",
+      "min_length": "Мин. длина",
+      "min_value": "Мин. значение",
+      "mode": "Режим",
+      "mode_options": {
+        "auto": "авто",
+        "box": "поле ввода",
+        "password": "пароль",
+        "slider": "ползунок",
+        "text": "текст"
+      },
+      "name": "Понятное имя",
+      "object_id": "ID объекта",
+      "companionAlert": "Для ID объекта нужна пользовательская интеграция Node-RED __version__ или новее. Старые версии его игнорируют.",
+      "objectIdHelp": "Используется только при первом создании объекта в Home Assistant. Существующие объекты переименовывайте в Home Assistant.",
+      "option": "Вариант",
+      "options": "Варианты",
+      "pattern": "Шаблон",
+      "state_class": "Класс состояния",
+      "state_class_options": {
+        "measurement": "измерение",
+        "total": "итого",
+        "total_increasing": "растущий итог"
+      },
+      "step_value": "Шаг",
+      "unit_of_measurement": "Единица измерения"
+    },
+    "helpBar": {
+      "lookingForHelp": "Помощь?",
+      "documentation": "Документация",
+      "discussions": "GitHub Discussions",
+      "discord": "Наш Discord"
+    },
+    "actionConvert": {
+      "assigns": "Выражение в данных присваивает переменную, которую может читать другое значение.",
+      "button": "Преобразовать в поля",
+      "nothing": "В данных нет ключей, которые можно перенести в поля действия.",
+      "notObject": "Преобразовать можно только простой объект с ключами в кавычках, записанными по одному разу.",
+      "parse": "Данные не являются допустимым JSON, например из-за шаблона вне кавычек.",
+      "parseJsonata": "Данные не являются допустимым выражением JSONata."
+    },
+    "actionForm": {
+      "documentation": "Документация по __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Не удалось получить возможности устройства: __event__",
+      "failedToFetchActions": "Не удалось получить действия.",
+      "eventTranslation": "Ошибка получения перевода для события устройства: __error__",
+      "report": "Отчет",
+      "unknownFieldType": "Неизвестный тип поля: __type__",
+      "noActions": "Нет действий",
+      "noTriggers": "Нет триггеров",
+      "unknown": "неизвестно"
     }
   },
   "home-assistant": {
@@ -351,16 +596,6 @@
     "ui": {
       "available_companion_alert": "Значения «Доступно», отличные от <code>bool</code>/<code>true</code>, требуют <a href=\"__url__\">пользовательской интеграции Node-RED версии __version__ или новее</a>.",
       "beta_warning": "Бета-версия: конфигурация должна быть стабильной, и, надеемся, ошибок немного.<br />Нашли проблему? Напишите о ней в <a href=\"__issuesUrl__\">issues</a>. Есть вопросы или замечания? Напишите их <a href=\"__discussionUrl__\">здесь</a>.",
-      "integration_alert": {
-        "diagnostics_link": "Прикладывайте диагностику, когда просите о помощи",
-        "entity_config_no_server": "В конфигурации объекта этого узла нет сервера Home Assistant. Измените конфигурацию объекта и выберите сервер.",
-        "installation_link": "Инструкция по установке",
-        "no_entity_config": "Выберите конфигурацию объекта для этого узла или создайте ее.",
-        "no_server": "Выберите сервер Home Assistant для этого узла.",
-        "not_loaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
-        "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию.",
-        "update_link": "Релизы Node-RED Companion"
-      },
       "migrations": {
         "adds_entity_config": "+ конфигурация объекта",
         "all_nodes_updated": "Узлы Home Assistant обновлены. Разверните, чтобы сохранить изменения.",
@@ -378,12 +613,6 @@
       "no_data": "Данных из Home Assistant пока нет: разверните конфигурацию сервера или проверьте соединение",
       "notifications": {
         "attention": "Внимание"
-      },
-      "text": {
-        "discord": "Наш Discord",
-        "discussions": "GitHub Discussions",
-        "documentation": "Документация",
-        "looking_for_help": "Помощь?"
       }
     },
     "conditions": {
@@ -484,14 +713,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "Выражение в данных присваивает переменную, которую может читать другое значение.",
-      "button": "Преобразовать в поля",
-      "nothing": "В данных нет ключей, которые можно перенести в поля действия.",
-      "notObject": "Преобразовать можно только простой объект с ключами в кавычках, записанными по одному разу.",
-      "parse": "Данные не являются допустимым JSON, например из-за шаблона вне кавычек.",
-      "parseJsonata": "Данные не являются допустимым выражением JSONata."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain и msg.payload.service больше не поддерживаются. Используйте msg.payload.action, например \"light.turn_on\".",
       "field_read_failed": "Не удалось прочитать поле действия __field__: __error__",
@@ -500,34 +721,11 @@
       "invalid_json": "Недопустимый JSON: __json__",
       "required_field": "Отсутствует обязательное поле: __field__. Если действию оно нужно, Home Assistant отклонит вызов."
     },
-    "import": {
-      "done": "Импортировано. Куда попал каждый ключ:",
-      "error": {
-        "empty": "Сначала вставьте шаг действия.",
-        "invalid": "Текст не является ни допустимым YAML, ни допустимым JSON.",
-        "no_action": "В шаге нет действия. Добавьте ключ action: или service:.",
-        "not_a_step": "Ожидается один шаг действия, а не простое значение.",
-        "not_one_step": "Вставьте ровно один шаг действия. Список принимается только с одним шагом."
-      },
-      "help": "Вставьте один шаг действия, скопированный из автоматизации или скрипта Home Assistant, в формате YAML или JSON.",
-      "import": "Импортировать",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "Заданные действие, цели, поля действия и данные будут заменены. Заменить?",
-      "replace_button": "Заменить",
-      "summary": {
-        "fields": "Поля действия",
-        "jsonata_kept": "Данные JSONata сохранены. Ключи, которые не удалось превратить в поля действия, перечислены в разделе «Не импортировано».",
-        "moved": "Перенесено в цели",
-        "skipped": "Не импортировано"
-      },
-      "title": "Импорт из Home Assistant"
-    },
     "label": {
       "action": "Действие",
       "advanced": "Дополнительно",
       "alternate_tags": "Другие теги шаблона для переопределения данных",
       "data": "Переопределение данных",
-      "documentation": "Документация по __action__",
       "merge_context": "Объединить контекст",
       "queue": "Очередь",
       "queue_option": {
@@ -667,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Не удалось получить возможности устройства: __event__",
-      "event_translation": "Ошибка получения перевода для события устройства: __error__",
-      "failed_to_fetch_actions": "Не удалось получить действия.",
       "invalid_device_config": "Недопустимая конфигурация триггера устройства",
-      "invalid_device_type": "Недопустимый тип устройства: __type__",
-      "report": "Отчет",
-      "unknown_field_type": "Неизвестный тип поля: __type__"
+      "invalid_device_type": "Недопустимый тип устройства: __type__"
     },
     "label": {
       "action": "Действие",
-      "no_actions": "Нет действий",
-      "no_triggers": "Нет триггеров",
-      "trigger": "Триггер",
-      "unknown": "неизвестно"
+      "trigger": "Триггер"
     },
     "node": {
       "name": "устройство",
@@ -692,132 +882,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "Текущее значение, измененное во время работы:",
-        "device_class": "Класс устройства",
-        "device_class_options": {
-          "apparent_power": "полная мощность",
-          "aqi": "индекс качества воздуха",
-          "area": "площадь",
-          "atmospheric_pressure": "атмосферное давление",
-          "battery": "батарея",
-          "battery_charging": "зарядка батареи",
-          "blood_glucose_concentration": "уровень глюкозы в крови",
-          "carbon_dioxide": "углекислый газ",
-          "carbon_monoxide": "угарный газ",
-          "co": "угарный газ (обнаружение)",
-          "conductivity": "проводимость",
-          "cold": "холод",
-          "connectivity": "подключение",
-          "current": "сила тока",
-          "data_rate": "скорость передачи данных",
-          "data_size": "объем данных",
-          "date": "дата",
-          "distance": "расстояние",
-          "door": "дверь",
-          "duration": "длительность",
-          "energy": "энергия",
-          "energy_storage": "запас энергии",
-          "enum": "перечисление",
-          "frequency": "частота",
-          "garage_door": "гаражные ворота",
-          "glass_break": "разбитие стекла",
-          "gas": "газ",
-          "heat": "нагрев",
-          "humidity": "влажность",
-          "illuminance": "освещенность",
-          "irradiance": "интенсивность излучения",
-          "light": "свет",
-          "lock": "замок",
-          "moisture": "влага",
-          "monetary": "денежная сумма",
-          "motion": "движение",
-          "moving": "перемещение",
-          "nitrogen_dioxide": "диоксид азота",
-          "nitrogen_monoxide": "оксид азота",
-          "nitrous_oxide": "закись азота",
-          "occupancy": "занятость",
-          "opening": "открытие",
-          "outlet": "розетка",
-          "ozone": "озон",
-          "plug": "вилка",
-          "pm1": "PM1",
-          "pm10": "PM10",
-          "pm25": "PM2.5",
-          "potential_hydrogen": "водородный показатель",
-          "power": "мощность",
-          "power_factor": "коэффициент мощности",
-          "precipitation": "осадки",
-          "precipitation_intensity": "интенсивность осадков",
-          "presence": "присутствие",
-          "pressure": "давление",
-          "problem": "проблема",
-          "reactive_power": "реактивная мощность",
-          "restart": "перезапуск",
-          "running": "работает",
-          "safety": "безопасность",
-          "signal_strength": "уровень сигнала",
-          "smoke": "дым",
-          "sound": "звук",
-          "sound_pressure": "звуковое давление",
-          "speed": "скорость",
-          "sulphur_dioxide": "диоксид серы",
-          "switch": "выключатель",
-          "tamper": "вмешательство",
-          "temperature": "температура",
-          "temperature_delta": "разница температур",
-          "timestamp": "метка времени",
-          "update": "обновление",
-          "vibration": "вибрация",
-          "volatile_organic_compounds": "летучие органические соединения",
-          "volatile_organic_compounds_parts": "доля летучих органических соединений",
-          "voltage": "напряжение",
-          "volume": "объем",
-          "volume_flow_rate": "объемный расход",
-          "volume_storage": "запас объема",
-          "water": "вода",
-          "weight": "вес",
-          "wind_speed": "скорость ветра",
-          "window": "окно"
-        },
-        "entity_category": "Категория",
-        "entity_category_options": {
-          "config": "конфигурация",
-          "diagnostic": "диагностика"
-        },
-        "entity_picture": "Картинка объекта",
-        "icon": "Значок",
-        "last_reset": "Последний сброс",
-        "max_length": "Макс. длина",
-        "max_value": "Макс. значение",
-        "min_length": "Мин. длина",
-        "min_value": "Мин. значение",
-        "mode": "Режим",
-        "mode_options": {
-          "auto": "авто",
-          "box": "поле ввода",
-          "password": "пароль",
-          "slider": "ползунок",
-          "text": "текст"
-        },
-        "name": "Понятное имя",
-        "object_id": "ID объекта",
-        "object_id_companion_alert": "Для ID объекта нужна пользовательская интеграция Node-RED __version__ или новее. Старые версии его игнорируют.",
-        "object_id_help": "Используется только при первом создании объекта в Home Assistant. Существующие объекты переименовывайте в Home Assistant.",
-        "option": "Вариант",
-        "options": "Варианты",
-        "pattern": "Шаблон",
-        "state_class": "Класс состояния",
-        "state_class_options": {
-          "measurement": "измерение",
-          "total": "итого",
-          "total_increasing": "растущий итог"
-        },
-        "step_value": "Шаг",
-        "unit_of_measurement": "Единица измерения"
-      }
-    },
     "label": {
       "persist_config": "Сохранять изменения конфигурации, сделанные во время работы, в контексте",
       "resend": "Повторно отправить состояние, атрибуты и доступность",
@@ -926,27 +990,7 @@
         "count": "количество",
         "random": "случайные"
       },
-      "send_empty_results": "Отправлять пустые результаты",
-      "add_rule": {
-        "area_registry": "добавить пространство",
-        "device_registry": "добавить устройство",
-        "floor_registry": "добавить этаж",
-        "label_registry": "добавить метку",
-        "state_object": "добавить объект"
-      },
-      "property": {
-        "area_registry": "Свойство пространства",
-        "device_registry": "Свойство устройства",
-        "floor_registry": "Свойство этажа",
-        "label_registry": "Свойство метки",
-        "state_object": "Свойство объекта"
-      },
-      "operator": {
-        "does_not_contain": "не содержит",
-        "in_group": "в группе",
-        "is_not_null": "не равно null",
-        "is_null": "равно null"
-      }
+      "send_empty_results": "Отправлять пустые результаты"
     },
     "node": {
       "name": "получить объекты"
@@ -1011,8 +1055,7 @@
   "api-render-template": {
     "label": {
       "results": "Результаты",
-      "template": "Шаблон",
-      "none": "нет"
+      "template": "Шаблон"
     },
     "node": {
       "name": "обработать шаблон",
@@ -1070,18 +1113,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "В Home Assistant не найдено тегов"
-    },
     "label": {
-      "all_tags": "ВСЕ ТЕГИ",
       "device_id": "ID устройства",
       "devices": "Устройства",
       "expose_as": "Представить как",
-      "refresh": "Обновить",
-      "tag": "Тег",
-      "tags": "Теги",
-      "refresh_tag_list": "обновить список тегов"
+      "tags": "Теги"
     },
     "node": {
       "name": "тег"
@@ -1153,36 +1189,8 @@
       "habool_comparator_output": "Пользовательский вывод __row__: «Логическое состояние Home Assistant» работает только с «в списке» и «не в списке». Выберите один из этих операторов."
     },
     "label": {
-      "comparator": "Оператор сравнения",
-      "comparator_property_value_option": {
-        "always": "всегда",
-        "if_prev_state": "если предыдущее состояние",
-        "if_property": "если свойство",
-        "if_state": "если состояние"
-      },
       "custom_outputs": "Пользовательские выходы",
-      "ha_state_boolean": "Логическое состояние Home Assistant",
-      "message": "Сообщение",
-      "message_value": "Значение сообщения",
-      "message_value_option": {
-        "custom": "свое сообщение",
-        "custom_payload": "свой payload",
-        "default": "сообщение по умолчанию"
-      },
-      "property_type": "Тип свойства",
-      "send_if": "Отправлять, если",
-      "state_type": "Тип состояния",
-      "target": "Цель",
-      "target_entity": "Целевой объект",
-      "target_type_option": {
-        "current_state": "текущее",
-        "previous_state": "предыдущее",
-        "property": "свойство"
-      },
-      "target_value_option": {
-        "entity_id": "id объекта",
-        "this_entity": "этот объект"
-      }
+      "state_type": "Тип состояния"
     },
     "legacy": {
       "text": "Это устаревший узел: его функциональность завершена, исправляются только ошибки, но он остается доступным и не будет удален. Для новых потоков используйте «события: состояние».",

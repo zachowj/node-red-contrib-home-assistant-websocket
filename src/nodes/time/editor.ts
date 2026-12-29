@@ -5,34 +5,23 @@ import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaProperty
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import {
-    EntityStateCastType,
-    EntityType,
-    NodeType,
-    TypedInputTypes,
-} from '../../const';
+import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
-import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
-import { showRowsWhen } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
-import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
-import { saveEntityType } from '../entity-config/editor/helpers';
+import { editorRules } from './editorRules';
 
 interface TimeEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -138,38 +127,8 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
 
-        const entity = element<HaEntitySelector>('node-input-entityId');
-        const property = element<HaPropertyCombobox>('node-input-property');
-        haServer.init(this, '#node-input-server', (serverId) => {
-            entity.serverId = serverId;
-            property.serverId = serverId;
-        });
-        entity.serverId = haServer.getSelectedServerId();
-        entity.label = i18n('home-assistant.common.entity_id');
-        requireValue(entity);
-
-        property.serverId = entity.serverId;
-        property.label = i18n('editor-components.common.property');
-        const followEntity = () => {
-            property.entityId = String(entity.value ?? '');
-        };
-        entity.addEventListener('change', followEntity);
-        followEntity();
-
-        exposeNode.init(this);
-        saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const offsetRow = element<NRCompoundField>('time-offset');
-        offsetRow.label = i18n('home-assistant.common.offset');
-        const offset = element<NRTypedInput>('node-input-offset');
-        offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-        offset.label = offsetRow.label;
-
-        showRowsWhen(
-            '#days-of-the-week',
-            '#node-input-repeatDaily',
-            (repeatDaily) => repeatDaily === true,
-        );
+        requireValue(element<HaEntitySelector>('node-input-entityId'));
+        followFields(['entityId'], editorRules);
 
         setOutputProperties('time-outputs', this.outputProperties, [
             'entityState',
@@ -177,8 +136,6 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
             'entity',
             'timeSinceChangedMs',
         ]);
-
-        insertSocialBar('time');
     },
     oneditsave: function () {
         this.outputProperties = getOutputProperties('time-outputs');

@@ -39,6 +39,7 @@
       "showPassword": "顯示密碼",
       "hidePassword": "隱藏密碼",
       "type": {
+        "none": "無",
         "json": "JSON",
         "re": "規則運算式",
         "date": "時間戳記",
@@ -190,7 +191,251 @@
       "results": "結果：__count__",
       "seconds": "秒",
       "string": "字串",
-      "value": "值"
+      "value": "值",
+      "comparatorLabel": "比較運算子",
+      "haStateBoolean": "Home Assistant 狀態布林",
+      "companionReleases": "Node-RED Companion 版本發布"
+    },
+    "actionImport": {
+      "done": "已匯入。各個鍵的去向：",
+      "error": {
+        "empty": "請先貼上一個動作步驟。",
+        "invalid": "文字既不是有效的 YAML，也不是有效的 JSON。",
+        "no_action": "步驟中沒有動作。請新增 action: 或 service: 鍵。",
+        "not_a_step": "應為一個動作步驟，而非單純的值。",
+        "not_one_step": "請只貼上一個動作步驟。僅接受只含一個步驟的清單。"
+      },
+      "help": "貼上從 Home Assistant 自動化或腳本複製的一個動作步驟（YAML 或 JSON）。",
+      "import": "匯入",
+      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
+      "replace": "這會取代您已設定的動作、目標、動作欄位和資料。要取代嗎？",
+      "replace_button": "取代",
+      "summary": {
+        "fields": "動作欄位",
+        "jsonata_kept": "您的 JSONata 資料已保留。無法成為動作欄位的鍵列在「未匯入」中。",
+        "moved": "已移至目標",
+        "skipped": "未匯入"
+      },
+      "title": "從 Home Assistant 匯入"
+    },
+    "stateConstraintList": {
+      "target": "目標",
+      "targetEntity": "目標實體",
+      "targetValue": {
+        "thisEntity": "此實體",
+        "entityId": "實體 ID"
+      },
+      "propertyTypeLabel": "屬性類型",
+      "propertyType": {
+        "current_state": "目前狀態",
+        "previous_state": "先前狀態",
+        "property": "屬性"
+      }
+    },
+    "customOutputList": {
+      "message": "訊息",
+      "messageValue": "訊息值",
+      "messageType": {
+        "default": "預設訊息",
+        "custom": "自訂訊息",
+        "payload": "自訂 payload"
+      },
+      "sendIf": "傳送條件",
+      "sendWhen": {
+        "always": "一律",
+        "current_state": "如果狀態",
+        "previous_state": "如果先前狀態",
+        "property": "如果屬性"
+      }
+    },
+    "integrationAlert": {
+      "diagnosticsLink": "尋求協助時請附上診斷資訊",
+      "entityConfigNoServer": "此節點的實體設定沒有 Home Assistant 伺服器。請編輯實體設定並選擇伺服器。",
+      "installationLink": "安裝步驟",
+      "noEntityConfig": "請為此節點選擇或建立實體設定。",
+      "noServer": "請為此節點選擇 Home Assistant 伺服器。",
+      "notLoaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
+      "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。"
+    },
+    "tagList": {
+      "noTags": "在 Home Assistant 中找不到 NFC 標籤",
+      "allTags": "所有 NFC 標籤",
+      "tag": "NFC 標籤",
+      "refresh": "重新整理",
+      "refreshTitle": "重新整理 NFC 標籤清單"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "新增分區",
+        "device_registry": "新增裝置",
+        "floor_registry": "新增樓層",
+        "label_registry": "新增標籤",
+        "state_object": "新增實體"
+      },
+      "property": {
+        "area_registry": "分區屬性",
+        "device_registry": "裝置屬性",
+        "floor_registry": "樓層屬性",
+        "label_registry": "標籤屬性",
+        "state_object": "實體屬性"
+      },
+      "operator": {
+        "doesNotContain": "不包含",
+        "inGroup": "在群組中",
+        "isNotNull": "非空",
+        "isNull": "為空"
+      }
+    },
+    "entityConfigForm": {
+      "currentValue": "目前值（執行期間已變更）：",
+      "device_class": "裝置類別",
+      "device_class_options": {
+        "apparent_power": "視在功率",
+        "aqi": "空氣品質指數",
+        "area": "面積",
+        "atmospheric_pressure": "大氣壓力",
+        "battery": "電池",
+        "battery_charging": "電池充電中",
+        "blood_glucose_concentration": "血糖濃度",
+        "carbon_dioxide": "二氧化碳",
+        "carbon_monoxide": "一氧化碳",
+        "co": "一氧化碳偵測",
+        "conductivity": "導電度",
+        "cold": "低溫",
+        "connectivity": "連線",
+        "current": "電流",
+        "data_rate": "資料傳輸率",
+        "data_size": "資料大小",
+        "date": "日期",
+        "distance": "距離",
+        "door": "門",
+        "duration": "時間長度",
+        "energy": "能源",
+        "energy_storage": "儲能量",
+        "enum": "列舉",
+        "frequency": "頻率",
+        "garage_door": "車庫門",
+        "glass_break": "玻璃破裂",
+        "gas": "氣體",
+        "heat": "高溫",
+        "humidity": "濕度",
+        "illuminance": "照度",
+        "irradiance": "輻照度",
+        "light": "燈光",
+        "lock": "門鎖",
+        "moisture": "水分",
+        "monetary": "金額",
+        "motion": "動作偵測",
+        "moving": "移動中",
+        "nitrogen_dioxide": "二氧化氮",
+        "nitrogen_monoxide": "一氧化氮",
+        "nitrous_oxide": "一氧化二氮",
+        "occupancy": "佔用",
+        "opening": "開口",
+        "outlet": "插座",
+        "ozone": "臭氧",
+        "plug": "插頭",
+        "pm1": "PM1",
+        "pm10": "PM10",
+        "pm25": "PM2.5",
+        "potential_hydrogen": "酸鹼值",
+        "power": "功率",
+        "power_factor": "功率因數",
+        "precipitation": "降水量",
+        "precipitation_intensity": "降水強度",
+        "presence": "在場",
+        "pressure": "壓力",
+        "problem": "問題",
+        "reactive_power": "無效功率",
+        "restart": "重新啟動",
+        "running": "運轉中",
+        "safety": "安全",
+        "signal_strength": "訊號強度",
+        "smoke": "煙霧",
+        "sound": "聲音",
+        "sound_pressure": "聲壓",
+        "speed": "速度",
+        "sulphur_dioxide": "二氧化硫",
+        "switch": "開關",
+        "tamper": "竄改",
+        "temperature": "溫度",
+        "temperature_delta": "溫差",
+        "timestamp": "時間戳記",
+        "update": "更新",
+        "vibration": "震動",
+        "volatile_organic_compounds": "揮發性有機化合物",
+        "volatile_organic_compounds_parts": "揮發性有機化合物比例",
+        "voltage": "電壓",
+        "volume": "容量",
+        "volume_flow_rate": "體積流率",
+        "volume_storage": "儲存容量",
+        "water": "水",
+        "weight": "重量",
+        "wind_speed": "風速",
+        "window": "窗"
+      },
+      "entity_category": "分類",
+      "entity_category_options": {
+        "config": "設定",
+        "diagnostic": "診斷"
+      },
+      "entity_picture": "實體圖片",
+      "icon": "圖示",
+      "last_reset": "上次重設",
+      "max_length": "最大長度",
+      "max_value": "最大值",
+      "min_length": "最小長度",
+      "min_value": "最小值",
+      "mode": "模式",
+      "mode_options": {
+        "auto": "自動",
+        "box": "輸入框",
+        "password": "密碼",
+        "slider": "滑桿",
+        "text": "文字"
+      },
+      "name": "易記名稱",
+      "object_id": "實體 ID",
+      "companionAlert": "實體 ID 需要 Node-RED 自訂整合 __version__ 或更新版本。舊版本會忽略它。",
+      "objectIdHelp": "僅在 Home Assistant 中首次建立實體時使用。現有實體請在 Home Assistant 中重新命名。",
+      "option": "選項",
+      "options": "選項",
+      "pattern": "模式樣式",
+      "state_class": "狀態類別",
+      "state_class_options": {
+        "measurement": "測量值",
+        "total": "總計",
+        "total_increasing": "遞增總計"
+      },
+      "step_value": "間隔值",
+      "unit_of_measurement": "測量單位"
+    },
+    "helpBar": {
+      "lookingForHelp": "需要協助嗎？",
+      "documentation": "說明文件",
+      "discussions": "GitHub Discussions",
+      "discord": "加入 Discord"
+    },
+    "actionConvert": {
+      "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
+      "button": "轉換為欄位",
+      "nothing": "資料中沒有可移入動作欄位的鍵。",
+      "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
+      "parse": "資料不是有效的 JSON，例如引號外有範本。",
+      "parseJsonata": "資料不是有效的 JSONata 表達式。"
+    },
+    "actionForm": {
+      "documentation": "__action__ 的說明文件"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "無法取得裝置的功能：__event__",
+      "failedToFetchActions": "無法取得動作。",
+      "eventTranslation": "取得裝置事件的翻譯時發生錯誤：__error__",
+      "report": "回報",
+      "unknownFieldType": "未知的欄位類型：__type__",
+      "noActions": "沒有動作",
+      "noTriggers": "沒有觸發器",
+      "unknown": "未知"
     }
   },
   "home-assistant": {
@@ -351,16 +596,6 @@
     "ui": {
       "available_companion_alert": "<code>bool</code>/<code>true</code> 以外的「可用」設定需要 <a href=\"__url__\">Node-RED 自訂整合 __version__ 以上版本</a>。",
       "beta_warning": "測試版：設定應已穩定，希望錯誤不多。<br />發現問題？請回報到 <a href=\"__issuesUrl__\">issues</a>。有疑問或意見？請<a href=\"__discussionUrl__\">在此</a>發表。",
-      "integration_alert": {
-        "diagnostics_link": "尋求協助時請附上診斷資訊",
-        "entity_config_no_server": "此節點的實體設定沒有 Home Assistant 伺服器。請編輯實體設定並選擇伺服器。",
-        "installation_link": "安裝步驟",
-        "no_entity_config": "請為此節點選擇或建立實體設定。",
-        "no_server": "請為此節點選擇 Home Assistant 伺服器。",
-        "not_loaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
-        "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。",
-        "update_link": "Node-RED Companion 版本發布"
-      },
       "migrations": {
         "adds_entity_config": "+ 實體設定",
         "all_nodes_updated": "Home Assistant 節點已更新。請部署以儲存變更。",
@@ -378,12 +613,6 @@
       "no_data": "尚無來自 Home Assistant 的資料：請部署伺服器設定或檢查連線",
       "notifications": {
         "attention": "注意"
-      },
-      "text": {
-        "discord": "加入 Discord",
-        "discussions": "GitHub Discussions",
-        "documentation": "說明文件",
-        "looking_for_help": "需要協助嗎？"
       }
     },
     "conditions": {
@@ -484,14 +713,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
-      "button": "轉換為欄位",
-      "nothing": "資料中沒有可移入動作欄位的鍵。",
-      "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
-      "parse": "資料不是有效的 JSON，例如引號外有範本。",
-      "parseJsonata": "資料不是有效的 JSONata 表達式。"
-    },
     "error": {
       "domain_service_removed": "已不再支援 msg.payload.domain 和 msg.payload.service。請改用 msg.payload.action，例如 \"light.turn_on\"。",
       "field_read_failed": "無法讀取動作欄位 __field__：__error__",
@@ -500,34 +721,11 @@
       "invalid_json": "無效的 JSON：__json__",
       "required_field": "缺少必填欄位：__field__。如果動作需要它，Home Assistant 會拒絕呼叫。"
     },
-    "import": {
-      "done": "已匯入。各個鍵的去向：",
-      "error": {
-        "empty": "請先貼上一個動作步驟。",
-        "invalid": "文字既不是有效的 YAML，也不是有效的 JSON。",
-        "no_action": "步驟中沒有動作。請新增 action: 或 service: 鍵。",
-        "not_a_step": "應為一個動作步驟，而非單純的值。",
-        "not_one_step": "請只貼上一個動作步驟。僅接受只含一個步驟的清單。"
-      },
-      "help": "貼上從 Home Assistant 自動化或腳本複製的一個動作步驟（YAML 或 JSON）。",
-      "import": "匯入",
-      "placeholder": "action: light.turn_on\ntarget:\n  entity_id: light.kitchen\ndata:\n  brightness_pct: 80",
-      "replace": "這會取代您已設定的動作、目標、動作欄位和資料。要取代嗎？",
-      "replace_button": "取代",
-      "summary": {
-        "fields": "動作欄位",
-        "jsonata_kept": "您的 JSONata 資料已保留。無法成為動作欄位的鍵列在「未匯入」中。",
-        "moved": "已移至目標",
-        "skipped": "未匯入"
-      },
-      "title": "從 Home Assistant 匯入"
-    },
     "label": {
       "action": "動作",
       "advanced": "進階",
       "alternate_tags": "資料覆寫使用替代範本標籤",
       "data": "資料覆寫",
-      "documentation": "__action__ 的說明文件",
       "merge_context": "合併上下文",
       "queue": "佇列",
       "queue_option": {
@@ -667,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "無法取得裝置的功能：__event__",
-      "event_translation": "取得裝置事件的翻譯時發生錯誤：__error__",
-      "failed_to_fetch_actions": "無法取得動作。",
       "invalid_device_config": "裝置觸發器的設定無效",
-      "invalid_device_type": "無效的裝置類型：__type__",
-      "report": "回報",
-      "unknown_field_type": "未知的欄位類型：__type__"
+      "invalid_device_type": "無效的裝置類型：__type__"
     },
     "label": {
       "action": "動作",
-      "no_actions": "沒有動作",
-      "no_triggers": "沒有觸發器",
-      "trigger": "觸發器",
-      "unknown": "未知"
+      "trigger": "觸發器"
     },
     "node": {
       "name": "裝置",
@@ -692,132 +882,6 @@
     }
   },
   "ha-entity-config": {
-    "data": {
-      "label": {
-        "current_value": "目前值（執行期間已變更）：",
-        "device_class": "裝置類別",
-        "device_class_options": {
-          "apparent_power": "視在功率",
-          "aqi": "空氣品質指數",
-          "area": "面積",
-          "atmospheric_pressure": "大氣壓力",
-          "battery": "電池",
-          "battery_charging": "電池充電中",
-          "blood_glucose_concentration": "血糖濃度",
-          "carbon_dioxide": "二氧化碳",
-          "carbon_monoxide": "一氧化碳",
-          "co": "一氧化碳偵測",
-          "conductivity": "導電度",
-          "cold": "低溫",
-          "connectivity": "連線",
-          "current": "電流",
-          "data_rate": "資料傳輸率",
-          "data_size": "資料大小",
-          "date": "日期",
-          "distance": "距離",
-          "door": "門",
-          "duration": "時間長度",
-          "energy": "能源",
-          "energy_storage": "儲能量",
-          "enum": "列舉",
-          "frequency": "頻率",
-          "garage_door": "車庫門",
-          "glass_break": "玻璃破裂",
-          "gas": "氣體",
-          "heat": "高溫",
-          "humidity": "濕度",
-          "illuminance": "照度",
-          "irradiance": "輻照度",
-          "light": "燈光",
-          "lock": "門鎖",
-          "moisture": "水分",
-          "monetary": "金額",
-          "motion": "動作偵測",
-          "moving": "移動中",
-          "nitrogen_dioxide": "二氧化氮",
-          "nitrogen_monoxide": "一氧化氮",
-          "nitrous_oxide": "一氧化二氮",
-          "occupancy": "佔用",
-          "opening": "開口",
-          "outlet": "插座",
-          "ozone": "臭氧",
-          "plug": "插頭",
-          "pm1": "PM1",
-          "pm10": "PM10",
-          "pm25": "PM2.5",
-          "potential_hydrogen": "酸鹼值",
-          "power": "功率",
-          "power_factor": "功率因數",
-          "precipitation": "降水量",
-          "precipitation_intensity": "降水強度",
-          "presence": "在場",
-          "pressure": "壓力",
-          "problem": "問題",
-          "reactive_power": "無效功率",
-          "restart": "重新啟動",
-          "running": "運轉中",
-          "safety": "安全",
-          "signal_strength": "訊號強度",
-          "smoke": "煙霧",
-          "sound": "聲音",
-          "sound_pressure": "聲壓",
-          "speed": "速度",
-          "sulphur_dioxide": "二氧化硫",
-          "switch": "開關",
-          "tamper": "竄改",
-          "temperature": "溫度",
-          "temperature_delta": "溫差",
-          "timestamp": "時間戳記",
-          "update": "更新",
-          "vibration": "震動",
-          "volatile_organic_compounds": "揮發性有機化合物",
-          "volatile_organic_compounds_parts": "揮發性有機化合物比例",
-          "voltage": "電壓",
-          "volume": "容量",
-          "volume_flow_rate": "體積流率",
-          "volume_storage": "儲存容量",
-          "water": "水",
-          "weight": "重量",
-          "wind_speed": "風速",
-          "window": "窗"
-        },
-        "entity_category": "分類",
-        "entity_category_options": {
-          "config": "設定",
-          "diagnostic": "診斷"
-        },
-        "entity_picture": "實體圖片",
-        "icon": "圖示",
-        "last_reset": "上次重設",
-        "max_length": "最大長度",
-        "max_value": "最大值",
-        "min_length": "最小長度",
-        "min_value": "最小值",
-        "mode": "模式",
-        "mode_options": {
-          "auto": "自動",
-          "box": "輸入框",
-          "password": "密碼",
-          "slider": "滑桿",
-          "text": "文字"
-        },
-        "name": "易記名稱",
-        "object_id": "實體 ID",
-        "object_id_companion_alert": "實體 ID 需要 Node-RED 自訂整合 __version__ 或更新版本。舊版本會忽略它。",
-        "object_id_help": "僅在 Home Assistant 中首次建立實體時使用。現有實體請在 Home Assistant 中重新命名。",
-        "option": "選項",
-        "options": "選項",
-        "pattern": "模式樣式",
-        "state_class": "狀態類別",
-        "state_class_options": {
-          "measurement": "測量值",
-          "total": "總計",
-          "total_increasing": "遞增總計"
-        },
-        "step_value": "間隔值",
-        "unit_of_measurement": "測量單位"
-      }
-    },
     "label": {
       "persist_config": "將執行期間的設定變更保存在上下文中",
       "resend": "重新傳送狀態、屬性和可用性",
@@ -926,27 +990,7 @@
         "count": "計數",
         "random": "隨機"
       },
-      "send_empty_results": "傳送空結果",
-      "add_rule": {
-        "area_registry": "新增分區",
-        "device_registry": "新增裝置",
-        "floor_registry": "新增樓層",
-        "label_registry": "新增標籤",
-        "state_object": "新增實體"
-      },
-      "property": {
-        "area_registry": "分區屬性",
-        "device_registry": "裝置屬性",
-        "floor_registry": "樓層屬性",
-        "label_registry": "標籤屬性",
-        "state_object": "實體屬性"
-      },
-      "operator": {
-        "does_not_contain": "不包含",
-        "in_group": "在群組中",
-        "is_not_null": "非空",
-        "is_null": "為空"
-      }
+      "send_empty_results": "傳送空結果"
     },
     "node": {
       "name": "取得實體"
@@ -1011,8 +1055,7 @@
   "api-render-template": {
     "label": {
       "results": "結果",
-      "template": "範本",
-      "none": "無"
+      "template": "範本"
     },
     "node": {
       "name": "轉譯範本",
@@ -1070,18 +1113,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "在 Home Assistant 中找不到 NFC 標籤"
-    },
     "label": {
-      "all_tags": "所有 NFC 標籤",
       "device_id": "裝置 ID",
       "devices": "裝置",
       "expose_as": "公開為",
-      "refresh": "重新整理",
-      "tag": "NFC 標籤",
-      "tags": "NFC 標籤",
-      "refresh_tag_list": "重新整理 NFC 標籤清單"
+      "tags": "NFC 標籤"
     },
     "node": {
       "name": "NFC 標籤"
@@ -1153,36 +1189,8 @@
       "habool_comparator_output": "自訂輸出 __row__：「Home Assistant 狀態布林」僅適用於「屬於」和「不屬於」。請將比較運算子改為其中之一。"
     },
     "label": {
-      "comparator": "比較運算子",
-      "comparator_property_value_option": {
-        "always": "一律",
-        "if_prev_state": "如果先前狀態",
-        "if_property": "如果屬性",
-        "if_state": "如果狀態"
-      },
       "custom_outputs": "自訂輸出",
-      "ha_state_boolean": "Home Assistant 狀態布林",
-      "message": "訊息",
-      "message_value": "訊息值",
-      "message_value_option": {
-        "custom": "自訂訊息",
-        "custom_payload": "自訂 payload",
-        "default": "預設訊息"
-      },
-      "property_type": "屬性類型",
-      "send_if": "傳送條件",
-      "state_type": "狀態類型",
-      "target": "目標",
-      "target_entity": "目標實體",
-      "target_type_option": {
-        "current_state": "目前狀態",
-        "previous_state": "先前狀態",
-        "property": "屬性"
-      },
-      "target_value_option": {
-        "entity_id": "實體 ID",
-        "this_entity": "此實體"
-      }
+      "state_type": "狀態類型"
     },
     "legacy": {
       "text": "這是舊版節點：功能已完備，僅修正錯誤，但仍可使用且不會移除。新流程請使用「事件：狀態」。",

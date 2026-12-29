@@ -1,3 +1,5 @@
+<ha-ws-help-bar page="poll-state"></ha-ws-help-bar>
+
 <input type="hidden" id="node-input-version" />
 <input type="hidden" id="node-input-outputs" />
 
@@ -14,13 +16,20 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-entity-selector id="node-input-entityId"></ha-ws-entity-selector>
+<ha-ws-entity-selector
+    id="node-input-entityId"
+    data-i18n="[label]home-assistant.common.entity_id"
+></ha-ws-entity-selector>
 
-<ha-ws-compound-field id="poll-state-updateInterval">
+<ha-ws-compound-field
+    id="poll-state-updateInterval"
+    data-i18n="[label]poll-state.label.update_interval"
+>
     <ha-ws-typed-input
         id="node-input-updateInterval"
         type-field="updateIntervalType"
         style="flex: 1 1 0%"
+        types='["num","jsonata"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-updateIntervalUnits"
@@ -73,10 +82,10 @@
     <ha-ws-output-properties id="poll-state-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width" id="exposed-as-row">
+<ha-ws-expose-as class="form-row ha-full-width" id="exposed-as-row">
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"
     ></label>
     <input type="text" id="node-input-exposeAsEntityConfig" />
-</div>
+</ha-ws-expose-as>

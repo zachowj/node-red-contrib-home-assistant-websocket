@@ -3,8 +3,8 @@ import jQuery from 'jquery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    followFields,
     onFieldChange,
-    showRowsWhen,
 } from '../../../src/editor/node-red/fields';
 
 const byId = <T extends HTMLElement>(id: string) =>
@@ -98,38 +98,79 @@ describe('onFieldChange', () => {
     });
 });
 
-describe('showRowsWhen', () => {
-    const shown = () =>
-        ['first', 'second'].filter((id) => byId(id).style.display !== 'none');
-
-    it('shows every matching row while the test passes for the value', () => {
-        showRowsWhen('.row', '#mode', (value) => value === 'set');
-        expect(shown()).toEqual([]);
-
-        byId<HTMLInputElement>('mode').value = 'set';
-        triggerChange('mode');
-        expect(shown()).toEqual(['first', 'second']);
-
-        byId<HTMLInputElement>('mode').value = 'get';
-        userChange('mode');
-        expect(shown()).toEqual([]);
+describe('followFields', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <input id="node-input-mode" value="get" />
+            <input id="node-input-enabled" type="checkbox" />
+            <input id="node-config-input-host" value="ha.local" />
+            <div id="tree"></div>
+            <div id="row"></div>`;
     });
 
-    it('tests whether a checkbox is checked', () => {
-        const test = vi.fn((checked) => checked === true);
-        showRowsWhen('#first', '#enabled', test);
-        expect(test).toHaveBeenLastCalledWith(false);
-        expect(shown()).toEqual(['second']);
+    it('applies the rule at once, to elements found by field or id', () => {
+        followFields<{ mode: string; enabled: boolean }>(
+            ['mode', 'enabled'],
+            ({ mode, enabled }) => ({
+                row: { title: `${mode} ${enabled}` },
+                mode: { placeholder: 'p' },
+            }),
+        );
 
-        byId<HTMLInputElement>('enabled').checked = true;
-        userChange('enabled');
-        expect(test).toHaveBeenLastCalledWith(true);
-        expect(shown()).toEqual(['first', 'second']);
+        expect(byId('row').title).toBe('get false');
+        expect(byId<HTMLInputElement>('node-input-mode').placeholder).toBe('p');
     });
 
-    it('leaves the rows alone when the field is not on the page', () => {
-        showRowsWhen('.row', '#missing', () => false);
+    it('reads config node fields too', () => {
+        followFields<{ host: string }>(['host'], ({ host }) => ({
+            row: { title: host },
+        }));
 
-        expect(shown()).toEqual(['first', 'second']);
+        expect(byId('row').title).toBe('ha.local');
+    });
+
+    it.each(['change', 'input', 'conditions-changed'])(
+        'applies it again on %s',
+        (event) => {
+            followFields<{ mode: string }>(['mode'], ({ mode }) => ({
+                row: { title: mode },
+            }));
+
+            byId<HTMLInputElement>('node-input-mode').value = 'set';
+            byId('node-input-mode').dispatchEvent(new Event(event));
+
+            expect(byId('row').title).toBe('set');
+        },
+    );
+
+    it('follows an element that is not a Node-RED field', () => {
+        const tree = byId<HTMLElement & { value?: string }>('tree');
+        tree.value = 'a';
+        followFields<{ tree: string }>(['tree'], (values) => ({
+            row: { title: values.tree },
+        }));
+
+        tree.value = 'b';
+        jQuery(tree).trigger('conditions-changed');
+
+        expect(byId('row').title).toBe('b');
+    });
+
+    it("hides and shows, beating a row's own display rule", () => {
+        followFields<{ mode: string }>(['mode'], ({ mode }) => ({
+            row: { hidden: mode === 'get' },
+        }));
+        expect(byId('row').style.display).toBe('none');
+
+        byId<HTMLInputElement>('node-input-mode').value = 'set';
+        triggerChange('node-input-mode');
+
+        expect(byId('row').style.display).toBe('');
+    });
+
+    it('ignores a control the tray does not have', () => {
+        expect(() =>
+            followFields(['mode'], () => ({ missing: { title: 'x' } })),
+        ).not.toThrow();
     });
 });
