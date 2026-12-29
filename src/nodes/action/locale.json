@@ -6,7 +6,8 @@
       "nothing": "No key in Data can move into an action field.",
       "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
       "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
-      "parseJsonata": "Data isn't a valid JSONata expression."
+      "parseJsonata": "Data isn't a valid JSONata expression.",
+      "template": "A key in Data holds a mustache template, which can't move into an action field."
     },
     "error": {
       "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",

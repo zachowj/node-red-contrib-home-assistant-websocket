@@ -282,12 +282,18 @@ describe('convertData, JSONata Data', () => {
         ['no key names a field', '{"other": payload}'],
         ['the object is empty', '{}'],
         ['a literal does not fit', '{"flag": "true"}'],
-        ['a literal is a template', '{"text": "{{ payload }}"}'],
         ['a literal is null', '{"text": null}'],
         // one item from a field is sent as the item itself
         ['the field takes one value', '{"chat_id": items}'],
     ])('has nothing to move when %s', (_, data) => {
         expect(convert(data)).toEqual({ ok: false, reason: 'nothing' });
+    });
+
+    it('says a template is what keeps a literal in Data', () => {
+        expect(convert('{"text": "{{ payload }}"}')).toEqual({
+            ok: false,
+            reason: 'template',
+        });
     });
 
     it.each(['{', '{"text": }', '{"text": {{ x }}}'])(
