@@ -190,3 +190,50 @@ for (const [id, type] of [
         });
     });
 }
+
+for (const [id, type] of [
+    ['sensor-default', 'ha-sensor'],
+    ['binary-sensor-default', 'ha-binary-sensor'],
+] as const) {
+    test(`${type}: follows the mode it is switched to, after a save too`, async ({
+        editor,
+    }) => {
+        const outputs = editor.locator('ha-ws-output-properties');
+        const types = outputs.locator('.type-select').last();
+        const option = (value: string) =>
+            types.locator(`[role="option"][data-value="${value}"]`);
+        const expectOffers = async (offered: string, missing: string) => {
+            await types.getByRole('button').click();
+            await expect(option(offered)).toBeVisible();
+            await expect(option(missing)).toHaveCount(0);
+            await option(offered).click();
+        };
+        const state = editor.locator('#node-input-state');
+
+        await openNode(editor, id);
+        await pickOption(editor, '#node-input-mode', 'listen for changes');
+        await outputs.getByRole('button', { name: 'Add' }).click();
+        await expectOffers('value', 'data');
+        await done(editor);
+        expect((await exportNode(editor, id)).inputs).toBe(0);
+
+        await openNode(editor, id);
+        await expect(state).toBeHidden();
+        await expect(editor.locator('#exposed-as-row')).toBeVisible();
+        await expectOffers('value', 'data');
+
+        await pickOption(editor, '#node-input-mode', 'set');
+        await expect(state).toBeVisible();
+        await expect(editor.locator('#exposed-as-row')).toBeHidden();
+        // a row keeps the type it has, so a new one shows what set mode offers
+        await outputs.getByRole('button', { name: 'Add' }).click();
+        await expectOffers('data', 'value');
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({
+            mode: 'set',
+            inputs: 1,
+            outputProperties: [{ valueType: 'value' }, { valueType: 'data' }],
+        });
+    });
+}

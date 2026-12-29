@@ -118,6 +118,26 @@ A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
 Stored values stay as they are.
 
+### Value entities
+
+A [value entity](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/blob/main/GLOSSARY.md)
+node with a new kind of value has no editor logic of its own. Its `editor.ts`
+is one call of `src/editor/valueEntity.ts` with the node type, entity type, icon
+and the locale key of its default name:
+
+- `numberEntityEditor` when Home Assistant and the flow can both set the value
+  (number, select, text, time). It listens by default, and its value and
+  available rows are `value` and `available`.
+- `sensorEntityEditor` when only the flow sets it (sensor, binary sensor). It
+  sets by default, and has state, available, attribute and input override rows.
+  Its output value types follow the mode.
+
+The module owns the defaults, the input count of each mode and the "Expose as"
+default. The palette name comes from the `<type>.node.name` locale key, and the
+help page is the type without `ha-`. `editor.html` stays one copy per node, with
+its type lists written out and `data-show-when="node-input-mode=set"` on each set
+mode row. Switch and button are ordinary editors.
+
 ### Labels and type lists
 
 A row's label and a typed input's fixed types are declared on the element in

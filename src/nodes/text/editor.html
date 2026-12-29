@@ -33,7 +33,11 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="value-row" data-i18n="[label]ha-text.label.text">
+<ha-ws-compound-field
+    id="value-row"
+    data-show-when="node-input-mode=set"
+    data-i18n="[label]ha-text.label.text"
+>
     <ha-ws-typed-input
         id="node-input-value"
         type-field="valueType"
@@ -45,6 +49,7 @@
 
 <ha-ws-compound-field
     id="available-row"
+    data-show-when="node-input-mode=set"
     data-i18n="[label]home-assistant.common.available"
 >
     <ha-ws-typed-input

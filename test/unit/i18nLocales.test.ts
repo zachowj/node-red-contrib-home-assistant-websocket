@@ -75,6 +75,8 @@ const BUILT_AT_RUN_TIME = [
     // editor-components: t(`…${name}`)
     /^editor-components\.(common\.(addKind|kind|comparator)|conditions\.(cast|group)|fieldForm\.(problem|source)|menu|actionImport\.error)\./,
     /^editor-components\.(stateConstraintList\.propertyType|customOutputList\.sendWhen)\./,
+    // value entity: the palette name, `${type}.node.name`
+    /^ha-(number|select|text|time-entity|sensor|binary-sensor)\.node\.name$/,
     // unit of a duration field
     /^editor-components\.common\.(days|hours|minutes|seconds|milliseconds)$/,
     /^home-assistant\.label\.entity_state_cast\.option\./,
