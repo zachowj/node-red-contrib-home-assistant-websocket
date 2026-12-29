@@ -40,11 +40,6 @@ export const EXCEPTIONS = [
         reason: "Node-RED's translation key, which the component translates",
     },
     {
-        file: 'src/nodes/api/editor.ts',
-        pattern: /^(home-assistant|ha-api)(\.\w+)+$/,
-        reason: 'translation key, translated where the label is set',
-    },
-    {
         file: 'src/nodes/action/editor.html',
         text: 'lightOptions',
         reason: 'example name of a context variable',

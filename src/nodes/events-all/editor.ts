@@ -8,11 +8,11 @@ import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
-import { element, show } from '../../editor/element';
+import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -21,6 +21,8 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
+import { editorRules } from './editorRules';
+import { trimEventType } from './editorSave';
 
 declare const RED: EditorRED;
 
@@ -103,16 +105,7 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const eventType = element<HTMLInputElement>('node-input-eventType');
-        const alert = element('eventAlert');
-        const followEventType = () => {
-            const type = eventType.value.trim();
-            show(alert, !type);
-            eventType.value = type;
-        };
-        onFieldChange(eventType, followEventType);
-        // and as the user types
-        eventType.addEventListener('input', followEventType);
+        followFields(['eventType'], editorRules);
 
         setOutputProperties('events-all-outputs', this.outputProperties, [
             'eventData',
@@ -121,6 +114,8 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         insertSocialBar('events-all');
     },
     oneditsave: function () {
+        const eventType = element<HTMLInputElement>('node-input-eventType');
+        eventType.value = trimEventType(eventType.value);
         this.outputProperties = getOutputProperties('events-all-outputs');
     },
 };

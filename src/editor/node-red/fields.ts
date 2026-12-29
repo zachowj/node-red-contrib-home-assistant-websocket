@@ -1,3 +1,5 @@
+import { show } from '../element';
+
 /**
  * Calls `handler` with the field each time it changes. Use it for every field
  * Node-RED fills: Node-RED announces its changes (each field's when the tray
@@ -85,4 +87,47 @@ export function showRowsWhen(
         },
         { immediate: true },
     );
+}
+
+/**
+ * The properties to set, by field name or element id. `hidden` hides or shows
+ * the element, and wins over a row's own `display` rule.
+ */
+export type ControlProperties = Record<string, Record<string, unknown>>;
+
+/** A config node's field, a node's field or any element, in that order. */
+const control = (id: string) =>
+    document.getElementById(`node-config-input-${id}`) ??
+    document.getElementById(`node-input-${id}`) ??
+    document.getElementById(id);
+
+/**
+ * Runs a node's editor rule over the fields `ids`, now and on each change of
+ * one, typing and a conditions editor's changes included, and sets what it
+ * returns. An id is a field's name or an element's id.
+ */
+export function followFields<Values>(
+    ids: (keyof Values & string)[],
+    rule: (values: Values) => ControlProperties,
+): void {
+    const fields = ids.map((id) => [id, control(id)] as const);
+    const apply = () => {
+        const values = Object.fromEntries(
+            fields.map(([id, field]) => [
+                id,
+                field ? fieldValue(field as HTMLInputElement) : undefined,
+            ]),
+        ) as Values;
+        Object.entries(rule(values)).forEach(([id, properties]) => {
+            const target = control(id);
+            if (!target) return;
+            const { hidden, ...rest } = properties;
+            if (hidden !== undefined) show(target, !hidden);
+            Object.assign(target, rest);
+        });
+    };
+    fields.forEach(([, field]) => {
+        if (field) $(field).on('change input conditions-changed', apply);
+    });
+    apply();
 }

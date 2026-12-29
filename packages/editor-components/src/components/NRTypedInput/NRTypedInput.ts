@@ -153,6 +153,9 @@ function translated(type: TypedInputType): TypedInputType {
  * `id="node-input-<key>"`, and it keeps a hidden `node-input-<type-field>`
  * input in step with `type`.
  *
+ * With `reset-type`, new `types` that drop the current type give it their
+ * first, with no events. A type that wasn't on offer stays, as above.
+ *
  * @fires value-changed - `{type, value}` on user input only
  * @fires change - on user input, for Node-RED's validation
  */
@@ -199,6 +202,8 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
     ];
 
     @property({ attribute: 'type' }) _type = 'str';
+    /** New `types` without the current type give it their first. */
+    @property({ type: Boolean, attribute: 'reset-type' }) resetType = false;
     @property() placeholder = '';
     /** Accessible name of the control, already translated. */
     @property() label = '';
@@ -968,10 +973,26 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
         if (changed.has('typeField') && this.isConnected) {
             this._bindTypeInput();
         }
+        if (this.resetType && changed.has('types')) {
+            this._resetDroppedType(changed.get('types'));
+        }
         if (changed.has('_type')) {
             this._credEditing = false;
             this._passwordVisible = false;
         }
+    }
+
+    /** Takes the first type if `types` no longer has what `before` had. */
+    private _resetDroppedType(before?: (string | TypedInputType)[]) {
+        const offers = (types: (string | TypedInputType)[]) =>
+            types.some(
+                (type) =>
+                    (typeof type === 'string' ? type : type.value) ===
+                    this.type,
+            );
+        const [first] = this.types;
+        if (!before || !first || !offers(before) || offers(this.types)) return;
+        this.type = typeof first === 'string' ? first : first.value;
     }
 
     protected override firstUpdated(changed: PropertyValues) {

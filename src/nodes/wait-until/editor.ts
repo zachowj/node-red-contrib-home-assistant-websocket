@@ -19,13 +19,14 @@ import {
 } from '../../editor/entity-targets-row';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
+import { editorRules } from './editorRules';
 
 interface WaitUntilEditorNodeProperties extends HassNodeProperties {
     entities: WatchedEntitiesConfig;
@@ -96,77 +97,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
 
         property.placeholder = i18n('ha-wait-until.placeholder.property');
 
-        const entityType = { value: 'entity', label: 'entity.' };
-        const defaultTypes = [
-            TypedInputTypes.String,
-            TypedInputTypes.Number,
-            TypedInputTypes.Boolean,
-            TypedInputTypes.Regex,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-            entityType,
-        ];
-        const value = element<NRTypedInput>('node-input-value');
-
-        const updateComparatorTypes = (comparator: string) => {
-            let types = defaultTypes;
-            property.disabled = comparator === ComparatorType.JSONata;
-
-            switch (comparator) {
-                case ComparatorType.Is:
-                case ComparatorType.IsNot:
-                    break;
-                case ComparatorType.IsLessThan:
-                case ComparatorType.IsLessThanOrEqual:
-                case ComparatorType.IsGreaterThan:
-                case ComparatorType.IsGreaterThanOrEqual:
-                    types = [
-                        TypedInputTypes.Number,
-                        TypedInputTypes.JSONata,
-                        TypedInputTypes.Message,
-                        TypedInputTypes.Flow,
-                        TypedInputTypes.Global,
-                        entityType,
-                    ];
-                    break;
-                case ComparatorType.Includes:
-                case ComparatorType.DoesNotInclude:
-                    types = [
-                        TypedInputTypes.String,
-                        TypedInputTypes.JSONata,
-                        TypedInputTypes.Message,
-                        TypedInputTypes.Flow,
-                        TypedInputTypes.Global,
-                    ];
-                    break;
-                case ComparatorType.JSONata:
-                    types = [TypedInputTypes.JSONata];
-                    break;
-            }
-            value.types = types;
-        };
-        const offers = (type: string) =>
-            value.types.some(
-                (t) => (typeof t === 'string' ? t : t.value) === type,
-            );
-        onFieldChange<HTMLSelectElement>(
-            '#node-input-comparator',
-            (comparator) => {
-                const wasOffered = offers(value.type);
-                updateComparatorTypes(comparator.value);
-                // the new comparator can't use the type: take its first. A
-                // type that was never offered is a stored one, and is left
-                // alone.
-                if (wasOffered && !offers(value.type)) {
-                    const [first] = value.types;
-                    value.type =
-                        typeof first === 'string' ? first : first.value;
-                }
-            },
-        );
-        updateComparatorTypes(this.comparator);
+        followFields(['comparator'], editorRules);
 
         setOutputProperties('wait-until-outputs', this.outputProperties, [
             'entity',

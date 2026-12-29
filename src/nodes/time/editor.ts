@@ -5,7 +5,6 @@ import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaProperty
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
@@ -15,6 +14,7 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -24,6 +24,7 @@ import { requireValue } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
+import { editorRules } from './editorRules';
 
 interface TimeEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -129,15 +130,8 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
 
-        const entity = element<HaEntitySelector>('node-input-entityId');
-        const property = element<HaPropertyCombobox>('node-input-property');
-        requireValue(entity);
-
-        const followEntity = () => {
-            property.entityId = String(entity.value ?? '');
-        };
-        entity.addEventListener('change', followEntity);
-        followEntity();
+        requireValue(element<HaEntitySelector>('node-input-entityId'));
+        followFields(['entityId'], editorRules);
 
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');

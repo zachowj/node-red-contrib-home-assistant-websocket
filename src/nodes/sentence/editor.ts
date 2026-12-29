@@ -5,7 +5,6 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRTextField } from '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import { html } from '@ha-websocket/editor-components/template';
 import { getCurrentVersion } from '@ha-websocket/migrations';
@@ -16,7 +15,7 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -26,6 +25,8 @@ import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { SentenceMode, SentenceResponseType } from './const';
+import { editorRules } from './editorRules';
+import { inputCount } from './editorSave';
 
 interface SentenceEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -112,24 +113,7 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             />`;
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
 
-        onFieldChange<HTMLSelectElement>('#node-input-mode', ({ value }) => {
-            element<HTMLInputElement>('node-input-inputs').value =
-                value === SentenceMode.Trigger ? '0' : '1';
-        });
-        const triggerResponse = element<NRTextField>(
-            'node-input-triggerResponse',
-        );
-        onFieldChange<HTMLSelectElement>(
-            '#node-input-triggerResponseType',
-            ({ value }) => {
-                triggerResponse.label = i18n(
-                    value === SentenceResponseType.Fixed
-                        ? 'ha-sentence.label.response'
-                        : 'ha-sentence.label.fallback_response',
-                );
-            },
-            { immediate: true },
-        );
+        followFields(['mode', 'triggerResponseType'], editorRules);
 
         setOutputProperties('sentence-outputs', this.outputProperties, [
             TypedInputTypes.TriggerId,
@@ -143,6 +127,9 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         this.sentences = element<NREditableList<string>>(
             'sentences',
         ).value.filter((value) => !!value);
+        element<HTMLInputElement>('node-input-inputs').value = String(
+            inputCount(element<HTMLSelectElement>('node-input-mode').value),
+        );
         this.outputProperties = getOutputProperties('sentence-outputs');
     },
 };

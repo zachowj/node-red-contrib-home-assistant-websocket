@@ -222,9 +222,7 @@ test('api: shows the method, path and response type for HTTP only', async ({
     for (const row of rows) await expect(row).toBeHidden();
 });
 
-test('events-all: warns while there is no event type, and trims it', async ({
-    editor,
-}) => {
+test('events-all: warns while there is no event type', async ({ editor }) => {
     await receiveData(editor);
     await openNode(editor, 'events-all-filtered');
     const alert = editor.locator('#eventAlert');
@@ -236,5 +234,4 @@ test('events-all: warns while there is no event type, and trims it', async ({
     await expect(alert).toBeVisible();
     await type.fill('  call_service  ');
     await expect(alert).toBeHidden();
-    await expect(type).toHaveValue('call_service');
 });

@@ -5,17 +5,16 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { NodeType, TypedInputTypes } from '../../const';
-import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange } from '../../editor/node-red/fields';
+import { followFields } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
+import { editorRules } from './editorRules';
 
 interface GetHistoryEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -87,16 +86,7 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const entity = element<HaEntitySelector>('node-input-entityId');
-
-        // a pattern is typed, with a preview, not picked
-        onFieldChange<HTMLSelectElement>(
-            '#node-input-entityIdType',
-            (type) => {
-                entity.regex = type.value === EntityFilterType.Regex;
-            },
-            { immediate: true },
-        );
+        followFields(['entityIdType'], editorRules);
 
         insertSocialBar('get-history');
     },

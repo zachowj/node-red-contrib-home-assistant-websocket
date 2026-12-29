@@ -19,6 +19,29 @@ export enum ComparatorType {
     Regex = 'regex',
 }
 
+export type ComparatorGroup = 'ordered' | 'list' | 'jsonata' | 'other';
+
+/**
+ * The kind of value a comparator takes. Each node picks the types it offers
+ * for each kind.
+ */
+export function comparatorGroup(comparator: string): ComparatorGroup {
+    switch (comparator) {
+        case ComparatorType.IsLessThan:
+        case ComparatorType.IsLessThanOrEqual:
+        case ComparatorType.IsGreaterThan:
+        case ComparatorType.IsGreaterThanOrEqual:
+            return 'ordered';
+        case ComparatorType.Includes:
+        case ComparatorType.DoesNotInclude:
+            return 'list';
+        case ComparatorType.JSONata:
+            return 'jsonata';
+        default:
+            return 'other';
+    }
+}
+
 export enum NodeType {
     Action = 'api-call-service',
     API = 'ha-api',

@@ -112,8 +112,9 @@ A row's label and a typed input's fixed types are declared on the element in
   and no label of its own. A child that needs another name declares one.
 - `types` is a JSON array. Write it out on each element, short lists too. A
   target list takes its kinds the same way.
-- Set `types` from code only when they change with another field, or when a type
-  needs a label or options of its own.
+- Set `types` from code only when they change with another field (a
+  [field rule](#field-rules)), or when a type needs a label or options of its
+  own.
 - A typo in a type name shows as a type with that name, so look at the menu.
 
 ### Plain rows
@@ -215,10 +216,42 @@ A row that shows only for some values of another field says so in
 Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.
 Elsewhere use the DOM. Use that folder's functions for what the DOM can't do:
 
+- `followFields(ids, rule)` sets one control from another (below).
 - `onFieldChange(field, handler)` is for any other handler on a field Node-RED
   fills. Node-RED announces its own changes only through jQuery, so
   `addEventListener('change')` misses them.
 - `adminGet`, `adminGetText` and `adminPost` make requests to the admin API.
+
+### Field rules
+
+What one field decides about another (a label, the types on offer, `disabled`,
+`hidden`) is a pure function in the node's `editorRules.ts`: field values in,
+properties to set out, by field name or element id.
+
+```ts
+export const editorRules = ({ comparator }: { comparator: string }) => ({
+  "node-input-property": { disabled: comparator === "jsonata" },
+});
+```
+
+```ts
+followFields(["comparator"], editorRules);
+```
+
+`followFields` runs the rule on open and on each change, typing and a conditions
+editor's `conditions-changed` included. An id is a node or config node field's
+name, or an element's id. A checkbox's value is whether it is checked. `hidden`
+beats a row's own `display` rule. Import any component the rule needs, and test
+the rule in `test/unit/nodes/<node>/`.
+
+A rule that changes a typed input's `types` leaves its type alone. Add
+`reset-type` to the element to have it take the first new type when they drop
+the current one. A stored type that wasn't on offer stays. Start it with
+`types="[]"`, so that the rule's first types drop nothing.
+
+A value that only matters once saved, such as an input count or a trimmed
+string, is a pure function in `editorSave.ts`. `oneditsave` sets the field with
+it; don't rewrite a field while the user types.
 
 ### Dialogs
 

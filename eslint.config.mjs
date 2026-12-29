@@ -108,7 +108,7 @@ export default defineConfig([
             'src/editor.ts',
             'src/editor/**',
             'src/nodes/**/editor/**',
-            'src/nodes/**/editor.*',
+            'src/nodes/**/editor*.*',
         ],
         rules: {
             '@typescript-eslint/no-restricted-imports': [
@@ -137,7 +137,7 @@ export default defineConfig([
         files: [
             'src/editor.ts',
             'src/editor/**/*.ts',
-            'src/nodes/**/editor.ts',
+            'src/nodes/**/editor*.ts',
             'src/nodes/**/editor/**/*.ts',
         ],
         ignores: ['src/editor/node-red/**'],

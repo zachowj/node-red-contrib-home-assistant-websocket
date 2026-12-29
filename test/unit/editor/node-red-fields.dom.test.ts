@@ -3,6 +3,7 @@ import jQuery from 'jquery';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+    followFields,
     onFieldChange,
     showRowsWhen,
 } from '../../../src/editor/node-red/fields';
@@ -131,5 +132,82 @@ describe('showRowsWhen', () => {
         showRowsWhen('.row', '#missing', () => false);
 
         expect(shown()).toEqual(['first', 'second']);
+    });
+});
+
+describe('followFields', () => {
+    beforeEach(() => {
+        document.body.innerHTML = `
+            <input id="node-input-mode" value="get" />
+            <input id="node-input-enabled" type="checkbox" />
+            <input id="node-config-input-host" value="ha.local" />
+            <div id="tree"></div>
+            <div id="row"></div>`;
+    });
+
+    it('applies the rule at once, to elements found by field or id', () => {
+        followFields<{ mode: string; enabled: boolean }>(
+            ['mode', 'enabled'],
+            ({ mode, enabled }) => ({
+                row: { title: `${mode} ${enabled}` },
+                mode: { placeholder: 'p' },
+            }),
+        );
+
+        expect(byId('row').title).toBe('get false');
+        expect(byId<HTMLInputElement>('node-input-mode').placeholder).toBe('p');
+    });
+
+    it('reads config node fields too', () => {
+        followFields<{ host: string }>(['host'], ({ host }) => ({
+            row: { title: host },
+        }));
+
+        expect(byId('row').title).toBe('ha.local');
+    });
+
+    it.each(['change', 'input', 'conditions-changed'])(
+        'applies it again on %s',
+        (event) => {
+            followFields<{ mode: string }>(['mode'], ({ mode }) => ({
+                row: { title: mode },
+            }));
+
+            byId<HTMLInputElement>('node-input-mode').value = 'set';
+            byId('node-input-mode').dispatchEvent(new Event(event));
+
+            expect(byId('row').title).toBe('set');
+        },
+    );
+
+    it('follows an element that is not a Node-RED field', () => {
+        const tree = byId<HTMLElement & { value?: string }>('tree');
+        tree.value = 'a';
+        followFields<{ tree: string }>(['tree'], (values) => ({
+            row: { title: values.tree },
+        }));
+
+        tree.value = 'b';
+        jQuery(tree).trigger('conditions-changed');
+
+        expect(byId('row').title).toBe('b');
+    });
+
+    it("hides and shows, beating a row's own display rule", () => {
+        followFields<{ mode: string }>(['mode'], ({ mode }) => ({
+            row: { hidden: mode === 'get' },
+        }));
+        expect(byId('row').style.display).toBe('none');
+
+        byId<HTMLInputElement>('node-input-mode').value = 'set';
+        triggerChange('node-input-mode');
+
+        expect(byId('row').style.display).toBe('');
+    });
+
+    it('ignores a control the tray does not have', () => {
+        expect(() =>
+            followFields(['mode'], () => ({ missing: { title: 'x' } })),
+        ).not.toThrow();
     });
 });
