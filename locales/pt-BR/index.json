@@ -266,9 +266,9 @@
       },
       "mode": "Modo",
       "mode_option": {
-        "get": "obter valor",
+        "get": "obter",
         "listen": "ouvir mudanças",
-        "set": "definir valor"
+        "set": "definir"
       },
       "name": "Nome",
       "offset": "Deslocamento",

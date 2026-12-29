@@ -266,9 +266,9 @@
       },
       "mode": "Režim",
       "mode_option": {
-        "get": "získať hodnotu",
+        "get": "získať",
         "listen": "počúvať zmeny",
-        "set": "nastaviť hodnotu"
+        "set": "nastaviť"
       },
       "name": "Názov",
       "offset": "Posun",

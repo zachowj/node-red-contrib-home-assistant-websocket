@@ -28,9 +28,9 @@
       },
       "mode": "Mode",
       "mode_option": {
-        "get": "get value",
+        "get": "get",
         "listen": "listen for changes",
-        "set": "set value"
+        "set": "set"
       },
       "name": "Name",
       "offset": "Offset",
