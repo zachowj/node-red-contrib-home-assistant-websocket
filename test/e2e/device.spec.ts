@@ -7,6 +7,7 @@ import {
     loadEditor,
     openNode,
     pickOption,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -70,6 +71,7 @@ const triggerRows = [
 test('switching trigger and action swaps the offered types and default rows', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'device-default');
     const outputs = editor.locator('#device-outputs');
     const types = () =>
@@ -98,6 +100,7 @@ test('switching trigger and action swaps the offered types and default rows', as
 test('switching to action keeps rows that are not the defaults', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'device-types');
     const { outputProperties } = await exportNode(editor, 'device-types');
     await pickOption(editor, '#node-input-deviceType', 'Action');
@@ -139,6 +142,7 @@ test('the event row is translated after a type change', async ({ editor }) => {
         );
     }
     await loadEditor(editor);
+    await receiveData(editor);
     await openNode(editor, 'device-default');
     const label = editor.locator('#event label');
     const option = editor.locator('#event button');
@@ -335,6 +339,7 @@ test('the event row and its extra fields widen with the tray', async ({
 });
 
 test('each event in the list has its domain icon', async ({ editor }) => {
+    await receiveData(editor);
     await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
         route.fulfill({
             json: {

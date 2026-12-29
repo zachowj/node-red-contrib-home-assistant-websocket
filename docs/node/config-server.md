@@ -147,6 +147,8 @@ Supports all standard [DateTimeFormat Options](https://developer.mozilla.org/en-
 Every Home Assistant node in Node-RED must reference a **Server Config** node.
 This configuration defines how Node-RED connects to and communicates with your Home Assistant instance.
 
+Until the editor has data from the selected server, a node's edit form says so below the server selection (below the entity config selection for entity nodes). The **Action** and **Device** nodes build their forms from that data, so everything below is also locked. Deploy the server config or check the connection, or select another server.
+
 ---
 
 ### Context

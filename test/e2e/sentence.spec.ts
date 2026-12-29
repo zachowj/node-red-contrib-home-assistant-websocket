@@ -1,10 +1,18 @@
 import { expect } from '@playwright/test';
 
-import { done, exportNode, openNode, pickOption, test } from './helpers/editor';
+import {
+    done,
+    exportNode,
+    openNode,
+    pickOption,
+    receiveData,
+    test,
+} from './helpers/editor';
 
 test('a response keeps the picked type through a change of mode', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const id = 'sentence-response-msg';
     await openNode(editor, id);
     const response = editor.locator('ha-ws-typed-input#node-input-response');
@@ -32,6 +40,7 @@ test('a response keeps the picked type through a change of mode', async ({
 test('a trigger node saved from response mode has no input', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const id = 'sentence-response-str';
     await openNode(editor, id);
     await pickOption(editor, '#node-input-mode', 'trigger');
@@ -45,6 +54,7 @@ test('a trigger node saved from response mode has no input', async ({
 });
 
 test('a dynamic response has a fallback and a timeout', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'sentence-dynamic');
     const label = editor.locator('#node-input-triggerResponse label');
     const timeout = editor.locator('#node-input-responseTimeout');
@@ -60,6 +70,7 @@ test('a dynamic response has a fallback and a timeout', async ({ editor }) => {
 });
 
 test('a response node never shows the timeout', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'sentence-dynamic';
     const timeout = editor.locator('#node-input-responseTimeout');
     await openNode(editor, id);
@@ -75,6 +86,7 @@ test('a response node never shows the timeout', async ({ editor }) => {
 test('a change to trigger mode shows the timeout only for a dynamic response', async ({
     editor,
 }) => {
+    await receiveData(editor);
     const timeout = editor.locator('#node-input-responseTimeout');
     await openNode(editor, 'sentence-response-str');
     await pickOption(editor, '#node-input-mode', 'trigger');

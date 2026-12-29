@@ -7,6 +7,7 @@ import {
     exportNode,
     openNode,
     pickOption,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -104,6 +105,7 @@ test('get entities suggests server properties and changes operator types', async
 test('get entities keeps the value when the operator changes its type', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'get-entities-default');
     const list = editor.locator('#conditions-list');
     await list.locator('ha-ws-typed-input input').fill('5');
@@ -117,6 +119,7 @@ test('get entities keeps the value when the operator changes its type', async ({
 test('get entities keeps a stored type it does not offer when the operator changes', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'get-entities-unknown');
     await pick(editor.locator('#conditions-list'), 'Operator', '!=');
     await done(editor);
@@ -147,6 +150,7 @@ test('get entities property suggestions follow the server', async ({
 });
 
 test('get entities shows the rows of each output type', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'get-entities-default');
     const rows = {
         empty: editor.locator('#node-input-outputEmptyResults'),

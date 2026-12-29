@@ -97,12 +97,25 @@ export async function seedCommsStores(page: Page): Promise<void> {
 }
 
 /**
+ * Gives the editor an empty set of entities for the server: enough for a tray
+ * to unlock, with nothing to pick. `seedCommsStores` does this and more.
+ */
+export async function receiveData(
+    page: Page,
+    serverId = SERVER_ID,
+): Promise<void> {
+    await subscribed(page, ['entities']);
+    await publishComms(page, { entities: {} }, serverId);
+}
+
+/**
  * Delivers one comms message per topic type to the editor, as the test server
  * would. The editor must have subscribed to those types.
  */
 async function publishComms(
     page: Page,
     data: Record<string, unknown>,
+    serverId = SERVER_ID,
 ): Promise<void> {
     await page.evaluate(
         ({ data, serverId }) => {
@@ -116,7 +129,7 @@ async function publishComms(
                 }),
             );
         },
-        { data, serverId: SERVER_ID },
+        { data, serverId },
     );
 }
 

@@ -5,6 +5,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -55,6 +56,7 @@ test('the target list follows the server row', async ({ editor }) => {
 });
 
 test('the input follows its checkbox', async ({ editor }) => {
+    await receiveData(editor);
     const id = 'trigger-state-default';
     for (const [checked, inputs] of [
         [true, 1],
@@ -105,6 +107,7 @@ async function savedConstraints(editor: Page, id: string) {
 }
 
 test('an added condition saves the defaults', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-empty-lists');
     await editor
         .locator('#constraint-list')
@@ -165,6 +168,7 @@ test('this entity takes no target and alone offers previous state', async ({
 });
 
 test('current and previous state take no property', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-default');
     const row = rows(editor);
     await expect(property(row)).toBeDisabled();
@@ -187,6 +191,7 @@ test('current and previous state take no property', async ({ editor }) => {
 test('property suggestions are prefixed for this entity only', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-default');
     const row = rows(editor);
     await pick(row, 'Property type', 'property');
@@ -207,6 +212,7 @@ test('property suggestions are prefixed for this entity only', async ({
 });
 
 test('the value offers the condition types', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-default');
     const row = rows(editor);
     await select(row, 'Value').click();
@@ -235,6 +241,7 @@ test('the value offers the condition types', async ({ editor }) => {
 test('the value types of a condition follow its comparator', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-default');
     const row = rows(editor);
     await pick(row, 'Comparator', 'in');
@@ -256,6 +263,7 @@ test('the value types of a condition follow its comparator', async ({
 });
 
 test('conditions can be edited with the keyboard only', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-empty-lists');
     const list = editor.locator('#constraint-list');
     const add = list.getByRole('button', { name: 'add' });
@@ -364,6 +372,7 @@ const newOutput = {
 };
 
 test('an added output saves the defaults', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-empty-lists');
     await addOutput(editor).click();
 
@@ -373,6 +382,7 @@ test('an added output saves the defaults', async ({ editor }) => {
 });
 
 test('a default message hides its value and keeps it', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await messageValue(row).fill('kept');
@@ -385,6 +395,7 @@ test('a default message hides its value and keeps it', async ({ editor }) => {
 });
 
 test('always takes no property, comparator or value', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await pick(row, 'Send if', 'always');
@@ -402,6 +413,7 @@ test('always takes no property, comparator or value', async ({ editor }) => {
 });
 
 test('an output on a state saves the path of the state', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await expect(property(row)).toBeDisabled();
@@ -422,6 +434,7 @@ test('an output on a state saves the path of the state', async ({ editor }) => {
 });
 
 test('output property suggestions are prefixed', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await pick(row, 'Send if', 'if property');
@@ -434,6 +447,7 @@ test('output property suggestions are prefixed', async ({ editor }) => {
 });
 
 test('an output offers its value types', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await select(row, 'Message value').click();
@@ -460,6 +474,7 @@ test('an output offers its value types', async ({ editor }) => {
 test('the value types of an output follow its comparator', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'trigger-state-wired');
     const row = outputRows(editor).first();
     await pick(row, 'Comparator', 'in');
@@ -504,6 +519,7 @@ const handle = (row: Locator) =>
 const remove = (row: Locator) => row.getByRole('button', { name: 'Remove' });
 
 test('wires follow an output dragged to another place', async ({ editor }) => {
+    await receiveData(editor);
     // Sortable needs both ends of the drag on screen
     await editor.setViewportSize({ width: 1280, height: 1400 });
     await openNode(editor, wiredId);
@@ -523,6 +539,7 @@ test('wires follow an output dragged to another place', async ({ editor }) => {
 });
 
 test('wires follow an output moved with the keyboard', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, wiredId);
     const rows = outputRows(editor);
     await handle(rows.first()).press('Alt+ArrowDown');
@@ -533,6 +550,7 @@ test('wires follow an output moved with the keyboard', async ({ editor }) => {
 });
 
 test('a removed output takes its wires with it', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, wiredId);
     await remove(outputRows(editor).nth(1)).click();
     await done(editor);
@@ -541,6 +559,7 @@ test('a removed output takes its wires with it', async ({ editor }) => {
 });
 
 test('an added output has no wires', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, wiredId);
     await addOutput(editor).click();
     await done(editor);
@@ -553,6 +572,7 @@ test('an added output has no wires', async ({ editor }) => {
 });
 
 test('wires stay right after several changes, and undo', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, wiredId);
     const rows = outputRows(editor);
     await remove(rows.first()).click();
@@ -571,6 +591,7 @@ test('wires stay right after several changes, and undo', async ({ editor }) => {
 });
 
 test('a port label follows its output', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, wiredId);
     await editor
         .locator('#red-ui-tab-editor-tab-appearance-link-button')

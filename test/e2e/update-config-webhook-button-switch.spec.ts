@@ -5,6 +5,7 @@ import {
     expectFullWidth,
     exportNode,
     openNode,
+    receiveData,
     test,
 } from './helpers/editor';
 
@@ -46,6 +47,7 @@ for (const [id, valueType] of [
     ['switch-all-types', 'entityState'],
 ] as const) {
     test(`${id}: saves an added output`, async ({ editor }) => {
+        await receiveData(editor);
         await openNode(editor, id);
         const before = (await exportNode(editor, id))
             .outputProperties as unknown[];
@@ -74,6 +76,7 @@ for (const [id, valueType] of [
 test('switch: shows the outputs only when it sends on changes', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'switch-default');
     await expect(outputs(editor)).toBeHidden();
 
@@ -135,6 +138,7 @@ for (const api of ['with', 'without'] as const) {
     test(`webhook: copies the URL ${api} the clipboard API`, async ({
         editor,
     }) => {
+        await receiveData(editor);
         await editor
             .context()
             .grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -161,6 +165,7 @@ for (const api of ['with', 'without'] as const) {
 }
 
 test('webhook: refresh gives a new id', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'webhook-default');
     const field = editor.locator('#node-input-webhookId');
     const before = await field.inputValue();
@@ -171,6 +176,7 @@ test('webhook: refresh gives a new id', async ({ editor }) => {
 });
 
 test('webhook: marks the methods until one is picked', async ({ editor }) => {
+    await receiveData(editor);
     await openNode(editor, 'webhook-default');
     const post = editor.locator('#node-input-method_post input');
     const put = editor.locator('#node-input-method_put input');
@@ -198,6 +204,7 @@ for (const [name, works, type, message] of [
     ],
 ] as const) {
     test(`webhook: ${name}`, async ({ editor }) => {
+        await receiveData(editor);
         await openNode(editor, 'webhook-default');
         // the clipboard API and its fallback both answer as told
         await editor.evaluate((works) => {

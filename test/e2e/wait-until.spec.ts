@@ -4,6 +4,7 @@ import {
     done,
     exportNode,
     openNode,
+    receiveData,
     seedCommsStores,
     test,
 } from './helpers/editor';
@@ -11,6 +12,7 @@ import {
 test('changing the comparator keeps the stored value and type', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'wait-until-unknown-types');
     await editor.locator('#node-input-comparator').selectOption('lt');
     await done(editor);
@@ -73,6 +75,7 @@ test('saves typed, timeout and output edits', async ({ editor }) => {
 test('a comparator that cannot use the value type takes its own', async ({
     editor,
 }) => {
+    await receiveData(editor);
     await openNode(editor, 'wait-until-default');
     await editor.locator('#node-input-comparator').selectOption('jsonata');
     await done(editor);

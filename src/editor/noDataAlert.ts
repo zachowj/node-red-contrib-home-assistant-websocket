@@ -13,38 +13,61 @@ let stopFields: (() => void)[] = [];
 
 /** The open dialog's server: its server row's, or its entity config's. */
 function getServerId(): string | undefined {
+    const server = findField('server');
     const entityConfigId = findField('entityConfig')?.value;
-    const serverId = entityConfigId
-        ? (RED.nodes.node(entityConfigId) as { server?: string } | undefined)
-              ?.server
-        : findField('server')?.value;
+    let serverId = server?.value;
+    if (!server && entityConfigId) {
+        serverId = (
+            RED.nodes.node(entityConfigId) as { server?: string } | undefined
+        )?.server;
+    }
 
     return serverId === '_ADD_' ? undefined : serverId;
 }
 
 /**
- * Warn at the top of the open edit dialog while the selected server has sent no
- * data, which is why its pickers have nothing to offer. Calling it again for
- * the same dialog replaces the warning.
+ * Greys out, and puts out of reach of mouse and keyboard, every row below the
+ * warning. Values stay.
  */
-export function initNoDataAlert() {
+function lockRows(alert: Element, locked: boolean) {
+    let row = alert.nextElementSibling;
+    for (; row; row = row.nextElementSibling) {
+        row.toggleAttribute('inert', locked);
+    }
+}
+
+/**
+ * Warn below the open edit dialog's server row, or the entity config row of a
+ * node without one, while the selected server has sent no data, which is why
+ * its pickers would have nothing to offer. `lock` also locks the rows below,
+ * for a node that builds them from that data. Calling it again for the same
+ * dialog replaces the warning.
+ */
+export function initNoDataAlert({ lock = false } = {}) {
     document.getElementById('noDataAlert')?.remove();
     // Updates go to this element only, never to a later dialog's
     const alert = prependAlert('noDataAlert');
-    alert.textContent = i18n('home-assistant.ui.no_data');
+    (findField('server') ?? findField('entityConfig'))
+        ?.closest('#dialog-form > *')
+        ?.after(alert);
+    alert.textContent = i18n(
+        lock ? 'home-assistant.ui.no_data_locked' : 'home-assistant.ui.no_data',
+    );
 
     const update = () => {
         unsubscribe?.();
         unsubscribe = undefined;
+        const setNoData = (noData: boolean) => {
+            alert.hidden = !noData;
+            if (lock) lockRows(alert, noData);
+        };
         const serverId = getServerId();
         if (!serverId) {
-            alert.hidden = true;
+            setNoData(false);
             return;
         }
         const type = changeEvent(serverId, 'entities');
-        const toggle = () => {
-            alert.hidden = !!getStore(serverId, 'entities');
-        };
+        const toggle = () => setNoData(!getStore(serverId, 'entities'));
         changes.addEventListener(type, toggle);
         unsubscribe = () => changes.removeEventListener(type, toggle);
         toggle();
