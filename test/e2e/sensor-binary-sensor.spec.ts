@@ -147,3 +147,46 @@ for (const [id, type] of [
         });
     });
 }
+
+for (const [id, type] of [
+    ['sensor-default', 'ha-sensor'],
+    ['binary-sensor-default', 'ha-binary-sensor'],
+] as const) {
+    test(`${type}: a node without a mode opens in set mode`, async ({
+        editor,
+    }) => {
+        await editor.evaluate((id) => {
+            delete (window as any).RED.nodes.node(id).mode;
+        }, id);
+        await openNode(editor, id);
+
+        await expect(editor.locator('#node-input-mode button')).toHaveText(
+            'set',
+        );
+        for (const selector of [
+            '#node-input-state',
+            '#node-input-available',
+            '#attributes',
+            '#node-input-inputOverride',
+        ]) {
+            await expect(editor.locator(selector)).toBeVisible();
+        }
+        const outputs = editor.locator('ha-ws-output-properties');
+        await outputs.getByRole('button', { name: 'Add' }).click();
+        const types = outputs.locator('.type-select').last();
+        await types.getByRole('button').click();
+        // set mode offers the sent data, not the entity's value
+        await expect(
+            types.locator('[role="option"][data-value="value"]'),
+        ).toHaveCount(0);
+        await types.locator('[role="option"][data-value="data"]').click();
+
+        await done(editor);
+
+        expect(await exportNode(editor, id)).toMatchObject({
+            mode: 'set',
+            inputs: 1,
+            outputProperties: [{ valueType: 'data' }],
+        });
+    });
+}
