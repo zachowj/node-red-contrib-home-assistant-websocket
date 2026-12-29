@@ -8,10 +8,11 @@ import { errorBorderColor, formRowStyles } from './form-row-styles.js';
 import { FormRow } from './FormRow.js';
 
 /**
- * A checkbox row, laid out like Node-RED's: the box at the row's edge, then its
- * label. Its value is `checked`, which holds a boolean whatever it is set to, as
- * a native checkbox does. For Node-RED to bind it by id, the host needs
- * `type="checkbox"` too.
+ * A checkbox row, drawn as a switch at the right edge. It is a native
+ * checkbox to the keyboard and screen readers. Its value is `checked`, which
+ * holds a boolean whatever it is set to, as a native checkbox does. With
+ * `disabled` the switch and label are greyed and it can't be switched. For
+ * Node-RED to bind it by id, the host needs `type="checkbox"` too.
  *
  * Tag: `<ha-ws-checkbox>`
  *
@@ -27,31 +28,105 @@ export class NRCheckbox extends FormRow {
     static override styles = [
         formRowStyles,
         css`
-            /* a checkbox's border can't be colored */
-            :host(.input-error) input {
-                outline: 1px solid ${errorBorderColor};
+            .row {
+                align-items: center;
+                /* a bare row has the switch alone, which stays at the start */
+                justify-content: space-between;
+                gap: 8px;
             }
 
-            input {
-                flex: none;
-                margin: 4px 0 0;
-                cursor: pointer;
-            }
-
+            /* wraps in what the switch leaves */
             label {
-                display: block;
+                flex: 0 1 auto;
+                min-width: 0;
                 width: auto;
                 padding: 0;
                 cursor: pointer;
             }
 
-            .control {
-                flex: 1 1 0;
+            /* drawn on the input itself: the thumb is a gradient, as not every
+               browser gives an input a ::before */
+            input {
+                --thumb: var(--nrwc-switch-thumb-color, #fff);
+                --track: var(
+                    --nrwc-switch-background,
+                    var(--red-ui-secondary-text-color, #888)
+                );
+
+                appearance: none;
+                flex: none;
+                box-sizing: border-box;
+                width: 34px;
+                height: 18px;
+                margin: 0;
+                border: 0;
+                border-radius: 9px;
+                background: radial-gradient(
+                        closest-side,
+                        var(--thumb) 90%,
+                        transparent
+                    )
+                    2px 50% / 14px 14px no-repeat var(--track);
+                cursor: pointer;
+                transition: background-position 0.15s;
+            }
+
+            input:checked {
+                --track: var(--nrwc-switch-background-checked, #03a9f4);
+
+                background-position-x: 18px;
+            }
+
+            input:focus-visible {
+                outline: 2px solid
+                    var(
+                        --nrwc-focus-ring-color,
+                        var(
+                            --red-ui-form-input-focus-color,
+                            rgba(85, 150, 230, 0.8)
+                        )
+                    );
+                outline-offset: 2px;
+            }
+
+            /* a ring of its own, so that the focus ring still shows */
+            input[aria-invalid='true'],
+            :host(.input-error) input {
+                box-shadow: 0 0 0 2px ${errorBorderColor};
+            }
+
+            input:disabled {
+                opacity: 0.4;
+                cursor: default;
+            }
+
+            :host([disabled]) label {
+                color: var(
+                    --nrwc-text-color-disabled,
+                    var(--red-ui-secondary-text-color-disabled, #bbb)
+                );
+                cursor: default;
+            }
+
+            @media (forced-colors: active) {
+                input {
+                    --thumb: CanvasText;
+                    --track: Canvas;
+
+                    forced-color-adjust: none;
+                    border: 1px solid CanvasText;
+                }
+
+                input:checked {
+                    --thumb: HighlightText;
+                    --track: Highlight;
+                }
             }
         `,
     ];
 
     @property({ attribute: 'checked', type: Boolean }) _checked = false;
+    @property({ type: Boolean, reflect: true }) disabled = false;
 
     constructor() {
         super();
@@ -80,6 +155,7 @@ export class NRCheckbox extends FormRow {
             id="control"
             type="checkbox"
             .checked=${live(this.checked)}
+            ?disabled=${this.disabled}
             aria-describedby=${this.describedBy}
             aria-invalid=${this.invalid}
             aria-required=${this.requiredState}
@@ -89,11 +165,9 @@ export class NRCheckbox extends FormRow {
 
     override render() {
         return html`<div class="row">
-            ${this.renderControl()}
-            <div class="control">
-                ${this.renderLabel()}${this.renderMessages()}
+                ${this.renderLabel()}${this.renderControl()}
             </div>
-        </div>`;
+            ${this.renderMessages()}`;
     }
 }
 

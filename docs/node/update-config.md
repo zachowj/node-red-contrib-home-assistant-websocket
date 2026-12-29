@@ -11,7 +11,7 @@ The entity goes back to the defaults when:
 
 ## Keeping changes
 
-To keep the changes when you deploy, tick **Keep runtime config changes in context** in the [entity config](/node/entity-config.md#keep-runtime-config-changes-in-context). They also survive a Node-RED restart if the [context store](/guide/#context-storage) is persistent.
+To keep the changes when you deploy, turn on **Keep runtime config changes in context** in the [entity config](/node/entity-config.md#keep-runtime-config-changes-in-context). They also survive a Node-RED restart if the [context store](/guide/#context-storage) is persistent.
 
 The latest change to each setting is used. If you edit a setting in the entity config and deploy, the new value replaces the kept change to that setting. If a kept limit of a number no longer fits with one you edited, both limits go back to the defaults.
 

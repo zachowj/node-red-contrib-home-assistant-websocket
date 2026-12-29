@@ -256,6 +256,87 @@ describe('ha-ws-checkbox', () => {
         expect(el.checked).toBe(true);
         expect(changes).toEqual([true]);
     });
+
+    const box = (el: Element) => el.getBoundingClientRect();
+
+    it('draws a switch at the right edge of its row', async () => {
+        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+            label: 'Output initially',
+        });
+        el.style.width = '400px';
+
+        const input = box($(el, 'input'));
+
+        expect(input.width).toBeGreaterThan(input.height * 1.5);
+        expect(input.right).toBeCloseTo(box(el).right, 0);
+    });
+
+    it('wraps a long label and keeps the switch visible', async () => {
+        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+            label: 'Ignore the state change when the previous state is unavailable',
+        });
+        el.style.width = '180px';
+
+        const label = box($(el, 'label'));
+        const input = box($(el, 'input'));
+
+        expect(label.height).toBeGreaterThan(30);
+        expect(input.width).toBeGreaterThan(30);
+        expect(input.left).toBeGreaterThanOrEqual(label.right);
+        expect(input.right).toBeLessThanOrEqual(box(el).right);
+    });
+
+    it('toggles with the space bar', async () => {
+        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+            label: 'Output initially',
+        });
+
+        await userEvent.tab();
+        await userEvent.keyboard(' ');
+
+        expect(deepActive()).toBe($(el, 'input'));
+        expect(el.checked).toBe(true);
+    });
+
+    it('shows that it is disabled, and ignores a click', async () => {
+        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+            label: 'Output initially',
+            disabled: true,
+        });
+        const input = $<HTMLInputElement>(el, 'input');
+
+        // Playwright waits for a disabled control's label to be enabled
+        $(el, 'label').click();
+
+        expect(el.checked).toBe(false);
+        expect(input.disabled).toBe(true);
+        expect(Number(getComputedStyle(input).opacity)).toBeLessThan(1);
+    });
+
+    it.each(['error', 'input-error'])(
+        'marks the switch when invalid (%s)',
+        async (how) => {
+            const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+                label: 'Output initially',
+                error: how === 'error' ? 'Pick one.' : '',
+            });
+            if (how === 'input-error') el.classList.add(how);
+
+            expect(getComputedStyle($(el, 'input')).boxShadow).toContain(
+                'rgb(214, 97, 95)',
+            );
+        },
+    );
+
+    it('rings the switch on keyboard focus', async () => {
+        const el = await mount<NRCheckbox>('ha-ws-checkbox', {
+            label: 'Output initially',
+        });
+
+        await userEvent.tab();
+
+        expect(getComputedStyle($(el, 'input')).outlineStyle).toBe('solid');
+    });
 });
 
 describe('ha-ws-select-field', () => {
