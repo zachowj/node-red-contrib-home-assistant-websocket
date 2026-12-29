@@ -37,6 +37,13 @@ export class HaAlert extends LitElement {
             color: var(--nrwc-alert-warning-color, #853e3d);
         }
 
+        /* the box is light in every theme, where a dark theme's link colour
+           can't be read; important, to beat the page's own rules */
+        ::slotted(a) {
+            color: inherit !important;
+            text-decoration: underline !important;
+        }
+
         :host([hidden]) {
             display: none;
         }
