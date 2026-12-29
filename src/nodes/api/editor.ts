@@ -15,7 +15,7 @@ import { dataValidator } from '../../editor/data-validator';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -87,11 +87,6 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
 
         const dataRow = element<NRCompoundField>('api-data');
         const data = element<NRTypedInput>('node-input-data');
-        showRowsWhen(
-            '.http',
-            '#node-input-protocol',
-            (protocol) => protocol === ApiProtocol.Http,
-        );
 
         // the data row is named after what the request sends
         const protocol = element<NRSelectField>('node-input-protocol');

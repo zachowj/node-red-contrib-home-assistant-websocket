@@ -26,7 +26,7 @@
 
 <ha-ws-select-field
     id="node-input-method"
-    class="http"
+    data-show-when="node-input-protocol=http"
     data-i18n="[label]ha-api.label.method"
 >
     <option
@@ -49,7 +49,7 @@
 
 <ha-ws-text-field
     id="node-input-path"
-    class="http"
+    data-show-when="node-input-protocol=http"
     placeholder="config"
     data-i18n="[label]ha-api.label.path"
 ></ha-ws-text-field>
@@ -71,7 +71,7 @@
 
 <ha-ws-select-field
     id="node-input-responseType"
-    class="http"
+    data-show-when="node-input-protocol=http"
     data-i18n="[label]ha-api.label.response_type"
 >
     <option

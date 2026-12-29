@@ -15,7 +15,6 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -142,12 +141,6 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
 
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        showRowsWhen(
-            '#days-of-the-week',
-            '#node-input-repeatDaily',
-            (repeatDaily) => repeatDaily === true,
-        );
 
         setOutputProperties('time-outputs', this.outputProperties, [
             'entityState',

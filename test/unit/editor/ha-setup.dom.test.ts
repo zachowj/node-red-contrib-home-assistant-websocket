@@ -104,6 +104,39 @@ describe('ha.setup server wiring', () => {
         );
     });
 
+    it('shows and hides the rows with a rule', () => {
+        tray();
+        fill('one');
+        document
+            .querySelector('form')!
+            .insertAdjacentHTML(
+                'beforeend',
+                '<div id="row" data-show-when="node-input-server=two"></div>',
+            );
+
+        ha.setup(node('one'));
+        const row = document.getElementById('row')!;
+        expect(row.style.display).toBe('none');
+
+        jQuery('#node-input-server').val('two').trigger('change');
+        expect(row.style.display).not.toBe('none');
+    });
+
+    // The config server's rows are its own dialog's
+    it("shows and hides the rows of a config node's dialog", () => {
+        tray('node-config-dialog-edit-form', 'node-config-input-server');
+        document
+            .querySelector('form')!
+            .insertAdjacentHTML(
+                'beforeend',
+                '<div id="row" data-show-when="node-config-input-server"></div>',
+            );
+
+        ha.setup(node('', 'config'));
+
+        expect(document.getElementById('row')!.style.display).toBe('none');
+    });
+
     // The entity config's editor follows its own server row, and the tray of
     // the node below it keeps its own
     it("leaves a config node's dialog alone", () => {

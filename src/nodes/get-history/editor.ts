@@ -13,7 +13,7 @@ import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { onFieldChange } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { EntityFilterType, OutputType } from './const';
 
@@ -96,23 +96,6 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
                 entity.regex = type.value === EntityFilterType.Regex;
             },
             { immediate: true },
-        );
-
-        showRowsWhen(
-            '.relative_row',
-            '#node-input-useRelativeTime',
-            (relative) => relative === true,
-        );
-        showRowsWhen(
-            '.date_row',
-            '#node-input-useRelativeTime',
-            (relative) => relative === false,
-        );
-
-        showRowsWhen(
-            '.output-option',
-            '#node-input-outputType',
-            (type) => type === OutputType.Array,
         );
 
         insertSocialBar('get-history');

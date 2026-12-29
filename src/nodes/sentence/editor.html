@@ -28,7 +28,7 @@
     ></option>
 </ha-ws-select-field>
 
-<div class="form-row sentence-trigger">
+<div class="form-row" data-show-when="node-input-mode=trigger">
     <ha-ws-editable-list
         id="sentences"
         data-i18n="[label]ha-sentence.label.sentences"
@@ -36,8 +36,8 @@
 </div>
 
 <ha-ws-select-field
-    class="sentence-trigger"
     id="node-input-triggerResponseType"
+    data-show-when="node-input-mode=trigger"
     data-i18n="[label]ha-sentence.label.response_type"
 >
     <option
@@ -52,7 +52,7 @@
 
 <ha-ws-compound-field
     id="sentence-response-row"
-    class="sentence-response"
+    data-show-when="node-input-mode=response"
     data-i18n="[label]ha-sentence.label.response"
 >
     <ha-ws-typed-input
@@ -66,15 +66,16 @@
 
 <!-- The label depends on the response type, so the editor sets it -->
 <ha-ws-text-field
-    class="sentence-trigger"
     id="node-input-triggerResponse"
+    data-show-when="node-input-mode=trigger"
     data-i18n="[placeholder]ha-sentence.placeholder.response"
 ></ha-ws-text-field>
 
 <!-- The mode hides the wrapper and the response type hides the field -->
-<div class="sentence-trigger">
+<div data-show-when="node-input-mode=trigger">
     <ha-ws-number-field
         id="node-input-responseTimeout"
+        data-show-when="node-input-triggerResponseType=dynamic"
         data-i18n="[label]home-assistant.common.timeout"
     ></ha-ws-number-field>
 </div>
@@ -83,7 +84,11 @@
     <ha-ws-output-properties id="sentence-outputs"></ha-ws-output-properties>
 </div>
 
-<div class="form-row ha-full-width sentence-trigger" id="exposed-as-row">
+<div
+    class="form-row ha-full-width"
+    id="exposed-as-row"
+    data-show-when="node-input-mode=trigger"
+>
     <label
         for="node-input-exposeAsEntityConfig"
         data-i18n="ha-tag.label.expose_as"

@@ -16,7 +16,7 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { onFieldChange } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -116,22 +116,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
             element<HTMLInputElement>('node-input-inputs').value =
                 value === SentenceMode.Trigger ? '0' : '1';
         });
-        showRowsWhen(
-            '.sentence-trigger',
-            '#node-input-mode',
-            (mode) => mode === SentenceMode.Trigger,
-        );
-        showRowsWhen(
-            '.sentence-response',
-            '#node-input-mode',
-            (mode) => mode === SentenceMode.Response,
-        );
-
-        showRowsWhen(
-            '#node-input-responseTimeout',
-            '#node-input-triggerResponseType',
-            (type) => type === SentenceResponseType.Dynamic,
-        );
         const triggerResponse = element<NRTextField>(
             'node-input-triggerResponse',
         );

@@ -26,6 +26,47 @@ export function onFieldChange<T extends HTMLElement>(
     };
 }
 
+/** A checkbox's value is whether it is checked. */
+function fieldValue(element: HTMLInputElement): string | boolean {
+    // The attribute, as a lib checkbox has it on its host element
+    const isCheckbox = element.getAttribute('type') === 'checkbox';
+    return isCheckbox ? element.checked : element.value;
+}
+
+/**
+ * Shows each element of `form` with `data-show-when` while its rule passes,
+ * starting now:
+ *
+ * - `id`: the field is ticked, or has a value
+ * - `!id`: it isn't
+ * - `id=a|b`: its value is one of these
+ *
+ * A row inside a hidden row stays hidden, so nested rules all have to pass.
+ */
+export function bindShowWhen(form: ParentNode): void {
+    form.querySelectorAll<HTMLElement>('[data-show-when]').forEach((row) => {
+        const rule = row.dataset.showWhen as string;
+        const [name, values] = rule.replace(/^!/, '').split('=');
+        const negated = rule.startsWith('!');
+        const field = form.querySelector<HTMLInputElement>(`#${name}`);
+        // The e2e round-trip check fails on a rule that names no field
+        if (!field) return;
+
+        onFieldChange(
+            field,
+            () => {
+                const value = fieldValue(field);
+                const passes = values
+                    ? values.split('|').includes(String(value))
+                    : Boolean(value);
+                // Unlike `hidden`, this also wins from a row's own `display` rule
+                $(row).toggle(passes !== negated);
+            },
+            { immediate: true },
+        );
+    });
+}
+
 /**
  * Shows the rows that match the selector `rows` while `test` passes for the
  * field's value, starting now. A checkbox's value is whether it is checked.
@@ -39,11 +80,8 @@ export function showRowsWhen(
     onFieldChange(
         field,
         (element: HTMLInputElement) => {
-            // The attribute, as a lib checkbox has it on its host element
-            const isCheckbox = element.getAttribute('type') === 'checkbox';
-            const value = isCheckbox ? element.checked : element.value;
             // Unlike `hidden`, this also wins from a row's own `display` rule
-            $(rows).toggle(test(value));
+            $(rows).toggle(test(fieldValue(element)));
         },
         { immediate: true },
     );

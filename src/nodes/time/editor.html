@@ -66,7 +66,11 @@
     id="node-input-repeatDaily"
     data-i18n="[label]ha-time.label.repeat_daily"
 ></ha-ws-checkbox>
-<div id="days-of-the-week" class="ha-checkbox-group">
+<div
+    id="days-of-the-week"
+    class="ha-checkbox-group"
+    data-show-when="node-input-repeatDaily"
+>
     <ha-ws-checkbox
         type="checkbox"
         id="node-input-sunday"

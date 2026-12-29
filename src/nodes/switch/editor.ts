@@ -10,7 +10,6 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { showRowsWhen } from '../../editor/node-red/fields';
 import {
     getOutputProperties,
     setOutputProperties,
@@ -81,12 +80,6 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
         setOutputProperties('switch-outputs', this.outputProperties, [
             'entityState',
         ]);
-
-        showRowsWhen(
-            '#ha-custom-ouputs',
-            '#node-input-outputOnStateChange',
-            (checked) => checked === true,
-        );
 
         insertSocialBar('switch');
     },

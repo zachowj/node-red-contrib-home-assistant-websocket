@@ -18,13 +18,13 @@
             ></ha-ws-checkbox>
 
             <ha-ws-checkbox
-                class="addon"
+                data-show-when="node-config-input-addon"
                 type="checkbox"
                 id="node-config-input-connectionDelay"
                 data-i18n="[label]config-server.label.delay_connection_attempts"
             ></ha-ws-checkbox>
 
-            <div id="server-info">
+            <div id="server-info" data-show-when="!node-config-input-addon">
                 <div class="form-row ha-full-width">
                     <label
                         for="node-config-input-host"
@@ -56,6 +56,7 @@
 
             <ha-ws-number-field
                 id="node-config-input-heartbeatInterval"
+                data-show-when="node-config-input-heartbeat"
                 min="10"
                 data-i18n="[label]config-server.label.heartbeat_interval;[unit]config-server.label.seconds"
             ></ha-ws-number-field>

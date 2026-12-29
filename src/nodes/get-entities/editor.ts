@@ -15,7 +15,6 @@ import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { showRowsWhen } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputType } from './const';
 import { setupRules } from './editor/rules';
@@ -93,19 +92,6 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         ha.setup(this);
         const rules = element<NREditableList<Rule>>('conditions-list');
         setupRules(rules, this.rules);
-
-        const showForOutputTypes = (row: string, ...types: OutputType[]) =>
-            showRowsWhen(row, '#node-input-outputType', (type) =>
-                types.includes(type as OutputType),
-            );
-        showForOutputTypes('#node-input-outputEmptyResults', OutputType.Array);
-        showForOutputTypes(
-            '#output_location',
-            OutputType.Array,
-            OutputType.Count,
-            OutputType.Random,
-        );
-        showForOutputTypes('#node-input-outputResultsCount', OutputType.Random);
 
         insertSocialBar('get-entities');
     },

@@ -42,17 +42,20 @@
 <ha-ws-checkbox
     type="checkbox"
     id="node-input-outputEmptyResults"
+    data-show-when="node-input-outputType=array"
     data-i18n="[label]ha-get-entities.label.send_empty_results"
 ></ha-ws-checkbox>
 
 <ha-ws-number-field
     id="node-input-outputResultsCount"
+    data-show-when="node-input-outputType=random"
     min="1"
     data-i18n="[label]ha-get-entities.label.max_results"
 ></ha-ws-number-field>
 
 <ha-ws-compound-field
     id="output_location"
+    data-show-when="node-input-outputType=array|count|random"
     data-i18n="[label]home-assistant.common.output_location"
 >
     <ha-ws-typed-input

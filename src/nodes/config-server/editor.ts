@@ -18,7 +18,7 @@ import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
 import { i18n, i18nPlain } from '../../editor/i18n';
-import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
+import { onFieldChange } from '../../editor/node-red/fields';
 import { adminGet } from '../../editor/node-red/requests';
 import { notifyText } from '../../editor/notify';
 import { formatDate } from '../../helpers/date';
@@ -129,18 +129,6 @@ const ConfigServerEditor: EditorNodeDef<
         if (addonBaseUrls.includes(hostInput.value)) {
             element<HTMLInputElement>('node-config-input-addon').checked = true;
         }
-
-        showRowsWhen(
-            '#server-info',
-            '#node-config-input-addon',
-            (addon) => !addon,
-        );
-        showRowsWhen('.addon', '#node-config-input-addon', Boolean);
-        showRowsWhen(
-            '#node-config-input-heartbeatInterval',
-            '#node-config-input-heartbeat',
-            Boolean,
-        );
 
         const timeFormats = element(
             'node-config-input-statusTimeFormat',

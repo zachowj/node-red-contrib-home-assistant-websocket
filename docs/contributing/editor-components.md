@@ -185,26 +185,40 @@ import "@ha-websocket/editor-components/components/FormRow/NRTextField";
   Playwright's `fill` doesn't fire `change`, so `blur()` before looking for the
   invalid mark.
 
+### Showing and hiding rows
+
+A row that shows only for some values of another field says so in
+`editor.html`, and needs no code. `ha.setup` applies the rules.
+
+```html
+<ha-ws-text-field
+  id="node-input-path"
+  data-show-when="node-input-protocol=http"
+></ha-ws-text-field>
+```
+
+| Rule      | Shows the element while the field |
+| --------- | --------------------------------- |
+| `id`      | is ticked, or has a value         |
+| `!id`     | is unticked, or empty             |
+| `id=a\|b` | has one of these values           |
+
+- Any element takes it, also a `<div>` around several rows. A row inside a
+  hidden one stays hidden, so nested rules all have to pass.
+- The id is that of a field in the same dialog. The e2e round-trip check fails
+  on an id that doesn't exist.
+- `showRowsWhen(rows, field, test)`, from `src/editor/node-red/`, is for a rule
+  that shared editor code applies.
+
 ### Field changes and requests
 
 Editor code uses jQuery only in `src/editor/node-red/`, and ESLint enforces it.
 Elsewhere use the DOM. Use that folder's functions for what the DOM can't do:
 
-- `showRowsWhen(rows, field, test)` shows rows while `test` passes for the
-  field's value, or for its checked state if it is a checkbox. It works on plain
-  rows and lib rows.
 - `onFieldChange(field, handler)` is for any other handler on a field Node-RED
   fills. Node-RED announces its own changes only through jQuery, so
   `addEventListener('change')` misses them.
 - `adminGet`, `adminGetText` and `adminPost` make requests to the admin API.
-
-```ts
-showRowsWhen(
-  "#ha-custom-ouputs",
-  "#node-input-outputOnStateChange",
-  (checked) => checked === true,
-);
-```
 
 ### Dialogs
 

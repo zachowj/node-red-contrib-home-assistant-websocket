@@ -48,20 +48,20 @@
 
 <ha-ws-text-field
     id="node-input-relativeTime"
-    class="relative_row"
+    data-show-when="node-input-useRelativeTime"
     data-i18n="[label]api-get-history.label.in_the_last;[placeholder]api-get-history.placeholder.relative_time"
 ></ha-ws-text-field>
 
 <ha-ws-text-field
     id="node-input-startDate"
-    class="date_row"
+    data-show-when="!node-input-useRelativeTime"
     type="datetime-local"
     data-i18n="[label]api-get-history.label.start_date"
 ></ha-ws-text-field>
 
 <ha-ws-text-field
     id="node-input-endDate"
-    class="date_row"
+    data-show-when="!node-input-useRelativeTime"
     type="datetime-local"
     data-i18n="[label]api-get-history.label.end_date"
 ></ha-ws-text-field>
@@ -88,7 +88,7 @@
 
 <ha-ws-compound-field
     id="get-history-output-location"
-    class="output-option"
+    data-show-when="node-input-outputType=array"
     data-i18n="[label]home-assistant.common.output_location"
 >
     <ha-ws-typed-input
