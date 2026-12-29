@@ -14,6 +14,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
 import { ICON_STYLES, isSvgIcon, renderIcon } from '../../utils/icons.js';
+import { titleWhenCut } from '../../utils/title-when-cut.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
 import type { NRListbox, OptionSelectDetail } from '../NRListbox/NRListbox.js';
@@ -258,8 +259,11 @@ export class NRSelect extends ValueElementMixin(LitElement) {
         const item = this._selected;
         // only an SVG icon can stand in for the label
         if (!item || !isSvgIcon(item.icon)) {
-            return html`<span class="value text"
-                >${item?.label ?? this.value}</span
+            const text = item?.label ?? this.value;
+            return html`<span
+                class="value text"
+                @pointerenter=${titleWhenCut(text)}
+                >${text}</span
             >`;
         }
         return html`<span class="value"

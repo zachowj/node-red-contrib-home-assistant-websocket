@@ -7,6 +7,7 @@ import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { titleWhenCut } from '../../utils/title-when-cut.js';
 import { t } from '../../utils/translate.js';
 import { ValueElementMixin } from '../../utils/value-element.js';
 import type { AnchoredPopover } from '../AnchoredPopover/AnchoredPopover.js';
@@ -378,6 +379,7 @@ export class NRCombobox extends ValueElementMixin(LitElement) {
                 @keydown=${this._onKeydown}
                 @click=${() => this._show()}
                 @blur=${() => this._commit()}
+                @pointerenter=${titleWhenCut(this._text)}
             />
             ${
                 this.chevron

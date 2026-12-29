@@ -20,6 +20,7 @@ import { hasMustacheTags } from '../../utils/mustache-tags.js';
 import { NR_TYPE_ICONS } from '../../utils/nr-type-icons.js';
 import type { EditorEditOptions, NRSettings } from '../../utils/red.js';
 import { getRed, setRedSettings } from '../../utils/red.js';
+import { titleOfCutContent, titleWhenCut } from '../../utils/title-when-cut.js';
 import { t } from '../../utils/translate.js';
 import { hasInputError, ValueElementMixin } from '../../utils/value-element.js';
 import type { NRSelectItem } from '../NRSelect/NRSelect.js';
@@ -1404,6 +1405,9 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                 aria-required=${required ? 'true' : nothing}
                 ?disabled=${this.disabled}
                 @input=${this._handleInputChange}
+                @pointerenter=${titleWhenCut(
+                    type?.inputType === 'password' ? '' : text,
+                )}
             />
         </div>`;
     }
@@ -1556,7 +1560,7 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
                         ? this._renderOptions(options, invalid, required)
                         : ''
                 }
-                ${showValueLabel ? html`<div class="value-label-container" id="value-label"></div>` : ''}
+                ${showValueLabel ? html`<div class="value-label-container" id="value-label" @pointerenter=${titleOfCutContent}></div>` : ''}
                 ${isCred && !credMasked ? this._renderCredButtons() : ''}
                 ${
                     type?.expand
