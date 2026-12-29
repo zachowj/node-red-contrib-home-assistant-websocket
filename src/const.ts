@@ -58,13 +58,6 @@ export enum EntityType {
     Time = 'time',
 }
 
-export enum EntityFilterType {
-    Exact = 'exact',
-    List = 'list',
-    Regex = 'regex',
-    Substring = 'substring',
-}
-
 export enum ValueIntegrationMode {
     Get = 'get',
     Set = 'set',

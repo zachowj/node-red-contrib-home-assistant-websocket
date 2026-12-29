@@ -62,6 +62,8 @@ If the received message has this property set to any value, the node stops waiti
 
 - Type: `object`
 
+The properties in the examples below override the node's configuration. `payload.entity_id`, `payload.entityId` and `payload.entityIdFilterType` are not supported: a message that has one is rejected with an error. This includes a `payload` that is an entity state object, as it has `entity_id`, so change or delete it before this node, or turn on Block input overrides.
+
 ### Example
 
 ### Full Payload
