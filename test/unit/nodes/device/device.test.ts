@@ -331,6 +331,29 @@ describe('Device action typed values', () => {
         });
     });
 
+    it('sends a time period as a dictionary of its unit', async () => {
+        const period = (name: string, unit?: TimeUnit) => ({
+            name,
+            type: DeviceCapabilityType.PositiveTimePeriod,
+            value: 3,
+            unit,
+        });
+        const { run, websocket } = await sendAction([
+            period('for', TimeUnit.Minutes),
+            period('delay'),
+        ]);
+
+        await run();
+
+        expect(websocket.send).toHaveBeenCalledWith({
+            type: 'nodered/device/action',
+            action: expect.objectContaining({
+                for: { minutes: 3 },
+                delay: { seconds: 3 },
+            }),
+        });
+    });
+
     it.each([
         [NUMBER, 'msg', 'missing', 'ha-device.error.field_no_value'],
         [Text, 'msg', 'missing', 'ha-device.error.field_no_value'],

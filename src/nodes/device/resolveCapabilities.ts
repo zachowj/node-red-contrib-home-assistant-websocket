@@ -1,6 +1,6 @@
 import InputError from '../../common/errors/InputError';
 import TypedInputService from '../../common/services/TypedInputService';
-import { DeviceCapabilityType, TypedInputTypes } from '../../const';
+import { DeviceCapabilityType, TimeUnit, TypedInputTypes } from '../../const';
 import { HassDeviceCapability } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
 import { FIXED_VALUE } from '../action/shared';
@@ -38,12 +38,21 @@ const KINDS: Partial<Record<DeviceCapabilityType, Kind>> = {
     [DeviceCapabilityType.Text]: text,
 };
 
+/** A stored value as Home Assistant takes it. */
+export function fixedValue({ type, value, unit }: HassDeviceCapability) {
+    // the form stores a period as an amount and its unit
+    return type === DeviceCapabilityType.PositiveTimePeriod
+        ? { [unit || TimeUnit.Seconds]: value }
+        : value;
+}
+
 async function resolveCapability(
-    { name, type, value, valueType }: HassDeviceCapability,
+    capability: HassDeviceCapability,
     typedInputService: TypedInputService,
     message: NodeMessage,
 ) {
-    if (!valueType || valueType === FIXED_VALUE) return value;
+    const { name, type, value, valueType } = capability;
+    if (!valueType || valueType === FIXED_VALUE) return fixedValue(capability);
 
     let read: unknown;
     try {
