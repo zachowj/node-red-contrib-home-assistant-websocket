@@ -263,6 +263,28 @@
       "tag": "Tag",
       "refresh": "Actualiser",
       "refreshTitle": "actualiser la liste des tags"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "ajouter une pièce",
+        "device_registry": "ajouter un appareil",
+        "floor_registry": "ajouter un étage",
+        "label_registry": "ajouter une étiquette",
+        "state_object": "ajouter une entité"
+      },
+      "property": {
+        "area_registry": "Propriété de pièce",
+        "device_registry": "Propriété d'appareil",
+        "floor_registry": "Propriété d'étage",
+        "label_registry": "Propriété d'étiquette",
+        "state_object": "Propriété d'entité"
+      },
+      "operator": {
+        "doesNotContain": "ne contient pas",
+        "inGroup": "dans le groupe",
+        "isNotNull": "n'est pas nul",
+        "isNull": "est nul"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "nombre",
         "random": "aléatoire"
       },
-      "send_empty_results": "Envoyer les résultats vides",
-      "add_rule": {
-        "area_registry": "ajouter une pièce",
-        "device_registry": "ajouter un appareil",
-        "floor_registry": "ajouter un étage",
-        "label_registry": "ajouter une étiquette",
-        "state_object": "ajouter une entité"
-      },
-      "property": {
-        "area_registry": "Propriété de pièce",
-        "device_registry": "Propriété d'appareil",
-        "floor_registry": "Propriété d'étage",
-        "label_registry": "Propriété d'étiquette",
-        "state_object": "Propriété d'entité"
-      },
-      "operator": {
-        "does_not_contain": "ne contient pas",
-        "in_group": "dans le groupe",
-        "is_not_null": "n'est pas nul",
-        "is_null": "est nul"
-      }
+      "send_empty_results": "Envoyer les résultats vides"
     },
     "node": {
       "name": "obtenir des entités"

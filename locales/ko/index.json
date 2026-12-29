@@ -263,6 +263,28 @@
       "tag": "태그",
       "refresh": "새로 고침",
       "refreshTitle": "태그 목록 새로 고침"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "영역 추가",
+        "device_registry": "기기 추가",
+        "floor_registry": "층 추가",
+        "label_registry": "라벨 추가",
+        "state_object": "구성요소 추가"
+      },
+      "property": {
+        "area_registry": "영역 속성",
+        "device_registry": "기기 속성",
+        "floor_registry": "층 속성",
+        "label_registry": "라벨 속성",
+        "state_object": "구성요소 속성"
+      },
+      "operator": {
+        "doesNotContain": "포함하지 않음",
+        "inGroup": "그룹에 속함",
+        "isNotNull": "null이 아님",
+        "isNull": "null임"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "개수",
         "random": "무작위"
       },
-      "send_empty_results": "빈 결과도 보내기",
-      "add_rule": {
-        "area_registry": "영역 추가",
-        "device_registry": "기기 추가",
-        "floor_registry": "층 추가",
-        "label_registry": "라벨 추가",
-        "state_object": "구성요소 추가"
-      },
-      "property": {
-        "area_registry": "영역 속성",
-        "device_registry": "기기 속성",
-        "floor_registry": "층 속성",
-        "label_registry": "라벨 속성",
-        "state_object": "구성요소 속성"
-      },
-      "operator": {
-        "does_not_contain": "포함하지 않음",
-        "in_group": "그룹에 속함",
-        "is_not_null": "null이 아님",
-        "is_null": "null임"
-      }
+      "send_empty_results": "빈 결과도 보내기"
     },
     "node": {
       "name": "구성요소 가져오기"

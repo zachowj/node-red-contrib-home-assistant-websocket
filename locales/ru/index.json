@@ -263,6 +263,28 @@
       "tag": "Тег",
       "refresh": "Обновить",
       "refreshTitle": "обновить список тегов"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "добавить пространство",
+        "device_registry": "добавить устройство",
+        "floor_registry": "добавить этаж",
+        "label_registry": "добавить метку",
+        "state_object": "добавить объект"
+      },
+      "property": {
+        "area_registry": "Свойство пространства",
+        "device_registry": "Свойство устройства",
+        "floor_registry": "Свойство этажа",
+        "label_registry": "Свойство метки",
+        "state_object": "Свойство объекта"
+      },
+      "operator": {
+        "doesNotContain": "не содержит",
+        "inGroup": "в группе",
+        "isNotNull": "не равно null",
+        "isNull": "равно null"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "количество",
         "random": "случайные"
       },
-      "send_empty_results": "Отправлять пустые результаты",
-      "add_rule": {
-        "area_registry": "добавить пространство",
-        "device_registry": "добавить устройство",
-        "floor_registry": "добавить этаж",
-        "label_registry": "добавить метку",
-        "state_object": "добавить объект"
-      },
-      "property": {
-        "area_registry": "Свойство пространства",
-        "device_registry": "Свойство устройства",
-        "floor_registry": "Свойство этажа",
-        "label_registry": "Свойство метки",
-        "state_object": "Свойство объекта"
-      },
-      "operator": {
-        "does_not_contain": "не содержит",
-        "in_group": "в группе",
-        "is_not_null": "не равно null",
-        "is_null": "равно null"
-      }
+      "send_empty_results": "Отправлять пустые результаты"
     },
     "node": {
       "name": "получить объекты"

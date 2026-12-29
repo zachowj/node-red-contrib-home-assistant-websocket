@@ -263,6 +263,28 @@
       "tag": "Etiqueta NFC",
       "refresh": "Actualizar",
       "refreshTitle": "actualizar la lista de etiquetas NFC"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "añadir área",
+        "device_registry": "añadir dispositivo",
+        "floor_registry": "añadir planta",
+        "label_registry": "añadir etiqueta",
+        "state_object": "añadir entidad"
+      },
+      "property": {
+        "area_registry": "Propiedad de área",
+        "device_registry": "Propiedad de dispositivo",
+        "floor_registry": "Propiedad de planta",
+        "label_registry": "Propiedad de etiqueta",
+        "state_object": "Propiedad de entidad"
+      },
+      "operator": {
+        "doesNotContain": "no contiene",
+        "inGroup": "en el grupo",
+        "isNotNull": "es no nulo",
+        "isNull": "es nulo"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "recuento",
         "random": "aleatorio"
       },
-      "send_empty_results": "Enviar resultados vacíos",
-      "add_rule": {
-        "area_registry": "añadir área",
-        "device_registry": "añadir dispositivo",
-        "floor_registry": "añadir planta",
-        "label_registry": "añadir etiqueta",
-        "state_object": "añadir entidad"
-      },
-      "property": {
-        "area_registry": "Propiedad de área",
-        "device_registry": "Propiedad de dispositivo",
-        "floor_registry": "Propiedad de planta",
-        "label_registry": "Propiedad de etiqueta",
-        "state_object": "Propiedad de entidad"
-      },
-      "operator": {
-        "does_not_contain": "no contiene",
-        "in_group": "en el grupo",
-        "is_not_null": "es no nulo",
-        "is_null": "es nulo"
-      }
+      "send_empty_results": "Enviar resultados vacíos"
     },
     "node": {
       "name": "obtener entidades"

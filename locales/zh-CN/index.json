@@ -263,6 +263,28 @@
       "tag": "标签",
       "refresh": "刷新",
       "refreshTitle": "刷新标签列表"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "添加区域",
+        "device_registry": "添加设备",
+        "floor_registry": "添加楼层",
+        "label_registry": "添加标签",
+        "state_object": "添加实体"
+      },
+      "property": {
+        "area_registry": "区域属性",
+        "device_registry": "设备属性",
+        "floor_registry": "楼层属性",
+        "label_registry": "标签属性",
+        "state_object": "实体属性"
+      },
+      "operator": {
+        "doesNotContain": "不包含",
+        "inGroup": "在组中",
+        "isNotNull": "非空",
+        "isNull": "为空"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "计数",
         "random": "随机"
       },
-      "send_empty_results": "发送空结果",
-      "add_rule": {
-        "area_registry": "添加区域",
-        "device_registry": "添加设备",
-        "floor_registry": "添加楼层",
-        "label_registry": "添加标签",
-        "state_object": "添加实体"
-      },
-      "property": {
-        "area_registry": "区域属性",
-        "device_registry": "设备属性",
-        "floor_registry": "楼层属性",
-        "label_registry": "标签属性",
-        "state_object": "实体属性"
-      },
-      "operator": {
-        "does_not_contain": "不包含",
-        "in_group": "在组中",
-        "is_not_null": "非空",
-        "is_null": "为空"
-      }
+      "send_empty_results": "发送空结果"
     },
     "node": {
       "name": "获取实体"

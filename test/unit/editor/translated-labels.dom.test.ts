@@ -1,12 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// the package's own Lit, which the root has no dependency on
-import {
-    render,
-    type TemplateResult,
-} from '../../../packages/editor-components/node_modules/lit';
-
 // Labels that reach the screen through a variable, which the hardcoded text
 // check doesn't follow
 
@@ -44,40 +38,6 @@ describe('output value types', () => {
             't(home-assistant.label.output_value.device_id)',
             // the name of the config object
             'config.',
-        ]);
-    });
-});
-
-describe('get entities rule operators', () => {
-    it('are labelled from the locale files', async () => {
-        const { setupRules } =
-            await import('../../../src/nodes/get-entities/editor/rules');
-        const rule = {
-            condition: 'device_registry',
-            property: 'name',
-            logic: 'is',
-            value: '',
-            valueType: 'str',
-        };
-        const list = { value: [] as (typeof rule)[] } as any;
-        setupRules(list, [rule] as any, () => '');
-        const row: TemplateResult = list.renderItem(rule, 0, vi.fn());
-        render(row, document.body);
-
-        const [, operator] = document.querySelectorAll<any>('ha-ws-select');
-
-        expect(
-            operator.items.map((item: { label: string }) => item.label),
-        ).toEqual([
-            '==',
-            '!=',
-            't(editor-components.common.comparator.contains)',
-            't(ha-get-entities.label.operator.does_not_contain)',
-            't(editor-components.common.comparator.in)',
-            't(editor-components.common.comparator.not_in)',
-            't(editor-components.common.comparator.starts_with)',
-            't(ha-get-entities.label.operator.is_null)',
-            't(ha-get-entities.label.operator.is_not_null)',
         ]);
     });
 });

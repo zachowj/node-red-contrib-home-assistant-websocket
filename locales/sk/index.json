@@ -263,6 +263,28 @@
       "tag": "Značka",
       "refresh": "Obnoviť",
       "refreshTitle": "obnoviť zoznam značiek"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "pridať oblasť",
+        "device_registry": "pridať zariadenie",
+        "floor_registry": "pridať poschodie",
+        "label_registry": "pridať štítok",
+        "state_object": "pridať entitu"
+      },
+      "property": {
+        "area_registry": "Vlastnosť oblasti",
+        "device_registry": "Vlastnosť zariadenia",
+        "floor_registry": "Vlastnosť poschodia",
+        "label_registry": "Vlastnosť štítku",
+        "state_object": "Vlastnosť entity"
+      },
+      "operator": {
+        "doesNotContain": "neobsahuje",
+        "inGroup": "v skupine",
+        "isNotNull": "nie je null",
+        "isNull": "je null"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "počet",
         "random": "náhodný"
       },
-      "send_empty_results": "Odoslať prázdne výsledky",
-      "add_rule": {
-        "area_registry": "pridať oblasť",
-        "device_registry": "pridať zariadenie",
-        "floor_registry": "pridať poschodie",
-        "label_registry": "pridať štítok",
-        "state_object": "pridať entitu"
-      },
-      "property": {
-        "area_registry": "Vlastnosť oblasti",
-        "device_registry": "Vlastnosť zariadenia",
-        "floor_registry": "Vlastnosť poschodia",
-        "label_registry": "Vlastnosť štítku",
-        "state_object": "Vlastnosť entity"
-      },
-      "operator": {
-        "does_not_contain": "neobsahuje",
-        "in_group": "v skupine",
-        "is_not_null": "nie je null",
-        "is_null": "je null"
-      }
+      "send_empty_results": "Odoslať prázdne výsledky"
     },
     "node": {
       "name": "získať entity"

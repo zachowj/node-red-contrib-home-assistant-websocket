@@ -339,6 +339,7 @@ In an e2e test, find it with `libDialog(page, title)`.
   so wires stay with their output.
 - Home Assistant tags are `<ha-ws-tag-list>`, with its refresh button and "no
   tags found" alert. Set `allValue` to the value that means every tag.
+- get-entities' rules are `<ha-ws-rule-list>`, with its own add buttons.
 - Any other list is `<ha-ws-editable-list>`. Write its `renderItem` with `html`
   from `@ha-websocket/editor-components/template`, and call `requestUpdate()` on
   the list when something else it reads changes.

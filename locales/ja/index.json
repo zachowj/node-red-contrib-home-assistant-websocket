@@ -263,6 +263,28 @@
       "tag": "タグ",
       "refresh": "更新",
       "refreshTitle": "タグの一覧を更新"
+    },
+    "ruleList": {
+      "addRule": {
+        "area_registry": "エリアを追加",
+        "device_registry": "デバイスを追加",
+        "floor_registry": "フロアを追加",
+        "label_registry": "ラベルを追加",
+        "state_object": "エンティティを追加"
+      },
+      "property": {
+        "area_registry": "エリアのプロパティ",
+        "device_registry": "デバイスのプロパティ",
+        "floor_registry": "フロアのプロパティ",
+        "label_registry": "ラベルのプロパティ",
+        "state_object": "エンティティのプロパティ"
+      },
+      "operator": {
+        "doesNotContain": "要素に含まない",
+        "inGroup": "グループ内",
+        "isNotNull": "nullでない",
+        "isNull": "nullである"
+      }
     }
   },
   "home-assistant": {
@@ -966,27 +988,7 @@
         "count": "件数",
         "random": "ランダム"
       },
-      "send_empty_results": "空の結果も送信",
-      "add_rule": {
-        "area_registry": "エリアを追加",
-        "device_registry": "デバイスを追加",
-        "floor_registry": "フロアを追加",
-        "label_registry": "ラベルを追加",
-        "state_object": "エンティティを追加"
-      },
-      "property": {
-        "area_registry": "エリアのプロパティ",
-        "device_registry": "デバイスのプロパティ",
-        "floor_registry": "フロアのプロパティ",
-        "label_registry": "ラベルのプロパティ",
-        "state_object": "エンティティのプロパティ"
-      },
-      "operator": {
-        "does_not_contain": "要素に含まない",
-        "in_group": "グループ内",
-        "is_not_null": "nullでない",
-        "is_null": "nullである"
-      }
+      "send_empty_results": "空の結果も送信"
     },
     "node": {
       "name": "エンティティ取得"

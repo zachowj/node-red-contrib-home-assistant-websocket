@@ -171,3 +171,41 @@ test('get entities shows the rows of each output type', async ({ editor }) => {
         }
     }
 });
+
+test('get entities saves the rules left after one is removed', async ({
+    editor,
+}) => {
+    await receiveData(editor);
+    await openNode(editor, 'get-entities-registries');
+    const list = editor.locator('#conditions-list');
+    await list.getByRole('button', { name: 'Remove' }).nth(1).click();
+    await done(editor);
+    const { rules } = await exportNode(editor, 'get-entities-registries');
+    expect(rules.map((rule: { condition: string }) => rule.condition)).toEqual([
+        'device_registry',
+        'floor_registry',
+        'label_registry',
+    ]);
+});
+
+test('get entities requires a whole result count only for random output', async ({
+    editor,
+}) => {
+    await receiveData(editor);
+    await openNode(editor, 'get-entities-default');
+    const count = editor.locator('#node-input-outputResultsCount');
+    await pickOption(editor, '#node-input-outputType', 'random');
+    await count.locator('input').fill('1.5');
+    await count.locator('input').press('Tab');
+    await expect(count).toHaveClass(/input-error/);
+    await pickOption(editor, '#node-input-outputType', 'array');
+    await expect(count).not.toHaveClass(/input-error/);
+    await pickOption(editor, '#node-input-outputType', 'random');
+    await expect(count).toHaveClass(/input-error/);
+    await done(editor);
+    expect(
+        await editor.evaluate(
+            () => (RED.nodes.node('get-entities-default') as any).valid,
+        ),
+    ).toBe(false);
+});
