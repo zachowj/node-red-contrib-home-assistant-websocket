@@ -189,4 +189,75 @@ describe('ha-ws-rule-list', () => {
             )[0].serverId,
         ).toBe('server-1');
     });
+
+    const enter = async (list: HaRuleList, tag: string, value: string) => {
+        controls(list, tag)[0].dispatchEvent(
+            new CustomEvent('value-changed', { detail: { value } }),
+        );
+        await list.updateComplete;
+    };
+
+    it('takes the property the user types for an entity', async () => {
+        const { list } = await mount([rule()]);
+
+        await enter(list, 'ha-ws-property-combobox', 'state');
+
+        expect(list.value[0].property).toBe('state');
+    });
+
+    it('takes the property the user picks from a registry', async () => {
+        const { list } = await mount([
+            rule({ condition: 'area_registry' as Rule['condition'] }),
+        ]);
+        expect(typedInput(list).types?.[0]).toBe('str');
+
+        await enter(list, 'ha-ws-select', 'area_id');
+
+        expect(list.value[0].property).toBe('area_id');
+    });
+
+    it('takes no property typed under JSONata', async () => {
+        const { list, changes } = await mount([
+            rule({ logic: 'jsonata', property: '' }),
+        ]);
+
+        await enter(list, 'ha-ws-property-combobox', 'state');
+
+        expect(list.value[0].property).toBe('');
+        expect(changes).toEqual([]);
+    });
+
+    it('offers no property for a condition of no known kind', async () => {
+        const { list } = await mount([
+            rule({ condition: 'mystery' as Rule['condition'] }),
+        ]);
+
+        expect(controls<NRSelect>(list, 'ha-ws-select')[0].items).toEqual([]);
+    });
+
+    it('ignores a late edit from a removed row', async () => {
+        const { list, changes } = await mount([rule()]);
+        const [property] = controls(list, 'ha-ws-property-combobox');
+        controls<HTMLButtonElement>(list, '.remove')[0].click();
+        await list.updateComplete;
+
+        property.dispatchEvent(
+            new CustomEvent('value-changed', { detail: { value: 'state' } }),
+        );
+
+        expect(list.value).toEqual([]);
+        expect(changes).toHaveLength(1);
+    });
+
+    it.each(['includes', 'does_not_include', 'starts_with', 'in_group'])(
+        'offers no number, boolean or regex to match with %s',
+        async (logic) => {
+            const { list } = await mount([rule({ logic })]);
+
+            const types = typedInput(list).types;
+            expect(types?.[0]).toBe('str');
+            for (const type of ['num', 'bool', 're'])
+                expect(types).not.toContain(type);
+        },
+    );
 });

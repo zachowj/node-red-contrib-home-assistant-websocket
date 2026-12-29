@@ -130,4 +130,105 @@ describe('ha-ws-custom-output-list', () => {
 
         expect(list.portMap).toEqual({ 0: 0, 1: 1, 2: 2 });
     });
+
+    const controls = <T extends HTMLElement>(
+        rows: NREditableList,
+        selector: string,
+    ) => [...rows.shadowRoot!.querySelectorAll<T>(selector)];
+
+    async function enter(
+        rows: NREditableList,
+        control: HTMLElement,
+        detail: Record<string, unknown>,
+    ) {
+        control.dispatchEvent(new CustomEvent('value-changed', { detail }));
+        await rows.updateComplete;
+    }
+
+    it('keeps what the user enters in a row', async () => {
+        const { list, rows } = await mount([output('a')]);
+        const selects = () => controls(rows, 'ha-ws-select');
+        const inputs = () => controls(rows, 'ha-ws-typed-input');
+
+        await enter(rows, selects()[0], { value: 'custom' });
+        await enter(rows, inputs()[0], { type: 'str', value: 'hi' });
+        await enter(rows, selects()[1], { value: 'property' });
+        await enter(rows, controls(rows, 'ha-ws-property-combobox')[0], {
+            value: 'attributes.friendly_name',
+        });
+        await enter(rows, selects()[2], { value: 'gt' });
+        await enter(rows, inputs()[1], { type: 'num', value: '3' });
+
+        expect(list.value).toEqual([
+            {
+                messageType: 'custom',
+                messageValue: 'hi',
+                messageValueType: 'str',
+                comparatorPropertyType: 'property',
+                comparatorPropertyValue: 'attributes.friendly_name',
+                comparatorType: 'gt',
+                comparatorValue: '3',
+                comparatorValueDataType: 'num',
+            },
+        ]);
+    });
+
+    it.each([
+        ['current_state', 'previous_state', ''],
+        ['current_state', 'property', ''],
+        ['property', 'current_state', ''],
+        ['property', 'always', ''],
+        ['property', 'property', 'attributes.id'],
+    ])('from %s to %s leaves the path %j', async (from, to, path) => {
+        const { list, rows } = await mount([
+            {
+                ...output('a'),
+                comparatorPropertyType: from,
+                comparatorPropertyValue: 'attributes.id',
+            } as CustomOutput,
+        ]);
+
+        await enter(rows, controls(rows, 'ha-ws-select')[1], {
+            value: to,
+        });
+
+        expect(list.value[0].comparatorPropertyValue).toBe(path);
+    });
+
+    it('ignores a late edit from a removed row', async () => {
+        const { list, rows, changes } = await mount([output('a')]);
+        const [messageType] = controls(rows, 'ha-ws-select');
+        await click(rows, '.remove');
+        await list.updateComplete;
+
+        await enter(rows, messageType, { value: 'custom' });
+
+        expect(list.value).toEqual([]);
+        expect(changes).toHaveLength(1);
+    });
+
+    it.each([
+        ['nothing', undefined],
+        ['text', 'abc'],
+    ])('shows no rows for a value of %s', async (_, value) => {
+        const { rows } = await mount(value as unknown as CustomOutput[]);
+
+        expect(controls(rows, '.row')).toEqual([]);
+    });
+
+    it('keeps a value set before the element is defined', async () => {
+        const list = document.createElement(
+            'ha-ws-custom-output-list-late',
+        ) as HaCustomOutputList;
+        const value = [output('a')];
+        list.value = value;
+        document.body.append(list);
+        const { HaCustomOutputList } = await import('./HaCustomOutputList.js');
+        customElements.define(
+            'ha-ws-custom-output-list-late',
+            class extends HaCustomOutputList {},
+        );
+
+        expect(list.value).toBe(value);
+    });
 });

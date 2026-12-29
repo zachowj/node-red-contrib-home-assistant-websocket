@@ -303,6 +303,15 @@ describe('ha-ws-device-form', () => {
         expect(el.value?.capabilities).toEqual([]);
     });
 
+    it('ignores events that belong to another device', async () => {
+        const fake = fakeSource();
+        fake.setDeviceEvents('s1', 'trigger', 'device2', triggers);
+        const { el } = await mount({ ...stored, device: 'device2' });
+
+        expect(options(el)).toEqual(['No triggers']);
+        expect(el.value).toBeUndefined();
+    });
+
     it("shows only the latest event's fields", async () => {
         const fake = fakeSource();
         const { el } = await mount();
@@ -398,5 +407,156 @@ describe('ha-ws-device-form', () => {
         expect(spinner(el).hidden).toBe(true);
         await vi.advanceTimersByTimeAsync(1);
         expect(spinner(el).hidden).toBe(false);
+    });
+
+    it('holds no device when the value is cleared', async () => {
+        fakeSource();
+        const { el } = await mount();
+
+        el.value = undefined;
+        await flush();
+
+        expect(select(el).disabled).toBe(true);
+        expect(el.value).toBeUndefined();
+    });
+
+    it('tells of actions that failed to load', async () => {
+        const fake = fakeSource();
+        vi.spyOn(fake.source, 'deviceEvents').mockRejectedValue(new Error());
+        await import('./HaDeviceForm.js');
+        const el = document.createElement('ha-ws-device-form');
+        const notified: string[] = [];
+        el.addEventListener('ha-ws-notify', (e) =>
+            notified.push(String(e.detail.message)),
+        );
+        el.type = 'action';
+        el.serverId = 's1';
+        el.value = stored;
+        document.body.append(el);
+        await flush();
+
+        expect(notified).toEqual([expect.stringMatching(/actions/)]);
+    });
+
+    it.each(['deviceEvents', 'translations'] as const)(
+        'drops the events whose %s arrive after the device was left',
+        async (method) => {
+            const fake = fakeSource();
+            const { el } = await mount({ device: '' });
+            const late = deferred<never>();
+            vi.spyOn(fake.source, method).mockReturnValueOnce(late.promise);
+
+            pickDevice(el, 'device1');
+            await flush();
+            pickDevice(el, '');
+            late.resolve((method === 'deviceEvents' ? triggers : {}) as never);
+            await flush();
+
+            expect(select(el).disabled).toBe(true);
+            expect(el.value).toBeUndefined();
+        },
+    );
+
+    it('leaves an entity it cannot name unknown', async () => {
+        const fake = fakeSource();
+        fake.set('s1', 'entityRegistry', []);
+        fake.setTranslations('s1', 'device_automation', {
+            'component.zha.device_automation.trigger_type.short':
+                'Press {entity_name}',
+        });
+        fake.setDeviceEvents('s1', 'trigger', 'device1', [
+            triggers[0],
+            { ...triggers[0], entity_id: 'gone' },
+        ]);
+        const { el } = await mount();
+
+        expect(options(el)).toEqual([
+            expect.stringMatching(/^Press <.+>$/),
+            expect.stringMatching(/^Press <.+>$/),
+        ]);
+    });
+
+    it.each([
+        [
+            'its registry name',
+            { name: 'Named' },
+            { friendly_name: 'x' },
+            'Named',
+        ],
+        ['its id, without a friendly name', {}, {}, 'light.desk lamp'],
+        ['nothing, for a null one', {}, { friendly_name: null }, ''],
+        ['its original name', { original_name: 'Orig' }, undefined, 'Orig'],
+        ['its id, without a state', {}, undefined, 'light.desk_lamp'],
+    ])('names an entity by %s', async (_, entry, attributes, name) => {
+        const fake = fakeSource();
+        const entityId = 'light.desk_lamp';
+        fake.set('s1', 'entityRegistry', [
+            { id: 'r1', entity_id: entityId, ...entry },
+        ]);
+        fake.set(
+            's1',
+            'entities',
+            attributes
+                ? {
+                      [entityId]: {
+                          entity_id: entityId,
+                          state: 'on',
+                          attributes: attributes as Record<string, unknown>,
+                      },
+                  }
+                : {},
+        );
+        fake.setTranslations('s1', 'device_automation', {
+            'component.zha.device_automation.trigger_type.short':
+                '[{entity_name}]',
+        });
+        fake.setDeviceEvents('s1', 'trigger', 'device1', [
+            { ...triggers[0], entity_id: 'r1' },
+        ]);
+        const { el } = await mount();
+
+        expect(options(el)).toEqual([`[${name}]`]);
+    });
+
+    it('tells of a name it could not fill in, and keeps the event', async () => {
+        const fake = fakeSource();
+        fake.setTranslations('s1', 'device_automation', {
+            'component.zha.device_automation.trigger_type.short':
+                'Press {entity_name}',
+        });
+        // without the registry the name can't be looked up
+        fake.setDeviceEvents('s1', 'trigger', 'device1', [
+            { ...triggers[0], entity_id: 'r1' },
+        ]);
+        const { el, notified } = await mount();
+
+        expect(options(el)).toEqual(['Press {entity_name}']);
+        expect(notified).toHaveLength(1);
+    });
+
+    it('does nothing on a change with no event to pick', async () => {
+        fakeSource();
+        const { el, changes } = await mount({ device: '' });
+
+        pickEvent(el, '0');
+        await flush();
+
+        expect(changes).toEqual([]);
+    });
+
+    it("keeps the event select's value-changed to itself", async () => {
+        fakeSource();
+        const { el } = await mount();
+        const stray = vi.fn();
+        el.addEventListener('value-changed', stray);
+
+        select(el).dispatchEvent(
+            new CustomEvent('value-changed', {
+                bubbles: true,
+                composed: true,
+            }),
+        );
+
+        expect(stray).not.toHaveBeenCalled();
     });
 });

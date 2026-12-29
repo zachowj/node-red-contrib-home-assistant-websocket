@@ -151,4 +151,44 @@ describe('ha-ws-action-import-dialog', () => {
         expect(message(el)).toBe('');
         expect(lines(el)).toEqual([]);
     });
+
+    it("lists keys and words Close without the node's labels", async () => {
+        const summary = importSummary({
+            targets: ['area_id'],
+            data: ['a'],
+            jsonata: true,
+        });
+        const { el } = await mount({
+            parse: () => ({ ok: true, call: { summary } }),
+            replaces: () => false,
+        });
+        el.labels = undefined;
+        await press(el);
+        expect(lines(el)).toEqual([
+            ['', 'area_id'],
+            ['', 'a'],
+            ['', 'actionImport.summary.jsonata_kept'],
+        ]);
+        expect(buttons(el)).toEqual(['']);
+    });
+
+    it('does nothing without rules to read the paste with', async () => {
+        const { el, applied } = await mount(importLogic());
+        el.logic = undefined;
+        await paste(el, 'effect');
+        await press(el);
+        expect(message(el)).toBe('');
+        expect(applied).not.toHaveBeenCalled();
+    });
+
+    it('drops the paste when opened again', async () => {
+        const { el } = await mount(importLogic());
+        await paste(el, 'bad');
+        await press(el);
+        await press(el, 'cancel');
+        el.open = true;
+        await el.updateComplete;
+        expect(part<HTMLTextAreaElement>(el, 'textarea').value).toBe('');
+        expect(message(el)).toBe('');
+    });
 });

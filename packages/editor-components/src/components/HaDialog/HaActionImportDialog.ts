@@ -188,7 +188,7 @@ export class HaActionImportDialog extends LitElement {
             this._apply(this._pending);
             return;
         }
-        const result = this.logic?.parse(this._textarea?.value ?? '');
+        const result = this.logic?.parse(this._textarea!.value);
         if (!result) return;
         this._reset();
         if (!result.ok) {

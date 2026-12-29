@@ -277,4 +277,207 @@ describe('ha-ws-action-form', () => {
         form.remove();
         expect(source.listenerCount('two', 'floors')).toBeLessThan(watched);
     });
+
+    it('renders empty and ignores its controls without rules', async () => {
+        const form = document.createElement('ha-ws-action-form');
+        const changes = vi.fn();
+        form.addEventListener('change', changes);
+        document.body.append(form);
+        await form.updateComplete;
+        expect(part(form, '#action-fields').hidden).toBe(true);
+
+        await pick(form, 'light.turn_on');
+        expect(form.value.action).toBe('');
+        expect(changes).not.toHaveBeenCalled();
+
+        part(form, '#action-fields').dispatchEvent(
+            new CustomEvent('change', { detail: { value: {} } }),
+        );
+        form.dispatchEvent(new CustomEvent('action-convert'));
+        expect(part(form, '.targets').hidden).toBe(true);
+    });
+
+    it('reads no Data or tags from a form without those controls', async () => {
+        const view = vi.fn(actionLogic().view);
+        const form = document.createElement('ha-ws-action-form');
+        form.logic = actionLogic({ view });
+        form.value = { action: '', targets: {}, fields: {} };
+        document.body.append(form);
+        await form.updateComplete;
+
+        expect(view).toHaveBeenLastCalledWith(
+            expect.objectContaining({
+                data: '',
+                dataType: '',
+                altTags: false,
+                services: {},
+            }),
+        );
+    });
+
+    it('holds no action once the picker is cleared', async () => {
+        const { form } = await mount();
+        part(form, '#ha-action').dispatchEvent(
+            new CustomEvent('value-changed', { detail: {} }),
+        );
+        expect(form.value.action).toBe('');
+    });
+
+    it.each([
+        ['#target-list', 'targets', { entity: ['light.porch'] }],
+        ['#action-fields', 'fields', { effect: { type: 'value', value: 1 } }],
+    ] as const)(
+        'takes what the user enters in %s, and says so once',
+        async (selector, key, value) => {
+            const { form, changes } = await mount();
+            const control = part(form, selector);
+            const stray = vi.fn();
+            form.addEventListener('value-changed', stray);
+
+            control.dispatchEvent(
+                new CustomEvent('value-changed', {
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+            control.dispatchEvent(
+                new CustomEvent('change', {
+                    detail: { value },
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+
+            expect(form.value[key]).toMatchObject(value);
+            expect(changes).toHaveBeenCalledExactlyOnceWith(form.value);
+            expect(stray).not.toHaveBeenCalled();
+        },
+    );
+
+    it('translates the field labels and description of its server', async () => {
+        source.setTranslations('one', 'services', { key: 'Hell' });
+        const answers: unknown[] = [];
+        let again: () => Promise<unknown> = async () => undefined;
+        const { form } = await mount({
+            logic: actionLogic({
+                createLabelLoader: (fetch) => ({
+                    load: (_schema, name, apply) => {
+                        again = () => fetch('services', [name.domain]);
+                        again().then((strings) => {
+                            answers.push(strings);
+                            apply({ brightness: 'Hell' } as never);
+                        });
+                    },
+                    cancel: () => {},
+                }),
+            }),
+        });
+        const fields = part<HTMLElement & { labels: unknown }>(
+            form,
+            '#action-fields',
+        );
+        await vi.waitFor(() =>
+            expect(fields.labels).toEqual({ brightness: 'Hell' }),
+        );
+        expect(answers).toEqual([{ key: 'Hell' }]);
+
+        // no source, no strings
+        setHaDataSource(undefined);
+        expect(await again()).toEqual({});
+    });
+
+    it('leaves Data and fields when the conversion is turned down', async () => {
+        const { form, changes, data } = await mount({
+            data: '{"brightness": 5}',
+            logic: actionLogic({ convert: () => ({ ok: false }) }),
+        });
+        convert(form).dispatchEvent(
+            new CustomEvent('action-convert', { bubbles: true }),
+        );
+        expect(data.value).toBe('{"brightness": 5}');
+        expect(changes).not.toHaveBeenCalled();
+    });
+
+    const importStep = async (
+        setup: Setup,
+        data: Record<string, unknown>,
+        jsonata: boolean,
+    ) => {
+        const parse = vi.fn(actionLogic().parse);
+        const replaces = vi.fn(() => true);
+        const mounted = await mount({
+            ...setup,
+            logic: actionLogic({ parse, replaces }),
+        });
+        part(mounted.form, '#ha-action-import').click();
+        const dialog = document.querySelector<HaActionImportDialog>(
+            'ha-ws-action-import-dialog',
+        )!;
+        const parsed = dialog.logic!.parse('light.turn_on');
+        const call = parsed.ok && {
+            ...parsed.call,
+            data,
+            summary: { ...parsed.call.summary, jsonata },
+        };
+        const apply = () =>
+            dialog.dispatchEvent(
+                new CustomEvent('action-import', { detail: { call } }),
+            );
+        return { ...mounted, dialog, parse, replaces, apply };
+    };
+
+    it.each([
+        ['payload', 'jsonata', true],
+        ['  ', 'jsonata', false],
+        [undefined, 'jsonata', false],
+        ['{}', 'json', false],
+    ])(
+        'says a paste must keep Data only for an expression (%j as %s)',
+        async (value, dataType, jsonata) => {
+            const { data, dialog, parse } = await importStep(
+                { dataType },
+                {},
+                false,
+            );
+            data.value = value as string;
+            dialog.logic!.parse('light.turn_on');
+            expect(parse).toHaveBeenLastCalledWith(
+                'light.turn_on',
+                expect.anything(),
+                { jsonata },
+            );
+        },
+    );
+
+    it('asks its rules whether an import replaces what it holds', async () => {
+        const { dialog, replaces } = await importStep(
+            { entity: ['light.porch'] },
+            {},
+            false,
+        );
+        expect(dialog.logic!.replaces()).toBe(true);
+        expect(replaces).toHaveBeenCalledWith(
+            expect.objectContaining({ action: 'light.turn_on' }),
+        );
+    });
+
+    it('keeps an expression in Data through an import', async () => {
+        const { data, apply } = await importStep(
+            { data: 'payload' },
+            { effect: 'x' },
+            true,
+        );
+        apply();
+        expect([data.type, data.value]).toEqual(['jsonata', 'payload']);
+    });
+
+    it('empties Data for an imported step without any', async () => {
+        const { data, apply } = await importStep(
+            { data: '{"a":1}', dataType: 'json' },
+            {},
+            false,
+        );
+        apply();
+        expect(data.value).toBe('');
+    });
 });

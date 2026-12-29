@@ -443,6 +443,16 @@ describe('ha-ws-entity-config-form options', () => {
         },
     );
 
+    it('gives a type without options of its own the shared ones', () => {
+        const shared = entityConfigOptions('mystery').map((o) => o.id);
+        expect(shared.length).toBeGreaterThan(0);
+        expect(
+            entityConfigOptions('sensor')
+                .map((o) => o.id)
+                .slice(0, shared.length),
+        ).toEqual(shared);
+    });
+
     it('has a row and a value per option, in order', async () => {
         const { el } = await mount('sensor', []);
         const ids = entityConfigOptions('sensor').map((o) => o.id);
@@ -460,6 +470,7 @@ describe('ha-ws-entity-config-form options', () => {
     });
 
     it('has no rows without a type', async () => {
+        expect(entityConfigOptions('')).toEqual([]);
         const { el } = await mount('', []);
         expect(el.value).toEqual([]);
         expect(el.shadowRoot!.querySelector('[data-field]')).toBeNull();

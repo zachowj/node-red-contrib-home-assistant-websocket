@@ -132,4 +132,82 @@ describe('ha-ws-state-constraint-list', () => {
             ).toBe('server-1');
         }
     });
+
+    const enter = async (
+        list: HaStateConstraintList,
+        tag: string,
+        detail: Record<string, unknown>,
+    ) => {
+        controls(list, tag)[0].dispatchEvent(
+            new CustomEvent('value-changed', { detail }),
+        );
+        await list.updateComplete;
+    };
+
+    it('keeps what the user enters in a row', async () => {
+        const { list } = await mount([stored]);
+
+        await enter(list, 'ha-ws-entity-selector', { value: 'sensor.b' });
+        await enter(list, 'ha-ws-property-combobox', {
+            value: 'attributes.id',
+        });
+        await enter(list, 'ha-ws-typed-input', { type: 'num', value: '3' });
+
+        expect(list.value[0]).toMatchObject({
+            targetValue: 'sensor.b',
+            propertyValue: 'attributes.id',
+            comparatorValueDatatype: 'num',
+            comparatorValue: '3',
+        });
+    });
+
+    it.each([
+        ['previous_state', 'property', ''],
+        ['property', 'current_state', ''],
+        ['property', 'property', 'attributes.id'],
+    ])('from %s to %s leaves the path %j', async (from, to, path) => {
+        const { list } = await mount([
+            {
+                ...stored,
+                propertyType: from,
+                propertyValue: 'attributes.id',
+            } as Constraint,
+        ]);
+
+        await pick(list, 1, to);
+
+        expect(list.value[0]).toMatchObject({
+            propertyType: to,
+            propertyValue: path,
+        });
+    });
+
+    it('keeps the property with another target, unless previous state', async () => {
+        const { list } = await mount([
+            { ...stored, targetType: 'this_entity', propertyType: 'property' },
+        ] as Constraint[]);
+
+        await pick(list, 0, 'entity_id');
+
+        expect(list.value[0]).toMatchObject({
+            propertyType: 'property',
+            propertyValue: 'old_state.state',
+        });
+    });
+
+    it('ignores a late edit from a removed row', async () => {
+        const { list, changes } = await mount([stored]);
+        const [target] = controls(list, 'ha-ws-entity-selector');
+        controls<HTMLButtonElement>(list, '.remove')[0].click();
+        await list.updateComplete;
+
+        target.dispatchEvent(
+            new CustomEvent('value-changed', {
+                detail: { value: 'sensor.b' },
+            }),
+        );
+
+        expect(list.value).toEqual([]);
+        expect(changes).toHaveLength(1);
+    });
 });

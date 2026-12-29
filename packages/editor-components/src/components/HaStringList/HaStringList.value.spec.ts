@@ -90,6 +90,7 @@ describe('ha-ws-string-list', () => {
         ['no rows', [], REQUIRED],
         ['only a blank row', [''], REQUIRED],
         ['only whitespace', [' ', '\t'], REQUIRED],
+        ['only a null', [null as unknown as string], REQUIRED],
         ['a value', ['a'], ''],
         ['a value among blanks', ['', 'a'], ''],
     ])('when required, checks a list with %s', async (_name, value, error) => {

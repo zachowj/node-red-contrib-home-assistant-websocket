@@ -356,6 +356,7 @@ describe('ha-ws-output-properties defaults', () => {
 
         el.defaults = [row('b')];
 
+        expect(el.defaults).toEqual([row('b')]);
         expect(el.value).toEqual([row('a')]);
     });
 

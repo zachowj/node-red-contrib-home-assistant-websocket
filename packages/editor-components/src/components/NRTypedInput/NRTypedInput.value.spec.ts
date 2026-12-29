@@ -1286,6 +1286,15 @@ describe('reset-type', () => {
         expect(events).toEqual([]);
     });
 
+    it('takes the first of new types given as definitions', async () => {
+        const el = await change({ ...props, resetType: true }, [
+            { value: 'num', label: 'Number' },
+            'msg',
+        ] as string[]);
+
+        expect(el.type).toBe('num');
+    });
+
     it('keeps a type the new types still offer', async () => {
         const el = await change({ ...props, resetType: true }, ['num', 'str']);
 

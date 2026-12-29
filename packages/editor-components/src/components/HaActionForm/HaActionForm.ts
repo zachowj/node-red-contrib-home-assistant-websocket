@@ -179,8 +179,10 @@ export interface ActionFormValue {
 }
 
 /** `next`, unless `previous` holds the same, so that nothing renders again. */
-const keep = <T>(previous: T, next: T): T =>
-    JSON.stringify(previous) === JSON.stringify(next) ? previous : next;
+const keep = <T>(previous: T | undefined, next: T): T =>
+    previous !== undefined && JSON.stringify(previous) === JSON.stringify(next)
+        ? previous
+        : next;
 
 /**
  * The part of an action node's editor that follows its action: the import
@@ -471,12 +473,10 @@ export class HaActionForm extends LitElement {
         const last = this._view;
         this._view = {
             ...view,
-            schema: keep(last?.schema, view.schema) ?? [],
-            dataKeys: keep(last?.dataKeys, view.dataKeys) ?? [],
-            entityIds: keep(last?.entityIds, view.entityIds) ?? [],
-            allowedIds: last
-                ? keep(last.allowedIds, view.allowedIds)
-                : view.allowedIds,
+            schema: keep(last?.schema, view.schema),
+            dataKeys: keep(last?.dataKeys, view.dataKeys),
+            entityIds: keep(last?.entityIds, view.entityIds),
+            allowedIds: keep(last?.allowedIds, view.allowedIds),
         };
 
         const convert = this._child<HaActionConvert>('ha-ws-action-convert');

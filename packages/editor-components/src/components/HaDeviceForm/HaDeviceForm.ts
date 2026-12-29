@@ -335,7 +335,7 @@ export class HaDeviceForm extends LitElement {
             return;
         }
 
-        // ignore if selected device has already changed
+        // ignore events of another device
         if (events[0].device_id !== this._device) return;
 
         // both are optional: missing ones fall back to raw keys and no icon
@@ -346,9 +346,8 @@ export class HaDeviceForm extends LitElement {
             source.translations(serverId, 'device_automation', domains),
             source.domainIcons(serverId, domains),
         ]);
-        // a newer request or device change may have happened meanwhile
+        // a newer request may have been made meanwhile
         if (request !== this._eventsRequest) return;
-        if (events[0].device_id !== this._device) return;
 
         this._events = events;
         this._options = events.map((event) => ({
