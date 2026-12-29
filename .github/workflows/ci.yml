@@ -72,7 +72,8 @@ jobs:
 
   # The editor e2e suite against a real Node-RED. round-trip.spec.ts is about
   # half its run time, so it gets a job of its own: Playwright's --shard splits
-  # by test count, which put nearly all of it in one shard.
+  # by test count, which put nearly all of it in one shard. The other specs are
+  # even enough in time per test for --shard to halve them.
   editor-e2e-shard:
     runs-on: ubuntu-latest
     strategy:
@@ -82,8 +83,10 @@ jobs:
         include:
           - shard: round-trip
             args: round-trip.spec
-          - shard: other
-            args: --grep-invert=round-trip\.spec
+          - shard: other-1
+            args: --grep-invert=round-trip[.]spec --shard=1/2
+          - shard: other-2
+            args: --grep-invert=round-trip[.]spec --shard=2/2
     name: editor-e2e (${{ matrix.shard }})
     steps:
       - uses: actions/checkout@v7
@@ -110,7 +113,7 @@ jobs:
       - name: pnpm build
         run: pnpm build
       - name: pnpm test:e2e
-        run: pnpm test:e2e '${{ matrix.args }}'
+        run: pnpm test:e2e ${{ matrix.args }}
         env:
           CI: true
       - name: Upload Playwright traces
