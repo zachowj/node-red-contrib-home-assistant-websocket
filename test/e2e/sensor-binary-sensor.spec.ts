@@ -102,7 +102,7 @@ for (const [id, type] of [
             '#node-input-inputOverride',
         ];
 
-        await pickOption(editor, '#node-input-mode', 'get value');
+        await pickOption(editor, '#node-input-mode', 'get');
         for (const selector of setOnly) {
             await expect(editor.locator(selector)).toBeHidden();
         }

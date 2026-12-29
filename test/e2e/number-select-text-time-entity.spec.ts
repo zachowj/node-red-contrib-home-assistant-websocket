@@ -61,7 +61,7 @@ for (const node of NODES) {
         await expect(valueRow(editor)).toBeHidden();
         await expect(availableRow(editor)).toBeHidden();
 
-        await pickOption(editor, '#node-input-mode', 'set value');
+        await pickOption(editor, '#node-input-mode', 'set');
         await expect(valueRow(editor)).toBeVisible();
         await expect(availableRow(editor)).toBeVisible();
 
@@ -69,7 +69,7 @@ for (const node of NODES) {
         expect((await exportNode(editor, id)).inputs).toBe(1);
 
         await openNode(editor, id);
-        await pickOption(editor, '#node-input-mode', 'get value');
+        await pickOption(editor, '#node-input-mode', 'get');
         await expect(valueRow(editor)).toBeHidden();
         await expect(availableRow(editor)).toBeHidden();
         await done(editor);

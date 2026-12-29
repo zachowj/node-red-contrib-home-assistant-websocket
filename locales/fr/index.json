@@ -266,9 +266,9 @@
       },
       "mode": "Mode",
       "mode_option": {
-        "get": "lire la valeur",
+        "get": "lire",
         "listen": "écouter les changements",
-        "set": "définir la valeur"
+        "set": "définir"
       },
       "name": "Nom",
       "offset": "Décalage",

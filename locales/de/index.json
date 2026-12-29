@@ -266,9 +266,9 @@
       },
       "mode": "Modus",
       "mode_option": {
-        "get": "Wert abrufen",
+        "get": "abrufen",
         "listen": "auf Änderungen hören",
-        "set": "Wert setzen"
+        "set": "setzen"
       },
       "name": "Name",
       "offset": "Versatz",

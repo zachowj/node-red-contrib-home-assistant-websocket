@@ -266,9 +266,9 @@
       },
       "mode": "模式",
       "mode_option": {
-        "get": "获取值",
+        "get": "获取",
         "listen": "监听变化",
-        "set": "设置值"
+        "set": "设置"
       },
       "name": "名称",
       "offset": "偏移量",
