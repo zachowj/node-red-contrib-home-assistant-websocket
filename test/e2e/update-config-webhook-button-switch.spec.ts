@@ -187,3 +187,28 @@ test('webhook: marks the methods until one is picked', async ({ editor }) => {
     await post.check();
     await expect(marked).toHaveCount(0);
 });
+
+for (const [name, works, type, message] of [
+    ['says the URL was copied', true, 'success', 'Copied to clipboard'],
+    [
+        'says the URL could not be copied',
+        false,
+        'error',
+        'Unable to copy to the clipboard',
+    ],
+] as const) {
+    test(`webhook: ${name}`, async ({ editor }) => {
+        await openNode(editor, 'webhook-default');
+        // the clipboard API and its fallback both answer as told
+        await editor.evaluate((works) => {
+            navigator.clipboard.writeText = async () => {
+                if (!works) throw new Error('NotAllowedError');
+            };
+            document.execCommand = () => works;
+        }, works);
+        await editor.locator('#copyId').click();
+        await expect(
+            editor.locator(`.red-ui-notification-${type}`),
+        ).toContainText(message);
+    });
+}
