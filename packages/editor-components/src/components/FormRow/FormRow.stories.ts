@@ -121,6 +121,24 @@ export const CheckboxWithError: Story = {
     },
 };
 
+export const CheckboxDisabled: Story = {
+    render: () =>
+        html`<ha-ws-checkbox label="Off" disabled></ha-ws-checkbox>
+            <ha-ws-checkbox label="On" checked disabled></ha-ws-checkbox>`,
+    play: async ({ canvasElement, userEvent }) => {
+        const [off, on] =
+            canvasElement.querySelectorAll<NRCheckbox>('ha-ws-checkbox');
+        await off.updateComplete;
+        await on.updateComplete;
+        await expect(shadow(off, 'input')).toBeDisabled();
+        await expect(shadow(on, 'input')).toBeDisabled();
+
+        await userEvent.click(shadow(off, 'label'));
+        await expect(off.checked).toBe(false);
+        await expect(on.checked).toBe(true);
+    },
+};
+
 export const SelectField: Story = {
     args: { label: 'Event type' },
     render: (args) =>

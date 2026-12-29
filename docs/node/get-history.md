@@ -45,7 +45,7 @@ The end date to fetch history too. Will override the configuration if passed in.
 
 - Type: `boolean`
 
-A checkbox to use relative time or not. If checked the `startdate` and `enddate` will be ignored and the `relativetime` will be used instead.
+A switch to use relative time or not. If on, the `startdate` and `enddate` will be ignored and the `relativetime` will be used instead.
 
 ### In the Last
 

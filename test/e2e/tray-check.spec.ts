@@ -112,6 +112,20 @@ test('fills lib rows by id, and saves what the user changes', async ({
     });
 });
 
+test('draws a lib checkbox as a switch at the right edge', async ({
+    editor,
+}) => {
+    const initial = editor.locator('#node-input-initial input');
+    const row = (await editor.locator('#node-input-initial').boundingBox())!;
+    const box = (await initial.boundingBox())!;
+
+    expect([box.width, box.height]).toStrictEqual([34, 18]);
+    expect(box.x + box.width).toBeCloseTo(row.x + row.width, 0);
+
+    await initial.press(' ');
+    await expect(initial).toBeChecked();
+});
+
 test('takes lib row labels and placeholders from data-i18n', async ({
     editor,
 }) => {
@@ -153,12 +167,13 @@ test("shows Node-RED's invalid mark on lib rows", async ({ editor }) => {
     await marked('#node-input-topic', false);
     await expect(topic).not.toHaveCSS('border-top-color', error);
 
+    const ring = new RegExp(error.replace(/[()]/g, '\\$&'));
     await initial.check();
     await marked('#node-input-initial', true);
-    await expect(initial).toHaveCSS('outline-color', error);
+    await expect(initial).toHaveCSS('box-shadow', ring);
     await initial.uncheck();
     await marked('#node-input-initial', false);
-    await expect(initial).not.toHaveCSS('outline-color', error);
+    await expect(initial).toHaveCSS('box-shadow', 'none');
 });
 
 test('shows and hides plain and lib rows with a field', async ({ editor }) => {

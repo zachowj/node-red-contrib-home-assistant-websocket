@@ -169,6 +169,11 @@
     --nrwc-border-color-success: var(--red-ui-border-color-success, #4b8400);
     --nrwc-border-color-warning: var(--red-ui-border-color-warning, #ffcf70);
 
+    /* --- Switches: the on colour is the same in every theme --- */
+    --nrwc-switch-background: var(--red-ui-secondary-text-color, #888);
+    --nrwc-switch-background-checked: #03a9f4;
+    --nrwc-switch-thumb-color: #fff;
+
     /* --- Focus ring & effects --- */
     --nrwc-focus-ring-color: var(
         --red-ui-form-input-focus-color,
