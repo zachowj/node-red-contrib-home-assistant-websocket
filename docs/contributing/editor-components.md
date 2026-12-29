@@ -96,6 +96,26 @@ its documentation page (`docs/node/<page>.md`). Config nodes have none. A banner
 added to the tray from code goes below it, through `prependToTray` or
 `prependAlert` in `src/editor/alert.ts`.
 
+### A component for part of a tray
+
+What one node's form does between its controls can be a component of its own,
+such as `<ha-ws-action-form>`. The node passes its rules, plain functions in
+the node folder, as a `logic` property whose interface the component declares.
+The fields Node-RED binds by id stay in the light DOM: `editor.html` puts them
+inside the component, which shows them in a slot, finds them by the `data-*`
+attributes it documents, and reads them there.
+
+```html
+<ha-ws-action-form id="action-form">
+  <details>
+    <ha-ws-typed-input
+      id="node-input-data"
+      data-action-data
+    ></ha-ws-typed-input>
+  </details>
+</ha-ws-action-form>
+```
+
 ### The companion integration
 
 `ha.setup` also does everything a tray has to do with the Node-RED Companion

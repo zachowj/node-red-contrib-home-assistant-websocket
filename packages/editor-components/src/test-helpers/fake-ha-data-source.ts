@@ -28,6 +28,8 @@ export function installFakeHaDataSource() {
     const paths = new Map<string, string[]>();
     const listeners = new Map<string, Set<() => void>>();
     const loads: { serverId: string; kind: HaLoadKind; update: boolean }[] = [];
+    const translations = new Map<string, Record<string, string>>();
+    const urls = new Map<string, string>();
     const listenersFor = (serverId: string, kind: HaDataKind) => {
         const key = `${serverId}/${kind}`;
         let set = listeners.get(key);
@@ -53,6 +55,10 @@ export function installFakeHaDataSource() {
             paths.get(`${serverId}/${entityId}`) ?? paths.get(`${serverId}/`),
         displayMode: (serverId, selector) =>
             modes.get(`${serverId}/${selector}`) ?? 'friendlyName',
+        translations: async (serverId, category) =>
+            translations.get(`${serverId}/${category}`) ?? {},
+        documentationUrl: async (serverId, domain) =>
+            urls.get(`${serverId}/${domain}`) ?? '',
     };
     setHaDataSource(source);
 
@@ -81,6 +87,16 @@ export function installFakeHaDataSource() {
             mode: HaDisplayMode,
         ) {
             modes.set(`${serverId}/${selector}`, mode);
+        },
+        setTranslations(
+            serverId: string,
+            category: string,
+            strings: Record<string, string>,
+        ) {
+            translations.set(`${serverId}/${category}`, strings);
+        },
+        setDocumentationUrl(serverId: string, domain: string, url: string) {
+            urls.set(`${serverId}/${domain}`, url);
         },
         listenerCount: (serverId: string, kind: HaDataKind) =>
             listenersFor(serverId, kind).size,

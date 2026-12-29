@@ -119,6 +119,21 @@ export { HaDeviceSelector } from './components/HaSelector/HaDeviceSelector.js';
 export { HaFloorSelector } from './components/HaSelector/HaFloorSelector.js';
 export { HaLabelSelector } from './components/HaSelector/HaLabelSelector.js';
 
+// <ha-ws-action-form>
+export type { ActionConvertStop } from './components/HaActionForm/HaActionConvert.js';
+export { HaActionConvert } from './components/HaActionForm/HaActionConvert.js';
+export type {
+    ActionFormCurrent,
+    ActionFormImport,
+    ActionFormInputs,
+    ActionFormLogic,
+    ActionFormName,
+    ActionFormRegistries,
+    ActionFormValue,
+    ActionFormView,
+} from './components/HaActionForm/HaActionForm.js';
+export { HaActionForm } from './components/HaActionForm/HaActionForm.js';
+
 // <ha-ws-target-list>
 export type {
     Targets,

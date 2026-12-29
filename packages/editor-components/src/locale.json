@@ -218,6 +218,18 @@
       },
       "title": "Import from Home Assistant"
     },
+    "actionConvert": {
+      "assigns": "The expression in Data assigns a variable, which another value may read.",
+      "button": "Convert to fields",
+      "nothing": "No key in Data can move into an action field.",
+      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
+      "parseJsonata": "Data isn't a valid JSONata expression.",
+      "template": "A key in Data holds a mustache template, which can't move into an action field."
+    },
+    "actionForm": {
+      "documentation": "Documentation for __action__"
+    },
     "stateConstraintList": {
       "target": "Target",
       "targetEntity": "Target entity",

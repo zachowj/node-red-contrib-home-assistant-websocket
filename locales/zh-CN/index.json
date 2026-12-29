@@ -415,6 +415,17 @@
       "documentation": "文档",
       "discussions": "Github Discussions",
       "discord": "加入 Discord"
+    },
+    "actionConvert": {
+      "assigns": "“数据”中的表达式对变量赋值，其他值可能会读取该变量。",
+      "button": "转换为字段",
+      "nothing": "“数据”中没有可移入动作字段的键。",
+      "notObject": "只能转换键带引号且每个键只出现一次的普通对象。",
+      "parse": "“数据”不是有效的 JSON，例如引号外存在模板。",
+      "parseJsonata": "“数据”不是有效的 JSONata 表达式。"
+    },
+    "actionForm": {
+      "documentation": "__action__ 的文档"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "“数据”中的表达式对变量赋值，其他值可能会读取该变量。",
-      "button": "转换为字段",
-      "nothing": "“数据”中没有可移入动作字段的键。",
-      "notObject": "只能转换键带引号且每个键只出现一次的普通对象。",
-      "parse": "“数据”不是有效的 JSON，例如引号外存在模板。",
-      "parseJsonata": "“数据”不是有效的 JSONata 表达式。"
-    },
     "error": {
       "domain_service_removed": "不再支持 msg.payload.domain 和 msg.payload.service。请改用 msg.payload.action，例如 \"light.turn_on\"。",
       "field_read_failed": "无法读取动作字段 __field__：__error__",
@@ -713,7 +716,6 @@
       "advanced": "高级",
       "alternate_tags": "对数据覆盖使用备用模板标签",
       "data": "数据覆盖",
-      "documentation": "__action__ 的文档",
       "merge_context": "合并上下文",
       "queue": "队列",
       "queue_option": {

@@ -18,8 +18,7 @@ type Fields = Record<string, [label: string, types?: string]>;
 const TRAYS: Record<string, Fields> = {
     'action-empty': {
         'node-input-name': ['Name'],
-        'ha-action': ['Action'],
-        'target-list': ['Targets', 'entity device area floor label'],
+        'action-form': ['Action'],
         'action-data': ['Data override'],
         'node-input-data': ['Data override', 'jsonata json'],
         'node-input-mustacheAltTags': [

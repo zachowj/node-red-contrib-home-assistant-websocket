@@ -415,6 +415,17 @@
       "documentation": "說明文件",
       "discussions": "GitHub Discussions",
       "discord": "加入 Discord"
+    },
+    "actionConvert": {
+      "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
+      "button": "轉換為欄位",
+      "nothing": "資料中沒有可移入動作欄位的鍵。",
+      "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
+      "parse": "資料不是有效的 JSON，例如引號外有範本。",
+      "parseJsonata": "資料不是有效的 JSONata 表達式。"
+    },
+    "actionForm": {
+      "documentation": "__action__ 的說明文件"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
-      "button": "轉換為欄位",
-      "nothing": "資料中沒有可移入動作欄位的鍵。",
-      "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
-      "parse": "資料不是有效的 JSON，例如引號外有範本。",
-      "parseJsonata": "資料不是有效的 JSONata 表達式。"
-    },
     "error": {
       "domain_service_removed": "已不再支援 msg.payload.domain 和 msg.payload.service。請改用 msg.payload.action，例如 \"light.turn_on\"。",
       "field_read_failed": "無法讀取動作欄位 __field__：__error__",
@@ -713,7 +716,6 @@
       "advanced": "進階",
       "alternate_tags": "資料覆寫使用替代範本標籤",
       "data": "資料覆寫",
-      "documentation": "__action__ 的說明文件",
       "merge_context": "合併上下文",
       "queue": "佇列",
       "queue_option": {

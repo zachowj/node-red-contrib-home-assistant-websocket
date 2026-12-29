@@ -415,6 +415,17 @@
       "documentation": "Dokumentation",
       "discussions": "Diskussionen",
       "discord": "Discord"
+    },
+    "actionConvert": {
+      "assigns": "Der Ausdruck in „Daten“ weist eine Variable zu, die ein anderer Wert lesen könnte.",
+      "button": "In Felder umwandeln",
+      "nothing": "Kein Schlüssel in „Daten“ lässt sich in ein Aktionsfeld übernehmen.",
+      "notObject": "Nur ein einfaches Objekt mit Schlüsseln in Anführungszeichen, jeder einmal vorhanden, kann umgewandelt werden.",
+      "parse": "„Daten“ ist kein gültiges JSON, zum Beispiel wegen einer Vorlage außerhalb von Anführungszeichen.",
+      "parseJsonata": "„Daten“ ist kein gültiger JSONata-Ausdruck."
+    },
+    "actionForm": {
+      "documentation": "Dokumentation zu __action__"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "Der Ausdruck in „Daten“ weist eine Variable zu, die ein anderer Wert lesen könnte.",
-      "button": "In Felder umwandeln",
-      "nothing": "Kein Schlüssel in „Daten“ lässt sich in ein Aktionsfeld übernehmen.",
-      "notObject": "Nur ein einfaches Objekt mit Schlüsseln in Anführungszeichen, jeder einmal vorhanden, kann umgewandelt werden.",
-      "parse": "„Daten“ ist kein gültiges JSON, zum Beispiel wegen einer Vorlage außerhalb von Anführungszeichen.",
-      "parseJsonata": "„Daten“ ist kein gültiger JSONata-Ausdruck."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain und msg.payload.service werden nicht mehr unterstützt. Verwenden Sie stattdessen msg.payload.action, zum Beispiel \"light.turn_on\".",
       "field_read_failed": "Aktionsfeld __field__ konnte nicht gelesen werden: __error__",
@@ -713,7 +716,6 @@
       "advanced": "Erweitert",
       "alternate_tags": "Alternative Vorlagen-Tags für die Datenüberschreibung verwenden",
       "data": "Daten­über­schreibung",
-      "documentation": "Dokumentation zu __action__",
       "merge_context": "Kontext zusammen­führen",
       "queue": "Warte­schlange",
       "queue_option": {

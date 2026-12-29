@@ -473,39 +473,46 @@ test('action form is given nothing new by a push that changes nothing', async ({
     await publishServices(editor, LIGHT_SERVICES);
     await openNode(editor, 'action-targets');
     await expect(editor.locator('#include-brightness_pct')).toBeVisible();
-    const unchanged = await editor.evaluate(async (services) => {
-        const form = document.getElementById('action-fields') as any;
-        const targets = document.getElementById('target-list') as any;
-        const given = () => [
-            form.schema,
-            form.dataKeys,
-            form.entityIds,
-            targets.allowedIds,
-        ];
-        const before = given();
-        (window as any).e2eComms.socket.dispatchEvent(
-            new MessageEvent('message', {
-                data: JSON.stringify([
-                    {
-                        topic: 'homeassistant/services/e2e-server',
-                        data: services,
-                    },
-                    {
-                        topic: 'homeassistant/entity/e2e-server',
-                        data: [
-                            {
-                                entity_id: 'sensor.kitchen_temperature',
-                                state: '99',
-                                attributes: {},
-                            },
-                        ],
-                    },
-                ]),
-            }),
-        );
-        await form.updateComplete;
-        return given().map((value, i) => value === before[i]);
-    }, LIGHT_SERVICES);
+    const handles = {
+        form: await editor.locator('#action-fields').elementHandle(),
+        targets: await editor.locator('#target-list').elementHandle(),
+    };
+    const unchanged = await editor.evaluate(
+        async ({ services, ...found }) => {
+            const form = found.form as any;
+            const targets = found.targets as any;
+            const given = () => [
+                form.schema,
+                form.dataKeys,
+                form.entityIds,
+                targets.allowedIds,
+            ];
+            const before = given();
+            (window as any).e2eComms.socket.dispatchEvent(
+                new MessageEvent('message', {
+                    data: JSON.stringify([
+                        {
+                            topic: 'homeassistant/services/e2e-server',
+                            data: services,
+                        },
+                        {
+                            topic: 'homeassistant/entity/e2e-server',
+                            data: [
+                                {
+                                    entity_id: 'sensor.kitchen_temperature',
+                                    state: '99',
+                                    attributes: {},
+                                },
+                            ],
+                        },
+                    ]),
+                }),
+            );
+            await form.updateComplete;
+            return given().map((value, i) => value === before[i]);
+        },
+        { services: LIGHT_SERVICES, ...handles },
+    );
     expect(unchanged).toEqual([true, true, true, true]);
 });
 
@@ -1002,4 +1009,135 @@ test('action filters fields by its targets with input overrides allowed', async 
     await entity.getByRole('option', { name: /Front door/ }).click();
     await expect(form.locator('#include-effect')).toHaveCount(0);
     await expect(form.locator('#include-transition')).toBeVisible();
+});
+
+/** Pushes one message of a comms topic for a server. */
+const publish = (
+    editor: Page,
+    type: string,
+    data: unknown,
+    serverId = 'e2e-server',
+) =>
+    editor.evaluate(
+        ({ type, data, serverId }) => {
+            (window as any).e2eComms.socket.dispatchEvent(
+                new MessageEvent('message', {
+                    data: JSON.stringify([
+                        { topic: `homeassistant/${type}/${serverId}`, data },
+                    ]),
+                }),
+            );
+        },
+        { type, data, serverId },
+    );
+
+test('action form follows another server, and only that one', async ({
+    editor,
+}) => {
+    await seedCommsStores(editor);
+    await receiveData(editor, 'e2e-server-other');
+    const turnOn = (description: string, field: string) => ({
+        light: {
+            turn_on: {
+                description,
+                fields: { [field]: { selector: { number: {} } } },
+                target: {},
+            },
+        },
+    });
+    await publishServices(editor, turnOn('First server', 'brightness'));
+    await openNode(editor, 'action-default');
+    const description = editor.locator('#ha-action-description');
+    const include = (name: string) => editor.locator(`#include-${name}`);
+    await expect(description).toHaveText('First server');
+    await expect(include('brightness')).toBeVisible();
+
+    // the editor ignores the server it already had while the tray opens
+    await editor.waitForTimeout(600);
+    await editor.locator('#node-input-server').selectOption('e2e-server-other');
+    await expect(description).toBeHidden();
+    await expect(editor.locator('#action-fields')).toBeHidden();
+
+    await publish(
+        editor,
+        'services',
+        turnOn('Second server', 'transition'),
+        'e2e-server-other',
+    );
+    await expect(description).toHaveText('Second server');
+    await expect(include('transition')).toBeVisible();
+
+    await publishServices(editor, turnOn('First again', 'brightness'));
+    await expect(description).toHaveText('Second server');
+    await expect(include('brightness')).toHaveCount(0);
+});
+
+for (const [name, config] of Object.entries({
+    Data: { data: 'payload' },
+    'a merge context': { mergeContext: 'options' },
+    'alternate tags': { mustacheAltTags: true },
+})) {
+    test(`action opens Advanced for a node with ${name}`, async ({
+        editor,
+    }) => {
+        await receiveData(editor);
+        await editor.evaluate((config) => {
+            Object.assign(
+                (window as any).RED.nodes.node('action-default'),
+                config,
+            );
+        }, config);
+        await openNode(editor, 'action-default');
+        await expect(editor.locator('#action-advanced')).toHaveAttribute(
+            'open',
+            '',
+        );
+    });
+}
+
+test('action saves what is edited under Advanced', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'action-default');
+    await openAdvanced(editor);
+    const data = editor.locator('#node-input-data');
+    await data.locator('.type-select button').click();
+    await data.getByRole('option', { name: 'JSON', exact: true }).click();
+    await data.locator('input').fill('{"a": 1}');
+    await editor.locator('#node-input-mustacheAltTags input').check();
+    await editor.locator('#node-input-mergeContext input').fill('options');
+    await done(editor);
+    const saved = {
+        action: 'light.turn_on',
+        data: '{"a": 1}',
+        dataType: 'json',
+        mustacheAltTags: true,
+        mergeContext: 'options',
+    };
+    expect(await exportNode(editor, 'action-default')).toMatchObject(saved);
+
+    await openNode(editor, 'action-default');
+    await expect(
+        editor.locator('#node-input-mustacheAltTags input'),
+    ).toBeChecked();
+    await done(editor);
+    expect(await exportNode(editor, 'action-default')).toMatchObject(saved);
+});
+
+test('action marks a broken expression in a field', async ({ editor }) => {
+    await seedCommsStores(editor);
+    await openNode(editor, 'action-selector-fields');
+    const form = editor.locator('#action-fields');
+    await expect(form).not.toHaveClass(/input-error/);
+    await form.locator('ha-ws-typed-input input').last().fill('(');
+    await expect(form).toHaveClass(/input-error/);
+    await done(editor);
+    await expect
+        .poll(() =>
+            editor.evaluate(
+                () =>
+                    (window as any).RED.nodes.node('action-selector-fields')
+                        .valid,
+            ),
+        )
+        .toBe(false);
 });

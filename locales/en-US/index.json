@@ -218,6 +218,18 @@
       },
       "title": "Import from Home Assistant"
     },
+    "actionConvert": {
+      "assigns": "The expression in Data assigns a variable, which another value may read.",
+      "button": "Convert to fields",
+      "nothing": "No key in Data can move into an action field.",
+      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
+      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
+      "parseJsonata": "Data isn't a valid JSONata expression.",
+      "template": "A key in Data holds a mustache template, which can't move into an action field."
+    },
+    "actionForm": {
+      "documentation": "Documentation for __action__"
+    },
     "stateConstraintList": {
       "target": "Target",
       "targetEntity": "Target entity",
@@ -699,15 +711,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "The expression in Data assigns a variable, which another value may read.",
-      "button": "Convert to fields",
-      "nothing": "No key in Data can move into an action field.",
-      "notObject": "Only a plain object with keys in quotes, each written once, can be converted.",
-      "parse": "Data isn't valid JSON, for example because of a template outside quotes.",
-      "parseJsonata": "Data isn't a valid JSONata expression.",
-      "template": "A key in Data holds a mustache template, which can't move into an action field."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain and msg.payload.service are no longer supported. Use msg.payload.action instead, for example \"light.turn_on\".",
       "field_read_failed": "Could not read action field __field__: __error__",
@@ -721,7 +724,6 @@
       "advanced": "Advanced",
       "alternate_tags": "Use alternate template tags for the data override",
       "data": "Data override",
-      "documentation": "Documentation for __action__",
       "merge_context": "Merge context",
       "queue": "Queue",
       "queue_option": {

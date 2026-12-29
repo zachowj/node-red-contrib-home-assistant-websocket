@@ -84,7 +84,7 @@ const BUILT_AT_RUN_TIME = [
     /^home-assistant\.service\.issue\./,
     /^home-assistant\.sidebar\.(configs|diagnostics|issues|stacks|storage)\./,
     /^home-assistant\.ui\.(integration_alert|migrations)\./,
-    /^ha-action\.convert\./,
+    /^editor-components\.actionConvert\.(?!button$)/,
     /^ha-device\.label\.(action|trigger|no_actions|no_triggers)$/,
     /^editor-components\.entityConfigForm\./,
     /^server-state-changed\.label\.condition\.state_option\./,

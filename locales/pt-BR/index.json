@@ -415,6 +415,17 @@
       "documentation": "Documentação",
       "discussions": "Discussões",
       "discord": "Discord"
+    },
+    "actionConvert": {
+      "assigns": "A expressão em Dados atribui uma variável que outro valor pode ler.",
+      "button": "Converter em campos",
+      "nothing": "Nenhuma chave em Dados pode ir para um campo de ação.",
+      "notObject": "Somente um objeto simples com chaves entre aspas, cada uma escrita uma vez, pode ser convertido.",
+      "parse": "Dados não é um JSON válido, por exemplo por causa de um modelo fora de aspas.",
+      "parseJsonata": "Dados não é uma expressão JSONata válida."
+    },
+    "actionForm": {
+      "documentation": "Documentação de __action__"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "A expressão em Dados atribui uma variável que outro valor pode ler.",
-      "button": "Converter em campos",
-      "nothing": "Nenhuma chave em Dados pode ir para um campo de ação.",
-      "notObject": "Somente um objeto simples com chaves entre aspas, cada uma escrita uma vez, pode ser convertido.",
-      "parse": "Dados não é um JSON válido, por exemplo por causa de um modelo fora de aspas.",
-      "parseJsonata": "Dados não é uma expressão JSONata válida."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain e msg.payload.service não são mais suportados. Use msg.payload.action no lugar, por exemplo \"light.turn_on\".",
       "field_read_failed": "Não foi possível ler o campo de ação __field__: __error__",
@@ -713,7 +716,6 @@
       "advanced": "Avançado",
       "alternate_tags": "Usar tags de modelo alternativas na substituição de dados",
       "data": "Substituição de dados",
-      "documentation": "Documentação de __action__",
       "merge_context": "Mesclar contexto",
       "queue": "Fila",
       "queue_option": {

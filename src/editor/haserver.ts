@@ -1,16 +1,6 @@
-import { HassServices } from 'home-assistant-js-websocket';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import { NodeType } from '../const';
-import {
-    HassArea,
-    HassAreas,
-    HassFloor,
-    HassLabel,
-    SlimHassDevice,
-    SlimHassEntity,
-} from '../types/home-assistant';
-import * as haData from './data';
 import { initNoDataAlert } from './noDataAlert';
 import { onFieldChange } from './node-red/fields';
 import { adminGet } from './node-red/requests';
@@ -86,52 +76,3 @@ export function getSelectedServerId() {
 export function fetch<T>(type: string, params: Record<string, unknown> = {}) {
     return adminGet<T>(`homeassistant/${type}/${selectedValue()}`, params);
 }
-
-export const getAreaById = (areaId: string): HassArea | undefined => {
-    const areas = haData.getAreas(serverId);
-    if (areas?.length) {
-        return areas.find((a) => a.area_id === areaId);
-    }
-};
-
-export const getAreas = (): HassAreas => {
-    return haData.getAreas(serverId);
-};
-
-export const getDevices = (): SlimHassDevice[] => {
-    return haData.getDevices(serverId);
-};
-
-export const getEntity = (entityId: string): SlimHassEntity => {
-    return haData.getEntity(serverId, entityId);
-};
-
-export const getEntityRegistry = () => {
-    return haData.getEntityRegistry(serverId);
-};
-
-export const getEntities = (): SlimHassEntity[] => {
-    return Object.values(haData.getEntities(serverId));
-};
-
-export const getFloors = (): HassFloor[] => {
-    return haData.getFloors(serverId);
-};
-
-export const getLabels = (): HassLabel[] => {
-    return haData.getLabels(serverId);
-};
-
-/** The data the targets are expanded and filtered from. */
-export const getRegistries = () => ({
-    entities: getEntities(),
-    entityRegistry: getEntityRegistry(),
-    devices: getDevices(),
-    areas: getAreas(),
-    floors: getFloors(),
-    labels: getLabels(),
-});
-
-export const getServices = (): HassServices => {
-    return haData.getServices(serverId);
-};

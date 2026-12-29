@@ -415,6 +415,17 @@
       "documentation": "문서",
       "discussions": "GitHub Discussions",
       "discord": "Discord 참여"
+    },
+    "actionConvert": {
+      "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
+      "button": "필드로 변환",
+      "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
+      "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
+      "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
+      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
+    },
+    "actionForm": {
+      "documentation": "__action__ 문서"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
-      "button": "필드로 변환",
-      "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
-      "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
-      "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
-      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain과 msg.payload.service는 더 이상 지원되지 않습니다. 대신 msg.payload.action을 사용하세요(예: \"light.turn_on\").",
       "field_read_failed": "동작 필드 __field__을(를) 읽을 수 없습니다: __error__",
@@ -713,7 +716,6 @@
       "advanced": "고급",
       "alternate_tags": "데이터 재정의에 대체 템플릿 태그 사용",
       "data": "데이터 재정의",
-      "documentation": "__action__ 문서",
       "merge_context": "컨텍스트 병합",
       "queue": "대기열",
       "queue_option": {

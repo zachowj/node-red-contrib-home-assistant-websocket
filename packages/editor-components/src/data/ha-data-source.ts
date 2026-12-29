@@ -16,6 +16,7 @@ export interface HaEntity {
         device_class?: string;
         /** An `mdi:` name the entity or its registry entry sets. */
         icon?: string;
+        supported_features?: number;
         [key: string]: unknown;
     };
 }
@@ -24,6 +25,7 @@ export interface HaArea {
     area_id: string;
     name: string;
     floor_id?: string | null;
+    labels?: string[];
 }
 
 export interface HaDevice {
@@ -56,8 +58,15 @@ export interface HaEntityRegistryEntry {
     translation_key?: string | null;
 }
 
+/** An action as Home Assistant's `get_services` describes it. */
 export interface HaService {
+    name?: string;
     description?: string;
+    /** What it acts on; one without `target` takes none. */
+    target?: Record<string, unknown> | null;
+    fields?: Record<string, unknown>;
+    /** Fills the `{name}` tokens of the descriptions. */
+    description_placeholders?: Record<string, unknown>;
 }
 
 /** An icon by state, with a default, as Home Assistant's icon files give it. */
@@ -160,6 +169,17 @@ export interface HaDataSource {
     properties(serverId: string, entityId?: string): string[] | undefined;
     /** Whether the server's selectors show ids or names. */
     displayMode(serverId: string, selector: HaDisplaySelector): HaDisplayMode;
+    /**
+     * Home Assistant's strings of one category for these integrations, in the
+     * editor's language; empty when it gives none.
+     */
+    translations(
+        serverId: string,
+        category: string,
+        domains: string[],
+    ): Promise<Record<string, string>>;
+    /** An integration's documentation page; empty when there is none. */
+    documentationUrl(serverId: string, domain: string): Promise<string>;
 }
 
 // On `globalThis`: after a palette upgrade the elements still defined belong to

@@ -415,6 +415,17 @@
       "documentation": "ドキュメント",
       "discussions": "GitHub Discussions",
       "discord": "Discordに参加"
+    },
+    "actionConvert": {
+      "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
+      "button": "項目に変換",
+      "nothing": "アクションの項目に移せるキーがデータにありません。",
+      "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
+      "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
+      "parseJsonata": "データは有効なJSONata式ではありません。"
+    },
+    "actionForm": {
+      "documentation": "__action__ のドキュメント"
     }
   },
   "home-assistant": {
@@ -692,14 +703,6 @@
     }
   },
   "ha-action": {
-    "convert": {
-      "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
-      "button": "項目に変換",
-      "nothing": "アクションの項目に移せるキーがデータにありません。",
-      "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
-      "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
-      "parseJsonata": "データは有効なJSONata式ではありません。"
-    },
     "error": {
       "domain_service_removed": "msg.payload.domain と msg.payload.service は廃止されました。代わりに msg.payload.action を使用してください（例: \"light.turn_on\"）。",
       "field_read_failed": "アクションの項目 __field__ を読み取れませんでした: __error__",
@@ -713,7 +716,6 @@
       "advanced": "詳細設定",
       "alternate_tags": "データの上書きに別のテンプレートタグを使用",
       "data": "データの上書き",
-      "documentation": "__action__ のドキュメント",
       "merge_context": "コンテキストをマージ",
       "queue": "キュー",
       "queue_option": {

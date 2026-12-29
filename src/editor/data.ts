@@ -162,10 +162,6 @@ export function getAreas(serverId: string): HassArea[] {
     return areas[serverId] ?? [];
 }
 
-export function getDevices(serverId: string): SlimHassDevice[] {
-    return devices[serverId] ?? [];
-}
-
 export function getEntity(serverId: string, entityId: string): SlimHassEntity {
     return entities[serverId][entityId];
 }
@@ -177,26 +173,6 @@ export function getEntityFromRegistry(
     return entityRegistry[serverId].find((entry) => entry.id === registryId);
 }
 
-export function getEntityRegistry(
-    serverId: string,
-): SlimHassEntityRegistryEntry[] {
-    return entityRegistry[serverId] ?? [];
-}
-
-export function getEntities(serverId: string): {
-    [entity_id: string]: SlimHassEntity;
-} {
-    return entities[serverId] ?? {};
-}
-
-export function getFloors(serverId: string): HassFloor[] {
-    return floors[serverId] ?? [];
-}
-
-export function getLabels(serverId: string): HassLabel[] {
-    return labels[serverId] ?? [];
-}
-
 export function getProperties(serverId: string, entityId: string): string[] {
     if (!(serverId in entities)) return [];
 
@@ -205,8 +181,4 @@ export function getProperties(serverId: string, entityId: string): string[] {
             ? [entities[serverId][entityId]]
             : Object.values(entities[serverId]),
     );
-}
-
-export function getServices(serverId: string): HassServices {
-    return services[serverId] ?? {};
 }

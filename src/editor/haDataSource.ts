@@ -16,6 +16,7 @@ import {
 } from './data';
 import { getServerChoices, isChoiceKind } from './haChoices';
 import { getEntityIcons } from './haIcons';
+import { getDocumentationUrl, getTranslations } from './haResources';
 import { getTags, loadTags } from './haTags';
 
 declare const RED: EditorRED;
@@ -56,6 +57,10 @@ const source: HaDataSource = {
         const mode = server?.[`${selector}Selector`];
         return mode === 'id' ? 'id' : 'friendlyName';
     },
+
+    translations: getTranslations,
+
+    documentationUrl: getDocumentationUrl,
 };
 
 export function registerHaDataSource(): void {
