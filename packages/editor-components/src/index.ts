@@ -93,6 +93,12 @@ export type {
     DeviceFieldLabels,
 } from './components/HaDeviceFields/HaDeviceFields.js';
 export { HaDeviceFields } from './components/HaDeviceFields/HaDeviceFields.js';
+export type {
+    DeviceFormStored,
+    DeviceFormValue,
+} from './components/HaDeviceForm/HaDeviceForm.js';
+export { HaDeviceForm } from './components/HaDeviceForm/HaDeviceForm.js';
+export type { DeviceEvent, DeviceKind } from './data/ha-data-source.js';
 
 // <ha-ws-entity-config-form>
 export type { EntityConfigEntry } from './components/HaEntityConfigForm/HaEntityConfigForm.js';

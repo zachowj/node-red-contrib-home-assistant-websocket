@@ -15,8 +15,13 @@ import {
     type StoreKind,
 } from './data';
 import { getServerChoices, isChoiceKind } from './haChoices';
+import { getDeviceCapabilities, getDeviceEvents } from './haDevices';
 import { getEntityIcons } from './haIcons';
-import { getDocumentationUrl, getTranslations } from './haResources';
+import {
+    getDocumentationUrl,
+    getDomainIcons,
+    getTranslations,
+} from './haResources';
 import { getTags, loadTags } from './haTags';
 
 declare const RED: EditorRED;
@@ -61,6 +66,12 @@ const source: HaDataSource = {
     translations: getTranslations,
 
     documentationUrl: getDocumentationUrl,
+
+    deviceEvents: getDeviceEvents,
+
+    deviceCapabilities: getDeviceCapabilities,
+
+    domainIcons: getDomainIcons,
 };
 
 export function registerHaDataSource(): void {

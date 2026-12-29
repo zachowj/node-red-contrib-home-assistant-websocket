@@ -25,19 +25,10 @@
     <option value="action" data-i18n="ha-device.label.action"></option>
 </ha-ws-select-field>
 
-<ha-ws-device-selector
-    id="ha-device"
-    data-i18n="[label]editor-components.common.kind.device"
-></ha-ws-device-selector>
-
-<div class="ha-device-event">
-    <ha-ws-select-field id="event" disabled></ha-ws-select-field>
-    <span id="ha-device-event-spinner" style="display: none">
-        <i class="fa fa-refresh fa-spin" aria-hidden="true"></i>
-    </span>
-</div>
-
-<ha-ws-device-fields id="ha-device-fields"></ha-ws-device-fields>
+<ha-ws-device-form
+    id="device-form"
+    data-i18n="[label]editor-components.common.kind.device;[trigger-label]ha-device.label.trigger;[action-label]ha-device.label.action"
+></ha-ws-device-form>
 
 <div class="form-row">
     <ha-ws-output-properties id="device-outputs"></ha-ws-output-properties>

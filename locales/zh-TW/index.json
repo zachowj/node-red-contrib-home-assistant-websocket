@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "__action__ 的說明文件"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "無法取得裝置的功能：__event__",
+      "failedToFetchActions": "無法取得動作。",
+      "eventTranslation": "取得裝置事件的翻譯時發生錯誤：__error__",
+      "report": "回報",
+      "unknownFieldType": "未知的欄位類型：__type__",
+      "noActions": "沒有動作",
+      "noTriggers": "沒有觸發器",
+      "unknown": "未知"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "無法取得裝置的功能：__event__",
-      "event_translation": "取得裝置事件的翻譯時發生錯誤：__error__",
-      "failed_to_fetch_actions": "無法取得動作。",
       "invalid_device_config": "裝置觸發器的設定無效",
-      "invalid_device_type": "無效的裝置類型：__type__",
-      "report": "回報",
-      "unknown_field_type": "未知的欄位類型：__type__"
+      "invalid_device_type": "無效的裝置類型：__type__"
     },
     "label": {
       "action": "動作",
-      "no_actions": "沒有動作",
-      "no_triggers": "沒有觸發器",
-      "trigger": "觸發器",
-      "unknown": "未知"
+      "trigger": "觸發器"
     },
     "node": {
       "name": "裝置",

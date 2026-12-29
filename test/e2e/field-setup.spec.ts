@@ -220,8 +220,7 @@ const TRAYS: Record<string, Fields> = {
     'device-default': {
         'node-input-name': ['Name'],
         'node-input-deviceType': ['Type'],
-        'ha-device': ['Device'],
-        event: ['Trigger'],
+        'device-form': ['Device'],
     },
     'tag-lists': {
         'node-input-name': ['Name'],

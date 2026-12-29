@@ -69,6 +69,34 @@ export interface HaService {
     description_placeholders?: Record<string, unknown>;
 }
 
+/** The two kinds of device automation. */
+export type DeviceKind = 'action' | 'trigger';
+
+/** A trigger or action of a device, as Home Assistant lists it. */
+export interface DeviceEvent {
+    device_id: string;
+    domain: string;
+    type: string;
+    subtype?: string;
+    /** The registry id of the entity it acts on. */
+    entity_id?: string;
+    [key: string]: unknown;
+}
+
+/** An entry of the field list of a device trigger or action. */
+export interface DeviceField {
+    name: string;
+    /** The older shape; newer fields have a `selector` instead. */
+    type?: string;
+    selector?: Record<string, unknown>;
+    optional?: boolean;
+    default?: unknown;
+    options?: unknown[];
+    valueMin?: number;
+    valueMax?: number;
+    description?: { suffix?: string };
+}
+
 /** An icon by state, with a default, as Home Assistant's icon files give it. */
 export interface HaStateIcons {
     default?: string;
@@ -180,6 +208,29 @@ export interface HaDataSource {
     ): Promise<Record<string, string>>;
     /** An integration's documentation page; empty when there is none. */
     documentationUrl(serverId: string, domain: string): Promise<string>;
+    /**
+     * The triggers or actions of a device, asked for each time. Rejects with
+     * an `Error` whose message is Home Assistant's, if it gave one.
+     */
+    deviceEvents(
+        serverId: string,
+        kind: DeviceKind,
+        deviceId: string,
+    ): Promise<DeviceEvent[]>;
+    /** The extra fields of one of them. Asked for and rejects the same way. */
+    deviceCapabilities(
+        serverId: string,
+        kind: DeviceKind,
+        event: DeviceEvent,
+    ): Promise<DeviceField[]>;
+    /**
+     * The default icon of each domain that has one, as an SVG path. Missing
+     * icons are left out.
+     */
+    domainIcons(
+        serverId: string,
+        domains: string[],
+    ): Promise<Record<string, string>>;
 }
 
 // On `globalThis`: after a palette upgrade the elements still defined belong to

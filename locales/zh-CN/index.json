@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "__action__ 的文档"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "无法获取设备的能力：__event__",
+      "failedToFetchActions": "无法获取动作。",
+      "eventTranslation": "获取设备事件的翻译出错：__error__",
+      "report": "报告",
+      "unknownFieldType": "未知字段类型: __type__",
+      "noActions": "没有动作",
+      "noTriggers": "没有触发器",
+      "unknown": "未知"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "无法获取设备的能力：__event__",
-      "event_translation": "获取设备事件的翻译出错：__error__",
-      "failed_to_fetch_actions": "无法获取动作。",
       "invalid_device_config": "设备触发器配置无效",
-      "invalid_device_type": "无效的设备类型：__type__",
-      "report": "报告",
-      "unknown_field_type": "未知字段类型: __type__"
+      "invalid_device_type": "无效的设备类型：__type__"
     },
     "label": {
       "action": "动作",
-      "no_actions": "没有动作",
-      "no_triggers": "没有触发器",
-      "trigger": "触发器",
-      "unknown": "未知"
+      "trigger": "触发器"
     },
     "node": {
       "name": "设备",

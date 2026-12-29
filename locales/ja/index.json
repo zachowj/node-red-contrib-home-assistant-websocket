@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "__action__ のドキュメント"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "デバイスの機能を取得できませんでした: __event__",
+      "failedToFetchActions": "アクションを取得できませんでした。",
+      "eventTranslation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
+      "report": "レポート",
+      "unknownFieldType": "不明な項目タイプです: __type__",
+      "noActions": "アクションがありません",
+      "noTriggers": "トリガーがありません",
+      "unknown": "不明"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "デバイスの機能を取得できませんでした: __event__",
-      "event_translation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
-      "failed_to_fetch_actions": "アクションを取得できませんでした。",
       "invalid_device_config": "デバイストリガーの設定が無効です",
-      "invalid_device_type": "無効なデバイスタイプです: __type__",
-      "report": "レポート",
-      "unknown_field_type": "不明な項目タイプです: __type__"
+      "invalid_device_type": "無効なデバイスタイプです: __type__"
     },
     "label": {
       "action": "アクション",
-      "no_actions": "アクションがありません",
-      "no_triggers": "トリガーがありません",
-      "trigger": "トリガー",
-      "unknown": "不明"
+      "trigger": "トリガー"
     },
     "node": {
       "name": "デバイス",

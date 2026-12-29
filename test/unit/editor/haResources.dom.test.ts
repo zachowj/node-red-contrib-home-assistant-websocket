@@ -154,6 +154,16 @@ describe('editor Home Assistant resources', () => {
         expect(svg.getAttribute('width')).toBe('18');
     });
 
+    it('gives the default icon of each domain that has one', async () => {
+        const request = haResources.getDomainIcons('server1', ['light', 'zha']);
+        respond(0, { light: { _: { default: 'M0 0' } }, zha: {} });
+
+        expect(await request).toEqual({ light: 'M0 0' });
+        expect(requestedUrl(0).searchParams.get('cat')).toBe(
+            'entity_component',
+        );
+    });
+
     describe('getDocumentationUrl', () => {
         it('asks the manifest route for the integration', async () => {
             const request = haResources.getDocumentationUrl('server1', 'light');

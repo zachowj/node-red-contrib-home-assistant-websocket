@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import jQuery from 'jquery';
-import nock from 'nock';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import * as haServer from '../../../src/editor/haserver';
@@ -42,17 +41,6 @@ describe('editor server selection', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
-    it('lets another follow only a server that differs', () => {
-        const followed = vi.fn();
-        haServer.followServer(followed);
-
-        change('one');
-        change('two');
-        change('two');
-
-        expect(followed.mock.calls).toEqual([['two']]);
-    });
-
     it('reports every change once the editor has opened', () => {
         vi.advanceTimersByTime(500);
 
@@ -62,10 +50,9 @@ describe('editor server selection', () => {
     });
 });
 
-describe('editor server requests', () => {
+describe('editor default server', () => {
     let haServer: typeof import('../../../src/editor/haserver');
 
-    const server = () => nock(window.location.origin);
     const select = () => document.getElementById('server') as HTMLSelectElement;
     const node = (serverId = 'one') =>
         ({
@@ -75,7 +62,6 @@ describe('editor server requests', () => {
 
     beforeEach(async () => {
         vi.resetModules();
-        nock.disableNetConnect();
         vi.stubGlobal('$', jQuery);
         vi.stubGlobal('RED', {
             _: (id: string) => id,
@@ -93,8 +79,6 @@ describe('editor server requests', () => {
     });
 
     afterEach(() => {
-        nock.cleanAll();
-        nock.enableNetConnect();
         vi.unstubAllGlobals();
     });
 
@@ -103,23 +87,5 @@ describe('editor server requests', () => {
 
         expect(select().value).toBe('two');
         expect(haServer.getSelectedServerId()).toBe('two');
-    });
-
-    it('fetches with the parameters in the query string', async () => {
-        haServer.init(node(), '#server');
-        server()
-            .get('/homeassistant/deviceActions/one?deviceId=a%20b')
-            .reply(200, { success: true });
-
-        await expect(
-            haServer.fetch('deviceActions', { deviceId: 'a b' }),
-        ).resolves.toEqual({ success: true });
-    });
-
-    it('rejects a fetch that fails', async () => {
-        haServer.init(node(), '#server');
-        server().get('/homeassistant/deviceActions/one').reply(500, {});
-
-        await expect(haServer.fetch('deviceActions')).rejects.toBeTruthy();
     });
 });

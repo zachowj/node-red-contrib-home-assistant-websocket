@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "Документация по __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Не удалось получить возможности устройства: __event__",
+      "failedToFetchActions": "Не удалось получить действия.",
+      "eventTranslation": "Ошибка получения перевода для события устройства: __error__",
+      "report": "Отчет",
+      "unknownFieldType": "Неизвестный тип поля: __type__",
+      "noActions": "Нет действий",
+      "noTriggers": "Нет триггеров",
+      "unknown": "неизвестно"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Не удалось получить возможности устройства: __event__",
-      "event_translation": "Ошибка получения перевода для события устройства: __error__",
-      "failed_to_fetch_actions": "Не удалось получить действия.",
       "invalid_device_config": "Недопустимая конфигурация триггера устройства",
-      "invalid_device_type": "Недопустимый тип устройства: __type__",
-      "report": "Отчет",
-      "unknown_field_type": "Неизвестный тип поля: __type__"
+      "invalid_device_type": "Недопустимый тип устройства: __type__"
     },
     "label": {
       "action": "Действие",
-      "no_actions": "Нет действий",
-      "no_triggers": "Нет триггеров",
-      "trigger": "Триггер",
-      "unknown": "неизвестно"
+      "trigger": "Триггер"
     },
     "node": {
       "name": "устройство",

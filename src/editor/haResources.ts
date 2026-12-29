@@ -64,6 +64,22 @@ export function getIcons(
     });
 }
 
+/** The default icon of each domain, from the `entity_component` icons. */
+export async function getDomainIcons(
+    serverId: string,
+    domains: string[],
+): Promise<Record<string, string>> {
+    const icons = await getIcons(serverId, 'entity_component', domains);
+    const paths: Record<string, string> = {};
+    for (const domain of domains) {
+        const byClass = icons[domain] as
+            Record<string, { default?: string }> | undefined;
+        const path = byClass?._?.default;
+        if (path) paths[domain] = path;
+    }
+    return paths;
+}
+
 /**
  * The SVG paths of `mdi:` names, by name. Names the server doesn't return
  * are left out.

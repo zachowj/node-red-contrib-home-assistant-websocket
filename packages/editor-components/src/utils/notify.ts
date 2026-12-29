@@ -1,6 +1,8 @@
 export interface NotifyDetail {
-    message: string;
-    type: 'success' | 'error';
+    /** A string is HTML; an `Error` or an element shows as text. */
+    message: string | Error | HTMLElement;
+    /** Node-RED's plain notification without one. */
+    type?: 'success' | 'error';
 }
 
 /**

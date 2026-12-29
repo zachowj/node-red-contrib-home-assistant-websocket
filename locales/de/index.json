@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "Dokumentation zu __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Fähigkeiten für Gerät konnten nicht abgerufen werden: __event__",
+      "failedToFetchActions": "Aktionen konnten nicht abgerufen werden.",
+      "eventTranslation": "Fehler beim Abrufen der Übersetzung für ein Geräteereignis: __error__",
+      "report": "Bericht",
+      "unknownFieldType": "Unbekannter Feldtyp: __type__",
+      "noActions": "Keine Aktionen",
+      "noTriggers": "Keine Auslöser",
+      "unknown": "unbekannt"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Fähigkeiten für Gerät konnten nicht abgerufen werden: __event__",
-      "event_translation": "Fehler beim Abrufen der Übersetzung für ein Geräteereignis: __error__",
-      "failed_to_fetch_actions": "Aktionen konnten nicht abgerufen werden.",
       "invalid_device_config": "Ungültige Konfiguration für Geräteauslöser",
-      "invalid_device_type": "Ungültiger Gerätetyp: __type__",
-      "report": "Bericht",
-      "unknown_field_type": "Unbekannter Feldtyp: __type__"
+      "invalid_device_type": "Ungültiger Gerätetyp: __type__"
     },
     "label": {
       "action": "Aktion",
-      "no_actions": "Keine Aktionen",
-      "no_triggers": "Keine Auslöser",
-      "trigger": "Auslöser",
-      "unknown": "unbekannt"
+      "trigger": "Auslöser"
     },
     "node": {
       "name": "Gerät",

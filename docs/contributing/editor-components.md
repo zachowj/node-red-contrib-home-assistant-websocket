@@ -73,8 +73,8 @@ element of the tray that has that property. So:
 - A component that shows Home Assistant data has a `serverId` property
   (`server-id` attribute) and passes it to its children.
 - A list row takes it from `renderItem`'s fourth argument.
-- A node editor that has to do more on a change, such as reload its own data,
-  calls `haServer.followServer(handler)` after `ha.setup`.
+- A component that loads its own data reloads it when `serverId` changes, so
+  that the node editor never follows the server.
 
 A config node's dialog with a server row gets `serverId` the same way, without
 the default server or the warning. An entity node has no server row: its server
@@ -114,6 +114,16 @@ attributes it documents, and reads them there.
     ></ha-ws-typed-input>
   </details>
 </ha-ws-action-form>
+```
+
+A component that loads what it shows, such as `<ha-ws-device-form>`, takes the
+stored values as `value` and reads `undefined` until the data has arrived.
+`oneditsave` assigns only what it read, so that Done can't wipe a config while
+the server is slow or away.
+
+```ts
+const loaded = element<HaDeviceForm>("device-form").value;
+if (loaded) this.device = loaded.device;
 ```
 
 ### The companion integration
@@ -351,6 +361,11 @@ A rule that changes a typed input's `types` leaves its type alone. Add
 `reset-type` to the element to have it take the first new type when they drop
 the current one. A stored type that wasn't on offer stays. Start it with
 `types="[]"`, so that the rule's first types drop nothing.
+
+When a field decides a node's default output rows, the rule sets `defaults` on
+its `<ha-ws-output-properties>`: rows still at the old defaults take the new
+ones, and edited rows stay. The first `defaults` set leaves the rows alone, so
+set `value` to the stored ones before `followFields`.
 
 A value that only matters once saved, such as an input count or a trimmed
 string, is a pure function in `editorSave.ts`. `oneditsave` sets the field with

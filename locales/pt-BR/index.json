@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "Documentação de __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Falha ao buscar os recursos do dispositivo: __event__",
+      "failedToFetchActions": "Falha ao buscar as ações.",
+      "eventTranslation": "Erro ao buscar a tradução de um evento de dispositivo: __error__",
+      "report": "Reportar",
+      "unknownFieldType": "Tipo de campo desconhecido: __type__",
+      "noActions": "Sem ações",
+      "noTriggers": "Sem gatilhos",
+      "unknown": "desconhecido"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Falha ao buscar os recursos do dispositivo: __event__",
-      "event_translation": "Erro ao buscar a tradução de um evento de dispositivo: __error__",
-      "failed_to_fetch_actions": "Falha ao buscar as ações.",
       "invalid_device_config": "Configuração inválida para gatilho de dispositivo",
-      "invalid_device_type": "Tipo de dispositivo inválido: __type__",
-      "report": "Reportar",
-      "unknown_field_type": "Tipo de campo desconhecido: __type__"
+      "invalid_device_type": "Tipo de dispositivo inválido: __type__"
     },
     "label": {
       "action": "Ação",
-      "no_actions": "Sem ações",
-      "no_triggers": "Sem gatilhos",
-      "trigger": "Gatilho",
-      "unknown": "desconhecido"
+      "trigger": "Gatilho"
     },
     "node": {
       "name": "dispositivo",

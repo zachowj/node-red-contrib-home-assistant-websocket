@@ -3,7 +3,6 @@ import { EditorNodeInstance, EditorRED } from 'node-red';
 import { NodeType } from '../const';
 import { initNoDataAlert } from './noDataAlert';
 import { onFieldChange } from './node-red/fields';
-import { adminGet } from './node-red/requests';
 import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
@@ -55,24 +54,6 @@ function onServerChange(handler: () => void) {
     if (serverField) onFieldChange(serverField, handler);
 }
 
-/**
- * Runs `handler` whenever another server is selected, for what `ha.setup` can't
- * do by setting `serverId` on a control. Call it after `ha.setup`.
- */
-export function followServer(handler: (serverId: string) => void) {
-    let followed = serverId;
-    onServerChange(() => {
-        const selected = selectedValue();
-        if (selected === followed) return;
-        followed = selected;
-        handler(selected);
-    });
-}
-
 export function getSelectedServerId() {
     return serverId;
-}
-
-export function fetch<T>(type: string, params: Record<string, unknown> = {}) {
-    return adminGet<T>(`homeassistant/${type}/${selectedValue()}`, params);
 }

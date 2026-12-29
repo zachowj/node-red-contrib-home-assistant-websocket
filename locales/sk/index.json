@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "Dokumentácia k __action__"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "Nepodarilo sa načítať schopnosti zariadenia: __event__",
+      "failedToFetchActions": "Nepodarilo sa načítať akcie.",
+      "eventTranslation": "Chyba pri načítaní prekladu udalosti zariadenia: __error__",
+      "report": "Správa",
+      "unknownFieldType": "Neznámy typ poľa: __type__",
+      "noActions": "Žiadne akcie",
+      "noTriggers": "Žiadne spúšťače",
+      "unknown": "neznáme"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "Nepodarilo sa načítať schopnosti zariadenia: __event__",
-      "event_translation": "Chyba pri načítaní prekladu udalosti zariadenia: __error__",
-      "failed_to_fetch_actions": "Nepodarilo sa načítať akcie.",
       "invalid_device_config": "Neplatná konfigurácia pre spúšťač zariadenia",
-      "invalid_device_type": "Neplatný typ zariadenia: __type__",
-      "report": "Správa",
-      "unknown_field_type": "Neznámy typ poľa: __type__"
+      "invalid_device_type": "Neplatný typ zariadenia: __type__"
     },
     "label": {
       "action": "Akcia",
-      "no_actions": "Žiadne akcie",
-      "no_triggers": "Žiadne spúšťače",
-      "trigger": "Spúšťač",
-      "unknown": "neznáme"
+      "trigger": "Spúšťač"
     },
     "node": {
       "name": "zariadenie",

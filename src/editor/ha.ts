@@ -156,7 +156,8 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     bindShowWhen(form);
     bindRequireOne(form);
     form.addEventListener('ha-ws-notify', ({ detail }) => {
-        RED.notify(detail.message, detail.type);
+        // RED.notify shows more than the strings its types name
+        RED.notify(detail.message as string, detail.type);
     });
 };
 

@@ -426,6 +426,16 @@
     },
     "actionForm": {
       "documentation": "__action__ 문서"
+    },
+    "deviceForm": {
+      "failedToFetchCapabilities": "기기의 기능을 가져오지 못했습니다: __event__",
+      "failedToFetchActions": "동작을 가져오지 못했습니다.",
+      "eventTranslation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
+      "report": "보고",
+      "unknownFieldType": "알 수 없는 필드 유형: __type__",
+      "noActions": "동작 없음",
+      "noTriggers": "트리거 없음",
+      "unknown": "알 수 없음"
     }
   },
   "home-assistant": {
@@ -855,20 +865,12 @@
   },
   "ha-device": {
     "error": {
-      "failed_to_fetch_capabilities": "기기의 기능을 가져오지 못했습니다: __event__",
-      "event_translation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
-      "failed_to_fetch_actions": "동작을 가져오지 못했습니다.",
       "invalid_device_config": "기기 트리거 설정이 잘못되었습니다",
-      "invalid_device_type": "잘못된 기기 유형: __type__",
-      "report": "보고",
-      "unknown_field_type": "알 수 없는 필드 유형: __type__"
+      "invalid_device_type": "잘못된 기기 유형: __type__"
     },
     "label": {
       "action": "동작",
-      "no_actions": "동작 없음",
-      "no_triggers": "트리거 없음",
-      "trigger": "트리거",
-      "unknown": "알 수 없음"
+      "trigger": "트리거"
     },
     "node": {
       "name": "기기",
