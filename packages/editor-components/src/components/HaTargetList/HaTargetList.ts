@@ -81,7 +81,7 @@ export class HaTargetList extends ValueElementMixin<typeof LitElement, unknown>(
 
     @property() label = '';
     /** The kinds of entry offered, in the order of their add buttons. */
-    @property({ attribute: false }) types: TargetType[] = [...TARGET_TYPES];
+    @property({ type: Array }) types: TargetType[] = [...TARGET_TYPES];
 
     /** The server config whose data the rows offer and match. */
     @property({ attribute: 'server-id' }) serverId = '';

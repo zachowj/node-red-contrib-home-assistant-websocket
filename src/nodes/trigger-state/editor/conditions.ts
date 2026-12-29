@@ -84,7 +84,6 @@ export function setupConditions(
     list: NREditableList<Constraint>,
     constraints: Constraint[],
 ) {
-    list.label = i18n('home-assistant.conditions.label');
     list.createItem = newConstraint;
     list.renderItem = (constraint, index, update, serverId) => {
         const current = () => list.value[index] ?? constraint;

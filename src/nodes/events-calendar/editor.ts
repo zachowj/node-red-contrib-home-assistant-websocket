@@ -87,7 +87,6 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             ha.setup(this);
 
             const calendar = element<HaEntitySelector>('node-input-entityId');
-            calendar.label = i18n('ha-events-calendar.label.entity_id');
             requireValue(calendar);
 
             exposeNode.init(this);
@@ -96,19 +95,8 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             const offsetRow = element<NRCompoundField>(
                 'events-calendar-offset',
             );
-            offsetRow.label = i18n('home-assistant.common.offset');
             const offset = element<NRTypedInput>('node-input-offset');
-            offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-            offset.label = offsetRow.label;
             requireValue(offsetRow, offset);
-
-            const filterRow = element<NRCompoundField>(
-                'events-calendar-filter',
-            );
-            filterRow.label = i18n('ha-events-calendar.label.filter');
-            const filter = element<NRTypedInput>('node-input-filter');
-            filter.types = [TypedInputTypes.String, TypedInputTypes.JSONata];
-            filter.label = filterRow.label;
 
             setOutputProperties(
                 'events-calendar-outputs',

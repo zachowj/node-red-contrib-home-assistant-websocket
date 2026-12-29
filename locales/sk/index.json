@@ -39,6 +39,7 @@
       "showPassword": "Zobraziť heslo",
       "hidePassword": "Skryť heslo",
       "type": {
+        "none": "žiadne",
         "json": "JSON",
         "re": "regulárny výraz",
         "date": "časová pečiatka",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "Výsledky",
-      "template": "Šablóna",
-      "none": "žiadne"
+      "template": "Šablóna"
     },
     "node": {
       "name": "vykresliť šablónu",

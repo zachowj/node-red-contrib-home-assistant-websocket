@@ -39,6 +39,7 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "type": {
+        "none": "none",
         "json": "JSON",
         "re": "regular expression",
         "date": "timestamp",
@@ -1021,8 +1022,7 @@
   "api-render-template": {
     "label": {
       "results": "Results",
-      "template": "Template",
-      "none": "none"
+      "template": "Template"
     },
     "node": {
       "name": "render template",

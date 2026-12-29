@@ -5,9 +5,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -90,9 +88,6 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const entity = element<HaEntitySelector>('node-input-entityId');
-        const entityRow = element<NRCompoundField>('get-history-entity');
-        entityRow.label = i18n('home-assistant.common.entity_id');
-        entity.label = entityRow.label;
 
         // a pattern is typed, with a preview, not picked
         onFieldChange<HTMLSelectElement>(
@@ -113,18 +108,6 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
             '#node-input-useRelativeTime',
             (relative) => relative === false,
         );
-
-        const locationRow = element<NRCompoundField>(
-            'get-history-output-location',
-        );
-        locationRow.label = i18n('home-assistant.common.output_location');
-        const location = element<NRTypedInput>('node-input-outputLocation');
-        location.types = [
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        location.label = locationRow.label;
 
         showRowsWhen(
             '.output-option',

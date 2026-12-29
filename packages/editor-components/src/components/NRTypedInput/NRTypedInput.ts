@@ -759,6 +759,11 @@ export class NRTypedInput extends ValueElementMixin(LitElement) {
             ],
             hasValue: false,
         },
+        none: {
+            value: 'none',
+            label: 'typedInput.type.none',
+            hasValue: false,
+        },
         json: {
             value: 'json',
             label: 'typedInput.type.json',

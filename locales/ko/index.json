@@ -39,6 +39,7 @@
       "showPassword": "비밀번호 표시",
       "hidePassword": "비밀번호 숨기기",
       "type": {
+        "none": "없음",
         "json": "JSON",
         "re": "정규 표현식",
         "date": "타임스탬프",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "결과",
-      "template": "템플릿",
-      "none": "없음"
+      "template": "템플릿"
     },
     "node": {
       "name": "템플릿 렌더링",

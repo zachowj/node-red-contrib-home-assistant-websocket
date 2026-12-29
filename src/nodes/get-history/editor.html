@@ -13,7 +13,11 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-compound-field id="get-history-entity" joined>
+<ha-ws-compound-field
+    id="get-history-entity"
+    joined
+    data-i18n="[label]home-assistant.common.entity_id"
+>
     <select
         id="node-input-entityIdType"
         style="flex: none; width: 90px"
@@ -82,11 +86,16 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="get-history-output-location" class="output-option">
+<ha-ws-compound-field
+    id="get-history-output-location"
+    class="output-option"
+    data-i18n="[label]home-assistant.common.output_location"
+>
     <ha-ws-typed-input
         id="node-input-outputLocation"
         type-field="outputLocationType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-outputLocationType" />

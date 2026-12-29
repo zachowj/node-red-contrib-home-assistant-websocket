@@ -12,9 +12,11 @@ const list = () => document.querySelector('ha-ws-target-list') as HaTargetList;
 
 describe('entity target list', () => {
     beforeEach(() => {
-        Object.assign(globalThis, { RED: { _: (id: string) => id } });
-        document.body.innerHTML =
-            '<ha-ws-target-list id="entity-list"></ha-ws-target-list>';
+        // the kinds as the node's editor.html declares them
+        document.body.innerHTML = `<ha-ws-target-list
+            id="entity-list"
+            types='["entity","substring","regex"]'
+        ></ha-ws-target-list>`;
     });
 
     it('fills the list with the stored entities', () => {
@@ -27,10 +29,6 @@ describe('entity target list', () => {
         setEntityTargets('entity-list', entities);
 
         expect(list().value).toEqual(entities);
-        expect(list().types).toEqual(['entity', 'substring', 'regex']);
-        expect(list().label).toBe(
-            'node-red-contrib-home-assistant-websocket/all:home-assistant.common.entities',
-        );
     });
 
     it('reads back without blanks and repeats, with every kind', () => {

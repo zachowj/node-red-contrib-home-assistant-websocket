@@ -7,13 +7,11 @@ import '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
 import type { NRCheckbox } from '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaFieldForm } from '@ha-websocket/editor-components/components/HaFieldForm/HaFieldForm';
 import type { HaActionSelector } from '@ha-websocket/editor-components/components/HaSelector/HaActionSelector';
 import {
     cleanTargets,
     type HaTargetList,
-    type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import {
@@ -26,7 +24,6 @@ import type { HassService } from 'home-assistant-js-websocket';
 import type jsonata from 'jsonata';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import { IdSelectorType } from '../../../common/const';
 import { NodeType, TypedInputTypes } from '../../../const';
 import { changeEvent, changes, type StoreKind } from '../../../editor/data';
 import { dataValidator } from '../../../editor/data-validator';
@@ -197,18 +194,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         ha.setup(this);
         const action = element<HaActionSelector>('ha-action');
         const targets = element<HaTargetList>('target-list');
-        const types: TargetType[] = [
-            IdSelectorType.Entity,
-            IdSelectorType.Device,
-            IdSelectorType.Area,
-            IdSelectorType.Floor,
-            IdSelectorType.Label,
-        ];
-        action.label = i18n('ha-action.label.action');
         action.clearable = true;
         action.value = this.action;
-        targets.label = i18n('home-assistant.common.targets');
-        targets.types = types;
         targets.addMenu = true;
         targets.value = {
             floor: this.floorId,
@@ -254,11 +241,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
                 (labels) => (fields.labels = labels),
             );
         };
-        const dataRow = element<NRCompoundField>('action-data');
-        dataRow.label = i18n('ha-action.label.data');
         const data = element<NRTypedInput>('node-input-data');
-        data.label = dataRow.label;
-        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
         const convertRow = element('ha-action-convert-row');
         const convertButton = element<HTMLButtonElement>('ha-action-convert');
         const convertReason = element('ha-action-convert-reason');
@@ -315,7 +298,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             }
             info.hidden = !description.textContent && docs.hidden;
         };
-        const heldTargets = () => cleanTargets(targets.value, types);
+        const heldTargets = () => cleanTargets(targets.value, targets.types);
         const holdsTargets = () =>
             Object.values(heldTargets()).some((ids) => ids.length > 0);
         // set at an action or server change, or at a services push, and not as

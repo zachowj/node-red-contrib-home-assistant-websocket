@@ -114,7 +114,6 @@ export function setupOutputs(
     // a new row takes a port no stored output has had
     let nextPort = FIXED_OUTPUTS + outputs.length;
 
-    list.label = i18n('trigger-state.label.custom_outputs');
     list.sortable = true;
     list.createItem = () => ({ output: newOutput(), port: nextPort++ });
     list.renderItem = (row, index, update, serverId) => {

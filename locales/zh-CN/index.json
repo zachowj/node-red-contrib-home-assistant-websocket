@@ -39,6 +39,7 @@
       "showPassword": "显示密码",
       "hidePassword": "隐藏密码",
       "type": {
+        "none": "无",
         "json": "JSON",
         "re": "正则表达式",
         "date": "时间戳",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "结果",
-      "template": "模板",
-      "none": "无"
+      "template": "模板"
     },
     "node": {
       "name": "渲染模板",

@@ -25,20 +25,28 @@
     <div class="node-text-editor" id="node-input-template-editor"></div>
 </div>
 
-<ha-ws-compound-field id="render-template-template-location">
+<ha-ws-compound-field
+    id="render-template-template-location"
+    data-i18n="[label]api-render-template.label.template"
+>
     <ha-ws-typed-input
         id="node-input-templateLocation"
         type-field="templateLocationType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","none"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-templateLocationType" />
 
-<ha-ws-compound-field id="render-template-results-location">
+<ha-ws-compound-field
+    id="render-template-results-location"
+    data-i18n="[label]api-render-template.label.results"
+>
     <ha-ws-typed-input
         id="node-input-resultsLocation"
         type-field="resultsLocationType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-resultsLocationType" />

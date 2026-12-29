@@ -113,7 +113,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
 
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        tagList.label = i18n('ha-tag.label.tags');
         tagList.createItem = () => TAGS_ALL;
         tagList.renderItem = (value, _index, update) =>
             html`<ha-ws-select
@@ -126,7 +125,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         tagList.value = [...this.tags];
         requireItems(tagList);
 
-        deviceList.label = i18n('ha-tag.label.devices');
         deviceList.createItem = () => '';
         deviceList.renderItem = (value, _index, update) =>
             html`<input
@@ -141,9 +139,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         const refreshButton = element<HTMLButtonElement>(
             'ha-tag-update-tag-list',
         );
-        const refreshLabel = i18n('ha-tag.label.refresh_tag_list');
-        refreshButton.setAttribute('aria-label', refreshLabel);
-        refreshButton.title = refreshLabel;
         refreshButton.addEventListener('click', () => {
             haServer.getJSON(updateTagList, 'tags', {
                 params: { update: true },

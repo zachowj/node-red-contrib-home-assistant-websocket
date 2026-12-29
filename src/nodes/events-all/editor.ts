@@ -4,8 +4,6 @@ import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
@@ -104,12 +102,6 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         ha.setup(this);
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const dataRow = element<NRCompoundField>('events-all-event-data');
-        dataRow.label = i18n('server-events.label.event_data');
-        const data = element<NRTypedInput>('node-input-eventData');
-        data.types = ['json'];
-        data.label = dataRow.label;
 
         const eventType = element<HTMLInputElement>('node-input-eventType');
         const alert = element('eventAlert');

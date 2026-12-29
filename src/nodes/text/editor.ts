@@ -108,11 +108,7 @@ const TextEditor: EditorNodeDef<TextEditorNodeProperties> = {
         saveEntityType(EntityType.Text);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        setupEntityValueRows({
-            valueLabel: i18n('ha-text.label.text'),
-            availableLabel: i18n('home-assistant.common.available'),
-            literalType: TypedInputTypes.String,
-        });
+        setupEntityValueRows();
 
         setOutputProperties('entity-outputs', this.outputProperties, [
             TypedInputTypes.Value,

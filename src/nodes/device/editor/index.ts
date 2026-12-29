@@ -193,7 +193,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         const serverField = element<HTMLSelectElement>('node-input-server');
         const typeField = element<HTMLSelectElement>('node-input-deviceType');
         const device = element<HaDeviceSelector>('ha-device');
-        device.label = i18n('editor-components.common.kind.device');
         device.value = this.device;
         const eventSelect = element<NRSelectField>('event');
         const spinner = element('ha-device-event-spinner');

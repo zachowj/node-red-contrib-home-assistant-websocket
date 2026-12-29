@@ -31,11 +31,16 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="binary-sensor-state-row" class="ha-sensor-set-only">
+<ha-ws-compound-field
+    id="binary-sensor-state-row"
+    class="ha-sensor-set-only"
+    data-i18n="[label]home-assistant.common.state"
+>
     <ha-ws-typed-input
         id="node-input-state"
         type-field="stateType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","jsonata","str","num","bool"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-stateType" />
@@ -43,17 +48,23 @@
 <ha-ws-compound-field
     id="binary-sensor-available-row"
     class="ha-sensor-set-only"
+    data-i18n="[label]home-assistant.common.available"
 >
     <ha-ws-typed-input
         id="node-input-available"
         type-field="availableType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global","bool","jsonata"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-availableType" />
 
 <div class="form-row ha-sensor-set-only">
-    <ha-ws-editable-list id="attributes" sortable></ha-ws-editable-list>
+    <ha-ws-editable-list
+        id="attributes"
+        sortable
+        data-i18n="[label]home-assistant.common.attribute_key"
+    ></ha-ws-editable-list>
 </div>
 
 <div class="form-row">

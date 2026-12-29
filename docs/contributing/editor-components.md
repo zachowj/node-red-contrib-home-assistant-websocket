@@ -40,10 +40,11 @@ import "@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput";
 import type { NRTypedInput } from "@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput";
 ```
 
-A component never takes a translation key. A lib row's `label`, `placeholder`
-and `helper` can be translated in the tray HTML, as under
-[Plain rows](#plain-rows). Other texts are translated by the node editor
-(`i18n(...)`) and set as properties in `oneditprepare`.
+A component never takes a translation key. A fixed `label`, `placeholder` or
+`helper` is declared in the tray HTML, as under
+[Labels and type lists](#labels-and-type-lists). A text that changes with
+another field is translated by the node editor (`i18n(...)`) and set as a
+property.
 
 For a value the node requires and the user can leave empty, call
 `requireValue(row, control)` from `src/editor/required-field.ts`. It marks the
@@ -58,7 +59,7 @@ Node-RED's red border.
 | Stored value                                        | Markup                                                                                | Code                                                    |
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Scalar (string, number, boolean, flat string array) | host has `id="node-input-<key>"`                                                      | none: Node-RED fills and reads it                       |
-| Scalar with a type                                  | also `type-field="<typeKey>"`, plus `<input type="hidden" id="node-input-<typeKey>">` | set `types`                                             |
+| Scalar with a type                                  | also `type-field="<typeKey>"`, plus `<input type="hidden" id="node-input-<typeKey>">` | `types` in the HTML (below)                             |
 | Array of objects (output properties, lists)         | any other id                                                                          | set `value` in `oneditprepare`, read it in `oneditsave` |
 | Server id for a selector                            | no id binding                                                                         | none: `ha.setup` sets it (below)                        |
 
@@ -86,6 +87,34 @@ the names the node used to pass as `extraTypes`, and `getOutputProperties(id)` i
 A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
 Stored values stay as they are.
+
+### Labels and type lists
+
+A row's label and a typed input's fixed types are declared on the element in
+`editor.html`, with no code in `editor.ts`:
+
+```html
+<ha-ws-compound-field
+  id="render-template-template-location"
+  data-i18n="[label]api-render-template.label.template"
+>
+  <ha-ws-typed-input
+    id="node-input-templateLocation"
+    type-field="templateLocationType"
+    types='["msg","flow","global","none"]'
+  ></ha-ws-typed-input>
+</ha-ws-compound-field>
+```
+
+- `data-i18n="[label]key"` works on any component with a `label`: rows,
+  selectors, lists, target lists and accordion items.
+- A compound field passes its label to each child that has a `label` property
+  and no label of its own. A child that needs another name declares one.
+- `types` is a JSON array. Write it out on each element, short lists too. A
+  target list takes its kinds the same way.
+- Set `types` from code only when they change with another field, or when a type
+  needs a label or options of its own.
+- A typo in a type name shows as a type with that name, so look at the menu.
 
 ### Plain rows
 
@@ -204,9 +233,9 @@ In an e2e test, find it with `libDialog(page, title)`.
   `renderItem` with `html` from `@ha-websocket/editor-components/template`, and
   call `requestUpdate()` on the list when something else it reads changes.
 - A typed input is not. Wrap it, with any other control of its row, in
-  `<ha-ws-compound-field>`. Set `label` on the field, and give each control its
-  own name: `label` on a typed input, `aria-label`
-  (`data-i18n="[aria-label]..."`) on a plain control.
+  `<ha-ws-compound-field>`. Label the field, which names the typed input too,
+  and give a plain control beside it an `aria-label`
+  (`data-i18n="[aria-label]..."`).
 - Put the hidden type input outside the compound field.
 - `<ha-ws-output-properties>` goes in a `.form-row`.
 - A lib row's control takes the rest of the row, so it widens with the tray.

@@ -2,8 +2,7 @@
   "api-render-template": {
     "label": {
       "results": "Results",
-      "template": "Template",
-      "none": "none"
+      "template": "Template"
     },
     "node": {
       "name": "render template",

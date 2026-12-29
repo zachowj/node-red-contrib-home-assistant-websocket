@@ -1231,3 +1231,29 @@ describe('custom types', () => {
         ]);
     });
 });
+
+describe('the built-in none type', () => {
+    beforeAll(async () => {
+        installRedTranslate();
+        await load();
+    });
+
+    afterEach(() => {
+        document.body.innerHTML = '';
+    });
+
+    it('is named, takes no value and keeps the stored one', async () => {
+        const el = await mount({
+            types: ['msg', 'none'],
+            type: 'none',
+            value: 'kept',
+        });
+
+        expect(typeItems(el).map((item) => item.label)).toEqual([
+            'msg.',
+            'none',
+        ]);
+        expect(shadow(el, 'input')).toBeNull();
+        expect(el.value).toBe('kept');
+    });
+});

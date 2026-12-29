@@ -39,6 +39,7 @@
       "showPassword": "Passwort anzeigen",
       "hidePassword": "Passwort verbergen",
       "type": {
+        "none": "keine",
         "json": "JSON",
         "re": "Regulärer Ausdruck",
         "date": "timestamp",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "Ergebnisse",
-      "template": "Vorlage",
-      "none": "keine"
+      "template": "Vorlage"
     },
     "node": {
       "name": "Vorlage rendern",

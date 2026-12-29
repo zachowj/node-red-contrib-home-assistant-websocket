@@ -14,7 +14,11 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-target-list id="entity-list"></ha-ws-target-list>
+<ha-ws-target-list
+    id="entity-list"
+    data-i18n="[label]home-assistant.common.entities"
+    types='["entity","substring","regex"]'
+></ha-ws-target-list>
 
 <div
     class="form-row"
@@ -30,11 +34,15 @@
     ></ha-ws-conditions-editor>
 </div>
 
-<ha-ws-compound-field id="events-state-for">
+<ha-ws-compound-field
+    id="events-state-for"
+    data-i18n="[label]home-assistant.common.for"
+>
     <ha-ws-typed-input
         id="node-input-for"
         type-field="forType"
         style="flex: 1 1 0%"
+        types='["num","jsonata","flow","global"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-forUnits"

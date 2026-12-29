@@ -4,12 +4,10 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import {
     type ConditionType,
     type HaConditionsEditor,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -244,17 +242,6 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
 
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const forRow = element<NRCompoundField>('events-state-for');
-        forRow.label = i18n('home-assistant.common.for');
-        const forInput = element<NRTypedInput>('node-input-for');
-        forInput.types = [
-            TypedInputTypes.Number,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        forInput.label = forRow.label;
 
         setOutputProperties('events-state-outputs', this.outputProperties, [
             'eventData',

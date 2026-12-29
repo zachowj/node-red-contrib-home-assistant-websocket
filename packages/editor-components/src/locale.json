@@ -39,6 +39,7 @@
       "showPassword": "Show password",
       "hidePassword": "Hide password",
       "type": {
+        "none": "none",
         "json": "JSON",
         "re": "regular expression",
         "date": "timestamp",

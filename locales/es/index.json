@@ -39,6 +39,7 @@
       "showPassword": "Mostrar contraseña",
       "hidePassword": "Ocultar contraseña",
       "type": {
+        "none": "ninguno",
         "json": "JSON",
         "re": "expresión regular",
         "date": "marca tiempo",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "Resultados",
-      "template": "Plantilla",
-      "none": "ninguno"
+      "template": "Plantilla"
     },
     "node": {
       "name": "renderizar plantilla",

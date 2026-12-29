@@ -14,13 +14,20 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-entity-selector id="node-input-entityId"></ha-ws-entity-selector>
+<ha-ws-entity-selector
+    id="node-input-entityId"
+    data-i18n="[label]home-assistant.common.entity_id"
+></ha-ws-entity-selector>
 
-<ha-ws-compound-field id="poll-state-updateInterval">
+<ha-ws-compound-field
+    id="poll-state-updateInterval"
+    data-i18n="[label]poll-state.label.update_interval"
+>
     <ha-ws-typed-input
         id="node-input-updateInterval"
         type-field="updateIntervalType"
         style="flex: 1 1 0%"
+        types='["num","jsonata"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-updateIntervalUnits"

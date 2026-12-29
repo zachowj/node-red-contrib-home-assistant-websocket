@@ -4,9 +4,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { html } from '@ha-websocket/editor-components/template';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import {
@@ -60,24 +58,6 @@ interface BinarySensorEditorNodeProperties extends HassNodeProperties {
     inputOverride: string;
     outputProperties: OutputProperty[];
 }
-
-const stateTypes: HATypedInputTypeOptions = [
-    'msg',
-    'flow',
-    'global',
-    'jsonata',
-    'str',
-    'num',
-    'bool',
-];
-
-const availableTypes: HATypedInputTypeOptions = [
-    'msg',
-    'flow',
-    'global',
-    'bool',
-    'jsonata',
-];
 
 const attributeTypes: HATypedInputTypeOptions = [
     'str',
@@ -140,19 +120,6 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         exposeNode.init(this);
-        const stateRow = element<NRCompoundField>('binary-sensor-state-row');
-        stateRow.label = i18n('home-assistant.common.state');
-        const state = element<NRTypedInput>('node-input-state');
-        state.types = stateTypes as NRTypedInput['types'];
-        state.label = stateRow.label;
-
-        const availableRow = element<NRCompoundField>(
-            'binary-sensor-available-row',
-        );
-        availableRow.label = i18n('home-assistant.common.available');
-        const available = element<NRTypedInput>('node-input-available');
-        available.types = availableTypes as NRTypedInput['types'];
-        available.label = availableRow.label;
         exposeNode.setupAvailableCompanionWarning(
             COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
         );
@@ -160,7 +127,6 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
         const attributes =
             element<NREditableList<EntityAttribute>>('attributes');
-        attributes.label = i18n('home-assistant.common.attribute_key');
         attributes.createItem = () => ({
             property: '',
             value: '',

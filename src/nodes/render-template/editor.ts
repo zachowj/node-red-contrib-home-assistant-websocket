@@ -2,8 +2,6 @@ import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorRED } from 'node-red';
 
@@ -52,39 +50,6 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
         },
         oneditprepare: function () {
             ha.setup(this);
-
-            const templateRow = element<NRCompoundField>(
-                'render-template-template-location',
-            );
-            templateRow.label = i18n('api-render-template.label.template');
-            const templateLocation = element<NRTypedInput>(
-                'node-input-templateLocation',
-            );
-            templateLocation.types = [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-                {
-                    value: TypedInputTypes.None,
-                    label: i18n('api-render-template.label.none'),
-                    hasValue: false,
-                },
-            ];
-            templateLocation.label = templateRow.label;
-
-            const resultsRow = element<NRCompoundField>(
-                'render-template-results-location',
-            );
-            resultsRow.label = i18n('api-render-template.label.results');
-            const resultsLocation = element<NRTypedInput>(
-                'node-input-resultsLocation',
-            );
-            resultsLocation.types = [
-                TypedInputTypes.Message,
-                TypedInputTypes.Flow,
-                TypedInputTypes.Global,
-            ];
-            resultsLocation.label = resultsRow.label;
 
             // NOTE: Copypasta from node-red/nodes/core/template node
             // TODO: How to get jinja syntax highlighting with ace editor?

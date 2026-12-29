@@ -4,7 +4,6 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
@@ -95,7 +94,6 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         const property = element<HaPropertyCombobox>('node-input-property');
         setEntityTargets('entity-list', this.entities);
 
-        property.label = i18n('ha-wait-until.label.wait_until');
         property.placeholder = i18n('ha-wait-until.placeholder.property');
 
         const entityType = { value: 'entity', label: 'entity.' };
@@ -111,7 +109,6 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             entityType,
         ];
         const value = element<NRTypedInput>('node-input-value');
-        value.label = i18n('ha-wait-until.placeholder.value');
 
         const updateComparatorTypes = (comparator: string) => {
             let types = defaultTypes;
@@ -170,12 +167,6 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             },
         );
         updateComparatorTypes(this.comparator);
-
-        const timeoutRow = element<NRCompoundField>('wait-until-timeout');
-        timeoutRow.label = i18n('home-assistant.common.timeout');
-        const timeout = element<NRTypedInput>('node-input-timeout');
-        timeout.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-        timeout.label = i18n('home-assistant.common.timeout');
 
         setOutputProperties('wait-until-outputs', this.outputProperties, [
             'entity',

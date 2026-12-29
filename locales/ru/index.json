@@ -39,6 +39,7 @@
       "showPassword": "Показать пароль",
       "hidePassword": "Скрыть пароль",
       "type": {
+        "none": "нет",
         "json": "JSON",
         "re": "регул. выражение",
         "date": "метка времени",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "Результаты",
-      "template": "Шаблон",
-      "none": "нет"
+      "template": "Шаблон"
     },
     "node": {
       "name": "обработать шаблон",

@@ -5,10 +5,8 @@ import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditio
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaConditionsEditor } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -139,23 +137,9 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         ha.setup(this);
         const entity = element<HaEntitySelector>('node-input-entityId');
         const conditions = element<HaConditionsEditor>('poll-state-conditions');
-        entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const updateIntervalRow = element<NRCompoundField>(
-            'poll-state-updateInterval',
-        );
-        updateIntervalRow.label = i18n('poll-state.label.update_interval');
-        const updateInterval = element<NRTypedInput>(
-            'node-input-updateInterval',
-        );
-        updateInterval.types = [
-            TypedInputTypes.Number,
-            TypedInputTypes.JSONata,
-        ];
-        updateInterval.label = updateIntervalRow.label;
 
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,

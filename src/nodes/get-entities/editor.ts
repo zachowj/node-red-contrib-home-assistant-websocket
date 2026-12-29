@@ -5,10 +5,8 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRSelectField } from '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -95,16 +93,6 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         ha.setup(this);
         const rules = element<NREditableList<Rule>>('conditions-list');
         setupRules(rules, this.rules);
-
-        const locationRow = element<NRCompoundField>('output_location');
-        locationRow.label = i18n('home-assistant.common.output_location');
-        const location = element<NRTypedInput>('node-input-outputLocation');
-        location.label = locationRow.label;
-        location.types = [
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
 
         const showForOutputTypes = (row: string, ...types: OutputType[]) =>
             showRowsWhen(row, '#node-input-outputType', (type) =>

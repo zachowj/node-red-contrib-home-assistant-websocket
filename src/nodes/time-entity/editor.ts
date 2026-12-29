@@ -109,11 +109,7 @@ const TimeEntityEditor: EditorNodeDef<TimeEntityEditorNodeProperties> = {
         saveEntityType(EntityType.Time);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        setupEntityValueRows({
-            valueLabel: i18n('editor-components.common.value'),
-            availableLabel: i18n('home-assistant.common.available'),
-            literalType: TypedInputTypes.String,
-        });
+        setupEntityValueRows();
 
         setOutputProperties('entity-outputs', this.outputProperties, [
             TypedInputTypes.Value,

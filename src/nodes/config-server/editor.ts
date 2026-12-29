@@ -6,7 +6,6 @@ import '@ha-websocket/editor-components/components/HaAccordion/HaAccordion';
 import '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 
-import type { HaWsAccordionItem } from '@ha-websocket/editor-components/components/HaAccordion/HaAccordion';
 import type { NRCombobox } from '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { ListboxItem } from '@ha-websocket/editor-components/components/NRListbox/NRListbox';
@@ -100,17 +99,7 @@ const ConfigServerEditor: EditorNodeDef<
     },
     oneditprepare: function () {
         ha.setup(this);
-        element<HaWsAccordionItem>('connection-settings').label = i18n(
-            'config-server.label.connection_settings',
-        );
-        element<HaWsAccordionItem>('config-settings').label = i18n(
-            'config-server.label.config_settings',
-        );
-        element<HaWsAccordionItem>('ui-settings').label = i18n(
-            'config-server.label.ui_settings',
-        );
         const hostInput = element<NRCombobox>('node-config-input-host');
-        hostInput.label = i18n('config-server.label.base_url');
         let hostSuggestions: Promise<ListboxItem[]> | undefined;
         hostInput.search = async (query) => {
             // past the browser's cache
@@ -192,7 +181,6 @@ const ConfigServerEditor: EditorNodeDef<
         const haBooleanList =
             element<NREditableList<string>>('ha-boolean-list');
         const haBooleanLabel = i18n('config-server.label.state_boolean_list');
-        haBooleanList.label = haBooleanLabel;
         haBooleanList.createItem = () => '';
         haBooleanList.renderItem = (value, _index, update) =>
             html`<input

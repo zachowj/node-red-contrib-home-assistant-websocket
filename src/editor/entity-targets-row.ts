@@ -2,13 +2,10 @@ import {
     cleanTargets,
     type HaTargetList,
     type Targets,
-    type TargetType,
 } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
 
-import { IdSelectorType } from '../common/const';
 import type { WatchedEntitiesConfig } from '../common/watchedEntities/types';
 import { element } from './element';
-import { i18n } from './i18n';
 
 const list = (id: string) => element<HaTargetList>(id);
 
@@ -20,13 +17,6 @@ export function setEntityTargets(
     id: string,
     entities: WatchedEntitiesConfig | undefined,
 ): void {
-    const types: TargetType[] = [
-        IdSelectorType.Entity,
-        IdSelectorType.Substring,
-        IdSelectorType.Regex,
-    ];
-    list(id).label = i18n('home-assistant.common.entities');
-    list(id).types = types;
     list(id).value = entities as unknown as Targets;
 }
 

@@ -87,8 +87,6 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
 
         const dataRow = element<NRCompoundField>('api-data');
         const data = element<NRTypedInput>('node-input-data');
-        data.types = [TypedInputTypes.JSONata, TypedInputTypes.JSON];
-
         showRowsWhen(
             '.http',
             '#node-input-protocol',
@@ -109,7 +107,6 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
                     : 'home-assistant.common.data';
 
             dataRow.label = i18n(label);
-            data.label = dataRow.label;
             // a websocket call needs data with a `type`
             data.allowBlank = isHttp;
         };

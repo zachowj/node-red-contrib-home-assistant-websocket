@@ -20,12 +20,13 @@
 ></ha-ws-alert>
 
 <div class="form-row">
-    <ha-ws-editable-list id="tags">
+    <ha-ws-editable-list id="tags" data-i18n="[label]ha-tag.label.tags">
         <button
             type="button"
             class="red-ui-button"
             id="ha-tag-update-tag-list"
             slot="header"
+            data-i18n="[aria-label]ha-tag.label.refresh_tag_list;[title]ha-tag.label.refresh_tag_list"
         >
             <i class="fa fa-refresh" aria-hidden="true"></i>
             <span data-i18n="ha-tag.label.refresh"></span>
@@ -34,7 +35,10 @@
 </div>
 
 <div class="form-row">
-    <ha-ws-editable-list id="devices"></ha-ws-editable-list>
+    <ha-ws-editable-list
+        id="devices"
+        data-i18n="[label]ha-tag.label.devices"
+    ></ha-ws-editable-list>
 </div>
 
 <div class="form-row">

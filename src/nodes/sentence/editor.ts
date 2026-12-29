@@ -5,10 +5,8 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { NRTextField } from '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { html } from '@ha-websocket/editor-components/template';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
@@ -103,7 +101,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         const sentences = element<NREditableList<string>>('sentences');
-        sentences.label = i18n('ha-sentence.label.sentences');
         sentences.createItem = () => '';
         sentences.renderItem = (value, _index, update) =>
             html`<input
@@ -114,18 +111,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
                     update((event.target as HTMLInputElement).value)}
             />`;
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
-
-        const responseRow = element<NRCompoundField>('sentence-response-row');
-        responseRow.label = i18n('ha-sentence.label.response');
-        const response = element<NRTypedInput>('node-input-response');
-        response.types = [
-            TypedInputTypes.String,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        response.label = responseRow.label;
 
         onFieldChange<HTMLSelectElement>('#node-input-mode', ({ value }) => {
             element<HTMLInputElement>('node-input-inputs').value =

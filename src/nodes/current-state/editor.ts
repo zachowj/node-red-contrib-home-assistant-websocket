@@ -11,7 +11,6 @@ import {
     type HaConditionsEditor,
 } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
@@ -122,7 +121,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         const conditions = element<HaConditionsEditor>(
             'current-state-conditions',
         );
-        entity.label = i18n('home-assistant.common.entity_id');
 
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,
@@ -131,16 +129,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         });
 
         const forRow = element<NRCompoundField>('for-row');
-        forRow.label = i18n('home-assistant.common.for');
-        const forInput = element<NRTypedInput>('node-input-for');
-        forInput.types = [
-            TypedInputTypes.Number,
-            TypedInputTypes.JSONata,
-            TypedInputTypes.Message,
-            TypedInputTypes.Flow,
-            TypedInputTypes.Global,
-        ];
-        forInput.label = forRow.label;
         // Hidden where For is ignored, which keeps what it holds
         const showFor = (tree: ConditionGroup | undefined) => {
             show(forRow, forApplies(tree));

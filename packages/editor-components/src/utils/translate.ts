@@ -38,6 +38,7 @@ export const CORE_KEY_MAP = {
     'typedInput.editCredential': 'editor:typedInput.editPassword',
     'typedInput.date.ms': 'editor:typedInput.date.format.timestamp',
     'typedInput.date.object': 'editor:typedInput.date.format.object',
+    'typedInput.type.none': 'editor:editor.inputs.none',
     'typedInput.type.json': 'editor:typedInput.type.json',
     'typedInput.type.re': 'editor:typedInput.type.re',
     'typedInput.type.date': 'editor:typedInput.type.date',

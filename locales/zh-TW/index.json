@@ -39,6 +39,7 @@
       "showPassword": "顯示密碼",
       "hidePassword": "隱藏密碼",
       "type": {
+        "none": "無",
         "json": "JSON",
         "re": "規則運算式",
         "date": "時間戳記",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "結果",
-      "template": "範本",
-      "none": "無"
+      "template": "範本"
     },
     "node": {
       "name": "轉譯範本",

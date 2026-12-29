@@ -1,6 +1,10 @@
 <input type="hidden" id="node-input-version" />
 <ha-ws-accordion id="ha-server-settings">
-    <ha-ws-accordion-item id="connection-settings" open>
+    <ha-ws-accordion-item
+        id="connection-settings"
+        open
+        data-i18n="[label]config-server.label.connection_settings"
+    >
         <div>
             <ha-ws-text-field
                 id="node-config-input-name"
@@ -29,6 +33,7 @@
                     <ha-ws-combobox
                         id="node-config-input-host"
                         placeholder="http://localhost:8123"
+                        data-i18n="[label]config-server.label.base_url"
                     ></ha-ws-combobox>
                 </div>
                 <ha-ws-text-field
@@ -56,10 +61,16 @@
             ></ha-ws-number-field>
         </div>
     </ha-ws-accordion-item>
-    <ha-ws-accordion-item id="config-settings">
+    <ha-ws-accordion-item
+        id="config-settings"
+        data-i18n="[label]config-server.label.config_settings"
+    >
         <div>
             <div class="form-row">
-                <ha-ws-editable-list id="ha-boolean-list"></ha-ws-editable-list>
+                <ha-ws-editable-list
+                    id="ha-boolean-list"
+                    data-i18n="[label]config-server.label.state_boolean_list"
+                ></ha-ws-editable-list>
             </div>
             <ha-ws-checkbox
                 type="checkbox"
@@ -68,7 +79,10 @@
             ></ha-ws-checkbox>
         </div>
     </ha-ws-accordion-item>
-    <ha-ws-accordion-item id="ui-settings">
+    <ha-ws-accordion-item
+        id="ui-settings"
+        data-i18n="[label]config-server.label.ui_settings"
+    >
         <div>
             <ha-ws-checkbox
                 type="checkbox"

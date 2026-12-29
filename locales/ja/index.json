@@ -39,6 +39,7 @@
       "showPassword": "パスワードを表示",
       "hidePassword": "パスワードを非表示",
       "type": {
+        "none": "なし",
         "json": "JSON",
         "re": "正規表現",
         "date": "日時",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "結果",
-      "template": "テンプレート",
-      "none": "なし"
+      "template": "テンプレート"
     },
     "node": {
       "name": "テンプレート描画",

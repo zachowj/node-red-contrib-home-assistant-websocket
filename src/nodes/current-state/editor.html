@@ -14,7 +14,10 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-entity-selector id="node-input-entity_id"></ha-ws-entity-selector>
+<ha-ws-entity-selector
+    id="node-input-entity_id"
+    data-i18n="[label]home-assistant.common.entity_id"
+></ha-ws-entity-selector>
 
 <div
     class="form-row"
@@ -30,11 +33,12 @@
     ></ha-ws-conditions-editor>
 </div>
 
-<ha-ws-compound-field id="for-row">
+<ha-ws-compound-field id="for-row" data-i18n="[label]home-assistant.common.for">
     <ha-ws-typed-input
         id="node-input-for"
         type-field="forType"
         style="flex: 1 1 0%"
+        types='["num","jsonata","msg","flow","global"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-forUnits"

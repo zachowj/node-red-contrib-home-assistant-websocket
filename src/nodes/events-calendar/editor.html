@@ -16,6 +16,7 @@
 <ha-ws-entity-selector
     id="node-input-entityId"
     domain="calendar"
+    data-i18n="[label]ha-events-calendar.label.entity_id"
 ></ha-ws-entity-selector>
 
 <ha-ws-select-field
@@ -26,11 +27,15 @@
     <option value="end" data-i18n="ha-events-calendar.label.end"></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="events-calendar-offset">
+<ha-ws-compound-field
+    id="events-calendar-offset"
+    data-i18n="[label]home-assistant.common.offset"
+>
     <ha-ws-typed-input
         id="node-input-offset"
         type-field="offsetType"
         style="flex: 1 1 0%"
+        types='["num","jsonata"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-offsetUnits"
@@ -53,11 +58,15 @@
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-offsetType" />
 
-<ha-ws-compound-field id="events-calendar-filter">
+<ha-ws-compound-field
+    id="events-calendar-filter"
+    data-i18n="[label]ha-events-calendar.label.filter"
+>
     <ha-ws-typed-input
         id="node-input-filter"
         type-field="filterType"
         style="flex: 1 1 0%"
+        types='["str","jsonata"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-filterType" />

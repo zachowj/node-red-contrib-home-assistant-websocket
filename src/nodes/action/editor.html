@@ -23,7 +23,10 @@
         <span data-i18n="ha-action.import.title"></span>
     </button>
 </div>
-<ha-ws-action-selector id="ha-action"></ha-ws-action-selector>
+<ha-ws-action-selector
+    id="ha-action"
+    data-i18n="[label]ha-action.label.action"
+></ha-ws-action-selector>
 <div id="ha-action-info" class="ha-action-info" hidden>
     <span id="ha-action-description"></span>
     <a
@@ -37,19 +40,27 @@
     </a>
 </div>
 <div class="form-row">
-    <ha-ws-target-list id="target-list"></ha-ws-target-list>
+    <ha-ws-target-list
+        id="target-list"
+        data-i18n="[label]home-assistant.common.targets"
+        types='["entity","device","area","floor","label"]'
+    ></ha-ws-target-list>
 </div>
 <ha-ws-field-form id="action-fields"></ha-ws-field-form>
 <details id="action-advanced" class="ha-action-advanced">
     <summary data-i18n="ha-action.label.advanced"></summary>
     <div>
-        <ha-ws-compound-field id="action-data">
+        <ha-ws-compound-field
+            id="action-data"
+            data-i18n="[label]ha-action.label.data"
+        >
             <ha-ws-typed-input
                 id="node-input-data"
                 type-field="dataType"
                 allow-templates
                 allow-blank
                 style="flex: 1 1 0%"
+                types='["jsonata","json"]'
             ></ha-ws-typed-input>
         </ha-ws-compound-field>
         <div id="ha-action-convert-row" class="ha-action-convert" hidden>

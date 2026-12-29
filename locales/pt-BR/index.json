@@ -39,6 +39,7 @@
       "showPassword": "Mostrar senha",
       "hidePassword": "Ocultar senha",
       "type": {
+        "none": "nenhum",
         "json": "JSON",
         "re": "expressão regular",
         "date": "registro de tempo",
@@ -1011,8 +1012,7 @@
   "api-render-template": {
     "label": {
       "results": "Resultados",
-      "template": "Modelo",
-      "none": "nenhum"
+      "template": "Modelo"
     },
     "node": {
       "name": "renderizar modelo",

@@ -29,7 +29,10 @@
 </ha-ws-select-field>
 
 <div class="form-row sentence-trigger">
-    <ha-ws-editable-list id="sentences"></ha-ws-editable-list>
+    <ha-ws-editable-list
+        id="sentences"
+        data-i18n="[label]ha-sentence.label.sentences"
+    ></ha-ws-editable-list>
 </div>
 
 <ha-ws-select-field
@@ -47,11 +50,16 @@
     ></option>
 </ha-ws-select-field>
 
-<ha-ws-compound-field id="sentence-response-row" class="sentence-response">
+<ha-ws-compound-field
+    id="sentence-response-row"
+    class="sentence-response"
+    data-i18n="[label]ha-sentence.label.response"
+>
     <ha-ws-typed-input
         id="node-input-response"
         type-field="responseType"
         style="flex: 1 1 0%"
+        types='["str","jsonata","msg","flow","global"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-responseType" />

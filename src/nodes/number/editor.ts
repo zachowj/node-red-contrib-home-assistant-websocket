@@ -108,11 +108,7 @@ const NumberEditor: EditorNodeDef<NumberEditorNodeProperties> = {
         saveEntityType(EntityType.Number);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        setupEntityValueRows({
-            valueLabel: i18n('editor-components.common.value'),
-            availableLabel: i18n('home-assistant.common.available'),
-            literalType: TypedInputTypes.Number,
-        });
+        setupEntityValueRows();
 
         setOutputProperties('entity-outputs', this.outputProperties, [
             TypedInputTypes.Value,

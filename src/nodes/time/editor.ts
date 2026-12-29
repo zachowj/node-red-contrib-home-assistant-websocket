@@ -5,19 +5,12 @@ import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaProperty
 import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NRCompoundField } from '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
 import type { HaEntitySelector } from '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import {
-    EntityStateCastType,
-    EntityType,
-    NodeType,
-    TypedInputTypes,
-} from '../../const';
+import { EntityStateCastType, EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
@@ -139,10 +132,8 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
 
         const entity = element<HaEntitySelector>('node-input-entityId');
         const property = element<HaPropertyCombobox>('node-input-property');
-        entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
 
-        property.label = i18n('editor-components.common.property');
         const followEntity = () => {
             property.entityId = String(entity.value ?? '');
         };
@@ -151,12 +142,6 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
 
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-
-        const offsetRow = element<NRCompoundField>('time-offset');
-        offsetRow.label = i18n('home-assistant.common.offset');
-        const offset = element<NRTypedInput>('node-input-offset');
-        offset.types = [TypedInputTypes.Number, TypedInputTypes.JSONata];
-        offset.label = offsetRow.label;
 
         showRowsWhen(
             '#days-of-the-week',

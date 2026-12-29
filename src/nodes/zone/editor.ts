@@ -83,14 +83,9 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
         const setList = (
             id: string,
             values: string[] | undefined,
-            {
-                label,
-                rowLabel,
-                domain,
-            }: { label: string; rowLabel: string; domain: string },
+            { rowLabel, domain }: { rowLabel: string; domain: string },
         ) => {
             const rows = listElement(id);
-            rows.label = label;
             rows.renderItem = (value, _index, update, serverId) =>
                 html`<ha-ws-entity-selector
                     bare
@@ -109,12 +104,10 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         setList('zone-entities', this.entities, {
-            label: i18n('home-assistant.common.entities'),
             rowLabel: i18n('editor-components.common.kind.entity'),
             domain: 'person device_tracker',
         });
         setList('zone-zones', this.zones, {
-            label: i18n('ha-zone.label.zones'),
             rowLabel: i18n('ha-zone.label.zone'),
             domain: 'zone',
         });

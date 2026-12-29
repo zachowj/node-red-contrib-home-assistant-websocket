@@ -51,11 +51,15 @@
     data-i18n="[label]ha-get-entities.label.max_results"
 ></ha-ws-number-field>
 
-<ha-ws-compound-field id="output_location">
+<ha-ws-compound-field
+    id="output_location"
+    data-i18n="[label]home-assistant.common.output_location"
+>
     <ha-ws-typed-input
         id="node-input-outputLocation"
         type-field="outputLocationType"
         style="flex: 1 1 0%"
+        types='["msg","flow","global"]'
     ></ha-ws-typed-input>
 </ha-ws-compound-field>
 <input type="hidden" id="node-input-outputLocationType" />

@@ -13,18 +13,26 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<ha-ws-entity-selector id="node-input-entityId"></ha-ws-entity-selector>
+<ha-ws-entity-selector
+    id="node-input-entityId"
+    data-i18n="[label]home-assistant.common.entity_id"
+></ha-ws-entity-selector>
 
 <ha-ws-property-combobox
     id="node-input-property"
     placeholder="state"
+    data-i18n="[label]editor-components.common.property"
 ></ha-ws-property-combobox>
 
-<ha-ws-compound-field id="time-offset">
+<ha-ws-compound-field
+    id="time-offset"
+    data-i18n="[label]home-assistant.common.offset"
+>
     <ha-ws-typed-input
         id="node-input-offset"
         type-field="offsetType"
         style="flex: 1 1 0%"
+        types='["num","jsonata"]'
     ></ha-ws-typed-input>
     <select
         id="node-input-offsetUnits"
