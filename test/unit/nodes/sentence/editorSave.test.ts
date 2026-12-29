@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { inputCount } from '../../../../src/nodes/sentence/editorSave';
+import {
+    inputCount,
+    savedSentences,
+} from '../../../../src/nodes/sentence/editorSave';
 
 describe('sentence save values', () => {
     it.each([
@@ -8,5 +11,15 @@ describe('sentence save values', () => {
         ['response', 1],
     ])('gives a %s node its inputs', (mode, inputs) => {
         expect(inputCount(mode)).toBe(inputs);
+    });
+});
+
+describe('savedSentences', () => {
+    it('drops empty strings and nothing else', () => {
+        expect(savedSentences(['one', '', '  ', 'one'])).toEqual([
+            'one',
+            '  ',
+            'one',
+        ]);
     });
 });

@@ -276,10 +276,16 @@ In an e2e test, find it with `libDialog(page, title)`.
 - A selector beside another control goes in a compound field, or in a list row,
   with the `bare` attribute: its label then only names it. Set `freeform` while
   any text is a value (a regex, say), so that none is marked "not found".
-- A list of ids is `<ha-ws-editable-list>` with one selector per row, bound as
-  an array of objects, since the node cleans it up on save. Write its
-  `renderItem` with `html` from `@ha-websocket/editor-components/template`, and
-  call `requestUpdate()` on the list when something else it reads changes.
+- A list of typed strings is `<ha-ws-string-list>`, of entity ids
+  `<ha-ws-entity-list domain="...">`, of entity attributes
+  `<ha-ws-attribute-list>`. Set `value` in `oneditprepare` and read it in
+  `oneditsave`. They keep the values as typed: a node that trims on save does it
+  in a function in `editorSave.ts`. Declare `item-label`
+  (`data-i18n="[item-label]..."`) when a row's control isn't named by the list's
+  label, and `required` on a string or entity list that must have a value.
+- Any other list is `<ha-ws-editable-list>`. Write its `renderItem` with `html`
+  from `@ha-websocket/editor-components/template`, and call `requestUpdate()` on
+  the list when something else it reads changes.
 - A typed input is not. Wrap it, with any other control of its row, in
   `<ha-ws-compound-field>`. Label the field, which names the typed input too,
   and give a plain control beside it an `aria-label`

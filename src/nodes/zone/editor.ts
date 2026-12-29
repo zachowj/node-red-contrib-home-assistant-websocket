@@ -1,10 +1,8 @@
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
-import '@ha-websocket/editor-components/components/HaSelector/HaEntitySelector';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaEntityList/HaEntityList';
 
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import { html } from '@ha-websocket/editor-components/template';
+import type { HaEntityList } from '@ha-websocket/editor-components/components/HaEntityList/HaEntityList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -13,9 +11,9 @@ import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { saveEntityType } from '../entity-config/editor/helpers';
+import { savedIds } from './editorSave';
 
 interface ZoneEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -30,15 +28,7 @@ interface ZoneEditorNodeProperties extends EditorNodeProperties {
     haConfig: undefined;
 }
 
-const listElement = (id: string) => element<NREditableList<string>>(id);
-
-/** The list's ids as they are stored: no whitespace, blanks or repeats. */
-function cleanIds(id: string): string[] {
-    const ids = listElement(id).value.map((value) =>
-        String(value).replace(/\s/g, ''),
-    );
-    return Array.from(new Set(ids.filter(Boolean)));
-}
+const listElement = (id: string) => element<HaEntityList>(id);
 
 const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
@@ -80,43 +70,17 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
 
-        const setList = (
-            id: string,
-            values: string[] | undefined,
-            { rowLabel, domain }: { rowLabel: string; domain: string },
-        ) => {
-            const rows = listElement(id);
-            rows.renderItem = (value, _index, update, serverId) =>
-                html`<ha-ws-entity-selector
-                    bare
-                    label=${rowLabel}
-                    domain=${domain}
-                    server-id=${serverId}
-                    .value=${value}
-                    @value-changed=${(e: CustomEvent<{ value: string }>) =>
-                        update(e.detail.value)}
-                ></ha-ws-entity-selector>`;
-            rows.value = [...(values ?? [])];
-            requireItems(rows);
-        };
-
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        setList('zone-entities', this.entities, {
-            rowLabel: i18n('editor-components.common.kind.entity'),
-            domain: 'person device_tracker',
-        });
-        setList('zone-zones', this.zones, {
-            rowLabel: i18n('ha-zone.label.zone'),
-            domain: 'zone',
-        });
+        listElement('zone-entities').value = [...(this.entities ?? [])];
+        listElement('zone-zones').value = [...(this.zones ?? [])];
 
         insertSocialBar('zone');
     },
     oneditsave: function () {
-        this.entities = cleanIds('zone-entities');
-        this.zones = cleanIds('zone-zones');
+        this.entities = savedIds(listElement('zone-entities').value);
+        this.zones = savedIds(listElement('zone-zones').value);
     },
 };
 

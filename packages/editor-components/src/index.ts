@@ -186,6 +186,12 @@ export type {
 } from './components/NREditableList/NREditableList.js';
 export { NREditableList } from './components/NREditableList/NREditableList.js';
 
+// <ha-ws-string-list>, -entity-list and -attribute-list
+export type { EntityAttribute } from './components/HaAttributeList/HaAttributeList.js';
+export { HaAttributeList } from './components/HaAttributeList/HaAttributeList.js';
+export { HaEntityList } from './components/HaEntityList/HaEntityList.js';
+export { HaStringList } from './components/HaStringList/HaStringList.js';
+
 // <ha-ws-output-properties>
 export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';

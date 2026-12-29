@@ -12,10 +12,12 @@
     <input type="text" id="node-input-server" />
 </div>
 <div class="form-row">
-    <ha-ws-editable-list
+    <ha-ws-entity-list
         id="zone-entities"
+        domain="person device_tracker"
+        required
         data-i18n="[label]home-assistant.common.entities"
-    ></ha-ws-editable-list>
+    ></ha-ws-entity-list>
 </div>
 <ha-ws-select-field
     id="node-input-event"
@@ -29,10 +31,12 @@
     ></option>
 </ha-ws-select-field>
 <div class="form-row">
-    <ha-ws-editable-list
+    <ha-ws-entity-list
         id="zone-zones"
-        data-i18n="[label]ha-zone.label.zones"
-    ></ha-ws-editable-list>
+        domain="zone"
+        required
+        data-i18n="[label]ha-zone.label.zones;[item-label]ha-zone.label.zone"
+    ></ha-ws-entity-list>
 </div>
 
 <div class="form-row ha-full-width" id="exposed-as-row">

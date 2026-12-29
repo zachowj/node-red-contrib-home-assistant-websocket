@@ -1,8 +1,10 @@
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
+import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 
+import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { NRSelectItem } from '@ha-websocket/editor-components/components/NRSelect/NRSelect';
 import { html } from '@ha-websocket/editor-components/template';
@@ -26,6 +28,7 @@ import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
 import { HassTag } from '../../types/home-assistant';
 import { saveEntityType } from '../entity-config/editor/helpers';
+import { savedList } from './editorSave';
 
 interface TagEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -99,7 +102,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         exposeNode.init(this);
         let tags: HassTag[] = [];
         const tagList = element<NREditableList<string>>('tags');
-        const deviceList = element<NREditableList<string>>('devices');
+        const deviceList = element<HaStringList>('devices');
         const tagOptions = (): NRSelectItem[] => [
             {
                 value: TAGS_ALL,
@@ -125,15 +128,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         tagList.value = [...this.tags];
         requireItems(tagList);
 
-        deviceList.createItem = () => '';
-        deviceList.renderItem = (value, _index, update) =>
-            html`<input
-                type="text"
-                aria-label=${i18n('ha-tag.label.device_id')}
-                .value=${value}
-                @input=${(event: Event) =>
-                    update((event.target as HTMLInputElement).value)}
-            />`;
         deviceList.value = [...(this.devices ?? [])];
 
         const refreshButton = element<HTMLButtonElement>(
@@ -170,16 +164,8 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         insertSocialBar('tag');
     },
     oneditsave: function () {
-        const savedList = (id: string) =>
-            Array.from(
-                new Set(
-                    element<NREditableList<string>>(id).value.filter(
-                        isNonBlank,
-                    ),
-                ),
-            );
-        this.tags = savedList('tags');
-        this.devices = savedList('devices');
+        this.tags = savedList(element<NREditableList<string>>('tags').value);
+        this.devices = savedList(element<HaStringList>('devices').value);
         this.outputProperties = getOutputProperties('tag-outputs');
     },
 };

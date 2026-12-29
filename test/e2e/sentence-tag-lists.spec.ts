@@ -106,7 +106,7 @@ test('sentence list adds, removes, and drops empty rows on save', async ({
     const id = 'sentence-list';
     await openNode(editor, id);
 
-    const list = editor.locator('ha-ws-editable-list#sentences');
+    const list = editor.locator('#sentences');
     await expect(list).toBeVisible();
     await list.getByRole('button', { name: 'Remove' }).first().click();
     await list.getByRole('button', { name: 'Add' }).click();
@@ -176,7 +176,7 @@ test('tag lists keep refresh in the header and clean values on save', async ({
     await tags.locator('ha-ws-select').first().click();
     await editor.getByRole('option', { name: 'Evening' }).click();
 
-    const devices = editor.locator('ha-ws-editable-list#devices');
+    const devices = editor.locator('#devices');
     await devices.getByRole('button', { name: 'Add' }).click();
     await devices.locator('input').last().fill('  ');
     await devices.getByRole('button', { name: 'Add' }).click();

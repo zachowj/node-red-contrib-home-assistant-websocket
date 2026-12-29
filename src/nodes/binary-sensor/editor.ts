@@ -1,11 +1,13 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaAttributeList/HaAttributeList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import { html } from '@ha-websocket/editor-components/template';
+import type {
+    EntityAttribute,
+    HaAttributeList,
+} from '@ha-websocket/editor-components/components/HaAttributeList/HaAttributeList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import {
     EditorNodeDef,
@@ -33,18 +35,8 @@ import {
     setupSensorModeRows,
 } from '../../editor/sensor-mode-rows';
 import { insertSocialBar } from '../../editor/socialbar';
-import {
-    HassNodeProperties,
-    HATypedInputTypeOptions,
-    OutputProperty,
-} from '../../editor/types';
+import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
-
-interface EntityAttribute {
-    property: string;
-    value: string;
-    valueType: EditorWidgetTypedInputType;
-}
 
 interface BinarySensorEditorNodeProperties extends HassNodeProperties {
     entityConfig: any;
@@ -58,17 +50,6 @@ interface BinarySensorEditorNodeProperties extends HassNodeProperties {
     inputOverride: string;
     outputProperties: OutputProperty[];
 }
-
-const attributeTypes: HATypedInputTypeOptions = [
-    'str',
-    'num',
-    'bool',
-    'date',
-    'jsonata',
-    'msg',
-    'flow',
-    'global',
-];
 
 const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
     category: NodeCategory.HomeAssistantEntities,
@@ -125,44 +106,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         );
         saveEntityType(EntityType.BinarySensor);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
-        const attributes =
-            element<NREditableList<EntityAttribute>>('attributes');
-        attributes.createItem = () => ({
-            property: '',
-            value: '',
-            valueType: 'str',
-        });
-        attributes.renderItem = (item, _index, update) => html`
-            <input
-                type="text"
-                aria-label=${i18n('home-assistant.common.attribute_key')}
-                autocomplete="off"
-                .value=${item.property}
-                @input=${(e: InputEvent) =>
-                    update({
-                        ...item,
-                        property: (e.currentTarget as HTMLInputElement).value,
-                    })}
-            />
-            <ha-ws-typed-input
-                label=${i18n('editor-components.common.value')}
-                style="flex: 1"
-                .types=${attributeTypes}
-                .value=${item.value}
-                .type=${item.valueType}
-                @value-changed=${(
-                    e: CustomEvent<{
-                        type: EditorWidgetTypedInputType;
-                        value: string;
-                    }>,
-                ) =>
-                    update({
-                        ...item,
-                        value: e.detail.value,
-                        valueType: e.detail.type,
-                    })}
-            ></ha-ws-typed-input>
-        `;
+        const attributes = element<HaAttributeList>('attributes');
         attributes.value = [...(this.attributes ?? [])];
         setOutputProperties(
             'binary-sensor-output-properties',
@@ -173,8 +117,7 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
         insertSocialBar('binary-sensor');
     },
     oneditsave: function () {
-        this.attributes =
-            element<NREditableList<EntityAttribute>>('attributes').value;
+        this.attributes = element<HaAttributeList>('attributes').value;
         this.outputProperties = getOutputProperties(
             'binary-sensor-output-properties',
         );

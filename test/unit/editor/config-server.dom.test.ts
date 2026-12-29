@@ -18,7 +18,7 @@ vi.mock(
     () => ({}),
 );
 vi.mock(
-    '@ha-websocket/editor-components/components/NREditableList/NREditableList',
+    '@ha-websocket/editor-components/components/HaStringList/HaStringList',
     () => ({}),
 );
 

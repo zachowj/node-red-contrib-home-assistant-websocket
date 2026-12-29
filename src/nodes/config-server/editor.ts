@@ -4,12 +4,11 @@ import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/HaAccordion/HaAccordion';
 import '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 
+import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import type { NRCombobox } from '@ha-websocket/editor-components/components/NRCombobox/NRCombobox';
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
 import type { ListboxItem } from '@ha-websocket/editor-components/components/NRListbox/NRListbox';
-import { html } from '@ha-websocket/editor-components/template';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
@@ -17,7 +16,7 @@ import { SelectorType } from '../../common/const';
 import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory } from '../../editor/ha';
-import { i18n, i18nPlain } from '../../editor/i18n';
+import { i18nPlain } from '../../editor/i18n';
 import { onFieldChange } from '../../editor/node-red/fields';
 import { adminGet } from '../../editor/node-red/requests';
 import { notifyText } from '../../editor/notify';
@@ -166,19 +165,9 @@ const ConfigServerEditor: EditorNodeDef<
             { immediate: true },
         );
 
-        const haBooleanList =
-            element<NREditableList<string>>('ha-boolean-list');
-        const haBooleanLabel = i18n('config-server.label.state_boolean_list');
-        haBooleanList.createItem = () => '';
-        haBooleanList.renderItem = (value, _index, update) =>
-            html`<input
-                type="text"
-                aria-label=${haBooleanLabel}
-                .value=${value}
-                @input=${(event: Event) =>
-                    update((event.target as HTMLInputElement).value)}
-            />`;
-        haBooleanList.value = [...(this.ha_boolean || [])];
+        element<HaStringList>('ha-boolean-list').value = [
+            ...(this.ha_boolean || []),
+        ];
         element('node-config-dialog-edit-form').classList.add(
             'ha-config-server-editor',
         );
@@ -193,8 +182,7 @@ const ConfigServerEditor: EditorNodeDef<
         if (hostname) {
             host.value = hostname;
         }
-        this.ha_boolean =
-            element<NREditableList<string>>('ha-boolean-list').value;
+        this.ha_boolean = element<HaStringList>('ha-boolean-list').value;
 
         if (addon) {
             this.addon = true;

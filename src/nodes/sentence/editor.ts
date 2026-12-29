@@ -2,11 +2,10 @@ import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
 import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
+import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import { html } from '@ha-websocket/editor-components/template';
+import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -26,7 +25,7 @@ import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
 import { SentenceMode, SentenceResponseType } from './const';
 import { editorRules } from './editorRules';
-import { inputCount } from './editorSave';
+import { inputCount, savedSentences } from './editorSave';
 
 interface SentenceEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -101,16 +100,7 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        const sentences = element<NREditableList<string>>('sentences');
-        sentences.createItem = () => '';
-        sentences.renderItem = (value, _index, update) =>
-            html`<input
-                type="text"
-                aria-label=${i18n('ha-sentence.label.sentence')}
-                .value=${value}
-                @input=${(event: Event) =>
-                    update((event.target as HTMLInputElement).value)}
-            />`;
+        const sentences = element<HaStringList>('sentences');
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
 
         followFields(['mode', 'triggerResponseType'], editorRules);
@@ -124,9 +114,9 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         insertSocialBar('sentence');
     },
     oneditsave: function () {
-        this.sentences = element<NREditableList<string>>(
-            'sentences',
-        ).value.filter((value) => !!value);
+        this.sentences = savedSentences(
+            element<HaStringList>('sentences').value,
+        );
         element<HTMLInputElement>('node-input-inputs').value = String(
             inputCount(element<HTMLSelectElement>('node-input-mode').value),
         );
