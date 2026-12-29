@@ -263,7 +263,7 @@ export function init(n: HassNodeProperties) {
     alertNodeType = undefined;
     const type = 'type' in node && (node.type as unknown as NodeType);
     render();
-    // Entity nodes have no server row, so `haServer.init` isn't called for them
+    // Entity nodes have no server row, which `ha.setup` warns below
     if (isEntityNode()) initNoDataAlert();
 
     const onSourceChange = () => {

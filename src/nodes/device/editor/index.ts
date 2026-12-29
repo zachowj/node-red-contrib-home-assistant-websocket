@@ -247,19 +247,17 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
         // input as soon as it returns, so everything below that has to see
         // those events is set up before anything is awaited.
         ha.setup(this);
-        haServer.init(this, '#node-input-server', (serverId) => {
+        haServer.followServer((serverId) => {
             if (serverId === currentServerId) return;
             currentServerId = serverId;
             resetElements();
-            device.serverId = serverId;
 
             if (serverId === SERVER_ADD) return;
 
             withSpinner(() => updateEvents(device.value as string));
         });
-        // read after init, which selects the default server for a new node
+        // read after `ha.setup`, which selects the default server for a new node
         currentServerId = serverField.value;
-        device.serverId = haServer.getSelectedServerId();
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 

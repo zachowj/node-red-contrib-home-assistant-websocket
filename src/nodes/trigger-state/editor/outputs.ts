@@ -109,7 +109,6 @@ function withPropertyType(
 export function setupOutputs(
     list: NREditableList<OutputRow>,
     outputs: CustomOutput[],
-    server: () => string,
     onPortMap: (map: Record<number, number>) => void,
 ) {
     // a new row takes a port no stored output has had
@@ -118,7 +117,7 @@ export function setupOutputs(
     list.label = i18n('trigger-state.label.custom_outputs');
     list.sortable = true;
     list.createItem = () => ({ output: newOutput(), port: nextPort++ });
-    list.renderItem = (row, index, update) => {
+    list.renderItem = (row, index, update, serverId) => {
         const { output } = row;
         const current = () => list.value[index] ?? row;
         const change = (changes: Partial<CustomOutput>) =>
@@ -159,7 +158,7 @@ export function setupOutputs(
             <ha-ws-property-combobox
                 bare
                 .label=${i18n('editor-components.common.property')}
-                .serverId=${server()}
+                .serverId=${serverId}
                 .prefixes=${thisEntityPrefixes}
                 .value=${noPath ? '' : output.comparatorPropertyValue}
                 .disabled=${noPath}

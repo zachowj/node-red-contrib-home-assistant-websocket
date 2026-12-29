@@ -2,6 +2,8 @@ import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 
 import { EditorNodeInstance } from 'node-red';
 
+import { element, findField } from './element';
+import * as haServer from './haserver';
 import { i18n } from './i18n';
 import { openInNewTab } from './links';
 import { HassNodeProperties } from './types';
@@ -25,11 +27,37 @@ export enum NodeColor {
     HaBlue = '#41BDF5',
 }
 
+/** Sets `serverId` on each element of the tray that has one. */
+function setTrayServerId(serverId: string) {
+    element('dialog-form')
+        .querySelectorAll<HTMLElement & { serverId?: string }>('*')
+        .forEach((control) => {
+            if ('serverId' in control) control.serverId = serverId;
+        });
+}
+
+/**
+ * The server wiring of a node's tray with a server row: the default server,
+ * the no-data alert, and the selected server on every control that shows its
+ * data.
+ */
+function setupServer(node: EditorNodeInstance<HassNodeProperties>) {
+    // A config node's dialog can sit on top of a node's tray, whose server row
+    // is not its own
+    const { category } = (node as unknown as { _def: { category: string } })
+        ._def;
+    if (category === NodeCategory.Config || !findField('server')) return;
+
+    haServer.init(node, '#node-input-server', setTrayServerId);
+    setTrayServerId(haServer.getSelectedServerId());
+}
+
 const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     document
         .querySelectorAll('#dialog-form, #node-config-dialog-edit-form')
         .forEach((form) => form.classList.add('home-assistant'));
     versionCheckOnEditPrepare(node);
+    setupServer(node);
 };
 
 const repositoryUrl =

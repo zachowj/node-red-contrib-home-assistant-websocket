@@ -203,4 +203,27 @@ describe('ha-ws-editable-list value contract', () => {
         expect(state()).toEqual(none);
         expect(events).toEqual([]);
     });
+
+    it('passes its server to each row, again when it changes', async () => {
+        const { el, events } = create();
+        el.renderItem = (_item, _index, _update, serverId) =>
+            html`<span>${serverId}</span>`;
+        el.value = ['a', 'b'];
+        el.serverId = 'one';
+        document.body.append(el);
+        await el.updateComplete;
+        const rows = () =>
+            [
+                ...el.shadowRoot!.querySelectorAll(
+                    'li span:not([aria-hidden])',
+                ),
+            ].map((span) => span.textContent);
+        expect(rows()).toEqual(['one', 'one']);
+
+        el.serverId = 'two';
+        await el.updateComplete;
+
+        expect(rows()).toEqual(['two', 'two']);
+        expect(events).toEqual([]);
+    });
 });

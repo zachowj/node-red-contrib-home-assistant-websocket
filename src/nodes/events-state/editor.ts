@@ -26,11 +26,9 @@ import { element } from '../../editor/element';
 import {
     getEntityTargets,
     setEntityTargets,
-    setEntityTargetsServer,
 } from '../../editor/entity-targets-row';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     conditionsDefault,
@@ -238,17 +236,8 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         const conditions = element<HaConditionsEditor>(
             'events-state-conditions',
         );
-        haServer.init(this, '#node-input-server', (serverId) => {
-            setEntityTargetsServer('entity-list', serverId);
-            conditions.serverId = serverId;
-        });
-        setEntityTargets(
-            'entity-list',
-            this.entities,
-            haServer.getSelectedServerId(),
-        );
+        setEntityTargets('entity-list', this.entities);
 
-        conditions.serverId = haServer.getSelectedServerId();
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;

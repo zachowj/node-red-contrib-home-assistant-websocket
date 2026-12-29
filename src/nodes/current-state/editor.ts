@@ -20,7 +20,6 @@ import type { ConditionGroup } from '../../common/conditions/types';
 import { EntityStateCastType, NodeType, TypedInputTypes } from '../../const';
 import { element, show } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     conditionsDefault,
@@ -123,12 +122,6 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         const conditions = element<HaConditionsEditor>(
             'current-state-conditions',
         );
-        haServer.init(this, '#node-input-server', (serverId) => {
-            entity.serverId = serverId;
-            conditions.serverId = serverId;
-        });
-        entity.serverId = haServer.getSelectedServerId();
-        conditions.serverId = haServer.getSelectedServerId();
         entity.label = i18n('home-assistant.common.entity_id');
 
         initNodeEntityConditions(conditions, entity, {

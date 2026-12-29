@@ -16,7 +16,6 @@ import { PropertySelectorType } from '../../common/const';
 import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { showRowsWhen } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
@@ -95,8 +94,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const rules = element<NREditableList<Rule>>('conditions-list');
-        haServer.init(this, '#node-input-server', () => rules.requestUpdate());
-        setupRules(rules, this.rules, haServer.getSelectedServerId);
+        setupRules(rules, this.rules);
 
         const locationRow = element<NRCompoundField>('output_location');
         locationRow.label = i18n('home-assistant.common.output_location');

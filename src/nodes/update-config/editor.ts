@@ -6,7 +6,6 @@ import { EditorNodeDef } from 'node-red';
 import { NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
@@ -49,7 +48,6 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
 
         if (this.entityConfig === '_ADD_') {
             // Node-RED's picker has replaced the input with a select

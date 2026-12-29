@@ -17,7 +17,6 @@ import { EntityType, NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import {
@@ -100,7 +99,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 

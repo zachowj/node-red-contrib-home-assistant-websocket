@@ -97,8 +97,7 @@ export const NODE_ENTITY_VALUE_TYPES = [
 
 /**
  * Fills a node's conditions editor in `oneditprepare`, keeping its property
- * suggestions on the entity in `picker`. Set the editor's `serverId` from the
- * server row.
+ * suggestions on the entity in `picker`.
  */
 export function initNodeEntityConditions(
     editor: HaConditionsEditor,

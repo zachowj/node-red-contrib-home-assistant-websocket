@@ -42,6 +42,17 @@ describe('editor server selection', () => {
         expect(onChange).not.toHaveBeenCalled();
     });
 
+    it('lets another follow only a server that differs', () => {
+        const followed = vi.fn();
+        haServer.followServer(followed);
+
+        change('one');
+        change('two');
+        change('two');
+
+        expect(followed.mock.calls).toEqual([['two']]);
+    });
+
     it('reports every change once the editor has opened', () => {
         vi.advanceTimersByTime(500);
 

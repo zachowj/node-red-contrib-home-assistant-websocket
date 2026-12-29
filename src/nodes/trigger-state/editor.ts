@@ -19,11 +19,9 @@ import { element } from '../../editor/element';
 import {
     getEntityTargets,
     setEntityTargets,
-    setEntityTargetsServer,
 } from '../../editor/entity-targets-row';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
@@ -177,34 +175,16 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         const conditions =
             element<NREditableList<Constraint>>('constraint-list');
         const outputs = element<NREditableList<OutputRow>>('output-list');
-        haServer.init(this, '#node-input-server', (serverId) => {
-            setEntityTargetsServer('entity-list', serverId);
-            conditions.requestUpdate();
-            outputs.requestUpdate();
-        });
-        setupConditions(
-            conditions,
-            this.constraints,
-            haServer.getSelectedServerId,
-        );
-        setEntityTargets(
-            'entity-list',
-            this.entities,
-            haServer.getSelectedServerId(),
-        );
+        setupConditions(conditions, this.constraints);
+        setEntityTargets('entity-list', this.entities);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
         exposeNode.init(this);
 
-        setupOutputs(
-            outputs,
-            this.customOutputs,
-            haServer.getSelectedServerId,
-            (map) => {
-                element<HTMLInputElement>('node-input-outputs').value =
-                    JSON.stringify(map);
-            },
-        );
+        setupOutputs(outputs, this.customOutputs, (map) => {
+            element<HTMLInputElement>('node-input-outputs').value =
+                JSON.stringify(map);
+        });
 
         insertSocialBar('trigger-state');
     },

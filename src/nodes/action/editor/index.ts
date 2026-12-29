@@ -365,10 +365,8 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             keepTargetRow = holdsTargets();
             update();
         };
+        /** `ha.setup` has put the server on the controls. */
         const setServer = (serverId: string) => {
-            action.serverId = serverId;
-            targets.serverId = serverId;
-            fields.serverId = serverId;
             stopWatching?.();
             const stops = [
                 watchServer(serverId, ['services'], () => {
@@ -399,7 +397,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         // fired as the data is typed and as its type changes
         data.addEventListener('change', update);
         altTags.addEventListener('change', update);
-        haServer.init(this, '#node-input-server', setServer);
+        haServer.followServer(setServer);
         setServer(haServer.getSelectedServerId());
 
         // the overrides stay folded away until the node uses one

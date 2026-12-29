@@ -14,7 +14,6 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { onFieldChange, showRowsWhen } from '../../editor/node-red/fields';
 import { insertSocialBar } from '../../editor/socialbar';
@@ -91,10 +90,6 @@ const GetHistoryEditor: EditorNodeDef<GetHistoryEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const entity = element<HaEntitySelector>('node-input-entityId');
-        haServer.init(this, '#node-input-server', (serverId) => {
-            entity.serverId = serverId;
-        });
-        entity.serverId = haServer.getSelectedServerId();
         const entityRow = element<NRCompoundField>('get-history-entity');
         entityRow.label = i18n('home-assistant.common.entity_id');
         entity.label = entityRow.label;

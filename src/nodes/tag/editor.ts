@@ -163,7 +163,6 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
             element('no-tags-found').hidden = tags.length > 0;
         };
 
-        haServer.init(this, '#node-input-server');
         haServer.autocomplete('tags', (data: HassTag[]) => {
             updateTagList(data);
         });

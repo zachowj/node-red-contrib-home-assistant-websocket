@@ -83,11 +83,10 @@ function withPropertyType(
 export function setupConditions(
     list: NREditableList<Constraint>,
     constraints: Constraint[],
-    server: () => string,
 ) {
     list.label = i18n('home-assistant.conditions.label');
     list.createItem = newConstraint;
-    list.renderItem = (constraint, index, update) => {
+    list.renderItem = (constraint, index, update, serverId) => {
         const current = () => list.value[index] ?? constraint;
         const change = (changes: Partial<Constraint>) =>
             update({ ...current(), ...changes });
@@ -113,7 +112,7 @@ export function setupConditions(
             <ha-ws-entity-selector
                 bare
                 .label=${i18n('trigger-state.label.target_entity')}
-                .serverId=${server()}
+                .serverId=${serverId}
                 .value=${constraint.targetValue}
                 .disabled=${thisEntity}
                 @value-changed=${(e: CustomEvent<{ value: string }>) => change({ targetValue: e.detail.value })}
@@ -127,7 +126,7 @@ export function setupConditions(
             <ha-ws-property-combobox
                 bare
                 .label=${i18n('editor-components.common.property')}
-                .serverId=${server()}
+                .serverId=${serverId}
                 .prefixes=${thisEntity ? thisEntityPrefixes : undefined}
                 .value=${stateProperty ? '' : constraint.propertyValue}
                 .disabled=${stateProperty}

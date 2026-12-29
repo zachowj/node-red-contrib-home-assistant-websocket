@@ -12,7 +12,6 @@ import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
@@ -81,7 +80,6 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
 
-        let serverId = '';
         const setList = (
             id: string,
             values: string[] | undefined,
@@ -93,7 +91,7 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
         ) => {
             const rows = listElement(id);
             rows.label = label;
-            rows.renderItem = (value, _index, update) =>
+            rows.renderItem = (value, _index, update, serverId) =>
                 html`<ha-ws-entity-selector
                     bare
                     label=${rowLabel}
@@ -107,12 +105,6 @@ const ZoneEditor: EditorNodeDef<ZoneEditorNodeProperties> = {
             requireItems(rows);
         };
 
-        haServer.init(this, '#node-input-server', (id) => {
-            serverId = id;
-            listElement('zone-entities').requestUpdate();
-            listElement('zone-zones').requestUpdate();
-        });
-        serverId = haServer.getSelectedServerId();
         exposeNode.init(this);
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 

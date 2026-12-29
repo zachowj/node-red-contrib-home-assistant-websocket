@@ -143,11 +143,7 @@ function withOperator(rule: Rule, logic: string): Rule {
     return next;
 }
 
-export function setupRules(
-    list: NREditableList<Rule>,
-    rules: Rule[],
-    server: () => string,
-) {
+export function setupRules(list: NREditableList<Rule>, rules: Rule[]) {
     list.addButtons = Object.entries(conditions).map(
         ([condition, { properties }]) => ({
             label: i18n(`ha-get-entities.label.add_rule.${condition}`),
@@ -160,7 +156,7 @@ export function setupRules(
             }),
         }),
     );
-    list.renderItem = (rule, index, update) => {
+    list.renderItem = (rule, index, update, serverId) => {
         const condition = rule.condition ?? PropertySelectorType.State;
         const label = i18n(`ha-get-entities.label.property.${condition}`);
         // a stored condition of no known kind is edited like a registry's
@@ -189,7 +185,7 @@ export function setupRules(
                     : html`<ha-ws-property-combobox
                           bare
                           .label=${label}
-                          .serverId=${server()}
+                          .serverId=${serverId}
                           .value=${rule.property}
                           .disabled=${rule.logic === ComparatorType.JSONata}
                           @value-changed=${(e: CustomEvent<{ value: string }>) => updateProperty(e.detail.value)}

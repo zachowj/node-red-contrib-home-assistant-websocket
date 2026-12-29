@@ -17,10 +17,8 @@ import { element } from '../../editor/element';
 import {
     getEntityTargets,
     setEntityTargets,
-    setEntityTargetsServer,
 } from '../../editor/entity-targets-row';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { onFieldChange } from '../../editor/node-red/fields';
 import {
@@ -95,17 +93,8 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     oneditprepare: function () {
         ha.setup(this);
         const property = element<HaPropertyCombobox>('node-input-property');
-        haServer.init(this, '#node-input-server', (serverId) => {
-            setEntityTargetsServer('entity-list', serverId);
-            property.serverId = serverId;
-        });
-        setEntityTargets(
-            'entity-list',
-            this.entities,
-            haServer.getSelectedServerId(),
-        );
+        setEntityTargets('entity-list', this.entities);
 
-        property.serverId = haServer.getSelectedServerId();
         property.label = i18n('ha-wait-until.label.wait_until');
         property.placeholder = i18n('ha-wait-until.placeholder.property');
 

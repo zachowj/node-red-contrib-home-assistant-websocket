@@ -60,16 +60,23 @@ Node-RED's red border.
 | Scalar (string, number, boolean, flat string array) | host has `id="node-input-<key>"`                                                      | none: Node-RED fills and reads it                       |
 | Scalar with a type                                  | also `type-field="<typeKey>"`, plus `<input type="hidden" id="node-input-<typeKey>">` | set `types`                                             |
 | Array of objects (output properties, lists)         | any other id                                                                          | set `value` in `oneditprepare`, read it in `oneditsave` |
-| Server id for a selector                            | no id binding                                                                         | set `serverId` (below)                                  |
+| Server id for a selector                            | no id binding                                                                         | none: `ha.setup` sets it (below)                        |
 
-A Home Assistant selector takes only the server id:
+### The selected server
 
-```ts
-haServer.init(this, "#node-input-server", (serverId) => {
-  selector.serverId = serverId;
-});
-selector.serverId = haServer.getSelectedServerId();
-```
+A node editor writes no server wiring. When the tray has a server row,
+`ha.setup` selects the default server for a new node, warns while the server
+has sent no data, and sets `serverId`, on open and on each change, on every
+element of the tray that has that property. So:
+
+- A component that shows Home Assistant data has a `serverId` property
+  (`server-id` attribute) and passes it to its children.
+- A list row takes it from `renderItem`'s fourth argument.
+- A node editor that has to do more on a change, such as reload its own data,
+  calls `haServer.followServer(handler)` after `ha.setup`.
+
+`ha.setup` leaves a config node's dialog alone: its editor follows its own
+server row.
 
 Output properties go through `src/editor/output-properties-row.ts`:
 `setOutputProperties(id, this.outputProperties, [...])` in `oneditprepare`, with
@@ -195,8 +202,7 @@ In an e2e test, find it with `libDialog(page, title)`.
 - A list of ids is `<ha-ws-editable-list>` with one selector per row, bound as
   an array of objects, since the node cleans it up on save. Write its
   `renderItem` with `html` from `@ha-websocket/editor-components/template`, and
-  call `requestUpdate()` on the list when something else it reads changes, such
-  as the server id.
+  call `requestUpdate()` on the list when something else it reads changes.
 - A typed input is not. Wrap it, with any other control of its row, in
   `<ha-ws-compound-field>`. Set `label` on the field, and give each control its
   own name: `label` on a typed input, `aria-label`

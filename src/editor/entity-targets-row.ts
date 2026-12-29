@@ -12,11 +12,6 @@ import { i18n } from './i18n';
 
 const list = (id: string) => element<HaTargetList>(id);
 
-/** Changes which server a node editor's entity `<ha-ws-target-list>` offers. */
-export function setEntityTargetsServer(id: string, serverId: string): void {
-    list(id).serverId = serverId;
-}
-
 /**
  * Fills a node editor's `<ha-ws-target-list>` of entities, substrings and
  * regexes, for `oneditprepare`.
@@ -24,14 +19,12 @@ export function setEntityTargetsServer(id: string, serverId: string): void {
 export function setEntityTargets(
     id: string,
     entities: WatchedEntitiesConfig | undefined,
-    serverId: string,
 ): void {
     const types: TargetType[] = [
         IdSelectorType.Entity,
         IdSelectorType.Substring,
         IdSelectorType.Regex,
     ];
-    setEntityTargetsServer(id, serverId);
     list(id).label = i18n('home-assistant.common.entities');
     list(id).types = types;
     list(id).value = entities as unknown as Targets;

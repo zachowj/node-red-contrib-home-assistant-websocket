@@ -68,6 +68,20 @@ function onServerChange(handler: () => void) {
     if (serverField) onFieldChange(serverField, handler);
 }
 
+/**
+ * Runs `handler` whenever another server is selected, for what `ha.setup` can't
+ * do by setting `serverId` on a control. Call it after `ha.setup`.
+ */
+export function followServer(handler: (serverId: string) => void) {
+    let followed = serverId;
+    onServerChange(() => {
+        const selected = selectedValue();
+        if (selected === followed) return;
+        followed = selected;
+        handler(selected);
+    });
+}
+
 export function getSelectedServerId() {
     return serverId;
 }

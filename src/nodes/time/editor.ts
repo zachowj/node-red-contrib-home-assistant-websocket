@@ -21,7 +21,6 @@ import {
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { showRowsWhen } from '../../editor/node-red/fields';
 import {
@@ -140,15 +139,9 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
 
         const entity = element<HaEntitySelector>('node-input-entityId');
         const property = element<HaPropertyCombobox>('node-input-property');
-        haServer.init(this, '#node-input-server', (serverId) => {
-            entity.serverId = serverId;
-            property.serverId = serverId;
-        });
-        entity.serverId = haServer.getSelectedServerId();
         entity.label = i18n('home-assistant.common.entity_id');
         requireValue(entity);
 
-        property.serverId = entity.serverId;
         property.label = i18n('editor-components.common.property');
         const followEntity = () => {
             property.entityId = String(entity.value ?? '');

@@ -10,7 +10,6 @@ import { EditorNodeDef, EditorRED } from 'node-red';
 import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 import { HassNodeProperties } from '../../editor/types';
@@ -53,7 +52,6 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
         },
         oneditprepare: function () {
             ha.setup(this);
-            haServer.init(this, '#node-input-server');
 
             const templateRow = element<NRCompoundField>(
                 'render-template-template-location',

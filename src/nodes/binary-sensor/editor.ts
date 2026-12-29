@@ -24,7 +24,6 @@ import {
 import { element } from '../../editor/element';
 import * as exposeNode from '../../editor/exposenode';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
@@ -140,7 +139,6 @@ const BinarySensorEditor: EditorNodeDef<BinarySensorEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
         exposeNode.init(this);
         const stateRow = element<NRCompoundField>('binary-sensor-state-row');
         stateRow.label = i18n('home-assistant.common.state');

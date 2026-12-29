@@ -11,7 +11,6 @@ import { NodeType, TypedInputTypes } from '../../const';
 import { dataValidator } from '../../editor/data-validator';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import { insertSocialBar } from '../../editor/socialbar';
 
@@ -53,7 +52,6 @@ const FireEventEditor: EditorNodeDef<FireEventEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        haServer.init(this, '#node-input-server');
 
         const dataRow = element<NRCompoundField>('fire-event-data');
         dataRow.label = i18n('home-assistant.common.data');
