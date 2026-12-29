@@ -227,7 +227,6 @@ const TRAYS: Record<string, Fields> = {
     'tag-lists': {
         'node-input-name': ['Name'],
         tags: ['Tags'],
-        'ha-tag-update-tag-list': ['refresh tag list'],
         devices: ['Devices'],
     },
     'zone-default': {
@@ -275,17 +274,13 @@ const TRAYS: Record<string, Fields> = {
     },
 };
 
-/**
- * The labelled lib elements of the open tray, and the tag refresh button, which
- * takes its label as its tooltip.
- */
+/** The labelled lib elements of the open tray. */
 const fields = (page: Page, form: string): Promise<Fields> =>
     page.evaluate((form) => {
         const found: Fields = {};
         for (const el of document.querySelectorAll<any>(`${form} *`)) {
-            const refresh = el.id === 'ha-tag-update-tag-list';
-            if (!refresh && !el.localName.startsWith('ha-ws-')) continue;
-            const label = refresh ? el.getAttribute('aria-label') : el.label;
+            if (!el.localName.startsWith('ha-ws-')) continue;
+            const label = el.label;
             if (!label) continue;
             found[el.id || el.localName] = el.types
                 ? [

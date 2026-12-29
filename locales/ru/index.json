@@ -256,6 +256,13 @@
       "noServer": "Выберите сервер Home Assistant для этого узла.",
       "notLoaded": "Интеграция Node-RED Companion не загружена в Home Assistant. Убедитесь, что она установлена и добавлена в «Настройки → Устройства и службы», затем перезапустите Home Assistant.",
       "outdated": "Этому узлу требуется Node-RED Companion версии __minVersion__ или новее; в Home Assistant установлена __currentVersion__. Обновите интеграцию."
+    },
+    "tagList": {
+      "noTags": "В Home Assistant не найдено тегов",
+      "allTags": "ВСЕ ТЕГИ",
+      "tag": "Тег",
+      "refresh": "Обновить",
+      "refreshTitle": "обновить список тегов"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "В Home Assistant не найдено тегов"
-    },
     "label": {
-      "all_tags": "ВСЕ ТЕГИ",
       "device_id": "ID устройства",
       "devices": "Устройства",
       "expose_as": "Представить как",
-      "refresh": "Обновить",
-      "tag": "Тег",
-      "tags": "Теги",
-      "refresh_tag_list": "обновить список тегов"
+      "tags": "Теги"
     },
     "node": {
       "name": "тег"

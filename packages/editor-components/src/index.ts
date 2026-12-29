@@ -24,8 +24,10 @@ export type {
     HaFloor,
     HaIcons,
     HaLabel,
+    HaLoadKind,
     HaService,
     HaStateIcons,
+    HaTag,
 } from './data/ha-data-source.js';
 export {
     getHaDataSource,
@@ -200,6 +202,9 @@ export { HaStringList } from './components/HaStringList/HaStringList.js';
 export { HaCustomOutputList } from './components/HaCustomOutputList/HaCustomOutputList.js';
 export { HaStateConstraintList } from './components/HaStateConstraintList/HaStateConstraintList.js';
 export type { Constraint, CustomOutput } from '@ha-websocket/migrations';
+
+// <ha-ws-tag-list>
+export { HaTagList } from './components/HaTagList/HaTagList.js';
 
 // <ha-ws-output-properties>
 export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';

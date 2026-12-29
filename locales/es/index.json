@@ -256,6 +256,13 @@
       "noServer": "Seleccione un servidor de Home Assistant para este nodo.",
       "notLoaded": "La integración Node-RED Companion no está cargada en Home Assistant. Compruebe que esté instalada y añadida en Ajustes → Dispositivos y servicios y reinicie Home Assistant.",
       "outdated": "Este nodo requiere Node-RED Companion versión __minVersion__ o superior; Home Assistant tiene la __currentVersion__. Actualice la integración."
+    },
+    "tagList": {
+      "noTags": "No se encontraron etiquetas NFC en Home Assistant",
+      "allTags": "TODAS LAS ETIQUETAS NFC",
+      "tag": "Etiqueta NFC",
+      "refresh": "Actualizar",
+      "refreshTitle": "actualizar la lista de etiquetas NFC"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "No se encontraron etiquetas NFC en Home Assistant"
-    },
     "label": {
-      "all_tags": "TODAS LAS ETIQUETAS NFC",
       "device_id": "ID de dispositivo",
       "devices": "Dispositivos",
       "expose_as": "Exponer como",
-      "refresh": "Actualizar",
-      "tag": "Etiqueta NFC",
-      "tags": "Etiquetas NFC",
-      "refresh_tag_list": "actualizar la lista de etiquetas NFC"
+      "tags": "Etiquetas NFC"
     },
     "node": {
       "name": "etiqueta NFC"

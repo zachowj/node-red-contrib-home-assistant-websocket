@@ -13,7 +13,7 @@ import {
 import * as haData from './data';
 import { initNoDataAlert } from './noDataAlert';
 import { onFieldChange } from './node-red/fields';
-import { adminGet, AdminRequestError } from './node-red/requests';
+import { adminGet } from './node-red/requests';
 import { HassNodeProperties } from './types';
 
 declare const RED: EditorRED;
@@ -23,8 +23,6 @@ const BUILT_FROM_SERVER_DATA: string[] = [NodeType.Action, NodeType.Device];
 
 let serverField: HTMLSelectElement | null;
 let serverId: string;
-let node: EditorNodeInstance<HassNodeProperties>;
-let limitNotification = false;
 
 function setDefault() {
     let defaultServer: string | undefined;
@@ -42,9 +40,8 @@ export function init(
     onChange?: (serverId: string) => void,
 ) {
     serverField = document.querySelector<HTMLSelectElement>(server);
-    node = n;
 
-    if (!node.server) {
+    if (!n.server) {
         setDefault();
     }
     serverId = selectedValue();
@@ -84,49 +81,6 @@ export function followServer(handler: (serverId: string) => void) {
 
 export function getSelectedServerId() {
     return serverId;
-}
-
-export function autocomplete(type: string, callback: (items: any) => void) {
-    // If a server is selected populate drop downs
-    let selectedServerId = selectedValue();
-    if (node.server || (selectedServerId && selectedServerId !== '_ADD_')) {
-        serverId = node.server || selectedServerId;
-        getItems(type, callback);
-    }
-
-    onServerChange(() => {
-        serverId = selectedValue();
-        if (serverId !== selectedServerId) {
-            selectedServerId = serverId;
-            getItems(type, callback);
-        }
-    });
-}
-
-function getItems(type: string, callback: (items: any) => void) {
-    // If no server added yet just return
-    if (serverId === '_ADD_') return;
-
-    adminGet(`homeassistant/${type}/${serverId}`).then(callback, (error) => {
-        if (
-            error instanceof AdminRequestError &&
-            error.status === 503 &&
-            limitNotification === false
-        ) {
-            limitNotification = true;
-            RED.notify(node._('config-server.error.server_deploy'));
-            setTimeout(() => (limitNotification = false), 2000);
-        }
-    });
-}
-
-export function getJSON(
-    callback: (results: any) => void,
-    type: string,
-    { params = {} },
-) {
-    // A list that can't be refreshed stays as it is
-    fetch(type, params).then(callback, () => {});
 }
 
 export function fetch<T>(type: string, params: Record<string, unknown> = {}) {

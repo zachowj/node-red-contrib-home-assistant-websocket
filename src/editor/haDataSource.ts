@@ -16,16 +16,18 @@ import {
 } from './data';
 import { getServerChoices, isChoiceKind } from './haChoices';
 import { getEntityIcons } from './haIcons';
+import { getTags, loadTags } from './haTags';
 
 declare const RED: EditorRED;
 
 // The lib's view of the comms stores (ADR 0001): the editor's only source of
-// Home Assistant data for its components. Icons and choice lists
+// Home Assistant data for its components. Icons, tags and choice lists
 // load on demand.
 const source: HaDataSource = {
     get<K extends HaDataKind>(serverId: string, kind: K) {
         let data: unknown;
         if (kind === 'icons') data = getEntityIcons(serverId);
+        else if (kind === 'tags') data = getTags(serverId);
         else if (isChoiceKind(kind)) data = getServerChoices(serverId, kind);
         else data = getStore(serverId, kind as StoreKind);
         return data as HaDataMap[K] | undefined;
@@ -36,6 +38,10 @@ const source: HaDataSource = {
         const listener = () => cb();
         changes.addEventListener(type, listener);
         return () => changes.removeEventListener(type, listener);
+    },
+
+    load(serverId, _kind, { update } = {}) {
+        loadTags(serverId, update);
     },
 
     properties(serverId, entityId = '') {

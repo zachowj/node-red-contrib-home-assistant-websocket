@@ -256,6 +256,13 @@
       "noServer": "请为此节点选择 Home Assistant 服务器。",
       "notLoaded": "Home Assistant 中未加载 Node-RED Companion 集成。请检查是否已安装并在“设置 → 设备与服务”中添加，然后重启 Home Assistant。",
       "outdated": "此节点需要 Node-RED Companion __minVersion__+ 版本；Home Assistant 中的版本为 __currentVersion__。请更新该集成。"
+    },
+    "tagList": {
+      "noTags": "在Home Assistant找不到标签",
+      "allTags": "所有标签",
+      "tag": "标签",
+      "refresh": "刷新",
+      "refreshTitle": "刷新标签列表"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "在Home Assistant找不到标签"
-    },
     "label": {
-      "all_tags": "所有标签",
       "device_id": "设备ID",
       "devices": "设备",
       "expose_as": "公开为",
-      "refresh": "刷新",
-      "tag": "标签",
-      "tags": "标签",
-      "refresh_tag_list": "刷新标签列表"
+      "tags": "标签"
     },
     "node": {
       "name": "标签"

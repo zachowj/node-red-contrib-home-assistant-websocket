@@ -8,7 +8,6 @@ vi.mock('../../../../src/editor/ha', () => ({
     NodeCategory: { HomeAssistant: 'home_assistant' },
     NodeColor: { HaBlue: '#41BDF5' },
 }));
-vi.mock('../../../../src/editor/haserver', () => ({}));
 vi.mock('../../../../src/editor/socialbar', () => ({
     insertSocialBar: vi.fn(),
 }));
@@ -18,15 +17,11 @@ vi.mock('../../../../src/editor/output-properties-row', () => ({
     validateOutputProperties: vi.fn(),
 }));
 vi.mock(
-    '@ha-websocket/editor-components/components/NREditableList/NREditableList',
-    () => ({}),
-);
-vi.mock(
     '@ha-websocket/editor-components/components/HaStringList/HaStringList',
     () => ({}),
 );
 vi.mock(
-    '@ha-websocket/editor-components/components/NRSelect/NRSelect',
+    '@ha-websocket/editor-components/components/HaTagList/HaTagList',
     () => ({}),
 );
 

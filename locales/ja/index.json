@@ -256,6 +256,13 @@
       "noServer": "このノードのHome Assistantサーバーを選択してください。",
       "notLoaded": "Node-RED Companion統合がHome Assistantに読み込まれていません。インストールされていること、「設定 → デバイスとサービス」に追加されていることを確認してから、Home Assistantを再起動してください。",
       "outdated": "このノードにはNode-RED Companionバージョン __minVersion__ 以上が必要ですが、Home Assistantのバージョンは __currentVersion__ です。統合を更新してください。"
+    },
+    "tagList": {
+      "noTags": "Home Assistantにタグが見つかりません",
+      "allTags": "すべてのタグ",
+      "tag": "タグ",
+      "refresh": "更新",
+      "refreshTitle": "タグの一覧を更新"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "Home Assistantにタグが見つかりません"
-    },
     "label": {
-      "all_tags": "すべてのタグ",
       "device_id": "デバイスID",
       "devices": "デバイス",
       "expose_as": "公開形式",
-      "refresh": "更新",
-      "tag": "タグ",
-      "tags": "タグ",
-      "refresh_tag_list": "タグの一覧を更新"
+      "tags": "タグ"
     },
     "node": {
       "name": "タグ"

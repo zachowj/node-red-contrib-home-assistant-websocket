@@ -256,6 +256,13 @@
       "noServer": "Wählen Sie einen Home-Assistant-Server für diesen Node.",
       "notLoaded": "Die Integration Node-RED Companion ist in Home Assistant nicht geladen. Prüfen Sie, ob sie installiert und unter Einstellungen → Geräte & Dienste hinzugefügt ist, und starten Sie dann Home Assistant neu.",
       "outdated": "Dieser Node benötigt Node-RED Companion ab Version __minVersion__; Home Assistant hat __currentVersion__. Aktualisieren Sie die Integration."
+    },
+    "tagList": {
+      "noTags": "Keine Tags in Home Assistant gefunden",
+      "allTags": "ALLE TAGS",
+      "tag": "Tag",
+      "refresh": "Aktualisieren",
+      "refreshTitle": "Tag-Liste aktualisieren"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "Keine Tags in Home Assistant gefunden"
-    },
     "label": {
-      "all_tags": "ALLE TAGS",
       "device_id": "Geräte-ID",
       "devices": "Geräte",
       "expose_as": "Ausgeben als",
-      "refresh": "Aktualisieren",
-      "tag": "Tag",
-      "tags": "Tags",
-      "refresh_tag_list": "Tag-Liste aktualisieren"
+      "tags": "Tags"
     },
     "node": {
       "name": "Tag"

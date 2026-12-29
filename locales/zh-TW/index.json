@@ -256,6 +256,13 @@
       "noServer": "請為此節點選擇 Home Assistant 伺服器。",
       "notLoaded": "Home Assistant 尚未載入 Node-RED Companion 整合。請確認它已安裝並已在「設定 → 裝置與服務」中新增，然後重新啟動 Home Assistant。",
       "outdated": "此節點需要 Node-RED Companion __minVersion__ 以上版本；Home Assistant 的版本為 __currentVersion__。請更新整合。"
+    },
+    "tagList": {
+      "noTags": "在 Home Assistant 中找不到 NFC 標籤",
+      "allTags": "所有 NFC 標籤",
+      "tag": "NFC 標籤",
+      "refresh": "重新整理",
+      "refreshTitle": "重新整理 NFC 標籤清單"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "在 Home Assistant 中找不到 NFC 標籤"
-    },
     "label": {
-      "all_tags": "所有 NFC 標籤",
       "device_id": "裝置 ID",
       "devices": "裝置",
       "expose_as": "公開為",
-      "refresh": "重新整理",
-      "tag": "NFC 標籤",
-      "tags": "NFC 標籤",
-      "refresh_tag_list": "重新整理 NFC 標籤清單"
+      "tags": "NFC 標籤"
     },
     "node": {
       "name": "NFC 標籤"

@@ -87,6 +87,14 @@ export interface HaChoice {
     domain?: string;
 }
 
+export interface HaTag {
+    id: string;
+    name?: string;
+}
+
+/** The kinds `HaDataSource.load` asks for: what it holds isn't kept. */
+export type HaLoadKind = 'tags';
+
 /** The kinds of data that are a list of choices, loaded when first asked for. */
 export const HA_CHOICE_KINDS = [
     'configEntries',
@@ -110,6 +118,8 @@ export interface HaDataMap extends Record<HaChoiceKind, HaChoice[]> {
      * `undefined` while it isn't known to be loaded.
      */
     integrationVersion: string;
+    /** As the last `load` answered. */
+    tags: HaTag[];
     /** Optional: a source without icons never has this kind. */
     icons: HaIcons;
 }
@@ -130,6 +140,18 @@ export interface HaDataSource {
     ): HaDataMap[K] | undefined;
     /** Calls `cb` when that data changes. Returns the unsubscribe function. */
     subscribe(serverId: string, kind: HaDataKind, cb: () => void): () => void;
+    /**
+     * Asks the server for data of this kind, and tells the subscribers when
+     * it arrives. What the source held is dropped first, so `get` is
+     * `undefined` until then. With `update`, Home Assistant reads the data
+     * again and the source keeps what it holds until the answer, also if that
+     * fails.
+     */
+    load(
+        serverId: string,
+        kind: HaLoadKind,
+        options?: { update?: boolean },
+    ): void;
     /**
      * The property paths (`state`, `attributes.brightness`) of one entity, or
      * of all of them when `entityId` isn't a known one. `undefined` until the

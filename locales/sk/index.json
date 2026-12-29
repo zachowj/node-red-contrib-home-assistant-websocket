@@ -256,6 +256,13 @@
       "noServer": "Vyberte pre tento uzol server Home Assistant.",
       "notLoaded": "Integrácia Node-RED Companion nie je v Home Assistant načítaná. Skontrolujte, či je nainštalovaná a pridaná v Nastavenia → Zariadenia a služby, a potom reštartujte Home Assistant.",
       "outdated": "Tento uzol vyžaduje Node-RED Companion verzie __minVersion__+; Home Assistant má __currentVersion__. Aktualizujte integráciu."
+    },
+    "tagList": {
+      "noTags": "V Home Assistant neboli nájdené žiadne značky",
+      "allTags": "VŠETKY ZNAČKY",
+      "tag": "Značka",
+      "refresh": "Obnoviť",
+      "refreshTitle": "obnoviť zoznam značiek"
     }
   },
   "home-assistant": {
@@ -1102,18 +1109,11 @@
     }
   },
   "ha-tag": {
-    "error": {
-      "no_tags_found": "V Home Assistant neboli nájdené žiadne značky"
-    },
     "label": {
-      "all_tags": "VŠETKY ZNAČKY",
       "device_id": "ID zariadenia",
       "devices": "Zariadenia",
       "expose_as": "Zobraziť ako",
-      "refresh": "Obnoviť",
-      "tag": "Značka",
-      "tags": "Značky",
-      "refresh_tag_list": "obnoviť zoznam značiek"
+      "tags": "Značky"
     },
     "node": {
       "name": "značka"

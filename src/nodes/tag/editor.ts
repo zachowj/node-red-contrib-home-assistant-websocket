@@ -1,31 +1,24 @@
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
-import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/HaStringList/HaStringList';
-import '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import '@ha-websocket/editor-components/components/NRSelect/NRSelect';
+import '@ha-websocket/editor-components/components/HaTagList/HaTagList';
 
 import type { HaStringList } from '@ha-websocket/editor-components/components/HaStringList/HaStringList';
-import type { NREditableList } from '@ha-websocket/editor-components/components/NREditableList/NREditableList';
-import type { NRSelectItem } from '@ha-websocket/editor-components/components/NRSelect/NRSelect';
-import { html } from '@ha-websocket/editor-components/template';
+import type { HaTagList } from '@ha-websocket/editor-components/components/HaTagList/HaTagList';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
 import { EntityType, NodeType, TAGS_ALL } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
-import * as haServer from '../../editor/haserver';
 import { i18n } from '../../editor/i18n';
 import {
     getOutputProperties,
     setOutputProperties,
     validateOutputProperties,
 } from '../../editor/output-properties-row';
-import { requireItems } from '../../editor/required-field';
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
-import { HassTag } from '../../types/home-assistant';
 import { savedList } from './editorSave';
 
 interface TagEditorNodeProperties extends EditorNodeProperties {
@@ -97,59 +90,11 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        let tags: HassTag[] = [];
-        const tagList = element<NREditableList<string>>('tags');
-        const deviceList = element<HaStringList>('devices');
-        const tagOptions = (): NRSelectItem[] => [
-            {
-                value: TAGS_ALL,
-                label: i18n('ha-tag.label.all_tags'),
-            },
-            ...tags.map((tag) => ({
-                value: tag.id,
-                label: tag.name || tag.id,
-            })),
-        ];
-
-        tagList.createItem = () => TAGS_ALL;
-        tagList.renderItem = (value, _index, update) =>
-            html`<ha-ws-select
-                label=${i18n('ha-tag.label.tag')}
-                .items=${tagOptions()}
-                .value=${value}
-                @value-changed=${(event: CustomEvent<{ value: string }>) =>
-                    update(event.detail.value)}
-            ></ha-ws-select>`;
+        const tagList = element<HaTagList>('tags');
+        tagList.allValue = TAGS_ALL;
         tagList.value = [...this.tags];
-        requireItems(tagList);
 
-        deviceList.value = [...(this.devices ?? [])];
-
-        const refreshButton = element<HTMLButtonElement>(
-            'ha-tag-update-tag-list',
-        );
-        refreshButton.addEventListener('click', () => {
-            haServer.getJSON(updateTagList, 'tags', {
-                params: { update: true },
-            });
-        });
-
-        function sortByName(a: HassTag, b: HassTag) {
-            const aName = a.name || a.tag_id;
-            const bName = b.name || b.tag_id;
-            if (aName === bName) return 0;
-            return aName.localeCompare(bName);
-        }
-
-        const updateTagList = (data: HassTag[]) => {
-            tags = data.sort(sortByName);
-            tagList.requestUpdate();
-            element('no-tags-found').hidden = tags.length > 0;
-        };
-
-        haServer.autocomplete('tags', (data: HassTag[]) => {
-            updateTagList(data);
-        });
+        element<HaStringList>('devices').value = [...(this.devices ?? [])];
 
         setOutputProperties('tag-outputs', this.outputProperties, [
             'eventData',
@@ -159,7 +104,7 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         insertSocialBar('tag');
     },
     oneditsave: function () {
-        this.tags = savedList(element<NREditableList<string>>('tags').value);
+        this.tags = savedList(element<HaTagList>('tags').value);
         this.devices = savedList(element<HaStringList>('devices').value);
         this.outputProperties = getOutputProperties('tag-outputs');
     },

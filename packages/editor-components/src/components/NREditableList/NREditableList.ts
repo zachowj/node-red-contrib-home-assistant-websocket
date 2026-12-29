@@ -1,6 +1,13 @@
 import '../NRMenu/NRMenu.js';
 
-import { css, html, LitElement, nothing, PropertyValues } from 'lit';
+import {
+    css,
+    type CSSResultGroup,
+    html,
+    LitElement,
+    nothing,
+    PropertyValues,
+} from 'lit';
 import { property, state } from 'lit/decorators.js';
 import { repeat } from 'lit/directives/repeat.js';
 import Sortable from 'sortablejs';
@@ -111,7 +118,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
         if (!this.value) this.value = [];
     }
 
-    static styles = css`
+    static styles: CSSResultGroup = css`
         :host {
             display: block;
             color: var(--nrwc-text-color, #555);
@@ -533,6 +540,11 @@ export class NREditableList<T = string> extends ValueElementMixin<
         </li>`;
     }
 
+    /** What sits beside the label: the `header` slot, unless a subclass has its own. */
+    protected renderHeader(): unknown {
+        return html`<slot name="header"></slot>`;
+    }
+
     override render() {
         return html`<div class="header">
                 ${
@@ -542,7 +554,7 @@ export class NREditableList<T = string> extends ValueElementMixin<
                           >`
                         : nothing
                 }
-                <slot name="header"></slot>
+                ${this.renderHeader()}
             </div>
             <div class=${this.error ? 'box invalid' : 'box'}>
                 <ol
