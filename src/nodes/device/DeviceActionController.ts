@@ -6,6 +6,7 @@ import NoIntegrationError from '../../common/errors/NoIntegrationError';
 import { MessageType } from '../../common/integration/Integration';
 import { Provides } from '../../common/services/TypedInputService';
 import { DeviceNode, DeviceNodeProperties } from '.';
+import { resolveCapabilities } from './resolveCapabilities';
 
 export default class DeviceAction extends InputOutputController<
     DeviceNode,
@@ -21,12 +22,10 @@ export default class DeviceAction extends InputOutputController<
             throw new NoIntegrationError();
         }
 
-        const capabilities = this.node.config.capabilities?.reduce(
-            (acc, cap) => {
-                acc[cap.name] = cap.value;
-                return acc;
-            },
-            {} as Record<string, unknown>,
+        const capabilities = await resolveCapabilities(
+            this.node.config.capabilities ?? [],
+            this.typedInputService,
+            message,
         );
         const payload = {
             type: MessageType.DeviceAction,

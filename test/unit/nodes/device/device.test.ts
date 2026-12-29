@@ -25,7 +25,10 @@ import { DeviceNode, DeviceNodeProperties } from '../../../../src/nodes/device';
 import { DeviceType } from '../../../../src/nodes/device/const';
 import DeviceActionController from '../../../../src/nodes/device/DeviceActionController';
 import DeviceIntegration from '../../../../src/nodes/device/DeviceIntegration';
-import { HassDeviceCapability } from '../../../../src/types/home-assistant';
+import {
+    DeviceValueType,
+    HassDeviceCapability,
+} from '../../../../src/types/home-assistant';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
 
 function createDeviceNode(
@@ -227,4 +230,128 @@ describe('Device node server payload building', () => {
         });
         expect(done).toHaveBeenCalled();
     });
+});
+
+describe('Device action typed values', () => {
+    beforeAll(() => {
+        const nodeApi = mockDeep<NodeAPI>();
+        nodeApi._.mockImplementation((key: string) => key);
+        setRED(nodeApi);
+    });
+
+    async function sendAction(capabilities: HassDeviceCapability[]) {
+        const node = createDeviceNode(DeviceType.Action, capabilities);
+        const { homeAssistant, websocket } = createHomeAssistant();
+        const context = mock<NodeRedContextService>();
+        context.get.mockImplementation(
+            (location, property) =>
+                ({
+                    'msg.level': '12.5',
+                    'msg.note': 7,
+                    'msg.empty': '',
+                    'msg.object': { a: 1 },
+                    'msg.word': 'loud',
+                    'flow.level': 3,
+                    'global.note': 'from global',
+                })[`${location}.${property}`],
+        );
+        context.getEnv.mockImplementation((name) =>
+            name === 'LEVEL' ? '80' : '',
+        );
+        const jsonataService = mock<JSONataService>();
+        jsonataService.evaluate.mockImplementation(async (expression) => {
+            if (expression === '(') throw new Error('bad expression');
+            return 2 * 21;
+        });
+        const controller = new DeviceActionController({
+            node,
+            status: mock<Status>(),
+            homeAssistant,
+            inputService: new InputService<DeviceNodeProperties>({
+                nodeConfig: node.config,
+            }),
+            jsonataService,
+            nodeRedContextService: context,
+            typedInputService: new TypedInputService({
+                nodeConfig: node.config,
+                context,
+                jsonata: jsonataService,
+            }),
+        });
+        const run = () =>
+            controller.onInput({
+                message: { _msgid: '1' },
+                parsedMessage: {},
+                send: vi.fn() as unknown as NodeSend,
+                done: vi.fn() as unknown as NodeDone,
+            });
+        return { run, websocket };
+    }
+
+    const capability = (
+        type: DeviceCapabilityType,
+        valueType: DeviceValueType,
+        value: unknown,
+        name = 'field',
+    ): HassDeviceCapability => ({ name, type, valueType, value });
+    const {
+        Number: NUMBER,
+        Float,
+        Integer,
+        Text,
+        String: STRING,
+    } = DeviceCapabilityType;
+
+    it('reads number and text fields when it sends the action', async () => {
+        const { run, websocket } = await sendAction([
+            capability(NUMBER, 'msg', 'level', 'a'),
+            capability(Float, 'flow', 'level', 'b'),
+            capability(Integer, 'env', 'LEVEL', 'c'),
+            capability(NUMBER, 'jsonata', '2 * 21', 'd'),
+            capability(Text, 'msg', 'note', 'e'),
+            capability(STRING, 'global', 'note', 'f'),
+            capability(Text, 'value', 'msg.note', 'g'),
+            capability(NUMBER, 'value', 5, 'h'),
+        ]);
+
+        await run();
+
+        expect(websocket.send).toHaveBeenCalledWith({
+            type: 'nodered/device/action',
+            action: expect.objectContaining({
+                a: 12.5,
+                b: 3,
+                c: 80,
+                d: 42,
+                e: '7',
+                f: 'from global',
+                g: 'msg.note',
+                h: 5,
+            }),
+        });
+    });
+
+    it.each([
+        [NUMBER, 'msg', 'missing', 'ha-device.error.field_no_value'],
+        [Text, 'msg', 'missing', 'ha-device.error.field_no_value'],
+        [Text, 'env', 'UNSET', 'ha-device.error.field_no_value'],
+        [NUMBER, 'msg', 'empty', 'ha-device.error.field_not_number'],
+        [NUMBER, 'msg', 'word', 'ha-device.error.field_not_number'],
+        [NUMBER, 'msg', 'object', 'ha-device.error.field_not_number'],
+        [Text, 'msg', 'object', 'ha-device.error.field_not_text'],
+        [NUMBER, 'jsonata', '(', 'ha-device.error.field_read_failed'],
+    ] as const)(
+        'sends nothing when a %s field cannot be read from %s %s',
+        async (type, valueType, value, error) => {
+            const { run, websocket } = await sendAction([
+                capability(type, valueType, value),
+            ]);
+
+            await expect(run()).rejects.toMatchObject({
+                name: 'InputError',
+                message: error,
+            });
+            expect(websocket.send).not.toHaveBeenCalled();
+        },
+    );
 });

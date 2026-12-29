@@ -109,5 +109,5 @@ A target of an action that is filled in when the node runs: a template or an env
 _Avoid_: templated target (leaves out environment variables), unknown target
 
 **Fixed value**:
-A value typed or picked for an action field, as opposed to one taken from a message, context, environment or expression.
+A value typed or picked for a field of an action or of a device action, as opposed to one taken from a message, context, environment or expression.
 _Avoid_: static value, literal value

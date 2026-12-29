@@ -1009,4 +1009,138 @@ describe('ha-ws-device-fields edge values', () => {
         await settle(el);
         expect(el.shadowRoot!.querySelector('ha-ws-alert')).not.toBeNull();
     });
+
+    describe('typed', () => {
+        const fields = [
+            { name: 'level', selector: { number: {} }, default: 20 },
+            { name: 'ratio', type: 'float' },
+            { name: 'count', type: 'integer', optional: false },
+            { name: 'note', selector: { text: {} } },
+            { name: 'title', type: 'string' },
+            { name: 'flag', type: 'boolean' },
+        ];
+        const source = (el: HaDeviceFields, name: string) =>
+            row(el, name).querySelector('ha-ws-select.source');
+        const dynamic = (el: HaDeviceFields, name: string) =>
+            row(el, name).querySelector('ha-ws-typed-input')!;
+
+        async function mountTyped(value: DeviceCapability[] = []) {
+            const mounted = await mount([], []);
+            mounted.el.typed = true;
+            mounted.el.value = value;
+            mounted.el.fields = fields;
+            await settle(mounted.el);
+            return mounted;
+        }
+
+        async function enter(
+            el: HaDeviceFields,
+            name: string,
+            type: string,
+            value: string,
+        ) {
+            dynamic(el, name).dispatchEvent(
+                new CustomEvent('value-changed', {
+                    detail: { type, value },
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+            await settle(el);
+        }
+
+        it('offers other sources for number and text fields only', async () => {
+            const { el, events } = await mountTyped();
+
+            for (const name of ['level', 'ratio', 'count', 'note', 'title']) {
+                expect(source(el, name)).not.toBeNull();
+            }
+            expect(row(el, 'flag').querySelector('ha-ws-select')).toBeNull();
+            expect(el.value.map((c) => c.valueType)).toEqual(
+                el.value.map(() => 'value'),
+            );
+            expect(el.value[0]).toEqual({
+                name: 'level',
+                type: 'number',
+                value: 20,
+                valueType: 'value',
+            });
+            expect(events).toEqual([]);
+        });
+
+        it('offers none without `typed`', async () => {
+            const { el } = await mount(fields);
+
+            expect(all(el, '.source')).toEqual([]);
+            expect(el.value.some((c) => 'valueType' in c)).toBe(false);
+        });
+
+        it('keeps a stored source and what it reads', async () => {
+            const stored = [
+                ['level', 'number', 'msg', 'payload.level'],
+                ['ratio', 'float', 'flow', 'ratio'],
+                ['count', 'integer', 'env', 'COUNT'],
+                ['note', 'text', 'global', 'note'],
+                ['title', 'string', 'jsonata', 'payload & "!"'],
+            ].map(([name, type, valueType, value]) => ({
+                name,
+                type,
+                value,
+                valueType,
+            }));
+            const { el, events } = await mountTyped(stored);
+
+            expect(el.value.slice(0, 5)).toEqual(stored);
+            expect(dynamic(el, 'level').type).toBe('msg');
+            expect(dynamic(el, 'level').value).toBe('payload.level');
+            expect(events).toEqual([]);
+        });
+
+        it('switches to a source and back to the fixed value', async () => {
+            const { el, events, leaked } = await mountTyped([
+                { name: 'level', type: 'number', value: 5, valueType: 'value' },
+            ]);
+
+            await pick(el, source(el, 'level')!, 'msg');
+            await enter(el, 'level', 'msg', 'level');
+
+            expect(el.value[0]).toEqual({
+                name: 'level',
+                type: 'number',
+                value: 'level',
+                valueType: 'msg',
+            });
+            expect(events.at(-1)).toEqual(el.value);
+
+            await enter(el, 'level', 'value', '');
+
+            expect(el.value[0]).toEqual({
+                name: 'level',
+                type: 'number',
+                value: 5,
+                valueType: 'value',
+            });
+            expect(leaked).toEqual([]);
+        });
+
+        it('includes an optional integer that takes a source', async () => {
+            const { el } = await mount([]);
+            el.typed = true;
+            el.fields = [{ name: 'count', type: 'integer' }];
+            await settle(el);
+            expect(el.value).toEqual([]);
+
+            await pick(el, source(el, 'count')!, 'flow');
+            await enter(el, 'count', 'flow', 'n');
+
+            expect(el.value).toEqual([
+                {
+                    name: 'count',
+                    type: 'integer',
+                    value: 'n',
+                    valueType: 'flow',
+                },
+            ]);
+        });
+    });
 });

@@ -69,6 +69,9 @@ function validateCapabilities(capabilities: any) {
     if (!Array.isArray(capabilities)) return true;
 
     for (const capability of capabilities) {
+        // a source names what to read, which the node checks when it sends
+        if ((capability.valueType ?? 'value') !== 'value') continue;
+
         switch (capability.type) {
             case 'float':
             case 'number':
@@ -434,6 +437,8 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
                 clearDeviceExtras();
                 return;
             }
+            // only an action has a message to read a field from
+            extraFields.typed = typeField.value === DeviceType.Action;
             extraFields.value = capabilities;
             extraFields.fields = data as DeviceField[];
             loadedEvent = selected;
