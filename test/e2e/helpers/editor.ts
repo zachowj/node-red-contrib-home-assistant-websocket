@@ -1,7 +1,7 @@
 import { expect, Page, test as base } from '@playwright/test';
 
 import { SERVER_ID } from '../env';
-import { seedData } from '../seed';
+import { seedData, seedDeviceRoutes } from '../seed';
 
 declare const RED: any;
 
@@ -94,6 +94,15 @@ export async function seedCommsStores(page: Page): Promise<void> {
     const data = seedData();
     await subscribed(page, Object.keys(data));
     await publishComms(page, data);
+}
+
+/** Answers the device node's admin routes with the seeded thermometer's. */
+export async function mockDeviceRoutes(page: Page): Promise<void> {
+    for (const [route, data] of Object.entries(seedDeviceRoutes())) {
+        await page.route(`**/homeassistant/${route}/**`, (request) =>
+            request.fulfill({ json: { success: true, data } }),
+        );
+    }
 }
 
 /**
