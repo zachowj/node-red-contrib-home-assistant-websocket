@@ -788,7 +788,7 @@ export class HaDeviceFields extends LitElement {
         /* the box in the middle of the line, as the include box is */
         ha-ws-compound-field > ha-ws-checkbox {
             flex: 1;
-            padding-top: 6px;
+            padding-top: 8px;
         }
 
         ha-ws-compound-field > ha-ws-checkbox-group,
