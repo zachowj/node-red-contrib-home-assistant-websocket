@@ -1,5 +1,5 @@
-import { HaConfigOption } from '.';
 import { DeviceClass, monetaryList } from './common';
+import type { EntityConfigOption } from './types';
 
 const numberDeviceClasses = [
     DeviceClass.ApparentPower,
@@ -177,4 +177,4 @@ export default [
         type: 'select',
         values: ['auto', 'box', 'slider'],
     },
-] as HaConfigOption[];
+] as EntityConfigOption[];

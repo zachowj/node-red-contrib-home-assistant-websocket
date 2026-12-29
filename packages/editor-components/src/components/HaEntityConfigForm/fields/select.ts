@@ -1,4 +1,4 @@
-import { HaConfigOption } from '.';
+import type { EntityConfigOption } from './types';
 
 export default [
     {
@@ -11,4 +11,4 @@ export default [
         type: 'editableList',
         values: ['option1'],
     },
-] as HaConfigOption[];
+] as EntityConfigOption[];

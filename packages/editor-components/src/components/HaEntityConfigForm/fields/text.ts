@@ -1,4 +1,4 @@
-import { HaConfigOption } from '.';
+import type { EntityConfigOption } from './types';
 
 export default [
     {
@@ -23,4 +23,4 @@ export default [
         id: 'pattern',
         type: 'string',
     },
-] as HaConfigOption[];
+] as EntityConfigOption[];

@@ -1,4 +1,4 @@
-import { HaConfigOption } from '.';
+import type { EntityConfigOption } from './types';
 
 const binarySensorDeviceClasses = [
     'battery',
@@ -43,4 +43,4 @@ export default [
         type: 'select',
         values: ['', ...binarySensorDeviceClasses],
     },
-] as HaConfigOption[];
+] as EntityConfigOption[];

@@ -76,9 +76,14 @@ element of the tray that has that property. So:
 - A node editor that has to do more on a change, such as reload its own data,
   calls `haServer.followServer(handler)` after `ha.setup`.
 
-`ha.setup` leaves a config node's dialog alone: its editor follows its own
-server row. An entity node has no server row: its server is its entity
-config's, and `ha.setup` sets that one the same way.
+A config node's dialog with a server row gets `serverId` the same way, without
+the default server or the warning. An entity node has no server row: its server
+is its entity config's, and `ha.setup` sets that one the same way.
+
+`ha.setup` also puts a config node's id on its dialog.
+`findConfigField(name, nodeId)`, from `src/editor/element.ts`, returns a field
+only from that node's dialog, for a validator that Node-RED runs on every config
+node while one of them is open.
 
 ### The companion integration
 

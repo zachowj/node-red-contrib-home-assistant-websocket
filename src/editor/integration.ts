@@ -52,15 +52,6 @@ export const integrationNodes: Partial<Record<NodeType, IntegrationNode>> = {
     [NodeType.Webhook]: { minVersion: '1.6.0' },
 };
 
-// First companion release that reads object_id (the Entity ID field of an
-// entity config) from the discovery config
-export const ENTITY_ID_MIN_INTEGRATION_VERSION = '5.2.0';
-
-// Fires when a companion version arrives
-const versionChanges = new EventTarget();
-const INTEGRATION_VERSION_EVENT = 'haIntegrationVersion';
-const versionListeners = new Map<string, EventListener>();
-
 export function updateIntegration(
     topic: string,
     msg: { version?: string },
@@ -70,27 +61,6 @@ export function updateIntegration(
         serverId,
         msg.version === NO_VERSION ? undefined : msg.version,
     );
-    versionChanges.dispatchEvent(
-        new CustomEvent(INTEGRATION_VERSION_EVENT, { detail: serverId }),
-    );
-}
-
-/**
- * Run `handler` with the server id whenever a companion version arrives.
- * Registering again under the same `name` replaces the earlier handler.
- */
-export function onIntegrationVersion(
-    name: string,
-    handler: (serverId: string) => void,
-) {
-    const previous = versionListeners.get(name);
-    if (previous) {
-        versionChanges.removeEventListener(INTEGRATION_VERSION_EVENT, previous);
-    }
-    const listener = (event: Event) =>
-        handler((event as CustomEvent<string>).detail);
-    versionListeners.set(name, listener);
-    versionChanges.addEventListener(INTEGRATION_VERSION_EVENT, listener);
 }
 
 /**
@@ -122,19 +92,6 @@ function getServerIntegrationVersion(serverId?: string): string | undefined {
     return serverId
         ? haData.getStore(serverId, 'integrationVersion')
         : undefined;
-}
-
-/**
- * Whether the companion on the given server is known to be older than
- * `minVersion`. An unknown version or a server without the companion is not
- * older, so callers show no hint.
- */
-export function isIntegrationOlderThan(
-    minVersion: string,
-    serverId?: string,
-): boolean {
-    const current = getServerIntegrationVersion(serverId);
-    return !!current && !compareVersion(minVersion, current);
 }
 
 /**

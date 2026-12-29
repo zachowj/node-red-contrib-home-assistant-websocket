@@ -36,14 +36,17 @@ export enum NodeColor {
     HaBlue = '#41BDF5',
 }
 
-/** Sets `serverId` on each element of the tray that has one. */
-function setTrayServerId(serverId: string) {
-    element('dialog-form')
-        .querySelectorAll<HTMLElement & { serverId?: string }>('*')
-        .forEach((control) => {
+/** Sets `serverId` on each element of the form that has one. */
+function setServerId(form: Element, serverId: string) {
+    form.querySelectorAll<HTMLElement & { serverId?: string }>('*').forEach(
+        (control) => {
             if ('serverId' in control) control.serverId = serverId;
-        });
+        },
+    );
 }
+
+const setTrayServerId = (serverId: string) =>
+    setServerId(element('dialog-form'), serverId);
 
 const isConfigNode = (node: EditorNodeInstance<HassNodeProperties>) =>
     (node as unknown as { _def: { category: string } })._def.category ===
@@ -70,6 +73,25 @@ function setupServer(node: EditorNodeInstance<HassNodeProperties>) {
 
     haServer.init(node, '#node-input-server', setTrayServerId);
     setTrayServerId(haServer.getSelectedServerId());
+}
+
+/**
+ * A config node's dialog: the node's id, for `findConfigField`, and the server
+ * of its server row, if it has one, on every control that shows its data. Not
+ * through `haServer`, whose state is the tray's underneath.
+ */
+function setupConfigDialog(
+    node: EditorNodeInstance<HassNodeProperties>,
+    form: HTMLElement,
+) {
+    form.dataset.nodeId = node.id;
+    const server = form.querySelector<HTMLSelectElement>(
+        '#node-config-input-server',
+    );
+    if (!server) return;
+    onFieldChange(server, ({ value }) => setServerId(form, value), {
+        immediate: true,
+    });
 }
 
 /**
@@ -124,7 +146,11 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     const form = openForm(node);
     if (!form) return;
     // a config node's dialog has none of these, and can sit on top of a tray
-    if (!isConfigNode(node)) setupIntegration(node, form);
+    if (isConfigNode(node)) {
+        setupConfigDialog(node, form as HTMLElement);
+    } else {
+        setupIntegration(node, form);
+    }
     // after the server, so that a rule on its field reads the default one
     bindShowWhen(form);
 };

@@ -1,5 +1,5 @@
-import { HaConfigOption } from '.';
 import { DeviceClass, monetaryList } from './common';
+import type { EntityConfigOption } from './types';
 
 const sensorDeviceClasses = [
     DeviceClass.ApparentPower,
@@ -198,4 +198,4 @@ export default [
         values: ['', 'measurement', 'total', 'total_increasing'],
     },
     { id: 'last_reset', type: 'datetime' },
-] as HaConfigOption[];
+] as EntityConfigOption[];

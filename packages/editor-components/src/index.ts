@@ -92,12 +92,7 @@ export type {
 export { HaDeviceFields } from './components/HaDeviceFields/HaDeviceFields.js';
 
 // <ha-ws-entity-config-form>
-export type {
-    EntityConfigEntry,
-    EntityConfigField,
-    EntityConfigFieldType,
-    EntityConfigLabels,
-} from './components/HaEntityConfigForm/HaEntityConfigForm.js';
+export type { EntityConfigEntry } from './components/HaEntityConfigForm/HaEntityConfigForm.js';
 export { HaEntityConfigForm } from './components/HaEntityConfigForm/HaEntityConfigForm.js';
 
 // <ha-ws-issue-badge>

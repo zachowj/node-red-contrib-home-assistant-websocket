@@ -117,20 +117,3 @@ describe('available on an integration too old for it', () => {
         ]);
     });
 });
-
-describe('onIntegrationVersion', () => {
-    it('replaces the earlier handler of the same name', () => {
-        const first = vi.fn();
-        const second = vi.fn();
-        const other = vi.fn();
-
-        integration.onIntegrationVersion('hint', first);
-        integration.onIntegrationVersion('other', other);
-        integration.onIntegrationVersion('hint', second);
-        setVersion('server1', '5.2.0');
-
-        expect(first).not.toHaveBeenCalled();
-        expect(second).toHaveBeenCalledExactlyOnceWith('server1');
-        expect(other).toHaveBeenCalledExactlyOnceWith('server1');
-    });
-});

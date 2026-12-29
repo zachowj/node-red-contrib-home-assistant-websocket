@@ -4,12 +4,9 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
-import {
-    entityConfigLabels,
-    entityConfigOptions,
-    entityConfigSample,
-} from '../../test-helpers/entity-config.js';
+import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
 import { host, retype, shadow, shadowAll } from '../../test-helpers/play.js';
+import { entityConfigOptions } from './fields/index.js';
 import type {
     EntityConfigEntry,
     HaEntityConfigForm,
@@ -19,9 +16,18 @@ interface Args {
     entityType: string;
     value: EntityConfigEntry[];
     runtimeValues: Record<string, unknown>;
-    companionHint: boolean;
+    serverId: string;
     onChange: (value: EntityConfigEntry[]) => void;
 }
+
+const sample: EntityConfigEntry[] = [
+    { property: 'name', value: 'Kitchen Temperature' },
+    { property: 'device_class', value: 'temperature' },
+    { property: 'unit_of_measurement', value: '°C' },
+];
+
+// a server whose companion is too old to use an entity ID
+installFakeHaDataSource().set('old', 'integrationVersion', '5.1.0');
 
 const meta: Meta<Args> = {
     title: 'Home Assistant/HaEntityConfigForm',
@@ -31,18 +37,16 @@ const meta: Meta<Args> = {
         entityType: 'binary_sensor',
         value: [],
         runtimeValues: {},
-        companionHint: false,
+        serverId: '',
         onChange: fn(),
     },
     render: (args) =>
         html`<ha-ws-entity-config-form
             style="max-width: 500px"
-            .labels=${entityConfigLabels}
             .entityType=${args.entityType}
-            .options=${entityConfigOptions(args.entityType)}
             .value=${args.value}
             .runtimeValues=${args.runtimeValues}
-            .companionHint=${args.companionHint}
+            server-id=${args.serverId}
             @change=${(e: CustomEvent) => args.onChange(e.detail.value)}
         ></ha-ws-entity-config-form>`,
     // one row per option, and nothing changed by showing them
@@ -68,7 +72,7 @@ export const BinarySensor: Story = {};
 export const Button: Story = { args: { entityType: 'button' } };
 
 export const Number: Story = {
-    args: { entityType: 'number', value: entityConfigSample },
+    args: { entityType: 'number', value: sample },
 };
 
 export const Select: Story = { args: { entityType: 'select' } };
@@ -77,7 +81,7 @@ export const Sensor: Story = {
     args: {
         entityType: 'sensor',
         value: [
-            ...entityConfigSample,
+            ...sample,
             { property: 'last_reset', value: '2026-01-01T00:00:00.000Z' },
         ],
     },
@@ -93,8 +97,16 @@ export const CompanionHintAndRuntimeValues: Story = {
     args: {
         entityType: 'sensor',
         value: [{ property: 'object_id', value: 'kitchen' }],
-        companionHint: true,
+        serverId: 'old',
         runtimeValues: { name: 'Set by update config', icon: 'mdi:home' },
+    },
+    play: async ({ canvasElement }) => {
+        const form = host(canvasElement, 'ha-ws-entity-config-form');
+        await waitFor(() =>
+            expect(
+                shadow(form, '[data-field="object_id"] ha-ws-alert'),
+            ).toHaveTextContent('5.2.0 or newer'),
+        );
     },
 };
 

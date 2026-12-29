@@ -137,15 +137,40 @@ describe('ha.setup server wiring', () => {
         expect(document.getElementById('row')!.style.display).toBe('none');
     });
 
-    // The entity config's editor follows its own server row, and the tray of
-    // the node below it keeps its own
-    it("leaves a config node's dialog alone", () => {
-        tray('node-config-dialog-edit-form', 'node-config-input-server');
+    /** The entity config's dialog, on top of a node's tray. */
+    function stackedDialog() {
+        tray();
         fill('one');
+        ha.setup(node('one'));
+        document.body.insertAdjacentHTML(
+            'beforeend',
+            `<form id="node-config-dialog-edit-form">
+                <select id="node-config-input-server">
+                    <option selected>two</option>
+                    <option>three</option>
+                </select>
+                <test-server-control></test-server-control>
+            </form>`,
+        );
+        ha.setup({ ...node('two', 'config'), id: 'abc' } as never);
+    }
 
-        ha.setup(node('one', 'config'));
+    it("follows the server row of a config node's dialog, and not the tray's", () => {
+        stackedDialog();
+        expect(controls()).toEqual(['one', 'one', 'two']);
 
-        expect(controls()).toEqual(['', '']);
+        jQuery('#node-config-input-server').val('three').trigger('change');
+
+        expect(controls()).toEqual(['one', 'one', 'three']);
+        expect(haServer.getSelectedServerId()).toBe('one');
+    });
+
+    it("finds a field of the open config dialog by its config node's id only", async () => {
+        const { findConfigField } = await import('../../../src/editor/element');
+        stackedDialog();
+
+        expect(findConfigField('server', 'abc')?.value).toBe('two');
+        expect(findConfigField('server', 'other')).toBeNull();
     });
 });
 

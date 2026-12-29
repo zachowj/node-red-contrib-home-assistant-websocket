@@ -1,4 +1,4 @@
-import { HaConfigOption } from '.';
+import type { EntityConfigOption } from './types';
 
 export default [
     {
@@ -9,6 +9,6 @@ export default [
     {
         id: 'device_class',
         type: 'select',
-        values: ['', 'restart', 'update'],
+        values: ['', 'outlet', 'switch'],
     },
-] as HaConfigOption[];
+] as EntityConfigOption[];

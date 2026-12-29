@@ -86,7 +86,7 @@ const BUILT_AT_RUN_TIME = [
     /^home-assistant\.ui\.(integration_alert|migrations)\./,
     /^ha-action\.convert\./,
     /^ha-device\.label\.(action|trigger|no_actions|no_triggers)$/,
-    /^ha-entity-config\.data\.label\./,
+    /^editor-components\.entityConfigForm\./,
     /^server-state-changed\.label\.condition\.state_option\./,
     /^trigger-state\.issue\./,
 ];
