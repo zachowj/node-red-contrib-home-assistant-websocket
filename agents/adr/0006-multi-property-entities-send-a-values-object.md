@@ -4,7 +4,7 @@ Many Home Assistant entity platforms (climate, light, media player, cover, weath
 
 In `values`, an omitted key is unchanged and `null` means unknown. Node-RED keeps the merged result to resend. Properties that only make sense together, such as a position, are all sent each time, with `null` for the unused ones, so platforms need no clearing rules of their own.
 
-`entity_sync`, from the custom integration to Node-RED, uses `values` for every entity type, so it has one shape: number, select, text and time send `values.state`. It replaces the released `payload` array. The integration still sends the array to a Node-RED too old to read `values`, and Node-RED still reads the array from an older integration.
+`entity_sync`, from the custom integration to Node-RED, uses `values` for every entity type, so it has one shape: number, select, text and time send `values.state`. It replaces the released `payload` array, but the integration sends both in the same message: an older Node-RED reads only the array and ignores `values`, so no version or feature check is needed. Node-RED still reads the array from an older integration.
 
 On `nodered/discovery` and `nodered/entity`, existing entity types keep the root `state` key. Converting them was rejected: the two repositories release separately, so both formats would be needed for a long time, and an older custom integration rejects unknown keys at discovery.
 
