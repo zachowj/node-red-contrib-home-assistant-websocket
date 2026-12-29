@@ -1240,6 +1240,10 @@
       "allowed_methods": "Allowed Methods",
       "id": "ID"
     },
+    "notification": {
+      "copied": "Copied to clipboard",
+      "copy_failed": "Unable to copy to the clipboard"
+    },
     "node": {
       "name": "webhook"
     }

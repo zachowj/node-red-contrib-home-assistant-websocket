@@ -3,7 +3,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 
 import clipboard from '@ha-websocket/editor-components/clipboard';
 import { getCurrentVersion } from '@ha-websocket/migrations';
-import { EditorNodeDef, EditorNodeProperties } from 'node-red';
+import { EditorNodeDef, EditorNodeProperties, EditorRED } from 'node-red';
 
 import { EntityType, NodeType } from '../../const';
 import { element } from '../../editor/element';
@@ -20,6 +20,8 @@ import {
 import { insertSocialBar } from '../../editor/socialbar';
 import { OutputProperty } from '../../editor/types';
 import { saveEntityType } from '../entity-config/editor/helpers';
+
+declare const RED: EditorRED;
 
 interface WebhookEditorNodeProperties extends EditorNodeProperties {
     server: string;
@@ -128,8 +130,16 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
         const webhookId = element<HTMLInputElement>('node-input-webhookId');
         saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 
-        element('copyId').addEventListener('click', () => {
-            clipboard(`https://<ip>:<port>/api/webhook/${webhookId.value}`);
+        element('copyId').addEventListener('click', async () => {
+            const copied = await clipboard(
+                `https://<ip>:<port>/api/webhook/${webhookId.value}`,
+            );
+            RED.notify(
+                copied
+                    ? i18n('ha-webhook.notification.copied')
+                    : i18n('ha-webhook.notification.copy_failed'),
+                copied ? 'success' : 'error',
+            );
         });
 
         element('refresh').addEventListener('click', () => {
