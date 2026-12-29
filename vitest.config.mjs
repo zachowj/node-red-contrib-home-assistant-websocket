@@ -1,6 +1,6 @@
 import { configDefaults, defineConfig } from 'vitest/config';
 
-import failureLogReporter from './test/helpers/failureLogReporter';
+import failureLogReporter from './test/helpers/failureLogReporter.ts';
 
 export default defineConfig({
     test: {
