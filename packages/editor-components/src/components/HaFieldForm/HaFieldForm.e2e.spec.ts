@@ -1443,3 +1443,19 @@ describe('a label that wraps', () => {
         );
     });
 });
+
+describe('source focus', () => {
+    it('moves to the control of the source picked', async () => {
+        const { el } = await mount(
+            { selector: { text: null } },
+            { f: { type: 'value', value: 'x' } },
+        );
+        const shadow = el.shadowRoot!;
+        const focused = (selector: string) => () =>
+            shadow.querySelector(selector)?.matches(':focus-within') ?? false;
+
+        await userEvent.click(shadow.querySelector('.control > ha-ws-select')!);
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+        await expect.poll(focused('ha-ws-typed-input')).toBe(true);
+    });
+});

@@ -56,7 +56,11 @@ import {
     withEntry,
     withoutEntry,
 } from '../../utils/field-schema.js';
-import { sourceItems, sourceTypes } from '../../utils/field-sources.js';
+import {
+    focusControl,
+    sourceItems,
+    sourceTypes,
+} from '../../utils/field-sources.js';
 import {
     acceptsString,
     constantConfig,
@@ -392,12 +396,8 @@ export class HaFieldForm extends LitElement {
     protected override updated(_changed: PropertyValues): void {
         this._reportProblems();
         if (!this._focusName) return;
-        const name = this._focusName;
+        focusControl(this.renderRoot, this._focusName);
         this._focusName = undefined;
-        const control = Array.from(
-            this.renderRoot.querySelectorAll<HTMLElement>('[data-control]'),
-        ).find((el) => el.dataset.control === name);
-        control?.focus();
     }
 
     private _findProblems(): FieldProblem[] {

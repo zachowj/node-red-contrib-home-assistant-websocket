@@ -48,3 +48,17 @@ export function sourceTypes(fixed = true): (string | TypedInputType)[] {
     };
     return [...(fixed ? [back] : []), 'msg', 'flow', 'global', 'env', JSONATA];
 }
+
+/**
+ * Focuses the `[data-control]` of the field, after the user picked where its
+ * value comes from and it got a new control.
+ */
+export function focusControl(root: ParentNode, name: string): void {
+    const control = Array.from(
+        root.querySelectorAll<HTMLElement & { updateComplete?: unknown }>(
+            '[data-control]',
+        ),
+    ).find((el) => el.dataset.control === name);
+    // a new component has nothing to focus until it has rendered
+    Promise.resolve(control?.updateComplete).then(() => control?.focus());
+}
