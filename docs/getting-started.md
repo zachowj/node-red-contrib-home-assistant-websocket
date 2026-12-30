@@ -23,10 +23,11 @@ A **minor** release can raise the minimum version of Node.js, Node-RED, Home Ass
 - **Home Assistant:** the minimum is only raised to a version released at least 12 months earlier.
 - **Custom integration:** 5.1.0 or newer is needed by the nodes and features that use it, and one can need a newer version still. The other nodes keep working with an older one.
 
-A change needs a **major** release if, after you update and upgrade your flows, a deployed flow behaves differently or has to be edited by hand. There are two exceptions, which can arrive in a minor or patch release:
+A change needs a **major** release if, after you update and upgrade your flows, a deployed flow behaves differently or has to be edited by hand. There are three exceptions, which can arrive in a minor or patch release:
 
 - Bug fixes, even if a flow relied on the bug.
 - Changes needed because Home Assistant removed or changed something. These are listed in the release notes.
+- Changes to a node that is marked alpha or beta. These can break its flows in any release, and are listed in the release notes.
 
 ## Installation
 

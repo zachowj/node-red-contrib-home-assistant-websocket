@@ -2,6 +2,7 @@
 Title and commit messages: Conventional Commits, e.g. "fix(action): ...". The changelog is
 built from the title (squash merge) or the commits (rebase merge).
 Breaking change? Add "!" before the colon: "feat(action)!: ..."
+Not for an alpha or beta node: say "breaking" in the subject instead (ADR 0014).
 Delete any section that doesn't apply.
 -->
 
