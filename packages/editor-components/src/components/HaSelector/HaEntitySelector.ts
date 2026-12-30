@@ -10,6 +10,7 @@ import {
     type HaEntityRegistryEntry,
 } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
+import { deviceAreaLookup, deviceName } from '../../utils/device-area.js';
 import { isDynamicValue } from '../../utils/dynamic-value.js';
 import { entityIconPath, svgIcon } from '../../utils/entity-icon.js';
 import {
@@ -34,16 +35,16 @@ export const ENTITY_KINDS: readonly HaDataKind[] = [
 ];
 
 /**
- * Where an entity is, as `Area › Device` with the parts it has. Its own area
- * goes before its device's, as in Home Assistant.
+ * Where an entity is, as `Area › Parent › Device` with the parts it has. Its own
+ * area goes before its device's, as in Home Assistant.
  */
 function contextLookup(
     source: HaDataSource,
     serverId: string,
 ): (entry?: HaEntityRegistryEntry) => string | undefined {
-    const devices = new Map(
-        source.get(serverId, 'devices')?.map((device) => [device.id, device]),
-    );
+    const list = source.get(serverId, 'devices') ?? [];
+    const devices = new Map(list.map((device) => [device.id, device]));
+    const areaOf = deviceAreaLookup(list);
     const areas = new Map(
         source
             .get(serverId, 'areas')
@@ -51,8 +52,9 @@ function contextLookup(
     );
     return (entry) => {
         const device = devices.get(entry?.device_id ?? '');
-        const area = areas.get(entry?.area_id || device?.area_id || '');
-        const parts = [area, device?.name_by_user || device?.name];
+        const area = areas.get(entry?.area_id || areaOf(device?.id) || '');
+        const parent = devices.get(device?.parent_device_id ?? '');
+        const parts = [area, deviceName(parent), deviceName(device)];
         return parts.filter(Boolean).join(' › ') || undefined;
     };
 }

@@ -39,7 +39,13 @@ export type HassDevice = {
 
 export type SlimHassDevice = Pick<
     HassDevice,
-    'area_id' | 'id' | 'labels' | 'name' | 'name_by_user'
+    | 'area_id'
+    | 'id'
+    | 'labels'
+    | 'name'
+    | 'name_by_user'
+    | 'parent_device_id'
+    | 'via_device_id'
 >;
 
 export type HassDevices = HassDevice[];

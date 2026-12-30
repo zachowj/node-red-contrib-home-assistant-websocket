@@ -355,6 +355,7 @@ describe('ha-ws-entity-selector area and device', () => {
                 ['switch.no_device', 'No device'],
                 ['switch.no_area', 'No area'],
                 ['switch.neither', 'Neither'],
+                ['switch.child', 'Child'],
                 ['switch.unregistered', 'Unregistered'],
             ),
         );
@@ -371,6 +372,7 @@ describe('ha-ws-entity-selector area and device', () => {
             },
             { id: 'd2', name: 'Desk', area_id: 'office' },
             { id: 'd3', name: 'Spare', area_id: null },
+            { id: 'd4', name: 'Outlet', parent_device_id: 'd1' },
         ]);
         const entry = (
             id: string,
@@ -389,6 +391,7 @@ describe('ha-ws-entity-selector area and device', () => {
             entry('no_device', null, 'kitchen'),
             entry('no_area', 'd3'),
             entry('neither', null),
+            entry('child', 'd4'),
         ]);
     });
 
@@ -406,6 +409,7 @@ describe('ha-ws-entity-selector area and device', () => {
         ['no_device', 'Kitchen · switch.no_device'],
         ['no_area', 'Spare · switch.no_area'],
         ['neither', 'switch.neither'],
+        ['child', 'Kitchen › Wall › Outlet · switch.child'],
         ['unregistered', 'switch.unregistered'],
     ])('shows what there is for %s', async (id, expected) => {
         const { el } = await mountOn(`switch.${id}`);

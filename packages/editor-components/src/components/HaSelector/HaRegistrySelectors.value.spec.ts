@@ -97,6 +97,43 @@ describe('ha-ws-device-selector', () => {
         expect(await offered(el)).toEqual([['d1', 'd1', undefined]]);
     });
 
+    it("gives a child device with no area its parent's area", async () => {
+        fake.set('one', 'devices', [
+            { id: 'strip', name: 'Strip', area_id: 'kitchen' },
+            { id: 'out', name: 'Outlet', parent_device_id: 'strip' },
+        ]);
+        const { el } = await mount(TAG, { value: 'out' });
+        expect(shown(el, '#control .detail')).toBe('Kitchen');
+    });
+
+    it("names the hub of a device with no area, after the hub's area", async () => {
+        fake.set('one', 'devices', [
+            { id: 'hub', name: 'Bridge', area_id: 'kitchen' },
+            { id: 'shed', name: 'Stick' },
+            { id: 'a', name: 'A', via_device_id: 'hub' },
+            { id: 'b', name: 'B', via_device_id: 'shed' },
+            { id: 'c', name: 'C', via_device_id: 'gone' },
+        ]);
+        const { el } = await mount(TAG, { value: 'a' });
+        expect(shown(el, '#control .detail')).toBe('Kitchen › Bridge');
+        expect(await offered(el)).toEqual([
+            ['a', 'A', 'Kitchen › Bridge'],
+            ['b', 'B', 'Stick'],
+            ['hub', 'Bridge', 'Kitchen'],
+            ['c', 'C', undefined],
+            ['shed', 'Stick', undefined],
+        ]);
+    });
+
+    it('names a hub without a name by its id', async () => {
+        fake.set('one', 'devices', [
+            { id: 'hub' },
+            { id: 'a', name: 'A', via_device_id: 'hub' },
+        ]);
+        const { el } = await mount(TAG, { value: 'a' });
+        expect(shown(el, '#control .detail')).toBe('hub');
+    });
+
     it('fills in the area name when the areas arrive later', async () => {
         fake.set('late', 'devices', [{ id: 'd1', area_id: 'kitchen' }]);
         const { el } = await mount(TAG, { serverId: 'late' });

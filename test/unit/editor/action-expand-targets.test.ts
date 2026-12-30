@@ -52,6 +52,41 @@ describe('expandTargets', () => {
         ]);
     });
 
+    it("puts a child device with no area in its parent's", () => {
+        const withChild = {
+            ...registries,
+            devices: [
+                ...registries.devices,
+                { id: 'child', parent_device_id: 'd1', labels: [] },
+            ],
+            entityRegistry: [
+                { entity_id: 'light.child', device_id: 'child', labels: [] },
+            ],
+        };
+        expect(expandTargets({ area: ['kitchen'] }, withChild)).toEqual([
+            'light.child',
+        ]);
+    });
+
+    it("expands a device, named or labelled, to its children's entities", () => {
+        const withChild = {
+            ...registries,
+            devices: [
+                ...registries.devices,
+                { id: 'child', parent_device_id: 'd2', labels: [] },
+            ],
+            entityRegistry: [
+                { entity_id: 'light.child', device_id: 'child', labels: [] },
+            ],
+        };
+        expect(expandTargets({ device: ['d2'] }, withChild)).toEqual([
+            'light.child',
+        ]);
+        expect(expandTargets({ label: ['tag'] }, withChild)).toEqual([
+            'light.child',
+        ]);
+    });
+
     it('expands a floor through its areas', () => {
         expect(expandTargets({ floor: ['upper'] }, registries)).toEqual([
             'light.b',

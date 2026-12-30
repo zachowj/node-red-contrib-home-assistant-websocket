@@ -76,6 +76,50 @@ describe('allowedTargetIds', () => {
         ).toEqual(['light.desk', 'light.unregistered']);
     });
 
+    it("offers the parent's area for a child device with none", () => {
+        const child = {
+            ...registries,
+            devices: [
+                { id: 'strip', area_id: 'office', labels: [] },
+                { id: 'out', parent_device_id: 'strip', labels: [] },
+            ],
+            entityRegistry: [
+                { entity_id: 'light.out', device_id: 'out', labels: [] },
+            ],
+            entities: [entity('light.out')],
+        };
+        expect(
+            allowedTargetIds([{ domain: ['light'] }], child as never)?.area,
+        ).toEqual(['office']);
+    });
+
+    it("offers the parent device when a child's entity matches", () => {
+        const child = {
+            ...registries,
+            devices: [
+                { id: 'strip', area_id: 'hall', labels: ['device'] },
+                {
+                    id: 'out',
+                    parent_device_id: 'strip',
+                    area_id: 'office',
+                    labels: [],
+                },
+            ],
+            entityRegistry: [
+                { entity_id: 'light.out', device_id: 'out', labels: [] },
+            ],
+            entities: [entity('light.out')],
+        };
+        expect(
+            allowedTargetIds([{ domain: ['light'] }], child as never),
+        ).toMatchObject({
+            device: ['out', 'strip'],
+            // the child has its own area, so the parent's doesn't reach it
+            area: ['office'],
+            label: ['device', 'area'],
+        });
+    });
+
     it('keeps entities that report no device class', () => {
         expect(entities([{ device_class: ['humidity'] }], registries)).toEqual([
             'light.desk',
