@@ -98,6 +98,14 @@ export function allowedTargetIds(
                 allowed.device.add(device.id);
                 addLabels(device.labels);
             }
+            // targeting a parent device reaches its children's entities
+            const parent = devices.find(
+                (d) => d.id === device?.parent_device_id,
+            );
+            if (parent) {
+                allowed.device.add(parent.id);
+                addLabels(parent.labels);
+            }
 
             const areaId = entity.area_id ?? areaOf(device?.id);
             const area = areas.find((a) => a.area_id === areaId);
