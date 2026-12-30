@@ -1,6 +1,6 @@
 import BidirectionalIntegration, {
     DiscoveryMessage,
-} from '../../common/integration/BidrectionalIntegration';
+} from '../../common/integration/BidirectionalIntegration';
 import { MessageType } from '../../common/integration/Integration';
 import { SentenceNode } from '.';
 import { SentenceResponseType } from './const';

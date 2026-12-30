@@ -7,7 +7,7 @@ import ClientEvents from '../../src/common/events/ClientEvents';
 import BidirectionalEntityIntegration from '../../src/common/integration/BidirectionalEntityIntegration';
 import BidirectionalIntegration, {
     IntegrationMessage,
-} from '../../src/common/integration/BidrectionalIntegration';
+} from '../../src/common/integration/BidirectionalIntegration';
 import EntityIntegration, {
     EntityIntegrationConstructor,
 } from '../../src/common/integration/EntityIntegration';
