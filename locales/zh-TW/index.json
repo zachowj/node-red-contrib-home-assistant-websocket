@@ -443,7 +443,6 @@
       "attribute": "屬性：__error__",
       "cannot_connect": "無法連線到 Home Assistant 伺服器",
       "client_not_connected": "用戶端未連線",
-      "companion_version_required": "「可用」需要 Node-RED Companion __min_version__ 或更新版本（目前連線：__version__）。請升級 Companion，或將「可用」設為常數 true。",
       "condition_entity_not_found": "找不到條件實體 __entity_id__",
       "connection_lost": "連線中斷",
       "custom_output": "自訂輸出錯誤（__type__:__property__）：__error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "傳送已儲存的狀態時發生錯誤。錯誤訊息：__error__",
       "state_not_finite": "狀態 __value__ 不是有限數字",
       "storing_value": "儲存值時發生錯誤。錯誤訊息：__error__",
-      "too_old_for_availability": "Node-RED 自訂整合版本過舊，無法設定可用性，改為不帶已儲存的可用值註冊",
       "unrecognized_error": "無法識別的錯誤：__error__",
       "unregistering_entity": "取消註冊實體時發生錯誤。錯誤訊息：__error__",
       "updating_entity": "更新實體時發生錯誤。錯誤訊息：__error__",
@@ -594,7 +592,6 @@
       "waiting_until": "等待至 __date__"
     },
     "ui": {
-      "available_companion_alert": "<code>bool</code>/<code>true</code> 以外的「可用」設定需要 <a href=\"__url__\">Node-RED 自訂整合 __version__ 以上版本</a>。",
       "beta_warning": "測試版：設定應已穩定，希望錯誤不多。<br />發現問題？請回報到 <a href=\"__issuesUrl__\">issues</a>。有疑問或意見？請<a href=\"__discussionUrl__\">在此</a>發表。",
       "migrations": {
         "adds_entity_config": "+ 實體設定",

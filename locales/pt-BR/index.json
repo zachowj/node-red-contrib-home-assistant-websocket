@@ -443,7 +443,6 @@
       "attribute": "Atributo: __error__",
       "cannot_connect": "Não é possível conectar ao servidor do Home Assistant",
       "client_not_connected": "O cliente não está conectado",
-      "companion_version_required": "“Disponível” precisa do Node-RED Companion __min_version__ ou superior (conectado: __version__). Atualize o companion ou defina “Disponível” como a constante true.",
       "condition_entity_not_found": "Entidade da condição __entity_id__ não encontrada",
       "connection_lost": "conexão perdida",
       "custom_output": "Erro de saída personalizada (__type__:__property__): __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "Erro ao enviar o estado salvo. Mensagem de erro: __error__",
       "state_not_finite": "O estado __value__ não é um número finito",
       "storing_value": "Erro ao armazenar o valor. Mensagem de erro: __error__",
-      "too_old_for_availability": "A integração personalizada do Node-RED é antiga demais para definir a disponibilidade, registrando sem o valor de disponibilidade salvo",
       "unrecognized_error": "Erro não reconhecido: __error__",
       "unregistering_entity": "Erro ao cancelar o registro da entidade. Mensagem de erro: __error__",
       "updating_entity": "Erro ao atualizar a entidade. Mensagem de erro: __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "aguardando até __date__"
     },
     "ui": {
-      "available_companion_alert": "Configurações de “Disponível” diferentes de <code>bool</code>/<code>true</code> exigem a <a href=\"__url__\">integração personalizada do Node-RED versão __version__ ou superior</a>.",
       "beta_warning": "Versão beta: a configuração deve estar estável e, com sorte, sem muitos bugs.<br />Encontrou um problema? Publique em <a href=\"__issuesUrl__\">issues</a>. Tem perguntas ou comentários? Publique-os <a href=\"__discussionUrl__\">aqui</a>.",
       "migrations": {
         "adds_entity_config": "+ configuração de entidade",
