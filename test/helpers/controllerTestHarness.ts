@@ -226,6 +226,7 @@ export function createControllerHarness({
     };
 
     const websocket = mock<WebsocketAPI>();
+    websocket.integrationFeatures = [];
     websocket.send.mockResolvedValue(undefined as never);
     websocket.connectionState = ClientState.Connected;
     websocket.integrationVersion = integrationVersion;

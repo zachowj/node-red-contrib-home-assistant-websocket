@@ -29,6 +29,12 @@ export interface DeviceInfo {
     sw_version?: string;
 }
 
+/** Where an integration with the `values` feature reads an entity's values */
+export interface EntityValues {
+    state?: any;
+    attributes?: Record<string, any>;
+}
+
 export interface DiscoveryMessage extends MessageBase {
     type: MessageType.Discovery;
     config?: Record<string, any>;
@@ -48,6 +54,11 @@ export interface EntityMessage extends MessageBase {
     attributes?: Record<string, any>;
     available?: boolean;
 }
+
+/** A message as sent to an integration with the `values` feature */
+export type ValuesMessage<T> = Omit<T, 'state' | 'attributes'> & {
+    values: EntityValues;
+};
 
 export interface EntityIntegrationConstructor extends IntegrationConstructor {
     deviceConfigNode?: DeviceConfigNode;
@@ -192,6 +203,28 @@ export default class EntityIntegration extends Integration {
         return message;
     }
 
+    /**
+     * The message as the integration reads it: with the `values` feature, the
+     * state and attributes are only inside `values`
+     */
+    protected toWire<T extends DiscoveryMessage | EntityMessage>(
+        message: T,
+    ): T | ValuesMessage<T> {
+        const { state, attributes, ...rest } = message;
+        if (
+            !this.homeAssistant.integrationFeatures.includes('values') ||
+            (state === undefined && attributes === undefined)
+        ) {
+            return message;
+        }
+        return { ...rest, values: { state, attributes } };
+    }
+
+    /** Send an entity message in the shape the integration reads */
+    protected sendEntity(message: EntityMessage) {
+        return this.homeAssistant.websocket.send(this.toWire(message));
+    }
+
     protected get logNode(): BaseNode {
         return this.entityConfigNode;
     }
@@ -227,10 +260,14 @@ export default class EntityIntegration extends Integration {
      */
     protected async sendDiscovery<T>(
         payload: DiscoveryMessage,
-        send: (payload: DiscoveryMessage) => Promise<T>,
+        send: (
+            payload: DiscoveryMessage | ValuesMessage<DiscoveryMessage>,
+        ) => Promise<T>,
     ): Promise<T> {
+        const sendWire = (message: DiscoveryMessage) =>
+            send(this.toWire(message));
         try {
-            return await send(payload);
+            return await sendWire(payload);
         } catch (err) {
             if (
                 this.state.isClosed() ||
@@ -251,7 +288,7 @@ export default class EntityIntegration extends Integration {
             const withoutState = { ...payload };
             delete withoutState.state;
             delete withoutState.version;
-            return send(withoutState);
+            return sendWire(withoutState);
         }
     }
 
@@ -270,7 +307,7 @@ export default class EntityIntegration extends Integration {
         available?: boolean,
     ) {
         const payload = this.getEntityPayload(state, attributes, available);
-        await this.homeAssistant.websocket.send(payload);
+        await this.sendEntity(payload);
 
         this.debugToClient('update state', payload);
 

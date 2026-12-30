@@ -83,7 +83,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     public async updateValue(value: string | number, available?: boolean) {
         await this.#assertIntegrationLoaded();
         const payload = this.getEntityPayload(value, undefined, available);
-        const reply = await this.homeAssistant.websocket.send(payload);
+        const reply = await this.sendEntity(payload);
         const version = this.#checkVersion(
             (reply as { version?: unknown } | null)?.version,
             'nodered/entity reply',
@@ -94,7 +94,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     /** Send availability on its own, keeping the value */
     public async updateAvailable(available: boolean) {
         await this.#assertIntegrationLoaded();
-        await this.homeAssistant.websocket.send(
+        await this.sendEntity(
             this.getEntityPayload(undefined, undefined, available),
         );
         await this.state.setLastPayload({

@@ -83,7 +83,7 @@ export default class BidirectionalEntityIntegration extends EntityIntegration {
             state: state ?? this.state.isEnabled(),
         };
 
-        await this.homeAssistant.websocket.send(message);
+        await this.sendEntity(message);
     }
 
     protected onHaEventMessage(evt: HaEventMessage) {

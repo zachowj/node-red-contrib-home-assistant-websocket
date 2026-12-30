@@ -37,6 +37,7 @@ function createIntegration(
         server: 'server_1',
     } as EntityConfigNode['config'];
     const websocket = mock<WebsocketAPI>();
+    websocket.integrationFeatures = [];
     websocket.integrationVersion = integrationVersion;
     websocket.waitForIntegration.mockImplementation(
         async () => websocket.integrationVersion !== NO_VERSION,
