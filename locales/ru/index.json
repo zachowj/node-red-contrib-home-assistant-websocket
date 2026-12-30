@@ -422,7 +422,8 @@
       "nothing": "В данных нет ключей, которые можно перенести в поля действия.",
       "notObject": "Преобразовать можно только простой объект с ключами в кавычках, записанными по одному разу.",
       "parse": "Данные не являются допустимым JSON, например из-за шаблона вне кавычек.",
-      "parseJsonata": "Данные не являются допустимым выражением JSONata."
+      "parseJsonata": "Данные не являются допустимым выражением JSONata.",
+      "template": "Ключ в данных содержит шаблон mustache, который нельзя перенести в поле действия."
     },
     "actionForm": {
       "documentation": "Документация по __action__"
@@ -435,7 +436,15 @@
       "unknownFieldType": "Неизвестный тип поля: __type__",
       "noActions": "Нет действий",
       "noTriggers": "Нет триггеров",
-      "unknown": "неизвестно"
+      "unknown": "неизвестно",
+      "failedToFetchTriggers": "Не удалось получить триггеры.",
+      "chooseDevice": "Выберите устройство"
+    },
+    "webhookId": {
+      "copy": "Копировать URL вебхука",
+      "copied": "Скопировано в буфер обмена",
+      "copyFailed": "Не удалось скопировать в буфер обмена",
+      "regenerate": "Создать новый ID"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "Ошибка отмены регистрации объекта. Сообщение об ошибке: __error__",
       "updating_entity": "Ошибка обновления объекта. Сообщение об ошибке: __error__",
       "updating_entity_failed": "Ошибка обновления объекта. __error__",
-      "user_not_admin": "Пользователю требуются права администратора в Home Assistant"
+      "user_not_admin": "Пользователю требуются права администратора в Home Assistant",
+      "companion_version_unsupported": "Требуется пользовательская интеграция Node-RED версии __min_version__ или новее (подключена версия: __version__). Обновите интеграцию."
     },
     "route_error": {
       "change_context_store": "Не удается сменить хранилище контекста",
@@ -610,7 +620,8 @@
       "no_data": "Данных из Home Assistant пока нет: разверните конфигурацию сервера или проверьте соединение",
       "notifications": {
         "attention": "Внимание"
-      }
+      },
+      "no_data_locked": "Данных из Home Assistant пока нет, поэтому поля ниже заблокированы, чтобы сохранить их значения. Разверните конфигурацию сервера или проверьте соединение."
     },
     "conditions": {
       "fail": "условия не выполнены",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "Недопустимая конфигурация триггера устройства",
-      "invalid_device_type": "Недопустимый тип устройства: __type__"
+      "invalid_device_type": "Недопустимый тип устройства: __type__",
+      "field_no_value": "Поле __field__: у __source__ __value__ нет значения",
+      "field_not_boolean": "Поле __field__: __value__ не является true или false",
+      "field_not_duration": "Поле __field__: __value__ не является длительностью",
+      "field_not_number": "Поле __field__: __value__ не является числом",
+      "field_not_option": "Поле __field__: __value__ не является вариантом из списка",
+      "field_not_text": "Поле __field__: __value__ не является текстом",
+      "field_read_failed": "Не удалось прочитать поле __field__: __error__"
     },
     "label": {
       "action": "Действие",
