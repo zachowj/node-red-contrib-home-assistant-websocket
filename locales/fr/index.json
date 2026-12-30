@@ -617,7 +617,7 @@
         "title": "Mettre à jour les noeuds Home Assistant",
         "warning": "Il est recommandé de sauvegarder vos flux avant de mettre à jour tous les noeuds Home Assistant."
       },
-      "no_data": "Pas encore de données de Home Assistant : déployez la configuration du serveur ou vérifiez la connexion",
+      "no_data": "Pas encore de données de Home Assistant : déployez la configuration du serveur ou vérifiez la connexion",
       "notifications": {
         "attention": "Attention"
       },
