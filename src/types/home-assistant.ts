@@ -32,6 +32,7 @@ export type HassDevice = {
     model?: string;
     name: string;
     name_by_user?: string;
+    parent_device_id?: string | null;
     sw_version?: string;
     via_device_id?: string;
 };

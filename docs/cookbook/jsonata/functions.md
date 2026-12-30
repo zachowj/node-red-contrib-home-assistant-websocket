@@ -112,10 +112,10 @@ The JSONata above is just one long expression line (unnecessary new lines have b
   - the object creates one key: value pair
   - the key is the area 'name' (this is a string)
   - the value is a constructed text string
-- The function $areaDevices(area_id) returns all devices in each area
+- The function $areaDevices(area_id) returns all devices in each area, including a child device with no area of its own
   - using 'area_id' for the item area, and returning an array of devices
   - using $count() to count the number of devices in the returned array
-- The function $areaEntities(area_id) returns all entities in that area
+- The function $areaEntities(area_id) returns all entities in that area, including entities on a child device that inherits its parent's area
   - returning an array, which is similarly counted
 - The resulting array of objects is then merged into one single object
 

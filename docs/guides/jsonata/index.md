@@ -50,9 +50,9 @@ There are several _additional_ Home Assistant functions added for use in JSONata
 - `$entity()` returns the entity that triggered the node
 - `$prevEntity()` returns the previous state entity if the node is an event node
 
-- `$areaDevices(areaId)` returns all devices associated with a specific area ID.
-- `$areaEntities(areaId)` returns all entities associated with a specific area ID.
-- `$areas(lookup)` returns an area based on a provided lookup value, or all areas if no lookup value is provided. The lookup value can be an area ID, an entity ID, or a device ID.
+- `$areaDevices(areaId)` returns all devices associated with a specific area ID. A child device with no area of its own counts as being in its parent's area.
+- `$areaEntities(areaId)` returns all entities associated with a specific area ID. An entity with no area of its own uses its device's area, including a child device that inherits its parent's area.
+- `$areas(lookup)` returns an area based on a provided lookup value, or all areas if no lookup value is provided. The lookup value can be an area ID, an entity ID, or a device ID. An entity with no area of its own uses its device's area. A child device with no area of its own uses its parent's area.
 - `$deviceEntities(device_id)` returns all entities associated with a specific device.
 - `$device(lookup)` returns a device based on a provided lookup value. The lookup value can be an entity ID or a device name.
 - `$entities()` returns all entities in the cache

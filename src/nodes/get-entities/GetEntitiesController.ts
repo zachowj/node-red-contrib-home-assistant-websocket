@@ -10,6 +10,7 @@ import InputOutputController, {
 import SendSplitMixin from '../../common/controllers/SendSplitMixin';
 import { ComparatorType, TypedInputTypes } from '../../const';
 import { comparisonToCondition } from '../../helpers/migrate';
+import { getDeviceAreaId } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
     DeepReadonly,
@@ -420,10 +421,12 @@ export default class GetEntitiesController extends SendSplitController {
 
         if (!this.#currentArea && entity.device_id) {
             const device = this.#getDevice(entity);
-            if (device?.area_id) {
-                this.#currentArea = this.#homeAssistant.websocket.getArea(
-                    device.area_id,
-                );
+            const areaId = getDeviceAreaId(device, (id) =>
+                this.#homeAssistant.websocket.getDevice(id),
+            );
+            if (areaId) {
+                this.#currentArea =
+                    this.#homeAssistant.websocket.getArea(areaId);
             }
         }
 
