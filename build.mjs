@@ -129,7 +129,7 @@ const buildNodeHtml = async (isDevMode) => {
     const htmlFiles = await fastGlob([`${SRC_DIR}/nodes/**/*.html`]);
     const htmlPromises = htmlFiles.map(async (file) => {
         const html = await fs.readFile(file, 'utf-8');
-        const minifiedHtml = isDevMode ? html : minifyHtml(html);
+        const minifiedHtml = isDevMode ? html : await minifyHtml(html);
 
         const nodeName = path.basename(path.dirname(file));
         const nodeType = nodeMap[nodeName]?.type;
@@ -165,7 +165,7 @@ const buildMarkdown = async (isDevMode) => {
         const processedHtml = processHtmlWithCheerio(html);
         const minifiedHtml = isDevMode
             ? processedHtml
-            : minifyHtml(processedHtml);
+            : await minifyHtml(processedHtml);
         return `<script type="text/html" data-help-name="${nodeType}">${minifiedHtml}</script>`;
     });
 
@@ -195,14 +195,11 @@ const compileSass = async (scssFiles) => {
     return `<style>${compiledCss.join('')}</style>`;
 };
 
-const minifyHtml = (html) => {
-    const minified = htmlMinifier.minify(html, {
+const minifyHtml = (html) =>
+    htmlMinifier.minify(html, {
         collapseWhitespace: true,
         minifyCSS: true,
     });
-
-    return minified;
-};
 
 const copyFiles = async (srcDir, destDir) => {
     await fs.mkdir(destDir, { recursive: true });
