@@ -542,7 +542,7 @@ describe('ha-ws-conditions-editor drag', () => {
             } as unknown as Sortable.SortableEvent);
 
             expect(error).toHaveBeenCalledWith(
-                `${handler}: draggedCondition not found at path`,
+                'onDrop: cannot move the condition at',
                 [5],
             );
             expect(root(el)).toEqual([context('a')]);

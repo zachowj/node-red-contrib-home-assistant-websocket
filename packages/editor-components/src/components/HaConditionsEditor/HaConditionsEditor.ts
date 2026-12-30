@@ -28,6 +28,7 @@ import {
     resolveConditionTypes,
 } from '../../utils/condition-types.js';
 import {
+    appendCondition,
     type BaseCondition,
     cloneCondition,
     type ConditionNode,
@@ -39,9 +40,9 @@ import {
     getConditionAtPath,
     getLogicalGroupAtPath,
     insertConditionAfterPath,
-    insertConditionAtPath,
     isLogicalCondition,
     type LogicalCondition,
+    moveCondition,
     removeIds,
     updateConditionAtPath,
 } from '../../utils/condition-utils.js';
@@ -864,104 +865,13 @@ export class HaConditionsEditor extends LitElement {
         path: ConditionPath,
         newCondition: ConditionNode,
     ) {
-        const targetGroup = getLogicalGroupAtPath(
+        this._internalConditions = appendCondition(
             this._internalConditions,
             path,
-        );
-        let updated: ConditionNode;
-        if (targetGroup && targetGroup.conditions.length > 0) {
-            const lastIndex = targetGroup.conditions.length - 1;
-            const insertAfterPath = [...path, lastIndex];
-            updated = insertConditionAfterPath(
-                this._internalConditions,
-                insertAfterPath,
-                newCondition,
-            );
-        } else {
-            updated = insertConditionAtPath(
-                this._internalConditions,
-                path,
-                newCondition,
-            );
-        }
-
-        this._internalConditions = updated as LogicalCondition;
+            newCondition,
+        ) as LogicalCondition;
         this.requestUpdate();
         this._emitChange();
-    }
-
-    private _insertConditionAtIndex(
-        root: LogicalCondition,
-        parentPath: ConditionPath,
-        index: number,
-        condition: ConditionNode,
-    ): LogicalCondition {
-        // Use the condition as-is if it already has an ID (e.g., from drag-drop)
-        // Only call ensureIds for NEW conditions that don't have IDs
-        const conditionWithId = condition.id ? condition : ensureIds(condition);
-
-        const insertIntoGroup = (
-            group: LogicalCondition,
-            insertIndex: number,
-        ): LogicalCondition => {
-            const clampedIndex = Math.max(
-                0,
-                Math.min(insertIndex, group.conditions.length),
-            );
-            return {
-                ...group,
-                conditions: [
-                    ...group.conditions.slice(0, clampedIndex),
-                    conditionWithId,
-                    ...group.conditions.slice(clampedIndex),
-                ],
-            };
-        };
-
-        if (parentPath.length === 0) {
-            return insertIntoGroup(root, index);
-        }
-
-        const parentNode = getConditionAtPath(root, parentPath);
-        if (!parentNode || !isLogicalCondition(parentNode)) {
-            console.warn(
-                '_insertConditionAtIndex: Parent not found, falling back to root',
-            );
-            return insertIntoGroup(root, index);
-        }
-
-        return updateConditionAtPath(root, parentPath, () =>
-            insertIntoGroup(parentNode, index),
-        ) as LogicalCondition;
-    }
-
-    private _adjustPathAfterRemoval(
-        targetPath: ConditionPath,
-        removedPath: ConditionPath,
-    ): ConditionPath {
-        if (removedPath.length === 0 || targetPath.length === 0) {
-            return targetPath;
-        }
-
-        const parentLength = removedPath.length - 1;
-        if (parentLength < 0 || targetPath.length <= parentLength) {
-            return targetPath;
-        }
-
-        for (let i = 0; i < parentLength; i++) {
-            if (targetPath[i] !== removedPath[i]) {
-                return targetPath;
-            }
-        }
-
-        const compareIndex = parentLength;
-        if (targetPath[compareIndex] > removedPath[compareIndex]) {
-            const adjusted = [...targetPath];
-            adjusted[compareIndex] = adjusted[compareIndex] - 1;
-            return adjusted;
-        }
-
-        return targetPath;
     }
 
     /**
@@ -1092,84 +1002,10 @@ export class HaConditionsEditor extends LitElement {
                 onStart: (_evt) => {
                     // Close editor-level floating menus when a drag starts to prevent errors
                     this._closeMenu();
-
-                    // Emit document event for nested components
-                    document.dispatchEvent(
-                        new CustomEvent('nr-conditions-dragstart', {
-                            bubbles: true,
-                            composed: true,
-                        }),
-                    );
                 },
 
-                onAdd: (evt) => {
-                    // Handle cross-list add events (drop into a different group)
-                    const { from, to } = evt;
-                    // Sortable always sets both on a drop
-                    const oldIndex = evt.oldIndex!;
-                    const newIndex = evt.newIndex!;
-
-                    const fromPath = this._parsePathString(
-                        from?.getAttribute('data-sortable-path') || '',
-                    ) as ConditionPath;
-                    const toPath = this._parsePathString(
-                        to?.getAttribute('data-sortable-path') || '',
-                    ) as ConditionPath;
-                    const sourcePath = [...fromPath, oldIndex];
-                    const destinationPath = this._adjustPathAfterRemoval(
-                        toPath,
-                        sourcePath as ConditionPath,
-                    );
-
-                    const draggedCondition = getConditionAtPath(
-                        this._internalConditions,
-                        sourcePath as ConditionPath,
-                    );
-
-                    if (!draggedCondition) {
-                        console.error(
-                            'onAdd: draggedCondition not found at path',
-                            sourcePath,
-                        );
-                        return;
-                    }
-
-                    const draggedId = draggedCondition.id as string;
-
-                    // Remove the DOM node Sortable inserted so Lit re-renders it
-                    this.updateComplete.then(() => evt.item?.remove());
-
-                    let updated = deleteConditionAtPath(
-                        this._internalConditions,
-                        sourcePath as ConditionPath,
-                    ) as LogicalCondition;
-                    updated = this._insertConditionAtIndex(
-                        updated,
-                        destinationPath as ConditionPath,
-                        newIndex,
-                        draggedCondition,
-                    );
-
-                    // Force Lit to re-render by regenerating all IDs
-                    const ids = this._applyRegeneratedIds(updated);
-
-                    this.requestUpdate();
-                    this._emitChange();
-                    // Mark newly inserted for visual animation
-                    this._justInsertedId = ids.get(draggedId) as string;
-                    clearTimeout(this._justInsertedClearTimeout as number);
-                    this._justInsertedClearTimeout = window.setTimeout(() => {
-                        this._justInsertedId = null;
-                        this.requestUpdate();
-                        this._justInsertedClearTimeout = null;
-                    }, 420);
-
-                    // Add a short-lived visual placeholder in the destination container
-                    evt.to.classList.add('post-drop');
-                    window.setTimeout(() => {
-                        evt.to.classList.remove('post-drop');
-                    }, 300);
-                },
+                // A drop into another list; onEnd fires for it too
+                onAdd: (evt) => this._onDrop(evt),
 
                 onEnd: (evt) => {
                     // Remove drag-over class from all containers
@@ -1182,82 +1018,64 @@ export class HaConditionsEditor extends LitElement {
                             el.classList.remove('sortable-drag-over-empty');
                         });
 
-                    const { from, to } = evt;
-                    const oldIndex = evt.oldIndex!;
-                    const newIndex = evt.newIndex!;
-
-                    // If the item was moved to a different container, it is handled by onAdd; skip here
-                    if (from !== to) return;
-                    if (oldIndex === newIndex && from === to) return;
-
-                    const fromPath = this._parsePathString(
-                        from?.getAttribute('data-sortable-path') || '',
-                    );
-                    const toPath = this._parsePathString(
-                        to?.getAttribute('data-sortable-path') || '',
-                    );
-
-                    // Get the condition being moved (same-container reorder)
-                    const sourcePath = [...fromPath, oldIndex];
-                    const destinationPath = this._adjustPathAfterRemoval(
-                        toPath,
-                        sourcePath,
-                    );
-                    const draggedCondition = getConditionAtPath(
-                        this._internalConditions,
-                        sourcePath,
-                    );
-
-                    if (!draggedCondition) {
-                        console.error(
-                            'onEnd: draggedCondition not found at path',
-                            sourcePath,
-                        );
-                        return;
+                    // A reorder within one list
+                    if (evt.from === evt.to && evt.oldIndex !== evt.newIndex) {
+                        this._onDrop(evt);
                     }
-
-                    const draggedId = draggedCondition.id as string;
-
-                    // Defer removal until Lit re-renders
-                    this.updateComplete.then(() => evt.item?.remove());
-
-                    // Remove from source
-                    let updated = deleteConditionAtPath(
-                        this._internalConditions,
-                        sourcePath,
-                    ) as LogicalCondition;
-
-                    updated = this._insertConditionAtIndex(
-                        updated,
-                        destinationPath,
-                        newIndex,
-                        draggedCondition,
-                    );
-
-                    // Force Lit to re-render by regenerating all IDs
-                    const ids = this._applyRegeneratedIds(updated);
-
-                    this.requestUpdate();
-                    this._emitChange();
-                    document.dispatchEvent(
-                        new CustomEvent('nr-conditions-dragend', {
-                            bubbles: true,
-                            composed: true,
-                        }),
-                    );
-                    // Mark newly inserted for visual animation
-                    this._justInsertedId = ids.get(draggedId) as string;
-                    clearTimeout(this._justInsertedClearTimeout as number);
-                    this._justInsertedClearTimeout = window.setTimeout(() => {
-                        this._justInsertedId = null;
-                        this.requestUpdate();
-                        this._justInsertedClearTimeout = null;
-                    }, 420);
                 },
             });
 
             this._sortableInstances.set(pathKey, sortable);
         });
+    }
+
+    /** Makes the move Sortable showed, in the tree. */
+    private _onDrop(evt: Sortable.SortableEvent) {
+        const { from, to, item } = evt;
+        const listPath = (list: HTMLElement) =>
+            this._parsePathString(
+                list.getAttribute('data-sortable-path') || '',
+            );
+        // Sortable always sets both on a drop
+        const sourcePath = [...listPath(from), evt.oldIndex!];
+        const updated = moveCondition(
+            this._internalConditions,
+            sourcePath,
+            listPath(to),
+            evt.newIndex!,
+        );
+        if (updated === this._internalConditions) {
+            // The tree was replaced while its row was being dragged
+            console.error('onDrop: cannot move the condition at', sourcePath);
+            return;
+        }
+        const movedId = getConditionAtPath(
+            this._internalConditions,
+            sourcePath,
+        )!.id as string;
+
+        // Remove the DOM node Sortable moved so Lit re-renders it
+        this.updateComplete.then(() => item.remove());
+
+        // Force Lit to re-render by regenerating all IDs
+        const ids = this._applyRegeneratedIds(updated);
+
+        this.requestUpdate();
+        this._emitChange();
+        // Mark newly inserted for visual animation
+        this._justInsertedId = ids.get(movedId) as string;
+        clearTimeout(this._justInsertedClearTimeout as number);
+        this._justInsertedClearTimeout = window.setTimeout(() => {
+            this._justInsertedId = null;
+            this.requestUpdate();
+            this._justInsertedClearTimeout = null;
+        }, 420);
+
+        if (from !== to) {
+            // Add a short-lived visual placeholder in the destination container
+            to.classList.add('post-drop');
+            window.setTimeout(() => to.classList.remove('post-drop'), 300);
+        }
     }
 
     /**
@@ -1300,37 +1118,6 @@ export class HaConditionsEditor extends LitElement {
         );
         this.requestUpdate('_internalConditions');
         return ids;
-    }
-
-    private _insertConditionBeforePath(
-        condition: ConditionNode,
-        path: number[],
-        newCondition: ConditionNode,
-    ): ConditionNode {
-        if (isLogicalCondition(condition)) {
-            if (path.length === 1) {
-                const index = path[0];
-                return {
-                    ...condition,
-                    conditions: [
-                        ...condition.conditions.slice(0, index),
-                        newCondition,
-                        ...condition.conditions.slice(index),
-                    ],
-                };
-            }
-
-            const [index, ...rest] = path;
-            return {
-                ...condition,
-                conditions: condition.conditions.map((c, i) =>
-                    i === index
-                        ? this._insertConditionBeforePath(c, rest, newCondition)
-                        : c,
-                ),
-            };
-        }
-        return condition;
     }
 
     private _insertConditionAfterPath(
@@ -1543,48 +1330,6 @@ export class HaConditionsEditor extends LitElement {
         target?.focus({ preventScroll: true });
     }
 
-    // ===== Condition ID to Path Mapping =====
-
-    private _getPathForConditionId(conditionId: string): ConditionPath | null {
-        if (!conditionId) {
-            return null;
-        }
-        return this._findPathById(this._internalConditions, conditionId, []);
-    }
-
-    private _findPathById(
-        node: ConditionNode,
-        conditionId: string,
-        currentPath: ConditionPath,
-    ): ConditionPath | null {
-        if ((node as ConditionNode).id === conditionId) {
-            return currentPath;
-        }
-        if (isLogicalCondition(node)) {
-            for (let i = 0; i < node.conditions.length; i++) {
-                const result = this._findPathById(
-                    node.conditions[i],
-                    conditionId,
-                    [...currentPath, i],
-                );
-                if (result) {
-                    return result;
-                }
-            }
-        }
-        return null;
-    }
-
-    private _withPathForConditionId(
-        conditionId: string,
-        callback: (path: ConditionPath) => void,
-    ) {
-        const path = this._getPathForConditionId(conditionId);
-        if (path) {
-            callback(path);
-        }
-    }
-
     // ===== Clipboard Operations (Copy/Cut/Paste/Duplicate) =====
 
     /**
@@ -1627,24 +1372,6 @@ export class HaConditionsEditor extends LitElement {
         };
     }
 
-    private _duplicateConditionById(conditionId: string) {
-        this._withPathForConditionId(conditionId, (path) =>
-            this._duplicateCondition(path),
-        );
-    }
-
-    private _cutConditionById(conditionId: string) {
-        this._withPathForConditionId(conditionId, (path) =>
-            this._cutCondition(path),
-        );
-    }
-
-    private _copyConditionById(conditionId: string) {
-        this._withPathForConditionId(conditionId, (path) =>
-            this._copyCondition(path),
-        );
-    }
-
     private _pasteCondition(path: number[]) {
         if (!HaConditionsEditor._sharedClipboard) return;
 
@@ -1652,16 +1379,7 @@ export class HaConditionsEditor extends LitElement {
             JSON.stringify(HaConditionsEditor._sharedClipboard.condition),
         );
 
-        // Generate new IDs for pasted condition and all children
-        const assignNewIds = (node: ConditionNode): ConditionNode => {
-            const newNode = { ...node, id: generateId() };
-            if (isLogicalCondition(newNode)) {
-                newNode.conditions = newNode.conditions.map(assignNewIds);
-            }
-            return newNode;
-        };
-
-        const newCondition = assignNewIds(this._withChoices(pastedCondition));
+        const newCondition = cloneCondition(this._withChoices(pastedCondition));
 
         // If the target path is a logical group, add into it; otherwise, paste after the target condition
         const target = getConditionAtPath(this._internalConditions, path);
@@ -1677,27 +1395,6 @@ export class HaConditionsEditor extends LitElement {
             // Wait for the component to finish rendering then scroll
             this.updateComplete.then(() => this._scrollToConditionById(newId));
         }
-    }
-
-    // ===== Path Utility Methods =====
-
-    /**
-     * Checks if two paths are equal
-     */
-    private _pathsEqual(path1: ConditionPath, path2: ConditionPath): boolean {
-        if (path1.length !== path2.length) return false;
-        return path1.every((val, idx) => val === path2[idx]);
-    }
-
-    /**
-     * Checks if two paths have the same parent
-     */
-    private _isSameParent(path1: ConditionPath, path2: ConditionPath): boolean {
-        if (path1.length !== path2.length) return false;
-        if (path1.length === 0) return false;
-        const parent1 = path1.slice(0, -1);
-        const parent2 = path2.slice(0, -1);
-        return this._pathsEqual(parent1, parent2);
     }
 
     private _justInsertedId: string | null = null;
