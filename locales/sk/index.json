@@ -422,7 +422,8 @@
       "nothing": "Žiadny kľúč v Dátach nemožno presunúť do poľa akcie.",
       "notObject": "Previesť možno iba jednoduchý objekt s kľúčmi v úvodzovkách, z ktorých je každý zapísaný raz.",
       "parse": "Dáta nie sú platný JSON, napríklad kvôli šablóne mimo úvodzoviek.",
-      "parseJsonata": "Dáta nie sú platný JSONata výraz."
+      "parseJsonata": "Dáta nie sú platný JSONata výraz.",
+      "template": "Kľúč v Dátach obsahuje šablónu mustache, ktorú nemožno presunúť do poľa akcie."
     },
     "actionForm": {
       "documentation": "Dokumentácia k __action__"
@@ -435,7 +436,15 @@
       "unknownFieldType": "Neznámy typ poľa: __type__",
       "noActions": "Žiadne akcie",
       "noTriggers": "Žiadne spúšťače",
-      "unknown": "neznáme"
+      "unknown": "neznáme",
+      "failedToFetchTriggers": "Nepodarilo sa načítať spúšťače.",
+      "chooseDevice": "Vyberte zariadenie"
+    },
+    "webhookId": {
+      "copy": "Kopírovať URL webhooku",
+      "copied": "Skopírované do schránky",
+      "copyFailed": "Nepodarilo sa skopírovať do schránky",
+      "regenerate": "Vygenerovať nové ID"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "Chyba pri rušení registrácie entity. Chybová správa: __error__",
       "updating_entity": "Chyba pri aktualizácii entity. Chybová správa: __error__",
       "updating_entity_failed": "Chyba pri aktualizácii entity. __error__",
-      "user_not_admin": "Používateľ musí mať administrátorské oprávnenia v Home Assistant"
+      "user_not_admin": "Používateľ musí mať administrátorské oprávnenia v Home Assistant",
+      "companion_version_unsupported": "Vyžaduje sa vlastná integrácia Node-RED verzie __min_version__ alebo novšej (pripojená: __version__). Aktualizujte integráciu."
     },
     "route_error": {
       "change_context_store": "Nie je možné zmeniť úložisko kontextu",
@@ -610,7 +620,8 @@
       "no_data": "Z Home Assistant zatiaľ nie sú žiadne údaje: nasaďte konfiguráciu servera alebo skontrolujte pripojenie",
       "notifications": {
         "attention": "Pozor"
-      }
+      },
+      "no_data_locked": "Z Home Assistant zatiaľ nie sú žiadne údaje, preto sú polia nižšie zamknuté, aby sa ochránili ich uložené hodnoty. Nasaďte konfiguráciu servera alebo skontrolujte pripojenie."
     },
     "conditions": {
       "fail": "podmienky nesplnené",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "Neplatná konfigurácia pre spúšťač zariadenia",
-      "invalid_device_type": "Neplatný typ zariadenia: __type__"
+      "invalid_device_type": "Neplatný typ zariadenia: __type__",
+      "field_no_value": "Pole __field__: __source__ __value__ nemá hodnotu",
+      "field_not_boolean": "Pole __field__: __value__ nie je true ani false",
+      "field_not_duration": "Pole __field__: __value__ nie je trvanie",
+      "field_not_number": "Pole __field__: __value__ nie je číslo",
+      "field_not_option": "Pole __field__: __value__ nie je možnosť",
+      "field_not_text": "Pole __field__: __value__ nie je text",
+      "field_read_failed": "Nepodarilo sa prečítať pole __field__: __error__"
     },
     "label": {
       "action": "Akcia",
