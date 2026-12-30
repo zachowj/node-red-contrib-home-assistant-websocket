@@ -154,72 +154,6 @@ export function deleteConditionAtPath(
 }
 
 /**
- * Inserts a condition at the given index inside the parent defined by parentPath.
- * index is clamped between 0 and the number of children.
- * Returns a new root; does nothing if the target isn't a logical condition.
- */
-export function insertConditionAtIndex(
-    root: ConditionNode,
-    parentPath: ConditionPath,
-    index: number,
-    condition: ConditionNode,
-): ConditionNode {
-    const parent =
-        parentPath.length === 0 ? root : getConditionAtPath(root, parentPath);
-    if (!parent || !isLogicalCondition(parent)) return root;
-
-    const withId = ensureIds(condition);
-    const clampedIndex = Math.max(0, Math.min(index, parent.conditions.length));
-    if (parentPath.length === 0) {
-        return {
-            ...root,
-            conditions: [
-                ...parent.conditions.slice(0, clampedIndex),
-                withId,
-                ...parent.conditions.slice(clampedIndex),
-            ],
-        } as LogicalCondition;
-    }
-
-    return updateConditionAtPath(root, parentPath, (node) => {
-        if (!isLogicalCondition(node)) return node;
-        return {
-            ...node,
-            conditions: [
-                ...node.conditions.slice(0, clampedIndex),
-                withId,
-                ...node.conditions.slice(clampedIndex),
-            ],
-        };
-    });
-}
-
-/**
- * Returns the path to the condition with the given id, or null if not found.
- */
-export function findConditionPathById(
-    root: ConditionNode,
-    id: string,
-): ConditionPath | null {
-    if (root.id === id) return [];
-    if (!isLogicalCondition(root)) return null;
-    for (let i = 0; i < root.conditions.length; i++) {
-        const child = root.conditions[i];
-        const res = findConditionPathById(child, id);
-        if (res !== null) return [i, ...res];
-    }
-    return null;
-}
-
-/**
- * Small helper that checks whether a new condition can be inserted into the group at parentPath.
- * Returns true if the parent group exists and is a logical group.
- * Returns true if insertion is allowed.
- */
-// Utility: check if the given path points to a logical group (AND/OR/NOT)
-// NOTE: isLogicalGroupAtPath was removed. Use `getLogicalGroupAtPath(root, path) !== null` instead.
-
-/**
  * Returns the logical group at the given path, or null if not a logical group
  */
 export function getLogicalGroupAtPath(
@@ -232,100 +166,78 @@ export function getLogicalGroupAtPath(
     return parent;
 }
 
-/**
- * Inserts a condition at the end of the specified path, grouping base conditions before logical groups
- * @param root The root condition node
- * @param path Array of indices representing the parent path
- * @param condition The condition to insert
- * @returns New root with condition inserted
- */
-export function insertConditionAtPath(
+/** Inserts into the group at groupPath; index is clamped to its children. */
+function insertIntoGroup(
     root: ConditionNode,
-    path: ConditionPath,
+    groupPath: ConditionPath,
+    index: number,
     condition: ConditionNode,
 ): ConditionNode {
-    const parent = path.length === 0 ? root : getConditionAtPath(root, path);
-
-    if (!parent || !isLogicalCondition(parent)) return root;
-
-    const withId = ensureIds(condition);
-
-    // Insert base conditions before logical groups to keep structure intuitive
-    let insertIndex = parent.conditions.length;
-    if (!isLogicalCondition(withId)) {
-        const firstGroupIndex = parent.conditions.findIndex((c) =>
-            isLogicalCondition(c),
-        );
-        if (firstGroupIndex !== -1) {
-            insertIndex = firstGroupIndex;
-        }
-    }
-
-    if (path.length === 0) {
-        return {
-            ...root,
-            conditions: [
-                ...parent.conditions.slice(0, insertIndex),
-                withId,
-                ...parent.conditions.slice(insertIndex),
-            ],
-        } as LogicalCondition;
-    }
-
-    return updateConditionAtPath(root, path, (node) => {
+    return updateConditionAtPath(root, groupPath, (node) => {
         if (!isLogicalCondition(node)) return node;
-        return {
-            ...node,
-            conditions: [
-                ...node.conditions.slice(0, insertIndex),
-                withId,
-                ...node.conditions.slice(insertIndex),
-            ],
-        };
+        const conditions = [...node.conditions];
+        conditions.splice(Math.max(0, index), 0, condition);
+        return { ...node, conditions };
     });
 }
 
 /**
- * Inserts a condition before the target path
- * @param root The root condition node
- * @param targetPath Array of indices representing where to insert before
- * @param condition The condition to insert
- * @returns New root with condition inserted
+ * Adds a condition as the last child of the group at groupPath. Returns root
+ * unchanged if there is no group there.
  */
-export function insertConditionBeforePath(
+export function appendCondition(
     root: ConditionNode,
-    targetPath: ConditionPath,
+    groupPath: ConditionPath,
     condition: ConditionNode,
 ): ConditionNode {
-    if (targetPath.length === 0) return root;
+    const group = getLogicalGroupAtPath(root, groupPath);
+    if (!group) return root;
+    return insertIntoGroup(
+        root,
+        groupPath,
+        group.conditions.length,
+        ensureIds(condition),
+    );
+}
 
-    const parentPath = targetPath.slice(0, -1);
-    const index = targetPath[targetPath.length - 1];
-    const withId = ensureIds(condition);
+/** Where `path` points once the condition at `removed` is gone. */
+function pathAfterRemoval(
+    path: ConditionPath,
+    removed: ConditionPath,
+): ConditionPath {
+    const depth = removed.length - 1;
+    const isLaterSibling =
+        path.length > depth &&
+        removed.slice(0, depth).every((index, i) => path[i] === index) &&
+        path[depth] > removed[depth];
+    return isLaterSibling
+        ? path.map((index, i) => (i === depth ? index - 1 : index))
+        : path;
+}
 
-    if (parentPath.length === 0) {
-        if (!isLogicalCondition(root)) return root;
-        return {
-            ...root,
-            conditions: [
-                ...root.conditions.slice(0, index),
-                withId,
-                ...root.conditions.slice(index),
-            ],
-        };
+/**
+ * Moves the condition at `from` into the group at `toGroup`. Both paths are
+ * read before the move; `index` is its place among that group's children after
+ * it. Ids are kept. Returns root unchanged if the move can't be made: nothing
+ * to move, no group to take it, or a group moved into itself.
+ */
+export function moveCondition(
+    root: ConditionNode,
+    from: ConditionPath,
+    toGroup: ConditionPath,
+    index: number,
+): ConditionNode {
+    const moved = from.length ? getConditionAtPath(root, from) : null;
+    const intoItself = from.every((step, i) => toGroup[i] === step);
+    if (!moved || intoItself || !getLogicalGroupAtPath(root, toGroup)) {
+        return root;
     }
-
-    return updateConditionAtPath(root, parentPath, (node) => {
-        if (!isLogicalCondition(node)) return node;
-        return {
-            ...node,
-            conditions: [
-                ...node.conditions.slice(0, index),
-                withId,
-                ...node.conditions.slice(index),
-            ],
-        };
-    });
+    return insertIntoGroup(
+        deleteConditionAtPath(root, from),
+        pathAfterRemoval(toGroup, from),
+        index,
+        moved,
+    );
 }
 
 /**
@@ -342,33 +254,12 @@ export function insertConditionAfterPath(
 ): ConditionNode {
     if (targetPath.length === 0) return root;
 
-    const parentPath = targetPath.slice(0, -1);
-    const index = targetPath[targetPath.length - 1];
-    const withId = ensureIds(condition);
-
-    if (parentPath.length === 0) {
-        if (!isLogicalCondition(root)) return root;
-        return {
-            ...root,
-            conditions: [
-                ...root.conditions.slice(0, index + 1),
-                withId,
-                ...root.conditions.slice(index + 1),
-            ],
-        };
-    }
-
-    return updateConditionAtPath(root, parentPath, (node) => {
-        if (!isLogicalCondition(node)) return node;
-        return {
-            ...node,
-            conditions: [
-                ...node.conditions.slice(0, index + 1),
-                withId,
-                ...node.conditions.slice(index + 1),
-            ],
-        };
-    });
+    return insertIntoGroup(
+        root,
+        targetPath.slice(0, -1),
+        targetPath[targetPath.length - 1] + 1,
+        ensureIds(condition),
+    );
 }
 
 /**

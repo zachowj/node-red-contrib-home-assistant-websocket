@@ -1,19 +1,17 @@
 import { expect, test } from 'vitest';
 
 import {
+    appendCondition,
     BaseCondition,
     cloneCondition,
     ConditionNode,
     deleteConditionAtPath,
-    findConditionPathById,
     generateId,
     getConditionAtPath,
     getLogicalGroupAtPath,
     insertConditionAfterPath,
-    insertConditionAtIndex,
-    insertConditionAtPath,
-    insertConditionBeforePath,
     LogicalCondition,
+    moveCondition,
     updateConditionAtPath,
 } from './condition-utils.js';
 
@@ -119,124 +117,24 @@ test('deleteConditionAtPath returns root for a missing child or a leaf root', ()
     expect(deleteConditionAtPath(l, [0])).toBe(l);
 });
 
-test('insertConditionAtIndex inserts at the start, middle and end and clamps', () => {
+test('appendCondition adds after the last child, group or not', () => {
     const root = tree();
-    expect(ids(insertConditionAtIndex(root, [], 0, leaf('n')))).toEqual([
-        'n',
-        'a',
-        'g1',
-        'd',
-    ]);
-    expect(ids(insertConditionAtIndex(root, [], 1, leaf('n')))).toEqual([
-        'a',
-        'n',
-        'g1',
-        'd',
-    ]);
-    expect(ids(insertConditionAtIndex(root, [], 99, leaf('n')))).toEqual([
+    expect(ids(appendCondition(root, [], leaf('n')))).toEqual([
         'a',
         'g1',
         'd',
         'n',
     ]);
-    expect(ids(insertConditionAtIndex(root, [], -5, leaf('n')))).toEqual([
-        'n',
-        'a',
-        'g1',
-        'd',
-    ]);
+    const nested = appendCondition(root, [1], leaf('n'));
+    expect(ids(getConditionAtPath(nested, [1])!)).toEqual(['b', 'g2', 'n']);
 });
 
-test('insertConditionAtIndex inserts into a nested parent', () => {
-    const res = insertConditionAtIndex(tree(), [1], 1, leaf('n'));
-    expect(ids(getConditionAtPath(res, [1]) as LogicalCondition)).toEqual([
-        'b',
-        'n',
-        'g2',
-    ]);
-});
-
-test('insertConditionAtIndex assigns an id when missing and ignores invalid parents', () => {
-    const res = insertConditionAtIndex(tree(), [], 0, {
-        condition: 'entity',
-    });
-    expect((res as LogicalCondition).conditions[0].id).toBeTruthy();
-
+test('appendCondition assigns an id and ignores a target that is no group', () => {
     const root = tree();
-    expect(insertConditionAtIndex(root, [0], 0, leaf('n'))).toBe(root);
-    expect(insertConditionAtIndex(root, [9], 0, leaf('n'))).toBe(root);
-});
-
-test('insertConditionAtIndex leaves a leaf at a nested parent path untouched', () => {
-    const root = tree();
-    expect(insertConditionAtIndex(root, [1, 0], 0, leaf('n'))).toBe(root);
-});
-
-test('findConditionPathById finds root, nested and missing ids', () => {
-    const root = tree();
-    expect(findConditionPathById(root, 'root')).toEqual([]);
-    expect(findConditionPathById(root, 'a')).toEqual([0]);
-    expect(findConditionPathById(root, 'c')).toEqual([1, 1, 0]);
-    expect(findConditionPathById(root, 'nope')).toBeNull();
-    expect(findConditionPathById(leaf('x'), 'y')).toBeNull();
-});
-
-test('insertConditionAtPath puts leaves before groups and groups last', () => {
-    const root = tree();
-    expect(ids(insertConditionAtPath(root, [], leaf('n')))).toEqual([
-        'a',
-        'n',
-        'g1',
-        'd',
-    ]);
-    expect(ids(insertConditionAtPath(root, [], group('ng', [])))).toEqual([
-        'a',
-        'g1',
-        'd',
-        'ng',
-    ]);
-    const nested = insertConditionAtPath(root, [1], leaf('n'));
-    expect(ids(getConditionAtPath(nested, [1]) as LogicalCondition)).toEqual([
-        'b',
-        'n',
-        'g2',
-    ]);
-    expect(insertConditionAtPath(root, [0], leaf('n'))).toBe(root);
-    expect(insertConditionAtPath(root, [8], leaf('n'))).toBe(root);
-});
-
-test('insertConditionBeforePath inserts at root and nested levels', () => {
-    const root = tree();
-    expect(ids(insertConditionBeforePath(root, [0], leaf('n')))).toEqual([
-        'n',
-        'a',
-        'g1',
-        'd',
-    ]);
-    expect(ids(insertConditionBeforePath(root, [2], leaf('n')))).toEqual([
-        'a',
-        'g1',
-        'n',
-        'd',
-    ]);
-    const nested = insertConditionBeforePath(root, [1, 1, 0], leaf('n'));
-    expect(ids(getConditionAtPath(nested, [1, 1]) as LogicalCondition)).toEqual(
-        ['n', 'c'],
-    );
-    expect(ids(getConditionAtPath(root, [1, 1]) as LogicalCondition)).toEqual([
-        'c',
-    ]);
-});
-
-test('insertConditionBeforePath assigns ids and ignores empty or invalid targets', () => {
-    const root = tree();
-    expect(insertConditionBeforePath(root, [], leaf('n'))).toBe(root);
-    const res = insertConditionBeforePath(root, [1], { condition: 'entity' });
-    expect((res as LogicalCondition).conditions[1].id).toBeTruthy();
-    const l = leaf('x');
-    expect(insertConditionBeforePath(l, [0], leaf('n'))).toBe(l);
-    expect(insertConditionBeforePath(root, [0, 0], leaf('n'))).toEqual(root);
-    expect(insertConditionBeforePath(root, [9, 0], leaf('n'))).toBe(root);
+    const res = appendCondition(root, [], { condition: 'entity' });
+    expect(getConditionAtPath(res, [3])?.id).toBeTruthy();
+    expect(appendCondition(root, [0], leaf('n'))).toBe(root);
+    expect(appendCondition(root, [8], leaf('n'))).toBe(root);
 });
 
 test('insertConditionAfterPath inserts at root and nested levels', () => {
@@ -324,4 +222,75 @@ test('cloneCondition copies a leaf with a new id and keeps its fields', () => {
     expect(clone.id).not.toBe('x');
     expect(clone.entity).toBe('light.a');
     expect(clone.values).toEqual(l.values);
+});
+
+// root: [a, g1: [b, g2: [c]], d], written as its ids
+const shape = (node: ConditionNode): unknown =>
+    'conditions' in node ? { [node.id!]: node.conditions.map(shape) } : node.id;
+
+test('moveCondition reorders within a group, to the index after removal', () => {
+    const root = tree();
+    expect(shape(moveCondition(root, [0], [], 2))).toEqual({
+        root: [{ g1: ['b', { g2: ['c'] }] }, 'd', 'a'],
+    });
+    expect(shape(moveCondition(root, [2], [], 0))).toEqual({
+        root: ['d', 'a', { g1: ['b', { g2: ['c'] }] }],
+    });
+    expect(shape(root)).toEqual(shape(tree()));
+});
+
+test('moveCondition reads both paths as they are before the move', () => {
+    // g1 moves up to [0] once a is gone
+    expect(shape(moveCondition(tree(), [0], [1, 1], 1))).toEqual({
+        root: [{ g1: ['b', { g2: ['c', 'a'] }] }, 'd'],
+    });
+    expect(shape(moveCondition(tree(), [1, 1, 0], [], 1))).toEqual({
+        root: ['a', 'c', { g1: ['b', { g2: [] }] }, 'd'],
+    });
+});
+
+test('moveCondition leaves a target path the removal does not shift', () => {
+    // a target before the condition that moves
+    expect(shape(moveCondition(tree(), [2], [1], 0))).toEqual({
+        root: ['a', { g1: ['d', 'b', { g2: ['c'] }] }],
+    });
+    // a target on another branch
+    const root = group('root', [
+        group('g', [leaf('a')]),
+        group('h', [leaf('b'), leaf('c')]),
+    ]);
+    expect(shape(moveCondition(root, [1, 1], [0], 1))).toEqual({
+        root: [{ g: ['a', 'c'] }, { h: ['b'] }],
+    });
+    // a deeper target under another group
+    const nested = group('root', [
+        group('g', [group('sub', [])]),
+        group('h', [leaf('b'), leaf('c')]),
+    ]);
+    expect(shape(moveCondition(nested, [1, 0], [0, 0], 0))).toEqual({
+        root: [{ g: [{ sub: ['b'] }] }, { h: ['c'] }],
+    });
+});
+
+test('moveCondition moves a group with its children into an empty group', () => {
+    const root = group('root', [
+        group('g', [leaf('a')]),
+        group('empty', [], 'not'),
+    ]);
+    expect(shape(moveCondition(root, [0], [1], 0))).toEqual({
+        root: [{ empty: [{ g: ['a'] }] }],
+    });
+});
+
+test('moveCondition returns the same tree for a move that cannot be made', () => {
+    const root = tree();
+    // no such condition, and the root itself
+    expect(moveCondition(root, [9], [], 0)).toBe(root);
+    expect(moveCondition(root, [], [1], 0)).toBe(root);
+    // the target is missing or is not a group
+    expect(moveCondition(root, [0], [9], 0)).toBe(root);
+    expect(moveCondition(root, [0], [2], 0)).toBe(root);
+    // a group into itself and into its own child
+    expect(moveCondition(root, [1], [1], 0)).toBe(root);
+    expect(moveCondition(root, [1], [1, 1], 0)).toBe(root);
 });
