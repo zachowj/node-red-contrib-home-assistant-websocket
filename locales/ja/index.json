@@ -422,7 +422,8 @@
       "nothing": "アクションの項目に移せるキーがデータにありません。",
       "notObject": "引用符で囲んだキーを1回ずつ記述した単純なオブジェクトのみ変換できます。",
       "parse": "データは有効なJSONではありません（例: 引用符の外にテンプレートがある）。",
-      "parseJsonata": "データは有効なJSONata式ではありません。"
+      "parseJsonata": "データは有効なJSONata式ではありません。",
+      "template": "データのキーにmustacheテンプレートが含まれているため、アクションの項目に移せません。"
     },
     "actionForm": {
       "documentation": "__action__ のドキュメント"
@@ -435,7 +436,15 @@
       "unknownFieldType": "不明な項目タイプです: __type__",
       "noActions": "アクションがありません",
       "noTriggers": "トリガーがありません",
-      "unknown": "不明"
+      "unknown": "不明",
+      "failedToFetchTriggers": "トリガーを取得できませんでした。",
+      "chooseDevice": "デバイスを選択"
+    },
+    "webhookId": {
+      "copy": "Webhook URLをコピー",
+      "copied": "クリップボードにコピーしました",
+      "copyFailed": "クリップボードにコピーできません",
+      "regenerate": "新しいIDを生成"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "エンティティの登録解除中にエラーが発生しました。エラーメッセージ: __error__",
       "updating_entity": "エンティティの更新中にエラーが発生しました。エラーメッセージ: __error__",
       "updating_entity_failed": "エンティティの更新中にエラーが発生しました。__error__",
-      "user_not_admin": "Home Assistantの管理者権限を持つユーザーが必要です"
+      "user_not_admin": "Home Assistantの管理者権限を持つユーザーが必要です",
+      "companion_version_unsupported": "Node-REDカスタム統合 __min_version__ 以上が必要です（接続中: __version__）。統合を更新してください。"
     },
     "route_error": {
       "change_context_store": "コンテキストストアを変更できません",
@@ -610,7 +620,8 @@
       "no_data": "Home Assistantのデータがまだありません。サーバー設定をデプロイするか、接続を確認してください",
       "notifications": {
         "attention": "注意"
-      }
+      },
+      "no_data_locked": "Home Assistantのデータがまだないため、保存された値を保護するために以下の項目はロックされています。サーバー設定をデプロイするか、接続を確認してください。"
     },
     "conditions": {
       "fail": "条件不成立",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "デバイストリガーの設定が無効です",
-      "invalid_device_type": "無効なデバイスタイプです: __type__"
+      "invalid_device_type": "無効なデバイスタイプです: __type__",
+      "field_no_value": "項目 __field__: __source__ __value__ に値がありません",
+      "field_not_boolean": "項目 __field__: __value__ は true でも false でもありません",
+      "field_not_duration": "項目 __field__: __value__ は継続時間ではありません",
+      "field_not_number": "項目 __field__: __value__ は数値ではありません",
+      "field_not_option": "項目 __field__: __value__ は選択肢にありません",
+      "field_not_text": "項目 __field__: __value__ はテキストではありません",
+      "field_read_failed": "項目 __field__ を読み取れませんでした: __error__"
     },
     "label": {
       "action": "アクション",
