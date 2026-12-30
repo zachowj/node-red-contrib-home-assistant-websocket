@@ -9,11 +9,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 import { EntityType, NodeType } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { OutputProperty } from '../../editor/types';
 
 interface WebhookEditorNodeProperties extends EditorNodeProperties {
@@ -98,17 +94,9 @@ const WebhookEditor: EditorNodeDef<WebhookEditorNodeProperties> = {
         headersLocationType: { value: false },
     },
     oneditprepare: function () {
-        ha.setup(this);
-
-        setOutputProperties('webhook-outputs', this.outputProperties, [
-            'receivedData',
-            'headers',
-            'params',
-            'triggerId',
-        ]);
-    },
-    oneditsave: function () {
-        this.outputProperties = getOutputProperties('webhook-outputs');
+        ha.setup(this, {
+            outputTypes: ['receivedData', 'headers', 'params', 'triggerId'],
+        });
     },
 };
 

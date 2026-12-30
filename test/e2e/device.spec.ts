@@ -37,7 +37,7 @@ test('the picker and plain controls align when the tray is wide', async ({
         .locator('#dialog-form')
         .evaluate((form) => (form.style.width = '900px'));
     const name = await box(editor, '#node-input-name input');
-    const outputs = await box(editor, '#device-outputs');
+    const outputs = await box(editor, '#node-input-outputProperties');
     for (const selector of [
         '#ha-device .input-row',
         '.form-row:has(#node-input-server) > div',
@@ -73,7 +73,7 @@ test('switching trigger and action swaps the offered types and default rows', as
 }) => {
     await receiveData(editor);
     await openNode(editor, 'device-default');
-    const outputs = editor.locator('#device-outputs');
+    const outputs = editor.locator('#node-input-outputProperties');
     const types = () =>
         outputs.evaluate((el: any) =>
             el.valueTypes.map((type: any) =>

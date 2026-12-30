@@ -7,11 +7,7 @@ import { NodeType } from '../../const';
 import { restoreAddEntityConfig } from '../../editor/entityType';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface UpdateConfigEditorNodeProperties extends HassNodeProperties {
@@ -49,11 +45,6 @@ const UpdateConfigEditor: EditorNodeDef<UpdateConfigEditorNodeProperties> = {
         ha.setup(this);
 
         restoreAddEntityConfig(this.entityConfig);
-
-        setOutputProperties('update-config-outputs', this.outputProperties);
-    },
-    oneditsave: function () {
-        this.outputProperties = getOutputProperties('update-config-outputs');
     },
 };
 

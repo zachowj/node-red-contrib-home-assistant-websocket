@@ -12,9 +12,8 @@ vi.hoisted(() => vi.stubGlobal('RED', { _: (id: string) => id }));
 
 const valueTypes = (deviceType: DeviceType) =>
     (
-        deviceTypeRule({ deviceType })['device-outputs'].valueTypes as (
-            string | { value: string }
-        )[]
+        deviceTypeRule({ deviceType })['node-input-outputProperties']
+            .valueTypes as (string | { value: string })[]
     ).map((type) => (typeof type === 'string' ? type : type.value));
 
 describe('device editor rules', () => {
@@ -39,8 +38,9 @@ describe('device editor rules', () => {
         ).toEqual(['eventData', 'triggerId']);
         expect(defaultRows(DeviceType.Action)).toEqual([]);
         expect(
-            deviceTypeRule({ deviceType: DeviceType.Trigger })['device-outputs']
-                .defaults,
+            deviceTypeRule({ deviceType: DeviceType.Trigger })[
+                'node-input-outputProperties'
+            ].defaults,
         ).toEqual(defaultRows(DeviceType.Trigger));
     });
 

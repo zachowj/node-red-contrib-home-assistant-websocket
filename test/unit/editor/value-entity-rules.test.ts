@@ -11,7 +11,8 @@ beforeAll(async () => {
 
 const offered = (mode: string) =>
     (
-        sensorEditorRules('outputs')({ mode }).outputs.valueTypes as {
+        sensorEditorRules({ mode })['node-input-outputProperties']
+            .valueTypes as {
             value: string;
         }[]
     ).map((type) => (typeof type === 'string' ? type : type.value));
@@ -38,7 +39,7 @@ describe('value entity inputs', () => {
         ['set', '1'],
     ])('gives a %s node %s inputs, in both families', (mode, value) => {
         expect(inputsRule({ mode }).inputs).toEqual({ value });
-        expect(sensorEditorRules('outputs')({ mode }).inputs).toEqual({
+        expect(sensorEditorRules({ mode }).inputs).toEqual({
             value,
         });
     });

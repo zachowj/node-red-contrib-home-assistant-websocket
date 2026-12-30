@@ -22,11 +22,7 @@ import {
     nodeEntityConditionTypes,
     saveConditions,
 } from '../../editor/node-conditions';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
 import { OutputProperty } from '../../editor/types';
 
@@ -131,7 +127,14 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         halt_if_compare: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, {
+            outputTypes: [
+                'entity',
+                'entityId',
+                'entityState',
+                'timeSinceChangedMs',
+            ],
+        });
         const entity = element<HaEntitySelector>('node-input-entityId');
         const conditions = element<HaConditionsEditor>('poll-state-conditions');
         requireValue(entity);
@@ -139,16 +142,9 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         initNodeEntityConditions(conditions, entity, {
             conditions: this.conditions,
         });
-        setOutputProperties('poll-state-outputs', this.outputProperties, [
-            'entity',
-            'entityId',
-            'entityState',
-            'timeSinceChangedMs',
-        ]);
     },
     oneditsave: function () {
         this.conditions = saveConditions('poll-state-conditions');
-        this.outputProperties = getOutputProperties('poll-state-outputs');
     },
 };
 

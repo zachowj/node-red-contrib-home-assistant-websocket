@@ -12,11 +12,7 @@ import { dataValidator } from '../../editor/data-validator';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { ApiMethod, ApiProtocol } from './const';
 import { editorRules } from './editorRules';
@@ -79,14 +75,9 @@ const ApiEditor: EditorNodeDef<ApiEditorNodeProperties> = {
     oneditprepare: function (
         this: EditorNodeInstance<ApiEditorNodeProperties>,
     ) {
-        ha.setup(this);
+        ha.setup(this, { outputTypes: ['results'] });
 
         followFields(['protocol', 'method'], editorRules);
-
-        setOutputProperties('api-outputs', this.outputProperties, ['results']);
-    },
-    oneditsave: function (this: EditorNodeInstance<ApiEditorNodeProperties>) {
-        this.outputProperties = getOutputProperties('api-outputs');
     },
 };
 

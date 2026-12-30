@@ -1,10 +1,13 @@
 import { TypedInputTypes } from '../../../const';
 import type { ControlProperties } from '../../../editor/node-red/fields';
-import { outputValueTypes } from '../../../editor/output-value-types';
+import {
+    type OutputTypeName,
+    outputValueTypes,
+} from '../../../editor/output-value-types';
 import type { OutputProperty } from '../../../editor/types';
 import { DeviceType } from '../const';
 
-const EXTRA_TYPES = {
+const EXTRA_TYPES: Record<DeviceType, OutputTypeName[]> = {
     [DeviceType.Action]: ['sentData'],
     [DeviceType.Trigger]: ['eventData', 'triggerId'],
 };
@@ -36,7 +39,7 @@ export function deviceTypeRule({
 }): ControlProperties {
     return {
         'device-form': { type: deviceType },
-        'device-outputs': {
+        'node-input-outputProperties': {
             valueTypes: outputValueTypes(EXTRA_TYPES[deviceType]),
             // rows still at the old type's defaults take the new one's
             defaults: defaultRows(deviceType),

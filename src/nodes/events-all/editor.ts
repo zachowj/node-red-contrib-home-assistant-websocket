@@ -12,11 +12,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 import { trimEventType } from './editorSave';
@@ -98,18 +94,13 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
     },
     labelStyle: ha.labelStyle,
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, { outputTypes: ['eventData'] });
 
         followFields(['eventType'], editorRules);
-
-        setOutputProperties('events-all-outputs', this.outputProperties, [
-            'eventData',
-        ]);
     },
     oneditsave: function () {
         const eventType = element<HTMLInputElement>('node-input-eventType');
         eventType.value = trimEventType(eventType.value);
-        this.outputProperties = getOutputProperties('events-all-outputs');
     },
 };
 

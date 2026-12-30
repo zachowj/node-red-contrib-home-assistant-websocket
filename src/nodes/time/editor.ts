@@ -14,11 +14,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
 import { OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
@@ -125,20 +121,17 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
         payloadType: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, {
+            outputTypes: [
+                'entityState',
+                'entityId',
+                'entity',
+                'timeSinceChangedMs',
+            ],
+        });
 
         requireValue(element<HaEntitySelector>('node-input-entityId'));
         followFields(['entityId'], editorRules);
-
-        setOutputProperties('time-outputs', this.outputProperties, [
-            'entityState',
-            'entityId',
-            'entity',
-            'timeSinceChangedMs',
-        ]);
-    },
-    oneditsave: function () {
-        this.outputProperties = getOutputProperties('time-outputs');
     },
 };
 

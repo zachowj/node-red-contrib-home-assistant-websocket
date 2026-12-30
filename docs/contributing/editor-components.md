@@ -54,7 +54,8 @@ Node-RED's red border.
 | --------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Scalar (string, number, boolean, flat string array) | host has `id="node-input-<key>"`                                                      | none: Node-RED fills and reads it                       |
 | Scalar with a type                                  | also `type-field="<typeKey>"`, plus `<input type="hidden" id="node-input-<typeKey>">` | `types` in the HTML (below)                             |
-| Array of objects (output properties, lists)         | any other id                                                                          | set `value` in `oneditprepare`, read it in `oneditsave` |
+| Array of objects (lists)                            | any other id                                                                          | set `value` in `oneditprepare`, read it in `oneditsave` |
+| Output properties                                   | `<ha-ws-output-properties id="node-input-outputProperties">`                          | `outputTypes` in `ha.setup`                             |
 | Server id for a selector                            | no id binding                                                                         | none: `ha.setup` sets it (below)                        |
 
 ### The selected server
@@ -151,10 +152,18 @@ entity config row, `switch` from the "Expose as" row.
 
 ### Output properties
 
-Output properties go through `src/editor/output-properties-row.ts`:
-`setOutputProperties(id, this.outputProperties, [...])` in `oneditprepare`, with
-the value types only this node offers, and `getOutputProperties(id)` in
-`oneditsave`. It imports the component, so the editor doesn't.
+Give `<ha-ws-output-properties>` the id `node-input-outputProperties`, so that
+Node-RED saves it like any field, and name the value types only this node offers:
+
+```ts
+ha.setup(this, { outputTypes: ["entity", "entityState"] });
+```
+
+`ha.setup` imports the component and restores its rows, so the editor does
+neither. A node without stored rows stays without them. The type names are those
+of `src/editor/output-value-types.ts`. Types that follow a field are
+`outputValueTypes([...])` in a field rule. The `outputProperties` default takes
+`validateOutputProperties`, from `src/editor/output-properties-row.ts`.
 
 A new node's default for an `entityState` output is
 `EntityStateCastType.String`, not `''`, which the cast picker shows as blank.
@@ -358,7 +367,7 @@ the current one. A stored type that wasn't on offer stays. Start it with
 When a field decides a node's default output rows, the rule sets `defaults` on
 its `<ha-ws-output-properties>`: rows still at the old defaults take the new
 ones, and edited rows stay. The first `defaults` set leaves the rows alone, so
-set `value` to the stored ones before `followFields`.
+call `followFields` after `ha.setup`, which sets `value` to the stored ones.
 
 ### Save-time values
 
@@ -411,7 +420,8 @@ In an e2e test, find it with `libDialog(page, title)`.
   and give a plain control beside it an `aria-label`
   (`data-i18n="[aria-label]..."`).
 - Put the hidden type input outside the compound field.
-- `<ha-ws-output-properties>` goes in a `.form-row`.
+- `<ha-ws-output-properties>` goes in a `.form-row` (see
+  [Output properties](#output-properties)).
 - A lib row's control takes the rest of the row, so it widens with the tray.
   Give a small control beside a typed input a fixed width
   (`style="flex: none; width: 110px"`), so the value gets the extra room.

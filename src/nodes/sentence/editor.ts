@@ -14,11 +14,7 @@ import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { followFields } from '../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { OutputProperty } from '../../editor/types';
 import { SentenceMode, SentenceResponseType } from './const';
 import { editorRules } from './editorRules';
@@ -93,18 +89,12 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, { outputTypes: ['triggerId', 'results', 'deviceId'] });
 
         const sentences = element<HaStringList>('sentences');
         sentences.value = this.sentences.length ? [...this.sentences] : [''];
 
         followFields(['mode', 'triggerResponseType'], editorRules);
-
-        setOutputProperties('sentence-outputs', this.outputProperties, [
-            TypedInputTypes.TriggerId,
-            TypedInputTypes.Results,
-            TypedInputTypes.DeviceId,
-        ]);
     },
     oneditsave: function () {
         this.sentences = savedSentences(
@@ -113,7 +103,6 @@ const SentenceEditor: EditorNodeDef<SentenceEditorNodeProperties> = {
         element<HTMLInputElement>('node-input-inputs').value = String(
             inputCount(element<HTMLSelectElement>('node-input-mode').value),
         );
-        this.outputProperties = getOutputProperties('sentence-outputs');
     },
 };
 

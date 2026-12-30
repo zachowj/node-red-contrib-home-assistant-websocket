@@ -26,11 +26,7 @@ import { element } from './element';
 import ha, { NodeCategory, NodeColor } from './ha';
 import { i18n } from './i18n';
 import { followFields } from './node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from './output-properties-row';
+import { validateOutputProperties } from './output-properties-row';
 import { HassNodeProperties, OutputProperty } from './types';
 import { inputsRule, sensorEditorRules } from './valueEntityRules';
 import { inputCount } from './valueEntitySave';
@@ -64,9 +60,6 @@ interface SensorEntityProperties extends ValueEntityProperties {
     attributes: EntityAttribute[];
     inputOverride: string;
 }
-
-/** The node's name in its type: its docs page and element ids use it. */
-const nodeName = (type: NodeType) => type.replace(/^ha-/, '');
 
 function definition({ type, icon, labelKey }: ValueEntityFacts) {
     return {
@@ -103,8 +96,6 @@ const setInputCount = () => {
 export function numberEntityEditor(
     facts: ValueEntityFacts,
 ): EditorNodeDef<NumberEntityProperties> {
-    const outputsId = 'entity-outputs';
-
     return {
         ...definition(facts),
         inputs: 0,
@@ -141,16 +132,11 @@ export function numberEntityEditor(
             },
         },
         oneditprepare: function () {
-            ha.setup(this);
+            ha.setup(this, { outputTypes: ['value', 'previousValue'] });
             followFields(['mode'], inputsRule);
-            setOutputProperties(outputsId, this.outputProperties, [
-                TypedInputTypes.Value,
-                TypedInputTypes.PreviousValue,
-            ]);
         },
         oneditsave: function () {
             setInputCount();
-            this.outputProperties = getOutputProperties(outputsId);
         },
     };
 }
@@ -162,8 +148,6 @@ export function numberEntityEditor(
 export function sensorEntityEditor(
     facts: ValueEntityFacts,
 ): EditorNodeDef<SensorEntityProperties> {
-    const outputsId = `${nodeName(facts.type)}-output-properties`;
-
     return {
         ...definition(facts),
         inputs: 1,
@@ -198,13 +182,11 @@ export function sensorEntityEditor(
             element<HaAttributeList>('attributes').value = [
                 ...(this.attributes ?? []),
             ];
-            setOutputProperties(outputsId, this.outputProperties);
-            followFields(['mode'], sensorEditorRules(outputsId));
+            followFields(['mode'], sensorEditorRules);
         },
         oneditsave: function () {
             setInputCount();
             this.attributes = element<HaAttributeList>('attributes').value;
-            this.outputProperties = getOutputProperties(outputsId);
         },
     };
 }

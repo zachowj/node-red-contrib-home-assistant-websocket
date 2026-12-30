@@ -145,3 +145,14 @@ export function bindPortMap(
     list.addEventListener('change', write);
     write();
 }
+
+/**
+ * Lets Done leave the node as it is while the element `tag` has no value:
+ * jQuery reads that as `""`, which Node-RED would save.
+ */
+export function saveNothingWithoutValue(tag: string): void {
+    $.valHooks[tag] = {
+        get: (element: HTMLElement & { value?: unknown }) =>
+            element.value ?? null,
+    };
+}

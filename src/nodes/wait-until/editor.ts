@@ -28,10 +28,6 @@ import {
     NODE_ENTITY_VALUE_TYPES,
     triggeringEntityType,
 } from '../../editor/node-conditions';
-import {
-    getOutputProperties,
-    setOutputProperties,
-} from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface WaitUntilEditorNodeProperties extends HassNodeProperties {
@@ -108,19 +104,15 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         entityLocationType: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, {
+            outputTypes: ['entity', 'timeSinceChangedMs', 'timedOut'],
+        });
         const conditions = element<HaConditionsEditor>('wait-until-conditions');
         setEntityTargets('entity-list', this.entities);
 
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;
-
-        setOutputProperties('wait-until-outputs', this.outputProperties, [
-            'entity',
-            'timeSinceChangedMs',
-            'timedOut',
-        ]);
     },
     oneditsave: function () {
         this.conditions = element<HaConditionsEditor>('wait-until-conditions')
@@ -137,9 +129,6 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
             (timeoutType === TypedInputTypes.Number && Number(timeout) > 0)
                 ? 2
                 : 1;
-
-        // output properties
-        this.outputProperties = getOutputProperties('wait-until-outputs');
     },
 };
 export default WaitUntilEditor;

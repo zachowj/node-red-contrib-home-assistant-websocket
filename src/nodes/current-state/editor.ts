@@ -27,11 +27,7 @@ import {
     saveConditions,
 } from '../../editor/node-conditions';
 import { followFields } from '../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 import { editorRules } from './editorRules';
 
@@ -115,7 +111,14 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         override_data: { value: 'msg' }, // entity location types
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, {
+            outputTypes: [
+                'entity',
+                'entityId',
+                'entityState',
+                'timeSinceChangedMs',
+            ],
+        });
         const entity = element<HaEntitySelector>('node-input-entity_id');
         const conditions = element<HaConditionsEditor>(
             'current-state-conditions',
@@ -128,17 +131,9 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         });
 
         followFields(['current-state-conditions'], editorRules);
-
-        setOutputProperties('current-state-outputs', this.outputProperties, [
-            'entity',
-            'entityId',
-            'entityState',
-            'timeSinceChangedMs',
-        ]);
     },
     oneditsave: function () {
         this.conditions = saveConditions('current-state-conditions');
-        this.outputProperties = getOutputProperties('current-state-outputs');
     },
 };
 

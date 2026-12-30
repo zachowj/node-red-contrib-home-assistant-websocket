@@ -2,6 +2,7 @@ import '@ha-websocket/editor-components/components/HaExposeAs/HaExposeAs';
 import '@ha-websocket/editor-components/components/HaHelpBar/HaHelpBar';
 import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrationAlert';
 
+import type { NROutputProperties } from '@ha-websocket/editor-components/components/NROutputProperties/NROutputProperties';
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
 import {
@@ -15,8 +16,15 @@ import { saveEntityType } from './entityType';
 import * as haServer from './haserver';
 import { integrationNodes } from './integration';
 import { initNoDataAlert } from './noDataAlert';
-import { bindRequireOne, bindShowWhen, onFieldChange } from './node-red/fields';
-import { HassNodeProperties } from './types';
+import {
+    bindRequireOne,
+    bindShowWhen,
+    onFieldChange,
+    saveNothingWithoutValue,
+} from './node-red/fields';
+import { setOutputTypes } from './output-properties-row';
+import type { OutputTypeName } from './output-value-types';
+import { HassNodeProperties, OutputProperty } from './types';
 import { isCurrentVersion, versionCheckOnEditPrepare } from './version';
 
 declare const RED: EditorRED;
@@ -139,7 +147,36 @@ function setupIntegration(
     saveEntityType(EntityType.Switch, 'exposeAsEntityConfig');
 }
 
-const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
+/**
+ * The output properties row, if the tray has one. Node-RED has filled it like
+ * any field, through jQuery, which turns each row into a string: the rows are
+ * set again.
+ */
+function setupOutputProperties(
+    node: EditorNodeInstance<HassNodeProperties>,
+    form: Element,
+    outputTypes?: OutputTypeName[],
+) {
+    const outputs = form.querySelector<NROutputProperties>(
+        '#node-input-outputProperties',
+    );
+    if (!outputs) return;
+
+    saveNothingWithoutValue('ha-ws-output-properties');
+    setOutputTypes(outputs.id, outputTypes);
+    outputs.value = (node as { outputProperties?: OutputProperty[] })
+        .outputProperties as NROutputProperties['value'];
+}
+
+interface SetupOptions {
+    /** The node's own output value types (see `outputValueTypes`). */
+    outputTypes?: OutputTypeName[];
+}
+
+const setup = (
+    node: EditorNodeInstance<HassNodeProperties>,
+    { outputTypes }: SetupOptions = {},
+) => {
     document
         .querySelectorAll('#dialog-form, #node-config-dialog-edit-form')
         .forEach((form) => form.classList.add('home-assistant'));
@@ -152,6 +189,7 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
         setupConfigDialog(node, form);
     } else {
         setupIntegration(node, form);
+        setupOutputProperties(node, form, outputTypes);
     }
     // after the server, so that a rule on its field reads the default one
     bindShowWhen(form);

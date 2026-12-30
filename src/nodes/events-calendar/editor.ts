@@ -14,11 +14,7 @@ import { EntityType, NodeType, TimeUnit, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { requireValue } from '../../editor/required-field';
 import { OutputProperty } from '../../editor/types';
 import { CalendarEventType } from './const';
@@ -81,7 +77,7 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             },
         },
         oneditprepare: function () {
-            ha.setup(this);
+            ha.setup(this, { outputTypes: ['calendarItem'] });
 
             const calendar = element<HaEntitySelector>('node-input-entityId');
             requireValue(calendar);
@@ -91,17 +87,6 @@ const EventsCalendarEditor: EditorNodeDef<EventsCalendarEditorNodeProperties> =
             );
             const offset = element<NRTypedInput>('node-input-offset');
             requireValue(offsetRow, offset);
-
-            setOutputProperties(
-                'events-calendar-outputs',
-                this.outputProperties,
-                ['calendarItem'],
-            );
-        },
-        oneditsave: function () {
-            this.outputProperties = getOutputProperties(
-                'events-calendar-outputs',
-            );
         },
     };
 

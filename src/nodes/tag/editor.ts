@@ -11,11 +11,7 @@ import { EntityType, NodeType, TAGS_ALL } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { OutputProperty } from '../../editor/types';
 import { isNonBlank } from '../../helpers/utils';
 import { savedList } from './editorSave';
@@ -88,22 +84,16 @@ const TagEditor: EditorNodeDef<TagEditorNodeProperties> = {
         haConfig: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, { outputTypes: ['eventData', 'tagId'] });
         const tagList = element<HaTagList>('tags');
         tagList.allValue = TAGS_ALL;
         tagList.value = [...this.tags];
 
         element<HaStringList>('devices').value = [...(this.devices ?? [])];
-
-        setOutputProperties('tag-outputs', this.outputProperties, [
-            'eventData',
-            'tagId',
-        ]);
     },
     oneditsave: function () {
         this.tags = savedList(element<HaTagList>('tags').value);
         this.devices = savedList(element<HaStringList>('devices').value);
-        this.outputProperties = getOutputProperties('tag-outputs');
     },
 };
 
