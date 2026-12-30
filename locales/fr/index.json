@@ -443,7 +443,6 @@
       "attribute": "Attribut : __error__",
       "cannot_connect": "Impossible de se connecter au serveur Home Assistant",
       "client_not_connected": "Le client n'est pas connecté",
-      "companion_version_required": "« Disponible » nécessite Node-RED Companion __min_version__ ou supérieur (connecté : __version__). Mettez à jour le compagnon ou définissez « Disponible » sur la constante true.",
       "condition_entity_not_found": "Entité de condition __entity_id__ introuvable",
       "connection_lost": "connexion perdue",
       "custom_output": "Erreur de sortie personnalisée (__type__:__property__) : __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "Erreur lors de l'envoi de l'état sauvegardé. Message d'erreur : __error__",
       "state_not_finite": "L'état __value__ n'est pas un nombre fini",
       "storing_value": "Erreur lors de l'enregistrement de la valeur. Message d'erreur : __error__",
-      "too_old_for_availability": "L'intégration personnalisée Node-RED est trop ancienne pour définir la disponibilité, enregistrement sans la valeur de disponibilité sauvegardée",
       "unrecognized_error": "Erreur non reconnue : __error__",
       "unregistering_entity": "Erreur lors du désenregistrement de l'entité. Message d'erreur : __error__",
       "updating_entity": "Erreur lors de la mise à jour de l'entité. Message d'erreur : __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "attente jusqu'à __date__"
     },
     "ui": {
-      "available_companion_alert": "Les réglages de « Disponible » autres que <code>bool</code>/<code>true</code> nécessitent l'<a href=\"__url__\">intégration personnalisée Node-RED version __version__ ou supérieure</a>.",
       "beta_warning": "Version bêta : la configuration devrait être stable, avec, espérons-le, peu de bogues.<br />Vous avez trouvé un problème ? Signalez-le dans les <a href=\"__issuesUrl__\">issues</a>. Des questions ou des commentaires ? Publiez-les <a href=\"__discussionUrl__\">ici</a>.",
       "migrations": {
         "adds_entity_config": "+ configuration d'entité",

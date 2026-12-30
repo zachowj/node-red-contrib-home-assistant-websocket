@@ -443,7 +443,6 @@
       "attribute": "Атрибут: __error__",
       "cannot_connect": "Не удается подключиться к серверу Home Assistant",
       "client_not_connected": "Клиент не подключен",
-      "companion_version_required": "Для «Доступно» требуется Node-RED Companion __min_version__ или новее (подключена версия: __version__). Обновите Companion или задайте для «Доступно» константу true.",
       "condition_entity_not_found": "Объект условия __entity_id__ не найден",
       "connection_lost": "соединение потеряно",
       "custom_output": "Ошибка пользовательского вывода (__type__:__property__): __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "Ошибка отправки сохраненного состояния. Сообщение об ошибке: __error__",
       "state_not_finite": "Состояние __value__ не является конечным числом",
       "storing_value": "Ошибка сохранения значения. Сообщение об ошибке: __error__",
-      "too_old_for_availability": "Пользовательская интеграция Node-RED слишком старая и не может задать доступность, регистрация без сохраненного значения доступности",
       "unrecognized_error": "Неизвестная ошибка: __error__",
       "unregistering_entity": "Ошибка отмены регистрации объекта. Сообщение об ошибке: __error__",
       "updating_entity": "Ошибка обновления объекта. Сообщение об ошибке: __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "ожидание до __date__"
     },
     "ui": {
-      "available_companion_alert": "Значения «Доступно», отличные от <code>bool</code>/<code>true</code>, требуют <a href=\"__url__\">пользовательской интеграции Node-RED версии __version__ или новее</a>.",
       "beta_warning": "Бета-версия: конфигурация должна быть стабильной, и, надеемся, ошибок немного.<br />Нашли проблему? Напишите о ней в <a href=\"__issuesUrl__\">issues</a>. Есть вопросы или замечания? Напишите их <a href=\"__discussionUrl__\">здесь</a>.",
       "migrations": {
         "adds_entity_config": "+ конфигурация объекта",

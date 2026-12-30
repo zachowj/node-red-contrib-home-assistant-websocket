@@ -443,7 +443,6 @@
       "attribute": "Atribút: __error__",
       "cannot_connect": "Nie je možné pripojiť sa k serveru Home Assistant",
       "client_not_connected": "Klient nie je pripojený",
-      "companion_version_required": "Dostupnosť vyžaduje Node-RED Companion __min_version__ alebo novší (pripojený: __version__). Aktualizujte integráciu, alebo nastavte Dostupné na konštantu true.",
       "condition_entity_not_found": "Entita podmienky __entity_id__ nebola nájdená",
       "connection_lost": "spojenie stratené",
       "custom_output": "Chyba vlastného výstupu (__type__:__property__): __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "Chyba pri odosielaní uloženého stavu. Chybová správa: __error__",
       "state_not_finite": "Stav __value__ nie je konečné číslo",
       "storing_value": "Chyba pri ukladaní hodnoty. Chybová správa: __error__",
-      "too_old_for_availability": "Vlastná integrácia Node-RED je príliš stará na nastavovanie dostupnosti, registrácia prebieha bez uloženej hodnoty dostupnosti",
       "unrecognized_error": "Neznáma chyba: __error__",
       "unregistering_entity": "Chyba pri rušení registrácie entity. Chybová správa: __error__",
       "updating_entity": "Chyba pri aktualizácii entity. Chybová správa: __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "čaká sa do __date__"
     },
     "ui": {
-      "available_companion_alert": "Iné nastavenia dostupnosti ako <code>bool</code>/<code>true</code> vyžadujú <a href=\"__url__\">vlastnú integráciu Node-RED verzie __version__+</a>.",
       "beta_warning": "Beta verzia: konfigurácia by mala byť stabilná a dúfajme bez väčšieho množstva chýb.<br />Našli ste problém? Nahláste ho v <a href=\"__issuesUrl__\">issues</a>. Máte otázky alebo pripomienky? Napíšte ich <a href=\"__discussionUrl__\">sem</a>.",
       "migrations": {
         "adds_entity_config": "+ konfigurácia entity",

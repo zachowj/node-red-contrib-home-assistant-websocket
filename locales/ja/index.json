@@ -443,7 +443,6 @@
       "attribute": "属性: __error__",
       "cannot_connect": "Home Assistantサーバーに接続できません",
       "client_not_connected": "クライアントが接続されていません",
-      "companion_version_required": "「利用可能」にはNode-RED Companion __min_version__ 以上が必要です（接続中: __version__）。Companionを更新するか、「利用可能」を定数 true にしてください。",
       "condition_entity_not_found": "条件のエンティティ __entity_id__ が見つかりません",
       "connection_lost": "接続が切れました",
       "custom_output": "カスタム出力エラー（__type__:__property__）: __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "保存された状態の送信中にエラーが発生しました。エラーメッセージ: __error__",
       "state_not_finite": "状態 __value__ は有限の数値ではありません",
       "storing_value": "値の保存中にエラーが発生しました。エラーメッセージ: __error__",
-      "too_old_for_availability": "Node-REDカスタム統合が古いため利用可否を設定できません。保存された利用可否の値なしで登録します",
       "unrecognized_error": "不明なエラー: __error__",
       "unregistering_entity": "エンティティの登録解除中にエラーが発生しました。エラーメッセージ: __error__",
       "updating_entity": "エンティティの更新中にエラーが発生しました。エラーメッセージ: __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "__date__ まで待機中"
     },
     "ui": {
-      "available_companion_alert": "<code>bool</code>/<code>true</code> 以外の「利用可能」設定には、<a href=\"__url__\">Node-REDカスタム統合バージョン __version__ 以上</a>が必要です。",
       "beta_warning": "ベータ版: 設定は安定しているはずで、バグも多くないと思われます。<br />問題を見つけた場合は<a href=\"__issuesUrl__\">issues</a>に投稿してください。質問やコメントは<a href=\"__discussionUrl__\">こちら</a>に投稿してください。",
       "migrations": {
         "adds_entity_config": "+ エンティティ設定",

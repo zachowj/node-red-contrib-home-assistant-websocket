@@ -443,7 +443,6 @@
       "attribute": "Attribut: __error__",
       "cannot_connect": "Keine Verbindung zum Home-Assistant-Server möglich",
       "client_not_connected": "Client ist nicht verbunden",
-      "companion_version_required": "„Verfügbar“ benötigt Node-RED Companion __min_version__ oder höher (verbunden: __version__). Aktualisieren Sie den Companion oder setzen Sie „Verfügbar“ auf konstant true.",
       "condition_entity_not_found": "Bedingungsentität __entity_id__ nicht gefunden",
       "connection_lost": "Verbindung verloren",
       "custom_output": "Fehler bei benutzerdefinierter Ausgabe (__type__:__property__): __error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "Fehler beim Senden des gespeicherten Zustands. Fehlermeldung: __error__",
       "state_not_finite": "Zustand __value__ ist keine endliche Zahl",
       "storing_value": "Fehler beim Speichern des Werts. Fehlermeldung: __error__",
-      "too_old_for_availability": "Die benutzerdefinierte Node-RED-Integration ist zu alt, um die Verfügbarkeit zu setzen; Registrierung ohne den gespeicherten Verfügbarkeitswert",
       "unrecognized_error": "Unbekannter Fehler: __error__",
       "unregistering_entity": "Fehler beim Abmelden der Entität. Fehlermeldung: __error__",
       "updating_entity": "Fehler beim Aktualisieren der Entität. Fehlermeldung: __error__",
@@ -594,7 +592,6 @@
       "waiting_until": "warte bis __date__"
     },
     "ui": {
-      "available_companion_alert": "Andere Einstellungen für „Verfügbar“ als <code>bool</code>/<code>true</code> erfordern die <a href=\"__url__\">benutzerdefinierte Node-RED-Integration ab Version __version__</a>.",
       "beta_warning": "Beta-Version: Die Konfiguration sollte stabil sein und hoffentlich nicht zu viele Fehler enthalten.<br />Fehler gefunden? Melden Sie ihn unter <a href=\"__issuesUrl__\">Issues</a>. Fragen oder Anmerkungen? Schreiben Sie sie <a href=\"__discussionUrl__\">hier</a>.",
       "migrations": {
         "adds_entity_config": "+ Entitätskonfiguration",

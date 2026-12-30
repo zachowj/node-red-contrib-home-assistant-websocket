@@ -443,7 +443,6 @@
       "attribute": "属性：__error__",
       "cannot_connect": "无法连接到Home Assistant服务器",
       "client_not_connected": "客户端未连接",
-      "companion_version_required": "可用性需要 Node-RED Companion __min_version__ 或更高版本（当前连接：__version__）。请升级该集成，或将“可用”设为常量 true。",
       "condition_entity_not_found": "未找到条件实体 __entity_id__",
       "connection_lost": "连接丢失",
       "custom_output": "自定义输出错误（__type__:__property__）：__error__",
@@ -469,7 +468,6 @@
       "sending_saved_state": "发送已保存的状态出错。错误信息：__error__",
       "state_not_finite": "状态 __value__ 不是有限数值",
       "storing_value": "存储值出错。错误信息：__error__",
-      "too_old_for_availability": "Node-RED 自定义集成版本过旧，无法设置可用性，将不带已保存的可用值进行注册",
       "unrecognized_error": "无法识别的错误：__error__",
       "unregistering_entity": "注销实体出错。错误信息：__error__",
       "updating_entity": "更新实体出错。错误信息：__error__",
@@ -594,7 +592,6 @@
       "waiting_until": "等待至 __date__"
     },
     "ui": {
-      "available_companion_alert": "除 <code>bool</code>/<code>true</code> 以外的可用性设置需要 <a href=\"__url__\">Node-RED 自定义集成 __version__+ 版本</a>。",
       "beta_warning": "测试版：配置应该是稳定的，希望不会有太多错误。<br />发现问题？请在 <a href=\"__issuesUrl__\">issues</a> 中提交。有问题或意见？请在<a href=\"__discussionUrl__\">这里</a>发布。",
       "migrations": {
         "adds_entity_config": "+ 实体配置",
