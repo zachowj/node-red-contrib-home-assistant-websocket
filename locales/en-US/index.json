@@ -435,7 +435,7 @@
       "regenerate": "Generate a new ID"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "Failed to fetch capabilities for device: __event__",
+      "failedToFetchCapabilities": "Failed to fetch capabilities for device.",
       "failedToFetchActions": "Failed to fetch actions.",
       "failedToFetchTriggers": "Failed to fetch triggers.",
       "eventTranslation": "Error fetching translation for a device event: __error__",

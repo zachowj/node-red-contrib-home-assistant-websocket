@@ -429,7 +429,6 @@
       "documentation": "__action__ 문서"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "기기의 기능을 가져오지 못했습니다: __event__",
       "failedToFetchActions": "동작을 가져오지 못했습니다.",
       "eventTranslation": "기기 이벤트의 번역을 가져오는 중 오류가 발생했습니다: __error__",
       "report": "보고",

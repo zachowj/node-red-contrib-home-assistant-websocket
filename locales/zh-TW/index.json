@@ -429,7 +429,6 @@
       "documentation": "__action__ 的說明文件"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "無法取得裝置的功能：__event__",
       "failedToFetchActions": "無法取得動作。",
       "eventTranslation": "取得裝置事件的翻譯時發生錯誤：__error__",
       "report": "回報",

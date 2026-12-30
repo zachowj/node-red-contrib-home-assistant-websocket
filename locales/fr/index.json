@@ -429,7 +429,6 @@
       "documentation": "Documentation de __action__"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "Échec de la récupération des capacités de l'appareil : __event__",
       "failedToFetchActions": "Échec de la récupération des actions.",
       "eventTranslation": "Erreur lors de la récupération de la traduction d'un événement d'appareil : __error__",
       "report": "Signaler",

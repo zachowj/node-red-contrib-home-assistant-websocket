@@ -429,7 +429,6 @@
       "documentation": "__action__ 的文档"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "无法获取设备的能力：__event__",
       "failedToFetchActions": "无法获取动作。",
       "eventTranslation": "获取设备事件的翻译出错：__error__",
       "report": "报告",

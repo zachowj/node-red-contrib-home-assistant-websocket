@@ -429,7 +429,6 @@
       "documentation": "__action__ のドキュメント"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "デバイスの機能を取得できませんでした: __event__",
       "failedToFetchActions": "アクションを取得できませんでした。",
       "eventTranslation": "デバイスイベントの翻訳の取得中にエラーが発生しました: __error__",
       "report": "レポート",

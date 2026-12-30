@@ -297,6 +297,18 @@ describe('ha-ws-device-form', () => {
         ]);
     });
 
+    it('tells of failed capabilities with no placeholder', async () => {
+        const fake = fakeSource();
+        vi.spyOn(fake.source, 'deviceCapabilities').mockRejectedValue(
+            new Error('gone'),
+        );
+        const { notified } = await mount();
+
+        expect(notified).toEqual([
+            'Error: Failed to fetch capabilities for device. gone',
+        ]);
+    });
+
     it('has no value after the fields of another event failed to load', async () => {
         const fake = fakeSource();
         const { el } = await mount();
