@@ -422,7 +422,8 @@
       "nothing": "Kein Schlüssel in „Daten“ lässt sich in ein Aktionsfeld übernehmen.",
       "notObject": "Nur ein einfaches Objekt mit Schlüsseln in Anführungszeichen, jeder einmal vorhanden, kann umgewandelt werden.",
       "parse": "„Daten“ ist kein gültiges JSON, zum Beispiel wegen einer Vorlage außerhalb von Anführungszeichen.",
-      "parseJsonata": "„Daten“ ist kein gültiger JSONata-Ausdruck."
+      "parseJsonata": "„Daten“ ist kein gültiger JSONata-Ausdruck.",
+      "template": "Ein Schlüssel in „Daten“ enthält eine Mustache-Vorlage, die sich nicht in ein Aktionsfeld übernehmen lässt."
     },
     "actionForm": {
       "documentation": "Dokumentation zu __action__"
@@ -435,7 +436,15 @@
       "unknownFieldType": "Unbekannter Feldtyp: __type__",
       "noActions": "Keine Aktionen",
       "noTriggers": "Keine Auslöser",
-      "unknown": "unbekannt"
+      "unknown": "unbekannt",
+      "failedToFetchTriggers": "Auslöser konnten nicht abgerufen werden.",
+      "chooseDevice": "Gerät wählen"
+    },
+    "webhookId": {
+      "copy": "Webhook-URL kopieren",
+      "copied": "In die Zwischenablage kopiert",
+      "copyFailed": "Kopieren in die Zwischenablage nicht möglich",
+      "regenerate": "Neue ID erzeugen"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "Fehler beim Abmelden der Entität. Fehlermeldung: __error__",
       "updating_entity": "Fehler beim Aktualisieren der Entität. Fehlermeldung: __error__",
       "updating_entity_failed": "Fehler beim Aktualisieren der Entität. __error__",
-      "user_not_admin": "Der Benutzer benötigt Administratorrechte in Home Assistant"
+      "user_not_admin": "Der Benutzer benötigt Administratorrechte in Home Assistant",
+      "companion_version_unsupported": "Die benutzerdefinierte Node-RED-Integration ab Version __min_version__ ist erforderlich (verbunden: __version__). Aktualisieren Sie die Integration."
     },
     "route_error": {
       "change_context_store": "Kontextspeicher konnte nicht geändert werden",
@@ -610,7 +620,8 @@
       "no_data": "Noch keine Daten von Home Assistant: Serverkonfiguration übernehmen oder Verbindung prüfen",
       "notifications": {
         "attention": "Achtung"
-      }
+      },
+      "no_data_locked": "Noch keine Daten von Home Assistant. Die Felder unten sind daher gesperrt, um ihre gespeicherten Werte zu schützen. Übernehmen Sie die Serverkonfiguration oder prüfen Sie die Verbindung."
     },
     "conditions": {
       "fail": "Bedingungen nicht erfüllt",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "Ungültige Konfiguration für Geräteauslöser",
-      "invalid_device_type": "Ungültiger Gerätetyp: __type__"
+      "invalid_device_type": "Ungültiger Gerätetyp: __type__",
+      "field_no_value": "Feld __field__: __source__ __value__ hat keinen Wert",
+      "field_not_boolean": "Feld __field__: __value__ ist weder true noch false",
+      "field_not_duration": "Feld __field__: __value__ ist keine Dauer",
+      "field_not_number": "Feld __field__: __value__ ist keine Zahl",
+      "field_not_option": "Feld __field__: __value__ ist keine Option",
+      "field_not_text": "Feld __field__: __value__ ist kein Text",
+      "field_read_failed": "Feld __field__ konnte nicht gelesen werden: __error__"
     },
     "label": {
       "action": "Aktion",
