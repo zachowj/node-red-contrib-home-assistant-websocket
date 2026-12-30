@@ -18,9 +18,7 @@ import {
 import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI, {
-    ClientState,
-} from '../../../../src/homeAssistant/Websocket';
+import { ClientState } from '../../../../src/homeAssistant/Websocket';
 import { DeviceNode, DeviceNodeProperties } from '../../../../src/nodes/device';
 import { DeviceType } from '../../../../src/nodes/device/const';
 import DeviceActionController from '../../../../src/nodes/device/DeviceActionController';
@@ -30,6 +28,7 @@ import {
     HassDeviceCapability,
 } from '../../../../src/types/home-assistant';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 function createDeviceNode(
     deviceType: DeviceType,
@@ -62,7 +61,7 @@ function createDeviceNode(
 }
 
 function createHomeAssistant() {
-    const websocket = mock<WebsocketAPI>();
+    const websocket = fakeWebsocket();
     websocket.integrationVersion = '5.1.0';
     websocket.connectionState = ClientState.Connected;
     const homeAssistant = new HomeAssistant({

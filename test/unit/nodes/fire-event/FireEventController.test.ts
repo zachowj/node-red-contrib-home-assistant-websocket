@@ -9,7 +9,6 @@ import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     FireEventNode,
     inputs,
@@ -17,6 +16,7 @@ import {
 } from '../../../../src/nodes/fire-event';
 import FireEventController from '../../../../src/nodes/fire-event/FireEventController';
 import { NodeMessage } from '../../../../src/types/nodes';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 import {
     FakeOutputNode,
     setupOutputPropertiesRed,
@@ -35,7 +35,7 @@ function createFireEvent(
         dataType: TypedInputTypes.JSON,
         ...config,
     });
-    const websocket = mock<WebsocketAPI>({ isConnected: connected });
+    const websocket = fakeWebsocket({ isConnected: connected });
     websocket.send.mockResolvedValue(undefined as never);
     websocket.getState.mockImplementation((entityId: string) =>
         entityId === 'sensor.room'

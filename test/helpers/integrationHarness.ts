@@ -23,10 +23,11 @@ import { EntityType, NO_VERSION } from '../../src/const';
 import { setRED } from '../../src/globals';
 import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../src/homeAssistant/Http';
-import WebsocketAPI, { ClientEvent } from '../../src/homeAssistant/Websocket';
+import { ClientEvent } from '../../src/homeAssistant/Websocket';
 import { DeviceConfigNode } from '../../src/nodes/device-config';
 import { EntityConfigNode } from '../../src/nodes/entity-config';
 import { BaseNode, NodeDone } from '../../src/types/nodes';
+import { fakeWebsocket } from './fakeWebsocket';
 
 const VERSION = '5.2.1';
 
@@ -100,9 +101,8 @@ export function createSetup(kind: Kind) {
         },
     }) as unknown as EntityConfigNode;
 
-    const websocket = mock<WebsocketAPI>();
+    const websocket = fakeWebsocket();
     websocket.integrationVersion = VERSION;
-    websocket.integrationFeatures = [];
     // One for each registration sent, in order
     const replies: PromiseWithResolvers<any>[] = [];
     const pendingReply = () => {

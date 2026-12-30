@@ -19,12 +19,11 @@ import { setRED } from '../../../../src/globals';
 import { HaEvent } from '../../../../src/homeAssistant';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI, {
-    ClientEvent,
-} from '../../../../src/homeAssistant/Websocket';
+import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import { DeviceConfigNode } from '../../../../src/nodes/device-config';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
 import { NodeDone } from '../../../../src/types/nodes';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 import { translateKey } from '../../../helpers/translate';
 
 type CloseHandler = (removed: boolean, done: NodeDone) => Promise<void>;
@@ -69,8 +68,7 @@ function createSetup({
         } as DeviceConfigNode['config'];
     }
 
-    const websocket = mock<WebsocketAPI>();
-    websocket.integrationFeatures = [];
+    const websocket = fakeWebsocket();
     websocket.integrationVersion = integrationVersion;
     const clientEvents = new EventEmitter();
     const homeAssistant = new HomeAssistant({

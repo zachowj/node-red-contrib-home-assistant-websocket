@@ -4,10 +4,9 @@
 import { EventEmitter } from 'events';
 import { createRequire } from 'module';
 import { describe, expect, it } from 'vitest';
-import { mock } from 'vitest-mock-extended';
 
 import FrontendResources from '../../../src/homeAssistant/FrontendResources';
-import WebsocketAPI from '../../../src/homeAssistant/Websocket';
+import { fakeWebsocket } from '../../helpers/fakeWebsocket';
 
 const require = createRequire(import.meta.url);
 const mdiPath = require.resolve('@mdi/js');
@@ -15,7 +14,7 @@ const isMdiLoaded = () => mdiPath in require.cache;
 
 describe('FrontendResources @mdi/js loading', () => {
     it('loads @mdi/js on the first icons request only', async () => {
-        const websocket = mock<WebsocketAPI>();
+        const websocket = fakeWebsocket();
         Object.defineProperty(websocket, 'isConnected', { get: () => true });
         websocket.send.mockResolvedValue({
             resources: { light: { _: { default: 'mdi:lightbulb' } } },

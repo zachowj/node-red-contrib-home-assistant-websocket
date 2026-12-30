@@ -228,6 +228,21 @@ export default defineConfig([
             ],
         },
     },
+    {
+        files: ['test/**/*.ts'],
+        ignores: ['test/helpers/fakeWebsocket.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        'CallExpression[callee.name="mock"] > TSTypeParameterInstantiation > TSTypeReference[typeName.name="WebsocketAPI"]',
+                    message:
+                        'Use fakeWebsocket() from test/helpers/fakeWebsocket, which sets the values a mock leaves unusable.',
+                },
+            ],
+        },
+    },
     // Editor text comes from the locale files. The package has its own block,
     // and test/unit/hardcoded-text/ checks the node HTML
     hardcodedText(),

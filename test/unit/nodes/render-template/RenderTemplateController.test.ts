@@ -10,7 +10,6 @@ import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     inputs,
     inputSchema,
@@ -20,6 +19,7 @@ import {
 import RenderTemplateController from '../../../../src/nodes/render-template/RenderTemplateController';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { sendInput } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -46,7 +46,7 @@ function setup(config: Partial<RenderTemplateNodeProperties> = {}) {
         debug: vi.fn(),
     }) as unknown as RenderTemplateNode;
 
-    const websocket = mock<WebsocketAPI>({ isConnected: true });
+    const websocket = fakeWebsocket({ isConnected: true });
     const http = mock<HttpAPI>();
     http.renderTemplate.mockResolvedValue('above_horizon');
     const homeAssistant = new HomeAssistant({

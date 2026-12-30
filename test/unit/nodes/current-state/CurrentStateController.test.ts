@@ -14,7 +14,6 @@ import Status from '../../../../src/common/status/Status';
 import { TimeUnit, TypedInputTypes } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     CurrentStateNode,
     CurrentStateNodeProperties,
@@ -25,6 +24,7 @@ import CurrentStateController from '../../../../src/nodes/current-state/CurrentS
 import { NodeMessage } from '../../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { entity, sendInput } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -97,7 +97,7 @@ function setup(config: Partial<CurrentStateNodeProperties> = {}) {
             CHANGED,
         ),
     };
-    const websocket = mock<WebsocketAPI>({ isConnected: true });
+    const websocket = fakeWebsocket({ isConnected: true });
     websocket.getState.mockImplementation(
         (entityId) => (states[entityId!] ?? null) as never,
     );

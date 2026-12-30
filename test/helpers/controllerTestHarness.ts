@@ -32,6 +32,7 @@ import {
     NodeSend,
     ServerNodeConfig,
 } from '../../src/types/nodes';
+import { fakeWebsocket } from './fakeWebsocket';
 
 type NodeKind = 'sensor' | 'binary_sensor';
 
@@ -225,8 +226,7 @@ export function createControllerHarness({
         ...configOverrides,
     };
 
-    const websocket = mock<WebsocketAPI>();
-    websocket.integrationFeatures = [];
+    const websocket = fakeWebsocket();
     websocket.send.mockResolvedValue(undefined as never);
     websocket.connectionState = ClientState.Connected;
     websocket.integrationVersion = integrationVersion;

@@ -24,7 +24,7 @@ import { RED } from '../../../../src/globals';
 import { HaEvent } from '../../../../src/homeAssistant';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI, {
+import {
     ClientEvent,
     ClientState,
 } from '../../../../src/homeAssistant/Websocket';
@@ -36,6 +36,7 @@ import { startListeners } from '../../../../src/nodes/poll-state/events';
 import PollStateController from '../../../../src/nodes/poll-state/PollStateController';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { entity, fakeExposedNode } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -116,7 +117,7 @@ function setup(
         [ENTITY_ID]: entity(ENTITY_ID, 'on'),
         [INTERVAL_ENTITY_ID]: entity(INTERVAL_ENTITY_ID, '30'),
     };
-    const websocket = mock<WebsocketAPI>({
+    const websocket = fakeWebsocket({
         connectionState: ClientState.Connected,
         isHomeAssistantRunning: running,
     });
