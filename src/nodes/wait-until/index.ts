@@ -1,17 +1,16 @@
 import Joi from 'joi';
 
+import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ClientEvents from '../../common/events/ClientEvents';
-import ComparatorService from '../../common/services/ComparatorService';
 import InputService, {
     DataSource,
     ParsedMessage,
 } from '../../common/services/InputService';
 import Status from '../../common/status/Status';
-import TransformState from '../../common/TransformState';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
-import { ComparatorType, TimeUnit, TypedInputTypes } from '../../const';
+import { TimeUnit, TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
 import { migrate } from '../../helpers/migrate';
 import { getServerConfigNode } from '../../helpers/node';
@@ -25,10 +24,7 @@ import WaitUntilController from './WaitUntilController';
 
 export interface WaitUntilProperties {
     entities: WatchedEntitiesConfig;
-    property: string;
-    comparator: ComparatorType;
-    value: string;
-    valueType: TypedInputTypes;
+    conditions: ConditionGroup;
     timeout: string;
     timeoutType: TypedInputTypes.Number | TypedInputTypes.JSONata;
     timeoutUnits: TimeUnit;
@@ -56,21 +52,22 @@ const inputs = {
         messageProp: 'payload.entities',
         configProp: 'entities',
     },
+    // replaced by `conditions` in 1.0, read so that the schema can reject them
     property: {
         messageProp: 'payload.property',
-        configProp: 'property',
     },
     comparator: {
         messageProp: 'payload.comparator',
-        configProp: 'comparator',
     },
     value: {
         messageProp: 'payload.value',
-        configProp: 'value',
     },
     valueType: {
         messageProp: 'payload.valueType',
-        configProp: 'valueType',
+    },
+    conditions: {
+        messageProp: 'payload.conditions',
+        configProp: 'conditions',
     },
     timeout: {
         messageProp: 'payload.timeout',
@@ -129,10 +126,18 @@ const removedInput = Joi.forbidden().messages({
     'any.unknown': 'ha-wait-until.error.entity_id_removed',
 });
 
+const removedComparison = Joi.forbidden().messages({
+    'any.unknown': 'ha-wait-until.error.comparison_removed',
+});
+
 export const defaultInputSchema = Joi.object({
     // first, as only the first error is reported
     entityId: removedInput,
     entityIdFilterType: removedInput,
+    property: removedComparison,
+    comparator: removedComparison,
+    value: removedComparison,
+    valueType: removedComparison,
     entities: Joi.object({
         entity: entriesSchema,
         substring: entriesSchema,
@@ -152,10 +157,6 @@ export const defaultInputSchema = Joi.object({
             }
         })
         .message('ha-wait-until.error.no_entities_provided'),
-    property: Joi.string(),
-    comparator: Joi.string().valid(...Object.values(ComparatorType)),
-    value: Joi.alternatives().try(Joi.string(), Joi.number()),
-    valueType: Joi.string(),
     timeout: Joi.alternatives()
         .try(Joi.string(), Joi.number())
         .allow('')
@@ -192,20 +193,10 @@ export default function waitUntilNode(
         inputService.disableInputOverrides();
     }
     const controllerDeps = createControllerDependencies(this, homeAssistant);
-    const transformState = new TransformState(
-        serverConfigNode.config.ha_boolean,
-    );
-    const comparatorService = new ComparatorService({
-        nodeRedContextService: controllerDeps.nodeRedContextService,
-        homeAssistant,
-        jsonataService: controllerDeps.jsonataService,
-        transformState,
-    });
-
     // eslint-disable-next-line no-new
     new WaitUntilController({
-        comparatorService,
         clientEvents,
+        haBooleans: serverConfigNode.config.ha_boolean,
         inputService,
         node: this,
         status,

@@ -87,7 +87,7 @@ const BUILT_AT_RUN_TIME = [
     /^editor-components\.actionConvert\.(?!button$)/,
     /^editor-components\.deviceForm\.failedToFetch/,
     /^editor-components\.entityConfigForm\./,
-    /^server-state-changed\.label\.condition\.state_option\./,
+    /^home-assistant\.conditions\.state_option\./,
     /^trigger-state\.issue\./,
 ];
 

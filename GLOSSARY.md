@@ -17,7 +17,7 @@ The comparison a condition applies between an actual value and its values, such 
 _Avoid_: logic, comparator type, comparison
 
 **Triggering entity**:
-The entity whose state change started the current event. A condition can test its current or its previous state.
+The entity whose state change started the current event. A condition can test its current or its previous state. On wait until it is the watched entity being checked, which hasn't changed when the current state is checked, and only its current state can be tested.
 _Avoid_: this entity, trigger entity
 
 **Cast**:

@@ -1,22 +1,19 @@
 {
   "ha-wait-until": {
     "error": {
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value and msg.payload.valueType are no longer supported. Use msg.payload.conditions instead.",
+      "invalid_conditions": "Invalid value for __path__",
       "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id and msg.payload.entityIdFilterType are no longer supported. Use msg.payload.entities instead, for example \"light.kitchen\".",
       "entity_not_found": "Entity (__entityId__) could not be found",
       "no_entities_provided": "At least one entity must be provided",
       "invalid_timeout": "Invalid value for timeout: __timeout__"
     },
     "label": {
-      "check_current_state": "Check against current state",
-      "wait_until": "Wait until"
+      "check_current_state": "Check against current state"
     },
     "node": {
       "name": "wait until",
       "output_timed_out": "timed out"
-    },
-    "placeholder": {
-      "property": "property",
-      "value": "value"
     },
     "status": {
       "reset": "reset",

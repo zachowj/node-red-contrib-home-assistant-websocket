@@ -4,6 +4,18 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 isMigrationArray(migrations);
 
+const leaf = (
+    operator: string,
+    values: { value: string; valueType: string }[],
+    property = 'state',
+) => ({
+    condition: 'trigger_entity',
+    state: 'new',
+    property,
+    operator,
+    values,
+});
+
 const VERSION_UNDEFINED = {
     id: 'node.id',
     type: 'ha-wait-until',
@@ -57,6 +69,19 @@ const VERSION_3 = {
     entityId: undefined,
     entityIdFilterType: undefined,
 } as const;
+
+const VERSION_4 = {
+    ...VERSION_3,
+    version: 4,
+    conditions: {
+        condition: 'and',
+        conditions: [leaf('is', [{ value: 'on', valueType: 'str' }])],
+    },
+    property: undefined,
+    comparator: undefined,
+    value: undefined,
+    valueType: undefined,
+};
 
 describe('Migrations - Wait Until Node', function () {
     describe('Version 0', function () {
@@ -177,8 +202,107 @@ describe('Migrations - Wait Until Node', function () {
         });
     });
 
+    describe('Version 4', function () {
+        const up = (comparison: Record<string, unknown>) =>
+            migrations
+                .find((m) => m.version === 4)
+                ?.up({ ...VERSION_3, property: 'state', ...comparison })
+                .conditions;
+        const root = (...conditions: unknown[]) => ({
+            condition: 'and',
+            conditions,
+        });
+        const str = (value: string) => ({ value, valueType: 'str' });
+        const num = (value: string) => ({ value, valueType: 'num' });
+
+        it('should update version 3 to version 4', function () {
+            const migrate = migrations.find((m) => m.version === 4);
+            expect(migrate?.up(VERSION_3)).toEqual(VERSION_4);
+        });
+
+        it.each([
+            ['is', str('on'), leaf('is', [str('on')])],
+            ['is_not', str('on'), leaf('is_not', [str('on')])],
+            ['lt', num('5'), leaf('lt', [num('5')])],
+            ['lte', num('5'), leaf('lte', [num('5')])],
+            ['gt', num('5'), leaf('gt', [num('5')])],
+            ['gte', num('5'), leaf('gte', [num('5')])],
+            ['includes', str('on, off'), leaf('in', [str('on'), str('off')])],
+            [
+                'does_not_include',
+                str('on, off'),
+                leaf('not_in', [str('on'), str('off')]),
+            ],
+        ])(
+            'should convert the %s comparator',
+            function (comparator, { value, valueType }, expected) {
+                expect(up({ comparator, value, valueType })).toEqual(
+                    root(expected),
+                );
+            },
+        );
+
+        it.each([
+            ['is', 're', leaf('regex', [str('^on')])],
+            [
+                'is_not',
+                're',
+                { condition: 'not', conditions: [leaf('regex', [str('^on')])] },
+            ],
+            ['is', 'habool', leaf('is_true', [])],
+            ['is_not', 'habool', leaf('is_false', [])],
+        ])(
+            'should convert %s with the %s value type',
+            function (comparator, valueType, expected) {
+                expect(up({ comparator, value: '^on', valueType })).toEqual(
+                    root(expected),
+                );
+            },
+        );
+
+        it('should keep the property that was compared', function () {
+            expect(
+                up({
+                    property: 'attributes.temperature',
+                    comparator: 'gt',
+                    value: '21',
+                    valueType: 'num',
+                }),
+            ).toEqual(root(leaf('gt', [num('21')], 'attributes.temperature')));
+        });
+
+        it('should convert a jsonata comparator', function () {
+            expect(
+                up({
+                    comparator: 'jsonata',
+                    value: '$entity().state = "on"',
+                    valueType: 'jsonata',
+                }),
+            ).toEqual(
+                root({
+                    condition: 'jsonata',
+                    expression: '$entity().state = "on"',
+                }),
+            );
+        });
+
+        // A blank expression always passed
+        it('should give no conditions for a blank jsonata expression', function () {
+            expect(
+                up({ comparator: 'jsonata', value: '', valueType: 'jsonata' }),
+            ).toEqual(root());
+        });
+
+        // A blank value was compared too
+        it('should keep a comparison with a blank value', function () {
+            expect(
+                up({ comparator: 'is', value: '', valueType: 'str' }),
+            ).toEqual(root(leaf('is', [str('')])));
+        });
+    });
+
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_3);
+        expect(migratedSchema).toEqual(VERSION_4);
     });
 });

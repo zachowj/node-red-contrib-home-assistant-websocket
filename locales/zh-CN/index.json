@@ -534,12 +534,6 @@
       "server": "服务器",
       "show_debug": "显示调试信息",
       "state": "状态",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "目标",
       "timeout": "超时",
       "type": "类型"
@@ -626,7 +620,12 @@
       "fail": "条件不满足",
       "label": "条件",
       "node_entity": "节点实体",
-      "pass": "条件满足"
+      "pass": "条件满足",
+      "state_option": {
+        "new": "当前",
+        "old": "先前"
+      },
+      "triggering_entity": "触发实体"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "'for' 的配置值无效：\"__for__\"（类型：__type__）"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "触发实体",
-        "state_option": {
-          "new": "当前",
-          "old": "先前"
-        }
-      },
       "ignore_current_state_unavailable": "当前状态不可用",
       "ignore_current_state_unknown": "目前状态未知",
       "ignore_prev_state_null": "之前的状态不存在",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "无效的超时值：__timeout__"
     },
     "label": {
-      "check_current_state": "检查当前状态",
-      "wait_until": "等到"
+      "check_current_state": "检查当前状态"
     },
     "node": {
       "name": "等待直到",
       "output_timed_out": "超时"
-    },
-    "placeholder": {
-      "property": "属性",
-      "value": "值"
     },
     "status": {
       "reset": "重置",

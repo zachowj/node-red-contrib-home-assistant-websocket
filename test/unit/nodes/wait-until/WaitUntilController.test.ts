@@ -3,13 +3,14 @@ import { NodeAPI, NodeContext } from 'node-red';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock, mockDeep } from 'vitest-mock-extended';
 
+import { evaluateConditions } from '../../../../src/common/conditions/evaluateConditions';
+import type { ConditionGroup } from '../../../../src/common/conditions/types';
 import { IdSelectorType } from '../../../../src/common/const';
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
 import { InputProperties } from '../../../../src/common/controllers/InputOutputController';
 import InputError from '../../../../src/common/errors/InputError';
 import { inputErrorHandler } from '../../../../src/common/errors/inputErrorHandler';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
-import ComparatorService from '../../../../src/common/services/ComparatorService';
 import {
     DataSource,
     ParsedMessage,
@@ -17,11 +18,7 @@ import {
 import JSONataService from '../../../../src/common/services/JSONataService';
 import TypedInputService from '../../../../src/common/services/TypedInputService';
 import Status from '../../../../src/common/status/Status';
-import {
-    ComparatorType,
-    TimeUnit,
-    TypedInputTypes,
-} from '../../../../src/const';
+import { TimeUnit, TypedInputTypes } from '../../../../src/const';
 import { RED, setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import {
@@ -29,6 +26,10 @@ import {
     WaitUntilNodeProperties,
 } from '../../../../src/nodes/wait-until';
 import WaitUntilController from '../../../../src/nodes/wait-until/WaitUntilController';
+
+vi.mock('../../../../src/common/conditions/evaluateConditions', () => ({
+    evaluateConditions: vi.fn(),
+}));
 
 class TestNode extends EventEmitter {
     config: WaitUntilNodeProperties;
@@ -45,33 +46,40 @@ class TestNode extends EventEmitter {
     }
 }
 
-function createTestContext(
-    comparatorService = mock<ComparatorService>(),
-    {
-        jsonataService,
-        outputProperties = [],
-        typedInputService,
-    }: {
-        jsonataService?: JSONataService;
-        outputProperties?: WaitUntilNodeProperties['outputProperties'];
-        typedInputService?: TypedInputService;
-    } = {},
-) {
+const offCondition = (): ConditionGroup => ({
+    condition: 'and',
+    conditions: [
+        {
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'state',
+            operator: 'is',
+            values: [{ value: 'off', valueType: 'str' }],
+        },
+    ],
+});
+
+function createTestContext({
+    jsonataService,
+    outputProperties = [],
+    typedInputService,
+}: {
+    jsonataService?: JSONataService;
+    outputProperties?: WaitUntilNodeProperties['outputProperties'];
+    typedInputService?: TypedInputService;
+} = {}) {
     const node = new TestNode({
         id: 'wait-until',
         type: 'ha-wait-until',
         name: 'Wait until',
         z: 'flow',
-        version: 3,
+        version: 4,
         entities: {
             [IdSelectorType.Entity]: ['{{ payload.entity_id }}'],
             [IdSelectorType.Substring]: [],
             [IdSelectorType.Regex]: [],
         },
-        property: 'state',
-        comparator: ComparatorType.Is,
-        value: 'off',
-        valueType: TypedInputTypes.String,
+        conditions: offCondition(),
         timeout: '0',
         timeoutType: TypedInputTypes.Number,
         timeoutUnits: TimeUnit.Seconds,
@@ -91,8 +99,9 @@ function createTestContext(
         node: node as unknown as WaitUntilNode,
         status,
         inputService: mock(),
-        comparatorService,
         clientEvents,
+        haBooleans: [],
+        homeAssistant,
         ...createControllerDependencies(
             node as unknown as WaitUntilNode,
             homeAssistant,
@@ -111,24 +120,9 @@ function createTestContext(
             value: node.config.entities,
             source: DataSource.Config,
         },
-        property: {
-            key: 'property',
-            value: 'state',
-            source: DataSource.Config,
-        },
-        comparator: {
-            key: 'comparator',
-            value: ComparatorType.Is,
-            source: DataSource.Config,
-        },
-        value: {
-            key: 'value',
-            value: 'off',
-            source: DataSource.Config,
-        },
-        valueType: {
-            key: 'valueType',
-            value: TypedInputTypes.String,
+        conditions: {
+            key: 'conditions',
+            value: node.config.conditions,
             source: DataSource.Config,
         },
         timeout: {
@@ -229,9 +223,8 @@ async function startWaitWithPendingOutput() {
             () => new Promise((resolve) => (finishOutput = resolve)),
         )
         .mockResolvedValue('on');
-    const comparatorService = mock<ComparatorService>();
-    comparatorService.getComparatorResult.mockResolvedValue(true);
-    const context = createTestContext(comparatorService, {
+    vi.mocked(evaluateConditions).mockResolvedValue(true);
+    const context = createTestContext({
         outputProperties: [
             {
                 property: 'result',
@@ -305,6 +298,11 @@ beforeEach(() => {
 });
 
 describe('WaitUntilController', () => {
+    // Nothing matches unless a test says otherwise
+    beforeEach(() => {
+        vi.mocked(evaluateConditions).mockReset().mockResolvedValue(false);
+    });
+
     afterEach(() => {
         vi.useRealTimers();
     });
@@ -335,12 +333,10 @@ describe('WaitUntilController', () => {
 
     it('sends only once when matching events overlap', async () => {
         const comparisonResolvers: ((result: boolean) => void)[] = [];
-        const comparatorService = mock<ComparatorService>();
-        comparatorService.getComparatorResult.mockImplementation(
+        vi.mocked(evaluateConditions).mockImplementation(
             () => new Promise((resolve) => comparisonResolvers.push(resolve)),
         );
-        const { clientEvents, onInput, parsedMessage } =
-            createTestContext(comparatorService);
+        const { clientEvents, onInput, parsedMessage } = createTestContext();
         const send = vi.fn();
         const done = vi.fn();
 
@@ -398,10 +394,9 @@ describe('WaitUntilController', () => {
     });
 
     it('compares a removed entity as having no state', async () => {
-        const comparatorService = mock<ComparatorService>();
-        comparatorService.getComparatorResult.mockResolvedValue(false);
-        const { clientEvents, onInput, parsedMessage } =
-            createTestContext(comparatorService);
+        vi.mocked(evaluateConditions).mockResolvedValue(false);
+        const { clientEvents, node, onInput, parsedMessage } =
+            createTestContext();
 
         await onInput({
             message: { payload: { entity_id: 'light.kitchen' } },
@@ -413,11 +408,8 @@ describe('WaitUntilController', () => {
             event: { entity_id: 'light.kitchen', new_state: null },
         });
 
-        expect(comparatorService.getComparatorResult).toHaveBeenCalledWith(
-            ComparatorType.Is,
-            'off',
-            undefined,
-            TypedInputTypes.String,
+        expect(vi.mocked(evaluateConditions)).toHaveBeenCalledWith(
+            node.config.conditions,
             expect.objectContaining({ entity: undefined }),
         );
     });
@@ -539,9 +531,8 @@ describe('WaitUntilController', () => {
             const error = new Error('output failed');
             const typedInputService = mock<TypedInputService>();
             typedInputService.getValue.mockRejectedValue(error);
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockResolvedValue(true);
-            const context = createTestContext(comparatorService, {
+            vi.mocked(evaluateConditions).mockResolvedValue(true);
+            const context = createTestContext({
                 outputProperties: [
                     {
                         property: 'result',
@@ -638,9 +629,8 @@ describe('WaitUntilController', () => {
         });
 
         async function startWait() {
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockResolvedValue(true);
-            const context = createTestContext(comparatorService, {
+            vi.mocked(evaluateConditions).mockResolvedValue(true);
+            const context = createTestContext({
                 outputProperties: [
                     {
                         property: 'timedOut',
@@ -708,10 +698,9 @@ describe('WaitUntilController', () => {
             async (_, setupEvaluate) => {
                 const jsonataService = mock<JSONataService>();
                 setupEvaluate(jsonataService.evaluate);
-                const { node, onInput, parsedMessage } = createTestContext(
-                    mock<ComparatorService>(),
-                    { jsonataService },
-                );
+                const { node, onInput, parsedMessage } = createTestContext({
+                    jsonataService,
+                });
                 const firstMessage = {
                     payload: { entity_id: 'light.kitchen' },
                 };
@@ -748,13 +737,12 @@ describe('WaitUntilController', () => {
 
         it('ignores a comparison that was started for the previous input', async () => {
             const comparisonResolvers: ((result: boolean) => void)[] = [];
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockImplementation(
+            vi.mocked(evaluateConditions).mockImplementation(
                 () =>
                     new Promise((resolve) => comparisonResolvers.push(resolve)),
             );
             const { clientEvents, onInput, parsedMessage } =
-                createTestContext(comparatorService);
+                createTestContext();
             const firstSend = vi.fn();
             const firstDone = vi.fn();
             await onInput({
@@ -839,9 +827,8 @@ describe('WaitUntilController', () => {
         });
 
         it('sends nothing when a missing entity appears later and matches', async () => {
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockResolvedValue(true);
-            const context = createTestContext(comparatorService);
+            vi.mocked(evaluateConditions).mockResolvedValue(true);
+            const context = createTestContext();
             vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
                 undefined,
             );
@@ -885,9 +872,8 @@ describe('WaitUntilController', () => {
         ])(
             'keeps the previous wait able to $outcome when the entity is missing',
             async ({ outcome, finish }) => {
-                const comparatorService = mock<ComparatorService>();
-                comparatorService.getComparatorResult.mockResolvedValue(true);
-                const context = createTestContext(comparatorService);
+                vi.mocked(evaluateConditions).mockResolvedValue(true);
+                const context = createTestContext();
                 const firstMessage = {
                     payload: { entity_id: 'light.kitchen' },
                 };
@@ -925,11 +911,10 @@ describe('WaitUntilController', () => {
 
         it('ends once with the comparison error when the current state comparison throws', async () => {
             const error = new Error('comparison failed');
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult
+            vi.mocked(evaluateConditions)
                 .mockRejectedValueOnce(error)
                 .mockResolvedValue(true);
-            const context = createTestContext(comparatorService);
+            const context = createTestContext();
             vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
                 currentState,
             );
@@ -948,23 +933,20 @@ describe('WaitUntilController', () => {
             await getStateChangeHandler(context.clientEvents)(matchingEvent);
             await vi.advanceTimersByTimeAsync(1000);
 
-            expect(
-                comparatorService.getComparatorResult,
-            ).toHaveBeenCalledOnce();
+            expect(vi.mocked(evaluateConditions)).toHaveBeenCalledOnce();
             expect(send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledOnce();
         });
 
         it('ignores a comparison error after a reset ended the wait', async () => {
             let rejectComparison: (e: unknown) => void = () => {};
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockImplementationOnce(
+            vi.mocked(evaluateConditions).mockImplementationOnce(
                 () =>
                     new Promise((_resolve, reject) => {
                         rejectComparison = reject;
                     }),
             );
-            const context = createTestContext(comparatorService);
+            const context = createTestContext();
             vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
                 currentState,
             );
@@ -977,9 +959,7 @@ describe('WaitUntilController', () => {
                 done,
             });
             await vi.waitFor(() =>
-                expect(
-                    comparatorService.getComparatorResult,
-                ).toHaveBeenCalledOnce(),
+                expect(vi.mocked(evaluateConditions)).toHaveBeenCalledOnce(),
             );
 
             const resetDone = vi.fn();
@@ -998,14 +978,13 @@ describe('WaitUntilController', () => {
 
         it('ignores a comparison error after a newer input replaced the wait', async () => {
             let rejectComparison: (e: unknown) => void = () => {};
-            const comparatorService = mock<ComparatorService>();
-            comparatorService.getComparatorResult.mockImplementationOnce(
+            vi.mocked(evaluateConditions).mockImplementationOnce(
                 () =>
                     new Promise((_resolve, reject) => {
                         rejectComparison = reject;
                     }),
             );
-            const context = createTestContext(comparatorService);
+            const context = createTestContext();
             vi.mocked(context.homeAssistant.websocket.getState).mockReturnValue(
                 currentState,
             );
@@ -1018,9 +997,7 @@ describe('WaitUntilController', () => {
                 done: firstDone,
             });
             await vi.waitFor(() =>
-                expect(
-                    comparatorService.getComparatorResult,
-                ).toHaveBeenCalledOnce(),
+                expect(vi.mocked(evaluateConditions)).toHaveBeenCalledOnce(),
             );
 
             const secondMessage = {

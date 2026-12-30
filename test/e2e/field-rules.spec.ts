@@ -10,16 +10,6 @@ import {
     test,
 } from './helpers/editor';
 
-/** The types the wait-until value offers. */
-const valueTypes = (editor: Page) =>
-    editor
-        .locator('#node-input-value')
-        .evaluate((el: any) =>
-            el.types.map((type: any) =>
-                typeof type === 'string' ? type : type.value,
-            ),
-        );
-
 /** Sets stored properties of a node before its tray opens. */
 const setStored = (editor: Page, id: string, props: Record<string, string>) =>
     editor.evaluate(
@@ -28,54 +18,6 @@ const setStored = (editor: Page, id: string, props: Record<string, string>) =>
         },
         { id, props },
     );
-
-test('wait-until: the comparator sets the value types and the property', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    await openNode(editor, 'wait-until-default');
-    const comparator = editor.locator('#node-input-comparator');
-    const property = editor
-        .locator('#node-input-property')
-        .getByRole('combobox');
-
-    const any = ['str', 'num', 'bool', 're', 'jsonata', 'msg', 'flow'];
-    const ordered = ['num', 'jsonata', 'msg', 'flow', 'global', 'entity'];
-    expect(await valueTypes(editor)).toEqual([...any, 'global', 'entity']);
-    await comparator.selectOption('lt');
-    expect(await valueTypes(editor)).toEqual(ordered);
-    await comparator.selectOption('includes');
-    expect(await valueTypes(editor)).toEqual([
-        'str',
-        'jsonata',
-        'msg',
-        'flow',
-        'global',
-    ]);
-    await expect(property).toBeEnabled();
-    await comparator.selectOption('jsonata');
-    expect(await valueTypes(editor)).toEqual(['jsonata']);
-    await expect(property).toBeDisabled();
-    await comparator.selectOption('is');
-    await expect(property).toBeEnabled();
-});
-
-test('wait-until: opens on a type its comparator no longer offers', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    const id = 'wait-until-default';
-    await setStored(editor, id, { comparator: 'gt' });
-    await openNode(editor, id);
-    await editor.locator('#node-input-comparator').selectOption('lt');
-    await done(editor);
-
-    expect(await exportNode(editor, id)).toMatchObject({
-        comparator: 'lt',
-        value: '20',
-        valueType: 'str',
-    });
-});
 
 test('events-all: saves a trimmed event type', async ({ editor }) => {
     await receiveData(editor);

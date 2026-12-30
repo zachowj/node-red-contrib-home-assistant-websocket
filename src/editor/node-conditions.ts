@@ -55,6 +55,35 @@ export function saveConditions(editorId: string): ConditionGroup {
 }
 
 /**
+ * A property of the state of the entity whose change is being tested, in one of
+ * the states the node offers. With one there is no control, only the stored
+ * value.
+ */
+export const triggeringEntityType = (
+    states: ('new' | 'old')[] = [CURRENT_STATE],
+): ConditionType => ({
+    value: 'trigger_entity',
+    label: i18n('home-assistant.conditions.triggering_entity'),
+    fields: [
+        {
+            type: 'select',
+            key: 'state',
+            label: i18n('home-assistant.common.state'),
+            options: states.map((value) => ({
+                value,
+                label: i18n(`home-assistant.conditions.state_option.${value}`),
+            })),
+        },
+        {
+            type: 'property',
+            label: i18n('editor-components.common.property'),
+            default: 'state',
+        },
+        { type: 'comparison', cast: true },
+    ],
+});
+
+/**
  * A property of the node entity's current state. It is stored as the events:
  * state node's triggering entity, so one can be pasted into the other.
  */

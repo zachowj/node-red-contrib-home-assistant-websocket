@@ -534,12 +534,6 @@
       "server": "Server",
       "show_debug": "Debug-Informationen anzeigen",
       "state": "Zustand",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Ziele",
       "timeout": "Zeitlimit",
       "type": "Typ"
@@ -626,7 +620,12 @@
       "fail": "Bedingungen nicht erfüllt",
       "label": "Bedingungen",
       "node_entity": "Entität des Nodes",
-      "pass": "Bedingungen erfüllt"
+      "pass": "Bedingungen erfüllt",
+      "state_option": {
+        "new": "aktuell",
+        "old": "vorherig"
+      },
+      "triggering_entity": "Auslösende Entität"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Ungültiger Konfigurationswert für 'for': \"__for__\" (Typ: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Auslösende Entität",
-        "state_option": {
-          "new": "aktuell",
-          "old": "vorherig"
-        }
-      },
       "ignore_current_state_unavailable": "Aktueller Zustand ist nicht verfügbar",
       "ignore_current_state_unknown": "Aktueller Zustand ist unbekannt",
       "ignore_prev_state_null": "Vorheriger Zustand existiert nicht",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Ungültiger Wert für das Zeitlimit: __timeout__"
     },
     "label": {
-      "check_current_state": "Gegen aktuellen Zustand prüfen",
-      "wait_until": "Warten bis"
+      "check_current_state": "Gegen aktuellen Zustand prüfen"
     },
     "node": {
       "name": "warten bis",
       "output_timed_out": "Zeit abgelaufen"
-    },
-    "placeholder": {
-      "property": "Eigenschaft",
-      "value": "Wert"
     },
     "status": {
       "reset": "zurückgesetzt",

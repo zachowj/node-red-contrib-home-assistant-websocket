@@ -534,12 +534,6 @@
       "server": "Servidor",
       "show_debug": "Mostrar información de depuración",
       "state": "Estado",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Objetivos",
       "timeout": "Tiempo límite",
       "type": "Tipo"
@@ -626,7 +620,12 @@
       "fail": "no cumple condiciones",
       "label": "Condiciones",
       "node_entity": "Entidad del nodo",
-      "pass": "cumple condiciones"
+      "pass": "cumple condiciones",
+      "state_option": {
+        "new": "actual",
+        "old": "anterior"
+      },
+      "triggering_entity": "Entidad desencadenante"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Valor de configuración no válido para 'for': \"__for__\" (tipo: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Entidad desencadenante",
-        "state_option": {
-          "new": "actual",
-          "old": "anterior"
-        }
-      },
       "ignore_current_state_unavailable": "El estado actual no está disponible",
       "ignore_current_state_unknown": "El estado actual es desconocido",
       "ignore_prev_state_null": "El estado anterior no existe",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Valor no válido para el tiempo límite: __timeout__"
     },
     "label": {
-      "check_current_state": "Comprobar con el estado actual",
-      "wait_until": "Esperar hasta"
+      "check_current_state": "Comprobar con el estado actual"
     },
     "node": {
       "name": "esperar hasta",
       "output_timed_out": "tiempo agotado"
-    },
-    "placeholder": {
-      "property": "propiedad",
-      "value": "valor"
     },
     "status": {
       "reset": "restablecido",

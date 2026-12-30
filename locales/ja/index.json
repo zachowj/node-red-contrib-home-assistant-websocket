@@ -534,12 +534,6 @@
       "server": "サーバー",
       "show_debug": "デバッグ情報を表示",
       "state": "状態",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "対象",
       "timeout": "タイムアウト",
       "type": "型"
@@ -626,7 +620,12 @@
       "fail": "条件不成立",
       "label": "条件",
       "node_entity": "ノードのエンティティ",
-      "pass": "条件成立"
+      "pass": "条件成立",
+      "state_option": {
+        "new": "現在",
+        "old": "以前"
+      },
+      "triggering_entity": "トリガーしたエンティティ"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "'for' の設定値が無効です: \"__for__\"（型: __type__）"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "トリガーしたエンティティ",
-        "state_option": {
-          "new": "現在",
-          "old": "以前"
-        }
-      },
       "ignore_current_state_unavailable": "現在の状態が利用不可",
       "ignore_current_state_unknown": "現在の状態が不明",
       "ignore_prev_state_null": "以前の状態が存在しない",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "タイムアウトの値が無効です: __timeout__"
     },
     "label": {
-      "check_current_state": "現在の状態も確認",
-      "wait_until": "待機条件"
+      "check_current_state": "現在の状態も確認"
     },
     "node": {
       "name": "待機",
       "output_timed_out": "タイムアウト"
-    },
-    "placeholder": {
-      "property": "プロパティ",
-      "value": "値"
     },
     "status": {
       "reset": "リセット",

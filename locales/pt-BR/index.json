@@ -534,12 +534,6 @@
       "server": "Servidor",
       "show_debug": "Mostrar informações de depuração",
       "state": "Estado",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Alvos",
       "timeout": "Tempo limite",
       "type": "Tipo"
@@ -626,7 +620,12 @@
       "fail": "condições não atendidas",
       "label": "Condições",
       "node_entity": "Entidade do nó",
-      "pass": "condições atendidas"
+      "pass": "condições atendidas",
+      "state_option": {
+        "new": "atual",
+        "old": "anterior"
+      },
+      "triggering_entity": "Entidade que disparou"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Valor de configuração inválido para 'for': \"__for__\" (tipo: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Entidade que disparou",
-        "state_option": {
-          "new": "atual",
-          "old": "anterior"
-        }
-      },
       "ignore_current_state_unavailable": "O estado atual está indisponível",
       "ignore_current_state_unknown": "O estado atual é desconhecido",
       "ignore_prev_state_null": "O estado anterior não existe",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Valor inválido para o tempo limite: __timeout__"
     },
     "label": {
-      "check_current_state": "Verificar o estado atual",
-      "wait_until": "Aguardar até"
+      "check_current_state": "Verificar o estado atual"
     },
     "node": {
       "name": "aguardar até",
       "output_timed_out": "tempo esgotado"
-    },
-    "placeholder": {
-      "property": "propriedade",
-      "value": "valor"
     },
     "status": {
       "reset": "redefinido",

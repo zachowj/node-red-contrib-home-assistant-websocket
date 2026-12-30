@@ -118,6 +118,30 @@ describe('wait-until node input', function () {
         },
     );
 
+    it.each([
+        ['property', 'state'],
+        ['comparator', 'is'],
+        ['value', 'on'],
+        ['valueType', 'str'],
+    ])(
+        'gives an error that names payload.conditions for payload.%s',
+        async function (key, value) {
+            createServer();
+            const node = buildNode(waitUntilNode, config());
+            const done = vi.fn();
+            node.emit('input', { payload: { [key]: value } }, vi.fn(), done);
+            await new Promise((resolve) => setImmediate(resolve));
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message: expect.stringContaining(
+                        'Use msg.payload.conditions instead',
+                    ),
+                }),
+            );
+        },
+    );
+
     it('waits for each entity in a list', async function () {
         const { entityListeners } = await waitFor({
             entities: ['light.kitchen', 'light.hall'],
@@ -276,10 +300,17 @@ describe('wait-until node watched entities', function () {
         const node = buildNode(
             waitUntilNode,
             config({
-                property: 'state',
-                comparator: 'is',
-                value: 'on',
-                valueType: 'str',
+                conditions: {
+                    condition: 'and',
+                    conditions: [
+                        {
+                            condition: 'trigger_entity',
+                            property: 'state',
+                            operator: 'is',
+                            values: [{ value: 'on', valueType: 'str' }],
+                        },
+                    ],
+                },
                 outputProperties: [
                     {
                         property: 'entity',
@@ -439,6 +470,137 @@ describe('wait-until node watched entities', function () {
             expect(send).toHaveBeenCalledExactlyOnceWith(timedOut(expected));
         },
     );
+
+    const stateIs = (state: string) => ({
+        condition: 'trigger_entity',
+        property: 'state',
+        operator: 'is',
+        values: [{ value: state, valueType: 'str' }],
+    });
+
+    it.each([
+        ['a tree', { condition: 'and', conditions: [stateIs('open')] }],
+        ['a single condition', stateIs('open')],
+        ['a list', [stateIs('open')]],
+    ])(
+        'replaces the saved conditions with %s',
+        async function (_name, conditions) {
+            const { change, input } = start({
+                entities: lists(['cover.door']),
+            });
+            const { send } = await input({ payload: { conditions } });
+
+            await change('cover.door', 'on');
+            expect(send).not.toHaveBeenCalled();
+
+            await change('cover.door', 'open');
+            expect(send).toHaveBeenCalledExactlyOnceWith(matched('cover.door'));
+        },
+    );
+
+    it('requires every condition of a list', async function () {
+        const { change, input } = start({ entities: lists(['cover.door']) });
+        const { send } = await input({
+            payload: { conditions: [stateIs('open'), stateIs('closed')] },
+        });
+
+        await change('cover.door', 'open');
+
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('checks the current state with the message conditions', async function () {
+        const { input } = start(
+            { entities: lists(['cover.door']), checkCurrentState: true },
+            { 'cover.door': 'open' },
+        );
+
+        const { send } = await input({
+            payload: { conditions: stateIs('open') },
+        });
+
+        expect(send).toHaveBeenCalledExactlyOnceWith(matched('cover.door'));
+    });
+
+    it('reads other entities for an entity condition', async function () {
+        const { change, input } = start(
+            { entities: lists(['cover.door']) },
+            { 'binary_sensor.window': 'off' },
+        );
+        const { send } = await input({
+            payload: {
+                conditions: {
+                    ...stateIs('off'),
+                    condition: 'entity',
+                    entity: 'binary_sensor.window',
+                },
+            },
+        });
+
+        await change('cover.door');
+
+        expect(send).toHaveBeenCalledExactlyOnceWith(matched('cover.door'));
+    });
+
+    it('compiles a JSONata expression from the message before waiting', async function () {
+        const previous = RED.util.prepareJSONataExpression;
+        const prepare = vi.fn(() => {
+            throw new Error('Syntax error');
+        });
+        RED.util.prepareJSONataExpression = prepare as never;
+        try {
+            const { input } = start({ entities: lists(['cover.door']) });
+
+            const { done } = await input({
+                payload: {
+                    conditions: { condition: 'jsonata', expression: 'bad(' },
+                },
+            });
+
+            expect(prepare).toHaveBeenCalledWith('bad(', expect.anything());
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message:
+                        'Invalid value for msg.payload.conditions.expression',
+                }),
+            );
+        } finally {
+            RED.util.prepareJSONataExpression = previous;
+        }
+    });
+
+    it('keeps the previous wait when the message conditions are invalid', async function () {
+        const { change, input } = start({ entities: lists(['cover.door']) });
+        const previous = await input();
+
+        const failed = await input({
+            payload: { conditions: { ...stateIs('on'), operator: 'nope' } },
+        });
+        await change('cover.door');
+
+        expect(failed.done).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                message: 'Invalid value for msg.payload.conditions.operator',
+            }),
+        );
+        expect(previous.send).toHaveBeenCalledExactlyOnceWith(
+            matched('cover.door'),
+        );
+    });
+
+    it('ignores message conditions when input overrides are blocked', async function () {
+        const { change, input } = start({
+            entities: lists(['cover.door']),
+            blockInputOverrides: true,
+        });
+        const { send } = await input({
+            payload: { conditions: stateIs('open'), comparator: 'is' },
+        });
+
+        await change('cover.door');
+
+        expect(send).toHaveBeenCalledExactlyOnceWith(matched('cover.door'));
+    });
 
     it('ignores a template that renders blank beside other entries', async function () {
         const { change, input } = start({
