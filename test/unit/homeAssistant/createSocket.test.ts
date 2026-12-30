@@ -144,9 +144,9 @@ describe('createSocket', function () {
         await expect(promise).rejects.toBe(ERR_INVALID_AUTH);
     });
 
-    it('should resolve on auth_ok and enable coalescing on new versions', async function () {
+    it('should resolve on auth_ok and enable coalescing', async function () {
         const { promise, socket } = await start();
-        msg(socket, { type: 'auth_ok', ha_version: '2022.9.0' });
+        msg(socket, { type: 'auth_ok', ha_version: '2026.4.0' });
         await expect(promise).resolves.toBe(socket);
         expect(socket.send).toHaveBeenCalledWith(
             JSON.stringify({
@@ -158,13 +158,6 @@ describe('createSocket', function () {
         expect(socket.listenerCount('message')).toBe(0);
         await vi.advanceTimersByTimeAsync(60000);
         expect(socket.terminate).not.toHaveBeenCalled();
-    });
-
-    it('should not enable coalescing on old versions', async function () {
-        const { promise, socket } = await start();
-        msg(socket, { type: 'auth_ok', ha_version: '2022.8.9' });
-        await promise;
-        expect(socket.send).not.toHaveBeenCalled();
     });
 
     it('should terminate when auth_ok does not arrive in time', async function () {

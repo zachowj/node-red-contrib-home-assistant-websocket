@@ -115,16 +115,14 @@ export default function createSocket({
                     socket.off('close', onClose);
                     socket.off('error', onError);
                     socket.haVersion = message.ha_version;
-                    // enable coalesce messages if supported
-                    if (atLeastHaVersion(socket.haVersion, 2022, 9)) {
-                        socket.send(
-                            JSON.stringify({
-                                type: 'supported_features',
-                                id: 1,
-                                features: { coalesce_messages: 1 },
-                            }),
-                        );
-                    }
+                    // enable coalesce messages
+                    socket.send(
+                        JSON.stringify({
+                            type: 'supported_features',
+                            id: 1,
+                            features: { coalesce_messages: 1 },
+                        }),
+                    );
                     promResolve(socket);
                     break;
 

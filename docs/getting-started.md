@@ -10,7 +10,7 @@ Ensure you have Node-RED installed and running. If not, follow the [installation
 
 - [Node.js](https://nodejs.org): v22+
 - [Node-RED](https://nodered.org/): v4.0.0+
-- [Home Assistant](https://home-assistant.io): v2024.3+
+- [Home Assistant](https://home-assistant.io): v2026.4+
 
 ### Supported Versions
 

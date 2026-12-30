@@ -17,7 +17,7 @@ install Node-RED see [here](https://nodered.org/docs/getting-started/installatio
 
 - [Node.js](https://nodejs.org) v22+
 - [Node-RED](https://nodered.org/) v4.0.0+
-- [Home Assistant](https://home-assistant.io) v2024.3+
+- [Home Assistant](https://home-assistant.io) v2026.4+
 
 See [supported versions](https://zachowj.github.io/node-red-contrib-home-assistant-websocket/getting-started.html#supported-versions) for when these minimums can change.
 

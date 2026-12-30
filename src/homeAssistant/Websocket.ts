@@ -714,8 +714,7 @@ export default class Websocket {
             await this.updateTagList();
         }
 
-        // Prior to HA 0.111.0 state didn't exist
-        if (config.state === undefined || config.state === 'RUNNING') {
+        if (config.state === 'RUNNING') {
             this.#onHomeAssistantRunning();
         }
     }
@@ -948,9 +947,7 @@ export default class Websocket {
         target?: HassServiceTarget,
     ): Promise<Record<string, unknown>> {
         const services = this.getServices();
-        const returnResponse = atLeastHaVersion(this.client.haVersion, 2023, 12)
-            ? !!services[domain]?.[service]?.response
-            : undefined;
+        const returnResponse = !!services[domain]?.[service]?.response;
 
         const serviceCall = {
             type: 'call_service',

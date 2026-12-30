@@ -109,8 +109,16 @@ describe('Websocket connecting', function () {
         await expect(websocket.connect()).rejects.toBe(error);
     });
 
+    it('connects to the oldest supported Home Assistant version', async function () {
+        vi.mocked(createConnection).mockResolvedValue(connection('2026.4.0'));
+
+        await websocket.connect();
+
+        expect(websocket.connectionState).toBe(ClientState.Connected);
+    });
+
     it('closes the connection to an unsupported Home Assistant version', async function () {
-        vi.mocked(createConnection).mockResolvedValue(connection('2023.11.3'));
+        vi.mocked(createConnection).mockResolvedValue(connection('2026.3.4'));
 
         await expect(websocket.connect()).rejects.toThrow(
             'home-assistant.error.ha_version_not_supported',
