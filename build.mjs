@@ -96,6 +96,7 @@ const runTypeCheck = (tsconfigPath) => {
             console.error(
                 `Type checking failed for ${tsconfigPath} (exit code ${code})`,
             );
+            process.exitCode = 1;
         }
     });
 
@@ -658,6 +659,7 @@ const buildAll = async () => {
                 console.timeEnd(`Building ${name}`);
             } catch (err) {
                 console.error(`Error building ${name}:`, err);
+                process.exitCode = 1;
             }
         }),
     );
