@@ -1,8 +1,8 @@
 import type { ActionFormLogic } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
 
 import { getJsonata } from '../../../editor/node-red/jsonata';
-import { findService, parseActionName } from '../shared';
-import { buildFieldSchema } from './field-schema';
+import { parseActionName } from '../shared';
+import { actionFieldSchema } from './field-schema';
 import {
     type ActionFormInputs,
     actionFormState,
@@ -28,7 +28,7 @@ export const actionFormLogic: ActionFormLogic = {
     parse: (text, services, options) =>
         parseActionCall(
             text,
-            (name) => buildFieldSchema(findService(name, services)),
+            (name) => actionFieldSchema(name, services),
             options,
         ),
     replaces: hasExistingValues,

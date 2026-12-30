@@ -9,6 +9,8 @@ export interface ActionQuirk {
     singleValue?: readonly string[];
     /** Media fields that take a content ID without its content type. */
     mediaTypeOptional?: readonly string[];
+    /** Entity fields described as taking one, but the action takes a list. */
+    entityList?: readonly string[];
 }
 
 // a `text` selector with `multiple`; the action's schema wants one chat ID
@@ -22,6 +24,8 @@ export const ACTION_QUIRKS: Readonly<Record<string, ActionQuirk>> = {
     'telegram_bot.edit_replymarkup': ONE_CHAT,
     'telegram_bot.leave_chat': ONE_CHAT,
     'telegram_bot.set_message_reaction': ONE_CHAT,
+    // tts/services.py takes `comp_entity_ids`
+    'tts.speak': { entityList: ['media_player_entity_id'] },
     // jellyfin/services.py fills the type in
     'jellyfin.play_media_shuffle': { mediaTypeOptional: ['media'] },
     // the schema of the sound takes anything

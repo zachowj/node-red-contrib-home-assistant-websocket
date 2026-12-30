@@ -31,6 +31,8 @@ export interface FieldDef {
     filter?: FieldFilter;
     /** A media field whose action takes a content ID without a type. */
     mediaTypeOptional?: boolean;
+    /** A field that takes several values also takes one as a string. */
+    stringOrList?: boolean;
 }
 
 export interface FieldSection {

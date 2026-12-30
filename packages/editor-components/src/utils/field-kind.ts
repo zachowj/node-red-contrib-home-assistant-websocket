@@ -477,13 +477,15 @@ export function fieldRange(selector?: FieldSelector): FieldRange {
  * value as JSONata. `null` is never accepted.
  */
 export function accepts(
-    field: { selector?: FieldSelector },
+    field: { selector?: FieldSelector; stringOrList?: boolean },
     value: unknown,
 ): unknown {
     if (value === null || value === undefined) return undefined;
     const { selector } = field;
     // a string is one value for a field that takes several: it isn't split
-    if (isMultiple(selector) && isString(value)) return undefined;
+    if (isMultiple(selector) && isString(value)) {
+        return field.stringOrList ? value : undefined;
+    }
     const rules = rulesOf(selector);
     return rules ? rules.accepts(value, selector) : value;
 }

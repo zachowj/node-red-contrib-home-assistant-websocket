@@ -181,4 +181,10 @@ describe('accepts', () => {
         expect(values.map((v) => accepts(of, v))).toEqual(values);
         expect(accepts(of, null)).toBeUndefined();
     });
+
+    it('takes a string for a list only when the field says so', () => {
+        const of = field({ entity: { multiple: true } });
+        expect(accepts(of, 'a.b')).toBeUndefined();
+        expect(accepts({ ...of, stringOrList: true }, 'a.b')).toBe('a.b');
+    });
 });
