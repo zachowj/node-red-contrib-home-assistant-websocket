@@ -1,6 +1,9 @@
 import { NodeDef } from 'node-red';
 
+import { NodeType } from '../../../const';
 import { RED } from '../../../globals';
+import { getCurrentVersion } from '../../../helpers/migrate';
+import { isConfigNode } from '../../../helpers/node';
 import { HaEvent } from '../../../homeAssistant';
 import HomeAssistant from '../../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../../homeAssistant/Websocket';
@@ -70,6 +73,7 @@ export enum IssueType {
     InvalidAction = 'invalidAction',
     InvalidConfig = 'invalidConfig',
     LabelId = 'labelId',
+    OutdatedLocked = 'outdatedLocked',
     StateId = 'stateId',
     TagId = 'tagId',
 }
@@ -125,7 +129,7 @@ class IssueService {
     #hiddenIssues: Set<string> = new Set();
     #hiddenUpdates: Promise<void> = Promise.resolve();
     #updateHandlers: UpdateHandler[] = [];
-    #tabs: Record<string, boolean | undefined> = {};
+    #tabs: Record<string, { disabled?: boolean; locked?: boolean }> = {};
 
     public init(updateHandler?: UpdateHandler | UpdateHandler[]) {
         if (this.#initialized) {
@@ -149,8 +153,8 @@ class IssueService {
             .catch((error) => RED.log.error(error));
 
         RED.events.on(NodeRedEvent.FlowsStarted, (event: FlowsStartedEvent) => {
-            this.#getTabInfo();
-            this.#handleFlowsStarted(event);
+            const relocked = this.#refreshTabs();
+            this.#handleFlowsStarted(event, relocked);
             this.#queueHiddenUpdate(() => this.#pruneHiddenIssues());
         });
 
@@ -160,7 +164,10 @@ class IssueService {
 
     #getChangedNodes(eventData: FlowsStartedEvent): NodeDef[] {
         if (eventData.type === DeploymentType.Full) {
-            this.#issues.clear();
+            // Each one by itself, so that the editor hears of it
+            for (const id of [...this.#issues.keys()]) {
+                this.#removeIssue(id);
+            }
             return eventData.config.flows;
         }
 
@@ -200,19 +207,35 @@ class IssueService {
 
     // There's no way to get tab info from a node def without looping over all nodes
     // so we need to listen for flows started and save tabs info in a map
-    #getTabInfo() {
+    // Returns the tabs that were locked or unlocked
+    #refreshTabs(): Set<string> {
+        const relocked = new Set<string>();
         RED.nodes.eachNode((node) => {
             if (node.type === 'tab') {
-                // @ts-expect-error - disabled is not defined in NodeDef
-                this.#tabs[node.id] = node.disabled;
+                const { disabled, locked } = node as NodeDef & {
+                    disabled?: boolean;
+                    locked?: boolean;
+                };
+                if (!!this.#tabs[node.id]?.locked !== !!locked) {
+                    relocked.add(node.id);
+                }
+                this.#tabs[node.id] = { disabled, locked };
             }
         });
+        return relocked;
     }
 
-    #handleFlowsStarted(event: FlowsStartedEvent) {
-        const changedNodes = this.#getChangedNodes(event).filter(
-            (node) => !isNodeDisabled(node, this.#tabs[node.z]),
-        );
+    #handleFlowsStarted(event: FlowsStartedEvent, relocked: Set<string>) {
+        // Locking or unlocking a tab changes none of its nodes
+        const nodes = new Set([
+            ...this.#getChangedNodes(event),
+            ...event.config.flows.filter((node) => relocked.has(node.z)),
+        ]);
+        const changedNodes = [...nodes].filter((node) => {
+            const disabled = isNodeDisabled(node, this.#tabs[node.z]?.disabled);
+            if (disabled) this.#removeIssue(node.id);
+            return !disabled;
+        });
         this.#performChecks(changedNodes);
     }
 
@@ -252,7 +275,7 @@ class IssueService {
         const nodes: NodeDef[] = [];
         RED.nodes?.eachNode((node) => {
             // only check nodes that are not disabled
-            if (!isNodeDisabled(node, this.#tabs[node.z])) {
+            if (!isNodeDisabled(node, this.#tabs[node.z]?.disabled)) {
                 nodes.push(node);
             }
         });
@@ -269,6 +292,8 @@ class IssueService {
                 this.#checkForIssues(node);
                 continue;
             }
+            // Needs nothing from Home Assistant, so it doesn't wait
+            this.#checkOutdatedLocked(node);
 
             const serverId = getServerId(node);
             if (!serverId) {
@@ -290,6 +315,42 @@ class IssueService {
                 }
                 this.#nodesToCheck.delete(serverId);
             });
+        }
+    }
+
+    // The editor leaves a locked flow's nodes out of "Update HA Nodes", so
+    // this is what says they are outdated
+    #outdatedLockedIssue(node: BaseNodeProperties): Issue | undefined {
+        if (!this.#tabs[node.z]?.locked) return;
+
+        const { type, version } = node as { type: NodeType; version?: number };
+        // `ha-entity` is retired: at any version it has yet to be converted
+        if (type !== NodeType.Entity) {
+            // The editor takes a config node's missing version as current
+            if (version === undefined && isConfigNode(node)) return;
+            if (version !== undefined && version >= getCurrentVersion(type)) {
+                return;
+            }
+        }
+
+        return {
+            type: IssueType.OutdatedLocked,
+            identity: node.id,
+            message: RED._('home-assistant.service.issue.outdated_locked'),
+        };
+    }
+
+    #checkOutdatedLocked(node: BaseNodeProperties) {
+        const others = (this.#issues.get(node.id) ?? []).filter(
+            ({ type }) => type !== IssueType.OutdatedLocked,
+        );
+        const outdated = this.#outdatedLockedIssue(node);
+        const issues = outdated ? [...others, outdated] : others;
+
+        if (issues.length) {
+            this.#setIssue(node.id, issues);
+        } else {
+            this.#removeIssue(node.id);
         }
     }
 
@@ -322,6 +383,8 @@ class IssueService {
                 break;
             }
         }
+        const outdated = this.#outdatedLockedIssue(node);
+        if (outdated) issues = [...issues, outdated];
 
         if (issues.length) {
             this.#listenForIssueEvents(node, issues);

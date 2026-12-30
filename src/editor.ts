@@ -18,6 +18,7 @@ import { keepTypedCharactersFromShortcuts } from './editor/keyboard';
 import { printToDebugPanel } from './editor/print-to-debug';
 import { initSidebar } from './editor/sidebar';
 import {
+    onFlowsChange,
     onNodesAdd,
     onNodesRemove,
     setupMigrations,
@@ -84,6 +85,7 @@ keepTypedCharactersFromShortcuts();
 setupMigrations();
 RED.events.on('nodes:add', onNodesAdd);
 RED.events.on('nodes:remove', onNodesRemove);
+RED.events.on('flows:change', onFlowsChange);
 RED.events.on('editor:open', versionCheck);
 RED.events.on('runtime-state', initSidebar);
 

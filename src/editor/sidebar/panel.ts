@@ -11,6 +11,7 @@ import { EditorRED } from 'node-red';
 import { NodeType } from '../../const';
 import { HomeAssistantEditorEvent } from '../const';
 import { i18n, i18nPlain } from '../i18n';
+import { isLocked } from '../isLocked';
 import { getIssues, Issue } from '../issues';
 import { adminPost, AdminRequestError } from '../node-red/requests';
 
@@ -55,6 +56,7 @@ function toListItem({ nodeId, messages, hide }: Issue): IssueListItem {
         messages,
         hidden: hide,
         missing: !node,
+        locked: isLocked(node),
         color: node?._def.color,
         icon: getIcon(node?._def.icon),
     };
@@ -138,6 +140,7 @@ const WORKSPACE_EVENTS = [
     'nodes:remove',
     'nodes:change',
     'workspace:clear',
+    'flows:change',
 ];
 
 /** The sidebar's content, which follows the workspace. */

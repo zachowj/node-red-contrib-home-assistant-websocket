@@ -54,6 +54,7 @@ describe('upgrade button and dialog', () => {
     const reveal = vi.fn();
     let nodes: Record<string, any>[];
     let version: Version;
+    let locked: Set<string>;
 
     const action = (id: string, z = 'flow', changes = {}) => ({
         id,
@@ -86,6 +87,7 @@ describe('upgrade button and dialog', () => {
             },
         });
         nodes = [];
+        locked = new Set();
         vi.stubGlobal('RED', {
             _: (key: string) => key,
             settings: { get: (_key: string, def: unknown) => def },
@@ -115,6 +117,7 @@ describe('upgrade button and dialog', () => {
                     delete data._def;
                     return data;
                 },
+                workspace: (id: string) => ({ id, locked: locked.has(id) }),
                 subflow: () => null,
                 dirty: vi.fn(),
             },
@@ -285,5 +288,64 @@ describe('upgrade button and dialog', () => {
             /^<b>bad<\/b>: ./,
         );
         expect(button().textContent).toContain('(1)');
+    });
+
+    describe('a locked flow', () => {
+        beforeEach(() => {
+            locked.add('flow');
+        });
+
+        it('neither counts nor shows the button for its nodes', async () => {
+            add(action('held'));
+            await settle();
+            expect(buttonShown()).toBe(false);
+
+            add(action('free', 'sub'));
+            await settle();
+            expect(button().textContent).toMatch(/button_label \(1\)$/);
+        });
+
+        it('has its nodes counted again once it is unlocked', async () => {
+            add(action('held'));
+            await settle();
+
+            locked.clear();
+            version.onFlowsChange();
+            await settle();
+            expect(buttonShown()).toBe(true);
+
+            locked.add('flow');
+            version.onFlowsChange();
+            await settle();
+            expect(buttonShown()).toBe(false);
+        });
+
+        it('has its nodes listed apart, and left as they are', async () => {
+            const dialog = await openUpgrade(
+                action('held'),
+                action('free', 'sub'),
+            );
+            expect(dialog.groups).toMatchObject([
+                { heading: 'Subflow', nodes: [{ id: 'free' }] },
+            ]);
+            expect(dialog.lockedGroups).toMatchObject([
+                { heading: '<b>Flow</b>', nodes: [{ id: 'held' }] },
+            ]);
+
+            await upgrade(dialog);
+            expect(nodes.map((node) => node.version)).toEqual([8, 9]);
+            expect(notify.mock.calls).toEqual([[text('all_nodes_updated')]]);
+        });
+
+        it('has none of its nodes upgraded on opening one', async () => {
+            const held = action('held');
+            add(held);
+
+            version.versionCheckOnEditPrepare(held as any);
+            await settle();
+
+            expect(held.version).toBe(8);
+            expect(notify).not.toHaveBeenCalled();
+        });
     });
 });

@@ -27,6 +27,7 @@ function fakeEditor(
     flow: FlowNode[],
     ports: Port[] = [],
     subflows: string[] = [],
+    lockedActiveTab = false,
 ) {
     const nodes = new Map<string, any>();
     const groups = new Map<string, any>();
@@ -73,6 +74,7 @@ function fakeEditor(
         utils: { getNodeLabel: (node: any) => node.name ?? node.id },
         nodes: {
             convertNode,
+            workspace: (id: string) => ({ id }),
             subflow: (id: string) =>
                 subflows.includes(id) ? { id } : undefined,
             dirty: vi.fn(),
@@ -96,7 +98,11 @@ function fakeEditor(
                     (l) => l.source.id !== id && l.target.id !== id,
                 );
             },
-            import: (imported: FlowNode[]) => {
+            // As Node-RED: onto the active tab, unless it is a reimport
+            import: (
+                imported: FlowNode[],
+                options?: { reimport?: boolean },
+            ) => {
                 for (const data of structuredClone(imported)) {
                     if (nodes.has(data.id)) throw new Error('import_conflict');
                     if (data.type === 'server-state-changed') {
@@ -105,11 +111,16 @@ function fakeEditor(
                     delete data.g;
                     outputs.set(data, data.outputs ?? data.wires?.length);
                     delete data.wires;
-                    if ('x' in data) data.z = 'activeTab';
+                    if ('x' in data && !options?.reimport) {
+                        data.z = 'activeTab';
+                    }
                     nodes.set(data.id, data);
                 }
             },
             moveNodeToTab: (node: any, z: string) => {
+                if (lockedActiveTab && node.z === 'activeTab') {
+                    throw new Error('locked object');
+                }
                 node.z = z;
             },
         },
@@ -381,6 +392,21 @@ describe('upgradeEditorNode', () => {
 
         expect(result).toEqual({ node: editor.node('e1'), warning });
         expect(editor.flow()).toStrictEqual(before);
+    });
+});
+
+describe('converting while a locked tab is active', () => {
+    it('should keep the new node on its own flow', () => {
+        const editor = fakeEditor(
+            [haEntity(), debug('d1', { wires: [] })],
+            [],
+            [],
+            true,
+        );
+
+        const result = upgradeEditorNode(editor.node('e1'));
+
+        expect((result.node as unknown as FlowNode).z).toBe('tab1');
     });
 });
 

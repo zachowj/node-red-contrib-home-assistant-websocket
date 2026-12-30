@@ -7,6 +7,7 @@ export const UPGRADE_LABELS: UpgradeDialogLabels = {
     message:
         'This updates all nodes.\nNodes with yellow labels need to be updated.',
     attention: 'Attention',
+    locked: 'On locked flows. Unlock a flow to update its nodes.',
     warning: 'Back up your flows first.',
     upgrade: 'Update Nodes',
     cancel: 'Cancel',

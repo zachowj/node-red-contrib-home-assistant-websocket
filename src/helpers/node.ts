@@ -72,7 +72,7 @@ export function getExposeAsConfigNode(
     return getNode<EntityConfigNode>(nodeId) as EntityConfigNode;
 }
 
-function isConfigNode(node: BaseNode | EntityNode): boolean {
+export function isConfigNode(node: { type: string }): boolean {
     return (
         node.type === NodeType.DeviceConfig ||
         node.type === NodeType.EntityConfig ||

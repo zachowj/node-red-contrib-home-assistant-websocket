@@ -72,6 +72,36 @@ describe('ha-ws-upgrade-dialog', () => {
         await expect.poll(() => button('Update Nodes')).toBeUndefined();
     });
 
+    it('lists the nodes on locked flows apart, still to be revealed', async () => {
+        const { el, root, onReveal } = await mount();
+        expect(root.querySelector('.locked')).toBeNull();
+
+        el.lockedGroups = [
+            {
+                heading: 'Garage',
+                nodes: [
+                    {
+                        id: 'door',
+                        label: 'Door',
+                        typeLabel: 'action',
+                        flowId: 'garage',
+                    },
+                ],
+            },
+        ];
+        await el.updateComplete;
+        const section = root.querySelector('.locked')!;
+        expect([...section.querySelectorAll('p, h3, li')].map(textOf)).toEqual([
+            UPGRADE_LABELS.locked,
+            'Garage',
+            'Door action',
+        ]);
+        expect(section.querySelector('svg')).not.toBeNull();
+
+        await userEvent.click(section.querySelector('button')!);
+        expect(onReveal.mock.calls).toEqual([[{ id: 'door' }]]);
+    });
+
     it('shows names as text', async () => {
         const name = '<img src=x onerror=alert(1)>';
         const { root } = await mount([

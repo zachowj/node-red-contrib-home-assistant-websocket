@@ -357,4 +357,102 @@ describe('IssueService', () => {
             expect(handler).toHaveBeenCalledTimes(1);
         });
     });
+
+    describe('outdated nodes on locked flows', () => {
+        const MESSAGE = 'home-assistant.service.issue.outdated_locked';
+        const action = (id: string, extra = {}) => ({
+            id,
+            type: 'api-call-service',
+            z: 'tab1',
+            server: 'srv1',
+            version: 0,
+            ...extra,
+        });
+        const lock = (locked: boolean) => {
+            flows[0] = { id: 'tab1', type: 'tab', locked };
+        };
+        const messagesOf = (id: string) =>
+            updates?.find((u) => u.nodeId === id)?.messages ?? [];
+
+        beforeEach(async () => {
+            lock(true);
+            await init();
+        });
+
+        it('reports each of them, and no other node', () => {
+            flows.push(
+                action('old'),
+                action('current', { version: 99 }),
+                action('unlocked', { z: 'tab2' }),
+                { id: 'retired', type: 'ha-entity', version: 99, z: 'tab1' },
+                // the editor takes its version from the node's defaults
+                { id: 'config', type: 'ha-entity-config', z: 'tab1' },
+            );
+            fullDeploy();
+
+            expect(issueIds()).toEqual(['old', 'retired']);
+            expect(messagesOf('old')).toContain(MESSAGE);
+        });
+
+        it('reports them before the server has its data', () => {
+            websocket.isAllRegistriesLoaded = false;
+            flows.push(action('old'), action('no-server', { server: '' }));
+            fullDeploy();
+
+            expect(issueIds()).toEqual(['no-server', 'old']);
+        });
+
+        it('keeps the other issues of such a node', () => {
+            flows.push(stateNode('a', 'sensor.gone', { version: 0 }));
+            fullDeploy();
+
+            expect(messagesOf('a')).toHaveLength(2);
+        });
+
+        it('follows a deploy that only locks or unlocks the flow', () => {
+            flows.push(action('old'));
+            lock(false);
+            fullDeploy();
+            expect(messagesOf('old')).not.toContain(MESSAGE);
+
+            lock(true);
+            partialDeploy({});
+            expect(messagesOf('old')).toContain(MESSAGE);
+
+            lock(false);
+            partialDeploy({});
+            expect(messagesOf('old')).not.toContain(MESSAGE);
+        });
+
+        it('drops the issue on a full deploy that unlocks the flow', () => {
+            flows.push(action('old'));
+            fullDeploy();
+
+            lock(false);
+            fullDeploy();
+
+            expect(issueIds()).toEqual([]);
+        });
+
+        it('drops the issue of a node that gets disabled', () => {
+            flows.push(action('old'));
+            fullDeploy();
+
+            flows[1] = action('old', { d: true });
+            partialDeploy({ changed: ['old'] });
+
+            expect(issueIds()).toEqual([]);
+        });
+
+        it('drops the issue before the server has its data', () => {
+            websocket.isAllRegistriesLoaded = false;
+            flows.push(action('old'));
+            partialDeploy({ added: ['old'] });
+
+            flows[1] = action('old', { version: 99 });
+            partialDeploy({ changed: ['old'] });
+
+            expect(issueIds()).toEqual([]);
+        });
+    });
 });
