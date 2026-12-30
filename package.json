@@ -110,7 +110,7 @@
     "eslint-plugin-simple-import-sort": "^14.0.0",
     "fast-glob": "^3.3.3",
     "globals": "^17.15.1",
-    "html-minifier": "^4.0.0",
+    "html-minifier": "^5.0.0",
     "husky": "^9.1.7",
     "jquery": "^3.8.0",
     "jsdom": "^29.1.1",
