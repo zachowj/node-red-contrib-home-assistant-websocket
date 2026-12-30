@@ -38,7 +38,8 @@ const NO_EVENT = '__NONE__';
 
 export interface DeviceFormValue {
     device: string;
-    event: DeviceEvent;
+    /** `undefined` once the device is cleared. */
+    event: DeviceEvent | undefined;
     capabilities: DeviceCapability[];
 }
 
@@ -86,15 +87,15 @@ function contains(whole: unknown, part: unknown): boolean {
  * The part of a device node's editor that comes from its device: the device
  * picker, the list of its triggers or actions (`type`), and that one's extra
  * fields, loaded from the server given as `server-id`. The list is hidden
- * until a device is chosen. A load that takes a
- * while shows a spinner, and a response that a newer load has overtaken is
- * dropped.
+ * until a device is chosen. A load that takes a while shows a spinner, and a
+ * response that a newer load has overtaken is dropped.
  *
  * Set `value` to what the node stores: its event is selected and its
  * capabilities fill the fields. A later change of `server-id` or `type` empties
  * the list and loads again, with the first event selected. `value` reads
  * `{device, event, capabilities}`, and `undefined` until all of it has loaded,
- * or after a failed load: keep what is stored then.
+ * or after a failed load: keep what is stored then. Once the user clears the
+ * device, its device and event are empty.
  *
  * With `type` "action", each extra field can read its value from a source.
  *
@@ -165,6 +166,8 @@ export class HaDeviceForm extends LitElement {
     private _serverId = '';
     private _type: DeviceKind = 'trigger';
     private _hasValue = false;
+    /** The user cleared the device, which is a value to store. */
+    private _cleared = false;
     /** The load to make at the next update, with what to restore. */
     private _pending?: DeviceFormStored;
     private _events: DeviceEvent[] = [];
@@ -205,6 +208,9 @@ export class HaDeviceForm extends LitElement {
     }
 
     get value(): DeviceFormValue | undefined {
+        if (this._cleared) {
+            return { device: '', event: undefined, capabilities: [] };
+        }
         if (!this._loaded || !this._fields) return undefined;
         return {
             device: this._device,
@@ -215,6 +221,7 @@ export class HaDeviceForm extends LitElement {
 
     set value(stored: DeviceFormStored | undefined) {
         this._hasValue = true;
+        this._cleared = false;
         this._device = stored?.device ?? '';
         this._reset();
         this._pending = {
@@ -453,6 +460,7 @@ export class HaDeviceForm extends LitElement {
     private async _onDevice(e: CustomEvent<{ value: string }>) {
         e.stopPropagation();
         this._device = e.detail.value;
+        this._cleared = !this._device;
         await this._withSpinner(() => this._updateEvents(this._device));
         this._emitChange();
     }

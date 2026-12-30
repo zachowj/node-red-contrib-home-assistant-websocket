@@ -241,6 +241,18 @@ describe('ha-ws-device-form', () => {
         expect(list().hidden).toBe(true);
     });
 
+    it('gives an empty value once the user clears the device', async () => {
+        fakeSource();
+        const { el, changes } = await mount();
+        const cleared = { device: '', event: undefined, capabilities: [] };
+
+        pickDevice(el, '');
+        await flush();
+
+        expect(el.value).toEqual(cleared);
+        expect(changes).toEqual([cleared]);
+    });
+
     it.each([
         ['events are still loading', 'deviceEvents', undefined],
         ['loading events failed', 'deviceEvents', new Error()],
@@ -368,7 +380,7 @@ describe('ha-ws-device-form', () => {
             await flush();
 
             expect(extraFields(el).fields).toEqual([]);
-            expect(el.value).toBeUndefined();
+            expect(el.value?.event).toBeUndefined();
         },
     );
 
@@ -471,7 +483,7 @@ describe('ha-ws-device-form', () => {
             await flush();
 
             expect(select(el).disabled).toBe(true);
-            expect(el.value).toBeUndefined();
+            expect(el.value?.event).toBeUndefined();
         },
     );
 

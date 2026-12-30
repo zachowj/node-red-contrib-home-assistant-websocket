@@ -656,6 +656,29 @@ test('a picked event and an edited field are saved', async ({ editor }) => {
     });
 });
 
+test('a cleared device is saved', async ({ editor }) => {
+    await editor.route('**/homeassistant/deviceTriggers/**', (route) =>
+        route.fulfill({ json: { success: true, data: [temperature] } }),
+    );
+    await editor.route(
+        '**/homeassistant/deviceTriggerCapabilities/**',
+        (route) => route.fulfill({ json: { success: true, data: [] } }),
+    );
+    await seedCommsStores(editor);
+    await openNode(editor, 'device-default');
+    await expect(editor.locator('#event button')).toBeEnabled();
+
+    await editor
+        .getByRole('combobox', { name: 'Device', exact: true })
+        .press('Delete');
+    await expect(editor.locator('#event')).toBeHidden();
+    await done(editor);
+
+    const node = await exportNode(editor, 'device-default');
+    expect(node.device).toBe('');
+    expect(node.event).toBeUndefined();
+});
+
 test('Done before the events arrive keeps what is stored', async ({
     editor,
 }) => {
