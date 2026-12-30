@@ -272,6 +272,23 @@ describe('ha-ws-device-fields', () => {
         });
     });
 
+    it('leaves an optional float or period blank, despite its default', async () => {
+        const { el, events } = await mount([
+            { name: 'above', type: 'float', optional: true, default: 3 },
+            {
+                name: 'for',
+                type: 'positive_time_period_dict',
+                optional: true,
+                default: { minutes: 5 },
+            },
+        ]);
+
+        expect(el.value).toEqual([]);
+        expect(inner(el, 'above').value).toBe('');
+        expect(row(el, 'for').querySelector('input')!.value).toBe('');
+        expect(events).toEqual([]);
+    });
+
     describe('positive_time_period_dict', () => {
         const period = { name: 'for', type: 'positive_time_period_dict' };
         const amount = (el: HaDeviceFields) =>

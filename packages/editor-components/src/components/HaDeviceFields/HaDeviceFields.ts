@@ -79,6 +79,10 @@ function periodDefault(value: unknown) {
     return { value: seconds / UNIT_SECONDS[unit], unit };
 }
 
+/** An optional float or period starts blank, so that it can stay unset. */
+const requiredDefault = (field: DeviceField) =>
+    field.optional ? undefined : field.default;
+
 /** The number that a text box holds. */
 const numberIn = (text: string) =>
     text.length && !isNaN(Number(text)) ? Number(text) : undefined;
@@ -236,7 +240,7 @@ function numberRow(context: RowContext): Row {
 
 function floatRow(context: RowContext): Row {
     const { field, label, stored, commit } = context;
-    let text = String((stored ? stored.value : field.default) ?? '');
+    let text = String((stored ? stored.value : requiredDefault(field)) ?? '');
     return {
         read: () => {
             const value = numberIn(text);
@@ -265,7 +269,7 @@ function floatRow(context: RowContext): Row {
 }
 
 function periodRow({ field, label, stored, commit }: RowContext): Row {
-    const initial = stored ?? periodDefault(field.default);
+    const initial = stored ?? periodDefault(requiredDefault(field));
     let text = String(initial?.value ?? '');
     let unit: string = UNITS.find((u) => u === initial?.unit) ?? 'seconds';
     return {
@@ -736,7 +740,8 @@ function createRow(
  * `fields`, Home Assistant's field list. `value` is the node's capabilities:
  * set it to the stored ones, and it reads back as `{name, type, value, unit?}`
  * per field that has a value, in the order of `fields`. A field without a
- * stored value takes its `default`. A stored value is kept until the user
+ * stored value takes its `default`, except that an optional float or time
+ * period stays blank. A stored value is kept until the user
  * changes it, also one outside the field's limits. A field of an unknown type
  * shows an error and is left out.
  *
