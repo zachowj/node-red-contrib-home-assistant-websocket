@@ -73,7 +73,7 @@ const subscriptions = {
 };
 // Introduce a delay in the subscription process to prevent Node-RED from sending all updates simultaneously.
 // This issue primarily arises when accessing the editor via the Home Assistant ingress proxy,
-// which has a default message size limit of 4MB.
+// which limits a message to 16 MiB.
 Object.entries(subscriptions).forEach(([topic, updateFunction], index) => {
     setTimeout(() => {
         RED.comms.subscribe(topic, updateFunction);

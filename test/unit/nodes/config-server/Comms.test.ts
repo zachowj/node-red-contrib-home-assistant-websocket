@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
@@ -171,6 +173,82 @@ describe('Comms entities', () => {
         } finally {
             vi.useRealTimers();
         }
+    });
+
+    describe('retained snapshot', () => {
+        // Node-RED's own comms module: it keeps the published object and sends
+        // it to each editor that subscribes later
+        const fromNodeRed = createRequire(
+            createRequire(import.meta.url).resolve('node-red'),
+        );
+        const runtimeComms = fromNodeRed.resolve(
+            '@node-red/runtime/lib/api/comms',
+        );
+        const runtime = fromNodeRed(runtimeComms);
+        const { events } = createRequire(runtimeComms)('@node-red/util');
+
+        const openEditor = () => {
+            const send = vi.fn();
+            runtime.subscribe({
+                client: { send },
+                topic: 'homeassistant/entities/#',
+            });
+            return JSON.parse(JSON.stringify(send.mock.calls[0][1]));
+        };
+
+        const change = (
+            target: Comms,
+            entityId: string,
+            newState: string | null,
+        ) =>
+            target.onStateChanged({
+                entity_id: entityId,
+                event: {
+                    new_state:
+                        newState === null
+                            ? null
+                            : {
+                                  ...state(entityId, {}),
+                                  state: newState,
+                              },
+                },
+            } as any);
+
+        beforeEach(() => {
+            vi.useFakeTimers();
+            runtime.init({ log: { trace: vi.fn(), debug: vi.fn() } });
+            publish.mockImplementation((topic, data, retain) =>
+                events.emit('comms', { topic, data, retain }),
+            );
+            return () => vi.useRealTimers();
+        });
+
+        it('gives a later editor the changed, added and removed entities', () => {
+            const target = comms();
+            target.onStatesLoaded({
+                'x.changed': state('x.changed', {}),
+                'x.removed': state('x.removed', {}),
+            } as any);
+
+            change(target, 'x.changed', 'off');
+            change(target, 'x.added', 'on');
+            change(target, 'x.removed', null);
+            vi.advanceTimersByTime(1000);
+
+            const snapshot = openEditor();
+            expect(Object.keys(snapshot)).toEqual(['x.changed', 'x.added']);
+            expect(snapshot['x.changed'].state).toBe('off');
+        });
+
+        it('publishes no new snapshot for a change', () => {
+            const target = comms();
+            target.onStatesLoaded({ 'x.a': state('x.a', {}) } as any);
+
+            change(target, 'x.a', 'off');
+            vi.advanceTimersByTime(1000);
+
+            expect(published('entities')).toHaveLength(1);
+        });
     });
 
     describe('allowlisted values', () => {

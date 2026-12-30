@@ -86,6 +86,22 @@ describe('editor HA data source', () => {
         ]);
     });
 
+    it('drops an entity that a delta reports as removed', () => {
+        updateEntities('homeassistant/entities/removed', {
+            'light.a': entity('light.a'),
+            'light.b': entity('light.b'),
+        });
+
+        // a removed entity arrives without a state
+        updateEntity('homeassistant/entity/removed', [
+            { entity_id: 'light.a', attribute_names: [], attributes: {} },
+        ] as any);
+
+        expect(Object.keys(source().get('removed', 'entities')!)).toEqual([
+            'light.b',
+        ]);
+    });
+
     it('has no entities until the snapshot, whatever deltas came first', () => {
         updateEntity('homeassistant/entity/early', [entity('light.a')]);
         expect(source().get('early', 'entities')).toBeUndefined();
