@@ -6,6 +6,7 @@ import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
 import type { NRSelectField } from '../FormRow/NRSelectField.js';
 import type { HaDeviceFields } from '../HaDeviceFields/HaDeviceFields.js';
+import type { HaDeviceSelector } from '../HaSelector/HaDeviceSelector.js';
 import type { DeviceFormStored, HaDeviceForm } from './HaDeviceForm.js';
 
 beforeAll(() => {
@@ -223,6 +224,51 @@ describe('ha-ws-device-form', () => {
         expect(events).not.toHaveBeenCalled();
     });
 
+    it('hides the event list until a device is chosen', async () => {
+        fakeSource();
+        const { el } = await mount({ device: '' });
+        const list = () => part(el, '.event');
+
+        expect(part<HaDeviceSelector>(el, '#ha-device').placeholder).toBe(
+            'Choose a device',
+        );
+        expect(list().hidden).toBe(true);
+        pickDevice(el, 'device1');
+        await flush();
+        expect(list().hidden).toBe(false);
+        pickDevice(el, '');
+        await flush();
+        expect(list().hidden).toBe(true);
+    });
+
+    it('gives an empty value once the user clears the device', async () => {
+        fakeSource();
+        const { el, changes } = await mount();
+        const cleared = { device: '', event: undefined, capabilities: [] };
+
+        pickDevice(el, '');
+        await flush();
+
+        expect(el.value).toEqual(cleared);
+        expect(changes).toEqual([cleared]);
+    });
+
+    it('says there are no events only once the load answers', async () => {
+        const fake = fakeSource();
+        const { el } = await mount({ device: '' });
+        const late = deferred<never[]>();
+        vi.spyOn(fake.source, 'deviceEvents').mockReturnValueOnce(late.promise);
+
+        pickDevice(el, 'device1');
+        await flush();
+        expect(options(el)).toEqual(['']);
+        expect(select(el).disabled).toBe(true);
+
+        late.resolve([]);
+        await flush();
+        expect(options(el)).toEqual(['No triggers']);
+    });
+
     it.each([
         ['events are still loading', 'deviceEvents', undefined],
         ['loading events failed', 'deviceEvents', new Error()],
@@ -350,7 +396,7 @@ describe('ha-ws-device-form', () => {
             await flush();
 
             expect(extraFields(el).fields).toEqual([]);
-            expect(el.value).toBeUndefined();
+            expect(el.value?.event).toBeUndefined();
         },
     );
 
@@ -453,7 +499,7 @@ describe('ha-ws-device-form', () => {
             await flush();
 
             expect(select(el).disabled).toBe(true);
-            expect(el.value).toBeUndefined();
+            expect(el.value?.event).toBeUndefined();
         },
     );
 

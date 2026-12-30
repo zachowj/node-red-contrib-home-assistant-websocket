@@ -38,7 +38,8 @@ const NO_EVENT = '__NONE__';
 
 export interface DeviceFormValue {
     device: string;
-    event: DeviceEvent;
+    /** `undefined` once the device is cleared. */
+    event: DeviceEvent | undefined;
     capabilities: DeviceCapability[];
 }
 
@@ -85,15 +86,16 @@ function contains(whole: unknown, part: unknown): boolean {
 /**
  * The part of a device node's editor that comes from its device: the device
  * picker, the list of its triggers or actions (`type`), and that one's extra
- * fields, loaded from the server given as `server-id`. A load that takes a
- * while shows a spinner, and a response that a newer load has overtaken is
- * dropped.
+ * fields, loaded from the server given as `server-id`. The list is hidden
+ * until a device is chosen. A load that takes a while shows a spinner, and a
+ * response that a newer load has overtaken is dropped.
  *
  * Set `value` to what the node stores: its event is selected and its
  * capabilities fill the fields. A later change of `server-id` or `type` empties
  * the list and loads again, with the first event selected. `value` reads
  * `{device, event, capabilities}`, and `undefined` until all of it has loaded,
- * or after a failed load: keep what is stored then.
+ * or after a failed load: keep what is stored then. Once the user clears the
+ * device, its device and event are empty.
  *
  * With `type` "action", each extra field can read its value from a source.
  *
@@ -157,6 +159,8 @@ export class HaDeviceForm extends LitElement {
     @state() private _options: { label: string; icon?: string }[] = [];
     @state() private _selected = NO_EVENT;
     @state() private _spinning = false;
+    /** The load has answered that the device has no events. */
+    @state() private _noEvents = false;
 
     @query('#event') private _select?: NRSelectField;
     @query('#ha-device-fields') private _fields?: HaDeviceFields;
@@ -164,6 +168,8 @@ export class HaDeviceForm extends LitElement {
     private _serverId = '';
     private _type: DeviceKind = 'trigger';
     private _hasValue = false;
+    /** The user cleared the device, which is a value to store. */
+    private _cleared = false;
     /** The load to make at the next update, with what to restore. */
     private _pending?: DeviceFormStored;
     private _events: DeviceEvent[] = [];
@@ -204,6 +210,9 @@ export class HaDeviceForm extends LitElement {
     }
 
     get value(): DeviceFormValue | undefined {
+        if (this._cleared) {
+            return { device: '', event: undefined, capabilities: [] };
+        }
         if (!this._loaded || !this._fields) return undefined;
         return {
             device: this._device,
@@ -214,6 +223,7 @@ export class HaDeviceForm extends LitElement {
 
     set value(stored: DeviceFormStored | undefined) {
         this._hasValue = true;
+        this._cleared = false;
         this._device = stored?.device ?? '';
         this._reset();
         this._pending = {
@@ -264,6 +274,7 @@ export class HaDeviceForm extends LitElement {
         this._loaded = undefined;
         this._options = [];
         this._selected = NO_EVENT;
+        this._noEvents = false;
     }
 
     private _clearFields(): void {
@@ -307,6 +318,7 @@ export class HaDeviceForm extends LitElement {
         const request = ++this._eventsRequest;
         this._capabilitiesRequest++;
         this._loaded = undefined;
+        this._noEvents = false;
         const source = getHaDataSource();
         const serverId = this._serverId;
         const type = this._type;
@@ -332,11 +344,15 @@ export class HaDeviceForm extends LitElement {
         if (events.length === 0) {
             this._clearEvents();
             this._clearFields();
+            this._noEvents = true;
             return;
         }
 
         // ignore events of another device
-        if (events[0].device_id !== this._device) return;
+        if (events[0].device_id !== this._device) {
+            this._noEvents = true;
+            return;
+        }
 
         // both are optional: missing ones fall back to raw keys and no icon
         const domains = [
@@ -452,6 +468,7 @@ export class HaDeviceForm extends LitElement {
     private async _onDevice(e: CustomEvent<{ value: string }>) {
         e.stopPropagation();
         this._device = e.detail.value;
+        this._cleared = !this._device;
         await this._withSpinner(() => this._updateEvents(this._device));
         this._emitChange();
     }
@@ -475,22 +492,26 @@ export class HaDeviceForm extends LitElement {
             ? this._options
             : [
                   {
-                      label: t(
-                          action
-                              ? 'deviceForm.noActions'
-                              : 'deviceForm.noTriggers',
-                      ),
+                      // blank until the load has answered
+                      label: this._noEvents
+                          ? t(
+                                action
+                                    ? 'deviceForm.noActions'
+                                    : 'deviceForm.noTriggers',
+                            )
+                          : '',
                       icon: undefined,
                   },
               ];
         return html`<ha-ws-device-selector
                 id="ha-device"
                 .label=${this.label}
+                .placeholder=${t('deviceForm.chooseDevice')}
                 .serverId=${this._serverId}
                 .value=${this._device}
                 @value-changed=${this._onDevice}
             ></ha-ws-device-selector>
-            <div class="event">
+            <div class="event" ?hidden=${!this._device}>
                 <ha-ws-select-field
                     id="event"
                     .label=${action ? this.actionLabel : this.triggerLabel}
