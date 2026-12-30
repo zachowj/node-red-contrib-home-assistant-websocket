@@ -422,7 +422,8 @@
       "nothing": "Aucune clé de Données ne peut être placée dans un champ d'action.",
       "notObject": "Seul un objet simple avec des clés entre guillemets, chacune écrite une fois, peut être converti.",
       "parse": "Données n'est pas un JSON valide, par exemple à cause d'un modèle hors guillemets.",
-      "parseJsonata": "Données n'est pas une expression JSONata valide."
+      "parseJsonata": "Données n'est pas une expression JSONata valide.",
+      "template": "Une clé de Données contient un modèle mustache, qui ne peut pas être placé dans un champ d'action."
     },
     "actionForm": {
       "documentation": "Documentation de __action__"
@@ -435,7 +436,15 @@
       "unknownFieldType": "Type de champ inconnu : __type__",
       "noActions": "Aucune action",
       "noTriggers": "Aucun déclencheur",
-      "unknown": "inconnu"
+      "unknown": "inconnu",
+      "failedToFetchTriggers": "Échec de la récupération des déclencheurs.",
+      "chooseDevice": "Choisissez un appareil"
+    },
+    "webhookId": {
+      "copy": "Copier l'URL du webhook",
+      "copied": "Copié dans le presse-papiers",
+      "copyFailed": "Impossible de copier dans le presse-papiers",
+      "regenerate": "Générer un nouvel ID"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "Erreur lors du désenregistrement de l'entité. Message d'erreur : __error__",
       "updating_entity": "Erreur lors de la mise à jour de l'entité. Message d'erreur : __error__",
       "updating_entity_failed": "Erreur lors de la mise à jour de l'entité. __error__",
-      "user_not_admin": "L'utilisateur doit disposer des droits d'administrateur dans Home Assistant"
+      "user_not_admin": "L'utilisateur doit disposer des droits d'administrateur dans Home Assistant",
+      "companion_version_unsupported": "L'intégration personnalisée Node-RED __min_version__ ou supérieure est requise (connecté : __version__). Mettez à jour l'intégration."
     },
     "route_error": {
       "change_context_store": "Impossible de changer le stockage de contexte",
@@ -610,7 +620,8 @@
       "no_data": "Pas encore de données de Home Assistant : déployez la configuration du serveur ou vérifiez la connexion",
       "notifications": {
         "attention": "Attention"
-      }
+      },
+      "no_data_locked": "Pas encore de données de Home Assistant : les champs ci-dessous sont verrouillés pour protéger leurs valeurs enregistrées. Déployez la configuration du serveur ou vérifiez la connexion."
     },
     "conditions": {
       "fail": "conditions non remplies",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "Configuration non valide pour le déclencheur d'appareil",
-      "invalid_device_type": "Type d'appareil non valide : __type__"
+      "invalid_device_type": "Type d'appareil non valide : __type__",
+      "field_no_value": "Champ __field__ : __source__ __value__ n'a pas de valeur",
+      "field_not_boolean": "Champ __field__ : __value__ n'est ni true ni false",
+      "field_not_duration": "Champ __field__ : __value__ n'est pas une durée",
+      "field_not_number": "Champ __field__ : __value__ n'est pas un nombre",
+      "field_not_option": "Champ __field__ : __value__ n'est pas une option",
+      "field_not_text": "Champ __field__ : __value__ n'est pas du texte",
+      "field_read_failed": "Impossible de lire le champ __field__ : __error__"
     },
     "label": {
       "action": "Action",
