@@ -9,11 +9,7 @@ import { EntityStateCastType, NodeType } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
 
 interface SwitchEditorNodeProperties extends HassNodeProperties {
@@ -69,14 +65,9 @@ const SwitchEditor: EditorNodeDef<SwitchEditorNodeProperties> = {
         },
     },
     oneditprepare: function () {
-        ha.setup(this);
-
-        setOutputProperties('switch-outputs', this.outputProperties, [
-            'entityState',
-        ]);
+        ha.setup(this, { outputTypes: ['entityState'] });
     },
     oneditsave: function () {
-        this.outputProperties = getOutputProperties('switch-outputs');
         const enableInput = element<NRCheckbox>('node-input-enableInput');
         element<HTMLInputElement>('node-input-inputs').value =
             enableInput.checked ? '1' : '0';

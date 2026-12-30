@@ -17,11 +17,7 @@ import { dataValidator } from '../../../editor/data-validator';
 import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import { i18n } from '../../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../../editor/output-properties-row';
+import { validateOutputProperties } from '../../../editor/output-properties-row';
 import { OutputProperty } from '../../../editor/types';
 import { JSONATA } from '../shared';
 import { actionFormLogic } from './form-logic';
@@ -116,7 +112,7 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         mergecontext: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, { outputTypes: ['sentData', 'results', 'msg'] });
         const form = element<HaActionForm>('action-form');
         form.logic = actionFormLogic;
         form.value = {
@@ -130,11 +126,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
             },
             fields: this.actionFields ?? {},
         };
-        setOutputProperties('action-outputs', this.outputProperties, [
-            'sentData',
-            'results',
-            'msg',
-        ]);
     },
     oneditsave: function () {
         const { action, targets, fields } =
@@ -146,7 +137,6 @@ const ActionEditor: EditorNodeDef<ActionEditorNodeProperties> = {
         this.entityId = targets.entity;
         this.labelId = targets.label;
         this.actionFields = fields;
-        this.outputProperties = getOutputProperties('action-outputs');
     },
 };
 

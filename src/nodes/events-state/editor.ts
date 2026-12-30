@@ -30,11 +30,7 @@ import {
     saveConditions,
     triggeringEntityType,
 } from '../../editor/node-conditions';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { OutputProperty } from '../../editor/types';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
@@ -200,7 +196,14 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         ifStateOperator: { value: undefined },
     },
     oneditprepare: function () {
-        ha.setup(this);
+        ha.setup(this, {
+            outputTypes: [
+                'eventData',
+                'entityId',
+                'entityState',
+                'timeSinceChangedMs',
+            ],
+        });
         const conditions = element<HaConditionsEditor>(
             'events-state-conditions',
         );
@@ -209,19 +212,10 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;
-
-        setOutputProperties('events-state-outputs', this.outputProperties, [
-            'eventData',
-            'entityId',
-            'entityState',
-            'timeSinceChangedMs',
-        ]);
     },
     oneditsave: function () {
         this.conditions = saveConditions('events-state-conditions');
         this.entities = getEntityTargets('entity-list');
-
-        this.outputProperties = getOutputProperties('events-state-outputs');
     },
 };
 

@@ -6,11 +6,7 @@ import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 import { EntityStateCastType, NodeType } from '../../const';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../editor/output-properties-row';
+import { validateOutputProperties } from '../../editor/output-properties-row';
 import { OutputProperty } from '../../editor/types';
 
 interface ButtonEditorNodeProperties extends EditorNodeProperties {
@@ -69,16 +65,7 @@ const ButtonEditor: EditorNodeDef<ButtonEditorNodeProperties> = {
         },
     },
     oneditprepare: function () {
-        ha.setup(this);
-
-        setOutputProperties('button-outputs', this.outputProperties, [
-            'entity',
-            'entityState',
-            'entityId',
-        ]);
-    },
-    oneditsave: function () {
-        this.outputProperties = getOutputProperties('button-outputs');
+        ha.setup(this, { outputTypes: ['entity', 'entityState', 'entityId'] });
     },
 };
 

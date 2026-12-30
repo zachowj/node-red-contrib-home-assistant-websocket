@@ -11,7 +11,7 @@ const entityStateOptions = Object.values(EntityStateCastType).map((type) => ({
     ),
 }));
 
-const customTypes: { [key: string]: EditorWidgetTypedInputTypeDefinition } = {
+const customTypes = {
     attributes: {
         value: 'attributes',
         label: i18n('home-assistant.label.output_value.attributes'),
@@ -109,7 +109,11 @@ const customTypes: { [key: string]: EditorWidgetTypedInputTypeDefinition } = {
         label: i18n('home-assistant.label.output_value.calendar_item'),
         hasValue: false,
     },
-};
+} satisfies Record<string, EditorWidgetTypedInputTypeDefinition>;
+
+/** A value type a node can name as its own. */
+export type OutputTypeName = keyof typeof customTypes | 'msg';
+
 const defaultTypes: HATypedInputTypeOptions = [
     customTypes.config,
     TypedInputTypes.Flow,
@@ -126,16 +130,15 @@ const defaultTypes: HATypedInputTypeOptions = [
  * `extraTypes`, then the ones every node offers.
  */
 export function outputValueTypes(
-    extraTypes: string[] = [],
+    extraTypes: OutputTypeName[] = [],
 ): HATypedInputTypeOptions {
-    let valueTypes = extraTypes.reduce((acc, type) => {
-        if (type in customTypes) return [...acc, customTypes[type]];
-
-        return acc;
-    }, [] as HATypedInputTypeOptions);
-
-    valueTypes = [...valueTypes, ...defaultTypes];
-    if (extraTypes.includes(TypedInputTypes.Message)) {
+    const valueTypes: HATypedInputTypeOptions = [
+        ...extraTypes.flatMap((type) =>
+            type === 'msg' ? [] : [customTypes[type]],
+        ),
+        ...defaultTypes,
+    ];
+    if (extraTypes.includes('msg')) {
         const index = valueTypes.indexOf(TypedInputTypes.Flow);
         valueTypes.splice(index, 0, TypedInputTypes.Message);
     }

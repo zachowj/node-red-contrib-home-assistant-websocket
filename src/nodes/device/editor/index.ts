@@ -11,11 +11,7 @@ import { element } from '../../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../../editor/ha';
 import { i18n } from '../../../editor/i18n';
 import { followFields } from '../../../editor/node-red/fields';
-import {
-    getOutputProperties,
-    setOutputProperties,
-    validateOutputProperties,
-} from '../../../editor/output-properties-row';
+import { validateOutputProperties } from '../../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../../editor/types';
 import {
     HassDeviceAction,
@@ -127,7 +123,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             event: this.event,
             capabilities: this.capabilities,
         };
-        setOutputProperties('device-outputs', this.outputProperties);
         followFields<{ deviceType: DeviceType }>(
             ['deviceType'],
             deviceTypeRule,
@@ -147,7 +142,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
             this.event = loaded.event as unknown as DeviceEvent;
             this.capabilities = loaded.capabilities;
         }
-        this.outputProperties = getOutputProperties('device-outputs');
     },
 };
 

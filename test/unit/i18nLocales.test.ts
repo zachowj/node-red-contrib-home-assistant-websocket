@@ -9,7 +9,7 @@ import {
 } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join, relative } from 'path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
     checkTranslations,
@@ -17,6 +17,9 @@ import {
 } from '../../scripts/check-translations.mjs';
 import { ENGLISH_FILE, mergeLocales } from '../../scripts/merge-locales.mjs';
 import { NodeCategory } from '../../src/editor/ha';
+
+// `ha` names its output value types as it loads
+vi.hoisted(() => vi.stubGlobal('RED', { _: (id: string) => id }));
 
 const root = process.cwd();
 

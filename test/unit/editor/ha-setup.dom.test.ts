@@ -49,6 +49,14 @@ describe('ha.setup', () => {
         vi.resetModules();
         notify.mockClear();
         vi.stubGlobal('$', jQuery);
+        // jsdom has none, and the lib's rows watch their size
+        vi.stubGlobal(
+            'ResizeObserver',
+            class {
+                observe() {}
+                disconnect() {}
+            },
+        );
         vi.stubGlobal('RED', {
             _: (id: string) => id,
             notify,
@@ -168,6 +176,53 @@ describe('ha.setup', () => {
             expect(notify).toHaveBeenCalledExactlyOnceWith('Copied', 'success');
         });
     }
+
+    /** A tray with an output properties row. */
+    function outputsTray() {
+        tray();
+        fill('one');
+        document
+            .querySelector('form')!
+            .insertAdjacentHTML(
+                'beforeend',
+                '<ha-ws-output-properties id="node-input-outputProperties"></ha-ws-output-properties>',
+            );
+        return document.querySelector('ha-ws-output-properties')!;
+    }
+
+    it('binds the output properties again, with the types of the node', () => {
+        const outputs = outputsTray();
+        const rows = [
+            {
+                property: 'payload',
+                propertyType: 'msg',
+                value: '',
+                valueType: 'entity',
+            },
+        ];
+        // as Node-RED fills the field: jQuery turns each row into a string
+        jQuery(outputs).val(rows as never);
+
+        ha.setup({ ...node('one'), outputProperties: rows } as never, {
+            outputTypes: ['entity', 'msg'],
+        });
+
+        expect(outputs.value).toBe(rows);
+        const types = outputs.valueTypes.map((type) =>
+            typeof type === 'string' ? type : type.value,
+        );
+        expect(types[0]).toBe('entity');
+        expect(types).toContain('msg');
+    });
+
+    it('gives Done nothing to save for a node without output properties', () => {
+        const outputs = outputsTray();
+
+        ha.setup(node('one'));
+
+        // jQuery's "" would be saved over the missing value
+        expect(jQuery(outputs).val()).toBeNull();
+    });
 
     // The config server's rows are its own dialog's
     it("shows and hides the rows of a config node's dialog", () => {

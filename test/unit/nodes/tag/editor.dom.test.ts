@@ -9,8 +9,6 @@ vi.mock('../../../../src/editor/ha', () => ({
     NodeColor: { HaBlue: '#41BDF5' },
 }));
 vi.mock('../../../../src/editor/output-properties-row', () => ({
-    getOutputProperties: () => [],
-    setOutputProperties: vi.fn(),
     validateOutputProperties: vi.fn(),
 }));
 vi.mock(
