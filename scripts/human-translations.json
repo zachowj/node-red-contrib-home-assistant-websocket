@@ -200,7 +200,6 @@
     "ha-device-config.label.model",
     "ha-device-config.label.hw_version",
     "ha-device-config.label.sw_version",
-    "editor-components.deviceForm.failedToFetchCapabilities",
     "editor-components.deviceForm.failedToFetchActions",
     "ha-device.error.invalid_device_config",
     "ha-device.error.invalid_device_type",

@@ -429,7 +429,6 @@
       "documentation": "Dokumentácia k __action__"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "Nepodarilo sa načítať schopnosti zariadenia: __event__",
       "failedToFetchActions": "Nepodarilo sa načítať akcie.",
       "eventTranslation": "Chyba pri načítaní prekladu udalosti zariadenia: __error__",
       "report": "Správa",

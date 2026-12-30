@@ -429,7 +429,6 @@
       "documentation": "Документация по __action__"
     },
     "deviceForm": {
-      "failedToFetchCapabilities": "Не удалось получить возможности устройства: __event__",
       "failedToFetchActions": "Не удалось получить действия.",
       "eventTranslation": "Ошибка получения перевода для события устройства: __error__",
       "report": "Отчет",
