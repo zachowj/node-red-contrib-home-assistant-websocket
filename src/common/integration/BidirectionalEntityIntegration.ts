@@ -2,7 +2,10 @@ import { RED } from '../../globals';
 import { HaEvent } from '../../homeAssistant/index';
 import { getErrorData } from '../errors/inputErrorHandler';
 import State from '../State';
-import EntityIntegration, { EntityMessage } from './EntityIntegration';
+import EntityIntegration, {
+    EntityMessage,
+    EntityValues,
+} from './EntityIntegration';
 import { MessageType, Registered } from './Integration';
 
 export interface TriggerPayload {
@@ -24,7 +27,9 @@ interface StateChangeEvent {
 
 export interface ValueChangedEvent {
     type: HaEvent.ValueChange;
-    value: number | string;
+    // Read when `values` has no state
+    value?: number | string;
+    values?: EntityValues;
     // The companion's version of the value
     version?: number;
 }
@@ -33,7 +38,9 @@ export interface ValueChangedEvent {
 export interface EntitySyncEvent {
     type: HaEvent.EntitySync;
     version: number;
-    payload: { type: string; value: number | string }[];
+    // Read when `values` has no state
+    payload?: { type: string; value: number | string }[];
+    values?: EntityValues;
 }
 
 export type HaEventMessage =

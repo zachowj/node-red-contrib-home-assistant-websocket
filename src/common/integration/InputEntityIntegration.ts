@@ -9,8 +9,13 @@ import BidirectionalEntityIntegration, {
     HaEventMessage,
     ValueChangedEvent,
 } from './BidirectionalEntityIntegration';
-import { EntityMessage } from './EntityIntegration';
+import { EntityMessage, EntityValues } from './EntityIntegration';
 import { IntegrationEvent } from './Integration';
+
+/** The state in `values`, otherwise in the released key. Null means unknown */
+function readState<T>(values: EntityValues | undefined, released: T) {
+    return values?.state !== undefined ? values.state : released;
+}
 
 export default class InputEntityIntegration extends BidirectionalEntityIntegration {
     protected onHaEventMessage(evt: HaEventMessage) {
@@ -27,7 +32,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
     }
 
     #onValueChange(evt: ValueChangedEvent) {
-        const value = evt.value;
+        const value = readState(evt.values, evt.value);
         const previousValue = this.state.getLastPayload()?.state;
 
         // The companion has applied the value, so it only needs storing
@@ -50,11 +55,12 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
 
     /** Store a value Node-RED didn't send, without firing Listen nodes */
     #onEntitySync(evt: EntitySyncEvent) {
-        const entry = Array.isArray(evt.payload)
-            ? evt.payload.find((item) => item?.type === 'state')
+        const released = Array.isArray(evt.payload)
+            ? evt.payload.find((item) => item?.type === 'state')?.value
             : undefined;
+        const value = readState(evt.values, released);
         const version = this.#checkVersion(evt.version, 'entity_sync');
-        if (!entry || version === undefined) {
+        if (value === undefined || version === undefined) {
             this.entityConfigNode.error(
                 RED._('home-assistant.error.entity_sync_incomplete', {
                     event: JSON.stringify(evt),
@@ -62,7 +68,7 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
             );
             return;
         }
-        this.#storeValue(entry.value, version).catch((err) => {
+        this.#storeValue(value, version).catch((err) => {
             this.entityConfigNode.error(
                 RED._('home-assistant.error.storing_value', {
                     error: getErrorData(err).error.message,
