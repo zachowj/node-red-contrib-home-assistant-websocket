@@ -18,14 +18,15 @@ export const test = base.extend<{ editor: Page }>({
 });
 
 /**
- * Collects the page's uncaught errors and the `onedit*` handler errors that
- * Node-RED only logs. Empty the array to start afresh.
+ * Collects the page's uncaught errors, and the `onedit*` handler errors and
+ * leaked code editors that Node-RED only logs. Empty the array to start afresh.
  */
 export function watchErrors(page: Page): string[] {
     const errors: string[] = [];
     page.on('pageerror', (error) => errors.push(String(error.stack)));
     page.on('console', (message) => {
-        if (/^onedit\w+ /.test(message.text())) {
+        // the second is Node-RED's, for a code editor that wasn't destroyed
+        if (/^onedit\w+ |monaco models left behind/.test(message.text())) {
             errors.push(message.text());
         }
     });

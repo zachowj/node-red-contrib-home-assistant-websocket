@@ -1,12 +1,11 @@
-import { expect, Page, test as base } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 
 import {
     done,
+    expectTrayClosed,
     exportNode,
-    loadEditor,
     openNode,
     test,
-    watchErrors,
 } from './helpers/editor';
 
 const sizes = (page: Page) =>
@@ -59,22 +58,36 @@ test('another tray is laid out as before', async ({ editor }) => {
     await expect(editor.locator('#dialog-form')).toHaveCSS('display', 'block');
 });
 
-// Not on the `editor` fixture: Monaco logs "Model is disposed" when a tray with
-// edited code closes, which the fixture would count as a failure
-base('Done keeps what is typed in the template editor', async ({ page }) => {
-    const errors = watchErrors(page);
-    await loadEditor(page);
-    await openNode(page, 'render-template-locations');
+const typeInTemplate = async (page: Page, text: string) => {
     const code = page.locator('#node-input-template-editor');
     await code.locator('.view-lines, .ace_content').click();
     await page.keyboard.press('Control+A');
-    await page.keyboard.insertText('typed in the editor');
-    await done(page);
+    await page.keyboard.insertText(text);
+};
 
-    expect(await exportNode(page, 'render-template-locations')).toMatchObject({
-        template: 'typed in the editor',
-    });
-    expect(
-        errors.filter((error) => !error.includes('Model is disposed')),
-    ).toEqual([]);
+test('Done keeps what is typed in the template editor', async ({ editor }) => {
+    await openNode(editor, 'render-template-locations');
+    await typeInTemplate(editor, 'typed in the editor');
+    await done(editor);
+
+    expect(await exportNode(editor, 'render-template-locations')).toMatchObject(
+        {
+            template: 'typed in the editor',
+        },
+    );
+});
+
+test('Cancel discards what is typed in the template editor', async ({
+    editor,
+}) => {
+    await openNode(editor, 'render-template-locations');
+    await typeInTemplate(editor, 'discarded in the editor');
+    await editor.locator('#node-dialog-cancel').dispatchEvent('click');
+    await expectTrayClosed(editor);
+
+    expect(await exportNode(editor, 'render-template-locations')).toMatchObject(
+        {
+            template: '{{ states("sun.sun") }}',
+        },
+    );
 });
