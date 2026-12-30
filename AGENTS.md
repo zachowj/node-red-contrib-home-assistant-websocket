@@ -4,7 +4,7 @@ Instructions for AI coding agents working in this repository. This is the one pl
 
 ## Project
 
-A Node-RED node package (`node-red-contrib-home-assistant-websocket`) that talks to Home Assistant over WebSocket and REST. Requirements: Node.js >= 22, Node-RED >= 4.0.0, Home Assistant >= 2024.3. Use **pnpm** (version pinned in `packageManager`), not npm.
+A Node-RED node package (`node-red-contrib-home-assistant-websocket`) that talks to Home Assistant over WebSocket and REST. Requirements: Node.js >= 22, Node-RED >= 4.0.0, Home Assistant >= 2026.4. Use **pnpm** (version pinned in `packageManager`), not npm.
 
 ## Commands
 
