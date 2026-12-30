@@ -42,6 +42,7 @@ ESLint and Prettier enforce formatting, import order and lint rules (`pnpm lint`
 - **Update `docs/node/<doc>.md` when a node's behaviour or options change.** It is the in-editor help panel as well as the docs site.
 - **Write commits as [Conventional Commits](https://www.conventionalcommits.org).** release-please builds the version and changelog from them, so the type (`feat`, `fix`, `refactor`...) and scope should match what users will see.
 - **Give a change users can see its own `fix` or `feat` commit**, also when it comes up during a refactor. A `refactor` commit is left out of the release notes.
+- **Commit a new wire protocol capability as `feat:`,** even when users see no change yet.
 - **Commit a raised minimum version as `feat:`, without `!`**, such as `feat: require Node.js 24`, so the release notes list it under Features. It covers Node.js, Node-RED, Home Assistant and the custom integration. What may be raised, and what needs a major release, is in [Supported Versions](docs/getting-started.md#supported-versions) (ADR 0007).
 - **Commit a breaking change to an alpha or beta node without `!` or a `BREAKING CHANGE` footer**, either of which makes release-please raise the major version. Say it is breaking in the subject, such as `feat(device): breaking beta change, rename the capability field`, so the release notes show it (ADR 0014). This applies from 1.0.0.
 
