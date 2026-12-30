@@ -441,6 +441,7 @@
       "eventTranslation": "Error fetching translation for a device event: __error__",
       "report": "Report",
       "unknownFieldType": "Unknown field type: __type__",
+      "chooseDevice": "Choose a device",
       "noActions": "No actions",
       "noTriggers": "No triggers",
       "unknown": "unknown"

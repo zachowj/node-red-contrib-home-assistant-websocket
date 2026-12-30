@@ -185,6 +185,7 @@ test('selecting a device loads and saves its trigger and capability', async ({
     );
     await seedCommsStores(editor);
     await openNode(editor, 'device-empty');
+    await expect(editor.locator('#event')).toBeHidden();
     await editor.getByRole('combobox', { name: 'Device', exact: true }).click();
     await editor
         .locator('#ha-device [role="option"]')

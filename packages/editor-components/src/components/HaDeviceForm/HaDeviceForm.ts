@@ -85,7 +85,8 @@ function contains(whole: unknown, part: unknown): boolean {
 /**
  * The part of a device node's editor that comes from its device: the device
  * picker, the list of its triggers or actions (`type`), and that one's extra
- * fields, loaded from the server given as `server-id`. A load that takes a
+ * fields, loaded from the server given as `server-id`. The list is hidden
+ * until a device is chosen. A load that takes a
  * while shows a spinner, and a response that a newer load has overtaken is
  * dropped.
  *
@@ -486,11 +487,12 @@ export class HaDeviceForm extends LitElement {
         return html`<ha-ws-device-selector
                 id="ha-device"
                 .label=${this.label}
+                .placeholder=${t('deviceForm.chooseDevice')}
                 .serverId=${this._serverId}
                 .value=${this._device}
                 @value-changed=${this._onDevice}
             ></ha-ws-device-selector>
-            <div class="event">
+            <div class="event" ?hidden=${!this._device}>
                 <ha-ws-select-field
                     id="event"
                     .label=${action ? this.actionLabel : this.triggerLabel}

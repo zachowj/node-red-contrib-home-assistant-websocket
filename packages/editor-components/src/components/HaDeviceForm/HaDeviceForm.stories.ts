@@ -61,7 +61,7 @@ export const NoDevice: Story = {
     play: async ({ canvasElement }) => {
         const form = host(canvasElement, 'ha-ws-device-form') as HaDeviceForm;
         await form.updateComplete;
-        await expect(shadow(form, '#event')).toHaveAttribute('disabled');
+        await expect(shadow(form, '.event')).not.toBeVisible();
         await expect(form.value).toBeUndefined();
     },
 };

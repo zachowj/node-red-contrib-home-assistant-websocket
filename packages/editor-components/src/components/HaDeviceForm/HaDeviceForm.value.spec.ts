@@ -6,6 +6,7 @@ import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.
 import { installRedTranslate } from '../../test-helpers/red-i18n.js';
 import type { NRSelectField } from '../FormRow/NRSelectField.js';
 import type { HaDeviceFields } from '../HaDeviceFields/HaDeviceFields.js';
+import type { HaDeviceSelector } from '../HaSelector/HaDeviceSelector.js';
 import type { DeviceFormStored, HaDeviceForm } from './HaDeviceForm.js';
 
 beforeAll(() => {
@@ -221,6 +222,23 @@ describe('ha-ws-device-form', () => {
         expect(select(el).disabled).toBe(true);
         expect(adding.value).toBeUndefined();
         expect(events).not.toHaveBeenCalled();
+    });
+
+    it('hides the event list until a device is chosen', async () => {
+        fakeSource();
+        const { el } = await mount({ device: '' });
+        const list = () => part(el, '.event');
+
+        expect(part<HaDeviceSelector>(el, '#ha-device').placeholder).toBe(
+            'Choose a device',
+        );
+        expect(list().hidden).toBe(true);
+        pickDevice(el, 'device1');
+        await flush();
+        expect(list().hidden).toBe(false);
+        pickDevice(el, '');
+        await flush();
+        expect(list().hidden).toBe(true);
     });
 
     it.each([
