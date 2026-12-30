@@ -106,6 +106,36 @@ export const Devices: Story = {
     },
 };
 
+/** A child device is in its parent's area. Without one, the hub is named. */
+export const ChildAndHubDevices: Story = {
+    render: () => {
+        const fake = installHome();
+        fake.set('demo', 'devices', [
+            { id: 'strip', name: 'Power strip', area_id: 'kitchen' },
+            { id: 'outlet', name: 'Outlet', parent_device_id: 'strip' },
+            { id: 'bulb', name: 'Bulb', via_device_id: 'strip' },
+        ]);
+        return html`<ha-ws-device-selector
+            label="Device"
+            server-id="demo"
+        ></ha-ws-device-selector>`;
+    },
+    play: async ({ canvasElement, userEvent }) => {
+        const el = host<HaRegistrySelector>(
+            canvasElement,
+            'ha-ws-device-selector',
+        );
+        await open(userEvent, el);
+        await waitFor(() =>
+            expect(rows(el)).toEqual([
+                ['Bulb', 'Kitchen › Power strip'],
+                ['Outlet', 'Kitchen'],
+                ['Power strip', 'Kitchen'],
+            ]),
+        );
+    },
+};
+
 export const Areas: Story = {
     name: 'Areas, several at once',
     render: (args) => html`

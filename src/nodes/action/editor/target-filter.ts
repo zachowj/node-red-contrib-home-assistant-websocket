@@ -1,5 +1,6 @@
 import type { ActionFormRegistries } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
 import type { TargetType } from '@ha-websocket/editor-components/components/HaTargetList/HaTargetList';
+import { deviceAreaLookup } from '@ha-websocket/editor-components/device-area';
 
 import type { ActionTargetFilter } from './targets';
 
@@ -38,6 +39,7 @@ export function allowedTargetIds(
     if (filters.length === 0) return undefined;
 
     const registry = new Map(entityRegistry.map((e) => [e.entity_id, e]));
+    const areaOf = deviceAreaLookup(devices);
     const allowed = {
         entity: new Set<string>(),
         device: new Set<string>(),
@@ -97,7 +99,7 @@ export function allowedTargetIds(
                 addLabels(device.labels);
             }
 
-            const areaId = entity.area_id ?? device?.area_id;
+            const areaId = entity.area_id ?? areaOf(device?.id);
             const area = areas.find((a) => a.area_id === areaId);
             if (!area) continue;
             allowed.area.add(area.area_id);

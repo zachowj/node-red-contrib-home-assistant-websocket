@@ -76,6 +76,23 @@ describe('allowedTargetIds', () => {
         ).toEqual(['light.desk', 'light.unregistered']);
     });
 
+    it("offers the parent's area for a child device with none", () => {
+        const child = {
+            ...registries,
+            devices: [
+                { id: 'strip', area_id: 'office', labels: [] },
+                { id: 'out', parent_device_id: 'strip', labels: [] },
+            ],
+            entityRegistry: [
+                { entity_id: 'light.out', device_id: 'out', labels: [] },
+            ],
+            entities: [entity('light.out')],
+        };
+        expect(
+            allowedTargetIds([{ domain: ['light'] }], child as never)?.area,
+        ).toEqual(['office']);
+    });
+
     it('keeps entities that report no device class', () => {
         expect(entities([{ device_class: ['humidity'] }], registries)).toEqual([
             'light.desk',

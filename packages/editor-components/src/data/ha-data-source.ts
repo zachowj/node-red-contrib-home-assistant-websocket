@@ -34,6 +34,10 @@ export interface HaDevice {
     name?: string | null;
     name_by_user?: string | null;
     labels?: string[];
+    /** The device this is a logical part of. */
+    parent_device_id?: string | null;
+    /** The hub it connects through. */
+    via_device_id?: string | null;
 }
 
 export interface HaFloor {

@@ -1,4 +1,5 @@
 import type { ActionFormRegistries } from '@ha-websocket/editor-components/components/HaActionForm/HaActionForm';
+import { deviceAreaLookup } from '@ha-websocket/editor-components/device-area';
 import { isDynamicValue } from '@ha-websocket/editor-components/dynamic-value';
 
 import type { ActionTargets } from '../shared';
@@ -37,14 +38,20 @@ export function expandTargets(
     for (const d of devices) {
         if (d.labels?.some((id) => label.includes(id))) deviceIds.add(d.id);
     }
-    const deviceArea = new Map(devices.map((d) => [d.id, d.area_id]));
+    // and so do their child devices
+    for (const d of devices) {
+        if (d.parent_device_id && deviceIds.has(d.parent_device_id)) {
+            deviceIds.add(d.id);
+        }
+    }
+    const areaOf = deviceAreaLookup(devices);
 
     const ids = new Set(
         entity.filter((id) => id !== ALL_ENTITIES && !isDynamicValue(id)),
     );
     for (const e of entityRegistry) {
         // an entity with its own area follows that area, not its device's
-        const areaId = e.area_id ?? deviceArea.get(e.device_id ?? '');
+        const areaId = e.area_id ?? areaOf(e.device_id);
         if (
             (e.device_id && deviceIds.has(e.device_id)) ||
             (areaId && areaIds.has(areaId)) ||

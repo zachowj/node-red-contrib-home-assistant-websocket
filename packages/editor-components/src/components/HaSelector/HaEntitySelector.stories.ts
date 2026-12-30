@@ -587,3 +587,32 @@ export const SameNames: Story = {
         );
     },
 };
+
+/** An entity on a child device names the parent too, in the parent's area. */
+export const OnChildDevice: Story = {
+    render: () => {
+        const fake = installFakeHaDataSource();
+        fake.set('demo', 'entities', entities(['switch.outlet', 'Outlet']));
+        fake.set('demo', 'areas', [{ area_id: 'kitchen', name: 'Kitchen' }]);
+        fake.set('demo', 'devices', [
+            { id: 'strip', name: 'Power strip', area_id: 'kitchen' },
+            { id: 'out', name: 'Outlet 1', parent_device_id: 'strip' },
+        ]);
+        fake.set('demo', 'entityRegistry', [
+            { id: 'r1', entity_id: 'switch.outlet', device_id: 'out' },
+        ]);
+        return html`<ha-ws-entity-selector
+            label="Entity"
+            server-id="demo"
+            value="switch.outlet"
+            style="max-width: 450px"
+        ></ha-ws-entity-selector>`;
+    },
+    play: async ({ canvasElement }) => {
+        const el = selector(canvasElement);
+        await el.updateComplete;
+        await expect(shadow(el, '#control .context')).toHaveTextContent(
+            'Kitchen › Power strip › Outlet 1',
+        );
+    },
+};

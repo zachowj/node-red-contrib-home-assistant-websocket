@@ -58,6 +58,27 @@ describe('Comms entities', () => {
         setRED({ comms: { publish } } as any);
     });
 
+    it('publishes what a device with no area is placed by', () => {
+        comms().onDeviceRegistryUpdate([
+            {
+                id: 'out',
+                name: 'Outlet',
+                parent_device_id: 'strip',
+                via_device_id: 'hub',
+                sw_version: '1',
+            },
+        ] as any);
+
+        expect(published('devices')[0][1]).toEqual([
+            {
+                id: 'out',
+                name: 'Outlet',
+                parent_device_id: 'strip',
+                via_device_id: 'hub',
+            },
+        ]);
+    });
+
     it('publishes supported_color_modes, which light field filters read', () => {
         comms().onStatesLoaded({
             'light.night_light': {

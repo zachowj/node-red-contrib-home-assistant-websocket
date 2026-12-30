@@ -1,5 +1,6 @@
 import type { HaDataKind, HaDataSource } from '../../data/ha-data-source.js';
 import { defineElement } from '../../utils/define-element.js';
+import { deviceAreaLookup, deviceName } from '../../utils/device-area.js';
 import { t } from '../../utils/translate.js';
 import {
     HaRegistrySelector,
@@ -9,7 +10,7 @@ import {
 /**
  * Device selector. Offers the devices of the server given as `server-id`, named
  * by their name or their id as the server config says, and described by their
- * area, in the list and in the field.
+ * area, or else the hub they connect through, in the list and in the field.
  *
  * ## Events
  *
@@ -39,15 +40,26 @@ export class HaDeviceSelector extends HaRegistrySelector {
                 .get(serverId, 'areas')
                 ?.map(({ area_id: areaId, name }) => [areaId, name]),
         );
-        const byId = source.displayMode(serverId, 'device') === 'id';
-
-        return devices.map(
-            ({ id, name, name_by_user: userName, area_id: areaId }) => ({
-                value: id,
-                label: byId ? id : userName || name || id,
-                description: areas.get(areaId ?? ''),
-            }),
+        const labelById = source.displayMode(serverId, 'device') === 'id';
+        const areaOf = deviceAreaLookup(devices);
+        const areaName = (id: string) => areas.get(areaOf(id) ?? '');
+        const byDeviceId = new Map(
+            devices.map((device) => [device.id, device]),
         );
+        /** Where a device with no area is reached from. */
+        const hubName = (viaId?: string | null) => {
+            const hub = byDeviceId.get(viaId ?? '');
+            if (!hub) return undefined;
+            return [areaName(hub.id), deviceName(hub) ?? hub.id]
+                .filter(Boolean)
+                .join(' › ');
+        };
+
+        return devices.map((device) => ({
+            value: device.id,
+            label: labelById ? device.id : (deviceName(device) ?? device.id),
+            description: areaName(device.id) ?? hubName(device.via_device_id),
+        }));
     }
 
     protected override _detailOf(_id: string, item?: HaSelectorItem) {

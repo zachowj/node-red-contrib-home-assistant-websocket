@@ -104,6 +104,8 @@ export default class Comms {
                 labels: device.labels,
                 name: device.name,
                 name_by_user: device.name_by_user,
+                parent_device_id: device.parent_device_id,
+                via_device_id: device.via_device_id,
             };
         });
 

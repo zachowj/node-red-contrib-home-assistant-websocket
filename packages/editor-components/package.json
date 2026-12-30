@@ -45,6 +45,7 @@
     "./field-labels": "./src/utils/field-labels.ts",
     "./field-problems": "./src/utils/field-problems.ts",
     "./dynamic-value": "./src/utils/dynamic-value.ts",
+    "./device-area": "./src/utils/device-area.ts",
     "./clipboard": "./src/utils/clipboard.ts",
     "./open-dialog": "./src/utils/open-dialog.ts",
     "./integration": "./src/utils/integration.ts",
