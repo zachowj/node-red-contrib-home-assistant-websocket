@@ -1,14 +1,12 @@
 import { execFileSync } from 'child_process';
 import * as esbuild from 'esbuild';
-import { existsSync } from 'fs';
 import fs from 'fs/promises';
-import http from 'http';
-import os from 'os';
 import path from 'path';
 
 import browserLock from '../helpers/browserLock';
 import { SERVER_ID } from './env';
 import { readFixtures } from './fixtures';
+import { startNodeRed } from './helpers/nodeRed';
 
 const ROOT_DIR = path.resolve(__dirname, '../..');
 const TRAY_CHECK_DIR = path.join(__dirname, 'tray-check');
@@ -47,28 +45,11 @@ async function buildTrayCheckNode(outDir: string): Promise<void> {
     );
 }
 
-async function startNodeRed() {
-    if (!existsSync(path.join(ROOT_DIR, 'dist/index.js'))) {
-        throw new Error('dist/ is missing: run `pnpm build` first');
-    }
-
-    const userDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ha-ws-e2e-'));
-    const nodesDir = path.join(userDir, 'e2e-nodes');
-    await buildTrayCheckNode(path.join(nodesDir, 'e2e-tray-check'));
-    // Load this repo as an installed package, so Node-RED serves dist/
-    await fs.symlink(
-        ROOT_DIR,
-        path.join(nodesDir, 'node-red-contrib-home-assistant-websocket'),
-        'junction',
-    );
-    await fs.writeFile(
-        path.join(userDir, 'flows.json'),
-        JSON.stringify(readFixtures()),
-    );
-    // There is no fake Home Assistant: the server points at a closed port
-    await fs.writeFile(
-        path.join(userDir, 'flows_cred.json'),
-        JSON.stringify({
+async function startEditorNodeRed() {
+    const stop = await startNodeRed({
+        flows: readFixtures(),
+        // There is no fake Home Assistant: the server points at a closed port
+        credentials: {
             [SERVER_ID]: {
                 host: 'http://127.0.0.1:9',
                 access_token: 'e2e-token',
@@ -77,55 +58,28 @@ async function startNodeRed() {
                 host: 'http://round-trip-home-assistant:8123',
                 access_token: 'e2e-config-token',
             },
-        }),
-    );
-
-    // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded after the user dir is set up
-    const RED = require('node-red');
-    const server = http.createServer();
-    const settings = {
-        userDir,
-        nodesDir,
-        flowFile: 'flows.json',
-        credentialSecret: false,
-        httpAdminRoot: '/',
-        httpNodeRoot: '/api',
-        editorTheme: { tours: false, projects: { enabled: false } },
-        telemetry: { enabled: false },
-        logging: { console: { level: 'fatal' } },
-    };
-    RED.init(server, settings);
-    // Node-RED exposes the admin app as an express app
-    server.on('request', RED.httpAdmin);
-    await new Promise<void>((resolve) =>
-        server.listen(0, '127.0.0.1', resolve),
-    );
-    await RED.start();
-
-    const { port } = server.address() as { port: number };
+        },
+        addNodes: (nodesDir) =>
+            buildTrayCheckNode(path.join(nodesDir, 'e2e-tray-check')),
+    });
     // Inherited by the test workers
-    process.env.E2E_BASE_URL = `http://127.0.0.1:${port}`;
+    process.env.E2E_BASE_URL = stop.url;
 
-    return async () => {
-        await RED.stop();
-        server.closeAllConnections();
-        await new Promise((resolve) => server.close(resolve));
-        await fs.rm(userDir, { recursive: true, force: true });
-    };
+    return stop.stop;
 }
 
 export default async function globalSetup() {
     const release = await browserLock();
     try {
-        // `pnpm tray-shot` builds here, holding the lock: a build before it
+        // `pnpm tray-shot` and `pnpm ui-shot` build here, holding the lock: a build before it
         // would rewrite dist/ under the run it waits for
-        if (process.env.TRAY_SHOT) {
+        if (process.env.TRAY_SHOT || process.env.UI_SHOT) {
             execFileSync(process.execPath, ['build.mjs', 'build'], {
                 cwd: ROOT_DIR,
                 stdio: 'inherit',
             });
         }
-        const stop = await startNodeRed();
+        const stop = await startEditorNodeRed();
         return async () => {
             await stop();
             await release();
