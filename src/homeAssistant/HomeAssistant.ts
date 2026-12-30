@@ -107,6 +107,10 @@ export default class HomeAssistant {
         return this.websocket.integrationVersion;
     }
 
+    get integrationFeatures(): readonly string[] {
+        return this.websocket.integrationFeatures;
+    }
+
     get isIntegrationLoaded(): boolean {
         return this.integrationVersion !== NO_VERSION;
     }
