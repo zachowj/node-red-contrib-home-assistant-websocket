@@ -7,17 +7,9 @@ import {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import { DataSource, ParsedMessage } from '../../common/services/InputService';
-import {
-    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-    TypedInputTypes,
-} from '../../const';
+import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
-import {
-    assertCompanionSupportsAvailable,
-    companionSupportsSensorEntityAvailable,
-    isDefaultAvailableConfig,
-    resolveAvailable,
-} from '../../helpers/entityAvailable';
+import { resolveAvailable } from '../../helpers/entityAvailable';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { BaseNode } from '../../types/nodes';
 import BaseError from '../errors/BaseError';
@@ -96,32 +88,7 @@ export default abstract class SensorBase<
         send,
         done,
     }: InputProperties) {
-        // The companion's version is unknown offline, so it isn't checked
-        const versionKnown = !this.#isOffline;
-
-        // Two gates (editor config vs msg override) — both reject on old companions.
-        const usesCustomAvailable = !isDefaultAvailableConfig(
-            this.node.config.available,
-            this.node.config.availableType,
-        );
-        if (versionKnown && usesCustomAvailable) {
-            assertCompanionSupportsAvailable(
-                this.homeAssistant.integrationVersion,
-                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-            );
-        }
-        const availableOverridden =
-            this.node.config.inputOverride !== 'block' &&
-            (parsedMessage.available?.source === DataSource.Message ||
-                parsedMessage.availableType?.source === DataSource.Message);
-        if (versionKnown && availableOverridden) {
-            assertCompanionSupportsAvailable(
-                this.homeAssistant.integrationVersion,
-                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-            );
-        }
-
-        const availableOrMissing = await resolveAvailable(
+        const available = await resolveAvailable(
             this.typedInputService,
             parsedMessage,
             message,
@@ -155,20 +122,6 @@ export default abstract class SensorBase<
             parsedMessage,
             message,
         );
-
-        // Constants and resolved msg paths send; missing paths are omitted.
-        // Old companions: omit default bool/true (V3). Custom config / overrides
-        // already threw above.
-        let available = availableOrMissing;
-        if (
-            versionKnown &&
-            available !== undefined &&
-            !companionSupportsSensorEntityAvailable(
-                this.homeAssistant.integrationVersion,
-            )
-        ) {
-            available = undefined;
-        }
 
         if (
             state === undefined &&

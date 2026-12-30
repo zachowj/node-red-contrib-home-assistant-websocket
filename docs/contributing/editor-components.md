@@ -125,9 +125,8 @@ if (loaded) this.device = loaded.device;
 
 `ha.setup` also does everything a tray has to do with the Node-RED Companion
 integration, so a node editor writes none of it. `integrationNodes`, in
-`src/editor/integration.ts`, lists the nodes that can't work without it, each
-with the oldest version it works with and, for an entity node, the type of its
-entity config.
+`src/editor/integration.ts`, lists the nodes that can't work without it and,
+for an entity node, the type of its entity config.
 
 - A node in the table has `<ha-ws-integration-alert id="integrationAlert">`
   below the help bar in its `editor.html`.

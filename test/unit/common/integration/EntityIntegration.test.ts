@@ -233,12 +233,12 @@ describe('EntityIntegration', function () {
                 false,
             );
 
-            // This entity type doesn't take `available`
             const expected = {
                 type: MessageType.Entity,
                 server_id: 'server_1',
                 node_id: 'entity_config_node',
                 state: 'on',
+                available: false,
             };
             expect(payload).toEqual(expected);
             expect(setup.websocket.send).toHaveBeenCalledExactlyOnceWith(
@@ -322,23 +322,13 @@ describe('EntityIntegration', function () {
             expect(done).toHaveBeenCalledExactlyOnceWith();
         });
 
-        it.each([
-            { name: 'on a redeploy', removed: false, version: '5.2.1' },
-            {
-                name: 'for a companion older than 1.1',
-                removed: true,
-                version: '1.0.0',
-            },
-        ])('keeps the device $name', async function ({ removed, version }) {
-            const setup = createSetup({
-                withDevice: true,
-                integrationVersion: version,
-            });
+        it('keeps the device on a redeploy', async function () {
+            const setup = createSetup({ withDevice: true });
             await start(setup, EntityIntegration);
             setup.websocket.send.mockClear();
             const done = vi.fn();
 
-            await closeHandler(setup.deviceConfigNode!)(removed, done);
+            await closeHandler(setup.deviceConfigNode!)(false, done);
 
             expect(setup.websocket.send).not.toHaveBeenCalled();
             expect(done).toHaveBeenCalledExactlyOnceWith();
@@ -518,13 +508,10 @@ describe('BidirectionalEntityIntegration', function () {
             );
         });
 
-        it.each([
-            { name: 'a state change', type: HaEvent.StateChanged },
-            { name: 'one without a type, as before 0.20.0', type: undefined },
-        ])('stores and sends back $name', async function ({ type }) {
+        it('stores and sends back a state change', async function () {
             const setup = await startSwitch();
 
-            haEvent(setup, { type, state: false } as HaEventMessage);
+            haEvent(setup, { type: HaEvent.StateChanged, state: false });
             await flush();
 
             expect(setup.state.setEnabled).toHaveBeenCalledWith(false);

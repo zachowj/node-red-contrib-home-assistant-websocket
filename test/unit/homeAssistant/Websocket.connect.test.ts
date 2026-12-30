@@ -165,4 +165,57 @@ describe('Websocket connecting', function () {
             expect(websocket.isHomeAssistantRunning).toBe(true),
         );
     });
+
+    describe('custom integration version', function () {
+        const message = { type: 'nodered/entity' };
+        let sendMessagePromise: ReturnType<typeof vi.fn>;
+        let subscribeMessage: ReturnType<typeof vi.fn>;
+
+        beforeEach(async function () {
+            sendMessagePromise = vi.fn().mockResolvedValue(null);
+            subscribeMessage = vi.fn().mockResolvedValue(vi.fn());
+            vi.mocked(createConnection).mockResolvedValue(
+                Object.assign(connection(), {
+                    sendMessagePromise,
+                    subscribeMessage,
+                }),
+            );
+            await websocket.connect();
+        });
+
+        it('rejects integration messages when it is too old', async function () {
+            websocket.integrationVersion = '5.0.9';
+
+            await expect(async () => websocket.send(message)).rejects.toThrow(
+                'home-assistant.error.companion_version_unsupported',
+            );
+            await expect(async () =>
+                websocket.subscribeMessage(vi.fn(), message, {}),
+            ).rejects.toThrow(
+                'home-assistant.error.companion_version_unsupported',
+            );
+            expect(sendMessagePromise).not.toHaveBeenCalled();
+            expect(subscribeMessage).not.toHaveBeenCalled();
+        });
+
+        it.each(['5.1.0', '6.0.0', 'dev'])(
+            'sends integration messages to version %s',
+            async function (version) {
+                websocket.integrationVersion = version;
+
+                await websocket.send(message);
+
+                expect(sendMessagePromise).toHaveBeenCalledWith(message);
+            },
+        );
+
+        it('sends Home Assistant messages whatever its version', async function () {
+            websocket.integrationVersion = '1.0.0';
+
+            await websocket.send({ type: 'tag/list' });
+            await websocket.send({ type: 'nodered/version' });
+
+            expect(sendMessagePromise).toHaveBeenCalledTimes(2);
+        });
+    });
 });

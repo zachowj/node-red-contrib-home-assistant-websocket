@@ -47,7 +47,7 @@ function createSetup(
     } as unknown as EntityConfigNode['config'];
     entityConfigNode.context.mockReturnValue(mock());
     const websocket = mock<WebsocketAPI>();
-    websocket.integrationVersion = '4.2.4';
+    websocket.integrationVersion = '5.1.0';
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,
         httpAPI: mock<HttpAPI>(),
@@ -117,8 +117,6 @@ describe('registration with a stored state', function () {
             { state: 'c', attributes: {}, version: 3 },
             EntityType.Select,
         );
-        // A companion that takes versions at discovery
-        setup.websocket.integrationVersion = '5.1.0';
         const unsubscribe = async () => {};
         setup.websocket.subscribeMessage
             .mockRejectedValueOnce(REJECTED)

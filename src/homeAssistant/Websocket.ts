@@ -24,8 +24,9 @@ import {
     subscribeServices,
 } from 'home-assistant-js-websocket';
 
+import InputError from '../common/errors/InputError';
 import {
-    COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE,
+    COMPANION_MIN_VERSION,
     HA_EVENT_INTEGRATION,
     HA_EVENT_SERVICES_UPDATED,
     HA_EVENTS,
@@ -38,7 +39,7 @@ import {
     NO_VERSION,
 } from '../const';
 import { RED } from '../globals';
-import { companionVersionAtLeast } from '../helpers/companionVersion';
+import { isCompanionTooOld } from '../helpers/companionVersion';
 import {
     DeepReadonly,
     HassArea,
@@ -544,6 +545,7 @@ export default class Websocket {
         subscribeMessage: MessageBase,
         options: { resubscribe?: boolean },
     ): Promise<SubscriptionUnsubscribe> {
+        this.#assertCompanionSupports(subscribeMessage);
         return this.client.subscribeMessage(
             callback,
             subscribeMessage,
@@ -736,22 +738,13 @@ export default class Websocket {
         const version = await this.send<string>({
             type: 'nodered/version',
         });
-        // A version that isn't valid skips the announcement, so the
-        // integration still loads
-        if (
-            companionVersionAtLeast(
-                version,
-                COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE,
-            )
-        ) {
-            try {
-                await this.send<string>({
-                    type: 'nodered/version',
-                    contrib_version: packageVersion,
-                });
-            } catch (e) {
-                debug(`Error announcing contrib version: ${e}`);
-            }
+        try {
+            await this.send<string>({
+                type: 'nodered/version',
+                contrib_version: packageVersion,
+            });
+        } catch (e) {
+            debug(`Error announcing contrib version: ${e}`);
         }
         return version;
     }
@@ -961,10 +954,31 @@ export default class Websocket {
         return this.send(serviceCall);
     }
 
+    // The version message is how the version is learned
+    #assertCompanionSupports({ type }: MessageBase) {
+        if (
+            type.startsWith('nodered/') &&
+            type !== 'nodered/version' &&
+            isCompanionTooOld(this.integrationVersion)
+        ) {
+            throw new InputError(
+                [
+                    'home-assistant.error.companion_version_unsupported',
+                    {
+                        min_version: COMPANION_MIN_VERSION,
+                        version: this.integrationVersion,
+                    },
+                ],
+                'home-assistant.status.companion_version',
+            );
+        }
+    }
+
     send<Results>(data: MessageBase): Promise<Results> {
         if (!this.isConnected) {
             throw new Error(RED._('home-assistant.error.client_not_connected'));
         }
+        this.#assertCompanionSupports(data);
         debug(`Send: ${JSON.stringify(data)}`);
         return this.client
             ?.sendMessagePromise<Results>(data)

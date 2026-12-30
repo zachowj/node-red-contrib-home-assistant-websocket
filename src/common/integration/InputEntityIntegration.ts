@@ -1,6 +1,4 @@
-import { COMPANION_MIN_VERSION_INPUT_ENTITY } from '../../const';
 import { RED } from '../../globals';
-import { companionSupportsInputEntity } from '../../helpers/entityAvailable';
 import { HaEvent } from '../../homeAssistant';
 import InputError from '../errors/InputError';
 import { getErrorData } from '../errors/inputErrorHandler';
@@ -32,28 +30,17 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
         const value = evt.value;
         const previousValue = this.state.getLastPayload()?.state;
 
-        if (this.#companionKeepsVersions()) {
-            // The companion has applied the value, so it only needs storing
-            this.#storeValue(
-                value,
-                this.#checkVersion(evt.version, 'value_change'),
-            ).catch((err) => {
-                this.entityConfigNode.error(
-                    RED._('home-assistant.error.storing_value', {
-                        error: getErrorData(err).error.message,
-                    }),
-                );
-            });
-        } else {
-            // Older companions show the value once it's sent back
-            this.updateValue(value).catch((err) => {
-                this.entityConfigNode.error(
-                    RED._('home-assistant.error.updating_entity', {
-                        error: getErrorData(err).error.message,
-                    }),
-                );
-            });
-        }
+        // The companion has applied the value, so it only needs storing
+        this.#storeValue(
+            value,
+            this.#checkVersion(evt.version, 'value_change'),
+        ).catch((err) => {
+            this.entityConfigNode.error(
+                RED._('home-assistant.error.storing_value', {
+                    error: getErrorData(err).error.message,
+                }),
+            );
+        });
         this.entityConfigNode.emit(
             IntegrationEvent.ValueChange,
             value,
@@ -84,25 +71,9 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
         });
     }
 
-    protected companionSupportsAvailable(): boolean {
-        return companionSupportsInputEntity(
-            this.homeAssistant.integrationVersion,
-        );
-    }
-
     protected getStateData(state?: State): Partial<EntityMessage> {
         const lastPayload = state?.getLastPayload();
-        if (!lastPayload) {
-            return {};
-        }
-
-        const data: LastPayloadData = { ...lastPayload };
-        // Old companions reject unknown keys on discovery
-        if (!this.#companionKeepsVersions()) {
-            delete data.available;
-            delete data.version;
-        }
-        return data;
+        return lastPayload ? { ...lastPayload } : {};
     }
 
     /**
@@ -113,32 +84,16 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
         await this.#assertIntegrationLoaded();
         const payload = this.getEntityPayload(value, undefined, available);
         const reply = await this.homeAssistant.websocket.send(payload);
-        const version = this.#companionKeepsVersions()
-            ? this.#checkVersion(
-                  (reply as { version?: unknown } | null)?.version,
-                  'nodered/entity reply',
-              )
-            : undefined;
-        // available is left out for companions that don't accept it
-        await this.#storeValue(value, version, payload.available);
+        const version = this.#checkVersion(
+            (reply as { version?: unknown } | null)?.version,
+            'nodered/entity reply',
+        );
+        await this.#storeValue(value, version, available);
     }
 
     /** Send availability on its own, keeping the value */
     public async updateAvailable(available: boolean) {
         await this.#assertIntegrationLoaded();
-        // Older companions clear the value on an update without a state
-        if (!this.companionSupportsAvailable()) {
-            throw new InputError(
-                [
-                    'home-assistant.error.companion_version_required',
-                    {
-                        min_version: COMPANION_MIN_VERSION_INPUT_ENTITY,
-                        version: this.homeAssistant.integrationVersion,
-                    },
-                ],
-                'home-assistant.status.companion_version',
-            );
-        }
         await this.homeAssistant.websocket.send(
             this.getEntityPayload(undefined, undefined, available),
         );
@@ -156,12 +111,6 @@ export default class InputEntityIntegration extends BidirectionalEntityIntegrati
                 'home-assistant.status.error',
             );
         }
-    }
-
-    #companionKeepsVersions(): boolean {
-        return companionSupportsInputEntity(
-            this.homeAssistant.integrationVersion,
-        );
     }
 
     /**

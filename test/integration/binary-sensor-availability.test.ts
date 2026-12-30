@@ -52,21 +52,4 @@ describe('binary_sensor availability integration', function () {
             text: '',
         });
     });
-
-    it('old companion omits available for default config', async function () {
-        const harness = createControllerHarness({
-            kind: 'binary_sensor',
-            integrationVersion: '4.2.3',
-        });
-        await harness.asyncInput({ payload: 'off' });
-
-        expect(harness.websocket.send).toHaveBeenCalledWith(
-            expect.objectContaining({
-                state: 'off',
-            }),
-        );
-        expect(harness.websocket.send.mock.calls[0][0]).not.toHaveProperty(
-            'available',
-        );
-    });
 });

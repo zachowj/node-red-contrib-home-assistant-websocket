@@ -24,9 +24,6 @@ import { valueEntityControllers } from '../../helpers/valueEntity';
 
 setupControllerTestHarnessGlobals();
 
-const VERSIONED = '5.1.0';
-const UNVERSIONED = '5.0.0';
-
 const NODES = [
     {
         name: 'number',
@@ -67,11 +64,9 @@ type NodeCase = (typeof NODES)[number];
 function createController(
     { Controller, module, haConfig }: NodeCase,
     {
-        companionVersion = VERSIONED,
         available,
         availableType,
     }: {
-        companionVersion?: string;
         available?: string;
         availableType?: string;
     } = {},
@@ -103,9 +98,7 @@ function createController(
     integration.updateValue.mockResolvedValue(undefined);
     integration.updateAvailable.mockResolvedValue(undefined);
     const status = mock<Status>();
-    const homeAssistant = mock<HomeAssistant>({
-        integrationVersion: companionVersion,
-    });
+    const homeAssistant = mock<HomeAssistant>();
     // eslint-disable-next-line no-new
     new (Controller as any)({
         node,
@@ -204,60 +197,13 @@ describe.each(NODES)('$name Set node Available', function (nodeCase) {
     });
 
     it('treats a node saved without the setting as the default', async function () {
-        const { integration, input } = createController(nodeCase, {
-            companionVersion: UNVERSIONED,
-        });
+        const { integration, input } = createController(nodeCase);
 
         await input({ payload: nodeCase.value });
 
         expect(integration.updateValue).toHaveBeenCalledExactlyOnceWith(
             nodeCase.sent,
-            undefined,
+            true,
         );
-    });
-
-    describe('with an older companion', function () {
-        it('leaves out the default Available', async function () {
-            const { integration, input } = createController(nodeCase, {
-                companionVersion: UNVERSIONED,
-                available: 'true',
-                availableType: 'bool',
-            });
-
-            await input({ payload: nodeCase.value });
-
-            expect(integration.updateValue).toHaveBeenCalledExactlyOnceWith(
-                nodeCase.sent,
-                undefined,
-            );
-        });
-
-        it.each([
-            {
-                name: 'a custom setting',
-                config: { available: 'available', availableType: 'msg' },
-                message: { available: false },
-            },
-            {
-                name: 'Available from the message',
-                config: { available: 'true', availableType: 'bool' },
-                message: { payload: { available: false } },
-            },
-        ])('refuses $name', async function ({ config, message }) {
-            const { integration, input } = createController(nodeCase, {
-                companionVersion: UNVERSIONED,
-                ...config,
-            });
-
-            const { done } = await input(message as NodeMessage);
-
-            expect(integration.updateValue).not.toHaveBeenCalled();
-            expect(integration.updateAvailable).not.toHaveBeenCalled();
-            expect(done).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    message: expect.stringContaining(VERSIONED),
-                }),
-            );
-        });
     });
 });

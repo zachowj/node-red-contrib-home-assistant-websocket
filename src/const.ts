@@ -17,15 +17,8 @@ export const NO_VERSION = '0.0.0';
 // How long input waits for the companion integration to load after Home
 // Assistant starts. Past this, input fails right away.
 export const INTEGRATION_STARTUP_TIMEOUT_MS = 30_000;
-/** Companion version that accepts optional contrib_version on nodered/version */
-export const COMPANION_MIN_VERSION_CONTRIB_HANDSHAKE = '4.2.4';
-/** Companion version that accepts optional `available` / state-less sensor and binary_sensor updates */
-export const COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE = '4.2.4';
-/**
- * Companion version for number, select, text and time: optional `available`
- * and state-less updates, value versions, and value changes without an echo
- */
-export const COMPANION_MIN_VERSION_INPUT_ENTITY = '5.1.0';
+/** The oldest version of the custom integration that the nodes work with */
+export const COMPANION_MIN_VERSION = '5.1.0';
 export const STATE_CONNECTING = 0;
 export const STATE_CONNECTED = 1;
 export const STATE_DISCONNECTED = 2;

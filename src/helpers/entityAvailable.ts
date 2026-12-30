@@ -3,34 +3,7 @@ import { NodeMessage } from 'node-red';
 import InputError from '../common/errors/InputError';
 import { DataSource, ParsedMessage } from '../common/services/InputService';
 import TypedInputService from '../common/services/TypedInputService';
-import {
-    COMPANION_MIN_VERSION_INPUT_ENTITY,
-    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-    TypedInputTypes,
-} from '../const';
-import { companionVersionAtLeast } from './companionVersion';
 import { parseAvailableValue } from './utils';
-
-/** Default Available config (migration / new nodes): always send available true with state. */
-export function isDefaultAvailableConfig(
-    available: string,
-    availableType: string,
-): boolean {
-    return availableType === TypedInputTypes.Boolean && available === 'true';
-}
-
-export function companionSupportsSensorEntityAvailable(
-    version: string,
-): boolean {
-    return companionVersionAtLeast(
-        version,
-        COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-    );
-}
-
-export function companionSupportsInputEntity(version: string): boolean {
-    return companionVersionAtLeast(version, COMPANION_MIN_VERSION_INPUT_ENTITY);
-}
 
 function formatAvailableValue(value: unknown): string {
     if (typeof value === 'string') {
@@ -42,29 +15,6 @@ function formatAvailableValue(value: unknown): string {
     } catch {
         return String(value);
     }
-}
-
-/**
- * Throw when the companion is older than `minVersion`, the first that
- * accepts `available` for the entity type.
- */
-export function assertCompanionSupportsAvailable(
-    version: string,
-    minVersion: string,
-): void {
-    if (companionVersionAtLeast(version, minVersion)) {
-        return;
-    }
-    throw new InputError(
-        [
-            'home-assistant.error.companion_version_required',
-            {
-                min_version: minVersion,
-                version,
-            },
-        ],
-        'home-assistant.status.companion_version',
-    );
 }
 
 /**

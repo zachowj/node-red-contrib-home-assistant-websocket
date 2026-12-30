@@ -1,7 +1,5 @@
-import {
-    resolveInputEntityAvailable,
-    sendAvailableOnly,
-} from '../controllers/inputEntityAvailable';
+import { resolveAvailable } from '../../helpers/entityAvailable';
+import { sendAvailableOnly } from '../controllers/inputEntityAvailable';
 import {
     InputOutputControllerOptions,
     InputProperties,
@@ -50,13 +48,11 @@ export default class RuleValueController extends ValueEntityController<
             );
         }
 
-        const available = await resolveInputEntityAvailable({
-            companionVersion: this.homeAssistant.integrationVersion,
-            config: this.node.config,
-            message,
+        const available = await resolveAvailable(
+            this.typedInputService,
             parsedMessage,
-            typedInputService: this.typedInputService,
-        });
+            message,
+        );
 
         const input = await this.typedInputService.getValue(
             parsedMessage.value.value,

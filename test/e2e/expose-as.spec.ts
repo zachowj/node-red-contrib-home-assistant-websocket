@@ -27,11 +27,15 @@ test('webhook: the alert follows the integration version', async ({
     await receiveData(editor);
     await expect(alert(editor)).toContainText("isn't loaded");
 
-    await setCompanionVersion(editor, '1.5.0');
-    await expect(alert(editor)).toContainText('version 1.6.0+');
-    await expect(alert(editor)).toContainText('has 1.5.0');
+    await setCompanionVersion(editor, '5.0.0');
+    await expect(alert(editor)).toContainText('version 5.1.0+');
+    await expect(alert(editor)).toContainText('has 5.0.0');
 
-    await setCompanionVersion(editor, '1.6.0');
+    // a version that can't be compared isn't called too old
+    await setCompanionVersion(editor, 'dev');
+    await expect(alert(editor)).toBeHidden();
+
+    await setCompanionVersion(editor, '5.1.0');
     await expect(alert(editor)).toBeHidden();
     // the alert never takes the row away
     await expect(exposeAs(editor)).toBeVisible();
@@ -43,7 +47,7 @@ test('button: the alert checks the entity config server', async ({
     await receiveData(editor);
     await openNode(editor, 'button-default');
     await expect(alert(editor)).toContainText("isn't loaded");
-    await setCompanionVersion(editor, '1.0.4');
+    await setCompanionVersion(editor, '5.1.0');
     await expect(alert(editor)).toBeHidden();
     await cancel(editor);
 

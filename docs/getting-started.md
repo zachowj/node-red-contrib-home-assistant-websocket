@@ -11,6 +11,7 @@ Ensure you have Node-RED installed and running. If not, follow the [installation
 - [Node.js](https://nodejs.org): v22+
 - [Node-RED](https://nodered.org/): v4.0.0+
 - [Home Assistant](https://home-assistant.io): v2026.4+
+- [Node-RED custom integration](https://github.com/zachowj/hass-node-red): v5.1.0+, for the nodes and features that use it
 
 ### Supported Versions
 
@@ -20,7 +21,7 @@ A **minor** release can raise the minimum version of Node.js, Node-RED, Home Ass
 
 - **Node.js and Node-RED:** a major version is only dropped after its end of life. The minimum within a supported major version can be raised at any time, for example to Node.js 22.12.
 - **Home Assistant:** the minimum is only raised to a version released at least 12 months earlier.
-- **Custom integration:** a node or feature can need a newer version of the integration. The other nodes keep working with an older one.
+- **Custom integration:** 5.1.0 or newer is needed by the nodes and features that use it, and one can need a newer version still. The other nodes keep working with an older one.
 
 A change needs a **major** release if, after you update and upgrade your flows, a deployed flow behaves differently or has to be edited by hand. There are two exceptions, which can arrive in a minor or patch release:
 

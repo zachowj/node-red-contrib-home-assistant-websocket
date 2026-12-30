@@ -17,8 +17,6 @@ import {
 } from 'node-red';
 
 import {
-    COMPANION_MIN_VERSION_INPUT_ENTITY,
-    COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
     EntityType,
     NodeType,
     TypedInputTypes,
@@ -27,7 +25,6 @@ import {
 import { element } from './element';
 import ha, { NodeCategory, NodeColor } from './ha';
 import { i18n } from './i18n';
-import * as integration from './integration';
 import { followFields } from './node-red/fields';
 import {
     getOutputProperties,
@@ -93,21 +90,6 @@ const entityConfigDefault = (entityType: EntityType, required: boolean) => ({
     required,
 });
 
-const availableDefault = (minVersion: string) => ({
-    value: 'true',
-    validate: function (
-        this: EditorNodeInstance<ValueEntityProperties>,
-        value: string,
-    ) {
-        return integration.validateAvailableCompanion(
-            minVersion,
-            value,
-            this.availableType,
-            this,
-        );
-    },
-});
-
 const setInputCount = () => {
     element<HTMLInputElement>('node-input-inputs').value = String(
         inputCount(element<NRSelectField>('node-input-mode').value),
@@ -138,7 +120,7 @@ export function numberEntityEditor(
             mode: { value: ValueIntegrationMode.Listen },
             value: { value: 'payload' },
             valueType: { value: TypedInputTypes.Message },
-            available: availableDefault(COMPANION_MIN_VERSION_INPUT_ENTITY),
+            available: { value: 'true' },
             availableType: { value: 'bool' },
             outputProperties: {
                 value: [
@@ -161,9 +143,6 @@ export function numberEntityEditor(
         oneditprepare: function () {
             ha.setup(this);
             followFields(['mode'], inputsRule);
-            integration.setupAvailableCompanionWarning(
-                COMPANION_MIN_VERSION_INPUT_ENTITY,
-            );
             setOutputProperties(outputsId, this.outputProperties, [
                 TypedInputTypes.Value,
                 TypedInputTypes.PreviousValue,
@@ -199,9 +178,7 @@ export function sensorEntityEditor(
             exposeAsEntityConfig: entityConfigDefault(EntityType.Switch, false),
             state: { value: 'payload' },
             stateType: { value: 'msg' },
-            available: availableDefault(
-                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-            ),
+            available: { value: 'true' },
             availableType: { value: 'bool' },
             attributes: { value: [] },
             inputOverride: { value: 'block' },
@@ -218,9 +195,6 @@ export function sensorEntityEditor(
             if (!mode.value) mode.value = ValueIntegrationMode.Set;
 
             ha.setup(this);
-            integration.setupAvailableCompanionWarning(
-                COMPANION_MIN_VERSION_SENSOR_ENTITY_AVAILABLE,
-            );
             element<HaAttributeList>('attributes').value = [
                 ...(this.attributes ?? []),
             ];
