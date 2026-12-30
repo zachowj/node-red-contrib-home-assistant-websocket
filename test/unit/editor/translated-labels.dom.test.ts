@@ -41,31 +41,3 @@ describe('output value types', () => {
         ]);
     });
 });
-
-describe('beta warning', () => {
-    it('is translated, with its two links', async () => {
-        vi.stubGlobal('RED', {
-            _: (id: string, args: Record<string, string>) =>
-                `${id.replace(NAMESPACE, '')} <a href="${args.discussionUrl}">b</a> <a href="${args.issuesUrl}">a</a>`,
-        });
-        const { default: ha } = await import('../../../src/editor/ha');
-
-        document.body.innerHTML = '<form id="dialog-form"></form>';
-
-        ha.addBetaWarning(7);
-        const alert = document.querySelector('#dialog-form > ha-ws-alert')!;
-
-        expect(alert.textContent).toContain('home-assistant.ui.beta_warning');
-        // in the order the translation has them
-        expect(
-            [...alert.querySelectorAll('a')].map((a) => [
-                a.getAttribute('href')?.split('websocket')[1],
-                a.target,
-                a.rel,
-            ]),
-        ).toEqual([
-            ['/discussions/7', '_blank', 'noopener noreferrer'],
-            ['/issues', '_blank', 'noopener noreferrer'],
-        ]);
-    });
-});

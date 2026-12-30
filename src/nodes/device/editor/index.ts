@@ -78,7 +78,7 @@ interface DeviceEditorNodeProperties extends HassNodeProperties {
 
 const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
-    color: NodeColor.Beta,
+    color: NodeColor.HaBlue,
     inputs: 0,
     outputs: 1,
     icon: 'font-awesome/fa-cube',
@@ -122,7 +122,6 @@ const DeviceEditor: EditorNodeDef<DeviceEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        ha.addBetaWarning(1467);
         element<HaDeviceForm>('device-form').value = {
             device: this.device,
             event: this.event,

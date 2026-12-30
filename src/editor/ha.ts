@@ -1,4 +1,3 @@
-import '@ha-websocket/editor-components/components/HaAlert/HaAlert';
 import '@ha-websocket/editor-components/components/HaExposeAs/HaExposeAs';
 import '@ha-websocket/editor-components/components/HaHelpBar/HaHelpBar';
 import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrationAlert';
@@ -11,13 +10,10 @@ import {
     NodeType,
     SERVER_ADD,
 } from '../const';
-import { prependToTray } from './alert';
 import { element, findField } from './element';
 import { saveEntityType } from './entityType';
 import * as haServer from './haserver';
-import { i18n } from './i18n';
 import { integrationNodes } from './integration';
-import { openInNewTab } from './links';
 import { initNoDataAlert } from './noDataAlert';
 import { bindRequireOne, bindShowWhen, onFieldChange } from './node-red/fields';
 import { HassNodeProperties } from './types';
@@ -36,7 +32,6 @@ export enum NodeColor {
     Action = '#46B1EF',
     Alpha = '#E78BB9',
     Api = '#7CDFFD',
-    Beta = '#77DD77',
     Data = '#5BCBF7',
     Deprecated = '#A6BBCF',
     Event = '#399CDF',
@@ -167,21 +162,6 @@ const setup = (node: EditorNodeInstance<HassNodeProperties>) => {
     });
 };
 
-const repositoryUrl =
-    'https://github.com/zachowj/node-red-contrib-home-assistant-websocket';
-
-/** Warns at the top of the open tray that the node is in beta, discussion `id`. */
-const addBetaWarning = (id: number) => {
-    const alert = document.createElement('ha-ws-alert');
-    alert.type = 'warning';
-    alert.innerHTML = i18n('home-assistant.ui.beta_warning', {
-        issuesUrl: `${repositoryUrl}/issues`,
-        discussionUrl: `${repositoryUrl}/discussions/${id}`,
-    });
-    alert.querySelectorAll('a').forEach(openInNewTab);
-    prependToTray(alert);
-};
-
 function labelStyle(this: EditorNodeInstance<HassNodeProperties>) {
     const classes: string[] = [];
 
@@ -194,7 +174,6 @@ function labelStyle(this: EditorNodeInstance<HassNodeProperties>) {
 }
 
 export default {
-    addBetaWarning,
     labelStyle,
     setup,
 };

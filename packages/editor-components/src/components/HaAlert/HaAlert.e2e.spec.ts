@@ -48,7 +48,7 @@ describe('ha-ws-alert', () => {
 
     it('has a warning look', async () => {
         const el = await mount(
-            '<ha-ws-alert type="warning">Beta</ha-ws-alert>',
+            '<ha-ws-alert type="warning">Warning</ha-ws-alert>',
         );
         expect(background(el)).toBe('rgb(119, 221, 119)');
     });

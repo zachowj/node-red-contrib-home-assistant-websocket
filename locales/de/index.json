@@ -595,7 +595,6 @@
       "waiting_until": "warte bis __date__"
     },
     "ui": {
-      "beta_warning": "Beta-Version: Die Konfiguration sollte stabil sein und hoffentlich nicht zu viele Fehler enthalten.<br />Fehler gefunden? Melden Sie ihn unter <a href=\"__issuesUrl__\">Issues</a>. Fragen oder Anmerkungen? Schreiben Sie sie <a href=\"__discussionUrl__\">hier</a>.",
       "migrations": {
         "adds_entity_config": "+ Entitätskonfiguration",
         "all_nodes_updated": "Die Home-Assistant-Nodes wurden aktualisiert. Zum Speichern der Änderungen übernehmen (deploy).",

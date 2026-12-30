@@ -5,12 +5,19 @@ import { describe, expect, it, vi } from 'vitest';
 vi.hoisted(() => vi.stubGlobal('RED', { _: (id: string) => id }));
 
 vi.mock('../../../../src/editor/ha', () => ({
-    default: { setup: vi.fn(), addBetaWarning: vi.fn(), labelStyle: vi.fn() },
+    default: { setup: vi.fn(), labelStyle: vi.fn() },
     NodeCategory: { HomeAssistant: 'home_assistant' },
-    NodeColor: { Beta: '#77DD77' },
+    NodeColor: { HaBlue: '#41BDF5' },
 }));
 
 describe('device editor', () => {
+    it('has the colour of the other nodes', async () => {
+        const { default: DeviceEditor } =
+            await import('../../../../src/nodes/device/editor');
+
+        expect(DeviceEditor.color).toBe('#41BDF5');
+    });
+
     it('validates selector and legacy capability shapes', async () => {
         const { default: DeviceEditor } =
             await import('../../../../src/nodes/device/editor');

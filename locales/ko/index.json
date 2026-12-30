@@ -595,7 +595,6 @@
       "waiting_until": "__date__까지 대기 중"
     },
     "ui": {
-      "beta_warning": "베타 버전: 설정은 안정적이며 버그가 많지 않을 것입니다.<br />문제를 발견하셨나요? <a href=\"__issuesUrl__\">issues</a>에 올려 주세요. 질문이나 의견이 있으신가요? <a href=\"__discussionUrl__\">여기</a>에 올려 주세요.",
       "migrations": {
         "adds_entity_config": "+ 구성요소 설정",
         "all_nodes_updated": "Home Assistant 노드를 업데이트했습니다. 변경 사항을 저장하려면 배포하세요.",

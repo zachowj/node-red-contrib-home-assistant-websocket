@@ -596,7 +596,6 @@
       "waiting_until": "waiting until __date__"
     },
     "ui": {
-      "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
       "migrations": {
         "adds_entity_config": "+ entity config",
         "all_nodes_updated": "Home Assistant nodes have been updated. Deploy to save changes.",

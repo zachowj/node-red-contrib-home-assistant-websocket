@@ -595,7 +595,6 @@
       "waiting_until": "esperando hasta __date__"
     },
     "ui": {
-      "beta_warning": "Versión beta: la configuración debería ser estable y con suerte sin demasiados errores.<br />¿Ha encontrado un problema? Publíquelo en <a href=\"__issuesUrl__\">issues</a>. ¿Preguntas o comentarios? Publíquelos <a href=\"__discussionUrl__\">aquí</a>.",
       "migrations": {
         "adds_entity_config": "+ configuración de entidad",
         "all_nodes_updated": "Los nodos de Home Assistant se han actualizado. Instancie para guardar los cambios.",

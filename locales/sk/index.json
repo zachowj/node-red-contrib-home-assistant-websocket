@@ -595,7 +595,6 @@
       "waiting_until": "čaká sa do __date__"
     },
     "ui": {
-      "beta_warning": "Beta verzia: konfigurácia by mala byť stabilná a dúfajme bez väčšieho množstva chýb.<br />Našli ste problém? Nahláste ho v <a href=\"__issuesUrl__\">issues</a>. Máte otázky alebo pripomienky? Napíšte ich <a href=\"__discussionUrl__\">sem</a>.",
       "migrations": {
         "adds_entity_config": "+ konfigurácia entity",
         "all_nodes_updated": "Uzly Home Assistant boli aktualizované. Nasadiť na uloženie zmien.",
