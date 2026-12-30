@@ -1,6 +1,12 @@
 import { expect, Page } from '@playwright/test';
 
-import { done, exportNode, openNode, test } from './helpers/editor';
+import {
+    done,
+    expectTrayClosed,
+    exportNode,
+    openNode,
+    test,
+} from './helpers/editor';
 
 const sizes = (page: Page) =>
     page.evaluate(() => {
@@ -77,7 +83,7 @@ test('Cancel discards what is typed in the template editor', async ({
     await openNode(editor, 'render-template-locations');
     await typeInTemplate(editor, 'discarded in the editor');
     await editor.locator('#node-dialog-cancel').dispatchEvent('click');
-    await expect(editor.locator('#node-dialog-ok')).toHaveCount(0);
+    await expectTrayClosed(editor);
 
     expect(await exportNode(editor, 'render-template-locations')).toMatchObject(
         {
