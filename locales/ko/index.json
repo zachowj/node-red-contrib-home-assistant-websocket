@@ -422,7 +422,8 @@
       "nothing": "데이터에 동작 필드로 옮길 수 있는 키가 없습니다.",
       "notObject": "따옴표로 묶은 키를 한 번씩만 작성한 단순 객체만 변환할 수 있습니다.",
       "parse": "데이터가 유효한 JSON이 아닙니다(예: 따옴표 밖의 템플릿).",
-      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다."
+      "parseJsonata": "데이터가 유효한 JSONata 표현식이 아닙니다.",
+      "template": "데이터의 키에 mustache 템플릿이 있어 동작 필드로 옮길 수 없습니다."
     },
     "actionForm": {
       "documentation": "__action__ 문서"
@@ -435,7 +436,15 @@
       "unknownFieldType": "알 수 없는 필드 유형: __type__",
       "noActions": "동작 없음",
       "noTriggers": "트리거 없음",
-      "unknown": "알 수 없음"
+      "unknown": "알 수 없음",
+      "failedToFetchTriggers": "트리거를 가져오지 못했습니다.",
+      "chooseDevice": "기기 선택"
+    },
+    "webhookId": {
+      "copy": "웹훅 URL 복사",
+      "copied": "클립보드에 복사했습니다",
+      "copyFailed": "클립보드에 복사할 수 없습니다",
+      "regenerate": "새 ID 생성"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "구성요소 등록 해제 오류. 오류 메시지: __error__",
       "updating_entity": "구성요소 업데이트 오류. 오류 메시지: __error__",
       "updating_entity_failed": "구성요소 업데이트 오류. __error__",
-      "user_not_admin": "사용자에게 Home Assistant 관리자 권한이 필요합니다"
+      "user_not_admin": "사용자에게 Home Assistant 관리자 권한이 필요합니다",
+      "companion_version_unsupported": "Node-RED 사용자 지정 통합 구성요소 __min_version__ 이상이 필요합니다(연결된 버전: __version__). 통합 구성요소를 업데이트하세요."
     },
     "route_error": {
       "change_context_store": "컨텍스트 저장소를 변경할 수 없습니다",
@@ -610,7 +620,8 @@
       "no_data": "아직 Home Assistant의 데이터가 없습니다. 서버 설정을 배포하거나 연결을 확인하세요",
       "notifications": {
         "attention": "주의"
-      }
+      },
+      "no_data_locked": "아직 Home Assistant의 데이터가 없어 저장된 값을 보호하기 위해 아래 필드가 잠겨 있습니다. 서버 설정을 배포하거나 연결을 확인하세요."
     },
     "conditions": {
       "fail": "조건 불충족",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "기기 트리거 설정이 잘못되었습니다",
-      "invalid_device_type": "잘못된 기기 유형: __type__"
+      "invalid_device_type": "잘못된 기기 유형: __type__",
+      "field_no_value": "필드 __field__: __source__ __value__에 값이 없습니다",
+      "field_not_boolean": "필드 __field__: __value__은(는) true나 false가 아닙니다",
+      "field_not_duration": "필드 __field__: __value__은(는) 지속 시간이 아닙니다",
+      "field_not_number": "필드 __field__: __value__은(는) 숫자가 아닙니다",
+      "field_not_option": "필드 __field__: __value__은(는) 선택 항목이 아닙니다",
+      "field_not_text": "필드 __field__: __value__은(는) 텍스트가 아닙니다",
+      "field_read_failed": "필드 __field__을(를) 읽을 수 없습니다: __error__"
     },
     "label": {
       "action": "동작",
