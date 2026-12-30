@@ -11,6 +11,7 @@ import { EditorNodeInstance, EditorRED } from 'node-red';
 import { NodeType } from '../const';
 import { show } from './element';
 import { i18n, i18nPlain } from './i18n';
+import { isLocked } from './isLocked';
 import { HassNodeProperties } from './types';
 import { upgradeEditorNode, wasReplaced } from './upgrade-node';
 import {
@@ -30,7 +31,7 @@ export function versionCheck() {
     const selection = RED.view.selection();
     const node = selection
         ?.nodes?.[0] as EditorNodeInstance<HassNodeProperties>;
-    if (node && isHomeAssistantNode(node) && !isCurrentVersion(node)) {
+    if (node && needsUpgrade(node) && !isLocked(node)) {
         const { node: upgraded, warning, sharedEntity } = migrateNode(node);
         if (warning) {
             notifyNotUpdated([{ node, warning }]);
@@ -52,7 +53,7 @@ export function versionCheckOnEditPrepare(
         RED.tray.close();
         return;
     }
-    if (!isHomeAssistantNode(node) || isCurrentVersion(node)) return;
+    if (!needsUpgrade(node) || isLocked(node)) return;
 
     const upgrade = migrateNode(node);
     // Leave the tray open, or reopening the node would try again for ever
@@ -116,22 +117,28 @@ function notifyList(headingText: string, lines: string[]) {
     RED.notify(message as any, 'warning');
 }
 
+function needsUpgrade(node: EditorNodeInstance<HassNodeProperties>) {
+    return isHomeAssistantNode(node) && !isCurrentVersion(node);
+}
+
+/** The outdated nodes, those on locked flows apart. */
 function getOldNodes() {
-    const nodes: EditorNodeInstance<HassNodeProperties>[] = [];
+    const unlocked: EditorNodeInstance<HassNodeProperties>[] = [];
+    const locked: EditorNodeInstance<HassNodeProperties>[] = [];
     const checkMigrate = (node: EditorNodeInstance<HassNodeProperties>) => {
-        if (isHomeAssistantNode(node) && !isCurrentVersion(node)) {
-            nodes.push(node);
+        if (needsUpgrade(node)) {
+            (isLocked(node) ? locked : unlocked).push(node);
         }
     };
     RED.nodes.eachNode(checkMigrate as NodeCallback);
     RED.nodes.eachConfig(checkMigrate as NodeCallback);
 
-    return nodes;
+    return { unlocked, locked };
 }
 
 function migrateAllNodes() {
     // Get all nodes then iterate over them to avoid stopping if one is removed
-    const nodes = getOldNodes();
+    const nodes = getOldNodes().unlocked;
     const upgrades = nodes.map((node) => ({ old: node, ...migrateNode(node) }));
     const failures = upgrades.flatMap(({ old, warning }) =>
         warning ? [{ node: old, warning }] : [],
@@ -158,10 +165,13 @@ function openUpgradeDialog() {
         message: text('message'),
         attention: i18nPlain('home-assistant.ui.notifications.attention'),
         warning: text('warning'),
+        locked: text('locked_flows'),
         upgrade: text('button_ok'),
         cancel: i18nPlain('editor-components.common.cancel'),
     };
-    dialog.groups = getUpgradeGroups();
+    const { unlocked, locked } = getOldNodes();
+    dialog.groups = getUpgradeGroups(unlocked);
+    dialog.lockedGroups = getUpgradeGroups(locked);
     // Closing gives the focus back and uncovers the notifications, so both wait
     // for it
     const closeThen = (callback: () => void) => {
@@ -246,6 +256,11 @@ export function onNodesRemove(node: EditorNodeInstance<HassNodeProperties>) {
     }
 }
 
+// A flow locked or unlocked
+export function onFlowsChange() {
+    refreshUpgradeButton();
+}
+
 let refreshPending = false;
 
 // Deferred so that an import or a deletion of many nodes counts them only once
@@ -255,7 +270,7 @@ function refreshUpgradeButton() {
     refreshPending = true;
     setTimeout(() => {
         refreshPending = false;
-        const count = getOldNodes().length;
+        const count = getOldNodes().unlocked.length;
         upgradeCount.textContent = `(${count})`;
         show(upgradeButton, count > 0);
     });
@@ -314,15 +329,17 @@ const conversionText = (conversion: Conversion) =>
         ? i18n('home-assistant.ui.migrations.adds_entity_config')
         : `→ ${conversion.replace('ha-', '').replace('-', ' ')}`;
 
-function getUpgradeGroups(): UpgradeDialogGroup[] {
-    return groupUpgradeNodes(
-        getOldNodes().map(toUpgradeListEntry),
-        getFlows(),
-    ).map(({ heading, nodes }) => ({
-        heading: heading ?? i18n('home-assistant.ui.migrations.config_nodes'),
-        nodes: nodes.map((node) => ({
-            ...node,
-            conversion: node.conversion && conversionText(node.conversion),
-        })),
-    }));
+function getUpgradeGroups(
+    oldNodes: EditorNodeInstance<HassNodeProperties>[],
+): UpgradeDialogGroup[] {
+    return groupUpgradeNodes(oldNodes.map(toUpgradeListEntry), getFlows()).map(
+        ({ heading, nodes }) => ({
+            heading:
+                heading ?? i18n('home-assistant.ui.migrations.config_nodes'),
+            nodes: nodes.map((node) => ({
+                ...node,
+                conversion: node.conversion && conversionText(node.conversion),
+            })),
+        }),
+    );
 }

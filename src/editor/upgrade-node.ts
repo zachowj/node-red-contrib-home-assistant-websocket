@@ -121,11 +121,14 @@ function replaceNode(
     if (group) RED.group.removeFromGroup(group, oldNode as any);
     RED.nodes.remove(oldId);
     retireOldNode(oldNode as unknown as FlowNode, data);
-    RED.nodes.import([entityConfig, { ...data, wires: [] }] as any);
+    // A reimport keeps the node on its flow. Otherwise it lands on the active
+    // tab, which it can't leave again when that tab is locked.
+    // @ts-expect-error - the types leave out the options
+    RED.nodes.import([entityConfig, { ...data, wires: [] }], {
+        reimport: true,
+    });
 
     const node = RED.nodes.node(data.id) as unknown as EditorNode;
-    // The import put it on the active tab
-    RED.nodes.moveNodeToTab(node as any, data.z);
     // Sized like the node it replaces until drawn, for the group's outline
     Object.assign(node, { w, h, changed: true });
     if (group) RED.group.addToGroup(group, node as any);

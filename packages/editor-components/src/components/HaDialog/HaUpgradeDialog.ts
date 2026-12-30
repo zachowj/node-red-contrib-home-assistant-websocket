@@ -1,10 +1,12 @@
 import '../HaAlert/HaAlert.js';
 import './HaDialog.js';
 
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { property } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
+import { FA_ICONS } from '../../utils/fa-icons.js';
+import { ICON_STYLES, renderIcon } from '../../utils/icons.js';
 
 export interface UpgradeDialogNode {
     id: string;
@@ -27,12 +29,15 @@ export interface UpgradeDialogLabels {
     message: string;
     attention: string;
     warning: string;
+    /** Heads the nodes on locked flows */
+    locked: string;
     upgrade: string;
     cancel: string;
 }
 
 /**
- * The dialog that lists the outdated nodes and asks to upgrade them. Cancel and
+ * The dialog that lists the outdated nodes and asks to upgrade them. Those of
+ * `lockedGroups` are listed apart, as they won't be upgraded. Cancel and
  * Escape close it. On its events it stays open: the owner closes it.
  *
  * Tag: `<ha-ws-upgrade-dialog>`
@@ -42,75 +47,94 @@ export interface UpgradeDialogLabels {
  * @fires dialog-close - after it closed
  */
 export class HaUpgradeDialog extends LitElement {
-    static override styles = css`
-        :host {
-            display: contents;
-        }
+    static override styles = [
+        unsafeCSS(ICON_STYLES),
+        css`
+            .locked {
+                margin-top: 12px;
+                padding-top: 8px;
+                border-top: 1px solid var(--nrwc-border-color, #ccc);
+            }
 
-        p {
-            margin: 0 0 10px;
-        }
+            .locked p {
+                display: flex;
+                align-items: center;
+                gap: 6px;
+                margin: 0;
+            }
 
-        .list {
-            max-height: 300px;
-            margin-bottom: 12px;
-            overflow-y: auto;
-        }
+            :host {
+                display: contents;
+            }
 
-        h3 {
-            margin: 8px 0 0;
-            font-size: inherit;
-            line-height: inherit;
-        }
+            p {
+                margin: 0 0 10px;
+            }
 
-        ul {
-            margin: 0;
-            padding: 0;
-            list-style: none;
-        }
+            .list {
+                max-height: 300px;
+                margin-bottom: 12px;
+                overflow-y: auto;
+            }
 
-        li > * {
-            box-sizing: border-box;
-            display: flex;
-            gap: 8px;
-            width: 100%;
-            padding: 0 8px;
-        }
+            h3 {
+                margin: 8px 0 0;
+                font-size: inherit;
+                line-height: inherit;
+            }
 
-        button {
-            margin: 0;
-            border: 0;
-            background: none;
-            color: inherit;
-            cursor: pointer;
-            font: inherit;
-            text-align: start;
-        }
+            ul {
+                margin: 0;
+                padding: 0;
+                list-style: none;
+            }
 
-        button:hover {
-            background: var(--nrwc-background-hover, #e6e6e6);
-        }
+            li > * {
+                box-sizing: border-box;
+                display: flex;
+                gap: 8px;
+                width: 100%;
+                padding: 0 8px;
+            }
 
-        button:focus-visible {
-            outline: 1px solid var(--nrwc-focus-ring-color, #5596e6);
-            outline-offset: -1px;
-        }
+            button {
+                margin: 0;
+                border: 0;
+                background: none;
+                color: inherit;
+                cursor: pointer;
+                font: inherit;
+                text-align: start;
+            }
 
-        .type {
-            color: var(--nrwc-text-color-secondary, #888);
-        }
+            button:hover {
+                background: var(--nrwc-background-hover, #e6e6e6);
+            }
 
-        .conversion {
-            margin-inline-start: auto;
-            white-space: nowrap;
-        }
-    `;
+            button:focus-visible {
+                outline: 1px solid var(--nrwc-focus-ring-color, #5596e6);
+                outline-offset: -1px;
+            }
+
+            .type {
+                color: var(--nrwc-text-color-secondary, #888);
+            }
+
+            .conversion {
+                margin-inline-start: auto;
+                white-space: nowrap;
+            }
+        `,
+    ];
 
     @property() heading = '';
 
     @property({ attribute: false }) labels?: UpgradeDialogLabels;
 
     @property({ attribute: false }) groups: UpgradeDialogGroup[] = [];
+
+    /** Listed apart: they won't be upgraded */
+    @property({ attribute: false }) lockedGroups: UpgradeDialogGroup[] = [];
 
     @property({ type: Boolean, reflect: true }) open = false;
 
@@ -149,6 +173,16 @@ export class HaUpgradeDialog extends LitElement {
         </li>`;
     }
 
+    private _renderGroups(groups: UpgradeDialogGroup[]) {
+        return groups.map(
+            ({ heading, nodes }) =>
+                html`<h3>${heading}</h3>
+                    <ul>
+                        ${nodes.map((node) => this._renderNode(node))}
+                    </ul>`,
+        );
+    }
+
     override render() {
         const { labels } = this;
         return html`<ha-ws-dialog
@@ -167,13 +201,20 @@ export class HaUpgradeDialog extends LitElement {
         >
             ${labels?.message.split('\n').map((line) => html`<p>${line}</p>`)}
             <div class="list">
-                ${this.groups.map(
-                    ({ heading, nodes }) =>
-                        html`<h3>${heading}</h3>
-                            <ul>
-                                ${nodes.map((node) => this._renderNode(node))}
-                            </ul>`,
-                )}
+                ${this._renderGroups(this.groups)}
+                ${
+                    this.lockedGroups.length
+                        ? html`<section class="locked">
+                              <p>
+                                  <span class="nrwc-icon" aria-hidden="true"
+                                      >${renderIcon(FA_ICONS.lock)}</span
+                                  >
+                                  ${labels?.locked}
+                              </p>
+                              ${this._renderGroups(this.lockedGroups)}
+                          </section>`
+                        : nothing
+                }
             </div>
             <ha-ws-alert>
                 <strong>${labels?.attention}:</strong> ${labels?.warning}

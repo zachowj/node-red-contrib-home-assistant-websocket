@@ -41,6 +41,7 @@ describe('editor node versions', () => {
         }));
         vi.doMock('../../../src/editor/version', () => ({
             setupMigrations: vi.fn(),
+            onFlowsChange: vi.fn(),
             onNodesAdd: vi.fn(),
             onNodesRemove: vi.fn(),
             versionCheck: vi.fn(),

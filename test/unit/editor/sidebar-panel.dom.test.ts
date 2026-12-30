@@ -14,6 +14,7 @@ vi.mock('../../../src/editor/issues', () => ({ getIssues: () => issues }));
 /** The editor's nodes, by id */
 let nodes: Record<string, any>;
 let handlers: Record<string, () => void>;
+let lockedFlows: string[];
 
 const notify = vi.fn<(text: HTMLElement, options: object) => void>();
 const RED = {
@@ -36,6 +37,7 @@ const RED = {
                 name === 'fa-tag' ? '\uf02b' : undefined,
         },
         node: (id: string) => nodes[id] ?? null,
+        workspace: (id: string) => ({ id, locked: lockedFlows.includes(id) }),
     },
     notify,
     search: { show: vi.fn() },
@@ -67,6 +69,7 @@ beforeEach(() => {
     handlers = {};
     issues = [];
     nodes = {};
+    lockedFlows = [];
     vi.stubGlobal('RED', RED);
     vi.stubGlobal('$', jQuery);
     nock.disableNetConnect();
@@ -138,19 +141,22 @@ describe('a change in the workspace', () => {
         vi.useRealTimers();
     });
 
-    it.each(['nodes:add', 'nodes:remove', 'nodes:change', 'workspace:clear'])(
-        'updates every list on %s',
-        (event) => {
-            const panel = createPanel();
-            nodes.d1.name = 'Shed';
-            nodes.d1.users.push('new');
-            nodes.tag.name = 'Renamed';
-            handlers[event]();
-            vi.runAllTimers();
-            expect(panel.devices).toMatchObject([{ name: 'Shed', count: 1 }]);
-            expect(panel.issues).toMatchObject([{ name: 'Renamed' }]);
-        },
-    );
+    it.each([
+        'nodes:add',
+        'nodes:remove',
+        'nodes:change',
+        'workspace:clear',
+        'flows:change',
+    ])('updates every list on %s', (event) => {
+        const panel = createPanel();
+        nodes.d1.name = 'Shed';
+        nodes.d1.users.push('new');
+        nodes.tag.name = 'Renamed';
+        handlers[event]();
+        vi.runAllTimers();
+        expect(panel.devices).toMatchObject([{ name: 'Shed', count: 1 }]);
+        expect(panel.issues).toMatchObject([{ name: 'Renamed' }]);
+    });
 
     it('tells whether the node of an issue is gone or back', () => {
         const panel = createPanel();
@@ -212,6 +218,7 @@ describe('the issue list', () => {
                 messages: ['Tag old'],
                 hidden: false,
                 missing: false,
+                locked: false,
                 color: '#123456',
                 icon: { character: '\uf02b' },
             },
@@ -221,6 +228,7 @@ describe('the issue list', () => {
                 messages: ['a', 'b'],
                 hidden: true,
                 missing: false,
+                locked: false,
                 color: '#123456',
                 icon: {
                     url: 'icons/node-red-contrib-home-assistant-websocket/ha-zone.svg',
@@ -238,6 +246,17 @@ describe('the issue list', () => {
         expect(panel.issues).toMatchObject([
             { id: 'gone', name: 'gone', messages: ['Tag old'], missing: true },
             { id: 'odd', name: 'Odd', icon: undefined, missing: false },
+        ]);
+    });
+
+    it('tells which nodes are on a locked flow', () => {
+        nodes.tag.z = 'flow';
+        issues = [TAG, { ...TAG, nodeId: 'zone' }];
+        lockedFlows = ['flow'];
+        const panel = createPanel();
+        expect(panel.issues).toMatchObject([
+            { id: 'tag', locked: true },
+            { id: 'zone', locked: false },
         ]);
     });
 

@@ -823,6 +823,80 @@ test.describe('upgrade dialog', () => {
     });
 });
 
+test.describe('a locked flow', () => {
+    const setLocked = (page: Page, flow: string, locked: boolean) =>
+        page.evaluate(
+            ({ flow, locked }) => {
+                RED.workspaces.show(flow);
+                RED.actions.invoke(
+                    locked ? 'core:lock-flow' : 'core:unlock-flow',
+                );
+            },
+            { flow, locked },
+        );
+
+    test('keeps its nodes, while the others are upgraded', async ({ page }) => {
+        const errors = watchErrors(page);
+        await recordComms(page);
+        await loadEditor(page);
+        await importOldNodes(page);
+        // It stays the open tab, so it is where an import would land
+        await setLocked(page, 'flow-switch', true);
+        await expect(upgradeButton(page)).toContainText('(2)');
+
+        await upgradeButton(page).click();
+        const upgrade = libDialog(page, UPGRADE_TITLE);
+        await expect(upgrade).toContainText(
+            /Old config\s*ha-entity-config\s*On locked flows\. Unlock a flow to update its nodes\.\s*switch\s*Old action/,
+        );
+        await upgrade.getByRole('button', { name: 'Update Nodes' }).click();
+        await expect(upgradeButton(page)).toBeHidden();
+
+        expect(await exportNode(page, 'old-action')).toMatchObject({
+            version: 8,
+        });
+        expect(
+            await page.evaluate(() => {
+                const sensors: string[] = [];
+                RED.nodes.eachNode((node: any) => {
+                    if (node.name === 'Old sensor') {
+                        sensors.push(`${node.type} on ${node.z}`);
+                    }
+                });
+                return sensors;
+            }),
+        ).toEqual(['ha-sensor on flow-tag']);
+
+        await setLocked(page, 'flow-switch', false);
+        await expect(upgradeButton(page)).toContainText('(1)');
+        expect(errors).toEqual([]);
+    });
+
+    test('has no editor button on its issues', async ({ page }) => {
+        await recordComms(page);
+        await loadEditor(page);
+        await importOldNodes(page);
+        await publishIssues(page, [
+            {
+                nodeId: 'old-action',
+                messages: ['Outdated node on a locked flow.'],
+                hide: false,
+            },
+        ]);
+        await openSidebar(page);
+        await sidebar(page).toggle('Issues');
+        const { edit, find } = issueButtons(
+            sidebar(page).rows('Issues').filter({ hasText: 'Old action' }),
+        );
+        await expect(edit).toBeVisible();
+        await setLocked(page, 'flow-switch', true);
+        await expect(edit).toHaveCount(0);
+        await expect(find).toBeVisible();
+        await setLocked(page, 'flow-switch', false);
+        await expect(edit).toBeVisible();
+    });
+});
+
 test.describe('dialog keys', () => {
     const importDialog = (page: Page) =>
         page.getByRole('dialog', { name: 'Import nodes' });

@@ -216,6 +216,14 @@ describe('ha-ws-issue-list', () => {
         expect(disabled()).toEqual(Array(6).fill(false));
     });
 
+    it('offers no editor for a node on a locked flow', async () => {
+        const { el } = await mount([{ ...ISSUES[0], locked: true }]);
+        expect(all(el, 'button').map(({ title }) => title)).toEqual([
+            'Find in Workspace',
+            'Hide',
+        ]);
+    });
+
     it("shows a node's colour and icon, and greys a hidden one", async () => {
         const { el } = await mount([
             { ...ISSUES[0], icon: { url: 'icons/a "b".svg' } },

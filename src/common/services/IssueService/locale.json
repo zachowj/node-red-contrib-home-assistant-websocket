@@ -11,6 +11,7 @@
         "issue_hidden": "Issue __issue_id__ hidden",
         "issues_shown": "Issues of node __node_id__ shown again",
         "no_response": "No response from server",
+        "outdated_locked": "Outdated node on a locked flow. Unlock the flow, then use Update HA Nodes.",
         "tag_not_found": "Tag __tag_id__ not found",
         "target_area_not_found": "Target area __area_id__ not found",
         "target_device_not_found": "Target device __device_id__ not found",

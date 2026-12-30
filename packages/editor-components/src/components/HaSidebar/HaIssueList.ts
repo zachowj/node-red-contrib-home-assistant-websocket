@@ -19,6 +19,8 @@ export interface IssueListItem {
     hidden: boolean;
     /** Whether the node is gone, so it can't be edited or found */
     missing: boolean;
+    /** Whether the node's flow is locked, so it can't be edited */
+    locked?: boolean;
     color?: string;
     /** The node's icon: an image, or a character of the page's Font Awesome */
     icon?: { url: string } | { character: string };
@@ -37,7 +39,8 @@ export interface IssueListLabels {
 /**
  * Nodes with their issues, in the order given. A checkbox, ticked at first,
  * shows the hidden nodes too. It keeps its state when `items` changes. A
- * missing node can only be hidden or shown.
+ * missing node can only be hidden or shown, and a locked one has no edit
+ * button.
  *
  * Tag: `<ha-ws-issue-list>`
  *
@@ -208,7 +211,16 @@ export class HaIssueList extends LitElement {
             >
                 ${this._renderIcon(item)}
                 <span class="name" title=${item.name}>${item.name}</span>
-                ${this._button('pencil', labels?.edit, item, 'issue-edit')}
+                ${
+                    item.locked
+                        ? nothing
+                        : this._button(
+                              'pencil',
+                              labels?.edit,
+                              item,
+                              'issue-edit',
+                          )
+                }
                 ${this._button('search', labels?.find, item, 'issue-find')}
                 ${this._button(
                     hidden ? 'eyeSlash' : 'eye',
