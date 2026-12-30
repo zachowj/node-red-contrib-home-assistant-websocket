@@ -155,7 +155,7 @@ describe('ha-ws-action-form', () => {
         ['nothing', {}, false],
         ['Data', { data: 'payload' }, true],
         ['a merge context', { merge: 'options' }, true],
-        ['alternate tags', { altTags: true }, true],
+        ['alternate tags alone', { altTags: true }, false],
     ])('opens the details for a node with %s', async (_, setup, open) => {
         const { child } = await mount(setup);
         expect(child<HTMLDetailsElement>('details').open).toBe(open);
@@ -177,7 +177,7 @@ describe('ha-ws-action-form', () => {
     });
 
     it('converts Data into fields when the button is pressed', async () => {
-        const { form, changes, data } = await mount({
+        const { form, changes, data, child } = await mount({
             data: '{"brightness": 5}',
         });
         await convert(form).updateComplete;
@@ -188,6 +188,20 @@ describe('ha-ws-action-form', () => {
         });
         expect(changes).toHaveBeenCalledOnce();
         expect(convert(form).hidden).toBe(true);
+        expect(child<HTMLDetailsElement>('details').open).toBe(false);
+    });
+
+    it('keeps the details open while Data holds what was not converted', async () => {
+        const { form, data, child } = await mount({
+            data: '{"brightness": 5, "other": 1}',
+            logic: actionLogic({
+                convert: () => ({ ok: true, fields: {}, data: '{"other": 1}' }),
+            }),
+        });
+        await convert(form).updateComplete;
+        convert(form).shadowRoot!.querySelector('button')!.click();
+        expect(data.value).toContain('other');
+        expect(child<HTMLDetailsElement>('details').open).toBe(true);
     });
 
     it('puts an imported step on the form, its data as JSON', async () => {
