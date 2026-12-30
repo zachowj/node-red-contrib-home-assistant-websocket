@@ -159,6 +159,8 @@ export class HaDeviceForm extends LitElement {
     @state() private _options: { label: string; icon?: string }[] = [];
     @state() private _selected = NO_EVENT;
     @state() private _spinning = false;
+    /** The load has answered that the device has no events. */
+    @state() private _noEvents = false;
 
     @query('#event') private _select?: NRSelectField;
     @query('#ha-device-fields') private _fields?: HaDeviceFields;
@@ -272,6 +274,7 @@ export class HaDeviceForm extends LitElement {
         this._loaded = undefined;
         this._options = [];
         this._selected = NO_EVENT;
+        this._noEvents = false;
     }
 
     private _clearFields(): void {
@@ -315,6 +318,7 @@ export class HaDeviceForm extends LitElement {
         const request = ++this._eventsRequest;
         this._capabilitiesRequest++;
         this._loaded = undefined;
+        this._noEvents = false;
         const source = getHaDataSource();
         const serverId = this._serverId;
         const type = this._type;
@@ -340,11 +344,15 @@ export class HaDeviceForm extends LitElement {
         if (events.length === 0) {
             this._clearEvents();
             this._clearFields();
+            this._noEvents = true;
             return;
         }
 
         // ignore events of another device
-        if (events[0].device_id !== this._device) return;
+        if (events[0].device_id !== this._device) {
+            this._noEvents = true;
+            return;
+        }
 
         // both are optional: missing ones fall back to raw keys and no icon
         const domains = [
@@ -484,11 +492,14 @@ export class HaDeviceForm extends LitElement {
             ? this._options
             : [
                   {
-                      label: t(
-                          action
-                              ? 'deviceForm.noActions'
-                              : 'deviceForm.noTriggers',
-                      ),
+                      // blank until the load has answered
+                      label: this._noEvents
+                          ? t(
+                                action
+                                    ? 'deviceForm.noActions'
+                                    : 'deviceForm.noTriggers',
+                            )
+                          : '',
                       icon: undefined,
                   },
               ];

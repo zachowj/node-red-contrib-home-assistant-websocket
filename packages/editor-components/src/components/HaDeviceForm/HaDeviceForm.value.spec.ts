@@ -253,6 +253,22 @@ describe('ha-ws-device-form', () => {
         expect(changes).toEqual([cleared]);
     });
 
+    it('says there are no events only once the load answers', async () => {
+        const fake = fakeSource();
+        const { el } = await mount({ device: '' });
+        const late = deferred<never[]>();
+        vi.spyOn(fake.source, 'deviceEvents').mockReturnValueOnce(late.promise);
+
+        pickDevice(el, 'device1');
+        await flush();
+        expect(options(el)).toEqual(['']);
+        expect(select(el).disabled).toBe(true);
+
+        late.resolve([]);
+        await flush();
+        expect(options(el)).toEqual(['No triggers']);
+    });
+
     it.each([
         ['events are still loading', 'deviceEvents', undefined],
         ['loading events failed', 'deviceEvents', new Error()],
