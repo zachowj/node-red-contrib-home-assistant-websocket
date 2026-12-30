@@ -595,7 +595,6 @@
       "waiting_until": "attente jusqu'à __date__"
     },
     "ui": {
-      "beta_warning": "Version bêta : la configuration devrait être stable, avec, espérons-le, peu de bogues.<br />Vous avez trouvé un problème ? Signalez-le dans les <a href=\"__issuesUrl__\">issues</a>. Des questions ou des commentaires ? Publiez-les <a href=\"__discussionUrl__\">ici</a>.",
       "migrations": {
         "adds_entity_config": "+ configuration d'entité",
         "all_nodes_updated": "Les noeuds Home Assistant ont été mis à jour. Déployez pour enregistrer les modifications.",

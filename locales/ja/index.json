@@ -595,7 +595,6 @@
       "waiting_until": "__date__ まで待機中"
     },
     "ui": {
-      "beta_warning": "ベータ版: 設定は安定しているはずで、バグも多くないと思われます。<br />問題を見つけた場合は<a href=\"__issuesUrl__\">issues</a>に投稿してください。質問やコメントは<a href=\"__discussionUrl__\">こちら</a>に投稿してください。",
       "migrations": {
         "adds_entity_config": "+ エンティティ設定",
         "all_nodes_updated": "Home Assistantノードを更新しました。変更を保存するにはデプロイしてください。",

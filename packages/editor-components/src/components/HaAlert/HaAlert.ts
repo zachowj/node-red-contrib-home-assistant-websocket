@@ -12,8 +12,7 @@ export type AlertType = 'error' | 'warning';
  *
  * Tag: `<ha-ws-alert>`
  *
- * `type` is `error` (the default), the red box, or `warning`, the green box of
- * the beta version notice.
+ * `type` is `error` (the default), the red box, or `warning`, the green box.
  */
 export class HaAlert extends LitElement {
     static override styles = css`

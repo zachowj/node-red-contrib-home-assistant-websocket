@@ -63,7 +63,7 @@ export const ErrorWithLinks: Story = {
 export const Warning: Story = {
     args: {
         type: 'warning',
-        message: 'Beta version: config should be stable.',
+        message: 'Home Assistant is not connected.',
     },
 };
 

@@ -595,7 +595,6 @@
       "waiting_until": "等待至 __date__"
     },
     "ui": {
-      "beta_warning": "測試版：設定應已穩定，希望錯誤不多。<br />發現問題？請回報到 <a href=\"__issuesUrl__\">issues</a>。有疑問或意見？請<a href=\"__discussionUrl__\">在此</a>發表。",
       "migrations": {
         "adds_entity_config": "+ 實體設定",
         "all_nodes_updated": "Home Assistant 節點已更新。請部署以儲存變更。",

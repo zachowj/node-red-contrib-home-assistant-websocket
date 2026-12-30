@@ -328,8 +328,6 @@ the node editor does nothing.
   `oneditcancel`, and set the hidden field to `getValue()` in `oneditsave`.
 - `adminGet`, `adminGetText` and `adminPost` make requests to the admin API.
 
-A banner saying that a node is in beta is `ha.addBetaWarning(discussionId)`.
-
 ### Field rules
 
 What one field decides about another (a label, the types on offer, `disabled`,
