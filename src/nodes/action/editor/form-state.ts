@@ -16,7 +16,7 @@ import {
 } from './convert-data';
 import { dataKeys, type Jsonata } from './data-keys';
 import { allTargetsFixed, expandTargets } from './expand-targets';
-import { buildFieldSchema, withQuirks } from './field-schema';
+import { actionFieldSchema } from './field-schema';
 import { allowedTargetIds } from './target-filter';
 import { actionTargetFilters, takesTargets } from './targets';
 
@@ -74,17 +74,6 @@ type ConvertInputs = Pick<
     | 'jsonata'
 >;
 
-function fieldSchema(
-    action: string,
-    services: HaDataMap['services'],
-): FieldSection[] {
-    const { domain, service } = parseActionName(action);
-    return withQuirks(
-        buildFieldSchema(findService(action, services)) ?? [],
-        `${domain}.${service}`,
-    );
-}
-
 /** The fields and Data to hold once Data is converted to fields. */
 export function convertFormData({
     action,
@@ -97,7 +86,7 @@ export function convertFormData({
 }: ConvertInputs): ConvertResult {
     const { domain, service } = parseActionName(action);
     return convertData(data, {
-        schema: fieldSchema(action, services),
+        schema: actionFieldSchema(action, services),
         fields,
         action: `${domain}.${service}`,
         altTags,
@@ -130,7 +119,7 @@ export function actionFormState(inputs: ActionFormInputs): ActionFormView {
     const loaded = !grouped || registries.entityRegistry.length > 0;
 
     return {
-        schema: fieldSchema(action, services),
+        schema: actionFieldSchema(action, services),
         service: findService(action, services),
         // leftover targets stay in view, to be seen and removed
         targetRowShown: takes || inputs.keepTargetRow,

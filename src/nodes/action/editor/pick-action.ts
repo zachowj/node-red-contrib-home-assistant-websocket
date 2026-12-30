@@ -6,8 +6,8 @@ import {
 } from '@ha-websocket/editor-components/field-schema';
 import type { HaDataMap } from '@ha-websocket/editor-components/ha-data-source';
 
-import { type ActionTargets, findService } from '../shared';
-import { buildFieldSchema } from './field-schema';
+import type { ActionTargets } from '../shared';
+import { actionFieldSchema } from './field-schema';
 import { takesTargets } from './targets';
 
 /** What the node holds for its action. */
@@ -58,7 +58,7 @@ export function pickAction(
         targets: takesTargets(action, services) ? targets : {},
         fields: entriesForPickedAction(
             fields,
-            buildFieldSchema(findService(action, services)),
+            actionFieldSchema(action, services),
         ),
     };
 }

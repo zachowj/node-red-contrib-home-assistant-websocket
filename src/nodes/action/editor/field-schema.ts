@@ -2,9 +2,10 @@ import type {
     FieldDef,
     FieldSection,
 } from '@ha-websocket/editor-components/field-schema';
+import type { HaDataMap } from '@ha-websocket/editor-components/ha-data-source';
 
 import { ACTION_QUIRKS } from '../quirks';
-import type { ServiceField } from '../shared';
+import { findService, parseActionName, type ServiceField } from '../shared';
 
 export interface ServiceDefinition {
     /** Each a `ServiceField`, from Home Assistant: check before use. */
@@ -89,19 +90,45 @@ export function buildFieldSchema(
     return sections.length ? sections : undefined;
 }
 
+/** `field` as a multiple entity selector that still shows one stored ID. */
+const asEntityList = (field: FieldDef): FieldDef => {
+    const selector = field.selector as { entity?: object | null } | undefined;
+    if (!selector || !('entity' in selector)) return field;
+    return {
+        ...field,
+        selector: { entity: { ...selector.entity, multiple: true } },
+        stringOrList: true,
+    };
+};
+
 /** `schema` with what is particular to `action` (`domain.service`) marked. */
 export function withQuirks(
     schema: FieldSection[],
     action: string,
 ): FieldSection[] {
-    const optional = ACTION_QUIRKS[action]?.mediaTypeOptional;
-    if (!optional) return schema;
+    const quirk = ACTION_QUIRKS[action];
+    if (!quirk?.mediaTypeOptional && !quirk?.entityList) return schema;
     return schema.map((section) => ({
         ...section,
-        fields: section.fields.map((field) =>
-            optional.includes(field.name)
+        fields: section.fields.map((field) => {
+            if (quirk.entityList?.includes(field.name)) {
+                return asEntityList(field);
+            }
+            return quirk.mediaTypeOptional?.includes(field.name)
                 ? { ...field, mediaTypeOptional: true }
-                : field,
-        ),
+                : field;
+        }),
     }));
+}
+
+/** The fields of `action`, quirks included: empty when it has none to show. */
+export function actionFieldSchema(
+    action: string,
+    services: HaDataMap['services'],
+): FieldSection[] {
+    const { domain, service } = parseActionName(action);
+    return withQuirks(
+        buildFieldSchema(findService(action, services)) ?? [],
+        `${domain}.${service}`.toLowerCase(),
+    );
 }

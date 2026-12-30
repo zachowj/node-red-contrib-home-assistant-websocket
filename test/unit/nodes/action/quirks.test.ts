@@ -1,7 +1,15 @@
+import {
+    accepts,
+    valueProblem,
+} from '@ha-websocket/editor-components/field-kind';
 import { describe, expect, it } from 'vitest';
 
 import { buildActionCall } from '../../../../src/nodes/action/buildActionCall';
-import { withQuirks } from '../../../../src/nodes/action/editor/field-schema';
+import {
+    actionFieldSchema,
+    withQuirks,
+} from '../../../../src/nodes/action/editor/field-schema';
+import { parseActionCall } from '../../../../src/nodes/action/editor/import-action';
 
 describe('a telegram_bot chat ID', () => {
     const data = (chatId: unknown, action = 'telegram_bot.leave_chat') =>
@@ -42,5 +50,48 @@ describe('withQuirks', () => {
             withQuirks(schema, 'jellyfin.play_media_shuffle')[0].fields[0],
         ).toMatchObject({ mediaTypeOptional: true });
         expect(withQuirks(schema, 'media_player.play_media')).toEqual(schema);
+    });
+});
+
+describe('tts.speak media players', () => {
+    const services = {
+        tts: {
+            speak: {
+                fields: {
+                    media_player_entity_id: {
+                        selector: { entity: { domain: 'media_player' } },
+                    },
+                },
+            },
+        },
+    } as unknown as Parameters<typeof actionFieldSchema>[1];
+    const [field] = actionFieldSchema('tts.speak', services)[0].fields;
+
+    it('takes several', () => {
+        expect(field.selector).toEqual({
+            entity: { domain: 'media_player', multiple: true },
+        });
+    });
+
+    it('still takes a stored string as it is', () => {
+        expect(accepts(field, 'media_player.a')).toBe('media_player.a');
+        expect(valueProblem(field, 'media_player.a')).toBeUndefined();
+        expect(accepts(field, ['media_player.a'])).toEqual(['media_player.a']);
+    });
+
+    it('keeps an imported string in its field', () => {
+        const result = parseActionCall(
+            'action: tts.speak\ndata:\n  media_player_entity_id: media_player.a',
+            (name) => actionFieldSchema(name, services),
+        );
+        expect(result).toMatchObject({
+            ok: true,
+            call: {
+                fields: {
+                    media_player_entity_id: { value: 'media_player.a' },
+                },
+                data: {},
+            },
+        });
     });
 });
