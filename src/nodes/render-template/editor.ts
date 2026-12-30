@@ -9,7 +9,10 @@ import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { createCodeEditor } from '../../editor/node-red/codeEditor';
+import {
+    createCodeEditor,
+    destroyCodeEditor,
+} from '../../editor/node-red/codeEditor';
 import { HassNodeProperties } from '../../editor/types';
 
 interface RenderTemplateEditorNodeProperties extends HassNodeProperties {
@@ -61,13 +64,13 @@ const RenderTemplateEditor: EditorNodeDef<RenderTemplateEditorNodeProperties> =
             templateEditor?.resize();
         },
         oneditcancel: function () {
-            templateEditor?.destroy();
+            destroyCodeEditor(templateEditor);
             templateEditor = undefined;
         },
         oneditsave: function () {
             const newValue = templateEditor?.getValue() ?? '';
             element<HTMLInputElement>('node-input-template').value = newValue;
-            templateEditor?.destroy();
+            destroyCodeEditor(templateEditor);
             templateEditor = undefined;
         },
     };
