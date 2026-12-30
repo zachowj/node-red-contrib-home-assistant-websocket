@@ -34,6 +34,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "test:watch": "vitest",
     "tray-shot": "bash scripts/tray-shot.sh",
+    "ui-shot": "bash scripts/ui-shot.sh",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha && tsc -p scripts/profile-states"
   },
   "repository": {
@@ -84,6 +85,7 @@
     "@types/mustache": "^4.2.6",
     "@types/node": "^22.20.8",
     "@types/node-red": "^1.3.5",
+    "@types/node-red__editor-client": "1.3.11",
     "@types/selectn": "^1.1.3",
     "@types/timestring": "^7.0.0",
     "@types/ws": "^8.18.2",

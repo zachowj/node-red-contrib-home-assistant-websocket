@@ -123,7 +123,6 @@ function replaceNode(
     retireOldNode(oldNode as unknown as FlowNode, data);
     // A reimport keeps the node on its flow. Otherwise it lands on the active
     // tab, which it can't leave again when that tab is locked.
-    // @ts-expect-error - the types leave out the options
     RED.nodes.import([entityConfig, { ...data, wires: [] }], {
         reimport: true,
     });
