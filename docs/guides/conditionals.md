@@ -4,7 +4,7 @@ sidebarDepth: 2
 
 # Conditionals
 
-Conditionals define how node values are compared or evaluated in the [trigger: state](../node/trigger-state.md), [wait until](../node/wait-until.md) and [get entities](../node/get-entities.md) nodes.
+Conditionals define how node values are compared or evaluated in the [trigger: state](../node/trigger-state.md) and [get entities](../node/get-entities.md) nodes.
 Each conditional uses an **operator** and, optionally, a **value type** to determine how comparisons are made.
 
 These nodes don't use conditions, which have their own operators and rules. For those, see:
@@ -12,6 +12,7 @@ These nodes don't use conditions, which have their own operators and rules. For 
 - [events: state conditions](../node/events-state.md#conditions)
 - [poll state conditions](../node/poll-state.md#conditions)
 - [current state conditions](../node/current-state.md#conditions)
+- [wait until conditions](../node/wait-until.md#conditions)
 
 ---
 

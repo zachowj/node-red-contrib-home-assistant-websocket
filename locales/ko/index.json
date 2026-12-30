@@ -534,12 +534,6 @@
       "server": "서버",
       "show_debug": "디버그 정보 표시",
       "state": "상태",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "대상",
       "timeout": "제한 시간",
       "type": "유형"
@@ -626,7 +620,12 @@
       "fail": "조건 불충족",
       "label": "조건",
       "node_entity": "노드 구성요소",
-      "pass": "조건 충족"
+      "pass": "조건 충족",
+      "state_option": {
+        "new": "현재",
+        "old": "이전"
+      },
+      "triggering_entity": "트리거한 구성요소"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "'for'의 설정 값이 잘못되었습니다: \"__for__\" (유형: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "트리거한 구성요소",
-        "state_option": {
-          "new": "현재",
-          "old": "이전"
-        }
-      },
       "ignore_current_state_unavailable": "현재 상태를 사용할 수 없음",
       "ignore_current_state_unknown": "현재 상태를 알 수 없음",
       "ignore_prev_state_null": "이전 상태가 없음",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "잘못된 제한 시간 값: __timeout__"
     },
     "label": {
-      "check_current_state": "현재 상태도 확인",
-      "wait_until": "대기 조건"
+      "check_current_state": "현재 상태도 확인"
     },
     "node": {
       "name": "대기",
       "output_timed_out": "시간 초과"
-    },
-    "placeholder": {
-      "property": "속성",
-      "value": "값"
     },
     "status": {
       "reset": "재설정",

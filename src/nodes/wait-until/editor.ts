@@ -1,17 +1,21 @@
 import '@ha-websocket/editor-components/components/FormRow/NRCheckbox';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
-import '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
+import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { HaPropertyCombobox } from '@ha-websocket/editor-components/components/HaPropertyCombobox/HaPropertyCombobox';
+import {
+    contextConditionType,
+    type HaConditionsEditor,
+} from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import type { NRTypedInput } from '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef } from 'node-red';
 
+import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
-import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
+import { NodeType, TypedInputTypes } from '../../const';
 import { element } from '../../editor/element';
 import {
     getEntityTargets,
@@ -19,20 +23,20 @@ import {
 } from '../../editor/entity-targets-row';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
-import { followFields } from '../../editor/node-red/fields';
+import {
+    conditionsDefault,
+    NODE_ENTITY_VALUE_TYPES,
+    triggeringEntityType,
+} from '../../editor/node-conditions';
 import {
     getOutputProperties,
     setOutputProperties,
 } from '../../editor/output-properties-row';
 import { HassNodeProperties, OutputProperty } from '../../editor/types';
-import { editorRules } from './editorRules';
 
 interface WaitUntilEditorNodeProperties extends HassNodeProperties {
     entities: WatchedEntitiesConfig;
-    property: string;
-    comparator: string;
-    value: string;
-    valueType: string;
+    conditions: ConditionGroup;
     timeout: string;
     timeoutType: string;
     timeoutUnits: string;
@@ -41,11 +45,24 @@ interface WaitUntilEditorNodeProperties extends HassNodeProperties {
     outputProperties: OutputProperty[];
 
     // deprecated
+    property: undefined;
+    comparator: undefined;
+    value: undefined;
+    valueType: undefined;
     entityId: undefined;
     entityIdFilterType: undefined;
     entityLocation: undefined;
     entityLocationType: undefined;
 }
+
+const conditionTypes = () => [
+    triggeringEntityType(),
+    'entity',
+    contextConditionType(['flow', 'global', TypedInputTypes.Message]),
+    'jsonata',
+];
+
+const VALUE_TYPES = [TypedInputTypes.Message, ...NODE_ENTITY_VALUE_TYPES];
 
 const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     category: NodeCategory.HomeAssistant,
@@ -72,10 +89,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
                 [IdSelectorType.Regex]: [],
             },
         },
-        property: { value: '' },
-        comparator: { value: ComparatorType.Is },
-        value: { value: '' },
-        valueType: { value: TypedInputTypes.String },
+        conditions: conditionsDefault(conditionTypes),
         timeout: { value: '0' },
         timeoutType: { value: TypedInputTypes.Number },
         timeoutUnits: { value: 'seconds' },
@@ -84,6 +98,10 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         outputProperties: { value: [] },
 
         // deprecated but needed to import old versions
+        property: { value: undefined },
+        comparator: { value: undefined },
+        value: { value: undefined },
+        valueType: { value: undefined },
         entityId: { value: undefined },
         entityIdFilterType: { value: undefined },
         entityLocation: { value: undefined },
@@ -91,12 +109,12 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        const property = element<HaPropertyCombobox>('node-input-property');
+        const conditions = element<HaConditionsEditor>('wait-until-conditions');
         setEntityTargets('entity-list', this.entities);
 
-        property.placeholder = i18n('ha-wait-until.placeholder.property');
-
-        followFields(['comparator'], editorRules);
+        conditions.conditionTypes = conditionTypes();
+        conditions.valueTypes = VALUE_TYPES;
+        conditions.conditions = this.conditions;
 
         setOutputProperties('wait-until-outputs', this.outputProperties, [
             'entity',
@@ -105,6 +123,8 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         ]);
     },
     oneditsave: function () {
+        this.conditions = element<HaConditionsEditor>('wait-until-conditions')
+            .value as ConditionGroup;
         this.entities = getEntityTargets('entity-list');
 
         // timeout

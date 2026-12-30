@@ -33,7 +33,12 @@
       "fail": "conditions fail",
       "label": "Conditions",
       "node_entity": "Node entity",
-      "pass": "conditions pass"
+      "pass": "conditions pass",
+      "state_option": {
+        "new": "current",
+        "old": "previous"
+      },
+      "triggering_entity": "Triggering entity"
     },
     "label": {
       "entity_state_cast": {

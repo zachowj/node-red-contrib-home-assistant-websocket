@@ -4,13 +4,6 @@
       "invalid_for": "Invalid config value for 'for': \"__for__\" (type: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Triggering entity",
-        "state_option": {
-          "new": "current",
-          "old": "previous"
-        }
-      },
       "ignore_current_state_unavailable": "Current state is unavailable",
       "ignore_current_state_unknown": "Current state is unknown",
       "ignore_prev_state_null": "Previous state doesn't exist",

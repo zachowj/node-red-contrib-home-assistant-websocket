@@ -385,9 +385,11 @@ describe('shared websocket state is never changed by nodes', function () {
         function setup({
             checkCurrentState,
             timeout,
+            stateToMatch = '21',
         }: {
             checkCurrentState: boolean;
             timeout: string;
+            stateToMatch?: string;
         }) {
             const { homeAssistant, websocket } = seed({
                 'sensor.temp': entity('sensor.temp', '21', {}, lastChanged),
@@ -404,7 +406,20 @@ describe('shared websocket state is never changed by nodes', function () {
                     outputProperty('since', TypedInputTypes.TimeSinceChangedMs),
                 ],
             });
-            const comparatorService = mock<ComparatorService>();
+            const conditions = {
+                value: {
+                    condition: 'and',
+                    conditions: [
+                        {
+                            condition: 'trigger_entity',
+                            property: 'state',
+                            operator: 'is',
+                            values: [{ value: stateToMatch, valueType: 'str' }],
+                        },
+                    ],
+                },
+                source: 'config',
+            };
             const parsed = {
                 entities: {
                     value: {
@@ -415,10 +430,7 @@ describe('shared websocket state is never changed by nodes', function () {
                     source: 'default',
                 },
                 entityId: { value: undefined, source: 'default' },
-                property: { value: 'state' },
-                comparator: { value: 'is' },
-                value: { value: '21' },
-                valueType: { value: 'str' },
+                conditions,
                 timeout: { value: timeout, source: 'config' },
                 timeoutUnits: { value: 'seconds' },
                 checkCurrentState: { value: checkCurrentState },
@@ -428,20 +440,20 @@ describe('shared websocket state is never changed by nodes', function () {
                 node: node as any,
                 status: mock<Status>(),
                 inputService: inputService(parsed as never),
-                comparatorService,
+                haBooleans: [],
+                homeAssistant,
                 clientEvents: mock<ClientEvents>(),
                 ...createControllerDependencies(node as any, homeAssistant),
             });
 
-            return { comparatorService, node, websocket };
+            return { node, websocket };
         }
 
         it('sends a copy of the current entity when it already matches', async function () {
-            const { comparatorService, node, websocket } = setup({
+            const { node, websocket } = setup({
                 checkCurrentState: true,
                 timeout: '0',
             });
-            comparatorService.getComparatorResult.mockResolvedValue(true);
             const before = structuredClone(websocket.states);
 
             const { send } = await sendInput(node, { payload: {} });
@@ -458,11 +470,11 @@ describe('shared websocket state is never changed by nodes', function () {
         it('sends a copy of the cached entity on timeout', async function () {
             vi.useFakeTimers();
             try {
-                const { comparatorService, node, websocket } = setup({
+                const { node, websocket } = setup({
                     checkCurrentState: false,
                     timeout: '1',
+                    stateToMatch: '22',
                 });
-                comparatorService.getComparatorResult.mockResolvedValue(false);
                 const before = structuredClone(websocket.states);
 
                 const { send } = await sendInput(node, { payload: {} });

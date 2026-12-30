@@ -62,6 +62,23 @@ For example, an `in` or `not in` check with the **Home Assistant State Boolean**
 
 When a message has both `payload.entityId` and `payload.entity_id`, `payload.entityId` now wins. Before, `payload.entity_id` did. A message with only one of them works as before. See [Inputs](/node/current-state.md#inputs).
 
+### _wait until_ conditions
+
+The **property**, **comparator** and **value** are replaced by [conditions](/node/wait-until.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/wait-until.md#conditions).
+
+`msg.payload.property`, `comparator`, `value` and `valueType` now give an error, unless Block Input Overrides is on. Use [`msg.payload.conditions`](/node/wait-until.md#payload-conditions) instead: `{ "comparator": "is", "value": "on" }` becomes
+
+```json
+{
+  "conditions": {
+    "condition": "trigger_entity",
+    "property": "state",
+    "operator": "is",
+    "values": [{ "value": "on", "valueType": "str" }]
+  }
+}
+```
+
 ### _get entities_ state rules
 
 Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#search-criteria).

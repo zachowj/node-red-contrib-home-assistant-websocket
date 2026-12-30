@@ -9,17 +9,30 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "name": "default",
     "entities": {
       "entity": ["sensor.kitchen_temperature"],
       "substring": [],
       "regex": []
     },
-    "property": "state",
-    "comparator": "is",
-    "value": "20",
-    "valueType": "str",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is",
+          "values": [
+            {
+              "value": "20",
+              "valueType": "str"
+            }
+          ]
+        }
+      ]
+    },
     "timeout": "0",
     "timeoutType": "num",
     "timeoutUnits": "seconds",
@@ -36,17 +49,30 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "name": "text values",
     "entities": {
       "entity": ["light.kitchen"],
       "substring": ["kitchen"],
       "regex": ["^binary_sensor\\."]
     },
-    "property": "attributes.temperature",
-    "comparator": "gte",
-    "value": "21.5",
-    "valueType": "num",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "gte",
+          "values": [
+            {
+              "value": "21.5",
+              "valueType": "num"
+            }
+          ]
+        }
+      ]
+    },
     "timeout": "-5",
     "timeoutType": "num",
     "timeoutUnits": "milliseconds",
@@ -124,17 +150,22 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "name": "jsonata",
     "entities": {
       "entity": ["binary_sensor.front_door"],
       "substring": [],
       "regex": []
     },
-    "property": "",
-    "comparator": "jsonata",
-    "value": "$entity().state = 'on'",
-    "valueType": "jsonata",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "jsonata",
+          "expression": "$entity().state = 'on'"
+        }
+      ]
+    },
     "timeout": "$random() * 10",
     "timeoutType": "jsonata",
     "timeoutUnits": "days",
@@ -158,17 +189,17 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "name": "empty values",
     "entities": {
       "entity": [],
       "substring": [],
       "regex": []
     },
-    "property": "",
-    "comparator": "is",
-    "value": "",
-    "valueType": "str",
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    },
     "timeout": "",
     "timeoutType": "num",
     "timeoutUnits": "seconds",
@@ -185,17 +216,30 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 3,
+    "version": 4,
     "name": "unknown types",
     "entities": {
       "entity": ["sensor.not_on_this_server"],
       "substring": ["kept"],
       "regex": ["^kept"]
     },
-    "property": "kept",
-    "comparator": "includes",
-    "value": "kept",
-    "valueType": "mystery",
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "kept",
+          "operator": "in",
+          "values": [
+            {
+              "value": "kept",
+              "valueType": "mystery"
+            }
+          ]
+        }
+      ]
+    },
     "timeout": "7",
     "timeoutType": "mystery",
     "timeoutUnits": "hours",

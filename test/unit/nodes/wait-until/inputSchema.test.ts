@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 
 import InputService from '../../../../src/common/services/InputService';
-import { ComparatorType, TimeUnit } from '../../../../src/const';
+import { TimeUnit } from '../../../../src/const';
 import { defaultInputSchema } from '../../../../src/nodes/wait-until';
 import { resetSchema } from '../../../../src/nodes/wait-until/WaitUntilController';
 import { testSchema } from '../../../helpers/inputSchema';
@@ -30,10 +30,7 @@ testSchema(
         [
             'options and unknown top-level field',
             {
-                property: 'state',
-                comparator: 'is',
-                value: 0,
-                valueType: 'str',
+                conditions: [],
                 timeout: '',
                 timeoutUnits: 'seconds',
                 checkCurrentState: 'true',
@@ -50,10 +47,10 @@ testSchema(
         ['empty selector object', { entities: {} }],
         ['invalid selector item', { entities: { entity: [1] } }],
         ['unknown selector', { entities: { entity: ['light.a'], other: [] } }],
-        ['invalid property', { property: '' }],
-        ['invalid comparator', { comparator: 'other' }],
-        ['invalid value', { value: false }],
-        ['invalid value type', { valueType: '' }],
+        ['removed property', { property: 'state' }],
+        ['removed comparator', { comparator: 'is' }],
+        ['removed value', { value: 0 }],
+        ['removed value type', { valueType: 'str' }],
         ['invalid timeout', { timeout: {} }],
         ['invalid timeout unit', { timeoutUnits: 'weeks' }],
         ['invalid check current state', { checkCurrentState: 'yes' }],
@@ -74,15 +71,6 @@ testSchema(
         ['missing reset', { payload: 'x' }],
         ['undefined reset', { reset: undefined }],
     ],
-);
-
-it.each(Object.values(ComparatorType))(
-    'accepts comparator %s',
-    function (comparator) {
-        expect(
-            InputService.validateSchema(defaultInputSchema, { comparator }),
-        ).toBe(true);
-    },
 );
 
 it.each(Object.values(TimeUnit))(

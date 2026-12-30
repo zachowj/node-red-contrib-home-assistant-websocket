@@ -534,12 +534,6 @@
       "server": "Server",
       "show_debug": "Zobraziť ladacie informácie",
       "state": "Stav",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Ciele",
       "timeout": "Časový limit",
       "type": "Typ"
@@ -626,7 +620,12 @@
       "fail": "podmienky nesplnené",
       "label": "Podmienky",
       "node_entity": "Entita uzla",
-      "pass": "podmienky splnené"
+      "pass": "podmienky splnené",
+      "state_option": {
+        "new": "aktuálny",
+        "old": "predchádzajúci"
+      },
+      "triggering_entity": "Spúšťajúca entita"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Neplatná konfiguračná hodnota pre 'for': \"__for__\" (typ: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Spúšťajúca entita",
-        "state_option": {
-          "new": "aktuálny",
-          "old": "predchádzajúci"
-        }
-      },
       "ignore_current_state_unavailable": "Aktuálny stav nie je dostupný",
       "ignore_current_state_unknown": "Aktuálny stav je neznámy",
       "ignore_prev_state_null": "Predchádzajúci stav neexistuje",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__"
     },
     "label": {
-      "check_current_state": "Skontrolovať proti aktuálnemu stavu",
-      "wait_until": "Čakať do"
+      "check_current_state": "Skontrolovať proti aktuálnemu stavu"
     },
     "node": {
       "name": "čakať do",
       "output_timed_out": "vypršal časový limit"
-    },
-    "placeholder": {
-      "property": "vlastnosť",
-      "value": "hodnota"
     },
     "status": {
       "reset": "resetované",

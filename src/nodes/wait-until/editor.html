@@ -21,58 +21,19 @@
     types='["entity","substring","regex"]'
 ></ha-ws-target-list>
 
-<ha-ws-property-combobox
-    id="node-input-property"
-    data-i18n="[label]ha-wait-until.label.wait_until"
-></ha-ws-property-combobox>
-
-<ha-ws-compound-field id="wait-until-value">
-    <select
-        id="node-input-comparator"
-        style="flex: none; width: 110px"
-        data-i18n="[aria-label]ha-wait-until.label.wait_until"
-    >
-        <option
-            value="is"
-            data-i18n="editor-components.common.comparator.is"
-        ></option>
-        <option
-            value="is_not"
-            data-i18n="editor-components.common.comparator.is_not"
-        ></option>
-        <option value="lt" data-i18n="home-assistant.common.symbol.lt"></option>
-        <option
-            value="lte"
-            data-i18n="home-assistant.common.symbol.lte"
-        ></option>
-        <option value="gt" data-i18n="home-assistant.common.symbol.gt"></option>
-        <option
-            value="gte"
-            data-i18n="home-assistant.common.symbol.gte"
-        ></option>
-        <option
-            value="includes"
-            data-i18n="editor-components.common.comparator.in"
-        ></option>
-        <option
-            value="does_not_include"
-            data-i18n="editor-components.common.comparator.not_in"
-        ></option>
-        <option
-            value="jsonata"
-            data-i18n="editor-components.common.jsonata"
-        ></option>
-    </select>
-    <ha-ws-typed-input
-        id="node-input-value"
-        type-field="valueType"
-        types="[]"
-        reset-type
-        style="flex: 1 1 0%"
-        data-i18n="[label]ha-wait-until.placeholder.value"
-    ></ha-ws-typed-input>
-</ha-ws-compound-field>
-<input id="node-input-valueType" type="hidden" />
+<div
+    class="form-row"
+    role="group"
+    aria-labelledby="wait-until-conditions-label"
+>
+    <label
+        id="wait-until-conditions-label"
+        data-i18n="home-assistant.conditions.label"
+    ></label>
+    <ha-ws-conditions-editor
+        id="wait-until-conditions"
+    ></ha-ws-conditions-editor>
+</div>
 
 <ha-ws-compound-field
     id="wait-until-timeout"

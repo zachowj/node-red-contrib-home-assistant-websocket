@@ -207,11 +207,6 @@ const TRAYS: Record<string, Fields> = {
     'wait-until-default': {
         'node-input-name': ['Name'],
         'entity-list': ['Entities', 'entity substring regex'],
-        'node-input-property': ['Wait until'],
-        'node-input-value': [
-            'value',
-            'str num bool re jsonata msg flow global entity',
-        ],
         'wait-until-timeout': ['Timeout'],
         'node-input-timeout': ['Timeout', 'num jsonata'],
         'node-input-checkCurrentState': ['Check against current state'],

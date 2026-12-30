@@ -534,12 +534,6 @@
       "server": "伺服器",
       "show_debug": "顯示除錯資訊",
       "state": "狀態",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "目標",
       "timeout": "逾時",
       "type": "類型"
@@ -626,7 +620,12 @@
       "fail": "條件不成立",
       "label": "條件",
       "node_entity": "節點實體",
-      "pass": "條件成立"
+      "pass": "條件成立",
+      "state_option": {
+        "new": "目前",
+        "old": "先前"
+      },
+      "triggering_entity": "觸發的實體"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "'for' 的設定值無效：\"__for__\"（類型：__type__）"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "觸發的實體",
-        "state_option": {
-          "new": "目前",
-          "old": "先前"
-        }
-      },
       "ignore_current_state_unavailable": "目前狀態無法使用",
       "ignore_current_state_unknown": "目前狀態未知",
       "ignore_prev_state_null": "先前狀態不存在",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "無效的逾時值：__timeout__"
     },
     "label": {
-      "check_current_state": "同時比對目前狀態",
-      "wait_until": "等待直到"
+      "check_current_state": "同時比對目前狀態"
     },
     "node": {
       "name": "等待",
       "output_timed_out": "已逾時"
-    },
-    "placeholder": {
-      "property": "屬性",
-      "value": "值"
     },
     "status": {
       "reset": "重設",

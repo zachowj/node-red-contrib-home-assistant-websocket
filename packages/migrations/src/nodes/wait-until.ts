@@ -1,3 +1,5 @@
+import { comparisonToCondition } from '../common/conditions/ifStateToConditions';
+import type { Condition } from '../common/conditions/types';
 import { IdSelectorType } from '../common/const';
 import { TypedInputTypes } from '../const';
 
@@ -108,6 +110,38 @@ export default [
             newSchema.entities = entitites;
 
             return newSchema;
+        },
+    },
+    {
+        // The property, comparator and value become a condition tree
+        version: 4,
+        up: (schema: any) => {
+            const { comparator, value, valueType } = schema;
+            const conditions: Condition[] = [];
+
+            if (comparator !== 'jsonata') {
+                conditions.push(
+                    comparisonToCondition({
+                        property: schema.property,
+                        operator: comparator,
+                        value,
+                        valueType,
+                    }),
+                );
+            } else if (value) {
+                // A blank expression always passed
+                conditions.push({ condition: 'jsonata', expression: value });
+            }
+
+            return {
+                ...schema,
+                version: 4,
+                conditions: { condition: 'and', conditions },
+                property: undefined,
+                comparator: undefined,
+                value: undefined,
+                valueType: undefined,
+            };
         },
     },
 ];

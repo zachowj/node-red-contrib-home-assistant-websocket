@@ -4,10 +4,7 @@ import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import {
-    type ConditionType,
-    type HaConditionsEditor,
-} from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
+import { type HaConditionsEditor } from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
@@ -31,6 +28,7 @@ import {
     conditionsDefault,
     conditionsOutputLabels,
     saveConditions,
+    triggeringEntityType,
 } from '../../editor/node-conditions';
 import {
     getOutputProperties,
@@ -74,33 +72,8 @@ interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     ifStateOperator: undefined;
 }
 
-/** The leaf only this node has: a property of the entity that triggered it. */
-const triggerEntityType = (): ConditionType => ({
-    value: 'trigger_entity',
-    label: i18n('server-state-changed.label.condition.trigger_entity'),
-    fields: [
-        {
-            type: 'select',
-            key: 'state',
-            label: i18n('home-assistant.common.state'),
-            options: ['new', 'old'].map((value) => ({
-                value,
-                label: i18n(
-                    `server-state-changed.label.condition.state_option.${value}`,
-                ),
-            })),
-        },
-        {
-            type: 'property',
-            label: i18n('editor-components.common.property'),
-            default: 'state',
-        },
-        { type: 'comparison', cast: true },
-    ],
-});
-
 const conditionTypes = () => [
-    triggerEntityType(),
+    triggeringEntityType(['new', 'old']),
     'entity',
     'context',
     'jsonata',

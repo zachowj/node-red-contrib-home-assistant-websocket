@@ -1,7 +1,8 @@
 import Joi from 'joi';
 import { NodeMessage } from 'node-red';
-import selectn from 'selectn';
 
+import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import InputOutputController, {
     InputOutputControllerOptions,
@@ -13,9 +14,7 @@ import {
     setTimeoutWithErrorHandling,
 } from '../../common/errors/inputErrorHandler';
 import ClientEvents from '../../common/events/ClientEvents';
-import ComparatorService from '../../common/services/ComparatorService';
 import { DataSource } from '../../common/services/InputService';
-import JSONataService from '../../common/services/JSONataService';
 import { Provides } from '../../common/services/TypedInputService';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
@@ -27,15 +26,15 @@ import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeDone, NodeSend } from '../../types/nodes';
 import { WaitUntilNode, WaitUntilNodeProperties, WaitUntilProperties } from '.';
+import { parseConditions } from './parseConditions';
 
 interface WaitUntilControllerConstructor extends InputOutputControllerOptions<
     WaitUntilNode,
     WaitUntilNodeProperties
 > {
-    comparatorService: ComparatorService;
     clientEvents: ClientEvents;
+    haBooleans: string[];
     homeAssistant: HomeAssistant;
-    jsonataService: JSONataService;
 }
 
 interface SavedConfig extends Omit<
@@ -73,18 +72,16 @@ export default class WaitUntil extends InputOutputController<
     WaitUntilNodeProperties,
     Provides<'entity' | 'timedOut'>
 > {
-    #comparatorService: ComparatorService;
     #clientEvents: ClientEvents;
+    #haBooleans: string[];
     #homeAssistant: HomeAssistant;
-    #jsonataService: JSONataService;
     #wait?: Wait;
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
-        this.#comparatorService = params.comparatorService;
         this.#clientEvents = params.clientEvents;
+        this.#haBooleans = params.haBooleans;
         this.#homeAssistant = params.homeAssistant;
-        this.#jsonataService = params.jsonataService;
 
         this.addOptionalInput(
             'reset',
@@ -188,16 +185,15 @@ export default class WaitUntil extends InputOutputController<
 
         const { config, message } = wait;
 
-        const result = await this.#comparatorService.getComparatorResult(
-            config.comparator,
-            config.value,
-            selectn(config.property, entity),
-            config.valueType,
-            {
-                message,
-                entity,
-            },
-        );
+        const result = await evaluateConditions(config.conditions, {
+            node: this.node,
+            entity,
+            message,
+            getState: (id) => this.#homeAssistant.websocket.getState(id),
+            haBooleans: this.#haBooleans,
+            jsonataService: this.jsonataService,
+            typedInputService: this.typedInputService,
+        });
 
         if (!result || !this.#isWaiting(wait) || this.#wait !== wait) {
             return;
@@ -216,11 +212,15 @@ export default class WaitUntil extends InputOutputController<
         send,
         done,
     }: InputProperties) {
+        // The saved conditions are used as they are
+        const conditions: ConditionGroup =
+            parsedMessage.conditions.source === DataSource.Message
+                ? parseConditions(parsedMessage.conditions.value, (e) =>
+                      RED.util.prepareJSONataExpression(e, this.node),
+                  )
+                : parsedMessage.conditions.value;
         const config: SavedConfig = {
-            property: parsedMessage.property.value,
-            comparator: parsedMessage.comparator.value,
-            value: parsedMessage.value.value,
-            valueType: parsedMessage.valueType.value,
+            conditions,
             timeout: parsedMessage.timeout.value,
             timeoutUnits: parsedMessage.timeoutUnits.value,
             checkCurrentState: parsedMessage.checkCurrentState.value,
@@ -255,7 +255,7 @@ export default class WaitUntil extends InputOutputController<
             parsedMessage.timeout.source === DataSource.Config &&
             this.node.config.timeoutType === TypedInputTypes.JSONata
         ) {
-            timeout = await this.#jsonataService.evaluate(
+            timeout = await this.jsonataService.evaluate(
                 parsedMessage.timeout.value,
                 {
                     message,

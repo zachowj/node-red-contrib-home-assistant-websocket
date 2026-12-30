@@ -534,12 +534,6 @@
       "server": "Serveur",
       "show_debug": "Afficher les informations de débogage",
       "state": "État",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Cibles",
       "timeout": "Délai d'attente",
       "type": "Type"
@@ -626,7 +620,12 @@
       "fail": "conditions non remplies",
       "label": "Conditions",
       "node_entity": "Entité du noeud",
-      "pass": "conditions remplies"
+      "pass": "conditions remplies",
+      "state_option": {
+        "new": "actuel",
+        "old": "précédent"
+      },
+      "triggering_entity": "Entité déclencheuse"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Valeur de configuration non valide pour 'for' : \"__for__\" (type : __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Entité déclencheuse",
-        "state_option": {
-          "new": "actuel",
-          "old": "précédent"
-        }
-      },
       "ignore_current_state_unavailable": "L'état actuel est indisponible",
       "ignore_current_state_unknown": "L'état actuel est inconnu",
       "ignore_prev_state_null": "L'état précédent n'existe pas",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Valeur non valide pour le délai d'attente : __timeout__"
     },
     "label": {
-      "check_current_state": "Vérifier avec l'état actuel",
-      "wait_until": "Attendre jusqu'à"
+      "check_current_state": "Vérifier avec l'état actuel"
     },
     "node": {
       "name": "attendre jusqu'à",
       "output_timed_out": "délai dépassé"
-    },
-    "placeholder": {
-      "property": "propriété",
-      "value": "valeur"
     },
     "status": {
       "reset": "réinitialisé",

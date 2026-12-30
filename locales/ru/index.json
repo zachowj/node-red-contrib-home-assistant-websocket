@@ -534,12 +534,6 @@
       "server": "Сервер",
       "show_debug": "Показывать отладочную информацию",
       "state": "Состояние",
-      "symbol": {
-        "gt": ">",
-        "gte": ">=",
-        "lt": "<",
-        "lte": "<="
-      },
       "targets": "Цели",
       "timeout": "Тайм-аут",
       "type": "Тип"
@@ -626,7 +620,12 @@
       "fail": "условия не выполнены",
       "label": "Условия",
       "node_entity": "Объект узла",
-      "pass": "условия выполнены"
+      "pass": "условия выполнены",
+      "state_option": {
+        "new": "текущее",
+        "old": "предыдущее"
+      },
+      "triggering_entity": "Объект-инициатор"
     },
     "label": {
       "entity_state_cast": {
@@ -969,13 +968,6 @@
       "invalid_for": "Недопустимое значение параметра 'for': \"__for__\" (тип: __type__)"
     },
     "label": {
-      "condition": {
-        "trigger_entity": "Объект-инициатор",
-        "state_option": {
-          "new": "текущее",
-          "old": "предыдущее"
-        }
-      },
       "ignore_current_state_unavailable": "Текущее состояние недоступно",
       "ignore_current_state_unknown": "Текущее состояние неизвестно",
       "ignore_prev_state_null": "Предыдущего состояния не существует",
@@ -1238,16 +1230,11 @@
       "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__"
     },
     "label": {
-      "check_current_state": "Проверять и текущее состояние",
-      "wait_until": "Ждать, пока"
+      "check_current_state": "Проверять и текущее состояние"
     },
     "node": {
       "name": "ожидание",
       "output_timed_out": "тайм-аут"
-    },
-    "placeholder": {
-      "property": "свойство",
-      "value": "значение"
     },
     "status": {
       "reset": "сброс",
