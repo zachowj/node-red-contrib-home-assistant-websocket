@@ -422,7 +422,8 @@
       "nothing": "“数据”中没有可移入动作字段的键。",
       "notObject": "只能转换键带引号且每个键只出现一次的普通对象。",
       "parse": "“数据”不是有效的 JSON，例如引号外存在模板。",
-      "parseJsonata": "“数据”不是有效的 JSONata 表达式。"
+      "parseJsonata": "“数据”不是有效的 JSONata 表达式。",
+      "template": "“数据”中某个键包含 mustache 模板，无法移入动作字段。"
     },
     "actionForm": {
       "documentation": "__action__ 的文档"
@@ -435,7 +436,15 @@
       "unknownFieldType": "未知字段类型: __type__",
       "noActions": "没有动作",
       "noTriggers": "没有触发器",
-      "unknown": "未知"
+      "unknown": "未知",
+      "failedToFetchTriggers": "无法获取触发器。",
+      "chooseDevice": "选择设备"
+    },
+    "webhookId": {
+      "copy": "复制 Webhook URL",
+      "copied": "已复制到剪贴板",
+      "copyFailed": "无法复制到剪贴板",
+      "regenerate": "生成新 ID"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "注销实体出错。错误信息：__error__",
       "updating_entity": "更新实体出错。错误信息：__error__",
       "updating_entity_failed": "更新实体出错。__error__",
-      "user_not_admin": "用户需要在 Home Assistant中拥有管理员权限"
+      "user_not_admin": "用户需要在 Home Assistant中拥有管理员权限",
+      "companion_version_unsupported": "需要 Node-RED 自定义集成 __min_version__ 或更高版本（当前连接：__version__）。请更新该集成。"
     },
     "route_error": {
       "change_context_store": "无法更改上下文存储",
@@ -610,7 +620,8 @@
       "no_data": "尚无来自 Home Assistant 的数据：请部署服务器配置或检查连接",
       "notifications": {
         "attention": "注意"
-      }
+      },
+      "no_data_locked": "尚无来自 Home Assistant 的数据，因此以下字段已锁定，以保护其已保存的值。请部署服务器配置或检查连接。"
     },
     "conditions": {
       "fail": "条件不满足",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "设备触发器配置无效",
-      "invalid_device_type": "无效的设备类型：__type__"
+      "invalid_device_type": "无效的设备类型：__type__",
+      "field_no_value": "字段 __field__：__source__ __value__ 没有值",
+      "field_not_boolean": "字段 __field__：__value__ 不是 true 或 false",
+      "field_not_duration": "字段 __field__：__value__ 不是持续时间",
+      "field_not_number": "字段 __field__：__value__ 不是数字",
+      "field_not_option": "字段 __field__：__value__ 不是可选项",
+      "field_not_text": "字段 __field__：__value__ 不是文本",
+      "field_read_failed": "无法读取字段 __field__：__error__"
     },
     "label": {
       "action": "动作",
