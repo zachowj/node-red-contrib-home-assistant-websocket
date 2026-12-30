@@ -281,7 +281,7 @@ describe('ha.setup companion integration wiring', () => {
     it('tells the alert what the node needs', () => {
         open('ha-webhook', serverRow);
 
-        expect(alert().minVersion).toBe('1.6.0');
+        expect(alert().minVersion).toBe('5.1.0');
         expect(alert().serverId).toBe('one');
         expect(alert().entityConfigSelected).toBeUndefined();
         expect(exposeAs().requiresIntegration).toBe(false);

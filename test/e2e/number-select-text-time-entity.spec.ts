@@ -8,7 +8,6 @@ import {
     openNode,
     pickOption,
     receiveData,
-    setCompanionVersion,
     test,
 } from './helpers/editor';
 
@@ -101,27 +100,3 @@ for (const node of NODES) {
         ]);
     });
 }
-
-test('warns when the companion is too old for the stored available type', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    await setCompanionVersion(editor, '1.0.0');
-    const alert = editor.locator('#availableCompanionAlert');
-
-    // the default, bool true, works with any companion
-    await openNode(editor, 'number-set');
-    await expect(alert).toBeHidden();
-    await pickType(editor, 'node-input-available', 'msg');
-    await expect(alert).toBeVisible();
-    await done(editor);
-    expect(
-        await editor.evaluate(
-            () => (window as any).RED.nodes.node('number-set').valid,
-        ),
-    ).toBe(false);
-
-    // a stored type, read from the hidden type input as the tray opens
-    await openNode(editor, 'number-flow');
-    await expect(alert).toBeVisible();
-});

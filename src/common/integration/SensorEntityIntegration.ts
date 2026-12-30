@@ -1,12 +1,10 @@
 import { cloneDeep } from 'lodash';
 
 import { RED } from '../../globals';
-import { companionSupportsSensorEntityAvailable } from '../../helpers/entityAvailable';
 import { getErrorData } from '../errors/inputErrorHandler';
 import { LastPayloadData } from '../services/StorageService';
 import State from '../State';
 import EntityIntegration, { EntityMessage } from './EntityIntegration';
-import { Registered } from './Integration';
 
 /** Sensor and binary_sensor: Node-RED holds the state, and can resend it */
 export default class SensorEntityIntegration extends EntityIntegration {
@@ -22,57 +20,11 @@ export default class SensorEntityIntegration extends EntityIntegration {
     #resentCount = 0;
 
     protected getStateData(state?: State): Partial<EntityMessage> {
-        if (!state) {
+        if (!state || !this.entityConfigNode.config.resend) {
             return {};
         }
 
-        let data: Partial<EntityMessage> = {};
-
-        if (this.entityConfigNode.config.resend && state) {
-            const lastPayload = state.getLastPayload();
-            if (lastPayload) {
-                data = { ...lastPayload };
-                // Old companions reject unknown `available` on discovery
-                if (
-                    data.available !== undefined &&
-                    !this.companionSupportsAvailable()
-                ) {
-                    delete data.available;
-                }
-            }
-        }
-
-        return data;
-    }
-
-    protected async sendRegistration(): Promise<Registered> {
-        this.#dropUnsupportedAvailable();
-        return super.sendRegistration();
-    }
-
-    // `true` is the default, and what an old companion shows anyway: only
-    // losing `false` is worth a warning. Forgotten, so it's warned of once and
-    // not at every registration.
-    #dropUnsupportedAvailable() {
-        const lastPayload = { ...this.state.getLastPayload() };
-        if (
-            !this.entityConfigNode.config.resend ||
-            lastPayload.available !== false ||
-            this.companionSupportsAvailable()
-        ) {
-            return;
-        }
-        this.entityConfigNode.warn(
-            RED._('home-assistant.error.too_old_for_availability'),
-        );
-        delete lastPayload.available;
-        this.state.setLastPayload(lastPayload);
-    }
-
-    protected companionSupportsAvailable(): boolean {
-        return companionSupportsSensorEntityAvailable(
-            this.homeAssistant.integrationVersion,
-        );
+        return { ...state.getLastPayload() };
     }
 
     protected async register() {
@@ -131,12 +83,7 @@ export default class SensorEntityIntegration extends EntityIntegration {
         available?: boolean,
     ): EntityMessage {
         this.#store(++this.#setCount, state, attributes, available);
-        const payload = this.getEntityPayload(state, attributes);
-        // The companion's version is unknown, so `available` stays
-        if (available !== undefined) {
-            payload.available = available;
-        }
-        return payload;
+        return this.getEntityPayload(state, attributes, available);
     }
 
     // Stored whether or not it is resent: Get reads it. A part that a later

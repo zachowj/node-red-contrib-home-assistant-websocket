@@ -63,7 +63,7 @@ function createDeviceNode(
 
 function createHomeAssistant() {
     const websocket = mock<WebsocketAPI>();
-    websocket.integrationVersion = '4.2.4';
+    websocket.integrationVersion = '5.1.0';
     websocket.connectionState = ClientState.Connected;
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,

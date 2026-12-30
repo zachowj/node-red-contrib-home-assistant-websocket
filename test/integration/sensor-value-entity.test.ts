@@ -574,58 +574,6 @@ describe.each(TYPES)('$name value entity', ({ name, constructor }) => {
         expect(sent('nodered/entity')).toEqual([]);
     });
 
-    it('drops only Available, with a warning, for an old integration', async () => {
-        // A custom Available, which needs a newer integration when online
-        const harness = await offline('disconnected', {
-            resend: true,
-            set: { available: 'false' },
-        });
-
-        const { done } = await input(harness.setNode, {
-            payload: { state: 'on', attributes: { a: 1 } },
-        });
-        expect(done).toHaveBeenCalledExactlyOnceWith();
-        harness.connect();
-        harness.loadIntegration('4.2.3');
-
-        await vi.waitFor(() =>
-            expect(harness.sent('nodered/discovery')).toHaveLength(1),
-        );
-        const discovery = harness.sent('nodered/discovery')[0];
-        expect(discovery).toMatchObject({ state: 'on', attributes: { a: 1 } });
-        expect(discovery).not.toHaveProperty('available');
-        expect(harness.entityConfig.warn).toHaveBeenCalledExactlyOnceWith(
-            expect.stringContaining('available'),
-        );
-
-        // Dropped for good, so the next registration has nothing to warn of
-        harness.disconnect();
-        harness.connect();
-        harness.loadIntegration('4.2.3');
-        await vi.waitFor(() =>
-            expect(harness.sent('nodered/discovery')).toHaveLength(2),
-        );
-        expect(harness.entityConfig.warn).toHaveBeenCalledOnce();
-    });
-
-    it('does not warn an old integration about the default Available', async () => {
-        const harness = await offline('disconnected', { resend: true });
-        await input(harness.setNode, { payload: { state: 'on' } });
-        harness.connect();
-        harness.loadIntegration('4.2.3');
-
-        await vi.waitFor(() =>
-            expect(harness.sent('nodered/discovery')).toHaveLength(1),
-        );
-        expect(harness.sent('nodered/discovery')[0]).toMatchObject({
-            state: 'on',
-        });
-        expect(harness.sent('nodered/discovery')[0]).not.toHaveProperty(
-            'available',
-        );
-        expect(harness.entityConfig.warn).not.toHaveBeenCalled();
-    });
-
     // Hold back Home Assistant's replies so Sets land during registration
     function holdReplies(websocket: ReturnType<typeof setup>['websocket']) {
         const replies: { message: any; reply: () => void; reject: any }[] = [];

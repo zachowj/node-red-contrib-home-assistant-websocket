@@ -8,7 +8,6 @@
   },
   "home-assistant": {
     "ui": {
-      "available_companion_alert": "Available settings other than <code>bool</code>/<code>true</code> require the <a href=\"__url__\">Node-RED custom integration version __version__+</a>.",
       "beta_warning": "Beta version: Config should be stable and hopefully not too many bugs.<br />Found an issue? Post it in <a href=\"__issuesUrl__\">issues</a>. Have questions or comments? Post them <a href=\"__discussionUrl__\">here</a>.",
       "migrations": {
         "adds_entity_config": "+ entity config",

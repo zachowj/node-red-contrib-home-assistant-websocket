@@ -211,7 +211,7 @@ export interface ControllerHarness {
 export function createControllerHarness({
     kind,
     configOverrides,
-    integrationVersion = '4.2.4',
+    integrationVersion = '5.1.0',
     resend = false,
 }: {
     kind: NodeKind;

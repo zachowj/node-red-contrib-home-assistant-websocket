@@ -339,20 +339,16 @@ describe('Websocket integration version handshake', function () {
         );
     });
 
-    it.each(['4.2.3', 'dev'])(
-        'loads the integration without announcing to companion %s',
-        async function (version) {
-            const { websocket, sendMessagePromise } =
-                connectedWebsocket(version);
+    it('loads the integration when the announcement is rejected', async function () {
+        const { websocket, sendMessagePromise } = connectedWebsocket('4.2.3');
+        sendMessagePromise
+            .mockResolvedValueOnce('4.2.3')
+            .mockRejectedValueOnce({ code: 'invalid_format' });
 
-            await loadConfig(websocket);
+        await loadConfig(websocket);
 
-            expect(websocket.integrationVersion).toBe(version);
-            expect(sendMessagePromise).toHaveBeenCalledExactlyOnceWith({
-                type: 'nodered/version',
-            });
-        },
-    );
+        expect(websocket.integrationVersion).toBe('4.2.3');
+    });
 });
 
 describe('Websocket waitForIntegration', function () {

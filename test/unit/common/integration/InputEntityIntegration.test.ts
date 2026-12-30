@@ -1,5 +1,5 @@
 import { EventEmitter } from 'events';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import InputError from '../../../../src/common/errors/InputError';
@@ -20,10 +20,9 @@ import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTe
 setupControllerTestHarnessGlobals();
 
 const VERSIONED = '5.1.0';
-const UNVERSIONED = '5.0.0';
 
 function createIntegration(
-    integrationVersion = UNVERSIONED,
+    integrationVersion = VERSIONED,
     lastPayload?: LastPayloadData,
 ) {
     let stored = lastPayload;
@@ -144,22 +143,20 @@ describe('InputEntityIntegration', function () {
                 expect.stringContaining('value_change'),
             );
         });
+    });
 
-        it('is sent back to an older companion', async function () {
-            const { entityConfigNode, haEvent, stored, websocket } =
-                createIntegration(UNVERSIONED, { state: 1 });
-            websocket.send.mockResolvedValue(null as never);
+    describe("a value that can't be stored", function () {
+        it('is logged', async function () {
+            const { entityConfigNode, haEvent, state } =
+                createIntegration(VERSIONED);
+            state.setLastPayload.mockRejectedValue(new Error('disk full'));
 
-            await haEvent({ type: HaEvent.ValueChange, value: 5 });
+            await haEvent({ type: HaEvent.ValueChange, value: 5, version: 1 });
 
-            expect(websocket.send).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({ type: 'nodered/entity', state: 5 }),
-            );
-            expect(stored()).toEqual({ state: 5 });
-            expect(entityConfigNode.emit).toHaveBeenCalledExactlyOnceWith(
-                IntegrationEvent.ValueChange,
-                5,
-                1,
+            await vi.waitFor(() =>
+                expect(entityConfigNode.error).toHaveBeenCalledWith(
+                    expect.stringContaining('disk full'),
+                ),
             );
         });
     });
@@ -256,17 +253,6 @@ describe('InputEntityIntegration', function () {
             );
         });
 
-        it('drops the version on an older companion', async function () {
-            const { entityConfigNode, integration, stored, websocket } =
-                createIntegration(UNVERSIONED, { state: 1, version: 2 });
-            websocket.send.mockResolvedValue(null as never);
-
-            await integration.updateValue(5);
-
-            expect(stored()).toEqual({ state: 5 });
-            expect(entityConfigNode.error).not.toHaveBeenCalled();
-        });
-
         it('keeps a newer value set in Home Assistant before the reply', async function () {
             const { haEvent, integration, stored, websocket } =
                 createIntegration(VERSIONED, { state: 1, version: 9 });
@@ -311,21 +297,6 @@ describe('InputEntityIntegration', function () {
             });
         });
 
-        it('is neither sent nor stored for an older companion', async function () {
-            const { integration, stored, websocket } = createIntegration(
-                UNVERSIONED,
-                { state: 1 },
-            );
-            websocket.send.mockResolvedValue(null as never);
-
-            await integration.updateValue(5, false);
-
-            expect(websocket.send.mock.calls[0][0]).not.toHaveProperty(
-                'available',
-            );
-            expect(stored()).toEqual({ state: 5 });
-        });
-
         it('is sent on its own, keeping the value', async function () {
             const { integration, stored, websocket } = createIntegration(
                 VERSIONED,
@@ -347,19 +318,6 @@ describe('InputEntityIntegration', function () {
                 available: false,
             });
         });
-
-        it('is refused on its own for an older companion', async function () {
-            const { integration, state, websocket } = createIntegration(
-                UNVERSIONED,
-                { state: 5 },
-            );
-
-            await expect(integration.updateAvailable(false)).rejects.toThrow(
-                InputError,
-            );
-            expect(websocket.send).not.toHaveBeenCalled();
-            expect(state.setLastPayload).not.toHaveBeenCalled();
-        });
     });
 
     describe('discovery', function () {
@@ -375,20 +333,6 @@ describe('InputEntityIntegration', function () {
                 version: 3,
                 available: false,
             });
-        });
-
-        it('leaves out the version and availability for an older companion', function () {
-            const { discovery } = createIntegration(UNVERSIONED, {
-                state: 5,
-                version: 3,
-                available: false,
-            });
-
-            const payload = discovery();
-
-            expect(payload).toHaveProperty('state', 5);
-            expect(payload).not.toHaveProperty('version');
-            expect(payload).not.toHaveProperty('available');
         });
     });
 });

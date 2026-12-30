@@ -16,6 +16,10 @@ Node.js 22 or newer and Node-RED 4.0.0 or newer are now required.
 
 Home Assistant 2026.4 or newer is now required. On an older version the server doesn't connect, and gives an error that names the version it needs.
 
+### Custom integration 5.1.0
+
+The [Node-RED custom integration](https://github.com/zachowj/hass-node-red) 5.1.0 or newer is now required. With an older version, the nodes and features that use it give an error that names the version they need. The other nodes keep working.
+
 ### Removed `timeSinceChangedMs` from entities
 
 The `timeSinceChangedMs` property is no longer added to entity objects (`msg.data`, `new_state`, `entity`, etc.). Use the new **time since changed (ms)** output property type, or calculate it from `last_changed` in JSONata, for example `$millis() - $toMillis(data.last_changed)`.

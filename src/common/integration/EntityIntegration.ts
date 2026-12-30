@@ -1,6 +1,5 @@
 import { EntityType } from '../../const';
 import { RED } from '../../globals';
-import { companionVersionAtLeast } from '../../helpers/companionVersion';
 import { debugToClient } from '../../helpers/node';
 import { DeviceConfigNode } from '../../nodes/device-config/index';
 import { EntityConfigNode } from '../../nodes/entity-config/index';
@@ -146,11 +145,6 @@ export default class EntityIntegration extends Integration {
         return {};
     }
 
-    /** Whether the companion accepts `available` for this entity type */
-    protected companionSupportsAvailable(): boolean {
-        return false;
-    }
-
     protected getDiscoveryPayload({
         config,
         remove,
@@ -192,8 +186,7 @@ export default class EntityIntegration extends Integration {
         if (attributes !== undefined) {
             message.attributes = attributes;
         }
-        // Include available when resolved and the companion schema accepts it.
-        if (available !== undefined && this.companionSupportsAvailable()) {
+        if (available !== undefined) {
             message.available = available;
         }
         return message;
@@ -306,28 +299,21 @@ export default class EntityIntegration extends Integration {
         }
     }
 
-    // device endpoints are only available in 1.1.0+
-    #isValidVersionforDevices() {
-        return companionVersionAtLeast(
-            `${this.homeAssistant.websocket.integrationVersion}`,
-            '1.1',
-        );
-    }
-
     async #removeDevice() {
-        if (!this.deviceConfigNode || !this.#isValidVersionforDevices()) return;
+        // Only called when a device config node closes
+        const device = this.deviceConfigNode!;
 
-        this.deviceConfigNode.debug(
-            `Removing device from Home Assistant: ${this.deviceConfigNode.config.name}`,
+        device.debug(
+            `Removing device from Home Assistant: ${device.config.name}`,
         );
 
         try {
             await this.homeAssistant?.websocket.send({
                 type: MessageType.RemoveDevice,
-                node_id: this.deviceConfigNode.id,
+                node_id: device.id,
             });
         } catch (err) {
-            this.deviceConfigNode.error(
+            device.error(
                 RED._('home-assistant.error.removing_device', {
                     error: String(err),
                 }),

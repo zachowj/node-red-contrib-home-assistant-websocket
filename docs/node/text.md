@@ -28,7 +28,7 @@ The string of the entity should be updated to
 - Type: `boolean`
 - Default: `true`
 
-Set mode only. Whether the Home Assistant entity is available. Anything other than `true` needs the Node-RED companion 5.1.0 or later.
+Set mode only. Whether the Home Assistant entity is available.
 
 If availability comes from a message, flow, global, or expression and that value is missing, it isn't sent, and Home Assistant leaves availability unchanged. If the value is missing, only availability is sent and the entity keeps its value. A message where neither resolves is ignored.
 

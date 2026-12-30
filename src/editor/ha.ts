@@ -5,7 +5,12 @@ import '@ha-websocket/editor-components/components/HaIntegrationAlert/HaIntegrat
 
 import { EditorNodeInstance, EditorRED } from 'node-red';
 
-import { EntityType, NodeType, SERVER_ADD } from '../const';
+import {
+    COMPANION_MIN_VERSION,
+    EntityType,
+    NodeType,
+    SERVER_ADD,
+} from '../const';
 import { prependToTray } from './alert';
 import { element, findField } from './element';
 import { saveEntityType } from './entityType';
@@ -128,7 +133,7 @@ function setupIntegration(
 ) {
     const needs = integrationNodes[node.type as unknown as NodeType];
     const alert = form.querySelector('ha-ws-integration-alert');
-    if (alert) alert.minVersion = needs?.minVersion;
+    if (alert) alert.minVersion = needs ? COMPANION_MIN_VERSION : undefined;
     const exposeAs = form.querySelector('ha-ws-expose-as');
     if (exposeAs) exposeAs.requiresIntegration = !needs;
 

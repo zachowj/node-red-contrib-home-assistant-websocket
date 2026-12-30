@@ -25,7 +25,7 @@ interface StateChangeEvent {
 export interface ValueChangedEvent {
     type: HaEvent.ValueChange;
     value: number | string;
-    // The value's version, from companion 5.1.0
+    // The companion's version of the value
     version?: number;
 }
 
@@ -87,7 +87,6 @@ export default class BidirectionalEntityIntegration extends EntityIntegration {
     }
 
     protected onHaEventMessage(evt: HaEventMessage) {
-        evt.type ??= HaEvent.StateChanged; // no type prior to 0.20.0
         switch (evt.type) {
             case HaEvent.AutomationTriggered:
                 this.entityConfigNode.emit(
