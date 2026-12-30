@@ -82,7 +82,10 @@ export const ConvertibleData: Story = {
             'ha-ws-action-convert',
         );
         await waitFor(() => expect(convert).toBeVisible());
+        const details = convert.closest('details')!;
+        await expect(details.open).toBe(true);
         await userEvent.click(shadow(convert, 'button'));
-        await waitFor(() => expect(convert).not.toBeVisible());
+        await waitFor(() => expect(convert.hidden).toBe(true));
+        await expect(details.open).toBe(false);
     },
 };

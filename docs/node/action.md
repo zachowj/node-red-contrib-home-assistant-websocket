@@ -137,7 +137,7 @@ If the node already has values, the dialog asks before it replaces them. It then
 
 ### Data Override
 
-This, Merge Context and the alternate template tags option sit under **Advanced**, which starts folded unless the node uses one of them.
+This, Merge Context and the alternate template tags option sit under **Advanced**, which starts folded unless the node has Data or a Merge Context. It folds again when **Convert to fields** leaves both empty.
 
 - Type: `JSONata | JSON`
 - Accepts [Mustache Templates](/guides/mustache-templates.md) when data type is JSON

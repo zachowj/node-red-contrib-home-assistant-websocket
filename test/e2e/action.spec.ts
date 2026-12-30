@@ -1072,14 +1072,20 @@ test('action form follows another server, and only that one', async ({
     await expect(include('brightness')).toHaveCount(0);
 });
 
-for (const [name, config] of Object.entries({
-    Data: { data: 'payload' },
-    'a merge context': { mergeContext: 'options' },
-    'alternate tags': { mustacheAltTags: true },
-})) {
-    test(`action opens Advanced for a node with ${name}`, async ({
-        editor,
-    }) => {
+for (const [name, config, open] of [
+    ['opens Advanced for a node with Data', { data: 'payload' }, true],
+    [
+        'opens Advanced for a node with a merge context',
+        { mergeContext: 'options' },
+        true,
+    ],
+    [
+        'keeps Advanced folded for alternate tags alone',
+        { mustacheAltTags: true },
+        false,
+    ],
+] as const) {
+    test(`action ${name}`, async ({ editor }) => {
         await receiveData(editor);
         await editor.evaluate((config) => {
             Object.assign(
@@ -1088,10 +1094,35 @@ for (const [name, config] of Object.entries({
             );
         }, config);
         await openNode(editor, 'action-default');
-        await expect(editor.locator('#action-advanced')).toHaveAttribute(
+        await expect(editor.locator('#action-advanced')).toHaveJSProperty(
             'open',
-            '',
+            open,
         );
+    });
+}
+
+for (const [name, mergeContext, open] of [
+    ['folds Advanced', '', false],
+    ['keeps Advanced open for a merge context', 'options', true],
+] as const) {
+    test(`action ${name} once Convert empties Data`, async ({ editor }) => {
+        await seedCommsStores(editor);
+        await publishServices(editor, LIGHT_SERVICES);
+        await editor.evaluate((mergeContext) => {
+            Object.assign((window as any).RED.nodes.node('action-default'), {
+                action: 'light.turn_on',
+                data: '{"brightness_pct": 50}',
+                dataType: 'json',
+                mergeContext,
+                mustacheAltTags: true,
+            });
+        }, mergeContext);
+        await openNode(editor, 'action-default');
+        const advanced = editor.locator('#action-advanced');
+        await expect(advanced).toHaveAttribute('open', '');
+        await editor.locator('#ha-action-convert').click();
+        await expect(editor.locator('#node-input-data input')).toHaveValue('');
+        await expect(advanced).toHaveJSProperty('open', open);
     });
 }
 

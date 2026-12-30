@@ -191,7 +191,8 @@ const keep = <T>(previous: T | undefined, next: T): T =>
  * `server-id`.
  *
  * The rest of what the node edits stays in the form's light DOM, where Node-RED
- * can fill it, in a `<details>` that the form opens when it holds values. The
+ * can fill it, in a `<details>` that the form opens when it holds Data or a
+ * merge context, and folds when a conversion leaves it neither. The
  * form reads these children and shows the alternate tags for JSON Data only:
  *
  * - `[data-action-data]`: the Data typed input
@@ -397,17 +398,27 @@ export class HaActionForm extends LitElement {
         return this._child<NRCheckbox>('[data-action-alt-tags]');
     }
 
-    /** The overrides stay folded away until the node uses one. */
-    private _openAdvanced(): void {
-        const details = this._child<HTMLDetailsElement>('details');
-        if (!details || this._openChecked) return;
-        this._openChecked = true;
+    private get _details(): HTMLDetailsElement | null {
+        return this._child<HTMLDetailsElement>('details');
+    }
+
+    /**
+     * Whether the node uses an override. The alternate tags don't count: they
+     * do nothing without Data.
+     */
+    private _usesOverrides(): boolean {
         const merge = this._child<HTMLInputElement>(
             '[data-action-merge-context]',
         );
-        details.open = Boolean(
-            this._data?.value || merge?.value || this._altTags?.checked,
-        );
+        return Boolean(this._data?.value || merge?.value);
+    }
+
+    /** The overrides stay folded away until the node uses one. */
+    private _openAdvanced(): void {
+        const details = this._details;
+        if (!details || this._openChecked) return;
+        this._openChecked = true;
+        details.open = this._usesOverrides();
     }
 
     private _services(): HaDataMap['services'] {
@@ -627,6 +638,8 @@ export class HaActionForm extends LitElement {
         if (!result?.ok || !data) return;
         this._fields = result.fields;
         data.value = result.data;
+        const details = this._details;
+        if (details && !this._usesOverrides()) details.open = false;
         this.requestUpdate();
         this._refresh();
         this._emitChange();
