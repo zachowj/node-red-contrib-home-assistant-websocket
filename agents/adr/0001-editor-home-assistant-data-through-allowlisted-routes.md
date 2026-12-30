@@ -47,8 +47,8 @@ Follow the shape of `src/nodes/config-server/Comms.ts`:
 
 1. **Published by the server config node's `Comms`**, in response to a Home Assistant event or a connection event it already listens to, on `homeassistant/<type>/<serverId>`. The editor never sends anything Home Assistant-bound over comms.
 2. **Slimmed to the fields the editor uses.** A new topic never forwards whole Home Assistant objects: each field sent is a field every editor user can read. The `areas`, `floors`, `labels` and `services` topics predate this rule and still send them whole.
-3. **Retained** when it is a full snapshot (so a newly opened editor gets it), **not retained and throttled** when it is a stream of changes (as with `entity`).
-4. **Sized for the ingress proxy.** Home Assistant ingress caps a message at 4 MB, and the editor staggers its subscriptions in `src/editor.ts` so retained topics don't arrive together. Keep new snapshots small, and add new subscriptions to that staggered list.
+3. **Retained** when it is a full snapshot (so a newly opened editor gets it; `entities` is also changed in place to stay current), **not retained and throttled** when it is a stream of changes (as with `entity`).
+4. **Sized for the ingress proxy.** Home Assistant ingress caps a message at 16 MiB (4 MB before Home Assistant 2026.4), and the editor staggers its subscriptions in `src/editor.ts` so retained topics don't arrive together. Keep new snapshots small, and add new subscriptions to that staggered list.
 
 **Permissions differ between the channels.** Comms has no per-topic permission. Any authenticated editor session (or the anonymous default user, if one is configured) receives every topic, whatever its `server.read` permission. Data that should be gated by permission belongs behind a route.
 

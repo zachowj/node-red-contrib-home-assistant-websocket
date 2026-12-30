@@ -163,14 +163,22 @@ export default class Comms {
     #stateChangedBatchedUpdates: Map<string, HassEntity | null | undefined> =
         new Map();
 
+    // The published snapshot. Node-RED retains this object, not a copy of it,
+    // and sends it to each editor that subscribes later: changing it in place
+    // keeps it current without sending it again.
+    #snapshot: { [entity_id: string]: SlimHassEntity } = {};
+
     #throttledStateChangedPublish = throttle(() => {
-        this.publish(
-            'entity',
-            Array.from(this.#stateChangedBatchedUpdates, ([entityId, state]) =>
-                toSlimEntity(entityId, state, this.#allowlist),
-            ),
-            false,
+        const changed = Array.from(
+            this.#stateChangedBatchedUpdates,
+            ([entityId, state]) => {
+                const slim = toSlimEntity(entityId, state, this.#allowlist);
+                if (state) this.#snapshot[entityId] = slim;
+                else delete this.#snapshot[entityId];
+                return slim;
+            },
         );
+        this.publish('entity', changed, false);
         this.#stateChangedBatchedUpdates.clear();
     }, 1000);
 
@@ -191,6 +199,7 @@ export default class Comms {
                 this.#allowlist,
             );
         });
+        this.#snapshot = slimEntities;
         this.publish('entities', slimEntities);
     }
 }

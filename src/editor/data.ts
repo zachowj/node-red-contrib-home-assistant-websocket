@@ -93,7 +93,9 @@ export function updateEntity(topic: string, data: SlimHassEntity[]): void {
     const serverId = parseServerId(topic);
     if (!entities[serverId]) entities[serverId] = {};
     data.forEach((item) => {
-        entities[serverId][item.entity_id] = item;
+        // a removed entity arrives without a state
+        if (item.state === undefined) delete entities[serverId][item.entity_id];
+        else entities[serverId][item.entity_id] = item;
     });
     changed(serverId, 'entities');
 }
