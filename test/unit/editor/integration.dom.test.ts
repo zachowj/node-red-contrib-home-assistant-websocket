@@ -8,6 +8,7 @@ let integration: typeof import('../../../src/editor/integration');
 
 const configNodes: Record<string, { server?: string }> = {
     withServer: { server: 'server1' },
+    withOtherServer: { server: 'server2' },
 };
 
 const setVersion = (serverId: string, version?: string) =>
@@ -90,6 +91,31 @@ describe('available on an integration too old for it', () => {
 
         jQuery('#node-input-mode').val('set').trigger('change');
         expect(alert().hidden).toBe(false);
+    });
+
+    it("follows the server of the dialog's selected entity config", () => {
+        setVersion('server2', tooNew);
+        document.body.innerHTML = `
+            <div id="dialog-form">
+                <select id="node-input-entityConfig">
+                    <option value="withOtherServer" selected></option>
+                    <option value="withServer"></option>
+                </select>
+                <select id="node-input-mode">
+                    <option value="set" selected></option>
+                </select>
+                <input id="node-input-available" value="x" />
+                <input id="node-input-availableType" value="msg" />
+            </div>`;
+        integration.setupAvailableCompanionWarning(tooNew);
+        expect(alert().hidden).toBe(true);
+
+        const entityConfig = jQuery('#node-input-entityConfig');
+        entityConfig.val('withServer').trigger('change');
+        expect(alert().hidden).toBe(false);
+
+        entityConfig.val('withOtherServer').trigger('change');
+        expect(alert().hidden).toBe(true);
     });
 
     it('shows the banner as an alert with its link', () => {

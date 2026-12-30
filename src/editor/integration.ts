@@ -163,7 +163,8 @@ export function setupAvailableCompanionWarning(minVersion: string) {
             !getServerIntegrationVersion(getServerId()) || companionOk;
     };
 
-    for (const id of ['available', 'availableType', 'mode']) {
+    // Each entity config can be on another server, with its own companion
+    for (const id of ['available', 'availableType', 'mode', 'entityConfig']) {
         onFieldChange(`#node-input-${id}`, update);
     }
     update();
