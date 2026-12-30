@@ -422,7 +422,8 @@
       "nothing": "資料中沒有可移入動作欄位的鍵。",
       "notObject": "只能轉換鍵加上引號且各只出現一次的單純物件。",
       "parse": "資料不是有效的 JSON，例如引號外有範本。",
-      "parseJsonata": "資料不是有效的 JSONata 表達式。"
+      "parseJsonata": "資料不是有效的 JSONata 表達式。",
+      "template": "資料中某個鍵含有 mustache 範本，無法移入動作欄位。"
     },
     "actionForm": {
       "documentation": "__action__ 的說明文件"
@@ -435,7 +436,15 @@
       "unknownFieldType": "未知的欄位類型：__type__",
       "noActions": "沒有動作",
       "noTriggers": "沒有觸發器",
-      "unknown": "未知"
+      "unknown": "未知",
+      "failedToFetchTriggers": "無法取得觸發器。",
+      "chooseDevice": "選擇裝置"
+    },
+    "webhookId": {
+      "copy": "複製 Webhook URL",
+      "copied": "已複製到剪貼簿",
+      "copyFailed": "無法複製到剪貼簿",
+      "regenerate": "產生新的 ID"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "取消註冊實體時發生錯誤。錯誤訊息：__error__",
       "updating_entity": "更新實體時發生錯誤。錯誤訊息：__error__",
       "updating_entity_failed": "更新實體時發生錯誤。__error__",
-      "user_not_admin": "使用者必須具有 Home Assistant 的管理員權限"
+      "user_not_admin": "使用者必須具有 Home Assistant 的管理員權限",
+      "companion_version_unsupported": "需要 Node-RED 自訂整合 __min_version__ 或更新版本（目前連線：__version__）。請更新整合。"
     },
     "route_error": {
       "change_context_store": "無法變更上下文儲存區",
@@ -610,7 +620,8 @@
       "no_data": "尚無來自 Home Assistant 的資料：請部署伺服器設定或檢查連線",
       "notifications": {
         "attention": "注意"
-      }
+      },
+      "no_data_locked": "尚無來自 Home Assistant 的資料，因此下列欄位已鎖定，以保護其已儲存的值。請部署伺服器設定或檢查連線。"
     },
     "conditions": {
       "fail": "條件不成立",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "裝置觸發器的設定無效",
-      "invalid_device_type": "無效的裝置類型：__type__"
+      "invalid_device_type": "無效的裝置類型：__type__",
+      "field_no_value": "欄位 __field__：__source__ __value__ 沒有值",
+      "field_not_boolean": "欄位 __field__：__value__ 不是 true 或 false",
+      "field_not_duration": "欄位 __field__：__value__ 不是持續時間",
+      "field_not_number": "欄位 __field__：__value__ 不是數字",
+      "field_not_option": "欄位 __field__：__value__ 不是可用的選項",
+      "field_not_text": "欄位 __field__：__value__ 不是文字",
+      "field_read_failed": "無法讀取欄位 __field__：__error__"
     },
     "label": {
       "action": "動作",
