@@ -3,6 +3,7 @@ import EventEmitter from 'events';
 import { EventsList } from '../common/events/Events';
 import { RED } from '../globals';
 import { DeviceNode } from '../nodes/device';
+import { DeepReadonly, HassDevice } from '../types/home-assistant';
 import { BaseNode } from '../types/nodes';
 
 /** Whether a saved list entry holds something other than whitespace. */
@@ -307,6 +308,29 @@ export function parseAvailableValue(value: unknown): boolean | undefined {
             return false;
         }
         return undefined;
+    }
+    return undefined;
+}
+
+/**
+ * Returns a device's own area ID, or walks up `parent_device_id` to find the
+ * nearest ancestor with one. Stops at cycles or missing parents.
+ */
+export function getDeviceAreaId(
+    device: DeepReadonly<HassDevice> | undefined,
+    getDevice: (deviceId: string) => DeepReadonly<HassDevice> | undefined,
+): string | undefined {
+    const visited = new Set<string>();
+    let current = device;
+    while (current) {
+        if (current.area_id) {
+            return current.area_id;
+        }
+        if (!current.parent_device_id || visited.has(current.id)) {
+            return undefined;
+        }
+        visited.add(current.id);
+        current = getDevice(current.parent_device_id);
     }
     return undefined;
 }

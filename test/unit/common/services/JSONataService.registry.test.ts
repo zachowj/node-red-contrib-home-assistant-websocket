@@ -39,6 +39,43 @@ const lostDevice = {
     area_id: 'deleted_area',
 } as HassDevice;
 const emptyDevice = { id: 'empty_id', name: 'Empty' } as HassDevice;
+const childDevice = {
+    id: 'child_id',
+    name: 'Child',
+    parent_device_id: 'oven_id',
+} as HassDevice;
+const grandchildDevice = {
+    id: 'grandchild_id',
+    name: 'Grandchild',
+    parent_device_id: 'child_id',
+} as HassDevice;
+const childOwnAreaDevice = {
+    id: 'child_own_area_id',
+    name: 'Child own area',
+    area_id: 'garage',
+    parent_device_id: 'oven_id',
+} as HassDevice;
+const childStaleAreaDevice = {
+    id: 'child_stale_area_id',
+    name: 'Child stale area',
+    area_id: 'deleted_area',
+    parent_device_id: 'oven_id',
+} as HassDevice;
+const orphanChildDevice = {
+    id: 'orphan_child_id',
+    name: 'Orphan child',
+    parent_device_id: 'deleted_device',
+} as HassDevice;
+const cycleA = {
+    id: 'cycle_a',
+    name: 'Cycle A',
+    parent_device_id: 'cycle_b',
+} as HassDevice;
+const cycleB = {
+    id: 'cycle_b',
+    name: 'Cycle B',
+    parent_device_id: 'cycle_a',
+} as HassDevice;
 
 const entry = (
     entityId: string,
@@ -63,6 +100,13 @@ const entries = [
     entry('sensor.hub', 'hub_id', null),
     entry('sensor.lost', 'lost_id', null),
     entry('sensor.orphan', 'deleted_device', null),
+    entry('sensor.child', 'child_id', null),
+    entry('sensor.child_override', 'child_id', 'garage'),
+    entry('sensor.grandchild', 'grandchild_id', null),
+    entry('sensor.child_own_area', 'child_own_area_id', null),
+    entry('sensor.child_stale_area', 'child_stale_area_id', null),
+    entry('sensor.orphan_child', 'orphan_child_id', null),
+    entry('sensor.cycle', 'cycle_a', null),
     entry('sun.sun', null, null),
     // In the registry but without a state, like a disabled entity
     entry('sensor.oven_disabled', 'oven_id', null),
@@ -105,7 +149,19 @@ describe('JSONataService area and device functions', () => {
             new EventEmitter(),
         );
         websocket.areas = [kitchen, garage, attic];
-        websocket.devices = [oven, hub, lostDevice, emptyDevice];
+        websocket.devices = [
+            oven,
+            hub,
+            lostDevice,
+            emptyDevice,
+            childDevice,
+            grandchildDevice,
+            childOwnAreaDevice,
+            childStaleAreaDevice,
+            orphanChildDevice,
+            cycleA,
+            cycleB,
+        ];
         websocket.entities = new Map(entries.map((e) => [e.entity_id, e]));
         websocket.states = states;
         service = new JSONataService({
@@ -138,6 +194,37 @@ describe('JSONataService area and device functions', () => {
                 kitchen,
             ],
             ['a device id', 'oven_id', kitchen],
+            [
+                'a child device without an area, using its parent',
+                'child_id',
+                kitchen,
+            ],
+            [
+                'a grandchild device without an area, using its ancestor',
+                'grandchild_id',
+                kitchen,
+            ],
+            ['a child device with its own area', 'child_own_area_id', garage],
+            [
+                'an entity on a child device without an area',
+                'sensor.child',
+                kitchen,
+            ],
+            [
+                'an entity on a grandchild device without an area',
+                'sensor.grandchild',
+                kitchen,
+            ],
+            [
+                'an entity with its own area on a child device',
+                'sensor.child_override',
+                garage,
+            ],
+            [
+                'an entity on a child device with its own area',
+                'sensor.child_own_area',
+                garage,
+            ],
         ])('finds the area of %s', async (_name, lookup, expected) => {
             expect(await service.evaluate(`$areas("${lookup}")`)).toEqual(
                 expected,
@@ -151,6 +238,20 @@ describe('JSONataService area and device functions', () => {
             ['an entity whose device was deleted', 'sensor.orphan'],
             ['a device without an area', 'hub_id'],
             ['a device whose area was deleted', 'lost_id'],
+            [
+                'a child device whose own area was deleted',
+                'child_stale_area_id',
+            ],
+            [
+                'an entity on a child device whose own area was deleted',
+                'sensor.child_stale_area',
+            ],
+            ['a child device whose parent was deleted', 'orphan_child_id'],
+            ['a device in a parent cycle without an area', 'cycle_a'],
+            [
+                'an entity on a device in a parent cycle without an area',
+                'sensor.cycle',
+            ],
             ['an unknown entity', 'light.unknown'],
             ['an unknown id', 'unknown'],
             ['an area name', 'kitchen name'],
@@ -162,9 +263,14 @@ describe('JSONataService area and device functions', () => {
     });
 
     describe('$areaDevices()', () => {
-        it('returns the devices in the area', async () => {
+        it('returns the devices in the area, including children inheriting it', async () => {
             expect(await service.evaluate('$areaDevices("kitchen")')).toEqual([
                 oven,
+                childDevice,
+                grandchildDevice,
+            ]);
+            expect(await service.evaluate('$areaDevices("garage")')).toEqual([
+                childOwnAreaDevice,
             ]);
         });
 
@@ -183,9 +289,35 @@ describe('JSONataService area and device functions', () => {
             const result = await service.evaluate('$areaEntities("kitchen")');
 
             expect(entityIds(result)).toEqual(
-                expect.arrayContaining(['light.kitchen', 'sensor.oven']),
+                expect.arrayContaining([
+                    'light.kitchen',
+                    'sensor.oven',
+                    'sensor.child',
+                    'sensor.grandchild',
+                ]),
             );
             expect(result).toContainEqual(states['light.kitchen']);
+        });
+
+        it('keeps child devices and entities with their own area out of the parent area', async () => {
+            const inKitchen = entityIds(
+                await service.evaluate('$areaEntities("kitchen")'),
+            );
+            const inGarage = entityIds(
+                await service.evaluate('$areaEntities("garage")'),
+            );
+
+            expect(inKitchen).not.toContain('sensor.child_own_area');
+            expect(inKitchen).not.toContain('sensor.child_override');
+            expect(inKitchen).not.toContain('sensor.child_stale_area');
+            expect(inKitchen).not.toContain('sensor.cycle');
+            expect(inGarage).toEqual(
+                expect.arrayContaining([
+                    'sensor.oven_remote',
+                    'sensor.child_override',
+                    'sensor.child_own_area',
+                ]),
+            );
         });
 
         it('returns an entity once when its own area is the same as its device', async () => {
@@ -205,7 +337,7 @@ describe('JSONataService area and device functions', () => {
             const inGarage = await service.evaluate('$areaEntities("garage")');
 
             expect(entityIds(inKitchen)).not.toContain('sensor.oven_remote');
-            expect(entityIds(inGarage)).toEqual(['sensor.oven_remote']);
+            expect(entityIds(inGarage)).toContain('sensor.oven_remote');
         });
 
         it('leaves out entities without a state', async () => {

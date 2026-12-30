@@ -4,7 +4,7 @@ import { random, sampleSize } from 'lodash';
 import { Node } from 'node-red';
 
 import { RED } from '../../globals';
-import { validEntityId } from '../../helpers/utils';
+import { getDeviceAreaId, validEntityId } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { DeepReadonly, HassArea, HassDevice } from '../../types/home-assistant';
 import JSONataError from '../errors/JSONataError';
@@ -123,8 +123,14 @@ export default class JSONataService {
         if (areas) {
             const devices = this.#homeAssistant?.websocket?.getDevices();
             if (devices) {
+                const devicesById = new Map(
+                    devices.map((device) => [device.id, device]),
+                );
                 devices.forEach((device) => {
-                    if (device.area_id === areaId) {
+                    if (
+                        getDeviceAreaId(device, (id) => devicesById.get(id)) ===
+                        areaId
+                    ) {
                         devicesInArea.push(device);
                     }
                 });
@@ -151,6 +157,9 @@ export default class JSONataService {
         const entitiesInArea: HassEntityState[] = [];
         if (areas) {
             const devices = this.#homeAssistant?.websocket?.getDevices();
+            const devicesById = new Map(
+                devices?.map((device) => [device.id, device]),
+            );
             this.#homeAssistant?.websocket?.getEntities().forEach((entry) => {
                 const entity = this.#homeAssistant?.websocket?.getState(
                     entry.entity_id,
@@ -158,11 +167,13 @@ export default class JSONataService {
                 if (entity) {
                     if (entry.area_id === areaId) {
                         entitiesInArea.push(entity);
-                    } else if (!entry.area_id) {
-                        const device = devices?.find(
-                            (device) => device.id === entry.device_id,
-                        );
-                        if (device?.area_id === areaId) {
+                    } else if (!entry.area_id && entry.device_id) {
+                        const device = devicesById.get(entry.device_id);
+                        if (
+                            getDeviceAreaId(device, (id) =>
+                                devicesById.get(id),
+                            ) === areaId
+                        ) {
                             entitiesInArea.push(entity);
                         }
                     }
@@ -220,14 +231,15 @@ export default class JSONataService {
                     const device = this.#homeAssistant?.websocket?.getDevice(
                         entity.device_id,
                     );
-                    if (device) {
-                        if (device.area_id) {
-                            const area = areas?.find(
-                                (area) => area.area_id === device.area_id,
-                            );
-                            if (area) {
-                                return area;
-                            }
+                    const deviceAreaId = getDeviceAreaId(device, (id) =>
+                        this.#homeAssistant?.websocket?.getDevice(id),
+                    );
+                    if (deviceAreaId) {
+                        const area = areas?.find(
+                            (area) => area.area_id === deviceAreaId,
+                        );
+                        if (area) {
+                            return area;
                         }
                     }
                 }
@@ -238,9 +250,12 @@ export default class JSONataService {
         const devices = this.#homeAssistant?.websocket?.getDevices();
         const device = devices?.find((device) => device.id === lookup);
         if (device) {
-            if (device.area_id) {
+            const deviceAreaId = getDeviceAreaId(device, (id) =>
+                devices?.find((d) => d.id === id),
+            );
+            if (deviceAreaId) {
                 const area = areas?.find(
-                    (area) => area.area_id === device.area_id,
+                    (area) => area.area_id === deviceAreaId,
                 );
                 if (area) {
                     return area;

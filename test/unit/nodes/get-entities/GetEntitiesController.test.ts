@@ -582,6 +582,151 @@ describe('GetEntitiesController', function () {
         });
     });
 
+    describe('child devices', function () {
+        async function findWithChildren(...rules: Rule[]): Promise<string[]> {
+            const { node, websocket } = createGetEntities({
+                rules,
+                outputEmptyResults: true,
+            });
+            websocket.devices = [
+                ...websocket.devices,
+                {
+                    id: 'fridge_child',
+                    name: 'Fridge drawer',
+                    parent_device_id: 'fridge',
+                    labels: [],
+                },
+                {
+                    id: 'fridge_grandchild',
+                    name: 'Fridge probe',
+                    parent_device_id: 'fridge_child',
+                    labels: [],
+                },
+                {
+                    id: 'fridge_child_upstairs',
+                    name: 'Fridge remote',
+                    area_id: 'bedroom',
+                    parent_device_id: 'fridge',
+                    labels: [],
+                },
+                {
+                    id: 'cycle_a',
+                    name: 'Cycle A',
+                    parent_device_id: 'cycle_b',
+                    labels: [],
+                },
+                {
+                    id: 'cycle_b',
+                    name: 'Cycle B',
+                    parent_device_id: 'cycle_a',
+                    labels: [],
+                },
+            ] as never;
+            websocket.entities = new Map([
+                ...websocket.entities,
+                [
+                    'sensor.drawer',
+                    {
+                        entity_id: 'sensor.drawer',
+                        device_id: 'fridge_child',
+                        labels: [],
+                    },
+                ],
+                [
+                    'sensor.probe',
+                    {
+                        entity_id: 'sensor.probe',
+                        device_id: 'fridge_grandchild',
+                        labels: [],
+                    },
+                ],
+                [
+                    'sensor.drawer_override',
+                    {
+                        entity_id: 'sensor.drawer_override',
+                        device_id: 'fridge_child',
+                        area_id: 'bedroom',
+                        labels: [],
+                    },
+                ],
+                [
+                    'sensor.fridge_remote',
+                    {
+                        entity_id: 'sensor.fridge_remote',
+                        device_id: 'fridge_child_upstairs',
+                        labels: [],
+                    },
+                ],
+                [
+                    'sensor.cycle',
+                    {
+                        entity_id: 'sensor.cycle',
+                        device_id: 'cycle_a',
+                        labels: [],
+                    },
+                ],
+            ]) as never;
+            websocket.states = {
+                ...websocket.states,
+                'sensor.drawer': entity('sensor.drawer', 'on'),
+                'sensor.probe': entity('sensor.probe', 'on'),
+                'sensor.drawer_override': entity(
+                    'sensor.drawer_override',
+                    'on',
+                ),
+                'sensor.fridge_remote': entity('sensor.fridge_remote', 'on'),
+                'sensor.cycle': entity('sensor.cycle', 'on'),
+            } as never;
+            const { send, done } = await sendInput(node, {});
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            return ids(send.mock.calls[0][0].payload);
+        }
+
+        it('inherits area, floor, and area labels from the parent device', async function () {
+            expect(
+                await findWithChildren(rule(P.Area, 'name', C.Is, 'Kitchen')),
+            ).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+                'sensor.drawer',
+                'sensor.probe',
+            ]);
+            expect(
+                await findWithChildren(rule(P.Floor, 'name', C.Is, 'Ground')),
+            ).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+                'sensor.drawer',
+                'sensor.probe',
+            ]);
+            expect(
+                await findWithChildren(rule(P.Label, 'name', C.Is, 'Food')),
+            ).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+                'sensor.drawer',
+                'sensor.probe',
+            ]);
+        });
+
+        it("keeps an entity's or child device's own area instead of the parent's", async function () {
+            expect(
+                await findWithChildren(rule(P.Area, 'name', C.Is, 'Bedroom')),
+            ).toEqual([
+                'light.bedroom',
+                'sensor.drawer_override',
+                'sensor.fridge_remote',
+            ]);
+            expect(
+                await findWithChildren(rule(P.Floor, 'name', C.Is, 'Upstairs')),
+            ).toEqual([
+                'light.bedroom',
+                'sensor.drawer_override',
+                'sensor.fridge_remote',
+            ]);
+        });
+    });
+
     describe('null and number registry values', function () {
         it('"is null" matches a device that was never renamed', async function () {
             expect(
