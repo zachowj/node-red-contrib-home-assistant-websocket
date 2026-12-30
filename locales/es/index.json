@@ -422,7 +422,8 @@
       "nothing": "Ninguna clave de Datos puede pasar a un campo de acción.",
       "notObject": "Solo se puede convertir un objeto simple con las claves entre comillas, cada una escrita una vez.",
       "parse": "Datos no es un JSON válido, por ejemplo por una plantilla fuera de comillas.",
-      "parseJsonata": "Datos no es una expresión JSONata válida."
+      "parseJsonata": "Datos no es una expresión JSONata válida.",
+      "template": "Una clave de Datos contiene una plantilla mustache, que no puede pasar a un campo de acción."
     },
     "actionForm": {
       "documentation": "Documentación de __action__"
@@ -435,7 +436,15 @@
       "unknownFieldType": "Tipo de campo desconocido: __type__",
       "noActions": "Sin acciones",
       "noTriggers": "Sin desencadenantes",
-      "unknown": "desconocido"
+      "unknown": "desconocido",
+      "failedToFetchTriggers": "No se pudieron obtener los desencadenantes.",
+      "chooseDevice": "Elija un dispositivo"
+    },
+    "webhookId": {
+      "copy": "Copiar URL del webhook",
+      "copied": "Copiado al portapapeles",
+      "copyFailed": "No se pudo copiar al portapapeles",
+      "regenerate": "Generar un ID nuevo"
     }
   },
   "home-assistant": {
@@ -472,7 +481,8 @@
       "unregistering_entity": "Error al anular el registro de la entidad. Mensaje de error: __error__",
       "updating_entity": "Error al actualizar la entidad. Mensaje de error: __error__",
       "updating_entity_failed": "Error al actualizar la entidad. __error__",
-      "user_not_admin": "El usuario necesita privilegios de administrador en Home Assistant"
+      "user_not_admin": "El usuario necesita privilegios de administrador en Home Assistant",
+      "companion_version_unsupported": "Se requiere la integración personalizada de Node-RED __min_version__ o superior (conectado: __version__). Actualice la integración."
     },
     "route_error": {
       "change_context_store": "No se puede cambiar el almacén de contexto",
@@ -610,7 +620,8 @@
       "no_data": "Aún no hay datos de Home Assistant: instancie la configuración del servidor o compruebe la conexión",
       "notifications": {
         "attention": "Atención"
-      }
+      },
+      "no_data_locked": "Aún no hay datos de Home Assistant, así que los campos siguientes están bloqueados para proteger sus valores guardados. Instancie la configuración del servidor o compruebe la conexión."
     },
     "conditions": {
       "fail": "no cumple condiciones",
@@ -863,7 +874,14 @@
   "ha-device": {
     "error": {
       "invalid_device_config": "Configuración no válida para el desencadenante de dispositivo",
-      "invalid_device_type": "Tipo de dispositivo no válido: __type__"
+      "invalid_device_type": "Tipo de dispositivo no válido: __type__",
+      "field_no_value": "Campo __field__: __source__ __value__ no tiene valor",
+      "field_not_boolean": "Campo __field__: __value__ no es true ni false",
+      "field_not_duration": "Campo __field__: __value__ no es una duración",
+      "field_not_number": "Campo __field__: __value__ no es un número",
+      "field_not_option": "Campo __field__: __value__ no es una opción",
+      "field_not_text": "Campo __field__: __value__ no es texto",
+      "field_read_failed": "No se pudo leer el campo __field__: __error__"
     },
     "label": {
       "action": "Acción",
