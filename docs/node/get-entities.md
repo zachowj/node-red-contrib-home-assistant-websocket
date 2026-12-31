@@ -18,6 +18,7 @@ Some state rules behave differently:
 - The greater than and less than operators only compare numbers. Text always fails.
   - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata rule instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
 - `is` and `is not` with a `msg`, `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
+- A label rule with `is not` or `does not include` now matches only when none of the entity's labels, its device's or its area's match, so it also finds entities without labels. Before, one other label was enough.
 - `starts with` on a property that isn't text, such as a number attribute, compares it as text instead of reporting an error.
 - `in` with a value that isn't set finds nothing, and `not in` finds every entity that has the property, instead of reporting an error.
 - An empty regex matches nothing instead of everything.

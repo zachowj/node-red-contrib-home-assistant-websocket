@@ -152,6 +152,15 @@ export function stateRulesDiffer(rules: any[] | undefined): boolean {
     );
 }
 
+/** "is not" and "does not include" now also find what has no label. */
+export function labelRulesDiffer(rules: any[] | undefined): boolean {
+    return (rules ?? []).some(
+        (rule) =>
+            rule.condition === 'label_registry' &&
+            ['is_not', 'does_not_include'].includes(rule.logic),
+    );
+}
+
 /** A blank entry matched every entity, and now matches none. */
 export function hasBlankEntity(
     entities: Record<string, unknown> | undefined,
