@@ -42,7 +42,8 @@ trap 'rm -f "$log"' EXIT
 if TRAY_SHOT=$(IFS=,; echo "${ids[*]}") TRAY_SHOT_SEEDED=$seeded \
     TRAY_SHOT_DARK=$dark TRAY_SHOT_OPEN=$open \
     pnpm -s exec playwright test -c test/e2e/playwright.config.ts \
-    tray-shot.spec.ts --reporter=line --output=test-results/tray-run >"$log" 2>&1; then
+    tray-shot.spec.ts --reporter=line --output=test-results/tray-run 2>&1 |
+    tee "$log" | { grep --line-buffered '^Waiting for the browser tests' >&2 || true; }; then
     grep -E '\.png$' "$log"
 else
     tail -40 "$log" >&2
