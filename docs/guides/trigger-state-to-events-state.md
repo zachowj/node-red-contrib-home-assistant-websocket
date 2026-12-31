@@ -4,7 +4,15 @@ sidebarDepth: 2
 
 # Rebuild Trigger: state as Events: state
 
-[Trigger: state](../node/trigger-state.md) is a legacy node: it is feature complete and only gets bug fixes, but it stays available and won't be removed. [Events: state](../node/events-state.md) is the recommended node for listening to state changes. This guide shows how to rebuild a Trigger: state node as an Events: state node by hand. There is no automatic conversion.
+[Trigger: state](../node/trigger-state.md) is a legacy node: it is feature complete and only gets bug fixes, but it stays available and won't be removed. [Events: state](../node/events-state.md) is the recommended node for listening to state changes. This guide shows how to rebuild a Trigger: state node as an Events: state node.
+
+## Create a copy
+
+Open the Trigger: state node and press **Create Events: state copy**. The dialog has an Events: state node made from the form as it is now, and lists what doesn't carry over from your node. Copy it, then use **Import** in the Node-RED menu.
+
+The Trigger: state node is left as it is. Wires aren't copied, so connect the new node and then delete the old one.
+
+The rest of this guide explains what the copy does, and how to do the same by hand.
 
 ## Terms
 
@@ -44,6 +52,8 @@ Use output properties to keep the message shape:
 
 ::: warning Event data is not the same object
 Trigger: state sets `msg.data` to the whole event message, so the state change sits under `msg.data.event`. Events: state's event data is the `event` part only. Where a later node reads `msg.data.event.new_state`, read `msg.data.new_state` instead.
+
+The copy keeps the old shape, with a JSONata value for `data`. It has no `origin`, `time_fired` or `context`.
 :::
 
 ### Keep the same trigger behavior
@@ -69,6 +79,18 @@ Events: state has a pass and a fail output, and no custom outputs. Put a switch 
 ### Enable input
 
 Trigger: state can be enabled and disabled with a message. For Events: state, use the **Expose as** switch entity in Home Assistant. Test messages that trigger the node have no equivalent.
+
+### Removed entities
+
+Trigger: state sends nothing when an entity is removed. Events: state sends a message.
+
+### Failed constraints and missing values
+
+Events: state has no `msg.failedComparators`. A condition on a value that doesn't exist fails, where Trigger: state's **is not** and **not in** passed.
+
+### Comparisons
+
+Events: state compares as numbers for **>**, **>=**, **<** and **<=**. It also matches a number against a number written as text. Check a condition that compares with another entity, a context value or JSONata.
 
 ### Debug
 

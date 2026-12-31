@@ -1212,6 +1212,27 @@
         "blocked": "blocked",
         "always": "always sent"
       }
+    },
+    "copy": {
+      "button": "Create Events: state copy",
+      "heading": "Events: state copy",
+      "copy": "Copy to clipboard",
+      "copied": "Copied to the clipboard",
+      "copy_failed": "Unable to copy. Select the text and copy it yourself.",
+      "note": {
+        "import": "Copy this, then import it from the Node-RED menu. This node is left as it is.",
+        "wires": "Wires are not copied.",
+        "customOutputs": "Custom outputs are not copied.",
+        "input": "Events: state has no input, so it takes no enable, disable or test messages.",
+        "debug": "Events: state has no debug option.",
+        "failedComparators": "The fail output's message has no failedComparators.",
+        "missingProperty": "An \"is not\" or \"not in\" condition on a missing property now fails.",
+        "eventData": "msg.data keeps its shape, without origin, time_fired and context.",
+        "constraint": "Condition __row__ is not copied: Events: state can't test it.",
+        "missingEntity": "If an entity that a condition reads doesn't exist, the message goes to the fail output instead of raising an error.",
+        "removedEntity": "Removing a watched entity now sends a message.",
+        "lookedUp": "Condition __row__ compares with a looked-up value: check it, as text and numbers may now compare differently."
+      }
     }
   },
   "ha-update-config": {

@@ -48,6 +48,10 @@
         color: variables.$primary-text-color;
         background-color: variables.$legacy-background-color;
         border: 1px solid variables.$legacy-border-color;
+
+        button {
+            margin-top: 8px;
+        }
     }
 }
 
