@@ -66,9 +66,11 @@ export class HaIssueBadge extends LitElement {
             outline: 2px solid var(--nrwc-focus-ring-color, #5596e6);
         }
 
-        /* The triangle is as wide as the logo */
+        /* The triangle is as tall as the logo, their bottoms level */
         .fa-icon {
-            font-size: 24px;
+            position: relative;
+            top: 1px;
+            font-size: 25px;
         }
     `;
 
