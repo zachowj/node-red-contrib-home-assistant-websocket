@@ -68,6 +68,20 @@ This isn't the same check as [current state's For](/node/current-state.md#for), 
 Output on Connect state changes will not start a timer.
 :::
 
+### Use pre-1.0 For
+
+- Type: `boolean`
+
+Shown only on a node that was upgraded from before 1.0 with conditions and a **For** that is above `0` or comes from a variable or expression. **It will be removed in 2.0.**
+
+While it is on, For works as it did before 1.0:
+
+- Only a change of state starts or cancels the timer. A change of attributes only does neither, even with **Current state equals previous state** off.
+- The conditions aren't checked again when the timer ends.
+- Conditions on the previous state use the one from the change at hand.
+
+To move to the [For](#for) described above, turn it off and select **Done**. The option is then removed and can't be turned on again.
+
 ### Ignore state change event
 
 - Type: `boolean`

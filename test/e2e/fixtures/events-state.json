@@ -33,7 +33,7 @@
     "z": "flow-events-state",
     "name": "default",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -79,7 +79,7 @@
     "z": "flow-events-state",
     "name": "text values",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -92,6 +92,7 @@
     "for": "5",
     "forType": "num",
     "forUnits": "milliseconds",
+    "pre1For": true,
     "ignorePrevStateNull": true,
     "ignorePrevStateUnknown": true,
     "ignorePrevStateUnavailable": true,
@@ -222,7 +223,7 @@
     "z": "flow-events-state",
     "name": "for jsonata",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -273,7 +274,7 @@
     "z": "flow-events-state",
     "name": "for flow",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -327,7 +328,7 @@
     "z": "flow-events-state",
     "name": "for global",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -373,7 +374,7 @@
     "z": "flow-events-state",
     "name": "empty values",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 1,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -406,7 +407,7 @@
     "z": "flow-events-state",
     "name": "unknown types",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -466,7 +467,7 @@
     "z": "flow-events-state",
     "name": "if state is",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -525,7 +526,7 @@
     "z": "flow-events-state",
     "name": "if state is not",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -584,7 +585,7 @@
     "z": "flow-events-state",
     "name": "if state lt",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -643,7 +644,7 @@
     "z": "flow-events-state",
     "name": "if state lte",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -702,7 +703,7 @@
     "z": "flow-events-state",
     "name": "if state gt",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -761,7 +762,7 @@
     "z": "flow-events-state",
     "name": "if state does not include",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {
@@ -824,7 +825,7 @@
     "z": "flow-events-state",
     "name": "condition tree",
     "server": "e2e-server",
-    "version": 7,
+    "version": 8,
     "outputs": 2,
     "exposeAsEntityConfig": "",
     "entities": {

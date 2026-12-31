@@ -31,6 +31,7 @@ import {
     triggeringEntityType,
 } from '../../editor/node-conditions';
 import { validateOutputProperties } from '../../editor/output-properties-row';
+import { getPre1For, setPre1For } from '../../editor/pre1-for-row';
 import { OutputProperty } from '../../editor/types';
 
 interface EventsStateEditorNodeProperties extends EditorNodeProperties {
@@ -44,6 +45,7 @@ interface EventsStateEditorNodeProperties extends EditorNodeProperties {
     for: string;
     forType: string;
     forUnits: string;
+    pre1For?: boolean;
     ignorePrevStateNull: boolean;
     ignorePrevStateUnknown: boolean;
     ignorePrevStateUnavailable: boolean;
@@ -154,6 +156,8 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         for: { value: '0' },
         forType: { value: 'num' },
         forUnits: { value: 'minutes' },
+        // TODO: Remove in version 2.0
+        pre1For: { value: undefined },
         ignorePrevStateNull: { value: false },
         ignorePrevStateUnknown: { value: false },
         ignorePrevStateUnavailable: { value: false },
@@ -209,6 +213,9 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         );
         setEntityTargets('entity-list', this.entities);
 
+        // TODO: Remove in version 2.0
+        setPre1For('events-state-pre1-for', this.pre1For);
+
         conditions.conditionTypes = conditionTypes();
         conditions.valueTypes = VALUE_TYPES;
         conditions.conditions = this.conditions;
@@ -216,6 +223,8 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
     oneditsave: function () {
         this.conditions = saveConditions('events-state-conditions');
         this.entities = getEntityTargets('entity-list');
+        // TODO: Remove in version 2.0
+        this.pre1For = getPre1For('events-state-pre1-for');
     },
 };
 

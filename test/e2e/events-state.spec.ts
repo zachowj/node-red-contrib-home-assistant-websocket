@@ -133,3 +133,24 @@ test.describe('mixed tray', () => {
         );
     });
 });
+
+// TODO: Remove in version 2.0
+test('unchecking the pre-1.0 For removes the option and its checkbox', async ({
+    editor,
+}) => {
+    const id = 'events-state-text-values';
+    const checkbox = editor.getByRole('checkbox', { name: 'Use pre-1.0 For' });
+
+    await openNode(editor, 'events-state-default');
+    await expect(checkbox).toBeHidden();
+    await done(editor);
+
+    await openNode(editor, id);
+    await expect(checkbox).toBeChecked();
+    await checkbox.uncheck();
+    await done(editor);
+    expect(await exportNode(editor, id)).not.toHaveProperty('pre1For');
+
+    await openNode(editor, id);
+    await expect(checkbox).toBeHidden();
+});

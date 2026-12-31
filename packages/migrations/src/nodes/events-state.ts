@@ -1,3 +1,4 @@
+import { enabledLeaves } from '../common/conditions/enabledLeaves';
 import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
 import { IdSelectorType } from '../common/const';
 
@@ -203,6 +204,26 @@ export default [
             };
 
             return newSchema;
+        },
+    },
+    {
+        // Nodes that have a For with conditions keep how 0.89.x ran it
+        // TODO: Remove in version 2.0, keeping the version
+        version: 8,
+        up: (schema: any) => {
+            const hasFor =
+                schema.forType === 'num'
+                    ? Number(schema.for) > 0
+                    : schema.for !== '';
+
+            return {
+                ...schema,
+                version: 8,
+                ...(hasFor &&
+                    enabledLeaves(schema.conditions).length > 0 && {
+                        pre1For: true,
+                    }),
+            };
         },
     },
 ];
