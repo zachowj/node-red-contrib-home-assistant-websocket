@@ -23,6 +23,12 @@
       "allowedVersions": "<6.1.0"
     },
     {
+      "description": "gray-matter needs js-yaml 3: it calls safeLoad, which later majors removed.",
+      "matchManagers": ["npm"],
+      "matchDepNames": ["/^js-yaml@>=3 /"],
+      "allowedVersions": "<4"
+    },
+    {
       "matchManagers": ["npm"],
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["minor", "patch"],
