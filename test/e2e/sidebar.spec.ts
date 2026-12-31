@@ -6,6 +6,7 @@ import {
     exportNode,
     libDialog,
     loadEditor,
+    publishConnection,
     publishIssues,
     recordComms,
     type SeedIssue,
@@ -68,231 +69,92 @@ async function expectRevealed(page: Page, flow: string, id: string) {
     ).toBeInViewport();
 }
 
-test.describe('sidebar lists', () => {
-    test('show the configs, sorted, with their use counts', async ({
+test.describe('sidebar server status', () => {
+    test('has a block per server, by name, above the issues', async ({
         editor,
     }) => {
-        await importNodes(editor, 'flow-switch', [
-            { id: 'garage', type: 'ha-device-config', name: 'Garage' },
-            { id: 'attic', type: 'ha-device-config', name: 'Attic' },
-            ...['one', 'two'].map((id) => ({
-                id,
-                type: 'ha-entity-config',
-                name: id,
-                version: 7,
-                server: SERVER_ID,
-                deviceConfig: 'garage',
-                entityType: 'switch',
-                haConfig: [],
-            })),
-        ]);
-        const { row, rows, toggle } = sidebar(editor);
+        const { servers, issueList } = sidebar(editor);
         await openSidebar(editor);
-        for (const name of ['Server', 'Entity', 'Device', 'Issues'] as const) {
-            await expect(rows(name)).toHaveCount(0);
-        }
-
-        // Opening a section leaves the others as they are
-        await toggle('Server');
-        await toggle('Device');
-        await expect(rows('Server')).toHaveText([
-            /^\s*Home Assistant\s*\d+\s*$/,
-            /^\s*Other server\s*1\s*$/,
-            /^\s*Round-trip Home Assistant\s*0\s*$/,
+        // The test server points at a closed port
+        await expect(servers).toHaveText([
+            /^\s*Home Assistant\s+disconnected\s*$/,
+            /^\s*Other server\s+disconnected\s*$/,
+            /^\s*Round-trip Home Assistant\s+disconnected\s*$/,
         ]);
-        await expect(rows('Device')).toHaveText([
-            /^\s*Attic\s*0\s*$/,
-            /^\s*Garage\s*2\s*$/,
-            /^\s*Round-trip device\s*0\s*$/,
-        ]);
-
-        await toggle('Server');
-        await expect(rows('Server')).toHaveCount(0);
-        await expect(row('Device', 'Garage')).toBeVisible();
+        await expect(sidebar(editor).heading).toHaveText('Issues');
+        const last = (await servers.last().boundingBox())!;
+        expect((await issueList.boundingBox())!.y).toBeGreaterThanOrEqual(
+            last.y + last.height,
+        );
     });
 
-    test('open a config from its name', async ({ editor }) => {
-        const { row, toggle } = sidebar(editor);
+    test('follows the state and versions of the server', async ({ editor }) => {
+        const { server } = sidebar(editor);
+        const block = server('Home Assistant');
         await openSidebar(editor);
-        await toggle('Entity');
-        await row('Entity', 'Options config')
-            .getByText('Options config')
-            .click();
+
+        await publishConnection(editor, {
+            state: 'starting',
+            haVersion: '2026.4.1',
+        });
+        await expect(block).toHaveText(
+            /^\s*Home Assistant\s+starting\s+Home Assistant 2026\.4\.1\s*$/,
+        );
+        await publishConnection(editor, {
+            state: 'connected',
+            haVersion: '2026.4.1',
+        });
+        await expect(block).toHaveText(
+            /connected\s+Home Assistant 2026\.4\.1\s+Integration not installed\s*$/,
+        );
+        await publishConnection(editor, {
+            state: 'connected',
+            haVersion: '2026.4.1',
+            integrationVersion: '5.1.0',
+        });
+        await expect(block).toHaveText(/Integration 5\.1\.0\s*$/);
+        await publishConnection(editor, {
+            state: 'disconnected',
+            haVersion: '2026.4.1',
+        });
+        await expect(block).toHaveText(
+            /disconnected\s+Home Assistant 2026\.4\.1\s*$/,
+        );
+    });
+
+    test('edits the server from its block', async ({ editor }) => {
+        await openSidebar(editor);
+        await sidebar(editor).server('Other server').click();
         await expect(
             editor.locator('#node-config-input-name input'),
-        ).toHaveValue('Options config');
+        ).toHaveValue('Other server');
     });
 
-    test('search for the users of a config from its count', async ({
-        editor,
-    }) => {
-        const { row, toggle } = sidebar(editor);
+    test('says that a disabled server is disabled', async ({ editor }) => {
+        const { server } = sidebar(editor);
         await openSidebar(editor);
-        await toggle('Entity');
-        await row('Entity', 'Options config')
-            .getByText('1', { exact: true })
-            .click();
-        await expect(
-            editor.getByRole('textbox', { name: 'search your flows' }),
-        ).toHaveValue('select-options');
-    });
-
-    test('filter the entity configs by type', async ({ editor }) => {
-        const { row, toggle, typeFilter } = sidebar(editor);
-        await openSidebar(editor);
-        await toggle('Entity');
-        const sensor = row('Entity', 'sensor-entity name');
-        const binarySensor = row('Entity', 'binary-sensor-entity name');
-        const button = row('Entity', 'button-entity name');
-
-        await typeFilter.selectOption('sensor');
-        await expect(sensor).toBeVisible();
-        await expect(binarySensor).toBeHidden();
-        await expect(button).toBeHidden();
-
-        await typeFilter.selectOption('button');
-        await expect(sensor).toBeHidden();
-        await expect(button).toBeVisible();
-
-        // The first choice is all types
-        await typeFilter.selectOption({ index: 0 });
-        await expect(sensor).toBeVisible();
-        await expect(binarySensor).toBeVisible();
-        await expect(button).toBeVisible();
-    });
-});
-
-test.describe('open sidebar lists', () => {
-    const DEVICE = { type: 'ha-device-config', z: '' };
-    const entity = (id: string, entityType: string) => ({
-        id,
-        type: 'ha-entity-config',
-        name: id,
-        version: 7,
-        server: SERVER_ID,
-        deviceConfig: '',
-        entityType,
-        haConfig: [],
-    });
-
-    test('follow a config that is added, renamed, deleted and restored', async ({
-        editor,
-    }) => {
-        const { row, toggle } = sidebar(editor);
-        await openSidebar(editor);
-        await toggle('Device');
         await importNodes(editor, 'flow-switch', [
-            { ...DEVICE, id: 'garage', name: 'Garage' },
+            { id: 'off-server', type: 'server', name: 'Off server', d: true },
         ]);
-        await expect(row('Device', 'Garage')).toBeVisible();
-
-        await row('Device', 'Garage').getByText('Garage').click();
-        await editor.locator('#node-config-input-name input').fill('Shed');
-        await editor.locator('#node-config-dialog-ok').click();
-        await expect(row('Device', 'Shed')).toBeVisible();
-        await expect(row('Device', 'Garage')).toHaveCount(0);
-
-        await row('Device', 'Shed').getByText('Shed').click();
-        await editor
-            .getByRole('button', { name: 'Delete', exact: true })
-            .click();
-        await expect(row('Device', 'Shed')).toHaveCount(0);
-
-        await editor.evaluate(() => RED.actions.invoke('core:undo'));
-        await expect(row('Device', 'Shed')).toBeVisible();
-        await editor.evaluate(() => RED.actions.invoke('core:undo'));
-        await expect(row('Device', 'Garage')).toBeVisible();
-    });
-
-    test('follow the use count', async ({ editor }) => {
-        const { row, toggle } = sidebar(editor);
-        await openSidebar(editor);
-        await toggle('Device');
-        await importNodes(editor, 'flow-switch', [
-            { ...DEVICE, id: 'garage', name: 'Garage' },
-        ]);
-        const count = row('Device', 'Garage').getByRole('button').last();
-        await expect(count).toHaveText('0');
-        await importNodes(editor, 'flow-switch', [
-            { ...entity('one', 'switch'), deviceConfig: 'garage' },
-        ]);
-        await expect(count).toHaveText('1');
-        await editor.evaluate(() => RED.nodes.remove('one'));
-        await expect(count).toHaveText('0');
-    });
-
-    test('keep the filter while it has configs, and the open sections', async ({
-        editor,
-    }) => {
-        const { row, rows, toggle, typeFilter } = sidebar(editor);
-        await openSidebar(editor);
-        await toggle('Entity');
-        await toggle('Device');
-        const all = await rows('Entity').count();
-        await importNodes(editor, 'flow-switch', [entity('odd', 'odd')]);
-        await typeFilter.selectOption('odd');
-        await expect(rows('Entity')).toHaveCount(1);
-
-        await importNodes(editor, 'flow-switch', [
-            entity('odd 2', 'odd'),
-            entity('plain', 'switch'),
-            { ...DEVICE, id: 'garage', name: 'Garage' },
-        ]);
-        await expect(rows('Entity')).toHaveCount(2);
-        await expect(row('Device', 'Garage')).toBeVisible();
-        await expect(rows('Server')).toHaveCount(0);
-        await expect(typeFilter).toHaveValue('odd');
-
-        await editor.evaluate(() => {
-            RED.nodes.remove('odd');
-            RED.nodes.remove('odd 2');
-        });
-        await expect(rows('Entity')).toHaveCount(all + 1);
-        await expect(typeFilter).toHaveValue('');
-    });
-
-    test('keep the filter through a delete and an undo of the last config of another type', async ({
-        editor,
-    }) => {
-        // Without the fixtures' configs, two types are left
-        await editor.evaluate(
-            (nodes) => {
-                RED.nodes.clear();
-                RED.nodes.import(nodes, { generateIds: false });
-            },
-            [entity('lamp', 'switch'), entity('door', 'sensor')],
+        await expect(server('Off server')).toHaveText(
+            /^\s*Off server\s+disabled\s*$/,
         );
-        const { row, rows, toggle, typeFilter } = sidebar(editor);
-        await openSidebar(editor);
-        await toggle('Entity');
-        await expect(rows('Entity')).toHaveCount(2);
-        // An undo brings back only what was deleted from its editor
-        await row('Entity', 'door').getByText('door').click();
-        await typeFilter.selectOption('switch');
-        await editor
-            .getByRole('button', { name: 'Delete', exact: true })
-            .click();
-        await expect(typeFilter.getByRole('option')).toHaveCount(2);
-        await expect(typeFilter).toHaveValue('switch');
-        await expect(rows('Entity')).toHaveCount(1);
-        await expect(row('Entity', 'lamp')).toBeVisible();
-
-        await editor.evaluate(() => RED.actions.invoke('core:undo'));
-        await expect(typeFilter.getByRole('option')).toHaveCount(3);
-        await expect(typeFilter).toHaveValue('switch');
-        await expect(rows('Entity')).toHaveCount(1);
-
-        await typeFilter.selectOption('');
-        await expect(rows('Entity')).toHaveCount(2);
     });
 
-    test('are empty after the workspace is cleared', async ({ editor }) => {
-        const { row, rows, toggle } = sidebar(editor);
+    test('says that a new server is not deployed', async ({ editor }) => {
+        const { server, noServer, servers } = sidebar(editor);
         await openSidebar(editor);
-        await toggle('Server');
-        await expect(row('Server', 'Home Assistant')).toBeVisible();
+        await importNodes(editor, 'flow-switch', [
+            { id: 'new-server', type: 'server', name: 'New server' },
+        ]);
+        await expect(server('New server')).toHaveText(
+            /^\s*New server\s+not deployed\s*$/,
+        );
+
         await editor.evaluate(() => RED.nodes.clear());
-        await expect(rows('Server')).toHaveCount(0);
+        await expect(noServer).toBeVisible();
+        await expect(sidebar(editor).heading).toHaveText('Issues');
+        await expect(servers).toHaveCount(0);
     });
 });
 
@@ -346,8 +208,7 @@ test.describe('sidebar issues', () => {
         const view = sidebar(page);
         await publishIssues(page, ISSUES);
         await openSidebar(page);
-        await view.toggle('Issues');
-        const issue = (name: string) => view.row('Issues', name);
+        const issue = view.row;
         return { ...view, issue };
     }
 
@@ -359,7 +220,7 @@ test.describe('sidebar issues', () => {
     }
 
     test('are grouped under their flows, in tab order', async ({ editor }) => {
-        const { section, flowHeadings } = sidebar(editor);
+        const { issueList, flowHeadings } = sidebar(editor);
         const flowNames = (ids: string[]) =>
             editor.evaluate(
                 (ids) => ids.map((id) => RED.nodes.workspace(id).label),
@@ -386,7 +247,6 @@ test.describe('sidebar issues', () => {
             ...ISSUES.slice(0, 2).reverse(),
         ]);
         await openSidebar(editor);
-        await sidebar(editor).toggle('Issues');
 
         const [order, eventsState, action] = await Promise.all([
             editor.evaluate(() => RED.nodes.getWorkspaceOrder() as string[]),
@@ -399,7 +259,7 @@ test.describe('sidebar issues', () => {
         ].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
         const names = inTabOrder.map(([, name]) => name);
         await expect(flowHeadings).toHaveText([...names, 'Global']);
-        await expect(section('Issues').locator('.name')).toHaveText([
+        await expect(issueList.locator('.name')).toHaveText([
             ...inTabOrder.map(([id]) =>
                 id === 'flow-action' ? 'default' : 'condition tree',
             ),
@@ -419,7 +279,7 @@ test.describe('sidebar issues', () => {
     });
 
     test('are listed with their messages', async ({ editor }) => {
-        const { issue, section } = await openIssues(editor);
+        const { issue, issueList } = await openIssues(editor);
         await expect(issue('default').getByRole('listitem')).toHaveText([
             'Entity light.gone',
             'Entity light.lost',
@@ -430,7 +290,7 @@ test.describe('sidebar issues', () => {
         ]);
 
         await publishIssues(editor, []);
-        await expect(section('Issues')).toContainText('No issues found');
+        await expect(issueList).toContainText('No issues found');
         await expect(issue('default')).toHaveCount(0);
     });
 
@@ -667,18 +527,18 @@ test.describe('sidebar issues', () => {
         });
     });
 
-    test('are counted in the header, which opens the list', async ({
+    test('are counted in the header, which shows the list', async ({
         editor,
     }) => {
         const { issueCount, row } = sidebar(editor);
-        const listed = row('Issues', 'default');
+        const listed = row('default');
         await publishIssues(editor, ISSUES);
         // A node whose issues are all hidden doesn't count
         await expect(issueCount).toHaveText(/^\s*2\s*$/);
 
         await issueCount.click();
         await expect(listed).toBeVisible();
-        // A second click leaves the section open
+        // A second click leaves the list in place
         await issueCount.click();
         await expect(listed).toBeVisible();
 
@@ -1107,10 +967,7 @@ test.describe('a locked flow', () => {
             },
         ]);
         await openSidebar(page);
-        await sidebar(page).toggle('Issues');
-        const { edit, find } = issueButtons(
-            sidebar(page).rows('Issues').filter({ hasText: 'Old action' }),
-        );
+        const { edit, find } = issueButtons(sidebar(page).row('Old action'));
         await expect(edit).toBeVisible();
         await setLocked(page, 'flow-switch', true);
         await expect(edit).toHaveCount(0);

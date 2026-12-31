@@ -505,6 +505,7 @@ describe('Comms entities', () => {
 describe('Comms connection', () => {
     const publish = vi.fn();
     let websocket: Websocket;
+    let comms: Comms;
 
     const latest = () =>
         publish.mock.calls.findLast(
@@ -530,8 +531,7 @@ describe('Comms connection', () => {
             node: mock<Node>(),
             emitter: eventBus,
         });
-        // eslint-disable-next-line no-new
-        new Comms('srv', ha, clientEvents);
+        comms = new Comms('srv', ha, clientEvents);
     });
 
     const open = (haVersion = '2026.4.1') => {
@@ -543,6 +543,20 @@ describe('Comms connection', () => {
         expect(latest()).toEqual([
             'homeassistant/connection/srv',
             { state: 'disconnected' },
+            true,
+        ]);
+    });
+
+    it('publishes that it is disconnected as the server closes', () => {
+        open();
+        running();
+        websocket.integrationVersion = '5.1.0';
+
+        comms.onClose();
+
+        expect(latest()).toEqual([
+            'homeassistant/connection/srv',
+            { state: 'disconnected', haVersion: '2026.4.1' },
             true,
         ]);
     });

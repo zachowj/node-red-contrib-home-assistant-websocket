@@ -2,9 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 
 declare const RED: any;
 
-type Section = 'Server' | 'Entity' | 'Device' | 'Issues';
-
-/** Shows the Home Assistant sidebar tab, which lists the current configs. */
+/** Shows the Home Assistant sidebar tab. */
 export async function openSidebar(page: Page): Promise<void> {
     await page.evaluate(() => RED.sidebar.show('ha_sidebar'));
 }
@@ -12,27 +10,29 @@ export async function openSidebar(page: Page): Promise<void> {
 // The sidebar, its toolbar and the header, by what a user sees. The selectors
 // below stand in where the markup has no role or accessible name to go by.
 export const sidebar = (page: Page) => {
-    const section = (name: Section) =>
-        page
-            .locator('ha-ws-sidebar-panel ha-ws-accordion-item')
-            .filter({ has: page.getByText(name, { exact: true }) });
+    const servers = page.locator('ha-ws-server-status-list');
+    const issues = page.locator('ha-ws-issue-list');
 
     return {
-        section,
-        toggle: (name: Section) =>
-            section(name).getByText(name, { exact: true }).click(),
-        /** The list rows a section shows; none while it is closed */
-        rows: (name: Section) => section(name).getByRole('listitem'),
-        row: (name: Section, label: string) =>
-            section(name)
+        /** The status blocks, one per server */
+        servers: servers.getByRole('button'),
+        server: (name: string) =>
+            servers
+                .getByRole('button')
+                .filter({ has: page.getByText(name, { exact: true }) }),
+        noServer: servers.getByText('No server configured'),
+        issueList: issues,
+        /** An issue list row */
+        row: (label: string) =>
+            issues
                 .getByRole('listitem')
                 .filter({ has: page.getByText(label, { exact: true }) }),
-        typeFilter: section('Entity').getByRole('combobox'),
-        showHidden: section('Issues').getByRole('checkbox', {
+        showHidden: issues.getByRole('checkbox', {
             name: /^Show hidden \(\d+\)$/,
         }),
+        heading: issues.getByRole('heading', { level: 2 }),
         /** The flow headings of the issue list */
-        flowHeadings: section('Issues').getByRole('heading'),
+        flowHeadings: issues.getByRole('heading', { level: 3 }),
         storageButton: page.locator('#home-assistant-storage-button'),
         diagnosticsButton: page.locator('#home-assistant-diagnostics-button'),
         /** The issue count in the header */

@@ -4,6 +4,7 @@ import nock from 'nock';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NodeType } from '../../../src/const';
+import { updateConnection } from '../../../src/editor/connection';
 import { HomeAssistantEditorEvent } from '../../../src/editor/const';
 import type { Issue } from '../../../src/editor/issues';
 import { createPanel } from '../../../src/editor/sidebar/panel';
@@ -34,6 +35,7 @@ const RED = {
         on: (event: string, handler: () => void) => {
             handlers[event] = handler;
         },
+        emit: (event: string) => handlers[event]?.(),
     },
     nodes: {
         eachConfig: (visit: (node: any) => boolean) =>
@@ -58,7 +60,6 @@ const RED = {
             ),
     },
     notify,
-    search: { show: vi.fn() },
     sidebar: { show: vi.fn() },
     utils: { getNodeLabel: (node: any) => node._def.label.call(node) },
     view: { reveal: vi.fn() },
@@ -105,43 +106,72 @@ afterEach(() => {
 const fire = (panel: HTMLElement, event: string, id: string) =>
     panel.dispatchEvent(new CustomEvent(event, { detail: { id } }));
 
-describe('the config lists', () => {
+describe('the servers', () => {
     beforeEach(() => {
         nodes = {
-            ...config('s1', NodeType.Server, { name: 'Home', users: [1, 2] }),
-            ...config('e1', NodeType.EntityConfig, {
-                name: 'Lamp',
-                entityType: 'switch',
-            }),
-            ...config('d2', NodeType.DeviceConfig, { name: 'garage' }),
-            ...config('d1', NodeType.DeviceConfig, { name: '' }),
-            ...config('x', 'other' as NodeType, { name: 'Other' }),
+            ...config('s2', NodeType.Server, { name: 'Home' }),
+            ...config('s1', NodeType.Server, { name: '' }),
+            ...config('e1', NodeType.EntityConfig, { name: 'Lamp' }),
         };
     });
 
-    it('hold the configs of each type, by name', () => {
+    it('are the server configs, by name, or by id without one', () => {
         const panel = createPanel();
-        expect(panel.servers).toMatchObject([
-            { id: 's1', name: 'Home', count: 2 },
+        expect(panel.servers).toStrictEqual([
+            {
+                id: 's2',
+                name: 'Home',
+                disabled: false,
+                connection: undefined,
+            },
+            {
+                id: 's1',
+                name: 's1',
+                disabled: false,
+                connection: undefined,
+            },
         ]);
-        expect(panel.entities).toMatchObject([
-            { id: 'e1', name: 'Lamp', count: 0, type: 'switch' },
-        ]);
-        // One without a name goes by its id
-        expect(panel.devices.map(({ name }) => name)).toEqual(['d1', 'garage']);
     });
 
-    it('open the editor and the search', () => {
+    it('say which of them are disabled', () => {
+        Object.assign(nodes.s2, { d: true });
         const panel = createPanel();
-        fire(panel, 'config-edit', 'e1');
+        expect(panel.servers.map(({ disabled }) => disabled)).toEqual([
+            true,
+            false,
+        ]);
+    });
+
+    it('take what their connection topic says, as it says it', () => {
+        updateConnection('homeassistant/connection/s2', { state: 'starting' });
+        const panel = createPanel();
+        expect(panel.servers[0].connection).toEqual({ state: 'starting' });
+        expect(panel.servers[1].connection).toBeUndefined();
+
+        const connected = {
+            state: 'connected' as const,
+            haVersion: '2026.4.1',
+            integrationVersion: '5.1.0',
+        };
+        updateConnection('homeassistant/connection/s2', connected);
+        updateConnection('homeassistant/connection/s1', {
+            state: 'disconnected',
+        });
+        expect(panel.servers.map(({ connection }) => connection)).toEqual([
+            connected,
+            { state: 'disconnected' },
+        ]);
+    });
+
+    it('open the editor of their config', () => {
+        const panel = createPanel();
+        fire(panel, 'config-edit', 's2');
         expect(RED.editor.editConfig).toHaveBeenCalledExactlyOnceWith(
             '',
-            NodeType.EntityConfig,
-            'e1',
+            NodeType.Server,
+            's2',
             '',
         );
-        fire(panel, 'config-search', 'e1');
-        expect(RED.search.show).toHaveBeenCalledExactlyOnceWith('e1');
     });
 });
 
@@ -151,7 +181,7 @@ describe('a change in the workspace', () => {
     beforeEach(() => {
         vi.useFakeTimers();
         nodes = {
-            ...config('d1', NodeType.DeviceConfig, { name: 'Garage' }),
+            ...config('s1', NodeType.Server, { name: 'Garage' }),
             ...node('tag', 'My tag', 'ha-tag.svg'),
         };
         issues = [published('tag', ['Tag old'])];
@@ -175,13 +205,12 @@ describe('a change in the workspace', () => {
         'subflows:change',
     ])('updates every list on %s', (event) => {
         const panel = createPanel();
-        nodes.d1.name = 'Shed';
-        nodes.d1.users.push('new');
+        nodes.s1.name = 'Shed';
         nodes.tag.name = 'Renamed';
         nodes.tag.z = 'flow';
         handlers[event]();
         vi.runAllTimers();
-        expect(panel.devices).toMatchObject([{ name: 'Shed', count: 1 }]);
+        expect(panel.servers).toMatchObject([{ name: 'Shed' }]);
         expect(panel.issues).toMatchObject([
             { name: 'Renamed', flow: { name: 'Flow 1' } },
         ]);
@@ -219,7 +248,7 @@ describe('a change in the workspace', () => {
         handlers['nodes:remove']();
         vi.runAllTimers();
         expect(eachConfig).toHaveBeenCalledTimes(2 * readsPerRefresh);
-        expect(panel.devices).toEqual([]);
+        expect(panel.servers).toEqual([]);
     });
 });
 
@@ -341,12 +370,10 @@ describe('the issue list', () => {
         expect(RED.editor.edit).toHaveBeenCalledExactlyOnceWith(nodes.tag);
     });
 
-    it('opens from the count in the header', async () => {
-        const panel = createPanel();
-        const openIssues = vi.spyOn(panel, 'openIssues').mockResolvedValue();
+    it('opens from the count in the header', () => {
+        createPanel();
         handlers[HomeAssistantEditorEvent.OpenIssues]();
         expect(RED.sidebar.show).toHaveBeenCalledExactlyOnceWith('ha_sidebar');
-        expect(openIssues).toHaveBeenCalledOnce();
     });
 
     /** Presses a node's hide or show button and gives what the user is told. */

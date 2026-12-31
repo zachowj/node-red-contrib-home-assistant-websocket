@@ -4,17 +4,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 import {
-    accordionDetails as details,
-    accordionSummary as summary,
-} from '../../test-helpers/accordion.js';
-import {
-    ENTITIES,
     ISSUES,
     LABELS,
     NOTICE,
+    SERVERS,
 } from '../../test-helpers/sidebar-samples.js';
-import type { HaConfigList } from './HaConfigList.js';
 import type { HaIssueList } from './HaIssueList.js';
+import type { ServerStatusItem } from './HaServerStatusList.js';
 
 afterEach(() => {
     document.body.innerHTML = '';
@@ -27,117 +23,101 @@ const all = <T extends Element = HTMLElement>(
 const texts = (el: Element, selector: string) =>
     all(el, selector).map((found) => found.textContent!.trim());
 
-describe('ha-ws-config-list', () => {
-    async function mount(items = ENTITIES) {
-        const el = document.createElement('ha-ws-config-list') as HaConfigList;
+describe('ha-ws-server-status-list', () => {
+    async function mount(items = SERVERS) {
+        const el = document.createElement('ha-ws-server-status-list');
         el.items = items;
-        el.filterLabel = 'Type';
-        el.searchLabel = 'Find uses';
+        el.labels = LABELS.servers;
         document.body.append(el);
         await el.updateComplete;
-        const select = () => all<HTMLSelectElement>(el, 'select')[0];
         const update = async (next: typeof items) => {
             el.items = next;
             await el.updateComplete;
         };
-        return { el, select, update };
+        return { el, update };
     }
+    /** What each block reads, line by line */
+    const blocks = (el: Element) =>
+        all(el, 'button').map((button) =>
+            [...button.querySelectorAll('.name, .state, .version')].map(
+                (line) => line.textContent!.replace(/\s+/g, ' ').trim(),
+            ),
+        );
+    const server = (connection?: ServerStatusItem['connection']) => [
+        { id: 's', name: 'Home', connection },
+    ];
 
-    it('lists the configs in the order given, as text', async () => {
+    it('shows a block per server, in the order given', async () => {
         const { el } = await mount([
-            { id: 'b', name: '<b>B</b>', count: 3 },
-            { id: 'a', name: 'A', count: 0 },
+            {
+                id: 'b',
+                name: '<b>B</b>',
+                connection: {
+                    state: 'connected',
+                    haVersion: '2026.4.1',
+                    integrationVersion: '5.1.0',
+                },
+            },
+            { id: 'a', name: 'A' },
         ]);
-        expect(texts(el, '.name')).toEqual(['<b>B</b>', 'A']);
-        expect(texts(el, '.count')).toEqual(['3', '0']);
-        expect(all(el, 'b, select')).toEqual([]);
+        expect(blocks(el)).toEqual([
+            [
+                '<b>B</b>',
+                'connected',
+                'Home Assistant 2026.4.1',
+                'Integration 5.1.0',
+            ],
+            ['A', 'not deployed'],
+        ]);
+        expect(all(el, 'b, p')).toEqual([]);
     });
 
-    it('names its buttons', async () => {
-        const { el } = await mount();
-        const [name, count] = all(el, 'button');
-        expect([name.title, name.ariaLabel]).toEqual([
-            'Front door',
-            'Front door',
+    it('says the integration is not installed only once connected', async () => {
+        const { el, update } = await mount(
+            server({ state: 'connected', haVersion: '2026.4.1' }),
+        );
+        expect(blocks(el)[0]).toEqual([
+            'Home',
+            'connected',
+            'Home Assistant 2026.4.1',
+            'Integration not installed',
         ]);
-        expect([count.title, count.ariaLabel]).toEqual([
-            'Find uses',
-            'Find uses (2): Front door',
+        await update(server({ state: 'starting', haVersion: '2026.4.1' }));
+        expect(blocks(el)[0]).toEqual([
+            'Home',
+            'starting',
+            'Home Assistant 2026.4.1',
         ]);
+        await update(server({ state: 'disconnected' }));
+        expect(blocks(el)[0]).toEqual(['Home', 'disconnected']);
     });
 
-    it('tells which config was pressed', async () => {
+    it('tells which server was pressed', async () => {
         const { el } = await mount();
         const heard = vi.fn();
-        for (const type of ['config-edit', 'config-search']) {
-            document.body.addEventListener(
-                type,
-                (e) => heard(type, (e as CustomEvent).detail),
-                { once: true },
-            );
-        }
-        await userEvent.click(all(el, '.name')[1]);
-        await userEvent.click(all(el, '.count')[2]);
-        expect(heard.mock.calls).toEqual([
-            ['config-edit', { id: 'lamp' }],
-            ['config-search', { id: 'pump' }],
-        ]);
+        el.addEventListener('config-edit', (e) =>
+            heard((e as CustomEvent).detail),
+        );
+        await userEvent.click(all(el, 'button')[1]);
+        expect(heard.mock.calls).toEqual([[{ id: SERVERS[1].id }]]);
     });
 
-    it('filters by type, starting with all', async () => {
-        const { el, select } = await mount();
-        expect([...select().options].map((o) => o.value)).toEqual([
-            '',
-            'binary_sensor',
-            'switch',
+    it('says that a server is disabled, and no more of it', async () => {
+        const { el } = await mount([
+            {
+                id: 's',
+                name: 'Home',
+                disabled: true,
+                connection: { state: 'disconnected', haVersion: '2026.4.1' },
+            },
         ]);
-        expect(select().value).toBe('');
-        await userEvent.selectOptions(select(), 'binary_sensor');
-        expect(texts(el, '.name')).toEqual(['Front door']);
-        await userEvent.selectOptions(select(), '');
-        expect(texts(el, '.name')).toHaveLength(3);
+        expect(blocks(el)).toEqual([['Home', 'disabled']]);
     });
 
-    it('keeps the filter when the configs change', async () => {
-        const { el, select, update } = await mount();
-        await userEvent.selectOptions(select(), 'switch');
-        await update([
-            ...ENTITIES,
-            { id: 'bell', name: 'Bell', count: 0, type: 'button' },
-            { id: 'fan', name: 'Fan', count: 0, type: 'switch' },
-        ]);
-        expect(select().value).toBe('switch');
-        expect(texts(el, '.name')).toEqual(['Porch lamp', 'Pump', 'Fan']);
-    });
-
-    it('keeps the filter, and a way back, when its type is the only one left', async () => {
-        const untyped = { id: 'x', name: 'No type', count: 0 };
-        const { el, select, update } = await mount([...ENTITIES, untyped]);
-        await userEvent.selectOptions(select(), 'switch');
-        await update([ENTITIES[1], untyped]);
-        expect(select().value).toBe('switch');
-        expect(texts(el, '.name')).toEqual(['Porch lamp']);
-
-        await update([...ENTITIES, untyped]);
-        expect(select().value).toBe('switch');
-        expect(texts(el, '.name')).toEqual(['Porch lamp', 'Pump']);
-
-        await update([ENTITIES[1], untyped]);
-        await userEvent.selectOptions(select(), '');
-        expect(texts(el, '.name')).toEqual(['Porch lamp', 'No type']);
-        // One type is nothing to filter by
-        expect(select()).toBeUndefined();
-    });
-
-    it('shows all again when its type is gone', async () => {
-        const { el, select, update } = await mount([
-            ...ENTITIES,
-            { id: 'bell', name: 'Bell', count: 0, type: 'button' },
-        ]);
-        await userEvent.selectOptions(select(), 'button');
-        await update(ENTITIES);
-        expect(select().value).toBe('');
-        expect(texts(el, '.name')).toHaveLength(3);
+    it('says when no server is configured', async () => {
+        const { el } = await mount([]);
+        expect(texts(el, 'p')).toEqual(['No server configured']);
+        expect(all(el, 'ul, button')).toEqual([]);
     });
 });
 
@@ -448,6 +428,32 @@ describe('ha-ws-issue-list', () => {
         expect(texts(el, 'label')).toEqual(['Show hidden (1)']);
     });
 
+    it('says no issues are found while all of them are hidden', async () => {
+        const hidden = ISSUES.map((item) => ({
+            ...item,
+            notices: [],
+            issues: [{ type: 'x', message: 'x', hidden: true }],
+        }));
+        const { el, checkbox } = await mount(hidden, false);
+        expect(texts(el, 'p')).toEqual(['No issues found']);
+        await userEvent.click(checkbox);
+        expect(texts(el, 'p')).toEqual([]);
+    });
+
+    it('has its heading in one row with "show hidden", also with nothing to list', async () => {
+        const { el, checkbox } = await mount(ISSUES, false);
+        expect(texts(el, '.header > h2')).toEqual(['Issues']);
+        expect(all(el, '.header')[0].contains(checkbox)).toBe(true);
+        const box = (selector: string) =>
+            all(el, selector)[0].getBoundingClientRect();
+        expect(box('label').left).toBeGreaterThan(box('h2').right);
+        expect(box('label').right).toBeCloseTo(box('.header').right - 10, 0);
+
+        el.items = [];
+        await el.updateComplete;
+        expect(texts(el, '.header')).toEqual(['Issues']);
+    });
+
     it('keeps "show hidden" when the issues change', async () => {
         const { el, checkbox } = await mount(ISSUES, false);
         expect(texts(el, '.name')).toEqual(['Turn on the lamp']);
@@ -478,43 +484,32 @@ describe('ha-ws-issue-list', () => {
 });
 
 describe('ha-ws-sidebar-panel', () => {
-    it('keeps its sections open or closed when its data changes', async () => {
+    it('shows the servers and then the issues, without opening anything', async () => {
         const el = document.createElement('ha-ws-sidebar-panel');
         el.labels = LABELS;
+        el.servers = SERVERS;
+        el.issues = ISSUES;
         document.body.append(el);
         await el.updateComplete;
-        const sections = all(el, 'ha-ws-accordion-item');
-        const open = () => sections.map((section) => details(section).open);
-        expect(sections.map((s) => summary(s).textContent!.trim())).toEqual([
-            'Server',
-            'Entity',
-            'Device',
-            'Issues',
+
+        const [servers, issues] = [...el.shadowRoot!.children];
+        expect([servers.localName, issues.localName]).toEqual([
+            'ha-ws-server-status-list',
+            'ha-ws-issue-list',
         ]);
-        expect(open()).toEqual([false, false, false, false]);
-
-        await userEvent.click(summary(sections[1]));
-        await el.openIssues();
-        await expect.poll(open).toEqual([false, true, false, true]);
-        el.servers = el.devices = el.entities = ENTITIES;
-        el.issues = ISSUES;
-        await el.updateComplete;
-        expect(open()).toEqual([false, true, false, true]);
-        expect(
-            all(el, 'ha-ws-config-list').map((list) => texts(list, '.name')),
-        ).toEqual(Array(3).fill(ENTITIES.map(({ name }) => name)));
-
-        await el.openIssues();
-        expect(open()).toEqual([false, true, false, true]);
+        await expect.poll(() => texts(servers, '.name')).toHaveLength(3);
+        expect(texts(issues, '.name')).toEqual(['Turn on the lamp']);
+        expect(all(issues, '.name')[0].checkVisibility()).toBe(true);
     });
 
     it('works before it has its texts', async () => {
         const el = document.createElement('ha-ws-sidebar-panel');
-        el.servers = ENTITIES;
+        el.servers = SERVERS;
         el.issues = ISSUES;
         document.body.append(el);
-        await el.openIssues();
-        const list = all(el, 'ha-ws-issue-list')[0];
+        await el.updateComplete;
+        const list = all(el, 'ha-ws-issue-list')[0] as HaIssueList;
+        await list.updateComplete;
         await userEvent.click(all(list, 'input')[0]);
         expect(texts(list, '.name')).toEqual([
             'Turn on the lamp',

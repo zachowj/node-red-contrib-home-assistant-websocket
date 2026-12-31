@@ -74,7 +74,8 @@ export const Grouped: Story = {
         await expect(
             shadowAll(el, 'h3').map((heading) => heading.textContent),
         ).toEqual(['Lights', 'Global']);
-        await expect(shadow(el, 'input')).not.toBeChecked();
+        await expect(shadow(el, '.header h2')).toHaveTextContent('Issues');
+        await expect(shadow(el, '.header input')).not.toBeChecked();
     },
 };
 
@@ -132,6 +133,7 @@ export const Empty: Story = {
     args: { items: [] },
     play: async ({ canvasElement }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
+        await expect(shadow(el, 'h2')).toHaveTextContent('Issues');
         await expect(shadow(el, 'p').textContent).toBe('No issues found');
     },
 };

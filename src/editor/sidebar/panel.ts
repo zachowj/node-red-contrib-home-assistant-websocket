@@ -1,7 +1,7 @@
 import '@ha-websocket/editor-components/components/HaSidebar/HaSidebarPanel';
 
-import type { ConfigListItem } from '@ha-websocket/editor-components/components/HaSidebar/HaConfigList';
 import type { IssueListItem } from '@ha-websocket/editor-components/components/HaSidebar/HaIssueList';
+import type { ServerStatusItem } from '@ha-websocket/editor-components/components/HaSidebar/HaServerStatusList';
 import type {
     HaSidebarPanel,
     SidebarPanelLabels,
@@ -9,6 +9,7 @@ import type {
 import { EditorRED } from 'node-red';
 
 import { NodeType } from '../../const';
+import { getConnection } from '../connection';
 import { HomeAssistantEditorEvent } from '../const';
 import { i18n, i18nPlain } from '../i18n';
 import { isLocked } from '../isLocked';
@@ -22,21 +23,21 @@ const FONT_AWESOME = 'font-awesome/';
 /** The heading of the config nodes: no flow has an empty id */
 const GLOBAL_FLOW_ID = '';
 
-function getConfigs(type: NodeType): ConfigListItem[] {
-    const configs: ConfigListItem[] = [];
+function getServers(): ServerStatusItem[] {
+    const servers: ServerStatusItem[] = [];
     RED.nodes.eachConfig((node: any) => {
-        if (node.type === type) {
-            configs.push({
+        if (node.type === NodeType.Server) {
+            servers.push({
                 id: node.id,
                 name: node.name || node.id,
-                count: node.users.length,
-                type: node.entityType,
+                disabled: node.d === true,
+                connection: getConnection(node.id),
             });
         }
         return true;
     });
 
-    return configs.sort((a, b) => a.name.localeCompare(b.name));
+    return servers.sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function getIcon(icon: unknown): IssueListItem['icon'] {
@@ -187,13 +188,19 @@ async function dismissNotice(nodeId: string, notice: string) {
 function getLabels(): SidebarPanelLabels {
     const text = (key: string) => i18n(`home-assistant.sidebar.${key}`);
     return {
-        servers: i18n('home-assistant.common.server'),
-        entities: i18n('editor-components.common.kind.entity'),
-        devices: i18n('editor-components.common.kind.device'),
-        issues: text('stacks.issues'),
-        entityType: i18n('home-assistant.common.type'),
-        searchUsers: text('configs.search_users'),
+        servers: {
+            none: text('server.none'),
+            notDeployed: text('server.not_deployed'),
+            disabled: text('server.disabled'),
+            connected: text('server.connected'),
+            starting: text('server.starting'),
+            disconnected: text('server.disconnected'),
+            homeAssistant: text('server.home_assistant'),
+            integration: text('server.integration'),
+            notInstalled: text('server.not_installed'),
+        },
         issueList: {
+            title: text('stacks.issues'),
             empty: text('stacks.no_issues'),
             showHidden: text('issues.show_hidden'),
             edit: text('issues.open_editor'),
@@ -206,8 +213,8 @@ function getLabels(): SidebarPanelLabels {
     };
 }
 
-// What changes the lists: a node's name and flow, whether it exists, a config's
-// users, a flow's name and place
+// What changes the lists: a node's name and flow, whether it exists, a flow's
+// name and place
 const WORKSPACE_EVENTS = [
     'nodes:add',
     'nodes:remove',
@@ -238,7 +245,6 @@ export function createPanel(): HaSidebarPanel {
         const config = RED.nodes.node(id) as any;
         if (config) RED.editor.editConfig('', config.type, id, '');
     });
-    onId('config-search', ({ id }) => RED.search.show(id));
     onId('issue-find', ({ id }) => RED.view.reveal(id));
     onId('issue-edit', ({ id }) => {
         const node = RED.nodes.node(id);
@@ -252,10 +258,8 @@ export function createPanel(): HaSidebarPanel {
         ({ id, type, hide }) => setHidden(id, type, hide),
     );
 
-    const refreshConfigs = () => {
-        panel.servers = getConfigs(NodeType.Server);
-        panel.entities = getConfigs(NodeType.EntityConfig);
-        panel.devices = getConfigs(NodeType.DeviceConfig);
+    const refreshServers = () => {
+        panel.servers = getServers();
     };
     const refreshIssues = () => {
         panel.issues = getIssueItems();
@@ -263,15 +267,15 @@ export function createPanel(): HaSidebarPanel {
     let refreshTimer: number | undefined;
     const refresh = () => {
         refreshTimer = undefined;
-        refreshConfigs();
+        refreshServers();
         refreshIssues();
     };
     refresh();
 
     RED.events.on(HomeAssistantEditorEvent.OpenIssues, () => {
         RED.sidebar.show('ha_sidebar');
-        panel.openIssues();
     });
+    RED.events.on(HomeAssistantEditorEvent.ConnectionUpdated, refreshServers);
     RED.events.on(HomeAssistantEditorEvent.IssuesUpdated, refreshIssues);
     for (const event of WORKSPACE_EVENTS) {
         // An import or a flow load has an event for every node
