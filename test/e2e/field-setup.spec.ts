@@ -75,6 +75,7 @@ const TRAYS: Record<string, Fields> = {
         'entity-list': ['Entities', 'entity substring regex'],
         'events-state-for': ['For'],
         'node-input-for': ['For', 'num jsonata flow global'],
+        'events-state-pre1-for': ['Use pre-1.0 For'],
         'node-input-outputInitially': ['Output on Connect'],
         'node-input-ignorePrevStateNull': ["Previous state doesn't exist"],
         'node-input-ignorePrevStateUnknown': ['Previous state is unknown'],

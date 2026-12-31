@@ -72,16 +72,6 @@ Rules that test an entity's state object now compare values the way conditions d
 
 Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are listed with the Home Assistant issues.
 
-#### _events: state_ For
-
-With conditions, [For](/node/events-state.md#for) now means that the conditions have passed for that long. Before, only a change of state could start or cancel the timer. There is no option to keep the old behavior.
-
-- A change of attributes only can start or cancel the timer, even with **Current state equals previous state** ignored. After a deploy, the first one can start it for an entity that already passes the conditions.
-- Conditions on the previous state use the one from before the timer started.
-- The conditions are checked again when the timer ends, and the message goes to **conditions fail** if they no longer pass.
-
-Nodes without conditions, or with a blank or `0` For, work as before.
-
 #### Blank, repeated and invalid entities
 
 _events: state_ and _trigger: state_ handle their list of entities differently:
@@ -121,6 +111,18 @@ _wait until_ handles its list of entities differently:
 The comparators `in_group`, `does_not_cont`, `is_null` and `is_not_null`, which the editor never offered, now give an error.
 
 The old comparison keys are now compared the way [conditions](/node/wait-until.md#conditions) compare. A message with only some of `property`, `comparator`, `value` and `valueType` takes the rest from the node's condition, and gives an error if the node doesn't have exactly one condition that tests the triggering entity.
+
+#### _events: state_ For
+
+With conditions, [For](/node/events-state.md#for) now means that the conditions have passed for that long. Before, only a change of state could start or cancel the timer.
+
+Upgraded nodes that this would affect keep the old behavior, with [Use pre-1.0 For](/node/events-state.md#use-pre-1-0-for) turned on. **The option will be removed in 2.0.** New nodes don't have it, and for them:
+
+- A change of attributes only can start or cancel the timer, even with **Current state equals previous state** ignored. After a deploy, the first one can start it for an entity that already passes the conditions.
+- Conditions on the previous state use the one from before the timer started.
+- The conditions are checked again when the timer ends, and the message goes to **conditions fail** if they no longer pass.
+
+Nodes without conditions, or with a blank or `0` For, work as before.
 
 #### Removed State Type
 

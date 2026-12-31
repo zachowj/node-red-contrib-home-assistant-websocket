@@ -10,6 +10,8 @@
       "ignore_prev_state_unavailable": "Previous state is unavailable",
       "ignore_prev_state_unknown": "Previous state is unknown",
       "ignore_state_change_event_when": "Ignore state change event when:",
+      "pre1_for": "Use pre-1.0 For",
+      "pre1_for_help": "Only a change of state starts or cancels the timer. Removed in 2.0; once turned off, it can't be turned on again.",
       "output_on_connect": "Output on Connect",
       "output_only_on_state_change": "Current state equals previous state"
     },

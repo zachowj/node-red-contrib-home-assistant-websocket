@@ -435,6 +435,57 @@ describe('Migrations - Events: State Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_7);
+        expect(migratedSchema).toEqual({ ...VERSION_7, version: 8 });
+    });
+});
+
+describe('Migrations - Events: State Node, pre-1.0 For', function () {
+    const condition = {
+        condition: 'trigger_entity',
+        property: 'state',
+        operator: 'is',
+        values: [{ value: 'on', valueType: 'str' }],
+    };
+    const upgrade = (overrides: Record<string, unknown>) =>
+        migrations
+            .find((m) => m.version === 8)
+            ?.up({
+                ...VERSION_7,
+                conditions: { condition: 'and', conditions: [condition] },
+                for: '5',
+                ...overrides,
+            }) as any;
+
+    it.each([
+        ['a number above 0', { for: '5' }],
+        ['a flow variable', { for: 'wait', forType: 'flow' }],
+        ['a global variable', { for: 'wait', forType: 'global' }],
+        ['an expression', { for: '1 + 1', forType: 'jsonata' }],
+    ])('is turned on for %s', function (_name, overrides) {
+        expect(upgrade(overrides)).toMatchObject({
+            version: 8,
+            pre1For: true,
+        });
+    });
+
+    it.each([
+        ['a For of 0', { for: '0' }],
+        ['a blank For', { for: '' }],
+        ['a blank variable', { for: '', forType: 'flow' }],
+        ['no conditions', { conditions: { condition: 'and', conditions: [] } }],
+        [
+            'only disabled conditions',
+            {
+                conditions: {
+                    condition: 'and',
+                    conditions: [{ ...condition, enabled: false }],
+                },
+            },
+        ],
+    ])('is left off with %s', function (_name, overrides) {
+        const upgraded = upgrade(overrides);
+
+        expect(upgraded.version).toBe(8);
+        expect(upgraded).not.toHaveProperty('pre1For');
     });
 });

@@ -868,3 +868,134 @@ describe('EventsStateController "for" timer with conditions', () => {
         ]);
     });
 });
+
+describe('EventsStateController pre-1.0 "for"', () => {
+    beforeAll(() => {
+        setupOutputPropertiesRed();
+    });
+
+    beforeEach(() => {
+        vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    const pre1 = (overrides: Partial<EventsStateNodeProperties> = {}) =>
+        createTestContext({ pre1For: true, ...overrides });
+
+    it('does not start a timer on a change of attributes only', async () => {
+        const { controller, node } = pre1({ outputOnlyOnStateChange: false });
+
+        await controller.onHaEventsStateChanged(stateChanged('off', 'off'));
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('does not cancel the timer on a change of attributes only', async () => {
+        const { controller, node } = pre1({
+            outputOnlyOnStateChange: false,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'attributes.level',
+                        operator: 'is_not',
+                        values: [{ value: '1', valueType: 'num' }],
+                    },
+                ],
+            },
+        });
+        const event = (from: string, level: number) => {
+            const evt = stateChanged(from, 'off') as any;
+            evt.event.new_state.attributes = { level };
+            return evt as HassStateChangedEvent;
+        };
+
+        await controller.onHaEventsStateChanged(event('on', 0));
+        await controller.onHaEventsStateChanged(event('off', 1));
+        await vi.advanceTimersByTimeAsync(4000);
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('off')]);
+    });
+
+    it('does not check the conditions again when the timer ends', async () => {
+        const { controller, node, homeAssistant } = pre1({
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'entity',
+                        entity: 'binary_sensor.other',
+                        property: 'state',
+                        operator: 'is',
+                        values: [{ value: 'on', valueType: 'str' }],
+                    },
+                ],
+            },
+        });
+        const other = (state: string) =>
+            homeAssistant.websocket.getState.mockReturnValue(
+                entity('binary_sensor.other', state) as any,
+            );
+
+        other('on');
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+        other('off');
+        await vi.advanceTimersByTimeAsync(4000);
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('on')]);
+    });
+
+    it('does not restart the timer while the conditions keep passing', async () => {
+        const { controller, node } = pre1({
+            conditions: stateIs('on'),
+        });
+
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+        await vi.advanceTimersByTimeAsync(3000);
+        await controller.onHaEventsStateChanged(stateChanged('idle', 'on'));
+        await vi.advanceTimersByTimeAsync(1000);
+        await controller.onHaEventsStateChanged(stateChanged('idle', 'on'));
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(node.send.mock.calls).toEqual([onMatchOutput('on')]);
+    });
+
+    it('cancels the timer on a change of state that fails', async () => {
+        const { controller, node } = pre1();
+
+        await controller.onHaEventsStateChanged(stateChanged('on', 'off'));
+        await controller.onHaEventsStateChanged(stateChanged('off', 'on'));
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(node.send.mock.calls).toEqual([onNoMatchOutput('on')]);
+    });
+
+    it("tests the previous state of the event at hand, not the timer's", async () => {
+        const { controller, node } = pre1({
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'old',
+                        property: 'state',
+                        operator: 'is',
+                        values: [{ value: 'on', valueType: 'str' }],
+                    },
+                ],
+            },
+        });
+
+        await controller.onHaEventsStateChanged(stateChanged('on', 'off'));
+        await controller.onHaEventsStateChanged(stateChanged('off', 'idle'));
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        expect(node.send.mock.calls).toEqual([onNoMatchOutput('idle')]);
+    });
+});

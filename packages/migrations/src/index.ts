@@ -1,3 +1,4 @@
+export { enabledLeaves } from './common/conditions/enabledLeaves';
 export {
     comparisonToCondition,
     type OldComparison,

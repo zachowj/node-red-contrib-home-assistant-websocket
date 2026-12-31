@@ -1,5 +1,6 @@
 import { enabledLeaves } from '../../common/conditions/enabledLeaves';
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { hasConditions } from '../../common/conditions/hasConditions';
 import ConfigError from '../../common/errors/ConfigError';
 import { setTimeoutWithErrorHandling } from '../../common/errors/inputErrorHandler';
 import ExposedOutputController, {
@@ -140,7 +141,10 @@ export default class EventsStateController extends ExposedOutputController<
             this.node.config.outputOnlyOnStateChange === true &&
             isSameState;
 
-        if (skipOutput && !hasEnabledConditions) return;
+        // TODO: Remove in version 2.0
+        const pre1For = this.node.config.pre1For === true;
+
+        if (skipOutput && (!hasEnabledConditions || pre1For)) return;
 
         const current = this.#timers.get(entityId);
         const isWaiting = current?.phase === 'waiting';
@@ -154,7 +158,9 @@ export default class EventsStateController extends ExposedOutputController<
             newEntity,
             // The timer's own start has to keep passing: by the next event the
             // previous state is a different one
-            isWaiting ? current.startEvent.event.old_state : oldEntity,
+            isWaiting && !pre1For
+                ? current.startEvent.event.old_state
+                : oldEntity,
         );
 
         if (timer === 0) {
@@ -170,6 +176,22 @@ export default class EventsStateController extends ExposedOutputController<
 
         // Don't run timers for on connection updates
         if (runAll) return;
+
+        // TODO: Remove in version 2.0
+        if (pre1For) {
+            // Only a change of state starts or cancels the timer
+            if (isSameState) return;
+            if (!passed) {
+                this.#clearTimer(entityId);
+                await this.output(evt, false);
+            } else if (
+                !current ||
+                !hasConditions(this.node.config.conditions)
+            ) {
+                this.#startTimer(evt, timer);
+            }
+            return;
+        }
 
         if (!hasEnabledConditions) {
             // For is how long the state hasn't changed
@@ -218,10 +240,13 @@ export default class EventsStateController extends ExposedOutputController<
 
         try {
             // Other entities, context and time can change without an event here
-            const passed = await this.#evaluateConditions(
-                timer.latestEntity,
-                timer.startEvent.event.old_state,
-            );
+            const passed =
+                // TODO: Remove in version 2.0: 0.89.x didn't check again
+                this.node.config.pre1For === true ||
+                (await this.#evaluateConditions(
+                    timer.latestEntity,
+                    timer.startEvent.event.old_state,
+                ));
             if (!isCurrent()) return;
 
             if (passed) {

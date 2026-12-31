@@ -37,7 +37,7 @@ How long ago the node entity's state must have last changed for a message to pas
 _Avoid_: timer, delay, duration
 
 **For** (events: state):
-A timer for how long the conditions must have passed for changes of the triggering entity, attributes included, before a message is sent. They are checked again when it ends. Without enabled conditions, it is how long the state must not have changed.
+A timer for how long the conditions must have passed for changes of the triggering entity, attributes included, before a message is sent. They are checked again when it ends. Without enabled conditions, it is how long the state must not have changed. A node with **Use pre-1.0 For**, until 2.0, instead times it from a change of state and doesn't check again.
 _Avoid_: delay, duration
 
 **HA boolean**:

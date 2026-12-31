@@ -28,6 +28,9 @@ export interface EventsStateNodeProperties extends BaseNodeProperties {
     for: string;
     forType: TypedInputTypes;
     forUnits: string;
+    // Runs For as 0.89.x did. Only upgraded nodes have it
+    // TODO: Remove in version 2.0
+    pre1For?: boolean;
     ignorePrevStateNull: boolean;
     ignorePrevStateUnknown: boolean;
     ignorePrevStateUnavailable: boolean;
