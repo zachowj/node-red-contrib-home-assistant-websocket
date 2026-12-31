@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id et msg.payload.entityIdFilterType ne sont plus pris en charge. Utilisez msg.payload.entities à la place, par exemple \"light.kitchen\".",
       "entity_not_found": "Entité (__entityId__) introuvable",
       "no_entities_provided": "Au moins une entité doit être fournie",
       "invalid_timeout": "Valeur non valide pour le délai d'attente : __timeout__"

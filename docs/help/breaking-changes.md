@@ -4,41 +4,20 @@
 
 (Upcoming release)
 
-### Retired the Entity node
+### Requirements
+
+- **Node.js** 22 or newer. Node.js 20 is no longer supported.
+- **Node-RED** 4.0.0 or newer. Node-RED 3 is no longer supported.
+- **Home Assistant** 2026.4 or newer. On an older version the server doesn't connect, and gives an error that names the version it needs.
+- **[Node-RED custom integration](https://github.com/zachowj/hass-node-red)** 5.1.0 or newer. With an older version, the nodes and features that use it give an error that names the version they need. The other nodes keep working.
+
+### You must act
+
+#### Retired the Entity node
 
 The Entity node (`ha-entity`) no longer does anything: it only shows an error status and logs how to convert it. It stays installed so that a leftover one does not stop your other flows. [Convert your Entity nodes](/help/migration.md#retired-entity-node) to get their Home Assistant entities back.
 
-### Dropped Node.js 20 and Node-RED 3
-
-Node.js 22 or newer and Node-RED 4.0.0 or newer are now required.
-
-### Home Assistant 2026.4
-
-Home Assistant 2026.4 or newer is now required. On an older version the server doesn't connect, and gives an error that names the version it needs.
-
-### Custom integration 5.1.0
-
-The [Node-RED custom integration](https://github.com/zachowj/hass-node-red) 5.1.0 or newer is now required. With an older version, the nodes and features that use it give an error that names the version they need. The other nodes keep working.
-
-### Removed `timeSinceChangedMs` from entities
-
-The `timeSinceChangedMs` property is no longer added to entity objects (`msg.data`, `new_state`, `entity`, etc.). Use the new **time since changed (ms)** output property type, or calculate it from `last_changed` in JSONata, for example `$millis() - $toMillis(data.last_changed)`.
-
-### _sensor_ and _binary sensor_ set while offline
-
-A set while Home Assistant is disconnected, or while the custom integration isn't loaded or installed, no longer gives an error, so a Catch node no longer gets one. The value is saved, and is sent later only with **Resend** on. See Set while offline for [sensor](/node/sensor.md#set-while-offline) and [binary sensor](/node/binary-sensor.md#set-while-offline).
-
-### _update config_ settings that don't fit the entity type
-
-Since 0.89.0, sending a setting that doesn't fit the entity type, such as a number limit to a sensor, gives an [error](/node/update-config.md#inputs) and nothing is updated. Before, the setting was ignored.
-
-### _poll state_ conditions
-
-**If State** and **State Type** are replaced by [conditions](/node/poll-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/poll-state.md#conditions).
-
-For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
-
-### _action_ `payload.domain` and `payload.service`
+#### _action_ `payload.domain` and `payload.service`
 
 A message with `msg.payload.domain` or `msg.payload.service` now gives an error and nothing is called. Use `msg.payload.action` instead: `{ "domain": "light", "service": "turn_on" }` becomes `{ "action": "light.turn_on" }`. If only one of them was sent and the node filled in the other, send the full action name.
 
@@ -46,44 +25,45 @@ The _sent data_ output of an _action_ node has a `domain` and a `service`. If it
 
 With [Block Input Overrides](/node/action.md#block-input-overrides) on, `msg.payload` is ignored as before, so there is no error.
 
-### _action_ `entity_id` as a target
+#### _action_ `entity_id` as a target
 
 Some actions, such as `logbook.log`, take `entity_id` as an action field, not as a target. The node no longer moves it from the targets to the data, so the call fails if the action takes a single entity. Remove the entity from **Targets** (or `msg.payload.target`) and set `entity_id` in the action fields or the data.
 
 Saved nodes are not changed, because it depends on the actions in your Home Assistant. The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression.
 
-### _current state_ conditions
+### May behave differently
+
+#### _sensor_ and _binary sensor_ set while offline
+
+A set while Home Assistant is disconnected, or while the custom integration isn't loaded or installed, no longer gives an error, so a Catch node no longer gets one. The value is saved, and is sent later only with **Resend** on. See Set while offline for [sensor](/node/sensor.md#set-while-offline) and [binary sensor](/node/binary-sensor.md#set-while-offline).
+
+#### _poll state_ conditions
+
+**If State** and **State Type** are replaced by [conditions](/node/poll-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/poll-state.md#conditions).
+
+For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
+
+#### _current state_ conditions
 
 **If State** and **State Type** are replaced by [conditions](/node/current-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/current-state.md#conditions).
 
 For example, an `in` or `not in` check with the **Home Assistant State Boolean** value type can give a different result: a string state is now matched ignoring case, and a state converted to a boolean is now tested, where `in` never matched and `not in` always passed.
 
-### _current state_ entity ID from a message
+#### _current state_ entity ID from a message
 
 When a message has both `payload.entityId` and `payload.entity_id`, `payload.entityId` now wins. Before, `payload.entity_id` did. A message with only one of them works as before. See [Inputs](/node/current-state.md#inputs).
 
-### _wait until_ conditions
+#### _wait until_ conditions
 
 The **property**, **comparator** and **value** are replaced by [conditions](/node/wait-until.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/wait-until.md#conditions).
 
-`msg.payload.property`, `comparator`, `value` and `valueType` now give an error, unless Block Input Overrides is on. Use [`msg.payload.conditions`](/node/wait-until.md#payload-conditions) instead: `{ "comparator": "is", "value": "on" }` becomes
+For the old message inputs, see [_wait until_ old message inputs](#wait-until-old-message-inputs).
 
-```json
-{
-  "conditions": {
-    "condition": "trigger_entity",
-    "property": "state",
-    "operator": "is",
-    "values": [{ "value": "on", "valueType": "str" }]
-  }
-}
-```
-
-### _get entities_ state rules
+#### _get entities_ state rules
 
 Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#search-criteria).
 
-### _trigger: state_ Home Assistant State Boolean
+#### _trigger: state_ Home Assistant State Boolean
 
 `is` with **Home Assistant State Boolean** never matched and `is not` always matched. The type is now only offered with `in` and `not in`, and saved conditions and custom outputs are migrated:
 
@@ -92,7 +72,7 @@ Rules that test an entity's state object now compare values the way conditions d
 
 Rows that use `<`, `<=`, `>` or `>=` with this type can't be migrated. They are listed with the Home Assistant issues.
 
-### _events: state_ For
+#### _events: state_ For
 
 With conditions, [For](/node/events-state.md#for) now means that the conditions have passed for that long. Before, only a change of state could start or cancel the timer. There is no option to keep the old behavior.
 
@@ -102,7 +82,7 @@ With conditions, [For](/node/events-state.md#for) now means that the conditions 
 
 Nodes without conditions, or with a blank or `0` For, work as before.
 
-### Blank, repeated and invalid entities
+#### Blank, repeated and invalid entities
 
 _events: state_ and _trigger: state_ handle their list of entities differently:
 
@@ -116,17 +96,33 @@ _wait until_ handles its list of entities differently:
 - An invalid regex fails the input.
 - A message that narrows the list to one entity now gets the [current state check](/node/wait-until.md#check-against-the-current-state), so it can pass at once or fail with "not found".
 
-### _wait until_ entity ID from a message
+### Handled for you
 
-A message with `msg.payload.entityId`, `msg.payload.entity_id` or `msg.payload.entityIdFilterType` now gives an error, and a previous message keeps waiting. Use [`msg.payload.entities`](/node/wait-until.md#payload) instead:
+#### _wait until_ old message inputs
+
+`msg.payload.entityId`, `entity_id`, `entityIdFilterType`, `property`, `comparator`, `value` and `valueType` still work, with a warning in the log. **They will be removed in 2.0.** Use [`msg.payload.entities`](/node/wait-until.md#payload) and [`msg.payload.conditions`](/node/wait-until.md#payload-conditions) instead:
 
 - `{ "entityId": "light.kitchen" }` becomes `{ "entities": "light.kitchen" }`
 - `{ "entityId": "kitchen", "entityIdFilterType": "substring" }` becomes `{ "entities": { "substring": ["kitchen"] } }`, and the same for `regex`
 - `{ "entityId": ["light.kitchen", "light.hall"], "entityIdFilterType": "list" }` becomes `{ "entities": ["light.kitchen", "light.hall"] }`
+- `{ "comparator": "is", "value": "on" }` becomes
 
-With **Block Input Overrides** on, `msg.payload` is ignored as before, so there is no error.
+```json
+{
+  "conditions": {
+    "condition": "trigger_entity",
+    "property": "state",
+    "operator": "is",
+    "values": [{ "value": "on", "valueType": "str" }]
+  }
+}
+```
 
-### Removed State Type
+The comparators `in_group`, `does_not_cont`, `is_null` and `is_not_null`, which the editor never offered, now give an error.
+
+The old comparison keys are now compared the way [conditions](/node/wait-until.md#conditions) compare. A message with only some of `property`, `comparator`, `value` and `valueType` takes the rest from the node's condition, and gives an error if the node doesn't have exactly one condition that tests the triggering entity.
+
+#### Removed State Type
 
 The **State Type** option has been removed from the _current state_, _events: state_, and _poll state_ nodes. You can now cast the state value using **Output Properties**, and the conditions that test an entity's state ([current state](/node/current-state.md#conditions), [events: state](/node/events-state.md#conditions), [poll state](/node/poll-state.md#conditions)) can cast the value being tested before it is checked. Choose **Add cast** in the condition's three-dot (⋮) menu.
 

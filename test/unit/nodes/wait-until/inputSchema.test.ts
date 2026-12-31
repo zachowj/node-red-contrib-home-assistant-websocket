@@ -38,6 +38,16 @@ testSchema(
             },
         ],
         ['numeric timeout', { timeout: 5 }],
+        ['old entity ID', { entityId: 'light.a', entityIdFilterType: 'exact' }],
+        [
+            'old comparison',
+            {
+                property: 'state',
+                comparator: 'is',
+                value: 0,
+                valueType: 'num',
+            },
+        ],
     ],
     [
         [
@@ -47,15 +57,12 @@ testSchema(
         ['empty selector object', { entities: {} }],
         ['invalid selector item', { entities: { entity: [1] } }],
         ['unknown selector', { entities: { entity: ['light.a'], other: [] } }],
-        ['removed property', { property: 'state' }],
-        ['removed comparator', { comparator: 'is' }],
-        ['removed value', { value: 0 }],
-        ['removed value type', { valueType: 'str' }],
         ['invalid timeout', { timeout: {} }],
         ['invalid timeout unit', { timeoutUnits: 'weeks' }],
         ['invalid check current state', { checkCurrentState: 'yes' }],
-        ['removed entity ID', { entityId: 'light.a' }],
-        ['removed filter type', { entityIdFilterType: 'exact' }],
+        ['unknown filter type', { entityIdFilterType: 'other' }],
+        ['unknown comparator', { comparator: 'does_not_cont' }],
+        ['invalid value', { value: {} }],
     ],
 );
 

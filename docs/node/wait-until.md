@@ -89,9 +89,16 @@ If the received message has this property set to any value, the node stops waiti
 
 - Type: `object`
 
-The properties in the examples below override the node's configuration. `payload.entity_id`, `payload.entityId` and `payload.entityIdFilterType` are not supported: a message that has one is rejected with an error. This includes a `payload` that is an entity state object, as it has `entity_id`, so change or delete it before this node, or turn on Block input overrides.
+The properties in the examples below override the node's configuration. Block input overrides ignores all of them.
 
-`payload.property`, `payload.comparator`, `payload.value` and `payload.valueType` were replaced by `payload.conditions`: a message that has one is rejected with an error. With Block input overrides on, none of this applies.
+### Old inputs
+
+::: warning
+These inputs will be removed in 2.0. Each still works, and the node logs a warning the first time it gets one.
+:::
+
+- `payload.entityId` or `payload.entity_id`, with an optional `payload.entityIdFilterType` of `exact` (the default), `substring`, `regex` or `list`. Use `payload.entities` instead. `payload.entities` wins over them, and `payload.entityId` wins over `payload.entity_id`. A `payload` that is an entity state object has `entity_id`, so it overrides the node's entities.
+- `payload.property`, `payload.comparator`, `payload.value` and `payload.valueType`. Use `payload.conditions` instead, which wins over them. Together they replace the node's conditions, and are compared the way [conditions](#conditions) compare. The `in_group`, `does_not_cont`, `is_null` and `is_not_null` comparators give an error. A message with only some of them takes the rest from the node's condition, and gives an error if the node doesn't have exactly one condition that tests the triggering entity.
 
 ### payload.conditions
 

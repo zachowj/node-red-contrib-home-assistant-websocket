@@ -14,7 +14,7 @@ import {
     setTimeoutWithErrorHandling,
 } from '../../common/errors/inputErrorHandler';
 import ClientEvents from '../../common/events/ClientEvents';
-import { DataSource } from '../../common/services/InputService';
+import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
@@ -26,6 +26,7 @@ import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeDone, NodeSend } from '../../types/nodes';
 import { WaitUntilNode, WaitUntilNodeProperties, WaitUntilProperties } from '.';
+import { hasOldComparison, hasOldEntities, oldConditions } from './oldInputs';
 import { parseConditions } from './parseConditions';
 
 interface WaitUntilControllerConstructor extends InputOutputControllerOptions<
@@ -76,6 +77,8 @@ export default class WaitUntil extends InputOutputController<
     #haBooleans: string[];
     #homeAssistant: HomeAssistant;
     #wait?: Wait;
+    // TODO: Remove in version 2.0
+    #warned = new Set<string>();
 
     constructor(params: WaitUntilControllerConstructor) {
         super(params);
@@ -138,6 +141,37 @@ export default class WaitUntil extends InputOutputController<
         clearTimeout(wait.timeoutId);
         wait.state = 'ended';
         wait.config.done();
+    }
+
+    // TODO: Remove in version 2.0
+    #warnDeprecated(key: string) {
+        if (this.#warned.has(key)) return;
+        this.#warned.add(key);
+        this.node.warn(RED._(key));
+    }
+
+    #inputConditions(parsedMessage: ParsedMessage): ConditionGroup {
+        const compile = (e: string) =>
+            RED.util.prepareJSONataExpression(e, this.node);
+        const { value, source } = parsedMessage.conditions;
+        const fromMessage = source === DataSource.Message;
+
+        // TODO: Remove in version 2.0
+        if (hasOldEntities(parsedMessage)) {
+            this.#warnDeprecated('ha-wait-until.warning.entity_id_deprecated');
+        }
+        const old = hasOldComparison(parsedMessage);
+        const conditions = fromMessage
+            ? parseConditions(value, compile)
+            : old
+              ? parseConditions(oldConditions(parsedMessage, value), compile)
+              : // The saved conditions are used as they are
+                value;
+        if (old) {
+            this.#warnDeprecated('ha-wait-until.warning.comparison_deprecated');
+        }
+
+        return conditions;
     }
 
     #createWatchedEntities(config: WatchedEntitiesConfig): WatchedEntities {
@@ -212,13 +246,7 @@ export default class WaitUntil extends InputOutputController<
         send,
         done,
     }: InputProperties) {
-        // The saved conditions are used as they are
-        const conditions: ConditionGroup =
-            parsedMessage.conditions.source === DataSource.Message
-                ? parseConditions(parsedMessage.conditions.value, (e) =>
-                      RED.util.prepareJSONataExpression(e, this.node),
-                  )
-                : parsedMessage.conditions.value;
+        const conditions = this.#inputConditions(parsedMessage);
         const config: SavedConfig = {
             conditions,
             timeout: parsedMessage.timeout.value,

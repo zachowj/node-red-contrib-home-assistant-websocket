@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId、msg.payload.entity_id、msg.payload.entityIdFilterType は廃止されました。代わりに msg.payload.entities を使用してください（例: \"light.kitchen\"）。",
       "entity_not_found": "エンティティ（__entityId__）が見つかりません",
       "no_entities_provided": "エンティティを1つ以上指定してください",
       "invalid_timeout": "タイムアウトの値が無効です: __timeout__"

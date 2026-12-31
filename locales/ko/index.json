@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id, msg.payload.entityIdFilterType은 더 이상 지원되지 않습니다. 대신 msg.payload.entities를 사용하세요(예: \"light.kitchen\").",
       "entity_not_found": "구성요소(__entityId__)를 찾을 수 없습니다",
       "no_entities_provided": "구성요소를 하나 이상 지정해야 합니다",
       "invalid_timeout": "잘못된 제한 시간 값: __timeout__"
