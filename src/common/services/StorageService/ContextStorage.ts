@@ -1,6 +1,6 @@
 import { NodeContextData } from 'node-red';
 
-import { NodeData, StorageData } from './types';
+import { NodeData, NoticeData, StorageData } from './types';
 
 export const CONTEXT_KEY = 'nodeRedHomeAssistantStorage';
 
@@ -21,6 +21,12 @@ export default class ContextStorage {
 
     getIssues(): string[] {
         return [...(this.#data?.issues.hidden ?? [])];
+    }
+
+    getNotices(): NoticeData {
+        return structuredClone(
+            this.#data?.notices ?? { dismissed: {}, inputs: {} },
+        );
     }
 
     async load(): Promise<StorageData | undefined> {

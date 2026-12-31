@@ -77,6 +77,7 @@ const WaitUntilEditor: EditorNodeDef<WaitUntilEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.WaitUntil) },
+        upgradeNotices: { value: [] },
         outputs: { value: 1 },
         entities: {
             value: {

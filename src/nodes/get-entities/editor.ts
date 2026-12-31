@@ -27,6 +27,7 @@ interface GetEntitiesEditorNodeProperties extends EditorNodeProperties {
     outputLocationType: string;
     outputLocation: string;
     outputResultsCount: number;
+    upgradeNotices: string[];
 
     // deprecated
     output_type: undefined;
@@ -51,6 +52,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.GetEntities) },
+        upgradeNotices: { value: [] },
         rules: {
             value: [
                 {

@@ -1,5 +1,6 @@
 import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
 import { TypedInputTypes } from '../const';
+import { addNotices, conditionsDiffer } from '../upgradeNotices';
 
 export default [
     {
@@ -109,5 +110,14 @@ export default [
 
             return newSchema;
         },
+    },
+    {
+        // Upgrade notices
+        version: 5,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 5 },
+                conditionsDiffer(schema.conditions) && 'conditions',
+            ),
     },
 ];

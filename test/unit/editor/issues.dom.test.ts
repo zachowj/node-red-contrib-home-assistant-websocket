@@ -16,6 +16,7 @@ const issue = (nodeId: string, hide = false): Issue => ({
     nodeId,
     hide,
     messages: ['Tag old not found'],
+    notices: [],
     color: '',
     icon: '',
 });

@@ -18,6 +18,7 @@ import {
 import {
     LastPayloadData,
     NodeData,
+    NoticeData,
     PACKAGE_NAME,
     RuntimeConfig,
 } from './types';
@@ -334,6 +335,20 @@ export class Storage {
         await this.#backend!.update((data) => {
             data.issues.hidden = [...ids];
         });
+    }
+
+    public async updateNotices(
+        update: (notices: NoticeData) => void,
+    ): Promise<void> {
+        await this.whenReady();
+        await this.#backend!.update((data) => {
+            data.notices ??= { dismissed: {}, inputs: {} };
+            update(data.notices);
+        });
+    }
+
+    public getNotices(): NoticeData {
+        return this.#backend?.getNotices() ?? { dismissed: {}, inputs: {} };
     }
 
     public getIssues(): string[] {

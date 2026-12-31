@@ -3,6 +3,7 @@ import Joi from 'joi';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import ClientEvents from '../../common/events/ClientEvents';
 import InputService, { NodeInputs } from '../../common/services/InputService';
+import upgradeNotices from '../../common/services/UpgradeNotices';
 import Status from '../../common/status/Status';
 import { TypedInputTypes } from '../../const';
 import createNode from '../../helpers/createNode';
@@ -73,6 +74,10 @@ const removedInput = Joi.forbidden().messages({
     'any.unknown': 'ha-action.error.domain_service_removed',
 });
 
+const removedInputs = Joi.object({
+    payload: Joi.object().or('domain', 'service').unknown().required(),
+}).unknown(true);
+
 export const inputSchema: Joi.ObjectSchema = Joi.object({
     // first, as only the first error is reported
     domain: removedInput,
@@ -118,6 +123,15 @@ export default function actionNode(
         status,
         ...controllerDeps,
     });
+
+    // Listed, as the error is easy to miss
+    if (!this.config.blockInputOverrides) {
+        controller.addOptionalInput('removed-inputs', removedInputs, () => {
+            upgradeNotices.recordInput(this, 'input-action-domain-service');
+            // The input goes on, to be rejected
+            return false;
+        });
+    }
 
     // Handle queue items when HA reconnected and in the running state
     if (this.config.queue !== Queue.None) {

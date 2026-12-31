@@ -478,6 +478,41 @@ test.describe('sidebar issues', () => {
         });
     }
 
+    test('dismiss an upgrade notice on its own', async ({ editor }) => {
+        await editor.route('**/homeassistant/issues/notices/dismiss', (route) =>
+            route.fulfill({ json: {} }),
+        );
+        const { issue, showHidden } = await openIssues(editor);
+        const notice = {
+            id: 'conditions',
+            message: 'This node may behave differently.',
+        };
+        // Hiding a node's issues keeps its notice
+        await publishIssues(editor, [
+            { ...ISSUES[2], notices: [notice] },
+            { ...ISSUES[0], notices: [notice] },
+        ]);
+        await showHidden.uncheck();
+        const tag = issue('tag-lists');
+        await expect(tag.getByRole('listitem')).toHaveText([
+            /This node may behave differently\.\s*Breaking changes/,
+        ]);
+        await expect(
+            tag.getByRole('link', { name: 'Breaking changes' }),
+        ).toHaveAttribute('href', /help\/breaking-changes\.html$/);
+
+        const request = editor.waitForRequest(
+            '**/homeassistant/issues/notices/dismiss',
+        );
+        await issue('default')
+            .getByRole('button', { name: 'Dismiss upgrade notice' })
+            .click();
+        expect((await request).postDataJSON()).toEqual({
+            node: 'action-default',
+            notice: 'conditions',
+        });
+    });
+
     test('are counted in the header, which opens the list', async ({
         editor,
     }) => {
@@ -795,6 +830,38 @@ test.describe('upgrade dialog', () => {
         await upgrade.getByText('Old action').click();
         await expect(upgrade).toHaveCount(0);
         await expectRevealed(editor, 'flow-switch', 'old-action');
+    });
+
+    test('marks the nodes that will get a notice', async ({ editor }) => {
+        await importNodes(editor, 'flow-switch', [
+            {
+                id: 'old-events',
+                type: 'server-events',
+                z: 'flow-switch',
+                name: 'Old events',
+                version: 3,
+                server: SERVER_ID,
+                eventType: '',
+                outputProperties: [],
+                x: 200,
+                y: 2100,
+                wires: [[]],
+            },
+        ]);
+        const upgrade = await openUpgrade(editor);
+        const rows = upgrade.getByRole('listitem');
+        await expect(rows.filter({ hasText: 'Old events' })).toContainText(
+            'may behave differently',
+        );
+        await expect(rows.filter({ hasText: 'Old action' })).not.toContainText(
+            'may behave differently',
+        );
+
+        await upgrade.getByRole('button', { name: 'Update Nodes' }).click();
+        await expect(upgrade).toBeHidden();
+        expect(await exportNode(editor, 'old-events')).toMatchObject({
+            upgradeNotices: ['client-events'],
+        });
     });
 
     test('upgrades the nodes', async ({ editor }) => {

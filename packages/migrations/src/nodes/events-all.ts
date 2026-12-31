@@ -1,3 +1,5 @@
+import { addNotices } from '../upgradeNotices';
+
 export default [
     {
         version: 0,
@@ -70,5 +72,16 @@ export default [
 
             return newSchema;
         },
+    },
+    {
+        // It also sends connecting, connected, disconnected and error
+        version: 4,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 4 },
+                (!schema.eventType ||
+                    schema.eventType === 'home_assistant_client') &&
+                    'client-events',
+            ),
     },
 ];

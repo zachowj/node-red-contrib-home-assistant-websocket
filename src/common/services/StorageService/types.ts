@@ -22,9 +22,20 @@ export interface NodeData {
     runtimeConfig?: RuntimeConfig;
 }
 
+/** Upgrade notices by node id. */
+export type NoticesByNode = Record<string, string[]>;
+
+export interface NoticeData {
+    // Behavior notices the user dismissed
+    dismissed: NoticesByNode;
+    // Old message inputs a node received, until dismissed
+    inputs: NoticesByNode;
+}
+
 export interface StorageData {
     nodes: { [key: string]: NodeData };
     issues: { hidden: string[] };
+    notices?: NoticeData;
 }
 
 export const PACKAGE_NAME = 'node-red-contrib-home-assistant-websocket';

@@ -1,6 +1,8 @@
-import { isMigrationArray, migrate } from '@ha-websocket/migrations';
+import { isMigrationArray, migrate, NodeType } from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/get-entities';
 import { describe, expect, it } from 'vitest';
+
+import { noticesOf } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -55,6 +57,57 @@ describe('Migrations - Get Entities Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_1);
+        expect(migratedSchema).toEqual({
+            ...VERSION_1,
+            version: 2,
+            upgradeNotices: [],
+        });
+    });
+});
+
+describe('Upgrade notices', () => {
+    const node = (...rules: unknown[]) => ({
+        type: NodeType.GetEntities,
+        version: 1,
+        rules,
+    });
+    const rule = (logic: string, value: string, extra = {}) => ({
+        condition: 'state_object',
+        property: 'state',
+        logic,
+        value,
+        valueType: 'str',
+        ...extra,
+    });
+
+    it.each([
+        ['a date comparison', rule('lt', 'x', { valueType: 'msg' })],
+        [
+            'a rule without a condition type',
+            rule('gt', 'b', { condition: undefined }),
+        ],
+        ['an empty regex', rule('is', '', { valueType: 're' })],
+        ['in a list of numbers', rule('includes', '1', { valueType: 'num' })],
+    ])('lists %s', (_, row) => {
+        expect(noticesOf(node(row))).toEqual(['state-rules']);
+    });
+
+    it.each([
+        ['a text rule', rule('is', 'on')],
+        [
+            'is not on a missing attribute, which failed before too',
+            rule('is_not', 'a', { property: 'attributes.x' }),
+        ],
+        ['in group', rule('in_group', 'group.a')],
+        ['JSONata', rule('jsonata', 'true')],
+        ['a registry rule', rule('gt', 'b', { condition: 'area_registry' })],
+    ])('lists none for %s', (_, row) => {
+        expect(noticesOf(node(row))).toEqual([]);
+    });
+
+    it('lists none without rules', () => {
+        expect(noticesOf({ type: NodeType.GetEntities, version: 1 })).toEqual(
+            [],
+        );
     });
 });

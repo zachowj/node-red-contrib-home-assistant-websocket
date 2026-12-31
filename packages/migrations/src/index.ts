@@ -12,3 +12,4 @@ export * from './nodes/trigger-state';
 export { repointScope } from './repoint';
 export * from './triggerStateCopy';
 export * from './upgradeFlow';
+export { type UpgradeNotice, upgradeNoticesOf } from './upgradeNotices';

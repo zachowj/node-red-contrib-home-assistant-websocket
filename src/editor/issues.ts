@@ -14,6 +14,7 @@ export interface Issue {
     nodeId: string;
     messages: string[];
     hide: boolean;
+    notices: { id: string; message: string }[];
 }
 
 let issues: Issue[] = [];
@@ -43,7 +44,9 @@ export function updateIssues(_: unknown, newIssues: Issue[]) {
     RED.events.emit(HomeAssistantEditorEvent.IssuesUpdated);
 
     header ??= addToHeader();
-    header.badge.count = issues.filter((issue) => !issue.hide).length;
+    header.badge.count = issues.filter(
+        (issue) => !issue.hide || issue.notices.length,
+    ).length;
     // The item has its own room in the header, also around a hidden badge
     header.item.hidden = header.badge.count === 0;
 }

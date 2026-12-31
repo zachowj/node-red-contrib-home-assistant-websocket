@@ -1,7 +1,11 @@
 // Works out what the "Update HA Nodes" button will do, without touching RED, so
 // that it can be tested.
 
-import { type FlowNode, upgradeNode } from '@ha-websocket/migrations';
+import {
+    type FlowNode,
+    upgradeNode,
+    upgradeNoticesOf,
+} from '@ha-websocket/migrations';
 
 import { NodeType } from '../const';
 
@@ -24,6 +28,10 @@ export function getConversion(node: FlowNode): Conversion | undefined {
         : (upgraded.type as Conversion);
 }
 
+/** Whether updating a node gives it an upgrade notice. */
+export const getsNotice = (node: FlowNode): boolean =>
+    upgradeNoticesOf(upgradeNode(node).node).length > 0;
+
 export interface UpgradeListEntry {
     id: string;
     label: string;
@@ -31,6 +39,8 @@ export interface UpgradeListEntry {
     /** The flow or subflow the node is on; unset for a config node. */
     flowId?: string;
     conversion?: Conversion;
+    /** Whether it will have an upgrade notice */
+    notice?: boolean;
 }
 
 export interface UpgradeGroup {

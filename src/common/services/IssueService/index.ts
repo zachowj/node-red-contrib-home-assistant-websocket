@@ -2,7 +2,11 @@ import { NodeDef } from 'node-red';
 
 import { NodeType } from '../../../const';
 import { RED } from '../../../globals';
-import { getCurrentVersion } from '../../../helpers/migrate';
+import {
+    getCurrentVersion,
+    upgradeNode,
+    upgradeNoticesOf,
+} from '../../../helpers/migrate';
 import { isConfigNode } from '../../../helpers/node';
 import { HaEvent } from '../../../homeAssistant';
 import HomeAssistant from '../../../homeAssistant/HomeAssistant';
@@ -46,6 +50,7 @@ import zoneIssueCheck, {
 import { HassStateChangedEvent } from '../../../types/home-assistant';
 import { BaseNodeProperties, NodeProperties } from '../../../types/nodes';
 import storageService from '../../services/StorageService';
+import upgradeNotices from '../../services/UpgradeNotices';
 import {
     getHomeAssistant,
     getServerId,
@@ -99,6 +104,8 @@ export interface IssueUpdate {
     nodeId: string;
     messages: string[];
     hide: boolean;
+    /** Upgrade notices, which are dismissed one by one. */
+    notices: { id: string; message: string }[];
 }
 
 type UpdateHandler = (issues: IssueUpdate[]) => void;
@@ -143,6 +150,8 @@ class IssueService {
                 this.#updateHandlers.push(updateHandler);
             }
         }
+
+        upgradeNotices.onChange(() => this.#issuesUpdated());
 
         storageService
             .whenReady()
@@ -237,6 +246,25 @@ class IssueService {
             return !disabled;
         });
         this.#performChecks(changedNodes);
+        this.#updateNotices(event, nodes);
+    }
+
+    // Needs nothing from Home Assistant
+    #updateNotices(event: FlowsStartedEvent, nodes: Set<NodeDef>) {
+        let changed =
+            event.type === DeploymentType.Full && upgradeNotices.clear();
+        for (const id of event.diff?.removed ?? []) {
+            changed = upgradeNotices.setNode(id, []) || changed;
+        }
+        for (const node of nodes) {
+            if (!isHomeAssistantNode(node)) continue;
+            // What the server and the editor upgrade it to
+            const notices = isNodeDisabled(node, this.#tabs[node.z]?.disabled)
+                ? []
+                : upgradeNoticesOf(upgradeNode(node as NodeDef).node);
+            changed = upgradeNotices.setNode(node.id, notices) || changed;
+        }
+        if (changed) this.#issuesUpdated();
     }
 
     #handlePeriodicCheck() {
@@ -254,6 +282,12 @@ class IssueService {
     // Forget hidden issues of nodes that no longer exist
     async #pruneHiddenIssues() {
         await storageService.whenReady();
+
+        const nodeIds = new Set<string>();
+        RED.nodes?.eachNode((node) => {
+            nodeIds.add(node.id);
+        });
+        await upgradeNotices.prune((nodeId) => nodeIds.has(nodeId));
 
         const found = new Set<string>();
         RED.nodes?.eachNode((node) => {
@@ -490,13 +524,30 @@ class IssueService {
     }
 
     #issuesUpdated(): void {
-        const issues = Array.from(this.#issues).map(([nodeId, issues]) => ({
+        const notices = upgradeNotices.list();
+        const nodeIds = new Set([...this.#issues.keys(), ...notices.keys()]);
+        const issues = Array.from(nodeIds, (nodeId) => ({
             nodeId,
-            messages: issues.map((issue) => issue.message),
+            messages: (this.#issues.get(nodeId) ?? []).map(
+                (issue) => issue.message,
+            ),
             hide: this.#hiddenIssues.has(nodeId),
+            notices: (notices.get(nodeId) ?? []).map((id) => ({
+                id,
+                message: RED._(`home-assistant.service.upgrade_notice.${id}`),
+            })),
         }));
 
         this.#updateHandlers.forEach((handler) => handler(issues));
+    }
+
+    public async dismissNotice(nodeId: string, notice: string): Promise<void> {
+        // Upgrading an exposed node gives it a new id
+        const ids = new Set([nodeId]);
+        RED.nodes.eachNode((node) => {
+            if (node.id === nodeId) ids.add(upgradeNode(node).node.id);
+        });
+        await upgradeNotices.dismiss([...ids], notice);
     }
 
     public toggleIssueHiddenStatus(nodeId: string): Promise<void> {

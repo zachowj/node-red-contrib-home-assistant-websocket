@@ -1,6 +1,13 @@
-import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import {
+    isMigrationArray,
+    migrate,
+    Migration,
+    NodeType,
+} from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/trigger-state';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import { itListsBlankEntities, noticesOf } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -375,6 +382,106 @@ describe('Migrations - Trigger State Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual({ ...VERSION_5, version: 6 });
+        expect(migratedSchema).toEqual({
+            ...VERSION_5,
+            version: 7,
+            upgradeNotices: [],
+        });
+    });
+});
+
+describe('Upgrade notices', () => {
+    itListsBlankEntities(NodeType.TriggerState, 6);
+
+    describe('trigger: state Home Assistant State Boolean', () => {
+        const node = (stateType: string, constraint: object) => ({
+            type: NodeType.TriggerState,
+            version: 5,
+            stateType,
+            entities: { entity: ['sensor.a'], substring: [], regex: [] },
+            constraints: [
+                {
+                    targetType: 'this_entity',
+                    propertyType: 'current_state',
+                    propertyValue: 'new_state.state',
+                    comparatorType: 'is',
+                    comparatorValueDatatype: 'str',
+                    comparatorValue: 'on',
+                    ...constraint,
+                },
+            ],
+            customOutputs: [],
+        });
+
+        it.each(['is', 'is_not', 'includes'])(
+            'lists a %s row with that value type',
+            (comparatorType) => {
+                expect(
+                    noticesOf(
+                        node('str', {
+                            comparatorType,
+                            comparatorValueDatatype: 'habool',
+                        }),
+                    ),
+                ).toEqual(['habool-rows']);
+            },
+        );
+
+        it('lists a custom output with that value type', () => {
+            expect(
+                noticesOf({
+                    ...node('str', {}),
+                    customOutputs: [
+                        {
+                            comparatorPropertyType: 'current_state',
+                            comparatorPropertyValue: 'new_state.state',
+                            comparatorType: 'is_not',
+                            comparatorValueDataType: 'habool',
+                        },
+                    ],
+                }),
+            ).toEqual(['habool-rows']);
+        });
+
+        const output = (extra: object) => ({
+            comparatorPropertyType: 'current_state',
+            comparatorPropertyValue: 'new_state.state',
+            comparatorType: 'is',
+            comparatorValueDataType: 'bool',
+            ...extra,
+        });
+
+        it('lists a custom output on a cast state', () => {
+            expect(
+                noticesOf({
+                    ...node('habool', {}),
+                    customOutputs: [output({})],
+                }),
+            ).toEqual(['habool-rows']);
+        });
+
+        it('lists none for a custom output that is always sent', () => {
+            expect(
+                noticesOf({
+                    ...node('str', {}),
+                    customOutputs: [
+                        output({
+                            comparatorPropertyType: 'always',
+                            comparatorValueDataType: 'habool',
+                        }),
+                    ],
+                }),
+            ).toEqual([]);
+        });
+
+        it('lists none without rows or entities', () => {
+            expect(
+                noticesOf({ type: NodeType.TriggerState, version: 5 }),
+            ).toEqual([]);
+        });
+
+        it('lists none for other rows', () => {
+            expect(noticesOf(node('str', {}))).toEqual([]);
+        });
     });
 });

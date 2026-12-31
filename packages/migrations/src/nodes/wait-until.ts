@@ -2,6 +2,7 @@ import { comparisonToCondition } from '../common/conditions/ifStateToConditions'
 import type { Condition } from '../common/conditions/types';
 import { IdSelectorType } from '../common/const';
 import { TypedInputTypes } from '../const';
+import { addNotices, conditionsDiffer } from '../upgradeNotices';
 
 export default [
     {
@@ -143,5 +144,14 @@ export default [
                 valueType: undefined,
             };
         },
+    },
+    {
+        // Upgrade notices
+        version: 5,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 5 },
+                conditionsDiffer(schema.conditions) && 'conditions',
+            ),
     },
 ];

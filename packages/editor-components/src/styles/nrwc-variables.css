@@ -42,6 +42,7 @@
     --nrwc-text-color: var(--red-ui-form-text-color, #555);
     /* Text outside a form field, such as links */
     --nrwc-text-color-primary: var(--red-ui-primary-text-color, #555);
+    --nrwc-link-color: var(--red-ui-text-color-link, #0b7fc4);
     --nrwc-text-color-secondary: var(--red-ui-secondary-text-color, #888);
     --nrwc-text-color-placeholder: var(
         --red-ui-secondary-text-color-focus,

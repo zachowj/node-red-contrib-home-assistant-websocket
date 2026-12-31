@@ -119,6 +119,7 @@ const EventsStateEditor: EditorNodeDef<EventsStateEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.EventsState) },
+        upgradeNotices: { value: [] },
         outputs: { value: 1 },
         exposeAsEntityConfig: {
             value: '',

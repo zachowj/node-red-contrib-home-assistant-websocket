@@ -5,6 +5,10 @@ import type { IssueUpdate } from '../../../../../src/common/services/IssueServic
 
 const storage = vi.hoisted(() => ({
     hidden: [] as string[],
+    notices: {
+        dismissed: {} as Record<string, string[]>,
+        inputs: {} as Record<string, string[]>,
+    },
     ready: true,
     whenReady: (): Promise<void> => Promise.resolve(),
     saveIssues: (ids: string[]): Promise<void> => {
@@ -16,6 +20,11 @@ const storage = vi.hoisted(() => ({
 vi.mock('../../../../../src/common/services/StorageService', () => ({
     default: {
         getIssues: () => storage.hidden,
+        getNotices: () => structuredClone(storage.notices),
+        updateNotices: (update: (n: typeof storage.notices) => void) => {
+            update(storage.notices);
+            return Promise.resolve();
+        },
         saveIssues: (ids: string[]) => storage.saveIssues(ids),
         whenReady: () => storage.whenReady(),
         isReady: () => storage.ready,
@@ -110,6 +119,7 @@ describe('IssueService', () => {
         logError = vi.fn();
         updates = undefined;
         storage.hidden = [];
+        storage.notices = { dismissed: {}, inputs: {} };
         storage.ready = true;
         storage.whenReady = () => Promise.resolve();
         storage.saveIssues = (ids) => {
@@ -453,6 +463,181 @@ describe('IssueService', () => {
             partialDeploy({ changed: ['old'] });
 
             expect(issueIds()).toEqual([]);
+        });
+    });
+
+    describe('upgrade notices', () => {
+        // Before the version that adds the notice
+        const eventsAll = (id: string, extra = {}) => ({
+            id,
+            type: 'server-events',
+            version: 3,
+            z: 'tab1',
+            server: 'srv1',
+            eventType: '',
+            ...extra,
+        });
+        const noticesOf = (id: string) =>
+            updates?.find((u) => u.nodeId === id)?.notices.map((n) => n.id) ??
+            [];
+        const notices = async () =>
+            (await import('../../../../../src/common/services/UpgradeNotices'))
+                .default;
+
+        it('lists the affected nodes of a deploy, and no others', async () => {
+            flows.push(
+                eventsAll('affected'),
+                eventsAll('one-type', { eventType: 'state_changed' }),
+                eventsAll('new', { version: 4, upgradeNotices: [] }),
+                eventsAll('disabled', { d: true }),
+            );
+            await init();
+
+            fullDeploy();
+
+            expect(issueIds()).toEqual(['affected']);
+            expect(updates![0]).toEqual({
+                nodeId: 'affected',
+                messages: [],
+                hide: false,
+                notices: [
+                    {
+                        id: 'client-events',
+                        message:
+                            'home-assistant.service.upgrade_notice.client-events',
+                    },
+                ],
+            });
+        });
+
+        it('keeps a dismissed notice dismissed over a deploy and restart', async () => {
+            flows.push(eventsAll('a'), eventsAll('b'));
+            await init();
+            fullDeploy();
+
+            await issueService.dismissNotice('a', 'client-events');
+            expect(issueIds()).toEqual(['b']);
+
+            fullDeploy();
+            expect(issueIds()).toEqual(['b']);
+
+            updates = undefined;
+            await load();
+            await init();
+            fullDeploy();
+            expect(issueIds()).toEqual(['b']);
+        });
+
+        it("leaves the node's other issues", async () => {
+            flows.push({
+                ...stateNode('a', 'sensor.missing'),
+                version: 5,
+                upgradeNotices: ['conditions'],
+            });
+            await init();
+            fullDeploy();
+
+            await issueService.dismissNotice('a', 'conditions');
+
+            expect(updates![0].messages).toHaveLength(1);
+            expect(updates![0].notices).toEqual([]);
+        });
+
+        it('keeps an old input over a restart, until dismissed, and lists it again when it comes back', async () => {
+            flows.push(eventsAll('a', { eventType: 'x' }));
+            await init();
+            fullDeploy();
+            const record = async () =>
+                (await notices()).recordInput(
+                    { id: 'instance', _alias: 'a' } as any,
+                    'input-action-domain-service',
+                );
+
+            await record();
+            expect(noticesOf('a')).toEqual(['input-action-domain-service']);
+
+            fullDeploy();
+            updates = undefined;
+            await load();
+            await init();
+            fullDeploy();
+            expect(noticesOf('a')).toEqual(['input-action-domain-service']);
+
+            await issueService.dismissNotice(
+                'a',
+                'input-action-domain-service',
+            );
+            expect(noticesOf('a')).toEqual([]);
+
+            await record();
+            expect(noticesOf('a')).toEqual(['input-action-domain-service']);
+        });
+
+        it('saves an input once when it arrives twice at once', async () => {
+            await init();
+            const { default: storageService } =
+                await import('../../../../../src/common/services/StorageService');
+            const update = vi
+                .spyOn(storageService, 'updateNotices')
+                .mockImplementation(async (change) => {
+                    await Promise.resolve();
+                    change(storage.notices);
+                });
+            const service = await notices();
+            const record = () =>
+                service.recordInput(
+                    { id: 'a' } as any,
+                    'input-wait-until-entity',
+                );
+
+            await Promise.all([record(), record()]);
+
+            expect(storage.notices.inputs).toEqual({
+                a: ['input-wait-until-entity'],
+            });
+            update.mockRestore();
+        });
+
+        it('keeps the other old inputs of a node, and dismisses once', async () => {
+            storage.notices.inputs = {
+                a: ['input-wait-until-entity', 'input-wait-until-comparison'],
+            };
+            await init();
+
+            await issueService.dismissNotice('a', 'input-wait-until-entity');
+            await issueService.dismissNotice('b', 'conditions');
+            await issueService.dismissNotice('b', 'conditions');
+
+            expect(storage.notices).toEqual({
+                inputs: { a: ['input-wait-until-comparison'] },
+                dismissed: { b: ['conditions'] },
+            });
+        });
+
+        it('logs when an old input cannot be saved', async () => {
+            const error = new Error('disk full');
+            await init();
+            const { default: storageService } =
+                await import('../../../../../src/common/services/StorageService');
+            const update = vi
+                .spyOn(storageService, 'updateNotices')
+                .mockRejectedValue(error);
+
+            await (
+                await notices()
+            ).recordInput({ id: 'a' } as any, 'input-wait-until-entity');
+
+            expect(logError).toHaveBeenCalledWith(error);
+            update.mockRestore();
+        });
+
+        it('forgets the old inputs of deleted nodes', async () => {
+            storage.notices.inputs = { gone: ['input-wait-until-entity'] };
+            await init();
+
+            fullDeploy();
+
+            await vi.waitFor(() => expect(storage.notices.inputs).toEqual({}));
         });
     });
 });

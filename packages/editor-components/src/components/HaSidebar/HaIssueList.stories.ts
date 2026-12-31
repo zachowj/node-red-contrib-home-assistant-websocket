@@ -5,7 +5,7 @@ import { html } from 'lit';
 import { expect, fn, waitFor } from 'storybook/test';
 
 import { host, shadow, shadowAll } from '../../test-helpers/play.js';
-import { ISSUES, LABELS } from '../../test-helpers/sidebar-samples.js';
+import { ISSUES, LABELS, NOTICE } from '../../test-helpers/sidebar-samples.js';
 import type { IssueListItem } from './HaIssueList.js';
 
 interface Args {
@@ -13,6 +13,7 @@ interface Args {
     onEdit: (detail: { id: string }) => void;
     onFind: (detail: { id: string }) => void;
     onToggle: (detail: { id: string; hide: boolean }) => void;
+    onDismiss: (detail: { id: string; notice: string }) => void;
 }
 
 const names = (canvasElement: HTMLElement) =>
@@ -24,7 +25,7 @@ const meta: Meta<Args> = {
     title: 'Home Assistant/HaIssueList',
     tags: ['autodocs'],
     component: 'ha-ws-issue-list',
-    args: { onEdit: fn(), onFind: fn(), onToggle: fn() },
+    args: { onEdit: fn(), onFind: fn(), onToggle: fn(), onDismiss: fn() },
     render: (args) => html`
         <ha-ws-issue-list
             style="width: 300px"
@@ -33,6 +34,7 @@ const meta: Meta<Args> = {
             @issue-edit=${(e: CustomEvent) => args.onEdit(e.detail)}
             @issue-find=${(e: CustomEvent) => args.onFind(e.detail)}
             @issue-toggle=${(e: CustomEvent) => args.onToggle(e.detail)}
+            @issue-dismiss=${(e: CustomEvent) => args.onDismiss(e.detail)}
         ></ha-ws-issue-list>
     `,
 };
@@ -87,6 +89,20 @@ export const MissingNode: Story = {
         await expect(args.onToggle).toHaveBeenLastCalledWith({
             id: 'action',
             hide: true,
+        });
+    },
+};
+
+export const UpgradeNotices: Story = {
+    args: {
+        items: [NOTICE, { ...ISSUES[1], notices: NOTICE.notices }],
+    },
+    play: async ({ canvasElement, userEvent, args }) => {
+        const el = host(canvasElement, 'ha-ws-issue-list');
+        await userEvent.click(shadow(el, '.notice button'));
+        await expect(args.onDismiss).toHaveBeenLastCalledWith({
+            id: 'events',
+            notice: 'client-events',
         });
     },
 };

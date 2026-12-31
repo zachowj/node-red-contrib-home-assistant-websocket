@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { NodeType } from '../../../src/const';
 import {
     getConversion,
+    getsNotice,
     groupUpgradeNodes,
     UpgradeListEntry,
 } from '../../../src/editor/upgradeList';
@@ -41,6 +42,20 @@ describe('getConversion', () => {
         ['would fail to upgrade', entity('climate')],
     ])('names no conversion for a node that %s', (_, node) => {
         expect(getConversion(node)).toBeUndefined();
+    });
+});
+
+describe('getsNotice', () => {
+    const eventsAll = (eventType: string) => ({
+        id: 'a',
+        type: NodeType.EventsAll,
+        version: 3,
+        eventType,
+    });
+
+    it('marks only a node the upgrade gives a notice', () => {
+        expect(getsNotice(eventsAll(''))).toBe(true);
+        expect(getsNotice(eventsAll('state_changed'))).toBe(false);
     });
 });
 

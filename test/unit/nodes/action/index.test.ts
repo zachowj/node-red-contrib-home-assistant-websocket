@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import upgradeNotices from '../../../../src/common/services/UpgradeNotices';
 import {
     ClientEvent,
     ClientState,
@@ -91,6 +92,36 @@ describe('action node', function () {
             expect.objectContaining({ domain: 'switch', service: 'toggle' }),
         );
     });
+
+    it.each([
+        ['listed', false, { domain: 'light' }, 1],
+        ['listed', false, { service: 'turn_off' }, 1],
+        ['not listed', true, { domain: 'light' }, 0],
+        ['not listed', false, { action: 'light.turn_off' }, 0],
+    ])(
+        'has its removed inputs %s with Block Input Overrides %s and %o',
+        async function (_, blockInputOverrides, payload, calls) {
+            const record = vi
+                .spyOn(upgradeNotices, 'recordInput')
+                .mockResolvedValue();
+            createServer();
+            const node = buildNode(
+                actionNode,
+                fixtureConfig('action', 'action-default', {
+                    server: SERVER_ID,
+                    action: 'switch.toggle',
+                    blockInputOverrides,
+                }),
+            );
+
+            await sendInput(node as any, { payload });
+
+            expect(record.mock.calls).toEqual(
+                Array(calls).fill([node, 'input-action-domain-service']),
+            );
+            record.mockRestore();
+        },
+    );
 
     it('accepts a node saved with a domain and service', async function () {
         const { websocket } = createServer();

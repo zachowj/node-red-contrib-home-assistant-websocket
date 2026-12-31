@@ -41,7 +41,7 @@ vi.mock('../../src/helpers/diagnostics', () => ({
     getEnvironmentData: vi.fn(),
 }));
 vi.mock('../../src/common/services/IssueService', () => ({
-    default: { toggleIssueHiddenStatus: vi.fn() },
+    default: { toggleIssueHiddenStatus: vi.fn(), dismissNotice: vi.fn() },
 }));
 
 type Handler = (...args: any[]) => any;
@@ -409,6 +409,31 @@ describe('editor admin routes', () => {
             const res = await call('GET /homeassistant/diagnostics');
 
             expect(res.send).toHaveBeenCalledWith('env report');
+        });
+    });
+
+    describe('upgrade notices', () => {
+        const route = 'POST /homeassistant/issues/notices/dismiss';
+        const body = { node: 'node-1', notice: 'conditions' };
+
+        it('dismisses the notice', async () => {
+            const res = await call(route, { body });
+
+            expect(issueService.dismissNotice).toHaveBeenCalledWith(
+                'node-1',
+                'conditions',
+            );
+            expect(res.json).toHaveBeenCalledWith({});
+        });
+
+        it('logs and answers 500 when saving fails', async () => {
+            const error = new Error('disk full');
+            vi.mocked(issueService.dismissNotice).mockRejectedValue(error);
+
+            const res = await call(route, { body });
+
+            expect(logError).toHaveBeenCalledWith(error);
+            expect(res.status).toHaveBeenCalledWith(500);
         });
     });
 

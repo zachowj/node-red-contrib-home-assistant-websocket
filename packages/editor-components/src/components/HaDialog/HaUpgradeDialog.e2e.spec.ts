@@ -64,6 +64,21 @@ describe('ha-ws-upgrade-dialog', () => {
         ]);
     });
 
+    it('marks only the nodes that have a notice', async () => {
+        const [first, ...rest] = upgradeGroups();
+        const [marked, ...others] = first.nodes;
+        const { root } = await mount([
+            {
+                ...first,
+                nodes: [{ ...marked, notice: 'may differ' }, ...others],
+            },
+            ...rest,
+        ]);
+        expect([...root.querySelectorAll('.notice')].map(textOf)).toEqual([
+            'may differ',
+        ]);
+    });
+
     it('shows no texts until it has its labels', async () => {
         const { el, root, button } = await mount();
         el.labels = undefined;

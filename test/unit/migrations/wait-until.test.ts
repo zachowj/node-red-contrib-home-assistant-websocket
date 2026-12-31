@@ -1,6 +1,13 @@
-import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import {
+    isMigrationArray,
+    migrate,
+    Migration,
+    NodeType,
+} from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/wait-until';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import { itListsConditionDifferences } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -303,6 +310,14 @@ describe('Migrations - Wait Until Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_4);
+        expect(migratedSchema).toEqual({
+            ...VERSION_4,
+            version: 5,
+            upgradeNotices: [],
+        });
     });
+});
+
+describe('Upgrade notices', () => {
+    itListsConditionDifferences(NodeType.WaitUntil, 4);
 });

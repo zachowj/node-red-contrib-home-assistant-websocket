@@ -8,6 +8,7 @@ import { homeAssistantConnections } from '../../../../../src/homeAssistant';
 vi.mock('../../../../../src/common/services/StorageService', () => ({
     default: {
         getIssues: () => [],
+        getNotices: () => ({ dismissed: {}, inputs: {} }),
         saveIssues: () => Promise.resolve(),
         whenReady: () => Promise.resolve(),
         isReady: () => true,

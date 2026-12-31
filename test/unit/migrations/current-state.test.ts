@@ -1,6 +1,16 @@
-import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import {
+    isMigrationArray,
+    migrate,
+    Migration,
+    NodeType,
+} from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/current-state';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import {
+    itListsConditionDifferences,
+    noticesOf,
+} from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -326,6 +336,40 @@ describe('Migrations - Current State Node', function () {
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
 
-        expect(migratedSchema).toEqual(VERSION_4);
+        expect(migratedSchema).toEqual({
+            ...VERSION_4,
+            version: 5,
+            upgradeNotices: [],
+        });
+    });
+});
+
+describe('Upgrade notices', () => {
+    itListsConditionDifferences(NodeType.CurrentState, 4);
+
+    it('lists a check saved as If State', () => {
+        expect(
+            noticesOf({
+                type: NodeType.CurrentState,
+                version: 3,
+                halt_if: 'b',
+                halt_if_type: 'str',
+                halt_if_compare: 'gt',
+                state_type: 'str',
+            }),
+        ).toEqual(['conditions']);
+    });
+
+    it('lists none for State Type without a check', () => {
+        expect(
+            noticesOf({
+                type: NodeType.CurrentState,
+                version: 3,
+                halt_if: '',
+                halt_if_type: 'str',
+                halt_if_compare: 'is',
+                state_type: 'num',
+            }),
+        ).toEqual([]);
     });
 });
