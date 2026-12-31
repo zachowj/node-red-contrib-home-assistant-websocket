@@ -23,7 +23,7 @@ The type of entity id matching to use. `==` will do an exact match, `regex` will
 - Values: ISO Formattted Date
 - Default: 24 hours prior
 
-Date to start fetching history from. Will override the configuration if passed in. If `relativetime` is used this will be ignored.
+Date to start fetching history from. Will override the configuration if passed in. A date in `msg.payload` is used even with **Use Relative Time** on, unless `msg.payload.relativeTime` is sent too.
 
 **Also See:**
 
@@ -35,7 +35,7 @@ Date to start fetching history from. Will override the configuration if passed i
 - Values: ISO Formattted Date
 - Default: 24 hours from start date
 
-The end date to fetch history too. Will override the configuration if passed in. If `relativetime` is used this will be ignored.
+The end date to fetch history too. Will override the configuration if passed in. A date in `msg.payload` is used even with **Use Relative Time** on, unless `msg.payload.relativeTime` is sent too.
 
 **Also See:**
 
@@ -45,7 +45,7 @@ The end date to fetch history too. Will override the configuration if passed in.
 
 - Type: `boolean`
 
-A switch to use relative time or not. If on, the `startdate` and `enddate` will be ignored and the `relativetime` will be used instead.
+A switch to use relative time or not. If on, the configured `startdate` and `enddate` are ignored and the `relativetime` is used instead. A `msg.payload.startDate` or `msg.payload.endDate` replaces the relative time, and if only one is sent, the other date is the configured one.
 
 ### In the Last
 

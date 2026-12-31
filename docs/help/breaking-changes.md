@@ -4,6 +4,8 @@
 
 (Upcoming release)
 
+This page covers upgrades from 0.80 or newer. If you're on an older version, also read the [0.80.0 changelog](https://github.com/zachowj/node-red-contrib-home-assistant-websocket/blob/main/CHANGELOG.md#0800-2025-11-11) and the entries before it.
+
 ### Finding affected nodes
 
 The **Issues** section of the Home Assistant sidebar lists an **upgrade notice** for each node that may behave differently after the upgrade, and the **Update HA Nodes** dialog marks those nodes before you update them. A node that receives an old message input, such as `msg.payload.service`, is listed too, once it arrives.
@@ -35,6 +37,57 @@ With [Block Input Overrides](/node/action.md#block-input-overrides) on, `msg.pay
 
 ### May behave differently
 
+#### Saved state needs a persistent context store
+
+Since 0.84.0, which nodes are enabled, the last values of entities and hidden issues are kept in Node-RED's [context storage](/getting-started.md#context-storage) instead of the package's own file. Node-RED's default store only keeps them in memory. Without a persistent store:
+
+- An upgraded node gets the values from the old file again on every restart, so later changes are lost. A node you have turned off with its switch since upgrading is on again, for example.
+- A new install starts empty after a restart.
+
+A persistent store that isn't the default is picked up by itself when it is the only `localfilesystem` store and the default keeps data in memory only.
+
+The Home Assistant community app doesn't set up a persistent store, so [add one yourself](/getting-started.md#context-storage).
+
+#### State Type no longer casts the state in messages
+
+Since 0.83.0, State Type doesn't change the state in `msg.data`, `entity` or `prevEntity`: it stays text, as Home Assistant sends it. To get a number or a boolean, cast the entity state in **Output Properties**.
+
+#### _action_ `msg.payload.target`
+
+Each target type in the message, such as `entity_id` or `area_id`, now replaces the one set in the node. Before, the two lists were merged by position, so some of the node's targets could stay. An empty list now clears that target type. Types the message doesn't name keep the node's targets.
+
+#### _action_ queued calls
+
+With the queue set to all calls, the calls made while disconnected are now sent oldest first. Before, the newest was sent first.
+
+#### _events: all_ client events
+
+A node that listens to all events, or to client events, now also outputs `connecting`, `connected`, `disconnected` and `error`. `connecting` repeats while Home Assistant is unreachable. Check the `event_type` if the flow after it expects only other events. See [Client Events](/node/events-all.md#client-events).
+
+#### `is` and `is not` with a number
+
+Since 0.80.2, a value of type number is compared as a number, so `30` matches the state `"30"`. Before, it never matched.
+
+#### Rejected entity updates
+
+Since 0.84.0, when Home Assistant rejects an update from a node such as _sensor_ or _binary sensor_, the node reports an error, which a Catch node gets, instead of only logging it. The rejected value isn't sent again.
+
+#### _update config_ settings that don't fit the entity type
+
+Since 0.89.0, sending a setting that doesn't fit the entity type, such as a number limit to a sensor, gives an [error](/node/update-config.md#inputs) and nothing is updated. Before, the setting was ignored.
+
+#### _poll state_ intervals under a second
+
+A node with an update interval under one second now polls once a second, and logs a warning.
+
+#### _get history_ dates from a message
+
+With **Use Relative Time** on, a `msg.payload.startDate` or `endDate` is now used, and the relative time isn't. If only one of them is sent, the other date comes from the node. Before, both were ignored.
+
+#### `$areaEntities()` in JSONata
+
+An entity with its own area is no longer also listed in its device's area.
+
 #### _sensor_ and _binary sensor_ set while offline
 
 A set while Home Assistant is disconnected, or while the custom integration isn't loaded or installed, no longer gives an error, so a Catch node no longer gets one. The value is saved, and is sent later only with **Resend** on. See Set while offline for [sensor](/node/sensor.md#set-while-offline) and [binary sensor](/node/binary-sensor.md#set-while-offline).
@@ -60,6 +113,10 @@ When a message has both `payload.entityId` and `payload.entity_id`, `payload.ent
 The **property**, **comparator** and **value** are replaced by [conditions](/node/wait-until.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/wait-until.md#conditions).
 
 For the old message inputs, see [_wait until_ old message inputs](#wait-until-old-message-inputs).
+
+#### _get entities_ label rules
+
+A rule with `is not` or `does not include` now matches only when none of the entity's labels, its device's or its area's match, so it also finds entities without labels. Before, one other label was enough.
 
 #### _get entities_ state rules
 
