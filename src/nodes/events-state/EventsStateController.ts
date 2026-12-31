@@ -24,8 +24,9 @@ interface EventsStateNodeConstructor extends ExposedOutputControllerConstructor<
 // An entity's For timer. An entity without one is waiting for its conditions to
 // pass
 interface EntityTimer {
-    // `sent` stops another timer from starting until the conditions fail
-    phase: 'waiting' | 'sent';
+    // `ending` is building the timer's message. `sent` stops another timer from
+    // starting until the conditions fail
+    phase: 'waiting' | 'ending' | 'sent';
     // The event that started the timer, which the message is built from
     startEvent: DeepReadonly<HassStateChangedEvent>;
     // The entity as of its latest event that wasn't ignored
@@ -47,6 +48,9 @@ export default class EventsStateController extends ExposedOutputController<
     // order, so an older event can never undo the timer of a newer one.
     #entityQueue = new KeyedSerialQueue();
     #timers = new Map<string, EntityTimer>();
+    // What started before the node was last disabled sends and starts nothing,
+    // even if the node is enabled again by the time it finishes
+    #timesDisabled = 0;
 
     constructor(props: EventsStateNodeConstructor) {
         super(props);
@@ -103,8 +107,10 @@ export default class EventsStateController extends ExposedOutputController<
             return;
         }
 
+        const timesDisabled = this.#timesDisabled;
+
         return this.#entityQueue.enqueue(evt.entity_id, () =>
-            this.#handleStateChanged(evt, runAll),
+            this.#handleStateChanged(evt, runAll, timesDisabled),
         );
     }
 
@@ -130,6 +136,7 @@ export default class EventsStateController extends ExposedOutputController<
     async #handleStateChanged(
         evt: DeepReadonly<HassStateChangedEvent>,
         runAll: boolean,
+        timesDisabled: number,
     ) {
         const entityId = evt.entity_id;
         const { old_state: oldEntity, new_state: newEntity } = evt.event;
@@ -162,6 +169,7 @@ export default class EventsStateController extends ExposedOutputController<
                 ? current.startEvent.event.old_state
                 : oldEntity,
         );
+        if (timesDisabled !== this.#timesDisabled) return;
 
         if (timer === 0) {
             if (!passed) {
@@ -249,12 +257,13 @@ export default class EventsStateController extends ExposedOutputController<
                 ));
             if (!isCurrent()) return;
 
+            timer.phase = 'ending';
+            await this.output(timer.startEvent, passed);
             if (passed) {
                 timer.phase = 'sent';
             } else {
                 this.#timers.delete(entityId);
             }
-            await this.output(timer.startEvent, passed);
         } catch (e) {
             // Let the next passing change start again
             this.#timers.delete(entityId);
@@ -267,16 +276,31 @@ export default class EventsStateController extends ExposedOutputController<
         this.#timers.delete(entityId);
     }
 
-    protected onClose() {
+    #clearAllTimers() {
         for (const entityId of this.#timers.keys()) {
             this.#clearTimer(entityId);
         }
+    }
+
+    protected onDisabled() {
+        this.#timesDisabled++;
+        const wasWaiting = [...this.#timers.values()].some(
+            (timer) => timer.phase !== 'sent',
+        );
+        this.#clearAllTimers();
+        // Drops the waiting status for the connection or a standing problem
+        if (wasWaiting) this.status.set(undefined, { isIdle: true });
+    }
+
+    protected onClose() {
+        this.#clearAllTimers();
     }
 
     async output(
         eventMessage: DeepReadonly<HassStateChangedEvent>,
         condition: boolean,
     ) {
+        const timesDisabled = this.#timesDisabled;
         const config = this.node.config;
         const message: NodeMessage = {};
         await this.setCustomOutputs(config.outputProperties, message, {
@@ -285,6 +309,7 @@ export default class EventsStateController extends ExposedOutputController<
             prevEntity: eventMessage.event.old_state,
             triggerId: eventMessage.entity_id,
         });
+        if (timesDisabled !== this.#timesDisabled) return;
 
         const statusMessage = `${eventMessage.event.new_state?.state}`;
 

@@ -33,6 +33,7 @@ export interface ExposedNodeOptions {
 export default class ExposedNode {
     readonly #entityConfigNode?: EntityConfigNode;
     readonly #node: BaseNode;
+    readonly #disabledListeners: (() => void)[] = [];
 
     /** Listens to Home Assistant */
     readonly clientEvents: ClientEvents;
@@ -76,9 +77,12 @@ export default class ExposedNode {
                 emitter: this.#entityConfigNode ?? node,
             });
             stateEvents.setStatus(this.status);
-            stateEvents.addListener(HaEvent.StateChanged, () =>
-                this.status.refresh(),
-            );
+            stateEvents.addListener(HaEvent.StateChanged, () => {
+                if (!this.isEnabled) {
+                    this.#disabledListeners.forEach((listener) => listener());
+                }
+                this.status.refresh();
+            });
             if (this.#entityConfigNode) {
                 stateEvents.addListener(
                     HaEvent.AutomationTriggered,
@@ -94,6 +98,11 @@ export default class ExposedNode {
 
     get isEnabled(): boolean {
         return this.state?.isEnabled() ?? true;
+    }
+
+    /** Calls `listener` when the node is disabled, maybe more than once */
+    addDisabledListener(listener: () => void): void {
+        this.#disabledListeners.push(listener);
     }
 
     /** Enables or disables the node, and updates its switch if it's exposed */

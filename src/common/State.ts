@@ -68,10 +68,11 @@ export default class State {
     async setEnabled(state: boolean) {
         if (!this.#loaded) await this.ready;
         this.#enabled = state;
+        // Before the save, so that the node reacts the moment it's switched
+        this.#emitChange();
         await storageService
             .saveNodeData(this.#node.id, 'isEnabled', state)
             .catch(this.#node.error);
-        this.#emitChange();
     }
 
     async setLastPayload(payload: LastPayloadData) {

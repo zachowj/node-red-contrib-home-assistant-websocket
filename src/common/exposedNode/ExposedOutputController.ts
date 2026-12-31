@@ -21,9 +21,13 @@ export default class ExposedOutputController<
     constructor(props: ExposedOutputControllerConstructor<T>) {
         super({ ...props, status: props.exposedNode.status });
         this.#exposedNode = props.exposedNode;
+        this.#exposedNode.addDisabledListener(() => this.onDisabled());
     }
 
     protected get isEnabled(): boolean {
         return this.#exposedNode.isEnabled;
     }
+
+    /** Cancels what the node has pending, when it's disabled */
+    protected onDisabled(): void {}
 }
