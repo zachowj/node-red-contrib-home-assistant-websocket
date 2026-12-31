@@ -293,6 +293,29 @@ describe('Migrations - Current State Node', function () {
             },
         );
 
+        it.each(['is', 'is_not', 'includes', 'does_not_include'])(
+            'should keep the For of the %s operator',
+            function (compare) {
+                expect(
+                    upgrade({ halt_if_compare: compare, for: '5' }),
+                ).toMatchObject({ for: '5' });
+            },
+        );
+
+        it.each(['lt', 'gt', 'cont', 'starts_with', 'jsonata'])(
+            'should clear the For that the %s operator ignored',
+            function (compare) {
+                expect(
+                    upgrade({
+                        halt_if: 'x',
+                        halt_if_compare: compare,
+                        for: 'wait',
+                        forType: 'flow',
+                    }),
+                ).toMatchObject({ for: '0', forType: 'num' });
+            },
+        );
+
         it('should leave the For properties alone', function () {
             expect(
                 upgrade({ for: '5', forType: 'msg', forUnits: 'hours' }),

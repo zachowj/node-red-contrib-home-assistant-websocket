@@ -92,9 +92,18 @@ export default [
         // The If State check becomes a condition tree
         version: 4,
         up: (schema: any) => {
+            // 0.89.x used For with these operators only, and hid it, keeping
+            // its value, with the others
+            const usedFor = [
+                'is',
+                'is_not',
+                'includes',
+                'does_not_include',
+            ].includes(schema.halt_if_compare);
             const newSchema = {
                 ...schema,
                 version: 4,
+                ...(!usedFor && { for: '0', forType: 'num' }),
                 conditions: ifStateToConditions({
                     value: schema.halt_if,
                     valueType: schema.halt_if_type,
