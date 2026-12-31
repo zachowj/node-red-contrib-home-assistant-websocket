@@ -414,7 +414,9 @@
       "lookingForHelp": "需要協助嗎？",
       "documentation": "說明文件",
       "discussions": "GitHub Discussions",
-      "discord": "加入 Discord"
+      "discord": "加入 Discord",
+      "improveTranslation": "協助改善此翻譯",
+      "translateInto": "協助翻譯成__language__"
     },
     "actionConvert": {
       "assigns": "資料中的表達式指派了變數，其他值可能會讀取它。",
@@ -437,7 +439,8 @@
       "noTriggers": "沒有觸發器",
       "unknown": "未知",
       "failedToFetchTriggers": "無法取得觸發器。",
-      "chooseDevice": "選擇裝置"
+      "chooseDevice": "選擇裝置",
+      "failedToFetchCapabilities": "無法取得裝置的功能。"
     },
     "webhookId": {
       "copy": "複製 Webhook URL",
@@ -488,7 +491,9 @@
       "invalid_context_store": "無效的上下文儲存區",
       "invalid_event": "無效的事件",
       "save_hidden_issue": "無法儲存已隱藏的問題",
-      "storage_migration": "無法確認儲存區遷移"
+      "storage_migration": "無法確認儲存區遷移",
+      "invalid_hidden_issue": "無效的已隱藏問題",
+      "dismiss_notice": "無法關閉升級通知"
     },
     "common": {
       "attribute_key": "屬性鍵",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "找不到裝置 __device_id__",
-        "entity_id_target_data": "對所選動作，實體 ID「__entity_id__」應放在資料中，而非目標中。如果該動作只接受單一實體，呼叫將會失敗。",
+        "entity_id_target_data": "對所選動作，實體 ID「__entity_id__」應放在資料中，而非目標中。在 2.0 之前，節點會替你將單一實體移到資料中。清單會保留在目標中，如果該動作只接受單一實體，呼叫將會失敗。",
         "entity_not_found": "找不到實體 __entity_id__",
         "invalid_action": "找不到動作 __action__",
         "no_response": "伺服器沒有回應",
@@ -553,7 +558,26 @@
         "target_label_not_found": "找不到目標標籤 __label_id__",
         "tooltip_description": "有問題的 Home Assistant 節點",
         "unexpected": "非預期的錯誤（__status__）__message__",
-        "zone_not_found": "找不到區域 __zone_id__"
+        "zone_not_found": "找不到區域 __zone_id__",
+        "failed_to_hide": "無法隱藏節點 __node_id__ 上的問題",
+        "failed_to_show_issue": "無法顯示節點 __node_id__ 上的問題",
+        "issue_hidden": "已隱藏節點 __node_id__ 上的問題",
+        "issue_shown": "已重新顯示節點 __node_id__ 上的問題",
+        "outdated_locked": "鎖定流程上的過時節點。請解除鎖定該流程，然後使用「更新 HA 節點」。"
+      },
+      "upgrade_notice": {
+        "blank-entity": "此節點的行為可能有所不同：空白的實體項目以前會符合所有實體，現在不符合任何實體。",
+        "client-events": "此節點的行為可能有所不同：現在也會傳送 connecting、connected、disconnected 和 error 事件。",
+        "conditions": "此節點的行為可能有所不同：升級後，部分條件的比較方式已改變。",
+        "habool-rows": "此節點的行為可能有所不同：使用 Home Assistant State Boolean 類型的列，比較方式已改變。",
+        "input-action-domain-service": "收到不再支援的 msg.payload.domain 或 msg.payload.service。請改為傳送 msg.payload.action，例如 \"light.turn_on\"。",
+        "input-wait-until-comparison": "收到將於 2.0 移除的 msg.payload.property、comparator、value 或 valueType。請改為傳送 msg.payload.conditions。",
+        "input-wait-until-entity": "收到將於 2.0 移除的 msg.payload.entityId、entity_id 或 entityIdFilterType。請改為傳送 msg.payload.entities。",
+        "pre1-for": "此節點的「持續時間」仍沿用 1.0 之前的計時方式。若要使用新的計時方式，請關閉「使用 1.0 之前的持續時間」。",
+        "state-rules": "此節點的行為可能有所不同：升級後，部分搜尋規則的比較方式已改變。",
+        "dismiss": "關閉升級通知",
+        "failed_to_dismiss": "無法關閉升級通知",
+        "read_more": "重大變更"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "節點結構描述已更新。",
         "shared_entity": "這些節點是在子流程內轉換的。Home Assistant 會為每個節點建立新實體，由子流程的所有實例共用：",
         "title": "更新 Home Assistant 節點",
-        "warning": "建議在更新所有 Home Assistant 節點之前先備份流程。"
+        "warning": "建議在更新所有 Home Assistant 節點之前先備份流程。",
+        "locked_flows": "位於鎖定的流程上。解除鎖定流程後才能更新其中的節點。",
+        "may_differ": "行為可能有所不同"
       },
       "no_data": "尚無來自 Home Assistant 的資料：請部署伺服器設定或檢查連線",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "已呼叫 __domain__.__service__",
       "queued": "佇列中：__count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "此動作將 entity_id 視為欄位而非目標，因此已放在資料中傳送。請改在動作欄位或資料中設定 entity_id：節點將於 2.0 停止移動它。"
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "先前狀態未知",
       "ignore_state_change_event_when": "在下列情況忽略狀態變更事件：",
       "output_on_connect": "連線時輸出",
-      "output_only_on_state_change": "目前狀態等於先前狀態"
+      "output_only_on_state_change": "目前狀態等於先前狀態",
+      "pre1_for": "使用 1.0 之前的持續時間",
+      "pre1_for_help": "只有狀態改變才會啟動或取消計時器。將於 2.0 移除；一旦關閉，即無法再次開啟。"
     },
     "node": {
       "name": "事件：狀態",
@@ -1164,7 +1195,8 @@
       "sunday": "星期日",
       "thursday": "星期四",
       "tuesday": "星期二",
-      "wednesday": "星期三"
+      "wednesday": "星期三",
+      "ignore_unknown_unavailable": "忽略未知與無法使用"
     },
     "node": {
       "name": "時間"
@@ -1175,7 +1207,8 @@
       "invalid_property": "無效的屬性",
       "next_at": "下次：__nextTime__",
       "sent": "已傳送",
-      "sent_and_next": "傳送於 __sentTime__ 下次 __nextTime__"
+      "sent_and_next": "傳送於 __sentTime__ 下次 __nextTime__",
+      "unknown": "未知"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "阻擋",
         "always": "一律傳送"
       }
+    },
+    "copy": {
+      "button": "建立 Events: state 副本",
+      "heading": "Events: state 副本",
+      "copy": "複製到剪貼簿",
+      "copied": "已複製到剪貼簿",
+      "copy_failed": "無法複製。請選取文字並自行複製。",
+      "note": {
+        "import": "複製此內容，然後從 Node-RED 選單匯入。此節點保持原狀。",
+        "wires": "連線不會被複製。",
+        "customOutputs": "自訂輸出不會被複製。",
+        "input": "Events: state 沒有輸入，因此不接收啟用、停用或測試訊息。",
+        "debug": "Events: state 沒有偵錯選項。",
+        "failedComparators": "失敗輸出的訊息中沒有 failedComparators。",
+        "missingProperty": "針對不存在屬性的「is not」或「not in」條件，現在會判定為失敗。",
+        "eventData": "msg.data 維持原有結構，但不含 origin、time_fired 和 context。",
+        "constraint": "條件 __row__ 未複製：Events: state 無法檢測它。",
+        "missingEntity": "如果條件讀取的實體不存在，訊息會送往失敗輸出，而不是引發錯誤。",
+        "removedEntity": "現在移除受監看的實體會傳送一則訊息。",
+        "lookedUp": "條件 __row__ 與查詢到的值比較：請檢查，因為文字和數字的比較結果現在可能不同。"
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "找不到實體（__entityId__）",
       "no_entities_provided": "必須至少提供一個實體",
-      "invalid_timeout": "無效的逾時值：__timeout__"
+      "invalid_timeout": "無效的逾時值：__timeout__",
+      "comparison_removed": "不再支援 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。請改用 msg.payload.conditions。",
+      "invalid_conditions": "__path__ 的值無效"
     },
     "label": {
       "check_current_state": "同時比對目前狀態"
@@ -1235,6 +1291,10 @@
       "timed_out": "已逾時",
       "true": "true",
       "waiting": "等待中"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType 已棄用，將於 2.0 移除。請改用 msg.payload.conditions。",
+      "entity_id_deprecated": "msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType 已棄用，將於 2.0 移除。請改用 msg.payload.entities，例如 \"light.kitchen\"。"
     }
   },
   "ha-webhook": {
