@@ -1,0 +1,58 @@
+# The package and the custom integration release separately, so each new one has
+# to work with the other's released version.
+name: Check wire protocol
+
+on:
+  pull_request:
+    paths:
+      - src/common/integration/**
+      - src/homeAssistant/**
+      - scripts/check-wire/**
+      - .github/workflows/check-wire.yml
+  schedule:
+    - cron: "41 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-wire:
+    runs-on: ubuntu-latest
+    # A run takes about 2 minutes plus the image pull
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: this package, released integration
+            package: .
+            integration: release
+          - name: released package, integration main
+            package: latest
+            integration: main
+          - name: this package, integration main
+            package: .
+            integration: main
+    name: ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Use current LTS Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - name: pnpm install
+        run: pnpm install --frozen-lockfile
+      - name: pnpm check:wire
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ matrix.package }}
+          INTEGRATION: ${{ matrix.integration }}
+        run: |
+          if [ "$INTEGRATION" = release ]; then
+              INTEGRATION=$(gh release view --repo zachowj/hass-node-red --json tagName --jq .tagName)
+          fi
+          pnpm check:wire --package "$PACKAGE" --integration-ref "$INTEGRATION"
