@@ -1,11 +1,17 @@
+import { EventEmitter } from 'node:events';
 import { createRequire } from 'node:module';
 
+import { Node } from 'node-red';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { fieldSupported } from '../../../../packages/editor-components/src/utils/field-schema';
 import { stateSuggestions } from '../../../../packages/editor-components/src/utils/suggestions';
 import ClientEvents from '../../../../src/common/events/ClientEvents';
+import {
+    INTEGRATION_LOADED,
+    INTEGRATION_UNLOADED,
+} from '../../../../src/const';
 import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import Websocket from '../../../../src/homeAssistant/Websocket';
@@ -16,7 +22,12 @@ describe('Comms entities', () => {
     const publish = vi.fn();
     let ws: ReturnType<typeof mock<Websocket>>;
     let ha: ReturnType<typeof mock<HomeAssistant>>;
-    const comms = () => new Comms('srv', ha, mock<ClientEvents>());
+    // Without what it publishes as it starts
+    const comms = () => {
+        const instance = new Comms('srv', ha, mock<ClientEvents>());
+        publish.mockClear();
+        return instance;
+    };
     const state = (entityId: string, attributes: Record<string, unknown>) => ({
         entity_id: entityId,
         state: 'on',
@@ -488,5 +499,91 @@ describe('Comms entities', () => {
                 stateSuggestions({ attribute: 'hvac_mode' }, ['x.s'], sent),
             ).toEqual(['cool']);
         });
+    });
+});
+
+describe('Comms connection', () => {
+    const publish = vi.fn();
+    let websocket: Websocket;
+
+    const latest = () =>
+        publish.mock.calls.findLast(
+            ([topic]) => topic === 'homeassistant/connection/srv',
+        );
+    const running = () =>
+        websocket.onClientConfigUpdate({
+            components: [],
+            state: 'RUNNING',
+        } as any);
+
+    beforeEach(() => {
+        publish.mockReset();
+        setRED({ comms: { publish } } as any);
+        const eventBus = new EventEmitter();
+        websocket = new Websocket({} as any, eventBus);
+        const ha = new HomeAssistant({
+            websocketAPI: websocket,
+            httpAPI: mock(),
+            eventBus,
+        });
+        const clientEvents = new ClientEvents({
+            node: mock<Node>(),
+            emitter: eventBus,
+        });
+        // eslint-disable-next-line no-new
+        new Comms('srv', ha, clientEvents);
+    });
+
+    const open = (haVersion = '2026.4.1') => {
+        websocket.client = { haVersion } as any;
+        websocket.onClientOpen();
+    };
+
+    it('publishes a retained disconnected state before connecting', () => {
+        expect(latest()).toEqual([
+            'homeassistant/connection/srv',
+            { state: 'disconnected' },
+            true,
+        ]);
+    });
+
+    it('publishes each state the connection goes through', async () => {
+        open();
+        expect(latest()?.[1]).toMatchObject({ state: 'starting' });
+
+        await running();
+        expect(latest()?.[1]).toMatchObject({ state: 'connected' });
+
+        websocket.resetClient();
+        expect(latest()?.[1]).toMatchObject({ state: 'disconnected' });
+    });
+
+    it('publishes the Home Assistant and integration versions', () => {
+        open();
+        expect(latest()?.[1]).toEqual({
+            state: 'starting',
+            haVersion: '2026.4.1',
+        });
+
+        websocket.createIntegrationEvent(INTEGRATION_LOADED, '5.1.0');
+        expect(latest()?.[1]).toEqual({
+            state: 'starting',
+            haVersion: '2026.4.1',
+            integrationVersion: '5.1.0',
+        });
+
+        websocket.createIntegrationEvent(INTEGRATION_UNLOADED);
+        expect(latest()?.[1]).toEqual({
+            state: 'starting',
+            haVersion: '2026.4.1',
+        });
+    });
+
+    it('publishes the new Home Assistant version after a reconnect', () => {
+        open();
+        websocket.resetClient();
+        open('2026.5.0');
+
+        expect(latest()?.[1]).toMatchObject({ haVersion: '2026.5.0' });
     });
 });

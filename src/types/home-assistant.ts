@@ -50,6 +50,16 @@ export type SlimHassDevice = Pick<
 
 export type HassDevices = HassDevice[];
 
+/** What `homeassistant/connection/<serverId>` says about one server */
+export type ServerConnection = {
+    /** `starting` while connected to a Home Assistant that isn't running yet */
+    state: 'connected' | 'starting' | 'disconnected';
+    /** The last one seen, so it stays through a disconnect */
+    haVersion?: string;
+    /** Absent when the integration isn't loaded, or isn't known to be */
+    integrationVersion?: string;
+};
+
 export type HassTag = {
     id: string;
     last_scanned: string;
