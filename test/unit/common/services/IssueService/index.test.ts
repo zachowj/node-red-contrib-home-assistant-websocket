@@ -251,6 +251,15 @@ describe('IssueService', () => {
         });
     });
 
+    it('raises nothing for a reference while the states are not loaded', async () => {
+        websocket.isStatesLoaded = false;
+        flows.push(stateNode('a', 'sensor.missing'));
+        await init();
+        fullDeploy();
+
+        expect(updates ?? []).toEqual([]);
+    });
+
     describe('state changed listener', () => {
         it('clears the issue once the entity exists and stops listening', async () => {
             flows.push(stateNode('a', 'sensor.new'));
@@ -351,7 +360,36 @@ describe('IssueService', () => {
             appear: entityAppears,
         });
 
+        const conditions = (entity: string) => ({
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'entity',
+                    entity,
+                    property: 'state',
+                    operator: 'is',
+                },
+            ],
+        });
+        const conditionRow = (
+            type: string,
+            config: Record<string, unknown>,
+        ) => ({
+            ...entityRow(type, { ...config, conditions: conditions('x.y') }),
+            name: `condition entity of ${type}`,
+            // the node's own entity, so only the condition's is missing
+            given: ['entity:light.a'],
+        });
+
         it.each([
+            conditionRow('api-current-state', { entity_id: 'light.a' }),
+            conditionRow('poll-state', { entityId: 'light.a' }),
+            conditionRow('server-state-changed', {
+                entities: { entity: ['light.a'] },
+            }),
+            conditionRow('ha-wait-until', {
+                entities: { entity: ['light.a'] },
+            }),
             entityRow('api-current-state', { entity_id: 'x.y' }),
             entityRow('poll-state', { entityId: 'x.y' }),
             entityRow('ha-time', { entityId: 'x.y' }),
@@ -449,7 +487,8 @@ describe('IssueService', () => {
             },
         ])(
             'raises the issue of a missing $name and clears it when it appears',
-            ({ config, issue, appear }) => {
+            ({ config, issue, appear, ...row }) => {
+                if ('given' in row) row.given.forEach((t) => has.add(t));
                 flows.push(config);
                 fullDeploy();
                 expect(messages()).toEqual([issue]);
@@ -498,6 +537,35 @@ describe('IssueService', () => {
 
             expect(updates).toEqual([]);
         });
+
+        it('reports an entity of both the node and a condition once', () => {
+            flows.push(
+                node('api-current-state', {
+                    entity_id: 'x.y',
+                    conditions: conditions('x.y'),
+                }),
+            );
+            fullDeploy();
+
+            expect(messages()).toHaveLength(1);
+        });
+
+        // eslint-disable-next-line no-template-curly-in-string
+        it.each(['{{payload}}', '${ENTITY}', ''])(
+            'raises nothing for a condition on "%s"',
+            (entity) => {
+                has.add('entity:light.a');
+                flows.push(
+                    node('api-current-state', {
+                        entity_id: 'light.a',
+                        conditions: conditions(entity),
+                    }),
+                );
+                fullDeploy();
+
+                expect(updates).toEqual([]);
+            },
+        );
 
         it('reports a thing named twice once', () => {
             flows.push(action({ entityId: ['x.y', 'x.y'] }));

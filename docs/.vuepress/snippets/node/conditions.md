@@ -32,4 +32,6 @@ Conditions that test a property of an entity's state can have a **Cast**, added 
 
 A condition fails when the entity doesn't exist, the property isn't set, or the previous state it needs doesn't exist, whatever the operator. Put it in a `not` group to make it pass instead.
 
+An enabled **Entity State** condition that names an entity Home Assistant doesn't have is listed as an issue in the Home Assistant sidebar, and cleared once the entity appears.
+
 An error, such as an invalid JSONata or regular expression, is reported by the node and no message is sent on either output.
