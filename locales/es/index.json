@@ -414,7 +414,9 @@
       "lookingForHelp": "¿Ayuda?",
       "documentation": "Documentación",
       "discussions": "Debates",
-      "discord": "Discord"
+      "discord": "Discord",
+      "improveTranslation": "Ayuda a mejorar esta traducción",
+      "translateInto": "Ayuda a traducir al __language__"
     },
     "actionConvert": {
       "assigns": "La expresión de Datos asigna una variable que otro valor puede leer.",
@@ -437,7 +439,8 @@
       "noTriggers": "Sin desencadenantes",
       "unknown": "desconocido",
       "failedToFetchTriggers": "No se pudieron obtener los desencadenantes.",
-      "chooseDevice": "Elija un dispositivo"
+      "chooseDevice": "Elija un dispositivo",
+      "failedToFetchCapabilities": "No se pudieron obtener las capacidades del dispositivo."
     },
     "webhookId": {
       "copy": "Copiar URL del webhook",
@@ -488,7 +491,9 @@
       "invalid_context_store": "Almacén de contexto no válido",
       "invalid_event": "Evento no válido",
       "save_hidden_issue": "No se puede guardar el problema oculto",
-      "storage_migration": "No se puede confirmar la migración del almacenamiento"
+      "storage_migration": "No se puede confirmar la migración del almacenamiento",
+      "invalid_hidden_issue": "Problema oculto no válido",
+      "dismiss_notice": "No se puede descartar el aviso de actualización"
     },
     "common": {
       "attribute_key": "Clave de atributo",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "No se encontró el dispositivo __device_id__",
-        "entity_id_target_data": "El ID de entidad '__entity_id__' debe estar en los datos, no en los objetivos, para la acción seleccionada. La llamada fallará si la acción admite una sola entidad.",
+        "entity_id_target_data": "El ID de entidad '__entity_id__' debe estar en los datos, no en los objetivos, para la acción seleccionada. Hasta la 2.0 el nodo mueve allí por ti una única entidad. Una lista permanece en los objetivos, y la llamada falla si la acción admite una sola entidad.",
         "entity_not_found": "No se encontró la entidad __entity_id__",
         "invalid_action": "No se encontró la acción __action__",
         "no_response": "Sin respuesta del servidor",
@@ -553,7 +558,26 @@
         "target_label_not_found": "No se encontró la etiqueta objetivo __label_id__",
         "tooltip_description": "Nodos de Home Assistant con problemas",
         "unexpected": "Error inesperado (__status__) __message__",
-        "zone_not_found": "No se encontró la zona __zone_id__"
+        "zone_not_found": "No se encontró la zona __zone_id__",
+        "failed_to_hide": "No se pudo ocultar un problema del nodo __node_id__",
+        "failed_to_show_issue": "No se pudo mostrar un problema del nodo __node_id__",
+        "issue_hidden": "Problema del nodo __node_id__ oculto",
+        "issue_shown": "Problema del nodo __node_id__ mostrado de nuevo",
+        "outdated_locked": "Nodo desactualizado en un flujo bloqueado. Desbloquea el flujo y luego usa Actualizar nodos HA."
+      },
+      "upgrade_notice": {
+        "blank-entity": "Este nodo puede comportarse de forma distinta: una entrada de entidad vacía antes coincidía con todas las entidades y ahora no coincide con ninguna.",
+        "client-events": "Este nodo puede comportarse de forma distinta: ahora también envía los eventos connecting, connected, disconnected y error.",
+        "conditions": "Este nodo puede comportarse de forma distinta: algunas de sus condiciones comparan de otra manera desde la actualización.",
+        "habool-rows": "Este nodo puede comportarse de forma distinta: las filas que usan el tipo Home Assistant State Boolean comparan de otra manera.",
+        "input-action-domain-service": "Se recibió msg.payload.domain o msg.payload.service, que ya no son compatibles. Envía msg.payload.action en su lugar, por ejemplo \"light.turn_on\".",
+        "input-wait-until-comparison": "Se recibió msg.payload.property, comparator, value o valueType, que se eliminarán en la 2.0. Envía msg.payload.conditions en su lugar.",
+        "input-wait-until-entity": "Se recibió msg.payload.entityId, entity_id o entityIdFilterType, que se eliminarán en la 2.0. Envía msg.payload.entities en su lugar.",
+        "pre1-for": "Este nodo mantiene la temporización de Durante anterior a la 1.0. Para usar la nueva, desactiva Usar Durante anterior a 1.0.",
+        "state-rules": "Este nodo puede comportarse de forma distinta: algunas de sus reglas de búsqueda comparan de otra manera desde la actualización.",
+        "dismiss": "Descartar el aviso de actualización",
+        "failed_to_dismiss": "No se pudo descartar el aviso de actualización",
+        "read_more": "Cambios incompatibles"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "El esquema del nodo se ha actualizado.",
         "shared_entity": "Estos nodos se convirtieron dentro de un subflujo. Home Assistant obtiene una entidad nueva para cada uno, compartida por todas las instancias del subflujo:",
         "title": "Actualizar nodos de Home Assistant",
-        "warning": "Se recomienda hacer una copia de seguridad de sus flujos antes de actualizar todos los nodos de Home Assistant."
+        "warning": "Se recomienda hacer una copia de seguridad de sus flujos antes de actualizar todos los nodos de Home Assistant.",
+        "locked_flows": "En flujos bloqueados. Desbloquea un flujo para actualizar sus nodos.",
+        "may_differ": "puede comportarse de forma distinta"
       },
       "no_data": "Aún no hay datos de Home Assistant: instancie la configuración del servidor o compruebe la conexión",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "__domain__.__service__ llamado",
       "queued": "en cola: __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "Esta acción recibe entity_id como campo, no como objetivo, así que se envió en los datos. Define entity_id en los campos de la acción o en los datos: el nodo dejará de moverlo en la 2.0."
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "El estado anterior es desconocido",
       "ignore_state_change_event_when": "Ignorar el evento de cambio de estado cuando:",
       "output_on_connect": "Salida al conectar",
-      "output_only_on_state_change": "El estado actual es igual al anterior"
+      "output_only_on_state_change": "El estado actual es igual al anterior",
+      "pre1_for": "Usar Durante anterior a 1.0",
+      "pre1_for_help": "Solo un cambio de estado inicia o cancela el temporizador. Se eliminará en la 2.0; una vez desactivado, no se puede volver a activar."
     },
     "node": {
       "name": "eventos: estado",
@@ -1164,7 +1195,8 @@
       "sunday": "Domingo",
       "thursday": "Jueves",
       "tuesday": "Martes",
-      "wednesday": "Miércoles"
+      "wednesday": "Miércoles",
+      "ignore_unknown_unavailable": "Ignorar desconocido y no disponible"
     },
     "node": {
       "name": "hora"
@@ -1175,7 +1207,8 @@
       "invalid_property": "Propiedad no válida",
       "next_at": "Próximo: __nextTime__",
       "sent": "Enviado",
-      "sent_and_next": "Enviado: __sentTime__ Próximo: __nextTime__"
+      "sent_and_next": "Enviado: __sentTime__ Próximo: __nextTime__",
+      "unknown": "Desconocido"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "bloqueado",
         "always": "siempre enviado"
       }
+    },
+    "copy": {
+      "button": "Crear copia Events: state",
+      "heading": "Copia Events: state",
+      "copy": "Copiar al portapapeles",
+      "copied": "Copiado al portapapeles",
+      "copy_failed": "No se pudo copiar. Selecciona el texto y cópialo tú mismo.",
+      "note": {
+        "import": "Copia esto y luego impórtalo desde el menú de Node-RED. Este nodo se deja como está.",
+        "wires": "Los cables no se copian.",
+        "customOutputs": "Las salidas personalizadas no se copian.",
+        "input": "Events: state no tiene entrada, así que no admite mensajes para activar, desactivar ni probar.",
+        "debug": "Events: state no tiene opción de depuración.",
+        "failedComparators": "El mensaje de la salida de fallo no incluye failedComparators.",
+        "missingProperty": "Una condición \"is not\" o \"not in\" sobre una propiedad inexistente ahora falla.",
+        "eventData": "msg.data conserva su forma, sin origin, time_fired ni context.",
+        "constraint": "La condición __row__ no se copia: Events: state no puede evaluarla.",
+        "missingEntity": "Si no existe una entidad que lee una condición, el mensaje va a la salida de fallo en vez de generar un error.",
+        "removedEntity": "Eliminar una entidad vigilada ahora envía un mensaje.",
+        "lookedUp": "La condición __row__ compara con un valor consultado: revísala, ya que el texto y los números ahora pueden compararse de otra forma."
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "No se encontró la entidad (__entityId__)",
       "no_entities_provided": "Se debe indicar al menos una entidad",
-      "invalid_timeout": "Valor no válido para el tiempo límite: __timeout__"
+      "invalid_timeout": "Valor no válido para el tiempo límite: __timeout__",
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value y msg.payload.valueType ya no son compatibles. Usa msg.payload.conditions en su lugar.",
+      "invalid_conditions": "Valor no válido para __path__"
     },
     "label": {
       "check_current_state": "Comprobar con el estado actual"
@@ -1235,6 +1291,10 @@
       "timed_out": "tiempo agotado",
       "true": "true",
       "waiting": "esperando"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property, msg.payload.comparator, msg.payload.value y msg.payload.valueType están obsoletos y se eliminarán en la 2.0. Usa msg.payload.conditions en su lugar.",
+      "entity_id_deprecated": "msg.payload.entityId, msg.payload.entity_id y msg.payload.entityIdFilterType están obsoletos y se eliminarán en la 2.0. Usa msg.payload.entities en su lugar, por ejemplo \"light.kitchen\"."
     }
   },
   "ha-webhook": {
