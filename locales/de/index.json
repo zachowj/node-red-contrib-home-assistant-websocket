@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id und msg.payload.entityIdFilterType werden nicht mehr unterstützt. Verwenden Sie stattdessen msg.payload.entities, zum Beispiel \"light.kitchen\".",
       "entity_not_found": "Entität (__entityId__) wurde nicht gefunden",
       "no_entities_provided": "Mindestens eine Entität muss angegeben werden",
       "invalid_timeout": "Ungültiger Wert für das Zeitlimit: __timeout__"

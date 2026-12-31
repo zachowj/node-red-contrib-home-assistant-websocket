@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id и msg.payload.entityIdFilterType больше не поддерживаются. Используйте msg.payload.entities, например \"light.kitchen\".",
       "entity_not_found": "Объект (__entityId__) не найден",
       "no_entities_provided": "Нужно указать хотя бы один объект",
       "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__"

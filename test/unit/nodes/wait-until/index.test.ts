@@ -90,58 +90,6 @@ describe('wait-until node input', function () {
         }
     });
 
-    it.each([
-        ['entity_id', 'light.kitchen'],
-        ['entityId', 'light.kitchen'],
-        ['entityIdFilterType', 'exact'],
-    ])(
-        'gives an error and does not wait for the removed payload.%s',
-        async function (key, value) {
-            const { eventBus } = createServer();
-            const node = buildNode(waitUntilNode, config());
-            const done = vi.fn();
-            node.emit('input', { payload: { [key]: value } }, vi.fn(), done);
-            await new Promise((resolve) => setImmediate(resolve));
-
-            expect(done).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    message: expect.stringContaining(
-                        'Use msg.payload.entities instead',
-                    ),
-                }),
-            );
-            expect(
-                eventBus.listenerCount(
-                    `${STATE_CHANGED}:sensor.kitchen_temperature`,
-                ),
-            ).toBe(0);
-        },
-    );
-
-    it.each([
-        ['property', 'state'],
-        ['comparator', 'is'],
-        ['value', 'on'],
-        ['valueType', 'str'],
-    ])(
-        'gives an error that names payload.conditions for payload.%s',
-        async function (key, value) {
-            createServer();
-            const node = buildNode(waitUntilNode, config());
-            const done = vi.fn();
-            node.emit('input', { payload: { [key]: value } }, vi.fn(), done);
-            await new Promise((resolve) => setImmediate(resolve));
-
-            expect(done).toHaveBeenCalledExactlyOnceWith(
-                expect.objectContaining({
-                    message: expect.stringContaining(
-                        'Use msg.payload.conditions instead',
-                    ),
-                }),
-            );
-        },
-    );
-
     it('waits for each entity in a list', async function () {
         const { entityListeners } = await waitFor({
             entities: ['light.kitchen', 'light.hall'],
@@ -744,4 +692,357 @@ describe('wait-until node watched entities', function () {
             expect(previous.done).toHaveBeenCalledExactlyOnceWith();
         },
     );
+});
+
+describe('wait-until node old inputs', function () {
+    const settle = () => new Promise((resolve) => setImmediate(resolve));
+
+    const leaf = (overrides: Record<string, any> = {}) => ({
+        condition: 'trigger_entity',
+        state: 'new',
+        property: 'state',
+        operator: 'is',
+        values: [{ value: 'on', valueType: 'str' }],
+        ...overrides,
+    });
+    const all = (...conditions: unknown[]) => ({
+        condition: 'and',
+        conditions,
+    });
+
+    function start(overrides: Record<string, any> = {}) {
+        const { eventBus } = createServer();
+        const node = buildNode(
+            waitUntilNode,
+            config({ conditions: all(leaf()), ...overrides }),
+        );
+
+        return {
+            node,
+            input: async (payload: Record<string, any>) => {
+                const send = vi.fn();
+                const done = vi.fn();
+                node.emit('input', { payload }, send, done);
+                await settle();
+                return { send, done };
+            },
+            listeners: (entityId: string) =>
+                eventBus.listenerCount(`${STATE_CHANGED}:${entityId}`),
+            allListeners: () => eventBus.listenerCount(STATE_CHANGED),
+            change: async (
+                state: string,
+                attributes: Record<string, unknown> = {},
+                entityId = 'sensor.kitchen_temperature',
+            ) => {
+                const event = {
+                    entity_id: entityId,
+                    event: {
+                        entity_id: entityId,
+                        old_state: null,
+                        new_state: {
+                            entity_id: entityId,
+                            state,
+                            attributes,
+                        },
+                    },
+                };
+                eventBus.emit(`${STATE_CHANGED}:${entityId}`, event);
+                await settle();
+            },
+        };
+    }
+
+    it.each([
+        ['entity_id', { entity_id: 'light.hall' }, 'light.hall'],
+        ['entityId', { entityId: 'light.hall' }, 'light.hall'],
+        [
+            'entityId over entity_id',
+            { entityId: 'light.hall', entity_id: 'light.porch' },
+            'light.hall',
+        ],
+        [
+            'a list',
+            { entityId: ['light.hall'], entityIdFilterType: 'list' },
+            'light.hall',
+        ],
+    ])('waits for payload.%s', async function (_name, payload, entityId) {
+        const { input, listeners } = start();
+        const { done } = await input(payload);
+
+        expect(done).not.toHaveBeenCalled();
+        expect(listeners(entityId)).toBe(1);
+        expect(listeners('sensor.kitchen_temperature')).toBe(0);
+        expect(listeners('light.porch')).toBe(0);
+    });
+
+    it.each(['substring', 'regex'])(
+        'waits for a %s from payload.entityIdFilterType',
+        async function (entityIdFilterType) {
+            const { input, allListeners } = start();
+
+            await input({ entityId: 'hall', entityIdFilterType });
+
+            expect(allListeners()).toBe(1);
+        },
+    );
+
+    it('lets payload.entities win over the old entity keys', async function () {
+        const { input, listeners } = start();
+
+        await input({ entities: 'light.hall', entity_id: 'light.porch' });
+
+        expect(listeners('light.hall')).toBe(1);
+        expect(listeners('light.porch')).toBe(0);
+    });
+
+    it.each([
+        ['entities', { entities: 'light.hall', entityId: 5 }],
+        ['entities', { entities: 'light.hall', entityIdFilterType: 'other' }],
+        ['conditions', { conditions: leaf(), comparator: 'other' }],
+        ['conditions', { conditions: leaf(), value: null }],
+    ])(
+        'does not validate the old keys that payload.%s wins over',
+        async function (_name, payload) {
+            const { input, node } = start();
+            const { done } = await input(payload);
+
+            expect(done).not.toHaveBeenCalled();
+            expect(node.warn).toHaveBeenCalledOnce();
+        },
+    );
+
+    it('warns once that the old entity inputs are deprecated', async function () {
+        const { input, node } = start();
+
+        await input({ entity_id: 'light.hall' });
+        await input({ entityId: 'light.hall' });
+
+        expect(node.warn).toHaveBeenCalledExactlyOnceWith(
+            expect.stringMatching(/2\.0.*msg\.payload\.entities/s),
+        );
+    });
+
+    it('compares payload.property, comparator, value and valueType', async function () {
+        const { input, change } = start();
+        const { send, done } = await input({
+            property: 'attributes.level',
+            comparator: 'gt',
+            value: 20,
+            valueType: 'num',
+        });
+
+        await change('on', { level: 10 });
+        expect(send).not.toHaveBeenCalled();
+        await change('off', { level: 30 });
+
+        expect(send).toHaveBeenCalledOnce();
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+    });
+
+    it('compares the way conditions do', async function () {
+        const { input, change } = start();
+        // 0.89.x compared the two as strings, ignoring the value type
+        const { send } = await input({
+            property: 'state',
+            comparator: 'includes',
+            value: 'open, opening',
+            valueType: 'str',
+        });
+
+        await change('open');
+
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['value', { value: 'off' }, 'off'],
+        ['comparator', { comparator: 'is_not' }, 'off'],
+        ['property', { property: 'attributes.mode' }, 'unused'],
+        ['valueType', { valueType: 'str' }, 'on'],
+    ])(
+        "takes what payload.%s leaves out from the node's one condition",
+        async function (_name, payload, passing) {
+            const { input, change } = start();
+            const { send } = await input(payload);
+
+            await change(passing, { mode: 'on' });
+
+            expect(send).toHaveBeenCalledOnce();
+        },
+    );
+
+    it('takes a negated regex from the upgraded node', async function () {
+        const { input, change } = start({
+            conditions: all({
+                condition: 'not',
+                conditions: [
+                    leaf({
+                        operator: 'regex',
+                        values: [{ value: '^o', valueType: 'str' }],
+                    }),
+                ],
+            }),
+        });
+        const { send } = await input({ property: 'attributes.mode' });
+
+        await change('on', { mode: 'on' });
+        expect(send).not.toHaveBeenCalled();
+        await change('on', { mode: 'away' });
+
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['is_true', 'on', 'off'],
+        ['is_false', 'off', 'on'],
+    ])(
+        'takes %s from the node as a HA boolean',
+        async function (operator, passing, failing) {
+            const { input, change } = start({
+                conditions: all(leaf({ operator, values: [] })),
+            });
+            const { send } = await input({ property: 'state', value: '' });
+
+            await change(failing);
+            expect(send).not.toHaveBeenCalled();
+            await change(passing);
+
+            expect(send).toHaveBeenCalledOnce();
+        },
+    );
+
+    it.each([
+        ['a regex', false, 'on', 'away'],
+        ['a negated regex', true, 'away', 'on'],
+    ])(
+        "takes a new value into the node's %s",
+        async function (_name, negated, passing, failing) {
+            const regex = leaf({
+                operator: 'regex',
+                values: [{ value: '^x', valueType: 'str' }],
+            });
+            const { input, change } = start({
+                conditions: all(
+                    negated ? { condition: 'not', conditions: [regex] } : regex,
+                ),
+            });
+            const { send } = await input({ value: '^o' });
+
+            await change(failing);
+            expect(send).not.toHaveBeenCalled();
+            await change(passing);
+
+            expect(send).toHaveBeenCalledOnce();
+        },
+    );
+
+    it('takes an expression with the jsonata comparator', async function () {
+        const previousPrepare = RED.util.prepareJSONataExpression;
+        const previous = RED.util.evaluateJSONataExpression;
+        const prepare = vi.fn(() => ({ assign: vi.fn() }));
+        RED.util.prepareJSONataExpression = prepare as never;
+        RED.util.evaluateJSONataExpression = vi.fn(
+            (_expression, _message, callback) => callback(null, true),
+        ) as never;
+        try {
+            const { input, change } = start();
+            const { send } = await input({
+                comparator: 'jsonata',
+                value: 'expression',
+            });
+
+            await change('anything');
+
+            expect(prepare).toHaveBeenCalledWith(
+                'expression',
+                expect.anything(),
+            );
+            expect(send).toHaveBeenCalledOnce();
+        } finally {
+            RED.util.prepareJSONataExpression = previousPrepare;
+            RED.util.evaluateJSONataExpression = previous;
+        }
+    });
+
+    it('passes a blank expression with the jsonata comparator', async function () {
+        const { input, change } = start();
+        const { send } = await input({ comparator: 'jsonata', value: '' });
+
+        await change('anything');
+
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        ['no condition', all()],
+        ['two conditions', all(leaf(), leaf({ property: 'attributes.mode' }))],
+        [
+            'a JSONata condition',
+            all({ condition: 'jsonata', expression: 'true' }),
+        ],
+        ['a disabled condition', all(leaf({ enabled: false }))],
+        ['a negated condition', { condition: 'not', conditions: [leaf()] }],
+        [
+            'a negated comparison other than a regex',
+            all({ condition: 'not', conditions: [leaf()] }),
+        ],
+        [
+            'a disabled negated regex',
+            all({
+                condition: 'not',
+                enabled: false,
+                conditions: [leaf({ operator: 'regex' })],
+            }),
+        ],
+    ])(
+        'gives an error for some of the four keys on a node with %s',
+        async function (_name, conditions) {
+            const { input, listeners } = start({ conditions });
+            const { done } = await input({ value: 'off' });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message: expect.stringContaining(
+                        'Use msg.payload.conditions instead',
+                    ),
+                }),
+            );
+            expect(listeners('sensor.kitchen_temperature')).toBe(0);
+        },
+    );
+
+    it('lets payload.conditions win over the old comparison keys', async function () {
+        const { input, change } = start({ conditions: all() });
+        const { send } = await input({
+            value: 'off',
+            conditions: leaf(),
+        });
+
+        await change('on');
+
+        expect(send).toHaveBeenCalledOnce();
+    });
+
+    it('warns once that the old comparison inputs are deprecated', async function () {
+        const { input, node } = start();
+
+        await input({ value: 'off' });
+        await input({ value: 'on' });
+
+        expect(node.warn).toHaveBeenCalledExactlyOnceWith(
+            expect.stringMatching(/2\.0.*msg\.payload\.conditions/s),
+        );
+    });
+
+    it('ignores the old inputs when input overrides are blocked', async function () {
+        const { input, listeners, node } = start({
+            blockInputOverrides: true,
+        });
+
+        await input({ entity_id: 'light.hall', value: 'off' });
+
+        expect(listeners('light.hall')).toBe(0);
+        expect(listeners('sensor.kitchen_temperature')).toBe(1);
+        expect(node.warn).not.toHaveBeenCalled();
+    });
 });

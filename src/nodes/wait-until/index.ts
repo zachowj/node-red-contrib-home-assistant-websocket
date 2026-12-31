@@ -20,6 +20,7 @@ import {
     BaseNodeProperties,
     OutputProperty,
 } from '../../types/nodes';
+import { applyOldInputs, oldInputs, oldInputSchema } from './oldInputs';
 import WaitUntilController from './WaitUntilController';
 
 export interface WaitUntilProperties {
@@ -41,29 +42,10 @@ export interface WaitUntilNode extends BaseNode {
 }
 
 const inputs = {
-    // removed in 1.0, read so that the schema can reject them
-    entityId: {
-        messageProp: ['payload.entity_id', 'payload.entityId'],
-    },
-    entityIdFilterType: {
-        messageProp: 'payload.entityIdFilterType',
-    },
+    ...oldInputs, // TODO: Remove in version 2.0
     entities: {
         messageProp: 'payload.entities',
         configProp: 'entities',
-    },
-    // replaced by `conditions` in 1.0, read so that the schema can reject them
-    property: {
-        messageProp: 'payload.property',
-    },
-    comparator: {
-        messageProp: 'payload.comparator',
-    },
-    value: {
-        messageProp: 'payload.value',
-    },
-    valueType: {
-        messageProp: 'payload.valueType',
     },
     conditions: {
         messageProp: 'payload.conditions',
@@ -87,6 +69,8 @@ function transformInput(
     this: InputService<WaitUntilNodeProperties>,
     parsedMessage: ParsedMessage,
 ): ParsedMessage {
+    applyOldInputs(parsedMessage); // TODO: Remove in version 2.0
+
     // If entities is a string or array, convert to object
     if (
         parsedMessage.entities.source === DataSource.Message &&
@@ -121,23 +105,8 @@ function transformInput(
 // entry is '', and one that was never set is undefined, or null in a saved flow
 const entriesSchema = Joi.array().items(Joi.string().allow('', null)).sparse();
 
-// Ignoring these would wait on the configured entities instead of the message's
-const removedInput = Joi.forbidden().messages({
-    'any.unknown': 'ha-wait-until.error.entity_id_removed',
-});
-
-const removedComparison = Joi.forbidden().messages({
-    'any.unknown': 'ha-wait-until.error.comparison_removed',
-});
-
 export const defaultInputSchema = Joi.object({
-    // first, as only the first error is reported
-    entityId: removedInput,
-    entityIdFilterType: removedInput,
-    property: removedComparison,
-    comparator: removedComparison,
-    value: removedComparison,
-    valueType: removedComparison,
+    ...oldInputSchema(entriesSchema), // TODO: Remove in version 2.0
     entities: Joi.object({
         entity: entriesSchema,
         substring: entriesSchema,

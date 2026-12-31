@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "不再支持 msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType。请改用 msg.payload.entities，例如 \"light.kitchen\"。",
       "entity_not_found": "找不到实体（__entityId__）",
       "no_entities_provided": "必须提供至少一个实体",
       "invalid_timeout": "无效的超时值：__timeout__"

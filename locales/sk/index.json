@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "msg.payload.entityId, msg.payload.entity_id a msg.payload.entityIdFilterType už nie sú podporované. Použite namiesto nich msg.payload.entities, napríklad \"light.kitchen\".",
       "entity_not_found": "Entita (__entityId__) nebola nájdená",
       "no_entities_provided": "Musí byť poskytnutá aspoň jedna entita",
       "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__"

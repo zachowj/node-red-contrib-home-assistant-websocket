@@ -1223,7 +1223,6 @@
   },
   "ha-wait-until": {
     "error": {
-      "entity_id_removed": "已不再支援 msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType。請改用 msg.payload.entities，例如 \"light.kitchen\"。",
       "entity_not_found": "找不到實體（__entityId__）",
       "no_entities_provided": "必須至少提供一個實體",
       "invalid_timeout": "無效的逾時值：__timeout__"
