@@ -8,6 +8,9 @@
       "invalid_json": "Invalid JSON: __json__",
       "required_field": "Required field is missing: __field__. Home Assistant will reject the call if the action needs it."
     },
+    "warning": {
+      "entity_id_target_deprecated": "This action takes entity_id as a field, not as a target, so it was sent in the data. Set entity_id in the action fields or the data instead: the node will stop moving it in 2.0."
+    },
     "label": {
       "action": "Action",
       "advanced": "Advanced",

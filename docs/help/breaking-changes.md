@@ -25,12 +25,6 @@ The _sent data_ output of an _action_ node has a `domain` and a `service`. If it
 
 With [Block Input Overrides](/node/action.md#block-input-overrides) on, `msg.payload` is ignored as before, so there is no error.
 
-#### _action_ `entity_id` as a target
-
-Some actions, such as `logbook.log`, take `entity_id` as an action field, not as a target. The node no longer moves it from the targets to the data, so the call fails if the action takes a single entity. Remove the entity from **Targets** (or `msg.payload.target`) and set `entity_id` in the action fields or the data.
-
-Saved nodes are not changed, because it depends on the actions in your Home Assistant. The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression.
-
 ### May behave differently
 
 #### _sensor_ and _binary sensor_ set while offline
@@ -87,6 +81,12 @@ _wait until_ handles its list of entities differently:
 - A message that narrows the list to one entity now gets the [current state check](/node/wait-until.md#check-against-the-current-state), so it can pass at once or fail with "not found".
 
 ### Handled for you
+
+#### _action_ `entity_id` as a target
+
+Some actions, such as `logbook.log`, take `entity_id` as an action field, not as a target. A single entity in **Targets**, or a string in `msg.payload.target.entity_id`, is still sent in the data when the data has no `entity_id`, with a warning in the log. A list stays in the targets, so the call fails if the action takes a single entity. **This will be removed in 2.0.** Remove the entity from the targets and set `entity_id` in the action fields or the data.
+
+The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression.
 
 #### _wait until_ old message inputs
 

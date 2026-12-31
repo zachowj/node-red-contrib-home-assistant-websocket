@@ -172,27 +172,49 @@ describe('buildActionCall', () => {
         });
     });
 
+    // TODO: Remove in version 2.0
     describe('entity_id of an action that takes it as a field', () => {
         const service = { fields: { entity_id: {} } };
 
         it.each([
             ['the node', { configTarget: { entity_id: 'light.a' } }],
             ['the message', { payloadTarget: { entity_id: 'light.a' } }],
-        ])('stays in the target when %s sets it there', (_, sources) => {
+        ])('moves to the data when %s sets it as a target', (_, sources) => {
             const call = buildActionCall(sources, service);
 
-            expect(call.data).toEqual({});
-            expect(call.target).toEqual({ entity_id: 'light.a' });
+            expect(call.data).toEqual({ entity_id: 'light.a' });
+            expect(call.target).toEqual({});
+            expect(call.movedEntityIdToData).toBe(true);
         });
 
-        it('stays in the data when it is set there', () => {
+        it('keeps the target when the data already has an entity_id', () => {
             const call = buildActionCall(
-                { fields: { entity_id: 'light.b' } },
+                {
+                    configTarget: { entity_id: 'light.a' },
+                    fields: { entity_id: 'light.b' },
+                },
                 service,
             );
 
             expect(call.data).toEqual({ entity_id: 'light.b' });
-            expect(call.target).toEqual({});
+            expect(call.target).toEqual({ entity_id: 'light.a' });
+            expect(call.movedEntityIdToData).toBe(false);
+        });
+
+        it.each([
+            ['a list', { entity_id: ['light.a'] }, service],
+            [
+                'an action without the field',
+                { entity_id: 'light.a' },
+                { fields: {} },
+            ],
+            ['an unknown action', { entity_id: 'light.a' }, undefined],
+        ])('leaves the target alone for %s', (_, configTarget, definition) => {
+            const call = buildActionCall({ configTarget }, definition);
+
+            expect(call.data).toEqual({});
+            expect(call.target).toEqual(configTarget);
+            expect(call.movedEntityIdToData).toBe(false);
         });
     });
 
@@ -230,7 +252,7 @@ describe('buildActionCall', () => {
             ).toEqual([]);
         });
 
-        it('counts an entity_id target as present', () => {
+        it('counts a moved entity_id as present', () => {
             expect(
                 buildActionCall(
                     { configTarget: { entity_id: 'light.a' } },
