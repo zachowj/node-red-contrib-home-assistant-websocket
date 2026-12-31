@@ -414,7 +414,9 @@
       "lookingForHelp": "お困りですか？",
       "documentation": "ドキュメント",
       "discussions": "GitHub Discussions",
-      "discord": "Discordに参加"
+      "discord": "Discordに参加",
+      "improveTranslation": "この翻訳の改善に協力する",
+      "translateInto": "__language__への翻訳に協力する"
     },
     "actionConvert": {
       "assigns": "データの式が変数に代入しており、別の値がそれを参照する可能性があります。",
@@ -437,7 +439,8 @@
       "noTriggers": "トリガーがありません",
       "unknown": "不明",
       "failedToFetchTriggers": "トリガーを取得できませんでした。",
-      "chooseDevice": "デバイスを選択"
+      "chooseDevice": "デバイスを選択",
+      "failedToFetchCapabilities": "デバイスの機能を取得できませんでした。"
     },
     "webhookId": {
       "copy": "Webhook URLをコピー",
@@ -488,7 +491,9 @@
       "invalid_context_store": "無効なコンテキストストアです",
       "invalid_event": "無効なイベントです",
       "save_hidden_issue": "非表示にした問題を保存できません",
-      "storage_migration": "ストレージの移行を確認済みにできません"
+      "storage_migration": "ストレージの移行を確認済みにできません",
+      "invalid_hidden_issue": "非表示の問題が無効です",
+      "dismiss_notice": "アップグレードの通知を閉じられません"
     },
     "common": {
       "attribute_key": "属性キー",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "デバイス __device_id__ が見つかりません",
-        "entity_id_target_data": "選択したアクションでは、エンティティID「__entity_id__」は対象ではなくデータに指定してください。アクションがエンティティを1つだけ受け付ける場合、呼び出しは失敗します。",
+        "entity_id_target_data": "選択したアクションでは、エンティティID「__entity_id__」は対象ではなくデータに指定してください。2.0までは、エンティティが1つの場合はノードがデータに移動します。リストは対象に残り、アクションがエンティティを1つだけ受け付ける場合、呼び出しは失敗します。",
         "entity_not_found": "エンティティ __entity_id__ が見つかりません",
         "invalid_action": "アクション __action__ が見つかりません",
         "no_response": "サーバーから応答がありません",
@@ -553,7 +558,26 @@
         "target_label_not_found": "対象のラベル __label_id__ が見つかりません",
         "tooltip_description": "問題のあるHome Assistantノード",
         "unexpected": "予期しないエラー（__status__）__message__",
-        "zone_not_found": "ゾーン __zone_id__ が見つかりません"
+        "zone_not_found": "ゾーン __zone_id__ が見つかりません",
+        "failed_to_hide": "ノード__node_id__の問題を非表示にできませんでした",
+        "failed_to_show_issue": "ノード__node_id__の問題を表示できませんでした",
+        "issue_hidden": "ノード__node_id__の問題を非表示にしました",
+        "issue_shown": "ノード__node_id__の問題を再び表示しました",
+        "outdated_locked": "ロックされたフロー上の古いノードです。フローのロックを解除してから「HAノードを更新」を使ってください。"
+      },
+      "upgrade_notice": {
+        "blank-entity": "このノードは動作が異なる可能性があります: 空のエンティティ項目は以前はすべてのエンティティに一致していましたが、現在はどれにも一致しません。",
+        "client-events": "このノードは動作が異なる可能性があります: connecting、connected、disconnected、errorの各イベントも送信するようになりました。",
+        "conditions": "このノードは動作が異なる可能性があります: アップグレード後、一部の条件の比較方法が変わりました。",
+        "habool-rows": "このノードは動作が異なる可能性があります: Home Assistant State Boolean型を使う行の比較方法が変わりました。",
+        "input-action-domain-service": "サポートが終了したmsg.payload.domainまたはmsg.payload.serviceを受信しました。代わりにmsg.payload.actionを送信してください（例: \"light.turn_on\"）。",
+        "input-wait-until-comparison": "2.0で削除されるmsg.payload.property、comparator、value、またはvalueTypeを受信しました。代わりにmsg.payload.conditionsを送信してください。",
+        "input-wait-until-entity": "2.0で削除されるmsg.payload.entityId、entity_id、またはentityIdFilterTypeを受信しました。代わりにmsg.payload.entitiesを送信してください。",
+        "pre1-for": "このノードは「継続時間」の計時方法を1.0より前のまま維持しています。新しい方法を使うには「1.0より前の継続時間を使う」をオフにしてください。",
+        "state-rules": "このノードは動作が異なる可能性があります: アップグレード後、一部の検索ルールの比較方法が変わりました。",
+        "dismiss": "アップグレードの通知を閉じる",
+        "failed_to_dismiss": "アップグレードの通知を閉じられませんでした",
+        "read_more": "破壊的変更"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "ノードのスキーマを更新しました。",
         "shared_entity": "次のノードはサブフロー内で変換されました。Home Assistantはそれぞれに新しいエンティティを作成し、サブフローのすべてのインスタンスで共有します:",
         "title": "Home Assistantノードを更新",
-        "warning": "すべてのHome Assistantノードを更新する前に、フローのバックアップを推奨します。"
+        "warning": "すべてのHome Assistantノードを更新する前に、フローのバックアップを推奨します。",
+        "locked_flows": "ロックされたフロー上にあります。ノードを更新するにはフローのロックを解除してください。",
+        "may_differ": "動作が異なる可能性があります"
       },
       "no_data": "Home Assistantのデータがまだありません。サーバー設定をデプロイするか、接続を確認してください",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "__domain__.__service__ を呼び出しました",
       "queued": "待ち: __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "このアクションはentity_idを対象ではなくフィールドとして受け取るため、データとして送信しました。代わりにアクションのフィールドかデータにentity_idを設定してください。2.0ではノードによる移動は行われなくなります。"
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "以前の状態が不明",
       "ignore_state_change_event_when": "次の場合は状態変化イベントを無視:",
       "output_on_connect": "接続時に出力",
-      "output_only_on_state_change": "現在の状態が以前の状態と同じ"
+      "output_only_on_state_change": "現在の状態が以前の状態と同じ",
+      "pre1_for": "1.0より前の継続時間を使う",
+      "pre1_for_help": "状態が変化した場合のみタイマーが開始または取り消されます。2.0で削除されます。一度オフにすると、再びオンにはできません。"
     },
     "node": {
       "name": "イベント: 状態",
@@ -1164,7 +1195,8 @@
       "sunday": "日曜日",
       "thursday": "木曜日",
       "tuesday": "火曜日",
-      "wednesday": "水曜日"
+      "wednesday": "水曜日",
+      "ignore_unknown_unavailable": "不明と利用不可を無視"
     },
     "node": {
       "name": "時刻"
@@ -1175,7 +1207,8 @@
       "invalid_property": "無効なプロパティ",
       "next_at": "次回: __nextTime__",
       "sent": "送信しました",
-      "sent_and_next": "送信: __sentTime__ 次回: __nextTime__"
+      "sent_and_next": "送信: __sentTime__ 次回: __nextTime__",
+      "unknown": "不明"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "ブロック",
         "always": "常に送信"
       }
+    },
+    "copy": {
+      "button": "Events: stateのコピーを作成",
+      "heading": "Events: stateのコピー",
+      "copy": "クリップボードにコピー",
+      "copied": "クリップボードにコピーしました",
+      "copy_failed": "コピーできませんでした。テキストを選択して手動でコピーしてください。",
+      "note": {
+        "import": "これをコピーして、Node-REDのメニューから読み込んでください。このノードはそのまま残ります。",
+        "wires": "ワイヤーはコピーされません。",
+        "customOutputs": "カスタム出力はコピーされません。",
+        "input": "Events: stateには入力がないため、有効化、無効化、テストのメッセージは受け付けません。",
+        "debug": "Events: stateにはデバッグオプションがありません。",
+        "failedComparators": "失敗出力のメッセージにはfailedComparatorsがありません。",
+        "missingProperty": "存在しないプロパティに対する「is not」または「not in」の条件は、失敗するようになりました。",
+        "eventData": "msg.dataの形式は変わりませんが、origin、time_fired、contextは含まれません。",
+        "constraint": "条件__row__はコピーされません: Events: stateでは判定できません。",
+        "missingEntity": "条件が参照するエンティティが存在しない場合、エラーを発生させず、メッセージは失敗出力に送られます。",
+        "removedEntity": "監視対象のエンティティを削除すると、メッセージが送信されるようになりました。",
+        "lookedUp": "条件__row__は参照した値と比較します。テキストと数値の比較結果が変わる可能性があるため、確認してください。"
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "エンティティ（__entityId__）が見つかりません",
       "no_entities_provided": "エンティティを1つ以上指定してください",
-      "invalid_timeout": "タイムアウトの値が無効です: __timeout__"
+      "invalid_timeout": "タイムアウトの値が無効です: __timeout__",
+      "comparison_removed": "msg.payload.property、msg.payload.comparator、msg.payload.value、msg.payload.valueTypeはサポートが終了しました。代わりにmsg.payload.conditionsを使ってください。",
+      "invalid_conditions": "__path__の値が無効です"
     },
     "label": {
       "check_current_state": "現在の状態も確認"
@@ -1235,6 +1291,10 @@
       "timed_out": "タイムアウト",
       "true": "true",
       "waiting": "待機中"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property、msg.payload.comparator、msg.payload.value、msg.payload.valueTypeは非推奨で、2.0で削除されます。代わりにmsg.payload.conditionsを使ってください。",
+      "entity_id_deprecated": "msg.payload.entityId、msg.payload.entity_id、msg.payload.entityIdFilterTypeは非推奨で、2.0で削除されます。代わりにmsg.payload.entitiesを使ってください（例: \"light.kitchen\"）。"
     }
   },
   "ha-webhook": {
