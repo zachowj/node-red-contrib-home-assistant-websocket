@@ -11,6 +11,11 @@ import { createPanel } from '../../../src/editor/sidebar/panel';
 let issues: Partial<Issue>[] = [];
 vi.mock('../../../src/editor/issues', () => ({ getIssues: () => issues }));
 
+const published = (nodeId: string, messages: string[], hidden = false) => ({
+    nodeId,
+    issues: messages.map((message) => ({ type: 'tagId', message, hidden })),
+});
+
 /** The editor's nodes, by id */
 let nodes: Record<string, any>;
 let handlers: Record<string, () => void>;
@@ -134,7 +139,7 @@ describe('a change in the workspace', () => {
             ...config('d1', NodeType.DeviceConfig, { name: 'Garage' }),
             ...node('tag', 'My tag', 'ha-tag.svg'),
         };
-        issues = [{ nodeId: 'tag', messages: ['Tag old'], hide: false }];
+        issues = [published('tag', ['Tag old'])];
     });
 
     afterEach(() => {
@@ -195,7 +200,7 @@ describe('a change in the workspace', () => {
 });
 
 describe('the issue list', () => {
-    const TAG = { nodeId: 'tag', messages: ['Tag old'], hide: false };
+    const TAG = published('tag', ['Tag old']);
 
     beforeEach(() => {
         nodes = {
@@ -209,14 +214,13 @@ describe('the issue list', () => {
         const panel = createPanel();
         expect(panel.issues).toEqual([]);
 
-        issues = [TAG, { nodeId: 'zone', messages: ['a', 'b'], hide: true }];
+        issues = [TAG, published('zone', ['a', 'b'], true)];
         handlers[HomeAssistantEditorEvent.IssuesUpdated]();
         expect(panel.issues).toEqual([
             {
                 id: 'tag',
                 name: 'My tag',
-                messages: ['Tag old'],
-                hidden: false,
+                issues: TAG.issues,
                 missing: false,
                 locked: false,
                 color: '#123456',
@@ -225,8 +229,10 @@ describe('the issue list', () => {
             {
                 id: 'zone',
                 name: 'My zone',
-                messages: ['a', 'b'],
-                hidden: true,
+                issues: [
+                    { type: 'tagId', message: 'a', hidden: true },
+                    { type: 'tagId', message: 'b', hidden: true },
+                ],
                 missing: false,
                 locked: false,
                 color: '#123456',
@@ -244,7 +250,7 @@ describe('the issue list', () => {
         ];
         const panel = createPanel();
         expect(panel.issues).toMatchObject([
-            { id: 'gone', name: 'gone', messages: ['Tag old'], missing: true },
+            { id: 'gone', name: 'gone', issues: TAG.issues, missing: true },
             { id: 'odd', name: 'Odd', icon: undefined, missing: false },
         ]);
     });
@@ -282,7 +288,7 @@ describe('the issue list', () => {
         hide: boolean,
         reply: (scope: nock.Interceptor) => unknown,
     ) {
-        issues = [TAG, { ...TAG, nodeId: '<b>', hide: !hide }];
+        issues = [TAG, published('<b>', ['Tag old'], !hide)];
         const panel = createPanel();
         reply(
             nock(window.location.origin).post('/homeassistant/issues/hidden', {
@@ -311,7 +317,7 @@ describe('the issue list', () => {
             timeout: 2000,
         });
         // Only the server's list tells whether it is hidden now
-        expect(panel.issues[1].hidden).toBe(!hide);
+        expect(panel.issues[1].issues[0].hidden).toBe(!hide);
     });
 
     it.each([
@@ -332,6 +338,6 @@ describe('the issue list', () => {
         );
         expect(text).toBe(`service.issue.${message}`);
         expect(options).toEqual({ type: 'error' });
-        expect(panel.issues[1].hidden).toBe(!hide);
+        expect(panel.issues[1].issues[0].hidden).toBe(!hide);
     });
 });

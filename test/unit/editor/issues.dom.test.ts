@@ -12,10 +12,13 @@ import {
 const TOPIC = 'homeassistant/issues';
 const emit = vi.fn();
 
-const issue = (nodeId: string, hide = false): Issue => ({
+const issue = (nodeId: string, ...hidden: boolean[]): Issue => ({
     nodeId,
-    hide,
-    messages: ['Tag old not found'],
+    issues: (hidden.length ? hidden : [false]).map((hidden) => ({
+        type: 'tagId',
+        message: 'Tag old not found',
+        hidden,
+    })),
     notices: [],
     color: '',
     icon: '',
@@ -51,6 +54,18 @@ it('counts the issues that are not hidden, first in the header', () => {
     updateIssues(TOPIC, [issue('a')]);
     expect(toolbar.children).toHaveLength(2);
     expect(badge().count).toBe(1);
+});
+
+it('counts a node until all its issues are hidden, or for a notice', () => {
+    updateIssues(TOPIC, [issue('a', true, false), issue('b', true, true)]);
+    expect(badge().count).toBe(1);
+
+    const notice = { id: 'conditions', message: 'Changed' };
+    updateIssues(TOPIC, [
+        { ...issue('a', true), notices: [notice] },
+        { ...issue('b'), issues: [], notices: [notice] },
+    ]);
+    expect(badge().count).toBe(2);
 });
 
 it('takes no room in the header without issues to show', () => {

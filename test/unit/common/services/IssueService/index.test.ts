@@ -313,6 +313,48 @@ describe('IssueService', () => {
         });
     });
 
+    describe('published list', () => {
+        const published = (hidden: boolean) => [
+            {
+                nodeId: 'a',
+                issues: [
+                    {
+                        type: 'stateId',
+                        message:
+                            'home-assistant.service.issue.entity_not_found:{"entity_id":"sensor.gone"}',
+                        hidden,
+                    },
+                    {
+                        type: 'outdatedLocked',
+                        message: 'home-assistant.service.issue.outdated_locked',
+                        hidden,
+                    },
+                ],
+                notices: [],
+            },
+        ];
+
+        beforeEach(async () => {
+            flows[0] = { id: 'tab1', type: 'tab', locked: true };
+            flows.push(stateNode('a', 'sensor.gone', { version: 0 }));
+        });
+
+        it('has one entry per node, with each issue and its type', async () => {
+            await init();
+            fullDeploy();
+
+            expect(updates).toEqual(published(false));
+        });
+
+        it('has every issue of a hidden node hidden', async () => {
+            storage.hidden = ['a'];
+            await init();
+            fullDeploy();
+
+            expect(updates).toEqual(published(true));
+        });
+    });
+
     describe('hidden status', () => {
         it('rolls back the toggle when saving fails', async () => {
             flows.push(stateNode('a', 'sensor.missing'));
@@ -327,12 +369,16 @@ describe('IssueService', () => {
             await expect(
                 issueService.toggleIssueHiddenStatus('a'),
             ).rejects.toBe(error);
-            expect(updates).toMatchObject([{ nodeId: 'a', hide: false }]);
+            expect(updates).toMatchObject([
+                { nodeId: 'a', issues: [{ hidden: false }] },
+            ]);
 
             // a failed save doesn't block later toggles
             storage.saveIssues = () => Promise.resolve();
             await issueService.toggleIssueHiddenStatus('a');
-            expect(updates).toMatchObject([{ nodeId: 'a', hide: true }]);
+            expect(updates).toMatchObject([
+                { nodeId: 'a', issues: [{ hidden: true }] },
+            ]);
         });
 
         it('rolls back an unhide when saving fails', async () => {
@@ -347,7 +393,9 @@ describe('IssueService', () => {
             ).rejects.toThrow('save failed');
             fullDeploy();
 
-            expect(updates).toMatchObject([{ nodeId: 'a', hide: true }]);
+            expect(updates).toMatchObject([
+                { nodeId: 'a', issues: [{ hidden: true }] },
+            ]);
         });
     });
 
@@ -382,7 +430,9 @@ describe('IssueService', () => {
             flows[0] = { id: 'tab1', type: 'tab', locked };
         };
         const messagesOf = (id: string) =>
-            updates?.find((u) => u.nodeId === id)?.messages ?? [];
+            updates
+                ?.find((u) => u.nodeId === id)
+                ?.issues.map(({ message }) => message) ?? [];
 
         beforeEach(async () => {
             lock(true);
@@ -498,8 +548,7 @@ describe('IssueService', () => {
             expect(issueIds()).toEqual(['affected']);
             expect(updates![0]).toEqual({
                 nodeId: 'affected',
-                messages: [],
-                hide: false,
+                issues: [],
                 notices: [
                     {
                         id: 'client-events',
@@ -539,7 +588,7 @@ describe('IssueService', () => {
 
             await issueService.dismissNotice('a', 'conditions');
 
-            expect(updates![0].messages).toHaveLength(1);
+            expect(updates![0].issues).toHaveLength(1);
             expect(updates![0].notices).toEqual([]);
         });
 

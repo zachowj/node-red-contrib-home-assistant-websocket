@@ -1,6 +1,7 @@
 import '@ha-websocket/editor-components/components/HaIssueBadge/HaIssueBadge';
 
 import type { HaIssueBadge } from '@ha-websocket/editor-components/components/HaIssueBadge/HaIssueBadge';
+import type { NodeIssue } from '@ha-websocket/editor-components/components/HaSidebar/HaIssueList';
 import { EditorRED } from 'node-red';
 
 import { HomeAssistantEditorEvent } from './const';
@@ -12,8 +13,7 @@ export interface Issue {
     color: string;
     icon: string;
     nodeId: string;
-    messages: string[];
-    hide: boolean;
+    issues: NodeIssue[];
     notices: { id: string; message: string }[];
 }
 
@@ -45,7 +45,8 @@ export function updateIssues(_: unknown, newIssues: Issue[]) {
 
     header ??= addToHeader();
     header.badge.count = issues.filter(
-        (issue) => !issue.hide || issue.notices.length,
+        (node) =>
+            node.issues.some(({ hidden }) => !hidden) || node.notices.length,
     ).length;
     // The item has its own room in the header, also around a hidden badge
     header.item.hidden = header.badge.count === 0;

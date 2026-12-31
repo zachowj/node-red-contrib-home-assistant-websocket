@@ -1,3 +1,4 @@
+import type { NodeIssue } from '@ha-websocket/editor-components/components/HaSidebar/HaIssueList';
 import { expect, Page, test as base } from '@playwright/test';
 
 import { SERVER_ID } from '../env';
@@ -154,8 +155,7 @@ export async function setCompanionVersion(
 
 export interface SeedIssue {
     nodeId: string;
-    messages: string[];
-    hide: boolean;
+    issues: NodeIssue[];
     notices?: { id: string; message: string }[];
 }
 

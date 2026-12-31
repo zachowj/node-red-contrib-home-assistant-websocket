@@ -32,11 +32,18 @@ export const ISSUES: IssueListItem[] = [
     {
         id: 'action',
         name: 'Turn on the lamp',
-        messages: [
-            'Entity light.gone not found',
-            'Target area attic not found',
+        issues: [
+            {
+                type: 'entityId',
+                message: 'Entity light.gone not found',
+                hidden: false,
+            },
+            {
+                type: 'areaId',
+                message: 'Target area attic not found',
+                hidden: false,
+            },
         ],
-        hidden: false,
         missing: false,
         color: '#46b1ef',
         icon: { character: '\uf0ac' },
@@ -44,8 +51,13 @@ export const ISSUES: IssueListItem[] = [
     {
         id: 'tag',
         name: 'Front door tag',
-        messages: ['Tag front_door not found'],
-        hidden: true,
+        issues: [
+            {
+                type: 'tagId',
+                message: 'Tag front_door not found',
+                hidden: true,
+            },
+        ],
         missing: false,
         color: '#5bcbf7',
         icon: { character: '\uf02b' },
@@ -56,11 +68,10 @@ export const ISSUES: IssueListItem[] = [
 export const NOTICE: IssueListItem = {
     id: 'events',
     name: 'All events',
-    messages: [],
+    issues: [],
     notices: [
         { id: 'client-events', message: 'This node may behave differently.' },
     ],
-    hidden: false,
     missing: false,
     color: '#46b1ef',
     icon: { character: '\uf0ac' },

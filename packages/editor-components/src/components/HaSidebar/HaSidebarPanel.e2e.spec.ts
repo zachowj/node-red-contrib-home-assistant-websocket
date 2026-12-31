@@ -153,10 +153,47 @@ describe('ha-ws-issue-list', () => {
 
     it('lists the nodes with their issues, as text', async () => {
         const { el } = await mount([
-            { ...ISSUES[0], name: '<b>x</b>', messages: ['<i>y</i>', 'z'] },
+            {
+                ...ISSUES[0],
+                name: '<b>x</b>',
+                issues: [
+                    { type: 'tagId', message: '<i>y</i>', hidden: false },
+                    { type: 'tagId', message: 'z', hidden: false },
+                ],
+            },
         ]);
         expect(texts(el, '.name')).toEqual(['<b>x</b>']);
         expect(texts(el, '.messages > li')).toEqual(['<i>y</i>', 'z']);
+    });
+
+    it("lists a node's messages of the same type together", async () => {
+        const issue = (type: string, message: string) => ({
+            type,
+            message,
+            hidden: false,
+        });
+        const { el } = await mount([
+            {
+                ...ISSUES[0],
+                issues: [
+                    issue('entityId', 'a'),
+                    issue('areaId', 'b'),
+                    issue('entityId', 'c'),
+                ],
+            },
+        ]);
+        expect(texts(el, '.messages > li')).toEqual(['a', 'c', 'b']);
+    });
+
+    it('takes a node as hidden when all its issues are', async () => {
+        const [first, second] = ISSUES[0].issues;
+        const { el, checkbox } = await mount([
+            { ...ISSUES[0], issues: [{ ...first, hidden: true }, second] },
+        ]);
+        expect(all(el, 'li.hidden')).toHaveLength(0);
+        expect(all(el, 'button')[2].title).toBe('Hide');
+        await userEvent.click(checkbox);
+        expect(texts(el, '.name')).toHaveLength(1);
     });
 
     it('names its buttons, by what pressing them does', async () => {
@@ -288,7 +325,13 @@ describe('ha-ws-issue-list', () => {
         await userEvent.click(checkbox);
         expect(texts(el, '.name')).toEqual(['Turn on the lamp']);
 
-        el.items = ISSUES.map((item) => ({ ...item, hidden: !item.hidden }));
+        el.items = ISSUES.map((item) => ({
+            ...item,
+            issues: item.issues.map((issue) => ({
+                ...issue,
+                hidden: !issue.hidden,
+            })),
+        }));
         await el.updateComplete;
         expect(checkbox.checked).toBe(false);
         expect(texts(el, '.name')).toEqual(['Front door tag']);
