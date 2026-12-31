@@ -1,4 +1,5 @@
-import { Issue, IssueType } from '../../common/services/IssueService';
+import type { Issue } from '../../common/services/IssueService';
+import { IssueType } from '../../common/services/IssueService/const';
 import { getHomeAssistant } from '../../common/services/IssueService/utils';
 import { NodeType, TAGS_ALL } from '../../const';
 import { RED } from '../../globals';

@@ -2,7 +2,7 @@ import { NodeAPI } from 'node-red';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import { IssueType } from '../../../../src/common/services/IssueService';
+import { IssueType } from '../../../../src/common/services/IssueService/const';
 import { NodeType, TAGS_ALL } from '../../../../src/const';
 import { setRED } from '../../../../src/globals';
 import { homeAssistantConnections } from '../../../../src/homeAssistant';

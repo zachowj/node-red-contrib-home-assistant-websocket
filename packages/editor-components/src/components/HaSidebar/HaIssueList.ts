@@ -41,12 +41,22 @@ export interface IssueListItem {
 const isHidden = ({ issues }: IssueListItem) =>
     issues.length > 0 && issues.every(({ hidden }) => hidden);
 
-/** The issues, with those of a type next to each other */
+/** A node's issues of one type, which are hidden or shown together */
+interface IssueGroup {
+    type: string;
+    hidden: boolean;
+    messages: string[];
+}
+
+/** The groups, in the order their types first appear */
 const byType = (issues: readonly NodeIssue[]) => {
-    const types = [...new Set(issues.map(({ type }) => type))];
-    return types.flatMap((type) =>
-        issues.filter((issue) => issue.type === type),
-    );
+    const groups = new Map<string, IssueGroup>();
+    for (const { type, message, hidden } of issues) {
+        const group = groups.get(type) ?? { type, hidden, messages: [] };
+        group.messages.push(message);
+        groups.set(type, group);
+    }
+    return [...groups.values()];
 };
 
 /** The texts of an `HaIssueList`, already translated. */
@@ -64,19 +74,18 @@ export interface IssueListLabels {
 
 /**
  * Nodes with their issues and upgrade notices, in the order given. A node's
- * issues of the same type are listed together, and it is hidden when all its
- * issues are. A checkbox, ticked at first, shows the hidden nodes too. It keeps
- * its state when `items` changes. Hiding covers a node's issues, not its
- * notices. A missing node can
- * only be hidden, shown or have a notice dismissed, and a locked one has no
- * edit button.
+ * issues of the same type are listed together, with one button to hide or show
+ * them. A node whose issues are all hidden is greyed. A checkbox, ticked at
+ * first, shows the hidden issues too. It keeps its state when `items` changes. Hiding
+ * covers a node's issues, not its notices. A missing node's issues can only be
+ * hidden or shown, and its notices dismissed. A locked one has no edit button.
  *
  * Tag: `<ha-ws-issue-list>`
  *
  * @fires issue-edit - `{id}` to edit the node
  * @fires issue-find - `{id}` to find the node in the workspace
- * @fires issue-toggle - `{id, hide}` to hide the node or show it again. The
- *     list changes only once `items` does.
+ * @fires issue-toggle - `{id, type, hide}` to hide the node's issues of a
+ *     type or show them again. The list changes only once `items` does.
  * @fires issue-dismiss - `{id, notice}` to dismiss an upgrade notice. The list
  *     changes only once `items` does.
  */
@@ -132,6 +141,32 @@ export class HaIssueList extends LitElement {
             .hidden .row {
                 background: var(--nrwc-list-item-background-disabled, #f0f0f0);
                 color: var(--nrwc-text-color-secondary, #888);
+            }
+
+            .group {
+                display: flex;
+                align-items: flex-end;
+                gap: 5px;
+                margin: 1px 5px 0;
+                padding: 0 5px;
+            }
+
+            .group.hidden {
+                background: var(--nrwc-list-item-background-disabled, #f0f0f0);
+            }
+
+            .group.hidden .messages {
+                opacity: 0.6;
+            }
+
+            .group .messages {
+                flex: 1;
+                min-width: 0;
+                margin: 0 0 0 15px;
+            }
+
+            .group button {
+                margin-bottom: 3px;
             }
 
             .icon {
@@ -210,12 +245,13 @@ export class HaIssueList extends LitElement {
         label: string | undefined,
         item: IssueListItem,
         event: string,
-        detail: { hide?: boolean } = {},
+        detail: { type?: string; hide?: boolean } = {},
+        subject = item.name,
     ) {
         return html`<button
             type="button"
             title=${label ?? ''}
-            aria-label="${label ?? ''}: ${item.name}"
+            aria-label="${label ?? ''}: ${subject}"
             ?disabled=${item.missing && event !== 'issue-toggle'}
             @click=${() =>
                 this.dispatchEvent(
@@ -271,11 +307,33 @@ export class HaIssueList extends LitElement {
         ></span>`;
     }
 
+    private _renderGroup(
+        item: IssueListItem,
+        { type, hidden, messages }: IssueGroup,
+    ) {
+        const { labels } = this;
+        return html`<div class=${classMap({ group: true, hidden })}>
+            <ul class="messages">
+                ${messages.map((message) => html`<li>${message}</li>`)}
+            </ul>
+            ${this._button(
+                hidden ? 'eyeSlash' : 'eye',
+                hidden ? labels?.show : labels?.hide,
+                item,
+                'issue-toggle',
+                { type, hide: !hidden },
+                `${item.name}, ${messages[0]}`,
+            )}
+        </div>`;
+    }
+
     private _renderItem(item: IssueListItem) {
         const { labels } = this;
         const { issues, notices = [] } = item;
-        const hidden = isHidden(item);
-        const greyed = hidden && !notices.length;
+        const greyed = isHidden(item) && !notices.length;
+        const groups = byType(issues).filter(
+            ({ hidden }) => this._showHidden || !hidden,
+        );
         return html`<li class=${classMap({ hidden: greyed })}>
             <div
                 class="row"
@@ -296,28 +354,21 @@ export class HaIssueList extends LitElement {
                           )
                 }
                 ${this._button('search', labels?.find, item, 'issue-find')}
-                ${
-                    issues.length
-                        ? this._button(
-                              hidden ? 'eyeSlash' : 'eye',
-                              hidden ? labels?.show : labels?.hide,
-                              item,
-                              'issue-toggle',
-                              { hide: !hidden },
-                          )
-                        : nothing
-                }
             </div>
-            <ul class="messages">
-                ${
-                    hidden && !this._showHidden
-                        ? nothing
-                        : byType(issues).map(
-                              ({ message }) => html`<li>${message}</li>`,
-                          )
-                }
-                ${notices.map((notice) => this._renderNotice(item, notice))}
-            </ul>
+            ${repeat(
+                groups,
+                ({ type }) => type,
+                (group) => this._renderGroup(item, group),
+            )}
+            ${
+                notices.length
+                    ? html`<ul class="messages">
+                          ${notices.map((notice) =>
+                              this._renderNotice(item, notice),
+                          )}
+                      </ul>`
+                    : nothing
+            }
         </li>`;
     }
 

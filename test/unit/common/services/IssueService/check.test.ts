@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { IssueType } from '../../../../../src/common/services/IssueService';
 import { getInvalidIds } from '../../../../../src/common/services/IssueService/check';
+import { IssueType } from '../../../../../src/common/services/IssueService/const';
 import { NodeType } from '../../../../../src/const';
 import { setRED } from '../../../../../src/globals';
 import { homeAssistantConnections } from '../../../../../src/homeAssistant';

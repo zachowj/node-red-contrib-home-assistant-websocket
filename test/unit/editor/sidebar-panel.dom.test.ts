@@ -292,11 +292,15 @@ describe('the issue list', () => {
         const panel = createPanel();
         reply(
             nock(window.location.origin).post('/homeassistant/issues/hidden', {
-                issue: '<b>',
+                node: '<b>',
+                type: 'tagId',
+                hidden: hide,
             }),
         );
         panel.dispatchEvent(
-            new CustomEvent('issue-toggle', { detail: { id: '<b>', hide } }),
+            new CustomEvent('issue-toggle', {
+                detail: { id: '<b>', type: 'tagId', hide },
+            }),
         );
         await vi.waitFor(() => expect(notify).toHaveBeenCalledOnce());
         const [text, options] = notify.mock.calls[0];
@@ -304,8 +308,8 @@ describe('the issue list', () => {
     }
 
     it.each([
-        [true, 'issue_hidden{"issue_id":"<b>"}'],
-        [false, 'issues_shown{"node_id":"<b>"}'],
+        [true, 'issue_hidden{"node_id":"<b>"}'],
+        [false, 'issue_shown{"node_id":"<b>"}'],
     ])('says so when hiding (%s) is done', async (hide, message) => {
         const { panel, text, options } = await toggle(hide, (request) =>
             request.reply(200, {}),
@@ -321,8 +325,13 @@ describe('the issue list', () => {
     });
 
     it.each([
-        ['the server fails', true, 500, 'failed_to_hide{"issue_id":"<b>"}'],
-        ['the server fails', false, 500, 'failed_to_show{"node_id":"<b>"}'],
+        ['the server fails', true, 500, 'failed_to_hide{"node_id":"<b>"}'],
+        [
+            'the server fails',
+            false,
+            500,
+            'failed_to_show_issue{"node_id":"<b>"}',
+        ],
         ['there is no response', true, 0, 'no_response'],
         [
             'the request is refused',

@@ -260,13 +260,40 @@ describe('storage service', () => {
             storage.setStore('disk'),
         ]);
         expect(storage.getStoreInfo().persistenceConfirmed).toBe(true);
-        await storage.saveIssues(['new']);
+        await storage.saveIssues({ new: ['tagId'] });
         expect(stores.get('disk')).toEqual({
             nodes: { node_1: { isEnabled: true, lastPayload: { state: 42 } } },
-            issues: { hidden: ['new'] },
+            issues: { hidden: [], hiddenTypes: { new: ['tagId'] } },
         });
         expect(values.get(STORE_SETTING)).toBe('disk');
         expect(CONTEXT_KEY).toBe('nodeRedHomeAssistantStorage');
+    });
+
+    it('has no hidden issues before a store is attached', () => {
+        const storage = new Storage();
+        expect(storage.getHiddenTypes()).toEqual({});
+    });
+
+    it('loads hidden issue types, stored with or without them', async () => {
+        const { node, stores } = createRuntime();
+        stores.set('memory', { nodes: {}, issues: { hidden: ['old'] } });
+        const storage = new Storage();
+        await storage.init();
+        await storage.attach(node);
+        expect(storage.getIssues()).toEqual(['old']);
+        expect(storage.getHiddenTypes()).toEqual({});
+
+        await storage.saveIssues({ old: ['tagId', 'later'] });
+        await storage.setStore('disk');
+
+        expect(storage.getIssues()).toEqual([]);
+        expect(storage.getHiddenTypes()).toEqual({ old: ['tagId', 'later'] });
+        expect(stores.get('disk')).toMatchObject({
+            issues: {
+                hidden: [],
+                hiddenTypes: { old: ['tagId', 'later'] },
+            },
+        });
     });
 
     it('allows selecting a replacement after a configured store disappears', async () => {
@@ -372,9 +399,9 @@ describe('storage service', () => {
             'settings failed',
         );
         expect(values.get(STORE_SETTING)).toBe('memory');
-        await storage.saveIssues(['saved']);
+        await storage.saveIssues({ saved: ['tagId'] });
         expect(stores.get('memory')).toMatchObject({
-            issues: { hidden: ['saved'] },
+            issues: { hidden: [], hiddenTypes: { saved: ['tagId'] } },
         });
         expect(storage.getStoreInfo().selectedStore).toBe('memory');
     });

@@ -2,17 +2,21 @@ import { EventEmitter } from 'events';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { IssueUpdate } from '../../../../../src/common/services/IssueService';
+import { IssueType } from '../../../../../src/common/services/IssueService/const';
 
 const storage = vi.hoisted(() => ({
+    /** Node ids hidden by an older release */
     hidden: [] as string[],
+    hiddenTypes: {} as Record<string, string[]>,
     notices: {
         dismissed: {} as Record<string, string[]>,
         inputs: {} as Record<string, string[]>,
     },
     ready: true,
     whenReady: (): Promise<void> => Promise.resolve(),
-    saveIssues: (ids: string[]): Promise<void> => {
-        storage.hidden = ids;
+    saveIssues: (types: Record<string, string[]>): Promise<void> => {
+        storage.hidden = [];
+        storage.hiddenTypes = types;
         return Promise.resolve();
     },
 }));
@@ -25,7 +29,9 @@ vi.mock('../../../../../src/common/services/StorageService', () => ({
             update(storage.notices);
             return Promise.resolve();
         },
-        saveIssues: (ids: string[]) => storage.saveIssues(ids),
+        getHiddenTypes: () => structuredClone(storage.hiddenTypes),
+        saveIssues: (types: Record<string, string[]>) =>
+            storage.saveIssues(types),
         whenReady: () => storage.whenReady(),
         isReady: () => storage.ready,
     },
@@ -119,11 +125,13 @@ describe('IssueService', () => {
         logError = vi.fn();
         updates = undefined;
         storage.hidden = [];
+        storage.hiddenTypes = {};
         storage.notices = { dismissed: {}, inputs: {} };
         storage.ready = true;
         storage.whenReady = () => Promise.resolve();
-        storage.saveIssues = (ids) => {
-            storage.hidden = ids;
+        storage.saveIssues = (types) => {
+            storage.hidden = [];
+            storage.hiddenTypes = types;
             return Promise.resolve();
         };
         await load();
@@ -346,7 +354,7 @@ describe('IssueService', () => {
             expect(updates).toEqual(published(false));
         });
 
-        it('has every issue of a hidden node hidden', async () => {
+        it('has every issue hidden on a node an older release hid', async () => {
             storage.hidden = ['a'];
             await init();
             fullDeploy();
@@ -355,47 +363,155 @@ describe('IssueService', () => {
         });
     });
 
-    describe('hidden status', () => {
-        it('rolls back the toggle when saving fails', async () => {
-            flows.push(stateNode('a', 'sensor.missing'));
+    describe('hidden issues', () => {
+        const flags = () =>
+            updates?.flatMap((node) =>
+                node.issues.map(({ type, hidden }) => [type, hidden]),
+            );
+
+        // a stateId issue, and an outdatedLocked one while its tab is locked
+        const lockTab = () => {
+            flows[0] = { id: 'tab1', type: 'tab', locked: true };
+        };
+
+        beforeEach(() => {
+            flows.push(stateNode('a', 'sensor.gone', { version: 0 }));
+        });
+
+        const deployed = async () => {
             await init();
             fullDeploy();
-            const error = new Error('save failed');
-            storage.saveIssues = () => Promise.reject(error);
+        };
 
-            await expect(
-                issueService.toggleIssueHiddenStatus('a'),
-            ).rejects.toBe(error);
-            await expect(
-                issueService.toggleIssueHiddenStatus('a'),
-            ).rejects.toBe(error);
-            expect(updates).toMatchObject([
-                { nodeId: 'a', issues: [{ hidden: false }] },
+        it('hides one type and leaves the others visible', async () => {
+            lockTab();
+            await deployed();
+
+            await issueService.setIssueHidden('a', IssueType.StateId, true);
+
+            expect(flags()).toEqual([
+                ['stateId', true],
+                ['outdatedLocked', false],
             ]);
+            expect(storage.hiddenTypes).toEqual({ a: ['stateId'] });
+        });
 
-            // a failed save doesn't block later toggles
-            storage.saveIssues = () => Promise.resolve();
-            await issueService.toggleIssueHiddenStatus('a');
-            expect(updates).toMatchObject([
-                { nodeId: 'a', issues: [{ hidden: true }] },
+        it('shows a new type on a node with something hidden', async () => {
+            await deployed();
+            await issueService.setIssueHidden('a', IssueType.StateId, true);
+
+            lockTab();
+            fullDeploy();
+
+            expect(flags()).toEqual([
+                ['stateId', true],
+                ['outdatedLocked', false],
             ]);
         });
 
-        it('rolls back an unhide when saving fails', async () => {
+        it('shows one type and keeps the rest hidden', async () => {
+            lockTab();
+            await deployed();
+            await issueService.setIssueHidden('a', IssueType.StateId, true);
+            await issueService.setIssueHidden(
+                'a',
+                IssueType.OutdatedLocked,
+                true,
+            );
+
+            await issueService.setIssueHidden('a', IssueType.StateId, false);
+
+            expect(flags()).toEqual([
+                ['stateId', false],
+                ['outdatedLocked', true],
+            ]);
+            expect(storage.hiddenTypes).toEqual({ a: ['outdatedLocked'] });
+        });
+
+        it('changes nothing when the state is already set', async () => {
+            await deployed();
+            const save = vi.spyOn(storage, 'saveIssues');
+            const published = updates;
+
+            await issueService.setIssueHidden('a', IssueType.StateId, false);
+
+            expect(save).not.toHaveBeenCalled();
+            expect(updates).toBe(published);
+        });
+
+        it('hides every current type of a node an older release hid', async () => {
             storage.hidden = ['a'];
-            flows.push(stateNode('a', 'sensor.missing'));
-            await init();
+            lockTab();
+            await deployed();
+
+            expect(flags()).toEqual([
+                ['stateId', true],
+                ['outdatedLocked', true],
+            ]);
+
+            await issueService.setIssueHidden('a', IssueType.StateId, false);
+
+            expect(flags()).toEqual([
+                ['stateId', false],
+                ['outdatedLocked', true],
+            ]);
+            expect(storage.hidden).toEqual([]);
+            expect(storage.hiddenTypes.a.sort()).toEqual(
+                Object.values(IssueType)
+                    .filter((type) => type !== IssueType.StateId)
+                    .sort(),
+            );
+        });
+
+        it('keeps stored types it does not know', async () => {
+            storage.hiddenTypes = { a: ['later'] };
+            await deployed();
+
+            expect(flags()).toEqual([['stateId', false]]);
+            await issueService.setIssueHidden('a', IssueType.StateId, true);
+
+            expect(storage.hiddenTypes).toEqual({ a: ['later', 'stateId'] });
+        });
+
+        it('forgets every hidden type of a node that is deleted', async () => {
+            storage.hiddenTypes = { a: ['stateId'], gone: ['tagId', 'areaId'] };
+            await deployed();
+
+            await vi.waitFor(() =>
+                expect(storage.hiddenTypes).toEqual({ a: ['stateId'] }),
+            );
+        });
+
+        it('rolls back a hide when saving fails', async () => {
+            await deployed();
+            const error = new Error('save failed');
+            storage.saveIssues = () => Promise.reject(error);
+            const hide = () =>
+                issueService.setIssueHidden('a', IssueType.StateId, true);
+
+            await expect(hide()).rejects.toBe(error);
+            // Not taken as set, so it is saved again
+            await expect(hide()).rejects.toBe(error);
             fullDeploy();
+            expect(flags()).toEqual([['stateId', false]]);
+
+            // a failed save doesn't block later changes
+            storage.saveIssues = () => Promise.resolve();
+            await hide();
+            expect(flags()).toEqual([['stateId', true]]);
+        });
+
+        it('rolls back a show when saving fails', async () => {
+            storage.hiddenTypes = { a: ['stateId'] };
+            await deployed();
             storage.saveIssues = () => Promise.reject(new Error('save failed'));
 
             await expect(
-                issueService.toggleIssueHiddenStatus('a'),
+                issueService.setIssueHidden('a', IssueType.StateId, false),
             ).rejects.toThrow('save failed');
             fullDeploy();
 
-            expect(updates).toMatchObject([
-                { nodeId: 'a', issues: [{ hidden: true }] },
-            ]);
+            expect(flags()).toEqual([['stateId', true]]);
         });
     });
 

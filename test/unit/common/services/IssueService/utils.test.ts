@@ -1,7 +1,7 @@
 import { NodeDef } from 'node-red';
 import { describe, expect, it, test } from 'vitest';
 
-import { IssueType } from '../../../../../src/common/services/IssueService';
+import { IssueType } from '../../../../../src/common/services/IssueService/const';
 import {
     getServerId,
     includesIssue,

@@ -41,7 +41,7 @@ vi.mock('../../src/helpers/diagnostics', () => ({
     getEnvironmentData: vi.fn(),
 }));
 vi.mock('../../src/common/services/IssueService', () => ({
-    default: { toggleIssueHiddenStatus: vi.fn(), dismissNotice: vi.fn() },
+    default: { setIssueHidden: vi.fn(), dismissNotice: vi.fn() },
 }));
 
 type Handler = (...args: any[]) => any;
@@ -440,22 +440,44 @@ describe('editor admin routes', () => {
     describe('hidden issues', () => {
         const route = 'POST /homeassistant/issues/hidden';
 
-        it('toggles the issue and answers with an empty object', async () => {
-            const res = await call(route, { body: { issue: 'issue-1' } });
+        const body = { node: 'node-1', type: 'entityId', hidden: true };
 
-            expect(issueService.toggleIssueHiddenStatus).toHaveBeenCalledWith(
-                'issue-1',
-            );
-            expect(res.json).toHaveBeenCalledWith({});
+        it.each([true, false])(
+            'sets the hidden state (%s) and answers with an empty object',
+            async (hidden) => {
+                const res = await call(route, { body: { ...body, hidden } });
+
+                expect(issueService.setIssueHidden).toHaveBeenCalledWith(
+                    'node-1',
+                    'entityId',
+                    hidden,
+                );
+                expect(res.json).toHaveBeenCalledWith({});
+            },
+        );
+
+        it.each([
+            ['no node', { ...body, node: undefined }],
+            ['no type', { ...body, type: undefined }],
+            ['an unknown type', { ...body, type: 'nope' }],
+            ['no state', { ...body, hidden: undefined }],
+            ['a state that is not a boolean', { ...body, hidden: 'false' }],
+            ['the old body', { issue: 'node-1' }],
+        ])('answers 400 for %s', async (_, body) => {
+            const res = await call(route, { body });
+
+            expect(res.status).toHaveBeenCalledWith(400);
+            expect(res.json).toHaveBeenCalledWith({
+                error: 'Invalid hidden issue',
+            });
+            expect(issueService.setIssueHidden).not.toHaveBeenCalled();
         });
 
         it('logs and answers 500 when saving fails', async () => {
             const error = new Error('disk full');
-            vi.mocked(issueService.toggleIssueHiddenStatus).mockRejectedValue(
-                error,
-            );
+            vi.mocked(issueService.setIssueHidden).mockRejectedValue(error);
 
-            const res = await call(route, { body: { issue: 'issue-1' } });
+            const res = await call(route, { body });
 
             expect(logError).toHaveBeenCalledWith(error);
             expect(res.status).toHaveBeenCalledWith(500);

@@ -51,6 +51,7 @@ import { HassStateChangedEvent } from '../../../types/home-assistant';
 import { BaseNodeProperties, NodeProperties } from '../../../types/nodes';
 import storageService from '../../services/StorageService';
 import upgradeNotices from '../../services/UpgradeNotices';
+import { IssueType } from './const';
 import {
     getHomeAssistant,
     getServerId,
@@ -68,19 +69,6 @@ enum NodeRedEvent {
 enum DeploymentType {
     Full = 'full',
     Nodes = 'nodes',
-}
-
-export enum IssueType {
-    AreaId = 'areaId',
-    DeviceId = 'deviceId',
-    EntityId = 'entityId',
-    FloorId = 'floorId',
-    InvalidAction = 'invalidAction',
-    InvalidConfig = 'invalidConfig',
-    LabelId = 'labelId',
-    OutdatedLocked = 'outdatedLocked',
-    StateId = 'stateId',
-    TagId = 'tagId',
 }
 
 const IssueTypeToRegistryEventMap = {
@@ -132,7 +120,8 @@ class IssueService {
     #initialized = false;
     #nodesToCheck = new Map<string, BaseNodeProperties[]>();
     #issues = new Map<string, Issue[]>();
-    #hiddenIssues: Set<string> = new Set();
+    // Hidden issue types by node id, those of unknown names included
+    #hiddenTypes = new Map<string, Set<string>>();
     #hiddenUpdates: Promise<void> = Promise.resolve();
     #updateHandlers: UpdateHandler[] = [];
     #tabs: Record<string, { disabled?: boolean; locked?: boolean }> = {};
@@ -288,17 +277,14 @@ class IssueService {
         });
         await upgradeNotices.prune((nodeId) => nodeIds.has(nodeId));
 
-        const found = new Set<string>();
-        RED.nodes?.eachNode((node) => {
-            if (this.#hiddenIssues.has(node.id)) {
-                found.add(node.id);
-            }
-        });
-        if (found.size === this.#hiddenIssues.size) {
-            return;
-        }
+        const deleted = [...this.#hiddenTypes.keys()].filter(
+            (id) => !nodeIds.has(id),
+        );
+        if (!deleted.length) return;
 
-        this.#hiddenIssues = found;
+        for (const id of deleted) {
+            this.#hiddenTypes.delete(id);
+        }
         await this.#saveHiddenIssues();
     }
 
@@ -531,7 +517,7 @@ class IssueService {
                 ({ type, message }) => ({
                     type,
                     message,
-                    hidden: this.#hiddenIssues.has(nodeId),
+                    hidden: this.#isHidden(nodeId, type),
                 }),
             ),
             notices: (notices.get(nodeId) ?? []).map((id) => ({
@@ -552,39 +538,70 @@ class IssueService {
         await upgradeNotices.dismiss([...ids], notice);
     }
 
-    public toggleIssueHiddenStatus(nodeId: string): Promise<void> {
+    public setIssueHidden(
+        nodeId: string,
+        type: IssueType,
+        hidden: boolean,
+    ): Promise<void> {
         const update = this.#hiddenUpdates.then(() =>
-            this.#toggleIssueHiddenStatus(nodeId),
+            this.#setIssueHidden(nodeId, type, hidden),
         );
         this.#hiddenUpdates = update.catch(() => undefined);
         return update;
     }
 
-    async #toggleIssueHiddenStatus(nodeId: string) {
+    async #setIssueHidden(nodeId: string, type: IssueType, hidden: boolean) {
         await storageService.whenReady();
-        const wasHidden = this.#hiddenIssues.has(nodeId);
-        if (wasHidden) {
-            this.#hiddenIssues.delete(nodeId);
-        } else {
-            this.#hiddenIssues.add(nodeId);
-        }
+        if (this.#isHidden(nodeId, type) === hidden) return;
+
+        const previous = this.#hiddenTypes.get(nodeId);
+        const types = new Set(previous);
+        if (hidden) types.add(type);
+        else types.delete(type);
+        if (types.size) this.#hiddenTypes.set(nodeId, types);
+        else this.#hiddenTypes.delete(nodeId);
 
         try {
             await this.#saveHiddenIssues();
         } catch (error) {
-            if (wasHidden) this.#hiddenIssues.add(nodeId);
-            else this.#hiddenIssues.delete(nodeId);
+            if (previous) this.#hiddenTypes.set(nodeId, previous);
+            else this.#hiddenTypes.delete(nodeId);
             throw error;
         }
         this.#issuesUpdated();
     }
 
+    #isHidden(nodeId: string, type: IssueType) {
+        return !!this.#hiddenTypes.get(nodeId)?.has(type);
+    }
+
     #loadHiddenIssues() {
-        this.#hiddenIssues = new Set(storageService.getIssues());
+        this.#hiddenTypes = new Map(
+            Object.entries(storageService.getHiddenTypes()).map(
+                ([nodeId, types]) => [nodeId, new Set(types)],
+            ),
+        );
+        // A node an older release hid has every type of this release hidden
+        for (const nodeId of storageService.getIssues()) {
+            this.#hiddenTypes.set(
+                nodeId,
+                new Set([
+                    ...(this.#hiddenTypes.get(nodeId) ?? []),
+                    ...Object.values(IssueType),
+                ]),
+            );
+        }
     }
 
     #saveHiddenIssues() {
-        return storageService.saveIssues(Array.from(this.#hiddenIssues));
+        return storageService.saveIssues(
+            Object.fromEntries(
+                Array.from(this.#hiddenTypes, ([nodeId, types]) => [
+                    nodeId,
+                    [...types],
+                ]),
+            ),
+        );
     }
 
     #addListener(

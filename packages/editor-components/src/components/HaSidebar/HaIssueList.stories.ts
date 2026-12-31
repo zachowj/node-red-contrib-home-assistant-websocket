@@ -12,7 +12,7 @@ interface Args {
     items: IssueListItem[];
     onEdit: (detail: { id: string }) => void;
     onFind: (detail: { id: string }) => void;
-    onToggle: (detail: { id: string; hide: boolean }) => void;
+    onToggle: (detail: { id: string; type: string; hide: boolean }) => void;
     onDismiss: (detail: { id: string; notice: string }) => void;
 }
 
@@ -54,18 +54,20 @@ export const Default: Story = {
         await userEvent.click(hide);
         await expect(args.onToggle).toHaveBeenLastCalledWith({
             id: 'action',
+            type: 'entityId',
             hide: true,
         });
     },
 };
 
-export const HiddenNode: Story = {
+export const AllIssuesHidden: Story = {
     args: { items: ISSUES },
     play: async ({ canvasElement, userEvent, args }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
-        await userEvent.click(shadow(el, '.hidden button:last-of-type'));
+        await userEvent.click(shadow(el, 'li.hidden .group button'));
         await expect(args.onToggle).toHaveBeenLastCalledWith({
             id: 'tag',
+            type: 'tagId',
             hide: false,
         });
 
@@ -88,6 +90,7 @@ export const MissingNode: Story = {
         await userEvent.click(hide);
         await expect(args.onToggle).toHaveBeenLastCalledWith({
             id: 'action',
+            type: 'entityId',
             hide: true,
         });
     },

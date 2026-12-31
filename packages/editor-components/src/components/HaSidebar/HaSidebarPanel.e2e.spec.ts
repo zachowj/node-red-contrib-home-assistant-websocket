@@ -185,15 +185,56 @@ describe('ha-ws-issue-list', () => {
         expect(texts(el, '.messages > li')).toEqual(['a', 'c', 'b']);
     });
 
-    it('takes a node as hidden when all its issues are', async () => {
+    it('has a button per type, named after its first message', async () => {
+        const [entity, area] = ISSUES[0].issues;
+        const { el } = await mount([
+            {
+                ...ISSUES[0],
+                issues: [
+                    entity,
+                    area,
+                    { ...entity, message: 'Entity light.lost not found' },
+                ],
+            },
+        ]);
+        expect(all(el, 'button').map((b) => b.ariaLabel)).toEqual([
+            'Open Editor: Turn on the lamp',
+            'Find in Workspace: Turn on the lamp',
+            'Hide: Turn on the lamp, Entity light.gone not found',
+            'Hide: Turn on the lamp, Target area attic not found',
+        ]);
+        expect(all(el, '.row button')).toHaveLength(2);
+    });
+
+    it('greys a hidden group, and the node once every group is', async () => {
         const [first, second] = ISSUES[0].issues;
         const { el, checkbox } = await mount([
             { ...ISSUES[0], issues: [{ ...first, hidden: true }, second] },
         ]);
         expect(all(el, 'li.hidden')).toHaveLength(0);
-        expect(all(el, 'button')[2].title).toBe('Hide');
+        expect(
+            all(el, '.group.hidden').map((g) => g.textContent?.trim()),
+        ).toEqual([first.message]);
+        expect(all(el, '.row')[0].style.backgroundColor).not.toBe('');
+
         await userEvent.click(checkbox);
-        expect(texts(el, '.name')).toHaveLength(1);
+        expect(texts(el, '.messages > li')).toEqual([second.message]);
+        expect(all(el, 'button')).toHaveLength(3);
+
+        el.items = [
+            {
+                ...ISSUES[0],
+                issues: [
+                    { ...first, hidden: true },
+                    { ...second, hidden: true },
+                ],
+            },
+        ];
+        await el.updateComplete;
+        expect(texts(el, '.name')).toEqual([]);
+        await userEvent.click(checkbox);
+        expect(all(el, 'li.hidden')).toHaveLength(1);
+        expect(all(el, '.group.hidden')).toHaveLength(2);
     });
 
     it('names its buttons, by what pressing them does', async () => {
@@ -203,11 +244,11 @@ describe('ha-ws-issue-list', () => {
             'Open Editor',
             'Find in Workspace',
             'Hide',
+            'Hide',
             'Open Editor',
             'Find in Workspace',
             'Show',
         ]);
-        expect(buttons[2].ariaLabel).toBe('Hide: Turn on the lamp');
     });
 
     it('tells which button was pressed, and changes nothing itself', async () => {
@@ -219,14 +260,14 @@ describe('ha-ws-issue-list', () => {
             );
         }
         const buttons = all(el, 'button');
-        for (const i of [0, 1, 2, 5]) await userEvent.click(buttons[i]);
+        for (const i of [0, 1, 3, 6]) await userEvent.click(buttons[i]);
         expect(heard).toEqual([
             ['issue-edit', { id: 'action' }],
             ['issue-find', { id: 'action' }],
-            ['issue-toggle', { id: 'action', hide: true }],
-            ['issue-toggle', { id: 'tag', hide: false }],
+            ['issue-toggle', { id: 'action', type: 'areaId', hide: true }],
+            ['issue-toggle', { id: 'tag', type: 'tagId', hide: false }],
         ]);
-        expect([buttons[2].title, buttons[5].title]).toEqual(['Hide', 'Show']);
+        expect([buttons[3].title, buttons[6].title]).toEqual(['Hide', 'Show']);
     });
 
     it('can only hide or show a node that is gone, until it is back', async () => {
@@ -236,28 +277,37 @@ describe('ha-ws-issue-list', () => {
         ]);
         const disabled = () =>
             all<HTMLButtonElement>(el, 'button').map((b) => b.disabled);
-        expect(disabled()).toEqual([true, true, false, true, true, false]);
+        expect(disabled()).toEqual([
+            true,
+            true,
+            false,
+            false,
+            true,
+            true,
+            false,
+        ]);
 
         const toggled = vi.fn();
         el.addEventListener('issue-toggle', (e) =>
             toggled((e as CustomEvent).detail),
         );
         await userEvent.click(all(el, 'button')[2]);
-        await userEvent.click(all(el, 'button')[5]);
+        await userEvent.click(all(el, 'button')[6]);
         expect(toggled.mock.calls).toEqual([
-            [{ id: 'action', hide: true }],
-            [{ id: 'tag', hide: false }],
+            [{ id: 'action', type: 'entityId', hide: true }],
+            [{ id: 'tag', type: 'tagId', hide: false }],
         ]);
 
         el.items = ISSUES;
         await el.updateComplete;
-        expect(disabled()).toEqual(Array(6).fill(false));
+        expect(disabled()).toEqual(Array(7).fill(false));
     });
 
     it('offers no editor for a node on a locked flow', async () => {
         const { el } = await mount([{ ...ISSUES[0], locked: true }]);
         expect(all(el, 'button').map(({ title }) => title)).toEqual([
             'Find in Workspace',
+            'Hide',
             'Hide',
         ]);
     });
@@ -339,7 +389,7 @@ describe('ha-ws-issue-list', () => {
 
     it('keeps the focus when another node leaves the list', async () => {
         const { el } = await mount();
-        const button = all(el, 'button')[3];
+        const button = all(el, 'button')[4];
         button.focus();
         el.items = [ISSUES[1]];
         await el.updateComplete;
@@ -391,7 +441,7 @@ describe('ha-ws-sidebar-panel', () => {
             'Front door tag',
         ]);
         expect(all(list, 'button').map(({ title }) => title)).toEqual(
-            Array(6).fill(''),
+            Array(7).fill(''),
         );
         el.issues = [];
         await el.updateComplete;

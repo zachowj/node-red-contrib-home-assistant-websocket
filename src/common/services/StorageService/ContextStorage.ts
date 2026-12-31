@@ -23,6 +23,10 @@ export default class ContextStorage {
         return [...(this.#data?.issues.hidden ?? [])];
     }
 
+    getHiddenTypes(): Record<string, string[]> {
+        return structuredClone(this.#data?.issues.hiddenTypes ?? {});
+    }
+
     getNotices(): NoticeData {
         return structuredClone(
             this.#data?.notices ?? { dismissed: {}, inputs: {} },

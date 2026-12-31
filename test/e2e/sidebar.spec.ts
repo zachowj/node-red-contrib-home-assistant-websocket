@@ -302,7 +302,7 @@ test.describe('sidebar issues', () => {
         message,
         hidden,
     });
-    /** The published list once every node is hidden, or shown */
+    /** The published list with every issue hidden, or shown */
     const setHidden = (issues: SeedIssue[], hidden: boolean) =>
         issues.map((node) => ({
             ...node,
@@ -323,6 +323,23 @@ test.describe('sidebar issues', () => {
             issues: [nodeIssue('labelId', 'Label x')],
         },
         { nodeId: 'tag-lists', issues: [nodeIssue('tagId', 'Tag old', true)] },
+    ];
+
+    // The background of what is hidden
+    const GREY = 'rgb(240, 240, 240)';
+    // The buttons of the default node's two types
+    const HIDE_ENTITIES = 'Hide: default, Entity light.gone';
+    const HIDE_AREA = 'Hide: default, Area attic';
+    /** The published list with the default node's entities hidden */
+    const ENTITIES_HIDDEN = [
+        {
+            ...ISSUES[0],
+            issues: ISSUES[0].issues.map((issue) => ({
+                ...issue,
+                hidden: issue.type === 'entityId',
+            })),
+        },
+        ...ISSUES.slice(1),
     ];
 
     async function openIssues(page: Page) {
@@ -350,6 +367,53 @@ test.describe('sidebar issues', () => {
         await expect(issue('default')).toHaveCount(0);
     });
 
+    test('have a button per type on their node', async ({ editor }) => {
+        const { issue } = await openIssues(editor);
+        const buttons = issue('default').getByRole('button');
+        await expect(buttons).toHaveCount(4);
+        await expect(buttons.nth(2)).toHaveAccessibleName(HIDE_ENTITIES);
+        await expect(buttons.nth(3)).toHaveAccessibleName(HIDE_AREA);
+    });
+
+    test('leave the other types listed when one is hidden', async ({
+        editor,
+    }) => {
+        const { issue, showHidden } = await openIssues(editor);
+        const node = issue('default');
+        await publishIssues(editor, ENTITIES_HIDDEN);
+        await expect(
+            node.getByRole('button', {
+                name: 'Show: default, Entity light.gone',
+            }),
+        ).toBeVisible();
+        await expect(
+            node.getByRole('button', { name: HIDE_AREA }),
+        ).toBeVisible();
+        await expect(node.getByRole('listitem')).toHaveCount(3);
+        // The hidden group is greyed, and the header isn't
+        const groups = node.locator('.group');
+        const header = node.locator('.row');
+        await expect(groups.first()).toHaveCSS('background-color', GREY);
+        await expect(groups.first().getByRole('list')).toHaveCSS(
+            'opacity',
+            '0.6',
+        );
+        await expect(groups.last()).not.toHaveCSS('background-color', GREY);
+        await expect(header).not.toHaveCSS('background-color', GREY);
+        // Partly hidden, the node still counts
+        await expect(sidebar(editor).issueCount).toHaveText(/^\s*2\s*$/);
+
+        await showHidden.uncheck();
+        await expect(node.getByRole('listitem')).toHaveText(['Area attic']);
+        await expect(node.getByRole('button')).toHaveCount(3);
+
+        // With every group hidden the header is greyed too
+        await showHidden.check();
+        await publishIssues(editor, setHidden(ISSUES, true));
+        await expect(header).toHaveCSS('background-color', GREY);
+        await expect(groups.last()).toHaveCSS('background-color', GREY);
+    });
+
     test('are listed by id when their node is gone', async ({ editor }) => {
         const { issue } = await openIssues(editor);
         await publishIssues(editor, [
@@ -360,6 +424,7 @@ test.describe('sidebar issues', () => {
             'Tag old',
         ]);
         const { edit, find, hide } = issueButtons(issue('gone'));
+        await expect(hide).toHaveCount(1);
         await expect(edit).toBeDisabled();
         await expect(find).toBeDisabled();
         await expect(hide).toBeEnabled();
@@ -434,13 +499,15 @@ test.describe('sidebar issues', () => {
         const { issue, showHidden } = await openIssues(editor);
         await showHidden.uncheck();
         const request = editor.waitForRequest('**/homeassistant/issues/hidden');
-        await issueButtons(issue('default')).hide.click();
+        await issue('default').getByRole('button', { name: HIDE_AREA }).click();
         expect((await request).method()).toBe('POST');
         expect((await request).postDataJSON()).toEqual({
-            issue: 'action-default',
+            node: 'action-default',
+            type: 'areaId',
+            hidden: true,
         });
         await expect(
-            editor.getByText('Issue action-default hidden'),
+            editor.getByText('Issue on node action-default hidden'),
         ).toBeVisible();
 
         // The server then sends the list again. The checkbox keeps its state
@@ -457,25 +524,29 @@ test.describe('sidebar issues', () => {
         );
         const { issue } = await openIssues(editor);
         const { hide } = issueButtons(issue('tag-lists'));
-        await expect(hide).toHaveAccessibleName('Show: tag-lists');
+        await expect(hide).toHaveAccessibleName('Show: tag-lists, Tag old');
         await hide.click();
         await expect(
-            editor.getByText('Failed to show the issues of node tag-lists'),
+            editor.getByText('Failed to show an issue on node tag-lists'),
         ).toBeVisible();
 
         status = 200;
         await hide.click();
         await expect(
-            editor.getByText('Issues of node tag-lists shown again'),
+            editor.getByText('Issue on node tag-lists shown again'),
         ).toBeVisible();
         // Until the server sends the list, it is what it was
-        await expect(hide).toHaveAccessibleName('Show: tag-lists');
+        await expect(hide).toHaveAccessibleName('Show: tag-lists, Tag old');
         await publishIssues(editor, setHidden(ISSUES, false));
-        await expect(hide).toHaveAccessibleName('Hide: tag-lists');
+        await expect(hide).toHaveAccessibleName('Hide: tag-lists, Tag old');
     });
 
     for (const [name, status, message] of [
-        ['the server fails', 500, 'Failed to hide issue action-default'],
+        [
+            'the server fails',
+            500,
+            'Failed to hide an issue on node action-default',
+        ],
         ['there is no response', 0, 'No response from server'],
         ['the request is refused', 403, 'Unexpected error (403)'],
     ] as const) {
@@ -485,7 +556,9 @@ test.describe('sidebar issues', () => {
             );
             const { issue, showHidden } = await openIssues(editor);
             await showHidden.uncheck();
-            await issueButtons(issue('default')).hide.click();
+            await issue('default')
+                .getByRole('button', { name: HIDE_AREA })
+                .click();
             await expect(editor.getByText(message)).toBeVisible();
             await expect(issue('default')).toBeVisible();
         });
@@ -532,7 +605,7 @@ test.describe('sidebar issues', () => {
         const { issueCount, row } = sidebar(editor);
         const listed = row('Issues', 'default');
         await publishIssues(editor, ISSUES);
-        // Hidden nodes don't count
+        // A node whose issues are all hidden doesn't count
         await expect(issueCount).toHaveText(/^\s*2\s*$/);
 
         await issueCount.click();
@@ -543,7 +616,7 @@ test.describe('sidebar issues', () => {
 
         await publishIssues(editor, setHidden(ISSUES, true));
         await expect(issueCount).toBeHidden();
-        await publishIssues(editor, ISSUES.slice(0, 1));
+        await publishIssues(editor, ENTITIES_HIDDEN.slice(0, 1));
         await expect(issueCount).toHaveText(/^\s*1\s*$/);
         await publishIssues(editor, []);
         await expect(issueCount).toBeHidden();

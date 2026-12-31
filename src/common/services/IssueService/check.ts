@@ -1,5 +1,5 @@
 import { BaseNodeProperties } from '../../../types/nodes';
-import { IssueType } from '.';
+import { IssueType } from './const';
 import { getHomeAssistant, isDynamicValue } from './utils';
 
 export function getInvalidIds(
