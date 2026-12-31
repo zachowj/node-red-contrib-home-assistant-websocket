@@ -36,7 +36,9 @@ export interface TranslationLink {
 }
 
 /** Where to help translate the editor's language, if it could use help. */
-export function translationLink(): TranslationLink | undefined {
+export function translationLink(
+    proofread = PROOFREAD,
+): TranslationLink | undefined {
     const language = editorLanguage();
     const [base] = language.split('-');
     if (base === 'en') return undefined;
@@ -55,6 +57,6 @@ export function translationLink(): TranslationLink | undefined {
             unshippedName: names.of(regional ? language : base),
         };
     }
-    if (PROOFREAD.includes(shipped)) return undefined;
+    if (proofread.includes(shipped)) return undefined;
     return { href: `${PROJECT}editor/${SHIPPED.get(shipped)}/` };
 }

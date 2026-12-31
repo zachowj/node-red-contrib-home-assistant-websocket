@@ -100,6 +100,11 @@ describe('ha-ws-help-bar translation link', () => {
         expect(translationLinkFor()?.unshippedName).toBe(name);
     });
 
+    it('asks for nothing once a language is proofread', () => {
+        vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-AT');
+        expect(translationLinkFor(['de'])).toBeUndefined();
+    });
+
     it.each(['en', 'en-US', 'en-GB'])('shows nothing in %s', async (lang) => {
         expect(await translationLink(lang)).toBeNull();
     });
