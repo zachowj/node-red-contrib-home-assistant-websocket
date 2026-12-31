@@ -79,4 +79,8 @@ export async function sendInput(node: FakeNode, message: NodeMessage) {
 
 /** What a controller uses of the exposed node module */
 export const fakeExposedNode = (status: Status, isEnabled = true) =>
-    ({ isEnabled, status }) as ExposedNode;
+    ({
+        isEnabled,
+        status,
+        addDisabledListener: () => {},
+    }) as unknown as ExposedNode;

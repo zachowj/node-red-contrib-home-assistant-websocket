@@ -60,6 +60,8 @@ The timer starts when a change of the triggering entity, attributes included, pa
 
 While the timer runs, conditions on the previous state use the one from before the timer started.
 
+Turning the node's switch off cancels running timers. After it's turned on again, the next change starts fresh.
+
 Changes to other entities, context values or the time don't cancel the timer. Instead, the conditions are checked again when it ends, and the message goes to **conditions fail** if they no longer pass.
 
 This isn't the same check as [current state's For](/node/current-state.md#for), which doesn't wait: it looks once, when a message arrives, at how long ago the entity's state last changed.

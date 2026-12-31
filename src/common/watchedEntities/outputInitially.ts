@@ -15,6 +15,9 @@ import Status from '../status/Status';
 import WatchedEntities from './WatchedEntities';
 
 interface OutputInitiallyOptions {
+    // Stops sending the remaining states once the node is disabled, even if
+    // it's enabled again
+    addDisabledListener?: (listener: () => void) => void;
     clientEvents: ClientEvents;
     entities: WatchedEntities;
     handler: (evt: DeepReadonly<HassStateChangedEvent>) => Promise<void>;
@@ -42,6 +45,7 @@ const createEvent = (
 // Passes the current state of each watched entity to the handler, once Home
 // Assistant is running
 export default function outputInitially({
+    addDisabledListener,
     clientEvents,
     entities,
     handler,
@@ -65,6 +69,11 @@ export default function outputInitially({
         }
         if (closed || state?.isClosed() || state?.isEnabled() === false) return;
 
+        let disabled = false;
+        addDisabledListener?.(() => {
+            disabled = true;
+        });
+
         for (const entity of entities.currentStates(homeAssistant)) {
             try {
                 await handler(createEvent(entity));
@@ -73,7 +82,7 @@ export default function outputInitially({
                 status.setError(statusMessage);
                 node.error(error);
             }
-            if (closed) return;
+            if (closed || disabled) return;
         }
     };
 

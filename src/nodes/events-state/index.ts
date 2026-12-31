@@ -80,6 +80,8 @@ export default function eventsStateNode(
 
     if (this.config.outputInitially) {
         outputInitially({
+            addDisabledListener: (listener) =>
+                exposedNode.addDisabledListener(listener),
             clientEvents: exposedNode.clientEvents,
             entities,
             handler: (evt) => controller.onHaEventsStateChanged(evt, true),
