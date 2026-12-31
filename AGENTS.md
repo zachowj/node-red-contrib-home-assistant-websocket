@@ -29,6 +29,7 @@ pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm profile:states [ref...]   # Node-RED CPU spent on state updates, per ref (`.`, `pr/<number>`, any git ref; default origin/main and the working tree); a little over a minute; run it alone, and read a PR's diff first, since its code runs here
 pnpm check:ha           # check the action form's values against a Home Assistant image (Docker): every shipped field, and calls to a throwaway container; --latest, --layer selector|service; takes about 5 minutes; CI runs it weekly with --latest; known differences in scripts/check-ha/exceptions.ts, per-field samples and undeclared required fields in field-samples.ts
 pnpm tray-shot [--seeded] [--dark] [--open <selector>] <node id>...   # build, then save a PNG of each fixture node's edit tray, config nodes included (test-results/tray-shots/)
+pnpm ui-shot [--dark] <script>   # the same for anything else: a script sets up a dialog or the sidebar and calls shot(name); see scripts/ui-shot.sh
 pnpm typecheck          # tsc over server, editor, packages and scripts; test files are not covered
 pnpm lint               # typecheck + eslint + prettier --check
 pnpm lint:fix
@@ -47,6 +48,10 @@ When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE
 Before writing or reviewing code, read `CODING_STANDARDS.md`: the rules for editor code (jQuery, Home Assistant data, escaping), server nodes, migrations, tests, docs and commits, and the patterns reviewers accept.
 
 ## Architecture
+
+### Node-RED's editor
+
+To learn what a `RED.*` call really does, read `node_modules/.pnpm/@node-red+editor-client@*/node_modules/@node-red/editor-client/public/red/red.js`: the package ships no other source.
 
 ### Two runtimes, two tsconfigs
 
@@ -105,6 +110,7 @@ A `@playwright/test` suite against a real Node-RED that loads this package from 
 
 - Every node on a flow tab in `test/e2e/fixtures/*.json` gets the round-trip check (open, Done, config unchanged and flow clean), with empty and with seeded comms stores. To cover a node, add a fixture at its latest migration version, with every editor default.
 - `seed.ts` holds the registry data for the seeded pass; fixtures should store its ids.
+- The shared Node-RED is never deployed to. A test of what a deploy does starts its own with `helpers/nodeRed.ts`, as `deploy.spec.ts` does.
 - `tray-check/` is a test-only node that hosts lib components in a real tray. Add each new component to it.
 - To see a layout you changed, run `pnpm tray-shot` and Read the PNG. The seed's `light.turn_on` has no fields, so to see an action field form add the fields you need to `seed.ts`.
 

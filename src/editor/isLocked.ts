@@ -7,7 +7,5 @@ declare const RED: EditorRED;
  * and won't open its editor. Subflows can't be locked.
  */
 export function isLocked(node: { z?: string } | null | undefined): boolean {
-    // @ts-expect-error - the types leave out the parameter
-    const flow = node?.z ? RED.nodes.workspace(node.z) : undefined;
-    return Boolean((flow as { locked?: boolean } | undefined)?.locked);
+    return Boolean(node?.z && RED.nodes.workspace(node.z)?.locked);
 }
