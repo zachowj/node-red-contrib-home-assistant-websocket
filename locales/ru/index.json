@@ -414,7 +414,9 @@
       "lookingForHelp": "Помощь?",
       "documentation": "Документация",
       "discussions": "GitHub Discussions",
-      "discord": "Наш Discord"
+      "discord": "Наш Discord",
+      "improveTranslation": "Помогите улучшить этот перевод",
+      "translateInto": "Помогите перевести на __language__"
     },
     "actionConvert": {
       "assigns": "Выражение в данных присваивает переменную, которую может читать другое значение.",
@@ -437,7 +439,8 @@
       "noTriggers": "Нет триггеров",
       "unknown": "неизвестно",
       "failedToFetchTriggers": "Не удалось получить триггеры.",
-      "chooseDevice": "Выберите устройство"
+      "chooseDevice": "Выберите устройство",
+      "failedToFetchCapabilities": "Не удалось получить возможности устройства."
     },
     "webhookId": {
       "copy": "Копировать URL вебхука",
@@ -488,7 +491,9 @@
       "invalid_context_store": "Недопустимое хранилище контекста",
       "invalid_event": "Недопустимое событие",
       "save_hidden_issue": "Не удается сохранить скрытую проблему",
-      "storage_migration": "Не удается подтвердить перенос хранилища"
+      "storage_migration": "Не удается подтвердить перенос хранилища",
+      "invalid_hidden_issue": "Недопустимая скрытая проблема",
+      "dismiss_notice": "Не удаётся закрыть уведомление об обновлении"
     },
     "common": {
       "attribute_key": "Ключ атрибута",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "Устройство __device_id__ не найдено",
-        "entity_id_target_data": "Для выбранного действия ID объекта «__entity_id__» должен быть в данных, а не в целях. Вызов не удастся, если действие принимает только один объект.",
+        "entity_id_target_data": "Для выбранного действия ID объекта «__entity_id__» должен быть в данных, а не в целях. До 2.0 узел сам переносит туда один объект. Список остаётся в целях, и вызов не удастся, если действие принимает только один объект.",
         "entity_not_found": "Объект __entity_id__ не найден",
         "invalid_action": "Действие __action__ не найдено",
         "no_response": "Нет ответа от сервера",
@@ -553,7 +558,26 @@
         "target_label_not_found": "Целевая метка __label_id__ не найдена",
         "tooltip_description": "Узлы Home Assistant с проблемами",
         "unexpected": "Непредвиденная ошибка (__status__) __message__",
-        "zone_not_found": "Зона __zone_id__ не найдена"
+        "zone_not_found": "Зона __zone_id__ не найдена",
+        "failed_to_hide": "Не удалось скрыть проблему узла __node_id__",
+        "failed_to_show_issue": "Не удалось показать проблему узла __node_id__",
+        "issue_hidden": "Проблема узла __node_id__ скрыта",
+        "issue_shown": "Проблема узла __node_id__ снова показана",
+        "outdated_locked": "Устаревший узел в заблокированном потоке. Разблокируйте поток, затем используйте «Обновить узлы HA»."
+      },
+      "upgrade_notice": {
+        "blank-entity": "Этот узел может вести себя иначе: пустая запись объекта раньше совпадала со всеми объектами, а теперь не совпадает ни с одним.",
+        "client-events": "Этот узел может вести себя иначе: теперь он также отправляет события connecting, connected, disconnected и error.",
+        "conditions": "Этот узел может вести себя иначе: некоторые его условия после обновления сравнивают по-другому.",
+        "habool-rows": "Этот узел может вести себя иначе: строки с типом Home Assistant State Boolean сравнивают по-другому.",
+        "input-action-domain-service": "Получено msg.payload.domain или msg.payload.service, которые больше не поддерживаются. Отправляйте вместо этого msg.payload.action, например \"light.turn_on\".",
+        "input-wait-until-comparison": "Получено msg.payload.property, comparator, value или valueType, которые будут удалены в 2.0. Отправляйте вместо этого msg.payload.conditions.",
+        "input-wait-until-entity": "Получено msg.payload.entityId, entity_id или entityIdFilterType, которые будут удалены в 2.0. Отправляйте вместо этого msg.payload.entities.",
+        "pre1-for": "Этот узел сохраняет отсчёт «В течение» из версий до 1.0. Чтобы использовать новый отсчёт, отключите «Использовать «В течение» до 1.0».",
+        "state-rules": "Этот узел может вести себя иначе: некоторые его правила поиска после обновления сравнивают по-другому.",
+        "dismiss": "Закрыть уведомление об обновлении",
+        "failed_to_dismiss": "Не удалось закрыть уведомление об обновлении",
+        "read_more": "Несовместимые изменения"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "Схема узла обновлена.",
         "shared_entity": "Эти узлы преобразованы внутри подпотока. Home Assistant получит для каждого новый объект, общий для всех экземпляров подпотока:",
         "title": "Обновление узлов Home Assistant",
-        "warning": "Перед обновлением всех узлов Home Assistant рекомендуется сделать резервную копию потоков."
+        "warning": "Перед обновлением всех узлов Home Assistant рекомендуется сделать резервную копию потоков.",
+        "locked_flows": "В заблокированных потоках. Разблокируйте поток, чтобы обновить его узлы.",
+        "may_differ": "может вести себя иначе"
       },
       "no_data": "Данных из Home Assistant пока нет: разверните конфигурацию сервера или проверьте соединение",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "вызвано __domain__.__service__",
       "queued": "в очереди: __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "Это действие принимает entity_id как поле, а не как цель, поэтому он отправлен в данных. Задайте entity_id в полях действия или в данных: в 2.0 узел перестанет переносить его."
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "Предыдущее состояние неизвестно",
       "ignore_state_change_event_when": "Игнорировать событие изменения состояния, если:",
       "output_on_connect": "Вывод при подключении",
-      "output_only_on_state_change": "Текущее состояние равно предыдущему"
+      "output_only_on_state_change": "Текущее состояние равно предыдущему",
+      "pre1_for": "Использовать «В течение» до 1.0",
+      "pre1_for_help": "Таймер запускается и отменяется только при изменении состояния. Будет удалено в 2.0; после отключения включить снова нельзя."
     },
     "node": {
       "name": "события: состояние",
@@ -1164,7 +1195,8 @@
       "sunday": "Воскресенье",
       "thursday": "Четверг",
       "tuesday": "Вторник",
-      "wednesday": "Среда"
+      "wednesday": "Среда",
+      "ignore_unknown_unavailable": "Игнорировать «неизвестно» и «недоступно»"
     },
     "node": {
       "name": "время"
@@ -1175,7 +1207,8 @@
       "invalid_property": "Недопустимое свойство",
       "next_at": "Следующий: __nextTime__",
       "sent": "Отправлено",
-      "sent_and_next": "Отправлено: __sentTime__ Следующий: __nextTime__"
+      "sent_and_next": "Отправлено: __sentTime__ Следующий: __nextTime__",
+      "unknown": "Неизвестно"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "заблокировано",
         "always": "отправляется всегда"
       }
+    },
+    "copy": {
+      "button": "Создать копию Events: state",
+      "heading": "Копия Events: state",
+      "copy": "Копировать в буфер обмена",
+      "copied": "Скопировано в буфер обмена",
+      "copy_failed": "Не удалось скопировать. Выделите текст и скопируйте его вручную.",
+      "note": {
+        "import": "Скопируйте это и импортируйте через меню Node-RED. Этот узел останется без изменений.",
+        "wires": "Связи не копируются.",
+        "customOutputs": "Пользовательские выходы не копируются.",
+        "input": "У Events: state нет входа, поэтому он не принимает сообщения включения, отключения и проверки.",
+        "debug": "У Events: state нет параметра отладки.",
+        "failedComparators": "В сообщении выхода неудачи нет failedComparators.",
+        "missingProperty": "Условие «is not» или «not in» для отсутствующего свойства теперь не выполняется.",
+        "eventData": "msg.data сохраняет свою структуру, но без origin, time_fired и context.",
+        "constraint": "Условие __row__ не копируется: Events: state не может его проверить.",
+        "missingEntity": "Если объект, который читает условие, не существует, сообщение идёт на выход неудачи и ошибка не возникает.",
+        "removedEntity": "Удаление отслеживаемого объекта теперь отправляет сообщение.",
+        "lookedUp": "Условие __row__ сравнивает с найденным значением: проверьте его, так как текст и числа теперь могут сравниваться по-другому."
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "Объект (__entityId__) не найден",
       "no_entities_provided": "Нужно указать хотя бы один объект",
-      "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__"
+      "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__",
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value и msg.payload.valueType больше не поддерживаются. Используйте вместо них msg.payload.conditions.",
+      "invalid_conditions": "Недопустимое значение для __path__"
     },
     "label": {
       "check_current_state": "Проверять и текущее состояние"
@@ -1235,6 +1291,10 @@
       "timed_out": "тайм-аут",
       "true": "true",
       "waiting": "ожидание"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property, msg.payload.comparator, msg.payload.value и msg.payload.valueType устарели и будут удалены в 2.0. Используйте вместо них msg.payload.conditions.",
+      "entity_id_deprecated": "msg.payload.entityId, msg.payload.entity_id и msg.payload.entityIdFilterType устарели и будут удалены в 2.0. Используйте вместо них msg.payload.entities, например \"light.kitchen\"."
     }
   },
   "ha-webhook": {

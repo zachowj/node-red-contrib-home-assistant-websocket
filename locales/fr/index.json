@@ -414,7 +414,9 @@
       "lookingForHelp": "Aide ?",
       "documentation": "Documentation",
       "discussions": "Discussions",
-      "discord": "Discord"
+      "discord": "Discord",
+      "improveTranslation": "Aidez à améliorer cette traduction",
+      "translateInto": "Aidez à traduire en __language__"
     },
     "actionConvert": {
       "assigns": "L'expression dans Données affecte une variable qu'une autre valeur peut lire.",
@@ -437,7 +439,8 @@
       "noTriggers": "Aucun déclencheur",
       "unknown": "inconnu",
       "failedToFetchTriggers": "Échec de la récupération des déclencheurs.",
-      "chooseDevice": "Choisissez un appareil"
+      "chooseDevice": "Choisissez un appareil",
+      "failedToFetchCapabilities": "Impossible de récupérer les capacités de l'appareil."
     },
     "webhookId": {
       "copy": "Copier l'URL du webhook",
@@ -488,7 +491,9 @@
       "invalid_context_store": "Stockage de contexte non valide",
       "invalid_event": "Événement non valide",
       "save_hidden_issue": "Impossible d'enregistrer le problème masqué",
-      "storage_migration": "Impossible de confirmer la migration du stockage"
+      "storage_migration": "Impossible de confirmer la migration du stockage",
+      "invalid_hidden_issue": "Problème masqué non valide",
+      "dismiss_notice": "Impossible d'ignorer l'avis de mise à niveau"
     },
     "common": {
       "attribute_key": "Clé d'attribut",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "Appareil __device_id__ introuvable",
-        "entity_id_target_data": "L'ID d'entité '__entity_id__' doit se trouver dans les données, pas dans les cibles, pour l'action sélectionnée. L'appel échouera si l'action n'accepte qu'une seule entité.",
+        "entity_id_target_data": "L'ID d'entité '__entity_id__' doit se trouver dans les données, pas dans les cibles, pour l'action sélectionnée. Jusqu'à la 2.0, le noeud y déplace pour vous une entité unique. Une liste reste dans les cibles, et l'appel échoue si l'action n'accepte qu'une seule entité.",
         "entity_not_found": "Entité __entity_id__ introuvable",
         "invalid_action": "Action __action__ introuvable",
         "no_response": "Aucune réponse du serveur",
@@ -553,7 +558,26 @@
         "target_label_not_found": "Étiquette cible __label_id__ introuvable",
         "tooltip_description": "Noeuds Home Assistant présentant des problèmes",
         "unexpected": "Erreur inattendue (__status__) __message__",
-        "zone_not_found": "Zone __zone_id__ introuvable"
+        "zone_not_found": "Zone __zone_id__ introuvable",
+        "failed_to_hide": "Impossible de masquer un problème du noeud __node_id__",
+        "failed_to_show_issue": "Impossible d'afficher un problème du noeud __node_id__",
+        "issue_hidden": "Problème du noeud __node_id__ masqué",
+        "issue_shown": "Problème du noeud __node_id__ à nouveau affiché",
+        "outdated_locked": "Noeud obsolète dans un flux verrouillé. Déverrouillez le flux, puis utilisez Mettre à jour les noeuds HA."
+      },
+      "upgrade_notice": {
+        "blank-entity": "Ce noeud peut se comporter différemment : une entrée d'entité vide correspondait à toutes les entités et ne correspond plus à aucune.",
+        "client-events": "Ce noeud peut se comporter différemment : il envoie désormais aussi les évènements connecting, connected, disconnected et error.",
+        "conditions": "Ce noeud peut se comporter différemment : certaines de ses conditions comparent autrement depuis la mise à niveau.",
+        "habool-rows": "Ce noeud peut se comporter différemment : les lignes qui utilisent le type Home Assistant State Boolean comparent autrement.",
+        "input-action-domain-service": "msg.payload.domain ou msg.payload.service reçu, qui ne sont plus pris en charge. Envoyez msg.payload.action à la place, par exemple \"light.turn_on\".",
+        "input-wait-until-comparison": "msg.payload.property, comparator, value ou valueType reçu, qui seront supprimés dans la 2.0. Envoyez msg.payload.conditions à la place.",
+        "input-wait-until-entity": "msg.payload.entityId, entity_id ou entityIdFilterType reçu, qui seront supprimés dans la 2.0. Envoyez msg.payload.entities à la place.",
+        "pre1-for": "Ce noeud conserve la temporisation de Pendant d'avant la 1.0. Pour utiliser la nouvelle, désactivez Utiliser Pendant d'avant 1.0.",
+        "state-rules": "Ce noeud peut se comporter différemment : certaines de ses règles de recherche comparent autrement depuis la mise à niveau.",
+        "dismiss": "Ignorer l'avis de mise à niveau",
+        "failed_to_dismiss": "Échec du rejet de l'avis de mise à niveau",
+        "read_more": "Changements non rétrocompatibles"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "Le schéma du noeud a été mis à jour.",
         "shared_entity": "Ces noeuds ont été convertis dans un sous-flux. Home Assistant obtient une nouvelle entité pour chacun, partagée par toutes les instances du sous-flux :",
         "title": "Mettre à jour les noeuds Home Assistant",
-        "warning": "Il est recommandé de sauvegarder vos flux avant de mettre à jour tous les noeuds Home Assistant."
+        "warning": "Il est recommandé de sauvegarder vos flux avant de mettre à jour tous les noeuds Home Assistant.",
+        "locked_flows": "Dans des flux verrouillés. Déverrouillez un flux pour mettre à jour ses noeuds.",
+        "may_differ": "peut se comporter différemment"
       },
       "no_data": "Pas encore de données de Home Assistant : déployez la configuration du serveur ou vérifiez la connexion",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "__domain__.__service__ appelé",
       "queued": "en file : __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "Cette action attend entity_id comme champ et non comme cible, il a donc été envoyé dans les données. Définissez plutôt entity_id dans les champs de l'action ou les données : le noeud ne le déplacera plus dans la 2.0."
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "L'état précédent est inconnu",
       "ignore_state_change_event_when": "Ignorer le changement d'état quand :",
       "output_on_connect": "Sortie à la connexion",
-      "output_only_on_state_change": "L'état actuel est égal au précédent"
+      "output_only_on_state_change": "L'état actuel est égal au précédent",
+      "pre1_for": "Utiliser Pendant d'avant 1.0",
+      "pre1_for_help": "Seul un changement d'état démarre ou annule la minuterie. Supprimé dans la 2.0 ; une fois désactivé, il ne peut plus être réactivé."
     },
     "node": {
       "name": "événements : état",
@@ -1164,7 +1195,8 @@
       "sunday": "Dimanche",
       "thursday": "Jeudi",
       "tuesday": "Mardi",
-      "wednesday": "Mercredi"
+      "wednesday": "Mercredi",
+      "ignore_unknown_unavailable": "Ignorer inconnu et indisponible"
     },
     "node": {
       "name": "heure"
@@ -1175,7 +1207,8 @@
       "invalid_property": "Propriété non valide",
       "next_at": "Prochain à __nextTime__",
       "sent": "Envoyé",
-      "sent_and_next": "Envoyé à __sentTime__ Prochain à __nextTime__"
+      "sent_and_next": "Envoyé à __sentTime__ Prochain à __nextTime__",
+      "unknown": "Inconnu"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "bloqué",
         "always": "toujours envoyé"
       }
+    },
+    "copy": {
+      "button": "Créer une copie Events: state",
+      "heading": "Copie Events: state",
+      "copy": "Copier dans le presse-papiers",
+      "copied": "Copié dans le presse-papiers",
+      "copy_failed": "Impossible de copier. Sélectionnez le texte et copiez-le vous-même.",
+      "note": {
+        "import": "Copiez ceci, puis importez-le depuis le menu de Node-RED. Ce noeud reste tel quel.",
+        "wires": "Les liens ne sont pas copiés.",
+        "customOutputs": "Les sorties personnalisées ne sont pas copiées.",
+        "input": "Events: state n'a pas d'entrée et n'accepte donc pas de messages d'activation, de désactivation ou de test.",
+        "debug": "Events: state n'a pas d'option de débogage.",
+        "failedComparators": "Le message de la sortie d'échec n'a pas de failedComparators.",
+        "missingProperty": "Une condition \"is not\" ou \"not in\" sur une propriété absente échoue désormais.",
+        "eventData": "msg.data garde sa forme, sans origin, time_fired ni context.",
+        "constraint": "La condition __row__ n'est pas copiée : Events: state ne peut pas la tester.",
+        "missingEntity": "Si une entité lue par une condition n'existe pas, le message va vers la sortie d'échec au lieu de lever une erreur.",
+        "removedEntity": "La suppression d'une entité surveillée envoie désormais un message.",
+        "lookedUp": "La condition __row__ compare avec une valeur recherchée : vérifiez-la, car le texte et les nombres peuvent désormais se comparer autrement."
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "Entité (__entityId__) introuvable",
       "no_entities_provided": "Au moins une entité doit être fournie",
-      "invalid_timeout": "Valeur non valide pour le délai d'attente : __timeout__"
+      "invalid_timeout": "Valeur non valide pour le délai d'attente : __timeout__",
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value et msg.payload.valueType ne sont plus pris en charge. Utilisez msg.payload.conditions à la place.",
+      "invalid_conditions": "Valeur non valide pour __path__"
     },
     "label": {
       "check_current_state": "Vérifier avec l'état actuel"
@@ -1235,6 +1291,10 @@
       "timed_out": "délai dépassé",
       "true": "true",
       "waiting": "en attente"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property, msg.payload.comparator, msg.payload.value et msg.payload.valueType sont obsolètes et seront supprimés dans la 2.0. Utilisez msg.payload.conditions à la place.",
+      "entity_id_deprecated": "msg.payload.entityId, msg.payload.entity_id et msg.payload.entityIdFilterType sont obsolètes et seront supprimés dans la 2.0. Utilisez msg.payload.entities à la place, par exemple \"light.kitchen\"."
     }
   },
   "ha-webhook": {

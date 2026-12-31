@@ -414,7 +414,9 @@
       "lookingForHelp": "도움이 필요하신가요?",
       "documentation": "문서",
       "discussions": "GitHub Discussions",
-      "discord": "Discord 참여"
+      "discord": "Discord 참여",
+      "improveTranslation": "이 번역 개선 돕기",
+      "translateInto": "__language__ 번역 돕기"
     },
     "actionConvert": {
       "assigns": "데이터의 표현식이 변수에 값을 할당하며, 다른 값이 그 변수를 읽을 수 있습니다.",
@@ -437,7 +439,8 @@
       "noTriggers": "트리거 없음",
       "unknown": "알 수 없음",
       "failedToFetchTriggers": "트리거를 가져오지 못했습니다.",
-      "chooseDevice": "기기 선택"
+      "chooseDevice": "기기 선택",
+      "failedToFetchCapabilities": "기기의 기능을 가져오지 못했습니다."
     },
     "webhookId": {
       "copy": "웹훅 URL 복사",
@@ -488,7 +491,9 @@
       "invalid_context_store": "잘못된 컨텍스트 저장소",
       "invalid_event": "잘못된 이벤트",
       "save_hidden_issue": "숨긴 문제를 저장할 수 없습니다",
-      "storage_migration": "저장소 마이그레이션을 확인 처리할 수 없습니다"
+      "storage_migration": "저장소 마이그레이션을 확인 처리할 수 없습니다",
+      "invalid_hidden_issue": "잘못된 숨긴 문제",
+      "dismiss_notice": "업그레이드 알림을 닫을 수 없습니다"
     },
     "common": {
       "attribute_key": "속성 키",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "기기 __device_id__을(를) 찾을 수 없습니다",
-        "entity_id_target_data": "선택한 동작에서는 구성요소 ID '__entity_id__'을(를) 대상이 아닌 데이터에 넣어야 합니다. 동작이 구성요소 하나만 받는 경우 호출이 실패합니다.",
+        "entity_id_target_data": "선택한 동작에서는 구성요소 ID '__entity_id__'을(를) 대상이 아닌 데이터에 넣어야 합니다. 2.0까지는 구성요소가 하나면 노드가 대신 옮겨 줍니다. 목록은 대상에 남으며, 동작이 구성요소 하나만 받는 경우 호출이 실패합니다.",
         "entity_not_found": "구성요소 __entity_id__을(를) 찾을 수 없습니다",
         "invalid_action": "동작 __action__을(를) 찾을 수 없습니다",
         "no_response": "서버에서 응답이 없습니다",
@@ -553,7 +558,26 @@
         "target_label_not_found": "대상 라벨 __label_id__을(를) 찾을 수 없습니다",
         "tooltip_description": "문제가 있는 Home Assistant 노드",
         "unexpected": "예기치 않은 오류 (__status__) __message__",
-        "zone_not_found": "구역 __zone_id__을(를) 찾을 수 없습니다"
+        "zone_not_found": "구역 __zone_id__을(를) 찾을 수 없습니다",
+        "failed_to_hide": "__node_id__ 노드의 문제를 숨기지 못했습니다",
+        "failed_to_show_issue": "__node_id__ 노드의 문제를 표시하지 못했습니다",
+        "issue_hidden": "__node_id__ 노드의 문제를 숨겼습니다",
+        "issue_shown": "__node_id__ 노드의 문제를 다시 표시합니다",
+        "outdated_locked": "잠긴 플로우에 있는 오래된 노드입니다. 플로우 잠금을 해제한 다음 'HA 노드 업데이트'를 사용하세요."
+      },
+      "upgrade_notice": {
+        "blank-entity": "이 노드는 다르게 동작할 수 있습니다: 빈 구성요소 항목이 이전에는 모든 구성요소와 일치했지만 이제는 아무것과도 일치하지 않습니다.",
+        "client-events": "이 노드는 다르게 동작할 수 있습니다: 이제 connecting, connected, disconnected, error 이벤트도 보냅니다.",
+        "conditions": "이 노드는 다르게 동작할 수 있습니다: 업그레이드 이후 일부 조건의 비교 방식이 달라졌습니다.",
+        "habool-rows": "이 노드는 다르게 동작할 수 있습니다: Home Assistant State Boolean 유형을 사용하는 행의 비교 방식이 달라졌습니다.",
+        "input-action-domain-service": "더 이상 지원하지 않는 msg.payload.domain 또는 msg.payload.service를 받았습니다. 대신 msg.payload.action을 보내세요. 예: \"light.turn_on\".",
+        "input-wait-until-comparison": "2.0에서 제거될 msg.payload.property, comparator, value 또는 valueType을 받았습니다. 대신 msg.payload.conditions를 보내세요.",
+        "input-wait-until-entity": "2.0에서 제거될 msg.payload.entityId, entity_id 또는 entityIdFilterType을 받았습니다. 대신 msg.payload.entities를 보내세요.",
+        "pre1-for": "이 노드는 '지속 시간'에 1.0 이전의 타이밍을 유지합니다. 새 타이밍을 사용하려면 '1.0 이전 지속 시간 사용'을 끄세요.",
+        "state-rules": "이 노드는 다르게 동작할 수 있습니다: 업그레이드 이후 일부 검색 규칙의 비교 방식이 달라졌습니다.",
+        "dismiss": "업그레이드 알림 닫기",
+        "failed_to_dismiss": "업그레이드 알림을 닫지 못했습니다",
+        "read_more": "호환성이 깨지는 변경 사항"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "노드 스키마를 업데이트했습니다.",
         "shared_entity": "다음 노드는 서브 플로우 안에서 변환되었습니다. Home Assistant는 각 노드에 새 구성요소를 만들며, 서브 플로우의 모든 인스턴스가 이를 공유합니다:",
         "title": "Home Assistant 노드 업데이트",
-        "warning": "모든 Home Assistant 노드를 업데이트하기 전에 플로우를 백업하는 것이 좋습니다."
+        "warning": "모든 Home Assistant 노드를 업데이트하기 전에 플로우를 백업하는 것이 좋습니다.",
+        "locked_flows": "잠긴 플로우에 있습니다. 노드를 업데이트하려면 플로우 잠금을 해제하세요.",
+        "may_differ": "다르게 동작할 수 있음"
       },
       "no_data": "아직 Home Assistant의 데이터가 없습니다. 서버 설정을 배포하거나 연결을 확인하세요",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "__domain__.__service__ 호출됨",
       "queued": "대기열: __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "이 동작은 entity_id를 대상이 아닌 필드로 받으므로 데이터에 담아 보냈습니다. 대신 동작 필드나 데이터에 entity_id를 설정하세요. 2.0부터는 노드가 옮겨 주지 않습니다."
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "이전 상태를 알 수 없음",
       "ignore_state_change_event_when": "다음 경우 상태 변경 이벤트 무시:",
       "output_on_connect": "연결 시 출력",
-      "output_only_on_state_change": "현재 상태가 이전 상태와 같음"
+      "output_only_on_state_change": "현재 상태가 이전 상태와 같음",
+      "pre1_for": "1.0 이전 지속 시간 사용",
+      "pre1_for_help": "상태가 바뀔 때만 타이머가 시작되거나 취소됩니다. 2.0에서 제거되며, 한 번 끄면 다시 켤 수 없습니다."
     },
     "node": {
       "name": "이벤트: 상태",
@@ -1164,7 +1195,8 @@
       "sunday": "일요일",
       "thursday": "목요일",
       "tuesday": "화요일",
-      "wednesday": "수요일"
+      "wednesday": "수요일",
+      "ignore_unknown_unavailable": "알 수 없음 및 사용할 수 없음 무시"
     },
     "node": {
       "name": "시간"
@@ -1175,7 +1207,8 @@
       "invalid_property": "잘못된 속성",
       "next_at": "다음: __nextTime__",
       "sent": "전송됨",
-      "sent_and_next": "전송: __sentTime__ 다음: __nextTime__"
+      "sent_and_next": "전송: __sentTime__ 다음: __nextTime__",
+      "unknown": "알 수 없음"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "차단됨",
         "always": "항상 전송"
       }
+    },
+    "copy": {
+      "button": "Events: state 사본 만들기",
+      "heading": "Events: state 사본",
+      "copy": "클립보드에 복사",
+      "copied": "클립보드에 복사했습니다",
+      "copy_failed": "복사할 수 없습니다. 텍스트를 선택해 직접 복사하세요.",
+      "note": {
+        "import": "이것을 복사한 다음 Node-RED 메뉴에서 가져오세요. 이 노드는 그대로 둡니다.",
+        "wires": "연결선은 복사되지 않습니다.",
+        "customOutputs": "사용자 지정 출력은 복사되지 않습니다.",
+        "input": "Events: state에는 입력이 없으므로 활성화, 비활성화 또는 테스트 메시지를 받지 않습니다.",
+        "debug": "Events: state에는 디버그 옵션이 없습니다.",
+        "failedComparators": "실패 출력의 메시지에는 failedComparators가 없습니다.",
+        "missingProperty": "없는 속성에 대한 \"is not\" 또는 \"not in\" 조건은 이제 실패합니다.",
+        "eventData": "msg.data는 origin, time_fired, context를 제외하고 형태가 유지됩니다.",
+        "constraint": "조건 __row__은(는) 복사되지 않습니다: Events: state는 이 조건을 검사할 수 없습니다.",
+        "missingEntity": "조건이 읽는 구성요소가 없으면 오류를 발생시키지 않고 메시지가 실패 출력으로 갑니다.",
+        "removedEntity": "감시 중인 구성요소를 제거하면 이제 메시지를 보냅니다.",
+        "lookedUp": "조건 __row__은(는) 조회한 값과 비교합니다. 텍스트와 숫자의 비교 결과가 달라질 수 있으니 확인하세요."
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "구성요소(__entityId__)를 찾을 수 없습니다",
       "no_entities_provided": "구성요소를 하나 이상 지정해야 합니다",
-      "invalid_timeout": "잘못된 제한 시간 값: __timeout__"
+      "invalid_timeout": "잘못된 제한 시간 값: __timeout__",
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value, msg.payload.valueType은 더 이상 지원하지 않습니다. 대신 msg.payload.conditions를 사용하세요.",
+      "invalid_conditions": "__path__의 값이 잘못되었습니다"
     },
     "label": {
       "check_current_state": "현재 상태도 확인"
@@ -1235,6 +1291,10 @@
       "timed_out": "시간 초과",
       "true": "true",
       "waiting": "대기 중"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property, msg.payload.comparator, msg.payload.value, msg.payload.valueType은 더 이상 사용되지 않으며 2.0에서 제거됩니다. 대신 msg.payload.conditions를 사용하세요.",
+      "entity_id_deprecated": "msg.payload.entityId, msg.payload.entity_id, msg.payload.entityIdFilterType은 더 이상 사용되지 않으며 2.0에서 제거됩니다. 대신 msg.payload.entities를 사용하세요. 예: \"light.kitchen\"."
     }
   },
   "ha-webhook": {

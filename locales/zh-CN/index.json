@@ -414,7 +414,9 @@
       "lookingForHelp": "需要帮助？",
       "documentation": "文档",
       "discussions": "Github Discussions",
-      "discord": "加入 Discord"
+      "discord": "加入 Discord",
+      "improveTranslation": "帮助改进此翻译",
+      "translateInto": "帮助翻译成__language__"
     },
     "actionConvert": {
       "assigns": "“数据”中的表达式对变量赋值，其他值可能会读取该变量。",
@@ -437,7 +439,8 @@
       "noTriggers": "没有触发器",
       "unknown": "未知",
       "failedToFetchTriggers": "无法获取触发器。",
-      "chooseDevice": "选择设备"
+      "chooseDevice": "选择设备",
+      "failedToFetchCapabilities": "无法获取设备的功能。"
     },
     "webhookId": {
       "copy": "复制 Webhook URL",
@@ -488,7 +491,9 @@
       "invalid_context_store": "无效的上下文存储",
       "invalid_event": "无效的事件",
       "save_hidden_issue": "无法保存隐藏的问题",
-      "storage_migration": "无法确认存储迁移"
+      "storage_migration": "无法确认存储迁移",
+      "invalid_hidden_issue": "无效的已隐藏问题",
+      "dismiss_notice": "无法关闭升级提示"
     },
     "common": {
       "attribute_key": "属性键",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "未找到设备 __device_id__",
-        "entity_id_target_data": "对于所选动作，实体 ID '__entity_id__' 应放在数据中，而不是目标中。如果该动作只接受单个实体，调用将失败。",
+        "entity_id_target_data": "对于所选动作，实体 ID '__entity_id__' 应放在数据中，而不是目标中。在 2.0 之前，节点会替你将单个实体移到数据中。列表会保留在目标中，如果该动作只接受单个实体，调用将失败。",
         "entity_not_found": "未找到实体 __entity_id__",
         "invalid_action": "未找到动作 __action__",
         "no_response": "服务器无响应",
@@ -553,7 +558,26 @@
         "target_label_not_found": "未找到目标标签 __label_id__",
         "tooltip_description": "存在问题的 Home Assistant 节点",
         "unexpected": "意外错误（__status__）__message__",
-        "zone_not_found": "未找到地点 __zone_id__"
+        "zone_not_found": "未找到地点 __zone_id__",
+        "failed_to_hide": "无法隐藏节点 __node_id__ 上的问题",
+        "failed_to_show_issue": "无法显示节点 __node_id__ 上的问题",
+        "issue_hidden": "已隐藏节点 __node_id__ 上的问题",
+        "issue_shown": "已重新显示节点 __node_id__ 上的问题",
+        "outdated_locked": "锁定流程上的过时节点。请解锁该流程，然后使用“更新Home Assistant节点”。"
+      },
+      "upgrade_notice": {
+        "blank-entity": "此节点的行为可能有所不同：空白实体条目以前匹配所有实体，现在不匹配任何实体。",
+        "client-events": "此节点的行为可能有所不同：现在它还会发送 connecting、connected、disconnected 和 error 事件。",
+        "conditions": "此节点的行为可能有所不同：升级后，它的部分条件比较方式发生了变化。",
+        "habool-rows": "此节点的行为可能有所不同：使用 Home Assistant State Boolean 类型的行比较方式发生了变化。",
+        "input-action-domain-service": "收到了不再支持的 msg.payload.domain 或 msg.payload.service。请改为发送 msg.payload.action，例如 \"light.turn_on\"。",
+        "input-wait-until-comparison": "收到了将在 2.0 中移除的 msg.payload.property、comparator、value 或 valueType。请改为发送 msg.payload.conditions。",
+        "input-wait-until-entity": "收到了将在 2.0 中移除的 msg.payload.entityId、entity_id 或 entityIdFilterType。请改为发送 msg.payload.entities。",
+        "pre1-for": "此节点的“持续”仍沿用 1.0 之前的计时方式。要使用新的计时方式，请关闭“使用 1.0 之前的持续计时”。",
+        "state-rules": "此节点的行为可能有所不同：升级后，它的部分搜索规则比较方式发生了变化。",
+        "dismiss": "关闭升级提示",
+        "failed_to_dismiss": "关闭升级提示失败",
+        "read_more": "破坏性变更"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "节点架构已更新。",
         "shared_entity": "这些节点是在子流程内部转换的。Home Assistant 会为每个节点创建一个新实体，并由子流程的所有实例共享：",
         "title": "更新Home Assistant节点",
-        "warning": "建议在更新所有Home Assistant节点之前备份您的流程。"
+        "warning": "建议在更新所有Home Assistant节点之前备份您的流程。",
+        "locked_flows": "位于锁定的流程上。解锁流程后才能更新其中的节点。",
+        "may_differ": "行为可能有所不同"
       },
       "no_data": "尚无来自 Home Assistant 的数据：请部署服务器配置或检查连接",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "已调用 __domain__.__service__",
       "queued": "排队中：__count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "此动作将 entity_id 作为字段而非目标，因此它已放在数据中发送。请改为在动作字段或数据中设置 entity_id：节点将在 2.0 中停止移动它。"
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "之前的状态未知",
       "ignore_state_change_event_when": "当以下时候忽略状态改变事件:",
       "output_on_connect": "连接时输出",
-      "output_only_on_state_change": "当前状态等于先前状态"
+      "output_only_on_state_change": "当前状态等于先前状态",
+      "pre1_for": "使用 1.0 之前的持续计时",
+      "pre1_for_help": "只有状态发生变化才会启动或取消计时器。将在 2.0 中移除；一旦关闭，便无法再次开启。"
     },
     "node": {
       "name": "事件：状态",
@@ -1164,7 +1195,8 @@
       "sunday": "星期日",
       "thursday": "星期四",
       "tuesday": "星期二",
-      "wednesday": "星期三"
+      "wednesday": "星期三",
+      "ignore_unknown_unavailable": "忽略未知和不可用"
     },
     "node": {
       "name": "时间"
@@ -1175,7 +1207,8 @@
       "invalid_property": "无效属性",
       "next_at": "下一个时间为 __nextTime__",
       "sent": "发送",
-      "sent_and_next": "于 __sentTime__ 发送，下一步于 __nextTime__"
+      "sent_and_next": "于 __sentTime__ 发送，下一步于 __nextTime__",
+      "unknown": "未知"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "阻止",
         "always": "始终发送"
       }
+    },
+    "copy": {
+      "button": "创建 Events: state 副本",
+      "heading": "Events: state 副本",
+      "copy": "复制到剪贴板",
+      "copied": "已复制到剪贴板",
+      "copy_failed": "无法复制。请选中文本并自行复制。",
+      "note": {
+        "import": "复制此内容，然后从 Node-RED 菜单导入。此节点保持原样。",
+        "wires": "连线不会被复制。",
+        "customOutputs": "自定义输出不会被复制。",
+        "input": "Events: state 没有输入，因此不接收启用、禁用或测试消息。",
+        "debug": "Events: state 没有调试选项。",
+        "failedComparators": "失败输出的消息中没有 failedComparators。",
+        "missingProperty": "针对缺失属性的“is not”或“not in”条件现在会判定失败。",
+        "eventData": "msg.data 保持原有结构，但不含 origin、time_fired 和 context。",
+        "constraint": "条件 __row__ 未复制：Events: state 无法检测它。",
+        "missingEntity": "如果条件读取的实体不存在，消息会发送到失败输出，而不是引发错误。",
+        "removedEntity": "现在移除受监视的实体会发送一条消息。",
+        "lookedUp": "条件 __row__ 与查找到的值进行比较：请检查，因为文本和数字的比较结果现在可能不同。"
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "找不到实体（__entityId__）",
       "no_entities_provided": "必须提供至少一个实体",
-      "invalid_timeout": "无效的超时值：__timeout__"
+      "invalid_timeout": "无效的超时值：__timeout__",
+      "comparison_removed": "不再支持 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。请改用 msg.payload.conditions。",
+      "invalid_conditions": "__path__ 的值无效"
     },
     "label": {
       "check_current_state": "检查当前状态"
@@ -1235,6 +1291,10 @@
       "timed_out": "超时",
       "true": "真",
       "waiting": "等待中"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType 已弃用，将在 2.0 中移除。请改用 msg.payload.conditions。",
+      "entity_id_deprecated": "msg.payload.entityId、msg.payload.entity_id 和 msg.payload.entityIdFilterType 已弃用，将在 2.0 中移除。请改用 msg.payload.entities，例如 \"light.kitchen\"。"
     }
   },
   "ha-webhook": {
