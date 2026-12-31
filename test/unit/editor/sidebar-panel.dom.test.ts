@@ -20,6 +20,9 @@ const published = (nodeId: string, messages: string[], hidden = false) => ({
 let nodes: Record<string, any>;
 let handlers: Record<string, () => void>;
 let lockedFlows: string[];
+/** Flow names by id, in tab order */
+let flows: Record<string, string>;
+let subflows: Record<string, string>;
 
 const notify = vi.fn<(text: HTMLElement, options: object) => void>();
 const RED = {
@@ -42,7 +45,17 @@ const RED = {
                 name === 'fa-tag' ? '\uf02b' : undefined,
         },
         node: (id: string) => nodes[id] ?? null,
-        workspace: (id: string) => ({ id, locked: lockedFlows.includes(id) }),
+        workspace: (id: string) =>
+            id in flows
+                ? { id, label: flows[id], locked: lockedFlows.includes(id) }
+                : null,
+        subflow: (id: string) =>
+            id in subflows ? { id, name: subflows[id] } : null,
+        getWorkspaceOrder: () => Object.keys(flows),
+        eachSubflow: (visit: (subflow: object) => void) =>
+            Object.entries(subflows).forEach(([id, name]) =>
+                visit({ id, name }),
+            ),
     },
     notify,
     search: { show: vi.fn() },
@@ -75,6 +88,8 @@ beforeEach(() => {
     issues = [];
     nodes = {};
     lockedFlows = [];
+    flows = { flow: 'Flow 1' };
+    subflows = {};
     vi.stubGlobal('RED', RED);
     vi.stubGlobal('$', jQuery);
     nock.disableNetConnect();
@@ -152,15 +167,24 @@ describe('a change in the workspace', () => {
         'nodes:change',
         'workspace:clear',
         'flows:change',
+        'flows:add',
+        'flows:remove',
+        'flows:reorder',
+        'subflows:add',
+        'subflows:remove',
+        'subflows:change',
     ])('updates every list on %s', (event) => {
         const panel = createPanel();
         nodes.d1.name = 'Shed';
         nodes.d1.users.push('new');
         nodes.tag.name = 'Renamed';
+        nodes.tag.z = 'flow';
         handlers[event]();
         vi.runAllTimers();
         expect(panel.devices).toMatchObject([{ name: 'Shed', count: 1 }]);
-        expect(panel.issues).toMatchObject([{ name: 'Renamed' }]);
+        expect(panel.issues).toMatchObject([
+            { name: 'Renamed', flow: { name: 'Flow 1' } },
+        ]);
     });
 
     it('tells whether the node of an issue is gone or back', () => {
@@ -243,6 +267,48 @@ describe('the issue list', () => {
         ]);
     });
 
+    it('orders the nodes by flow tab, then subflows, then config nodes', () => {
+        flows = { first: 'Lights', second: 'Doors' };
+        subflows = { sub2: 'Zulu', sub1: 'Alpha' };
+        const on = (id: string, z: string) => ({
+            [id]: { ...node(id, id, 'ha-tag.svg')[id], z },
+        });
+        const configNode = (id: string, z: string) => ({
+            [id]: {
+                id,
+                name: id,
+                z,
+                _def: { category: 'config', label: () => id },
+            },
+        });
+        nodes = {
+            ...configNode('server', ''),
+            ...on('in-zulu', 'sub2'),
+            ...on('door', 'second'),
+            ...on('lamp', 'first'),
+            ...on('in-alpha', 'sub1'),
+            // A config node that only one flow can use
+            ...configNode('local', 'first'),
+            ...on('lock', 'second'),
+        };
+        issues = [...Object.keys(nodes), 'gone'].map((nodeId) => ({
+            ...TAG,
+            nodeId,
+        }));
+        const panel = createPanel();
+        expect(panel.issues.map(({ id, flow }) => [flow?.name, id])).toEqual([
+            // Nothing says which flow a deleted node was on
+            [undefined, 'gone'],
+            ['Lights', 'lamp'],
+            ['Doors', 'door'],
+            ['Doors', 'lock'],
+            ['Alpha', 'in-alpha'],
+            ['Zulu', 'in-zulu'],
+            ['sidebar.issues.global', 'server'],
+            ['sidebar.issues.global', 'local'],
+        ]);
+    });
+
     it('lists a node that is gone by its id, and one without an icon', () => {
         issues = [
             { ...TAG, nodeId: 'gone' },
@@ -261,8 +327,8 @@ describe('the issue list', () => {
         lockedFlows = ['flow'];
         const panel = createPanel();
         expect(panel.issues).toMatchObject([
-            { id: 'tag', locked: true },
             { id: 'zone', locked: false },
+            { id: 'tag', locked: true },
         ]);
     });
 

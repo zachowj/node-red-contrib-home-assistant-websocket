@@ -50,6 +50,8 @@ it('adds its tab once, with its buttons in the toolbar', () => {
         iconClass: 'ha-sidebar-icon',
         disableOnEdit: true,
     });
+    const [diagnostics] = setUp.mock.calls.map(([button]) => button);
+    expect(diagnostics.querySelector('i').className).toBe('fa fa-stethoscope');
     expect(setUp.mock.calls).toEqual([
         [expect.any(HTMLAnchorElement)],
         [expect.any(HTMLAnchorElement)],

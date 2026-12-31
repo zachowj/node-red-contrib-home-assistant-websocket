@@ -351,6 +351,73 @@ test.describe('sidebar issues', () => {
         return { ...view, issue };
     }
 
+    /** As `openIssues`, with what is hidden listed too */
+    async function openAllIssues(page: Page) {
+        const view = await openIssues(page);
+        await view.showHidden.check();
+        return view;
+    }
+
+    test('are grouped under their flows, in tab order', async ({ editor }) => {
+        const { section, flowHeadings } = sidebar(editor);
+        const flowNames = (ids: string[]) =>
+            editor.evaluate(
+                (ids) => ids.map((id) => RED.nodes.workspace(id).label),
+                ids,
+            );
+        await importNodes(editor, 'flow-action', [
+            {
+                id: 'lone-config',
+                type: 'ha-entity-config',
+                name: 'Lone config',
+                version: 7,
+                server: SERVER_ID,
+                deviceConfig: '',
+                entityType: 'switch',
+                haConfig: [],
+            },
+        ]);
+        // Published against the tab order
+        await publishIssues(editor, [
+            {
+                nodeId: 'lone-config',
+                issues: [nodeIssue('tagId', 'Config x')],
+            },
+            ...ISSUES.slice(0, 2).reverse(),
+        ]);
+        await openSidebar(editor);
+        await sidebar(editor).toggle('Issues');
+
+        const [order, eventsState, action] = await Promise.all([
+            editor.evaluate(() => RED.nodes.getWorkspaceOrder() as string[]),
+            flowNames(['flow-events-state']),
+            flowNames(['flow-action']),
+        ]);
+        const inTabOrder = [
+            ['flow-events-state', eventsState[0]],
+            ['flow-action', action[0]],
+        ].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+        const names = inTabOrder.map(([, name]) => name);
+        await expect(flowHeadings).toHaveText([...names, 'Global']);
+        await expect(section('Issues').locator('.name')).toHaveText([
+            ...inTabOrder.map(([id]) =>
+                id === 'flow-action' ? 'default' : 'condition tree',
+            ),
+            'Lone config',
+        ]);
+        // Moving a tab moves its heading
+        await editor.evaluate(
+            (order) => {
+                RED.workspaces.order(order);
+            },
+            [...order].reverse(),
+        );
+        await expect(flowHeadings).toHaveText([
+            ...[...names].reverse(),
+            'Global',
+        ]);
+    });
+
     test('are listed with their messages', async ({ editor }) => {
         const { issue, section } = await openIssues(editor);
         await expect(issue('default').getByRole('listitem')).toHaveText([
@@ -378,7 +445,7 @@ test.describe('sidebar issues', () => {
     test('leave the other types listed when one is hidden', async ({
         editor,
     }) => {
-        const { issue, showHidden } = await openIssues(editor);
+        const { issue, showHidden } = await openAllIssues(editor);
         const node = issue('default');
         await publishIssues(editor, ENTITIES_HIDDEN);
         await expect(
@@ -465,7 +532,9 @@ test.describe('sidebar issues', () => {
 
     test('reveal their node', async ({ editor }) => {
         const { issue } = await openIssues(editor);
-        await issueButtons(issue('condition tree')).find.click();
+        await issue('condition tree')
+            .getByText('condition tree', { exact: true })
+            .click();
         await expectRevealed(editor, 'flow-events-state', 'events-state-tree');
     });
 
@@ -481,15 +550,17 @@ test.describe('sidebar issues', () => {
 
     test('hide and show with the checkbox', async ({ editor }) => {
         const { issue, showHidden } = await openIssues(editor);
-        await expect(showHidden).toBeChecked();
-        await expect(issue('tag-lists')).toBeVisible();
-
-        await showHidden.uncheck();
+        await expect(showHidden).not.toBeChecked();
         await expect(issue('tag-lists')).toBeHidden();
         await expect(issue('default')).toBeVisible();
 
         await showHidden.check();
         await expect(issue('tag-lists')).toBeVisible();
+        await showHidden.uncheck();
+        await expect(issue('tag-lists')).toBeHidden();
+
+        await publishIssues(editor, ISSUES.slice(0, 2));
+        await expect(showHidden).toHaveCount(0);
     });
 
     test('can be hidden', async ({ editor }) => {
@@ -497,7 +568,6 @@ test.describe('sidebar issues', () => {
             route.fulfill({ json: {} }),
         );
         const { issue, showHidden } = await openIssues(editor);
-        await showHidden.uncheck();
         const request = editor.waitForRequest('**/homeassistant/issues/hidden');
         await issue('default').getByRole('button', { name: HIDE_AREA }).click();
         expect((await request).method()).toBe('POST');
@@ -522,7 +592,7 @@ test.describe('sidebar issues', () => {
         await editor.route('**/homeassistant/issues/hidden', (route) =>
             route.fulfill({ status, json: {} }),
         );
-        const { issue } = await openIssues(editor);
+        const { issue } = await openAllIssues(editor);
         const { hide } = issueButtons(issue('tag-lists'));
         await expect(hide).toHaveAccessibleName('Show: tag-lists, Tag old');
         await hide.click();
@@ -554,8 +624,7 @@ test.describe('sidebar issues', () => {
             await editor.route('**/homeassistant/issues/hidden', (route) =>
                 status ? route.fulfill({ status }) : route.abort(),
             );
-            const { issue, showHidden } = await openIssues(editor);
-            await showHidden.uncheck();
+            const { issue } = await openIssues(editor);
             await issue('default')
                 .getByRole('button', { name: HIDE_AREA })
                 .click();
@@ -568,7 +637,7 @@ test.describe('sidebar issues', () => {
         await editor.route('**/homeassistant/issues/notices/dismiss', (route) =>
             route.fulfill({ json: {} }),
         );
-        const { issue, showHidden } = await openIssues(editor);
+        const { issue } = await openIssues(editor);
         const notice = {
             id: 'conditions',
             message: 'This node may behave differently.',
@@ -578,7 +647,6 @@ test.describe('sidebar issues', () => {
             { ...ISSUES[2], notices: [notice] },
             { ...ISSUES[0], notices: [notice] },
         ]);
-        await showHidden.uncheck();
         const tag = issue('tag-lists');
         await expect(tag.getByRole('listitem')).toHaveText([
             /This node may behave differently\.\s*Breaking changes/,

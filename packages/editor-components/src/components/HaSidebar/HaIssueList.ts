@@ -25,6 +25,8 @@ export interface IssueListItem {
     /** The node's id */
     id: string;
     name: string;
+    /** The heading the node is listed under; none without one */
+    flow?: { id: string; name: string };
     issues: readonly NodeIssue[];
     /** Upgrade notices, each dismissed on its own */
     notices?: readonly { id: string; message: string }[];
@@ -48,16 +50,32 @@ interface IssueGroup {
     messages: string[];
 }
 
-/** The groups, in the order their types first appear */
-const byType = (issues: readonly NodeIssue[]) => {
-    const groups = new Map<string, IssueGroup>();
-    for (const { type, message, hidden } of issues) {
-        const group = groups.get(type) ?? { type, hidden, messages: [] };
-        group.messages.push(message);
-        groups.set(type, group);
+/** The items with each key, in the order the keys first appear */
+const groupBy = <T, K>(items: readonly T[], key: (item: T) => K) => {
+    const groups = new Map<K, T[]>();
+    for (const item of items) {
+        const id = key(item);
+        const group = groups.get(id) ?? [];
+        group.push(item);
+        groups.set(id, group);
     }
     return [...groups.values()];
 };
+
+/** The groups, in the order their types first appear */
+const byType = (issues: readonly NodeIssue[]): IssueGroup[] =>
+    groupBy(issues, ({ type }) => type).map((group) => ({
+        type: group[0].type,
+        hidden: group[0].hidden,
+        messages: group.map(({ message }) => message),
+    }));
+
+/** The items of each flow, in the order the flows first appear */
+const byFlow = (items: readonly IssueListItem[]) =>
+    groupBy(items, ({ flow }) => flow?.id).map((group) => ({
+        flow: group[0].flow,
+        items: group,
+    }));
 
 /** The texts of an `HaIssueList`, already translated. */
 export interface IssueListLabels {
@@ -73,12 +91,14 @@ export interface IssueListLabels {
 }
 
 /**
- * Nodes with their issues and upgrade notices, in the order given. A node's
+ * Nodes with their issues and upgrade notices, under a heading per flow. Flows
+ * and their nodes are in the order given. A node's
  * issues of the same type are listed together, with one button to hide or show
- * them. A node whose issues are all hidden is greyed. A checkbox, ticked at
- * first, shows the hidden issues too. It keeps its state when `items` changes. Hiding
- * covers a node's issues, not its notices. A missing node's issues can only be
- * hidden or shown, and its notices dismissed. A locked one has no edit button.
+ * them. A node whose issues are all hidden is greyed. While something is
+ * hidden, a checkbox, unticked at first, offers to show it too. It keeps its
+ * state when `items` changes. Hiding
+ * covers a node's issues, not its notices. Pressing a node's name finds it. A
+ * missing node's issues can only be hidden or shown, and its notices dismissed. A locked one has no edit button.
  *
  * Tag: `<ha-ws-issue-list>`
  *
@@ -119,6 +139,14 @@ export class HaIssueList extends LitElement {
             input {
                 margin: 0;
                 cursor: pointer;
+            }
+
+            h3 {
+                margin: 0;
+                padding: 8px 10px 3px;
+                font-size: 12px;
+                font-weight: bold;
+                overflow-wrap: anywhere;
             }
 
             ul,
@@ -179,13 +207,25 @@ export class HaIssueList extends LitElement {
                 text-align: center;
             }
 
-            .name {
+            /* A button that reads as the row's text */
+            .row .name {
+                display: block;
                 flex: 1;
+                width: auto;
                 min-width: 0;
                 overflow: hidden;
+                border: 0;
+                background: none;
+                color: inherit;
+                font: inherit;
                 font-size: 0.9em;
+                text-align: start;
                 text-overflow: ellipsis;
                 white-space: nowrap;
+            }
+
+            .row .name:not(:disabled):hover {
+                text-decoration: underline;
             }
 
             .messages a {
@@ -238,7 +278,13 @@ export class HaIssueList extends LitElement {
 
     @property({ attribute: false }) labels?: IssueListLabels;
 
-    @state() private _showHidden = true;
+    @state() private _showHidden = false;
+
+    private _fire(event: string, detail: object) {
+        this.dispatchEvent(
+            new CustomEvent(event, { detail, bubbles: true, composed: true }),
+        );
+    }
 
     private _button(
         icon: keyof typeof FA_ICONS,
@@ -253,14 +299,7 @@ export class HaIssueList extends LitElement {
             title=${label ?? ''}
             aria-label="${label ?? ''}: ${subject}"
             ?disabled=${item.missing && event !== 'issue-toggle'}
-            @click=${() =>
-                this.dispatchEvent(
-                    new CustomEvent(event, {
-                        detail: { id: item.id, ...detail },
-                        bubbles: true,
-                        composed: true,
-                    }),
-                )}
+            @click=${() => this._fire(event, { id: item.id, ...detail })}
         >
             ${renderIcon(FA_ICONS[icon])}
         </button>`;
@@ -281,13 +320,7 @@ export class HaIssueList extends LitElement {
                 title=${labels?.dismiss ?? ''}
                 aria-label="${labels?.dismiss ?? ''}: ${item.name}"
                 @click=${() =>
-                    this.dispatchEvent(
-                        new CustomEvent('issue-dismiss', {
-                            detail: { id: item.id, notice: id },
-                            bubbles: true,
-                            composed: true,
-                        }),
-                    )}
+                    this._fire('issue-dismiss', { id: item.id, notice: id })}
             >
                 ${renderIcon(FA_ICONS.times)}
             </button>
@@ -342,7 +375,16 @@ export class HaIssueList extends LitElement {
                 })}
             >
                 ${this._renderIcon(item)}
-                <span class="name" title=${item.name}>${item.name}</span>
+                <button
+                    type="button"
+                    class="name"
+                    title=${item.name}
+                    aria-label="${labels?.find ?? ''}: ${item.name}"
+                    ?disabled=${item.missing}
+                    @click=${() => this._fire('issue-find', { id: item.id })}
+                >
+                    ${item.name}
+                </button>
                 ${
                     item.locked
                         ? nothing
@@ -353,7 +395,6 @@ export class HaIssueList extends LitElement {
                               'issue-edit',
                           )
                 }
-                ${this._button('search', labels?.find, item, 'issue-find')}
             </div>
             ${repeat(
                 groups,
@@ -378,25 +419,41 @@ export class HaIssueList extends LitElement {
             : this.items.filter(
                   (item) => !isHidden(item) || item.notices?.length,
               );
-        return html`<label>
-                <input
-                    type="checkbox"
-                    .checked=${this._showHidden}
-                    @change=${(e: Event) => {
-                        this._showHidden = (
-                            e.target as HTMLInputElement
-                        ).checked;
-                    }}
-                />${this.labels?.showHidden}</label
-            >
-            ${this.items.length === 0 ? html`<p>${this.labels?.empty}</p>` : nothing}
-            <ul>
-                ${repeat(
-                    items,
-                    ({ id }) => id,
-                    (item) => this._renderItem(item),
-                )}
-            </ul>`;
+        // What each hide button has hidden
+        const hidden = this.items.reduce(
+            (count, { issues }) =>
+                count + byType(issues).filter((group) => group.hidden).length,
+            0,
+        );
+        return html`${
+            hidden
+                ? html`<label>
+                      <input
+                          type="checkbox"
+                          .checked=${this._showHidden}
+                          @change=${(e: Event) => {
+                              this._showHidden = (
+                                  e.target as HTMLInputElement
+                              ).checked;
+                          }}
+                      />${this.labels?.showHidden} (${hidden})</label
+                  >`
+                : nothing
+        }
+        ${this.items.length === 0 ? html`<p>${this.labels?.empty}</p>` : nothing}
+        ${repeat(
+            byFlow(items),
+            ({ flow }) => flow?.id,
+            (group) =>
+                html`${group.flow ? html`<h3>${group.flow.name}</h3>` : nothing}
+                    <ul>
+                        ${repeat(
+                            group.items,
+                            ({ id }) => id,
+                            (item) => this._renderItem(item),
+                        )}
+                    </ul>`,
+        )}`;
     }
 }
 

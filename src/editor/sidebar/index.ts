@@ -24,7 +24,7 @@ export function initSidebar() {
     const toolbar = document.createElement('div');
     toolbar.append(
         toolbarButton('home-assistant-storage-button', 'fa-database'),
-        toolbarButton('home-assistant-diagnostics-button', 'fa-cogs'),
+        toolbarButton('home-assistant-diagnostics-button', 'fa-stethoscope'),
     );
 
     addSidebarTab({

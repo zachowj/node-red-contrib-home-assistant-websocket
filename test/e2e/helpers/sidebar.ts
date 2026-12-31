@@ -29,8 +29,10 @@ export const sidebar = (page: Page) => {
                 .filter({ has: page.getByText(label, { exact: true }) }),
         typeFilter: section('Entity').getByRole('combobox'),
         showHidden: section('Issues').getByRole('checkbox', {
-            name: 'Show Hidden',
+            name: /^Show hidden \(\d+\)$/,
         }),
+        /** The flow headings of the issue list */
+        flowHeadings: section('Issues').getByRole('heading'),
         storageButton: page.locator('#home-assistant-storage-button'),
         diagnosticsButton: page.locator('#home-assistant-diagnostics-button'),
         /** The issue count in the header */
@@ -43,6 +45,7 @@ export const sidebar = (page: Page) => {
 /** The buttons of an issue's row. */
 export const issueButtons = (row: Locator) => ({
     edit: row.getByRole('button', { name: 'Open Editor' }),
+    /** The node's name */
     find: row.getByRole('button', { name: 'Find in Workspace' }),
     hide: row.getByRole('button', { name: /^(Hide|Show):/ }),
 });
