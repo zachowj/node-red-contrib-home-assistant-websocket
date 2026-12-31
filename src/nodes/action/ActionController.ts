@@ -26,6 +26,8 @@ export default class ActionController extends InputOutputController<
 > {
     #queue: QueueItem[] = [];
     #warnedMissingFields = new Set<string>();
+    // TODO: Remove in version 2.0
+    #warnedEntityIdTarget = false;
 
     protected async onInput({
         message,
@@ -74,6 +76,13 @@ export default class ActionController extends InputOutputController<
         const { target } = call;
         const mergedData = call.data;
 
+        // TODO: Remove in version 2.0
+        if (call.movedEntityIdToData && !this.#warnedEntityIdTarget) {
+            this.#warnedEntityIdTarget = true;
+            this.node.warn(
+                RED._('ha-action.warning.entity_id_target_deprecated'),
+            );
+        }
         this.#warnMissingFields(`${domain}.${service}`, call.missingRequired);
 
         const queueItem: QueueItem = {

@@ -240,6 +240,29 @@ describe('ActionController entity_id in the target', () => {
         light: { turn_on: { fields: {} } },
     };
 
+    // TODO: Remove in version 2.0
+    it('moves it to the data when the action has an entity_id field, and warns once', async () => {
+        const { callService, input, node } = setup({
+            action: 'homeassistant.reload_config_entry',
+            target: { entity_id: 'light.kitchen' },
+            services,
+        });
+
+        await input();
+        await input();
+
+        expect(callService).toHaveBeenNthCalledWith(
+            2,
+            'homeassistant',
+            'reload_config_entry',
+            { entity_id: 'light.kitchen' },
+            {},
+        );
+        expect(node.warn).toHaveBeenCalledExactlyOnceWith(
+            'ha-action.warning.entity_id_target_deprecated',
+        );
+    });
+
     it.each([
         {
             name: 'the data already has one',
@@ -256,9 +279,9 @@ describe('ActionController entity_id in the target', () => {
             data: undefined,
         },
         {
-            name: 'the action takes it as a field',
+            name: 'it is a list',
             action: 'homeassistant.reload_config_entry',
-            target: { entity_id: 'light.kitchen' },
+            target: { entity_id: ['light.kitchen'] },
             payload: {},
             data: undefined,
         },
