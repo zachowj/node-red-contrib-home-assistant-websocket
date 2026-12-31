@@ -102,6 +102,13 @@ describe('trigger-state issueCheck', () => {
         ]);
     });
 
+    it('names nothing without entities or rows', () => {
+        expect(issueCheck({} as TriggerStateProperties)).toEqual({
+            references: [{ kind: 'entity', ids: [] }],
+            issues: [],
+        });
+    });
+
     describe('habool rows', () => {
         const thisEntity = (overrides: Partial<Constraint> = {}) =>
             makeConstraint({

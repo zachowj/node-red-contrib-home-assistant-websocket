@@ -4,6 +4,8 @@ import { HaEvent } from '../../../homeAssistant';
 import HomeAssistant from '../../../homeAssistant/HomeAssistant';
 import { HassStateChangedEvent } from '../../../types/home-assistant';
 import { BaseNodeProperties } from '../../../types/nodes';
+import { getConditionEntityIds } from '../../conditions/getConditionEntityIds';
+import type { ConditionGroup } from '../../conditions/types';
 import { IssueType } from './const';
 import { findAction, getHomeAssistant, isDynamicValue } from './utils';
 
@@ -18,6 +20,18 @@ export interface Reference {
     kind: ReferenceKind;
     ids: string | string[] | undefined;
     role?: ReferenceRole;
+}
+
+/** A node's own entities and those its Entity conditions name */
+export function nodeAndConditionEntities(
+    ids: string | string[] | undefined,
+    conditions: ConditionGroup | undefined,
+): Reference {
+    return {
+        kind: 'entity',
+        // unmigrated configs can hold a string
+        ids: [...[ids ?? []].flat(), ...getConditionEntityIds(conditions)],
+    };
 }
 
 /** A problem that only the node itself can find */
@@ -141,20 +155,26 @@ function referenceIssues(
 
     // One issue per kind of thing and id
     const issues = new Map<string, FoundIssue>();
-    for (const { kind: name, ids, role } of references) {
-        const kind = kinds[name];
+    for (const { kind, ids, role } of references) {
+        const definition = kinds[kind];
         for (const id of ids ? [ids].flat() : []) {
-            const key = `${name}:${id}`;
-            if (issues.has(key) || isDynamicValue(id) || kind.exists(ha, id)) {
+            const key = `${kind}:${id}`;
+            // a blank names nothing, such as a condition with no entity yet
+            if (
+                !id ||
+                issues.has(key) ||
+                isDynamicValue(id) ||
+                definition.exists(ha, id)
+            ) {
                 continue;
             }
             const { key: messageKey, placeholder } =
-                (role && kind.roleMessages?.[role]) ?? kind.message;
+                (role && definition.roleMessages?.[role]) ?? definition.message;
             issues.set(key, {
-                type: kind.type,
+                type: definition.type,
                 message: RED._(messageKey, { [placeholder]: id }),
                 identity: id,
-                recheck: kind.recheck(id),
+                recheck: definition.recheck(id),
             });
         }
     }

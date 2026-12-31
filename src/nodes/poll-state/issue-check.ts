@@ -1,6 +1,13 @@
-import type { NodeCheck } from '../../common/services/IssueService/references';
+import {
+    nodeAndConditionEntities,
+    NodeCheck,
+} from '../../common/services/IssueService/references';
 import { PollStateNodeProperties } from '.';
 
 export default function issueCheck(config: PollStateNodeProperties): NodeCheck {
-    return { references: [{ kind: 'entity', ids: config.entityId }] };
+    return {
+        references: [
+            nodeAndConditionEntities(config.entityId, config.conditions),
+        ],
+    };
 }

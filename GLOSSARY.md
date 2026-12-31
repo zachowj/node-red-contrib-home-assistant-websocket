@@ -72,6 +72,10 @@ _Avoid_: entity selector (that is Home Assistant's form field), entity filter, t
 A problem found in a node's config, such as an entity that Home Assistant doesn't have. A node can have several.
 _Avoid_: warning, error
 
+**Reference**:
+Something in Home Assistant that a node's config names: an entity, device, area, floor, label, action or tag. A reference to something Home Assistant doesn't have is an **Issue**. A **Dynamic target** names nothing until the node runs, so it is not one.
+_Avoid_: dependency, target (that is what an action acts on)
+
 **Hidden issue**:
 A node's issues of one type, current and future, that are left out of the issue count until they are shown again. Hiding applies to a node and an issue type, not to one issue, and not to the node's upgrade notices.
 _Avoid_: hidden node, ignored issue
