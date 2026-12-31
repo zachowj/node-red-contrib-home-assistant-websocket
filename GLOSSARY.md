@@ -73,8 +73,12 @@ A problem found in a node's config, such as an entity that Home Assistant doesn'
 _Avoid_: warning, error
 
 **Hidden node**:
-A node whose issues, current and future, are left out of the issue count until it is shown again. Hiding applies to the node, not to one of its issues.
+A node whose issues, current and future, are left out of the issue count until it is shown again. Hiding applies to the node, not to one of its issues, and not to its upgrade notices.
 _Avoid_: hidden issue, ignored issue
+
+**Upgrade notice**:
+A per-node entry saying that a release changed something the node relies on: it may behave differently after its flow upgrade, or it has received an old message input. The user can dismiss it on its own, apart from the node's issues.
+_Avoid_: tag (clashes with Home Assistant tags), warning
 
 ## Upgrading flows
 

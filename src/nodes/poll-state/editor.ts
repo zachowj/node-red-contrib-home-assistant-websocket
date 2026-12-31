@@ -77,6 +77,7 @@ const PollStateEditor: EditorNodeDef<PollStateEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.PollState) },
+        upgradeNotices: { value: [] },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

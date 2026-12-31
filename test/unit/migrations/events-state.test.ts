@@ -1,6 +1,17 @@
-import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import {
+    isMigrationArray,
+    migrate,
+    Migration,
+    NodeType,
+} from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/events-state';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import {
+    itListsBlankEntities,
+    itListsConditionDifferences,
+    noticesOf,
+} from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -435,7 +446,11 @@ describe('Migrations - Events: State Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual({ ...VERSION_7, version: 8 });
+        expect(migratedSchema).toEqual({
+            ...VERSION_7,
+            version: 9,
+            upgradeNotices: ['blank-entity'],
+        });
     });
 });
 
@@ -487,5 +502,21 @@ describe('Migrations - Events: State Node, pre-1.0 For', function () {
 
         expect(upgraded.version).toBe(8);
         expect(upgraded).not.toHaveProperty('pre1For');
+    });
+});
+
+describe('Upgrade notices', () => {
+    itListsConditionDifferences(NodeType.EventsState, 8);
+    itListsBlankEntities(NodeType.EventsState, 8);
+
+    it('lists a node with Use pre-1.0 For, while it is on', () => {
+        const node = {
+            type: NodeType.EventsState,
+            version: 9,
+            pre1For: true,
+        };
+
+        expect(noticesOf(node)).toEqual(['pre1-for']);
+        expect(noticesOf({ ...node, pre1For: false })).toEqual([]);
     });
 });

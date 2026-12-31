@@ -306,7 +306,7 @@ describe('upgradeEditorNode', () => {
 
         expect(oldNode).toMatchObject({
             id: 'e1',
-            version: 8,
+            version: 9,
             entities: { entity: ['sun.sun'] },
         });
         expect(isCurrentVersion(oldNode)).toBe(true);

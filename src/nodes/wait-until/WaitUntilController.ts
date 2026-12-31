@@ -16,6 +16,7 @@ import {
 import ClientEvents from '../../common/events/ClientEvents';
 import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
+import upgradeNotices from '../../common/services/UpgradeNotices';
 import type { WatchedEntitiesConfig } from '../../common/watchedEntities/types';
 import WatchedEntities from '../../common/watchedEntities/WatchedEntities';
 import { TypedInputTypes } from '../../const';
@@ -159,6 +160,7 @@ export default class WaitUntil extends InputOutputController<
         // TODO: Remove in version 2.0
         if (hasOldEntities(parsedMessage)) {
             this.#warnDeprecated('ha-wait-until.warning.entity_id_deprecated');
+            upgradeNotices.recordInput(this.node, 'input-wait-until-entity');
         }
         const old = hasOldComparison(parsedMessage);
         const conditions = fromMessage
@@ -169,6 +171,10 @@ export default class WaitUntil extends InputOutputController<
                 value;
         if (old) {
             this.#warnDeprecated('ha-wait-until.warning.comparison_deprecated');
+            upgradeNotices.recordInput(
+                this.node,
+                'input-wait-until-comparison',
+            );
         }
 
         return conditions;

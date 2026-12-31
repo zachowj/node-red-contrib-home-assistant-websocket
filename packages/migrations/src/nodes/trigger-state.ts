@@ -1,5 +1,6 @@
 import { IdSelectorType } from '../common/const';
 import { comparatorGroup, ComparatorType, TypedInputTypes } from '../const';
+import { addNotices, hasBlankEntity } from '../upgradeNotices';
 
 export enum TargetType {
     ThisEntity = 'this_entity',
@@ -94,6 +95,22 @@ function migrateHaboolRow(
         ...(castState && { [typeField]: 'bool', comparatorValue: 'true' }),
     };
 }
+
+// The rows that version 6 changed, or that it left to compare as they now do
+const hasHaboolRows = (schema: any) =>
+    (schema.constraints ?? []).some(
+        (row: any) =>
+            row.comparatorValueDatatype === 'habool' ||
+            (isCastConstraint(schema.stateType, row) &&
+                row.comparatorValueDatatype === 'bool'),
+    ) ||
+    (schema.customOutputs ?? []).some(
+        (row: any) =>
+            row.comparatorPropertyType !== ComparatorPropertyType.Always &&
+            (row.comparatorValueDataType === 'habool' ||
+                (isCastOutput(schema.stateType, row) &&
+                    row.comparatorValueDataType === 'bool')),
+    );
 
 export default [
     {
@@ -243,5 +260,15 @@ export default [
                 ),
             ),
         }),
+    },
+    {
+        // Upgrade notices
+        version: 7,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 7 },
+                hasBlankEntity(schema.entities) && 'blank-entity',
+                hasHaboolRows(schema) && 'habool-rows',
+            ),
     },
 ];

@@ -40,6 +40,7 @@
       "change_context_store": "Unable to change context store",
       "invalid_context_store": "Invalid context store",
       "invalid_event": "Invalid event",
+      "dismiss_notice": "Unable to dismiss the upgrade notice",
       "save_hidden_issue": "Unable to save hidden issue",
       "storage_migration": "Unable to acknowledge storage migration"
     }

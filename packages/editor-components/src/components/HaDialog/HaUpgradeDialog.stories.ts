@@ -120,3 +120,28 @@ export const LockedFlows: Story = {
         await expect(shadow(el, '.locked h3').textContent).toBe('Garage');
     },
 };
+
+export const MayBehaveDifferently: Story = {
+    args: {
+        groups: [
+            {
+                heading: 'Flow 1',
+                nodes: [
+                    {
+                        id: 'events',
+                        label: 'All events',
+                        typeLabel: 'events: all',
+                        flowId: 'flow1',
+                        notice: 'may behave differently',
+                    },
+                ],
+            },
+        ],
+    },
+    play: async ({ canvasElement }) => {
+        const { el } = await openIn(canvasElement);
+        await expect(shadow(el, '.notice').textContent).toBe(
+            'may behave differently',
+        );
+    },
+};

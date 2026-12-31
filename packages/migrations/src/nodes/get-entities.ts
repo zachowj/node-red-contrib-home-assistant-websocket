@@ -1,4 +1,5 @@
 import { PropertySelectorType } from '../common/const';
+import { addNotices, stateRulesDiffer } from '../upgradeNotices';
 
 export type Rule = {
     condition?: PropertySelectorType;
@@ -39,5 +40,14 @@ export default [
 
             return newSchema;
         },
+    },
+    {
+        // Upgrade notices
+        version: 2,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 2 },
+                stateRulesDiffer(schema.rules) && 'state-rules',
+            ),
     },
 ];

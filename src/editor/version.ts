@@ -17,6 +17,7 @@ import { upgradeEditorNode, wasReplaced } from './upgrade-node';
 import {
     Conversion,
     getConversion,
+    getsNotice,
     groupUpgradeNodes,
     UpgradeListEntry,
 } from './upgradeList';
@@ -281,6 +282,7 @@ function toUpgradeListEntry(
 ): UpgradeListEntry {
     const type = node.type as unknown as string;
     const { paletteLabel } = getDefinition(node);
+    const data = RED.nodes.convertNode(node, false) as unknown as FlowNode;
 
     return {
         id: node.id,
@@ -290,9 +292,8 @@ function toUpgradeListEntry(
                 ? paletteLabel.call(node)
                 : paletteLabel) ?? type,
         flowId: isConfigNode(node) ? undefined : node.z,
-        conversion: getConversion(
-            RED.nodes.convertNode(node, false) as unknown as FlowNode,
-        ),
+        conversion: getConversion(data),
+        notice: getsNotice(data),
     };
 }
 
@@ -339,6 +340,9 @@ function getUpgradeGroups(
             nodes: nodes.map((node) => ({
                 ...node,
                 conversion: node.conversion && conversionText(node.conversion),
+                notice: node.notice
+                    ? i18nPlain('home-assistant.ui.migrations.may_differ')
+                    : undefined,
             })),
         }),
     );

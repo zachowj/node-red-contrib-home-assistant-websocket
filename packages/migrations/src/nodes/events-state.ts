@@ -1,6 +1,11 @@
 import { enabledLeaves } from '../common/conditions/enabledLeaves';
 import { ifStateToConditions } from '../common/conditions/ifStateToConditions';
 import { IdSelectorType } from '../common/const';
+import {
+    addNotices,
+    conditionsDiffer,
+    hasBlankEntity,
+} from '../upgradeNotices';
 
 export default [
     {
@@ -225,5 +230,15 @@ export default [
                     }),
             };
         },
+    },
+    {
+        // Upgrade notices
+        version: 9,
+        up: (schema: any) =>
+            addNotices(
+                { ...schema, version: 9 },
+                hasBlankEntity(schema.entities) && 'blank-entity',
+                conditionsDiffer(schema.conditions) && 'conditions',
+            ),
     },
 ];

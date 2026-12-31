@@ -107,6 +107,7 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.TriggerState) },
+        upgradeNotices: { value: [] },
         inputs: { value: 0 },
         outputs: { value: 2 },
         exposeAsEntityConfig: {

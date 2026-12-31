@@ -11,6 +11,7 @@ import {
     ENTITIES,
     ISSUES,
     LABELS,
+    NOTICE,
 } from '../../test-helpers/sidebar-samples.js';
 import type { HaConfigList } from './HaConfigList.js';
 import type { HaIssueList } from './HaIssueList.js';
@@ -237,6 +238,48 @@ describe('ha-ws-issue-list', () => {
             'url("icons/a%20%22b%22.svg")',
         );
         expect(character.textContent).toBe('\uf02b');
+    });
+
+    it('dismisses a notice on its own, without a hide button', async () => {
+        const { el } = await mount([NOTICE]);
+        const heard = vi.fn();
+        el.addEventListener('issue-dismiss', (e) =>
+            heard((e as CustomEvent).detail),
+        );
+        expect(all(el, 'button').map(({ title }) => title)).toEqual([
+            'Open Editor',
+            'Find in Workspace',
+            'Dismiss upgrade notice',
+        ]);
+        expect(all<HTMLAnchorElement>(el, 'a')[0].href).toContain(
+            '/help/breaking-changes.html',
+        );
+
+        await userEvent.click(all(el, '.notice button')[0]);
+        expect(heard.mock.calls).toEqual([
+            [{ id: 'events', notice: 'client-events' }],
+        ]);
+    });
+
+    it('shows a notice before it has its labels', async () => {
+        const el = document.createElement('ha-ws-issue-list') as HaIssueList;
+        el.items = [NOTICE];
+        document.body.append(el);
+        await el.updateComplete;
+
+        expect(all(el, '.notice button')[0].title).toBe('');
+    });
+
+    it('keeps the notices of a node whose issues are hidden', async () => {
+        const { el, checkbox } = await mount([
+            { ...ISSUES[1], notices: NOTICE.notices },
+        ]);
+        await userEvent.click(checkbox);
+
+        expect(texts(el, '.name')).toEqual(['Front door tag']);
+        expect(texts(el, '.messages > li')).toEqual([
+            expect.stringContaining('This node may behave differently.'),
+        ]);
     });
 
     it('keeps "show hidden" when the issues change', async () => {

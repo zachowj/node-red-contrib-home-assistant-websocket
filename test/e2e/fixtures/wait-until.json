@@ -9,7 +9,8 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 4,
+    "version": 5,
+    "upgradeNotices": [],
     "name": "default",
     "entities": {
       "entity": ["sensor.kitchen_temperature"],
@@ -49,7 +50,8 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 4,
+    "version": 5,
+    "upgradeNotices": [],
     "name": "text values",
     "entities": {
       "entity": ["light.kitchen"],
@@ -150,7 +152,8 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 4,
+    "version": 5,
+    "upgradeNotices": [],
     "name": "jsonata",
     "entities": {
       "entity": ["binary_sensor.front_door"],
@@ -189,7 +192,8 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 4,
+    "version": 5,
+    "upgradeNotices": [],
     "name": "empty values",
     "entities": {
       "entity": [],
@@ -216,7 +220,8 @@
     "type": "ha-wait-until",
     "z": "flow-wait-until",
     "server": "e2e-server",
-    "version": 4,
+    "version": 5,
+    "upgradeNotices": [],
     "name": "unknown types",
     "entities": {
       "entity": ["sensor.not_on_this_server"],

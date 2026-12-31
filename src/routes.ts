@@ -287,6 +287,22 @@ function getIntegrationVersion(req: CustomRequest, res: Response): void {
     });
 }
 
+async function postDismissNotice(
+    req: CustomRequest,
+    res: Response,
+): Promise<void> {
+    const { node, notice } = req.body;
+    try {
+        await issueService.dismissNotice(node, notice);
+        res.json({});
+    } catch (error) {
+        RED.log.error(error as Error);
+        res.status(500).json({
+            error: RED._('home-assistant.route_error.dismiss_notice'),
+        });
+    }
+}
+
 async function postHandleHiddenIssue(
     req: CustomRequest,
     res: Response,
@@ -396,6 +412,11 @@ export function createRoutes(): void {
         '/homeassistant/issues/hidden',
         RED.auth.needsPermission('flows.write'),
         postHandleHiddenIssue,
+    );
+    RED.httpAdmin.post(
+        '/homeassistant/issues/notices/dismiss',
+        RED.auth.needsPermission('flows.write'),
+        postDismissNotice,
     );
     RED.httpAdmin.get(
         '/homeassistant/runtimeConfig/:nodeId',

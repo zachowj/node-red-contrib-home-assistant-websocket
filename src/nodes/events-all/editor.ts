@@ -41,6 +41,7 @@ const EventsAllEditor: EditorNodeDef<EventsAllEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.EventsAll) },
+        upgradeNotices: { value: [] },
         exposeAsEntityConfig: {
             value: '',
             type: NodeType.EntityConfig,

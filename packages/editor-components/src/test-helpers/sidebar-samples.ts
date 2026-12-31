@@ -17,6 +17,8 @@ export const LABELS: SidebarPanelLabels = {
         find: 'Find in Workspace',
         hide: 'Hide',
         show: 'Show',
+        dismiss: 'Dismiss upgrade notice',
+        readMore: 'Breaking changes',
     },
 };
 
@@ -49,3 +51,17 @@ export const ISSUES: IssueListItem[] = [
         icon: { character: '\uf02b' },
     },
 ];
+
+/** A node with an upgrade notice and no other issue */
+export const NOTICE: IssueListItem = {
+    id: 'events',
+    name: 'All events',
+    messages: [],
+    notices: [
+        { id: 'client-events', message: 'This node may behave differently.' },
+    ],
+    hidden: false,
+    missing: false,
+    color: '#46b1ef',
+    icon: { character: '\uf0ac' },
+};

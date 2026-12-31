@@ -1,6 +1,13 @@
-import { isMigrationArray, migrate, Migration } from '@ha-websocket/migrations';
+import {
+    isMigrationArray,
+    migrate,
+    Migration,
+    NodeType,
+} from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/events-all';
 import { beforeAll, describe, expect, it } from 'vitest';
+
+import { noticesOf } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -120,6 +127,45 @@ describe('Migrations - Events: All Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_3);
+        expect(migratedSchema).toEqual({
+            ...VERSION_3,
+            version: 4,
+            upgradeNotices: ['client-events'],
+        });
+    });
+});
+
+describe('Upgrade notices', () => {
+    const eventsAll = (eventType: string, version = 3) => ({
+        type: NodeType.EventsAll,
+        version,
+        eventType,
+    });
+
+    it.each(['', 'home_assistant_client'])(
+        'lists a node that listens to %o',
+        (eventType) => {
+            expect(noticesOf(eventsAll(eventType))).toEqual(['client-events']);
+        },
+    );
+
+    it('lists none for a node of one event type', () => {
+        expect(noticesOf(eventsAll('state_changed'))).toEqual([]);
+    });
+
+    it('lists none for a new node', () => {
+        expect(noticesOf(eventsAll('', 4))).toEqual([]);
+    });
+
+    it('lists an old flow that gets migrated from no version', () => {
+        expect(noticesOf({ type: NodeType.EventsAll, event_type: '' })).toEqual(
+            ['client-events'],
+        );
+    });
+
+    it('keeps the notice on a node already upgraded', () => {
+        const node = migrate(eventsAll('') as any);
+
+        expect(migrate(node)).toBe(node);
     });
 });

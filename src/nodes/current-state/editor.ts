@@ -80,6 +80,7 @@ const CurrentStateEditor: EditorNodeDef<CurrentStateEditorNodeProperties> = {
         name: { value: '' },
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.CurrentState) },
+        upgradeNotices: { value: [] },
         outputs: { value: 1 },
         conditions: conditionsDefault(conditionTypes),
         entity_id: { value: '' },

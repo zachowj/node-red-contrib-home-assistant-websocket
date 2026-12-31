@@ -16,6 +16,8 @@ export interface UpgradeDialogNode {
     flowId?: string;
     /** What else upgrading does to the node, already translated */
     conversion?: string;
+    /** A mark that it will have an upgrade notice, already translated */
+    notice?: string;
 }
 
 export interface UpgradeDialogGroup {
@@ -120,9 +122,19 @@ export class HaUpgradeDialog extends LitElement {
                 color: var(--nrwc-text-color-secondary, #888);
             }
 
+            .notice,
             .conversion {
                 margin-inline-start: auto;
                 white-space: nowrap;
+            }
+
+            .notice {
+                color: var(--nrwc-text-color-secondary, #888);
+                font-style: italic;
+            }
+
+            .notice + .conversion {
+                margin-inline-start: 0;
             }
         `,
     ];
@@ -153,6 +165,11 @@ export class HaUpgradeDialog extends LitElement {
     private _renderNode(node: UpgradeDialogNode) {
         const content = html`<span>${node.label}</span>
             <span class="type">${node.typeLabel}</span>
+            ${
+                node.notice
+                    ? html`<span class="notice">${node.notice}</span>`
+                    : nothing
+            }
             ${
                 node.conversion
                     ? html`<span class="conversion">${node.conversion}</span>`

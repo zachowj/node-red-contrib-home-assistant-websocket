@@ -9,12 +9,17 @@ import { FA_ICONS } from '../../utils/fa-icons.js';
 import { ICON_STYLES, renderIcon } from '../../utils/icons.js';
 import { dialogButtonStyles } from '../HaDialog/dialog-button-styles.js';
 
-/** A node with issues */
+const BREAKING_CHANGES_URL =
+    'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/help/breaking-changes.html';
+
+/** A node with issues or upgrade notices */
 export interface IssueListItem {
     /** The node's id */
     id: string;
     name: string;
     messages: readonly string[];
+    /** Upgrade notices, each dismissed on its own */
+    notices?: readonly { id: string; message: string }[];
     /** Whether the user hid this node's issues */
     hidden: boolean;
     /** Whether the node is gone, so it can't be edited or found */
@@ -34,13 +39,17 @@ export interface IssueListLabels {
     find: string;
     hide: string;
     show: string;
+    dismiss: string;
+    /** The link of an upgrade notice */
+    readMore: string;
 }
 
 /**
- * Nodes with their issues, in the order given. A checkbox, ticked at first,
- * shows the hidden nodes too. It keeps its state when `items` changes. A
- * missing node can only be hidden or shown, and a locked one has no edit
- * button.
+ * Nodes with their issues and upgrade notices, in the order given. A checkbox,
+ * ticked at first, shows the hidden issues too. It keeps its state when `items`
+ * changes. Hiding covers a node's issues, not its notices. A missing node can
+ * only be hidden, shown or have a notice dismissed, and a locked one has no
+ * edit button.
  *
  * Tag: `<ha-ws-issue-list>`
  *
@@ -48,6 +57,8 @@ export interface IssueListLabels {
  * @fires issue-find - `{id}` to find the node in the workspace
  * @fires issue-toggle - `{id, hide}` to hide the node or show it again. The
  *     list changes only once `items` does.
+ * @fires issue-dismiss - `{id, notice}` to dismiss an upgrade notice. The list
+ *     changes only once `items` does.
  */
 export class HaIssueList extends LitElement {
     static override styles = [
@@ -122,6 +133,19 @@ export class HaIssueList extends LitElement {
                 white-space: nowrap;
             }
 
+            .messages a {
+                margin-inline-start: 4px;
+                color: var(--nrwc-link-color, #0b7fc4);
+            }
+
+            .notice button {
+                display: inline-flex;
+                width: 18px;
+                height: 16px;
+                margin-inline-start: 6px;
+                vertical-align: middle;
+            }
+
             button {
                 display: flex;
                 flex: none;
@@ -186,6 +210,34 @@ export class HaIssueList extends LitElement {
         </button>`;
     }
 
+    private _renderNotice(
+        item: IssueListItem,
+        { id, message }: { id: string; message: string },
+    ) {
+        const { labels } = this;
+        return html`<li class="notice">
+            ${message}
+            <a href=${BREAKING_CHANGES_URL} target="_blank" rel="noopener"
+                >${labels?.readMore}</a
+            >
+            <button
+                type="button"
+                title=${labels?.dismiss ?? ''}
+                aria-label="${labels?.dismiss ?? ''}: ${item.name}"
+                @click=${() =>
+                    this.dispatchEvent(
+                        new CustomEvent('issue-dismiss', {
+                            detail: { id: item.id, notice: id },
+                            bubbles: true,
+                            composed: true,
+                        }),
+                    )}
+            >
+                ${renderIcon(FA_ICONS.times)}
+            </button>
+        </li>`;
+    }
+
     private _renderIcon({ icon }: IssueListItem) {
         if (icon && 'character' in icon) {
             return html`<span class="icon" aria-hidden="true"
@@ -201,12 +253,13 @@ export class HaIssueList extends LitElement {
 
     private _renderItem(item: IssueListItem) {
         const { labels } = this;
-        const { hidden } = item;
-        return html`<li class=${classMap({ hidden })}>
+        const { hidden, messages, notices = [] } = item;
+        const greyed = hidden && !notices.length;
+        return html`<li class=${classMap({ hidden: greyed })}>
             <div
                 class="row"
                 style=${styleMap({
-                    backgroundColor: hidden ? undefined : item.color,
+                    backgroundColor: greyed ? undefined : item.color,
                 })}
             >
                 ${this._renderIcon(item)}
@@ -222,16 +275,25 @@ export class HaIssueList extends LitElement {
                           )
                 }
                 ${this._button('search', labels?.find, item, 'issue-find')}
-                ${this._button(
-                    hidden ? 'eyeSlash' : 'eye',
-                    hidden ? labels?.show : labels?.hide,
-                    item,
-                    'issue-toggle',
-                    { hide: !hidden },
-                )}
+                ${
+                    messages.length
+                        ? this._button(
+                              hidden ? 'eyeSlash' : 'eye',
+                              hidden ? labels?.show : labels?.hide,
+                              item,
+                              'issue-toggle',
+                              { hide: !hidden },
+                          )
+                        : nothing
+                }
             </div>
             <ul class="messages">
-                ${item.messages.map((message) => html`<li>${message}</li>`)}
+                ${
+                    hidden && !this._showHidden
+                        ? nothing
+                        : messages.map((message) => html`<li>${message}</li>`)
+                }
+                ${notices.map((notice) => this._renderNotice(item, notice))}
             </ul>
         </li>`;
     }
@@ -239,7 +301,9 @@ export class HaIssueList extends LitElement {
     override render() {
         const items = this._showHidden
             ? this.items
-            : this.items.filter(({ hidden }) => !hidden);
+            : this.items.filter(
+                  ({ hidden, notices }) => !hidden || notices?.length,
+              );
         return html`<label>
                 <input
                     type="checkbox"

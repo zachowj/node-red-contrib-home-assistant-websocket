@@ -20,6 +20,7 @@ const storage = vi.hoisted(() => ({ hidden: [] as string[] }));
 vi.mock('../../../../../src/common/services/StorageService', () => ({
     default: {
         getIssues: () => storage.hidden,
+        getNotices: () => ({ dismissed: {}, inputs: {} }),
         saveIssues: (ids: string[]) => {
             storage.hidden = ids;
             return Promise.resolve();

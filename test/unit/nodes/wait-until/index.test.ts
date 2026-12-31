@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import upgradeNotices from '../../../../src/common/services/UpgradeNotices';
 import { RED } from '../../../../src/globals';
 import { ClientEvent } from '../../../../src/homeAssistant/Websocket';
 import waitUntilNode from '../../../../src/nodes/wait-until';
@@ -810,6 +811,28 @@ describe('wait-until node old inputs', function () {
             expect(node.warn).toHaveBeenCalledOnce();
         },
     );
+
+    it.each([
+        [{ entity_id: 'light.hall' }, ['input-wait-until-entity']],
+        [{ value: 'off' }, ['input-wait-until-comparison']],
+        [
+            { entityId: 'light.hall', comparator: 'is' },
+            ['input-wait-until-entity', 'input-wait-until-comparison'],
+        ],
+        [{ entities: 'light.hall' }, []],
+    ])('lists the node for %o', async function (payload, notices) {
+        const record = vi
+            .spyOn(upgradeNotices, 'recordInput')
+            .mockResolvedValue();
+        const { input, node } = start();
+
+        await input(payload);
+
+        expect(record.mock.calls).toEqual(
+            notices.map((notice) => [node, notice]),
+        );
+        record.mockRestore();
+    });
 
     it('warns once that the old entity inputs are deprecated', async function () {
         const { input, node } = start();

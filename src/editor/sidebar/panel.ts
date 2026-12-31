@@ -47,13 +47,14 @@ function getIcon(icon: unknown): IssueListItem['icon'] {
     return character ? { character } : undefined;
 }
 
-function toListItem({ nodeId, messages, hide }: Issue): IssueListItem {
+function toListItem({ nodeId, messages, hide, notices }: Issue): IssueListItem {
     // None when the node is deleted and that isn't deployed yet
     const node = RED.nodes.node(nodeId) as any;
     return {
         id: nodeId,
         name: node ? RED.utils.getNodeLabel(node, nodeId) : nodeId,
         messages,
+        notices,
         hidden: hide,
         missing: !node,
         locked: isLocked(node),
@@ -114,6 +115,25 @@ async function toggleHidden(nodeId: string, hide: boolean) {
     notify(message, { type: 'success', id: `issue${nodeId}`, timeout: 2000 });
 }
 
+/** Like `toggleHidden`, the panel changes once the server sends the list. */
+async function dismissNotice(nodeId: string, notice: string) {
+    try {
+        await adminPost('homeassistant/issues/notices/dismiss', {
+            node: nodeId,
+            notice,
+        });
+    } catch {
+        notify(
+            i18nPlain(
+                'home-assistant.service.upgrade_notice.failed_to_dismiss',
+            ),
+            {
+                type: 'error',
+            },
+        );
+    }
+}
+
 function getLabels(): SidebarPanelLabels {
     const text = (key: string) => i18n(`home-assistant.sidebar.${key}`);
     return {
@@ -130,6 +150,8 @@ function getLabels(): SidebarPanelLabels {
             find: text('issues.find_node'),
             hide: text('issues.hide_issue'),
             show: text('issues.show_issue'),
+            dismiss: i18n('home-assistant.service.upgrade_notice.dismiss'),
+            readMore: i18n('home-assistant.service.upgrade_notice.read_more'),
         },
     };
 }
@@ -165,6 +187,9 @@ export function createPanel(): HaSidebarPanel {
         const node = RED.nodes.node(id);
         if (node) RED.editor.edit(node as any);
     });
+    onId<{ id: string; notice: string }>('issue-dismiss', ({ id, notice }) =>
+        dismissNotice(id, notice),
+    );
     onId<{ id: string; hide: boolean }>('issue-toggle', ({ id, hide }) =>
         toggleHidden(id, hide),
     );

@@ -42,6 +42,7 @@ export interface HassNodeProperties extends EditorNodeProperties {
     entityConfigNode?: string;
     exposeAsEntityConfig?: string;
     outputs?: number | undefined;
+    upgradeNotices?: string[];
 
     // TODO: remove after controllers are converted to TypeScript
     exposeToHomeAssistant?: boolean;

@@ -1,6 +1,8 @@
-import { isMigrationArray, migrate } from '@ha-websocket/migrations';
+import { isMigrationArray, migrate, NodeType } from '@ha-websocket/migrations';
 import migrations from '@ha-websocket/migrations/nodes/poll-state';
 import { describe, expect, it } from 'vitest';
+
+import { itListsConditionDifferences } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
@@ -261,7 +263,11 @@ describe('Migrations - Poll State Node', function () {
 
     it('should update an undefined version to current version', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
-        expect(migratedSchema).toEqual(VERSION_4);
+        expect(migratedSchema).toEqual({
+            ...VERSION_4,
+            version: 5,
+            upgradeNotices: [],
+        });
     });
 
     it('should convert the If State of a node from before version 3', function () {
@@ -274,4 +280,8 @@ describe('Migrations - Poll State Node', function () {
             leaf('is', [{ value: 'on', valueType: 'str' }]),
         ]);
     });
+});
+
+describe('Upgrade notices', () => {
+    itListsConditionDifferences(NodeType.PollState, 4);
 });

@@ -67,6 +67,13 @@ function createRuntime(initialStore: string | null = 'memory') {
 }
 
 describe('storage service', () => {
+    it('has no notices before it is attached', () => {
+        expect(new Storage().getNotices()).toEqual({
+            dismissed: {},
+            inputs: {},
+        });
+    });
+
     it('persists and atomically claims the completed import notification', async () => {
         const directory = await mkdtemp(join(tmpdir(), 'ha-import-test-'));
         const filename = join(directory, `${PACKAGE_NAME}.json`);

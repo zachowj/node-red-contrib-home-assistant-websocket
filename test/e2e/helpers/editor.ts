@@ -156,6 +156,7 @@ export interface SeedIssue {
     nodeId: string;
     messages: string[];
     hide: boolean;
+    notices?: { id: string; message: string }[];
 }
 
 /** Delivers the server's issue list, which replaces the one before it. */
@@ -168,15 +169,18 @@ export async function publishIssues(
     await page.waitForFunction(() =>
         (window as any).e2eComms.received.includes('homeassistant/issues'),
     );
-    await page.evaluate((issues) => {
-        (window as any).e2eComms.socket.dispatchEvent(
-            new MessageEvent('message', {
-                data: JSON.stringify([
-                    { topic: 'homeassistant/issues', data: issues },
-                ]),
-            }),
-        );
-    }, issues);
+    await page.evaluate(
+        (issues) => {
+            (window as any).e2eComms.socket.dispatchEvent(
+                new MessageEvent('message', {
+                    data: JSON.stringify([
+                        { topic: 'homeassistant/issues', data: issues },
+                    ]),
+                }),
+            );
+        },
+        issues.map((issue) => ({ notices: [], ...issue })),
+    );
 }
 
 /** The node as it would be written to the flow file. */

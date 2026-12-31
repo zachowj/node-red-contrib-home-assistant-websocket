@@ -85,6 +85,7 @@ const BUILT_AT_RUN_TIME = [
     /^editor-components\.common\.(days|hours|minutes|seconds|milliseconds)$/,
     /^home-assistant\.label\.entity_state_cast\.option\./,
     /^home-assistant\.service\.issue\./,
+    /^home-assistant\.service\.upgrade_notice\./,
     /^home-assistant\.sidebar\.(configs|diagnostics|issues|stacks|storage)\./,
     /^home-assistant\.ui\.(integration_alert|migrations)\./,
     /^editor-components\.actionConvert\.(?!button$)/,

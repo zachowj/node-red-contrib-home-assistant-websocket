@@ -488,6 +488,7 @@
       "change_context_store": "Unable to change context store",
       "invalid_context_store": "Invalid context store",
       "invalid_event": "Invalid event",
+      "dismiss_notice": "Unable to dismiss the upgrade notice",
       "save_hidden_issue": "Unable to save hidden issue",
       "storage_migration": "Unable to acknowledge storage migration"
     },
@@ -540,6 +541,20 @@
       "type": "Type"
     },
     "service": {
+      "upgrade_notice": {
+        "blank-entity": "This node may behave differently: a blank entity entry used to match every entity and now matches none.",
+        "client-events": "This node may behave differently: it now also sends the connecting, connected, disconnected and error events.",
+        "conditions": "This node may behave differently: some of its conditions compare differently since the upgrade.",
+        "habool-rows": "This node may behave differently: rows that use the Home Assistant State Boolean type compare differently.",
+        "input-action-domain-service": "Received msg.payload.domain or msg.payload.service, which are no longer supported. Send msg.payload.action instead, for example \"light.turn_on\".",
+        "input-wait-until-comparison": "Received msg.payload.property, comparator, value or valueType, which will be removed in 2.0. Send msg.payload.conditions instead.",
+        "input-wait-until-entity": "Received msg.payload.entityId, entity_id or entityIdFilterType, which will be removed in 2.0. Send msg.payload.entities instead.",
+        "pre1-for": "This node keeps the timing of For from before 1.0. To use the new timing, turn off Use pre-1.0 For.",
+        "state-rules": "This node may behave differently: some of its search rules compare differently since the upgrade.",
+        "dismiss": "Dismiss upgrade notice",
+        "failed_to_dismiss": "Failed to dismiss the upgrade notice",
+        "read_more": "Breaking changes"
+      },
       "issue": {
         "device_not_found": "Device __device_id__ not found",
         "entity_id_target_data": "Entity ID '__entity_id__' should be in the data, not the targets, for the selected action. Until 2.0 the node moves a single entity there for you. A list stays in the targets, and the call fails if the action takes a single entity.",
@@ -606,6 +621,7 @@
         "locked_flows": "On locked flows. Unlock a flow to update its nodes.",
         "message": "This will update all Home Assistant nodes to the current schema. Updating is not required for the nodes to function.\nNodes with yellow labels need to be updated before they can be edited.",
         "not_updated": "Home Assistant nodes left unchanged:",
+        "may_differ": "may behave differently",
         "newer_release": "From a newer release, left unchanged",
         "node_schema_updated": "Node schema has been updated.",
         "shared_entity": "These nodes were converted inside a subflow. Home Assistant gets a new entity for each, shared by all instances of the subflow:",
