@@ -88,7 +88,7 @@ export default defineUserConfig({
             { text: 'Guides', link: '/guides/action' },
             { text: 'Nodes', link: '/node/' },
             { text: 'Cookbook', link: '/cookbook/' },
-            { text: 'Custom Integration', link: '/custom-integration/' },
+            { text: 'Integration', link: '/custom-integration/' },
             { text: 'Scrubber', link: '/scrubber/' },
             {
                 text: 'Help',
@@ -137,7 +137,7 @@ export default defineUserConfig({
             ),
             '/custom-integration/': [
                 {
-                    text: 'Custom Integration',
+                    text: 'Integration',
                     items: sidebarLinks([
                         '/custom-integration/',
                         '/custom-integration/entities',
