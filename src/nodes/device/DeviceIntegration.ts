@@ -22,6 +22,10 @@ interface TriggerData extends HassDeviceTrigger {
 }
 
 export default class DeviceIntegration extends BidirectionalIntegration<DeviceNode> {
+    protected get eventType() {
+        return 'device_trigger';
+    }
+
     #getTriggerData() {
         if (!this.node.config.event) {
             throw new ConfigError('ha-device.error.invalid_device_config');

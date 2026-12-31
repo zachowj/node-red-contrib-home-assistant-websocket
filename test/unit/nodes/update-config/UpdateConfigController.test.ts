@@ -30,6 +30,7 @@ import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTe
 setupControllerTestHarnessGlobals();
 
 const websocket = mock<WebsocketAPI>();
+websocket.integrationFeatures = [];
 const homeAssistant = new HomeAssistant({
     websocketAPI: websocket,
     httpAPI: mock<HttpAPI>(),

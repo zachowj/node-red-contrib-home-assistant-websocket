@@ -78,3 +78,17 @@ describe('HomeAssistant entity refs', function () {
         expect(websocket.close).toHaveBeenCalledOnce();
     });
 });
+
+describe('HomeAssistant integration features', function () {
+    it("are the websocket's", function () {
+        const websocket = mock<WebsocketAPI>();
+        websocket.integrationFeatures = ['values'];
+        const homeAssistant = new HomeAssistant({
+            websocketAPI: websocket,
+            httpAPI: mock<HttpAPI>(),
+            eventBus: new EventEmitter(),
+        });
+
+        expect(homeAssistant.integrationFeatures).toEqual(['values']);
+    });
+});

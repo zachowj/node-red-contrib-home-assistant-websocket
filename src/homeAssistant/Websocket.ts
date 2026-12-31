@@ -105,6 +105,12 @@ export enum ClientEvent {
     StatesUpdated = 'ha_client:states_updated',
 }
 
+// The reply to nodered/info, which may gain other keys
+interface IntegrationInfo {
+    version: string;
+    features?: string[];
+}
+
 interface IntegrationWaiter {
     settle: (loaded: boolean) => void;
     arm: () => void;
@@ -144,6 +150,8 @@ export default class Websocket {
     labels: HassLabel[] = [];
     connectionState = ClientState.Disconnected;
     integrationVersion = NO_VERSION;
+    // What the integration says it supports
+    integrationFeatures: readonly string[] = [];
     isHomeAssistantRunning = false;
     services: HassServices = {};
     tags: HassTags | null = null;
@@ -388,9 +396,10 @@ export default class Websocket {
         switch (evt?.data?.type) {
             case INTEGRATION_LOADED:
                 this.integrationVersion = evt.data.version;
+                this.integrationFeatures = evt.data.features ?? [];
                 break;
             case INTEGRATION_UNLOADED:
-                this.integrationVersion = NO_VERSION;
+                this.#forgetIntegration();
                 break;
             case INTEGRATION_NOT_LOADED:
                 this.#emitEvent(INTEGRATION_EVENT, evt.data.type);
@@ -402,6 +411,11 @@ export default class Websocket {
         if (this.integrationVersion !== NO_VERSION) {
             this.#settleIntegrationWaiters(true);
         }
+    }
+
+    #forgetIntegration() {
+        this.integrationVersion = NO_VERSION;
+        this.integrationFeatures = [];
     }
 
     /**
@@ -707,8 +721,16 @@ export default class Websocket {
             this.integrationVersion === NO_VERSION
         ) {
             try {
-                const version = await this.getIntegrationVersion();
-                this.createIntegrationEvent(INTEGRATION_LOADED, version);
+                const { version, features } = await this.getIntegrationInfo();
+                // A loaded event that arrived meanwhile says more than the
+                // reply, which has no features from an older command
+                if (this.integrationVersion === NO_VERSION) {
+                    this.createIntegrationEvent(
+                        INTEGRATION_LOADED,
+                        version,
+                        features,
+                    );
+                }
             } catch (e) {}
         }
 
@@ -733,7 +755,22 @@ export default class Websocket {
         return this.tags ?? [];
     }
 
-    async getIntegrationVersion(): Promise<string> {
+    async getIntegrationInfo(): Promise<IntegrationInfo> {
+        try {
+            return await this.send<IntegrationInfo>({
+                type: 'nodered/info',
+                contrib_version: packageVersion,
+                features: [],
+            });
+        } catch (e) {
+            if ((e as { code?: string }).code !== 'unknown_command') throw e;
+        }
+
+        // An integration without nodered/info lists no features
+        return { version: await this.#getIntegrationVersion() };
+    }
+
+    async #getIntegrationVersion(): Promise<string> {
         // Probe without contrib_version first: old companions reject unknown keys.
         const version = await this.send<string>({
             type: 'nodered/version',
@@ -749,15 +786,19 @@ export default class Websocket {
         return version;
     }
 
-    createIntegrationEvent(type: string, version?: string): void {
+    createIntegrationEvent(
+        type: string,
+        version?: string,
+        features?: string[],
+    ): void {
         this.#integrationEvent({
-            data: { type, version },
+            data: { type, version, features },
         });
     }
 
     onClientOpen(): void {
         this.onStatesLoadedAndRunning();
-        this.integrationVersion = NO_VERSION;
+        this.#forgetIntegration();
         this.isHomeAssistantRunning = false;
         this.#homeAssistantRunningAt = undefined;
         this.connectionState = ClientState.Connected;
@@ -803,7 +844,7 @@ export default class Websocket {
 
     resetClient(): void {
         this.#stopAssignedHeartbeat();
-        this.integrationVersion = NO_VERSION;
+        this.#forgetIntegration();
         this.isHomeAssistantRunning = false;
         this.#servicesLoaded = false;
         this.#statesLoaded = false;
@@ -954,11 +995,12 @@ export default class Websocket {
         return this.send(serviceCall);
     }
 
-    // The version message is how the version is learned
+    // These messages are how the version is learned
     #assertCompanionSupports({ type }: MessageBase) {
         if (
             type.startsWith('nodered/') &&
             type !== 'nodered/version' &&
+            type !== 'nodered/info' &&
             isCompanionTooOld(this.integrationVersion)
         ) {
             throw new InputError(

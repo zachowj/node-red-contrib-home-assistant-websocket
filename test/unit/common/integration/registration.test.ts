@@ -47,6 +47,7 @@ function createSetup(
     } as unknown as EntityConfigNode['config'];
     entityConfigNode.context.mockReturnValue(mock());
     const websocket = mock<WebsocketAPI>();
+    websocket.integrationFeatures = [];
     websocket.integrationVersion = '5.1.0';
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,

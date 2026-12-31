@@ -102,6 +102,7 @@ export function createSetup(kind: Kind) {
 
     const websocket = mock<WebsocketAPI>();
     websocket.integrationVersion = VERSION;
+    websocket.integrationFeatures = [];
     // One for each registration sent, in order
     const replies: PromiseWithResolvers<any>[] = [];
     const pendingReply = () => {

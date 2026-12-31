@@ -70,6 +70,7 @@ function createSetup({
     }
 
     const websocket = mock<WebsocketAPI>();
+    websocket.integrationFeatures = [];
     websocket.integrationVersion = integrationVersion;
     const clientEvents = new EventEmitter();
     const homeAssistant = new HomeAssistant({

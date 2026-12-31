@@ -18,6 +18,7 @@ export interface DiscoveryMessage extends IntegrationMessage {
 }
 
 export interface ReceivedMessage {
+    type?: string;
     data: Record<string, any>;
 }
 
@@ -82,7 +83,15 @@ export default abstract class BidirectionalIntegration<
         done();
     }
 
+    /** The `type` of the node's own events. Most have none */
+    protected get eventType(): string | undefined {
+        return undefined;
+    }
+
     protected onReceivedMessage(message: ReceivedMessage) {
+        // A newer integration may send events the node doesn't know
+        if (message.type !== this.eventType) return;
+
         this.node.emit(IntegrationEvent.Trigger, message.data);
     }
 

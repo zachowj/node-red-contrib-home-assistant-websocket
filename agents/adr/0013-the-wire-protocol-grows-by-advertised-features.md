@@ -10,6 +10,6 @@ A feature is a flat name for one capability, such as `values` or an entity platf
 - A new root key, key in `values`, command or component is sent only to an integration that lists its feature.
 - A new event type is sent only to a package that lists it.
 - An addition inside `config` or `device_info` needs a feature unless it's harmless to ignore, as old integrations ignore unknown keys there.
-- A receiver ignores keys and event types it doesn't know. The exception is commands to the integration, which rejects unknown keys and components.
+- A receiver ignores keys and event types it doesn't know. The exception is commands to the integration, which rejects unknown keys and components. A remove of an unknown component still succeeds, as there is nothing of it to remove.
 
 Accepting unknown keys in the integration was rejected. With features it isn't needed, and it would turn a loud failure into data silently dropped.

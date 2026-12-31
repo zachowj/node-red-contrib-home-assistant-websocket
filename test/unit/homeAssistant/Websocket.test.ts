@@ -21,6 +21,7 @@ import Websocket, {
 import EditorContext from '../../../src/nodes/config-server/EditorContext';
 import { HassEntityRegistryEntry } from '../../../src/types/home-assistant';
 import { ServerNode } from '../../../src/types/nodes';
+import packageVersion from '../../../src/version';
 import { replaceStates } from '../../helpers/replaceStates';
 import { translateKey } from '../../helpers/translate';
 
@@ -304,18 +305,37 @@ describe('Websocket send errors', function () {
     });
 });
 
-describe('Websocket integration version handshake', function () {
-    function connectedWebsocket(version: string) {
-        const websocket = new Websocket(
-            {} as WebsocketConfig,
-            new EventEmitter(),
-        );
+describe('Websocket integration handshake', function () {
+    type Reply = (message: { contrib_version?: string }) => unknown;
+
+    function rejectWith(code: string): never {
+        throw Object.assign(new Error(code), { code });
+    }
+    const unknownCommand = () => rejectWith('unknown_command');
+
+    /** An integration with nodered/info */
+    const newIntegration = (
+        reply: object = { version: '6.1.0', features: ['values'] },
+    ) => ({ 'nodered/info': () => reply });
+
+    /** An integration from before nodered/info */
+    const oldIntegration = (version = '4.2.4') => ({
+        'nodered/info': unknownCommand,
+        'nodered/version': () => version,
+    });
+
+    function fakeHomeAssistant(commands: Record<string, Reply>) {
+        const eventBus = new EventEmitter();
+        const websocket = new Websocket({} as WebsocketConfig, eventBus);
         websocket.connectionState = ClientState.Connected;
-        const sendMessagePromise = vi.fn().mockResolvedValue(version);
+        const sendMessagePromise = vi.fn(async (message: { type: string }) =>
+            (commands[message.type] ?? unknownCommand)(message),
+        );
         websocket.client = {
             sendMessagePromise,
         } as unknown as Connection;
-        return { websocket, sendMessagePromise };
+        const sent = () => sendMessagePromise.mock.calls.map(([m]) => m);
+        return { websocket, eventBus, sent };
     }
 
     async function loadConfig(websocket: Websocket) {
@@ -325,29 +345,147 @@ describe('Websocket integration version handshake', function () {
         } as unknown as HassConfig);
     }
 
-    it('announces the contrib version to a companion that accepts it', async function () {
-        const { websocket, sendMessagePromise } = connectedWebsocket('4.2.4');
+    it('learns the version and features from nodered/info', async function () {
+        const { websocket, sent } = fakeHomeAssistant(newIntegration());
 
         await loadConfig(websocket);
 
-        expect(websocket.integrationVersion).toBe('4.2.4');
-        expect(sendMessagePromise).toHaveBeenLastCalledWith(
-            expect.objectContaining({
-                type: 'nodered/version',
-                contrib_version: expect.any(String),
+        expect(sent()).toEqual([
+            {
+                type: 'nodered/info',
+                contrib_version: packageVersion,
+                features: [],
+            },
+        ]);
+        expect(websocket.integrationVersion).toBe('6.1.0');
+        expect(websocket.integrationFeatures).toEqual(['values']);
+    });
+
+    it('ignores unknown keys in the reply', async function () {
+        const { websocket } = fakeHomeAssistant(
+            newIntegration({
+                version: '6.1.0',
+                features: ['values'],
+                instance_id: 'abc',
             }),
         );
+
+        await loadConfig(websocket);
+
+        expect(websocket.integrationVersion).toBe('6.1.0');
+        expect(websocket.integrationFeatures).toEqual(['values']);
+    });
+
+    it('asks an integration without nodered/info for its version, with no features', async function () {
+        const { websocket, sent } = fakeHomeAssistant(oldIntegration());
+
+        await loadConfig(websocket);
+
+        expect(sent().slice(1)).toEqual([
+            { type: 'nodered/version' },
+            { type: 'nodered/version', contrib_version: packageVersion },
+        ]);
+        expect(websocket.integrationVersion).toBe('4.2.4');
+        expect(websocket.integrationFeatures).toEqual([]);
     });
 
     it('loads the integration when the announcement is rejected', async function () {
-        const { websocket, sendMessagePromise } = connectedWebsocket('4.2.3');
-        sendMessagePromise
-            .mockResolvedValueOnce('4.2.3')
-            .mockRejectedValueOnce({ code: 'invalid_format' });
+        const { websocket } = fakeHomeAssistant({
+            'nodered/version': (message) =>
+                message.contrib_version
+                    ? rejectWith('invalid_format')
+                    : '4.2.3',
+        });
 
         await loadConfig(websocket);
 
         expect(websocket.integrationVersion).toBe('4.2.3');
+    });
+
+    it('does not fall back on another error', async function () {
+        const { websocket, sent } = fakeHomeAssistant({
+            'nodered/info': () => rejectWith('unauthorized'),
+        });
+
+        await loadConfig(websocket);
+
+        expect(sent()).toHaveLength(1);
+        expect(websocket.integrationVersion).toBe(NO_VERSION);
+    });
+
+    it('lets nodered/info through to a companion that is too old', async function () {
+        const { websocket } = fakeHomeAssistant(newIntegration());
+        websocket.createIntegrationEvent('loaded', '5.0.0');
+
+        await expect(
+            websocket.send({ type: 'nodered/info' }),
+        ).resolves.toBeDefined();
+    });
+
+    it('has the features before announcing the integration', async function () {
+        const { websocket, eventBus } = fakeHomeAssistant(newIntegration());
+        let featuresWhenAnnounced: readonly string[] | undefined;
+        eventBus.on('integration', () => {
+            featuresWhenAnnounced = websocket.integrationFeatures;
+        });
+
+        await loadConfig(websocket);
+
+        expect(featuresWhenAnnounced).toEqual(['values']);
+    });
+
+    it('keeps the features of a loaded event that arrives during the handshake', async function () {
+        const { websocket } = fakeHomeAssistant({
+            ...oldIntegration(),
+            'nodered/version': () => {
+                websocket.createIntegrationEvent('loaded', '6.1.0', ['values']);
+                return '6.1.0';
+            },
+        });
+
+        await loadConfig(websocket);
+
+        expect(websocket.integrationFeatures).toEqual(['values']);
+    });
+
+    describe('after the handshake', function () {
+        let websocket: Websocket;
+
+        beforeEach(async function () {
+            ({ websocket } = fakeHomeAssistant(newIntegration()));
+            await loadConfig(websocket);
+        });
+
+        it('forgets the features on unload', function () {
+            websocket.createIntegrationEvent('unloaded');
+
+            expect(websocket.integrationFeatures).toEqual([]);
+        });
+
+        it('forgets the features on disconnect', function () {
+            websocket.onClientClose();
+
+            expect(websocket.integrationFeatures).toEqual([]);
+        });
+
+        it('takes the features of a reloaded integration from the loaded event', function () {
+            websocket.createIntegrationEvent('unloaded');
+
+            websocket.createIntegrationEvent('loaded', '6.2.0', [
+                'values',
+                'light',
+            ]);
+
+            expect(websocket.integrationFeatures).toEqual(['values', 'light']);
+        });
+
+        it('has no features after reloading an older integration', function () {
+            websocket.createIntegrationEvent('unloaded');
+
+            websocket.createIntegrationEvent('loaded', '5.2.0');
+
+            expect(websocket.integrationFeatures).toEqual([]);
+        });
     });
 });
 
