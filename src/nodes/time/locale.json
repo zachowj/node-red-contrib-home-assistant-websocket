@@ -9,6 +9,7 @@
     "label": {
       "friday": "Friday",
       "ignore_past_date": "Ignore past date errors",
+      "ignore_unknown_unavailable": "Ignore unknown and unavailable",
       "monday": "Monday",
       "randomize_offset": "Randomize time within the offset",
       "repeat_daily": "Repeat Daily",
@@ -27,7 +28,8 @@
       "invalid_property": "Invalid property",
       "next_at": "Next at __nextTime__",
       "sent": "Sent",
-      "sent_and_next": "Sent at __sentTime__ Next at __nextTime__"
+      "sent_and_next": "Sent at __sentTime__ Next at __nextTime__",
+      "unknown": "Unknown"
     }
   }
 }

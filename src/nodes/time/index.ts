@@ -28,6 +28,7 @@ export interface TimeNodeProperties extends BaseNodeProperties {
     friday: boolean;
     saturday: boolean;
     ignorePastDate: boolean;
+    ignoreUnknownUnavailable: boolean;
     outputProperties: OutputProperty[];
     exposeAsEntityConfig: string;
 }

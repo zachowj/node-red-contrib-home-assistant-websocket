@@ -62,7 +62,7 @@ function createTime(
     const node = new FakeOutputNode({
         name: 'time',
         server: 'server_1',
-        version: 4,
+        version: 5,
         entityId: ENTITY_ID,
         property: 'state',
         offset: '0',
@@ -72,6 +72,7 @@ function createTime(
         repeatDaily: false,
         ...ALL_DAYS,
         ignorePastDate: false,
+        ignoreUnknownUnavailable: false,
         outputProperties: [
             outputProperty(T.TriggerId, '', 'msg', 'topic'),
             outputProperty(T.EntityState, '', 'msg', 'payload'),
@@ -435,6 +436,7 @@ describe('TimeController', function () {
                 state: 'unavailable',
                 error: 'home-assistant.status.unavailable',
             },
+            { state: 'unknown', error: 'ha-time.error.invalid_date' },
             { state: 'tomorrow', error: 'ha-time.error.invalid_date' },
             { state: '25:00', error: 'ha-time.error.invalid_date' },
             {
@@ -479,6 +481,135 @@ describe('TimeController', function () {
             expect(status.setError).toHaveBeenCalledWith(
                 'ha-time.status.invalid_property',
             );
+        });
+    });
+
+    describe('ignore unknown and unavailable', function () {
+        const IGNORED = [
+            {
+                state: 'unavailable',
+                statusText: 'home-assistant.status.unavailable',
+            },
+            { state: 'unknown', statusText: 'ha-time.status.unknown' },
+        ];
+
+        it.each(IGNORED)(
+            'a value of $state is quiet and shows why',
+            async function ({ state, statusText }) {
+                const { controller, node, status } = createTime(state, {
+                    ignoreUnknownUnavailable: true,
+                });
+
+                await schedule(controller);
+                await advanceTo(at(23, 59, 59, 1));
+
+                expect(node.send).not.toHaveBeenCalled();
+                expect(node.error).not.toHaveBeenCalled();
+                expect(node.warn).not.toHaveBeenCalled();
+                expect(status.setError).not.toHaveBeenCalled();
+                expect(status.setFailed).toHaveBeenCalledExactlyOnceWith(
+                    statusText,
+                );
+            },
+        );
+
+        const ON = { ignoreUnknownUnavailable: true };
+        const MISSING = { ...ON, property: 'attributes.missing' };
+
+        it.each(IGNORED)(
+            'a missing property of an entity that is $state is ignored',
+            async function ({ state, statusText }) {
+                const { controller, node, status } = createTime(state, MISSING);
+
+                await schedule(controller);
+
+                expect(node.send).not.toHaveBeenCalled();
+                expect(node.error).not.toHaveBeenCalled();
+                expect(node.warn).not.toHaveBeenCalled();
+                expect(status.setFailed).toHaveBeenCalledExactlyOnceWith(
+                    statusText,
+                );
+            },
+        );
+
+        it.each(['toString', 'constructor', ['unknown'], ['unavailable']])(
+            'a value of %j still errors',
+            async function (next) {
+                const { controller, node, status } = createTime(
+                    'on',
+                    { ...ON, property: 'attributes.next' },
+                    { next },
+                );
+
+                await schedule(controller);
+
+                expect(node.error).toHaveBeenCalledOnce();
+                expect(status.setFailed).not.toHaveBeenCalled();
+            },
+        );
+
+        it.each([
+            {
+                name: 'a missing property of a healthy entity',
+                state: 'on',
+                config: MISSING,
+            },
+            {
+                name: 'a nonexistent entity',
+                state: 'unavailable',
+                config: { ...ON, entityId: 'sensor.nope' },
+            },
+            { name: 'another bad value', state: 'tomorrow', config: ON },
+        ])('$name still errors', async function ({ state, config }) {
+            const { controller, node, status } = createTime(state, config);
+
+            await schedule(controller);
+
+            expect(node.error).toHaveBeenCalledOnce();
+            expect(status.setFailed).not.toHaveBeenCalled();
+        });
+
+        it('schedules a time of an unavailable entity', async function () {
+            const { controller, node } = createTime(
+                'unavailable',
+                { ...ON, property: 'attributes.next' },
+                { next: '14:00' },
+            );
+
+            await schedule(controller);
+
+            expect(await firesAt(node, at(14))).toBe(true);
+        });
+
+        it('cancels the pending timer and schedules again later', async function () {
+            const { controller, node, websocket } = createTime('13:00', ON);
+            await schedule(controller);
+
+            websocket.states[ENTITY_ID] = entity(
+                ENTITY_ID,
+                'unavailable',
+            ) as never;
+            await schedule(controller);
+            await advanceTo(at(13, 30));
+
+            expect(node.send).not.toHaveBeenCalled();
+
+            websocket.states[ENTITY_ID] = entity(ENTITY_ID, '14:00') as never;
+            await schedule(controller);
+
+            expect(await firesAt(node, at(14))).toBe(true);
+        });
+
+        it('does not evaluate a JSONata offset', async function () {
+            const { controller, node } = createTime('unavailable', {
+                ...ON,
+                offset: '$nope()',
+                offsetType: T.JSONata,
+            });
+
+            await schedule(controller);
+
+            expect(node.error).not.toHaveBeenCalled();
         });
     });
 

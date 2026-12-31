@@ -158,6 +158,9 @@ const TRAYS: Record<string, Fields> = {
         'node-input-friday': ['Friday'],
         'node-input-saturday': ['Saturday'],
         'node-input-ignorePastDate': ['Ignore past date errors'],
+        'node-input-ignoreUnknownUnavailable': [
+            'Ignore unknown and unavailable',
+        ],
     },
     'current-state-default': {
         'node-input-name': ['Name'],
