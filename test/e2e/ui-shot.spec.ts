@@ -1,3 +1,4 @@
+import type { Locator } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
@@ -19,10 +20,16 @@ test('ui shot', async ({ page }) => {
     // So that the script can use `publishIssues` and the other comms helpers
     await editorHelpers.recordComms(page);
     await editorHelpers.loadEditor(page);
+    // Both take room from what a script is after
+    await page
+        .getByRole('button', { name: 'Ignore for now' })
+        .click({ timeout: 5000 })
+        .catch(() => {});
+    await page.evaluate(() => (window as any).RED.sidebar.removeTab('debug'));
     fs.mkdirSync(outDir, { recursive: true });
-    const shot = async (name: string) => {
+    const shot = async (name: string, element?: Locator) => {
         const file = path.join(outDir, `${name}${dark ? '-dark' : ''}.png`);
-        await page.screenshot({ path: file });
+        await (element ?? page).screenshot({ path: file });
         console.log(file);
     };
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- the path is only known now

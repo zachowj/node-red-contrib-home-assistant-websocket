@@ -30,7 +30,7 @@ pnpm profile:states [ref...]   # Node-RED CPU spent on state updates, per ref (`
 pnpm check:ha           # check the action form's values against a Home Assistant image (Docker): every shipped field, and calls to a throwaway container; --latest, --layer selector|service; takes about 5 minutes; CI runs it weekly with --latest; known differences in scripts/check-ha/exceptions.ts, per-field samples and undeclared required fields in field-samples.ts
 pnpm check:wire         # package and custom integration together on a Home Assistant image (Docker), through a restart; --package <ref|version>, --integration <repo>, --integration-ref <ref>; run it after a wire protocol change, with each side old
 pnpm tray-shot [--seeded] [--dark] [--open <selector>] <node id>...   # build, then save a PNG of each fixture node's edit tray, config nodes included (test-results/tray-shots/)
-pnpm ui-shot [--dark] <script>   # the same for anything else: a script sets up a dialog or the sidebar and calls shot(name); see scripts/ui-shot.sh
+pnpm ui-shot [--dark] <script>   # the same for anything else: a script sets up a dialog or the sidebar and calls shot(name, element?); see scripts/ui-shot.sh
 pnpm typecheck          # tsc over server, editor, packages and scripts; test files are not covered
 pnpm lint               # typecheck + eslint + prettier --check
 pnpm lint:fix
