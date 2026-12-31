@@ -715,11 +715,7 @@
         "failed_fetch": "Échec de la récupération des données",
         "fetching_data": "Récupération des données..."
       },
-      "configs": {
-        "search_users": "Trouver les utilisations"
-      },
       "stacks": {
-        "information": "Informations",
         "issues": "Problèmes",
         "no_issues": "Aucun problème trouvé"
       },

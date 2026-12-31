@@ -715,11 +715,7 @@
         "failed_fetch": "获取数据失败",
         "fetching_data": "正在获取数据..."
       },
-      "configs": {
-        "search_users": "查找使用处"
-      },
       "stacks": {
-        "information": "信息",
         "issues": "问题",
         "no_issues": "未发现问题"
       },
