@@ -40,3 +40,35 @@ export const NodePage: Story = {
 export const WithoutPage: Story = {
     args: { page: undefined },
 };
+
+/** An editor language that nobody has proofread adds a link to Weblate */
+export const NotProofread: Story = {
+    beforeEach: () => {
+        localStorage.setItem('editor-language', 'de');
+        return () => localStorage.removeItem('editor-language');
+    },
+    play: async ({ canvasElement }) => {
+        const links = shadowAll(host(canvasElement, 'ha-ws-help-bar'), 'a');
+        await expect(links[3]).toHaveAttribute(
+            'href',
+            expect.stringMatching(/\/editor\/de\/$/),
+        );
+    },
+};
+
+/** A language that doesn't ship links to the Weblate project */
+export const NotTranslated: Story = {
+    beforeEach: () => {
+        localStorage.setItem('editor-language', 'it');
+        return () => localStorage.removeItem('editor-language');
+    },
+    play: async ({ canvasElement }) => {
+        const links = shadowAll(host(canvasElement, 'ha-ws-help-bar'), 'a');
+        await expect(links[3]).toHaveAttribute(
+            'href',
+            expect.stringMatching(
+                /\/node-red-contrib-home-assistant-websocket\/$/,
+            ),
+        );
+    },
+};
