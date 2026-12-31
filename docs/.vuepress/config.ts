@@ -81,6 +81,20 @@ export default defineUserConfig({
     theme: defaultTheme({
         // JSONata has no Shiki grammar; JavaScript is the closest highlighting.
         markdownPlugins: { shiki: { langAlias: { jsonata: 'javascript' } } },
+        // AI co-authors come from commit trailers; keep them off the pages.
+        themePlugins: {
+            git: {
+                contributors: {
+                    transform: (contributors) =>
+                        contributors.filter(
+                            ({ name, email }) =>
+                                email !== 'noreply@anthropic.com' &&
+                                email !== 'cursoragent@cursor.com' &&
+                                name !== 'Copilot',
+                        ),
+                },
+            },
+        },
         logo: '/logo-256.png',
         siteTitle: 'HA Nodes',
         navbar: [
