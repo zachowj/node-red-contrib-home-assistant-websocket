@@ -8,7 +8,7 @@ This page covers upgrades from 0.80 or newer. If you're on an older version, als
 
 ### Finding affected nodes
 
-The **Issues** section of the Home Assistant sidebar lists an **upgrade notice** for each node that may behave differently after the upgrade, and the **Update HA Nodes** dialog marks those nodes before you update them. A node that receives an old message input, such as `msg.payload.service`, is listed too, once it arrives.
+The Home Assistant sidebar lists an **upgrade notice** for each node that may behave differently after the upgrade, and the **Update HA Nodes** dialog marks those nodes before you update them. A node that receives an old message input, such as `msg.payload.service`, is listed too, once it arrives.
 
 Dismiss a notice with its **×** button once you have checked the node. A node with a notice may still work as before: the notice comes from its saved settings, not from your Home Assistant. A dismissed notice about an old message input comes back if the input arrives again. Notices and dismissals are kept in the [context store](/getting-started.md#context-storage), so they are lost on restart without a persistent one.
 

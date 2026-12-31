@@ -4,32 +4,19 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { expect, waitFor } from 'storybook/test';
 
-import {
-    accordionDetails as details,
-    accordionSummary as summary,
-} from '../../test-helpers/accordion.js';
-import { host, shadowAll } from '../../test-helpers/play.js';
-import {
-    ENTITIES,
-    ISSUES,
-    LABELS,
-} from '../../test-helpers/sidebar-samples.js';
-import type { ConfigListItem } from './HaConfigList.js';
+import { host, shadow, shadowAll } from '../../test-helpers/play.js';
+import { ISSUES, LABELS, SERVERS } from '../../test-helpers/sidebar-samples.js';
 import type { IssueListItem } from './HaIssueList.js';
+import type { ServerStatusItem } from './HaServerStatusList.js';
 import type { HaSidebarPanel } from './HaSidebarPanel.js';
 
 interface Args {
-    servers: ConfigListItem[];
-    entities: ConfigListItem[];
-    devices: ConfigListItem[];
+    servers: ServerStatusItem[];
     issues: IssueListItem[];
 }
 
-const sections = (canvasElement: HTMLElement) =>
-    shadowAll(
-        host<HaSidebarPanel>(canvasElement, 'ha-ws-sidebar-panel'),
-        'ha-ws-accordion-item',
-    );
+const panel = (canvasElement: HTMLElement) =>
+    host<HaSidebarPanel>(canvasElement, 'ha-ws-sidebar-panel');
 
 const meta: Meta<Args> = {
     title: 'Home Assistant/HaSidebarPanel',
@@ -40,8 +27,6 @@ const meta: Meta<Args> = {
             <ha-ws-sidebar-panel
                 .labels=${LABELS}
                 .servers=${args.servers}
-                .entities=${args.entities}
-                .devices=${args.devices}
                 .issues=${args.issues}
             ></ha-ws-sidebar-panel>
         </div>
@@ -52,54 +37,36 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {
-    args: {
-        servers: [{ id: 'home', name: 'Home Assistant', count: 12 }],
-        entities: ENTITIES,
-        devices: [{ id: 'garage', name: 'Garage', count: 3 }],
-        issues: ISSUES.filter(({ hidden }) => !hidden),
+    args: { servers: SERVERS, issues: ISSUES },
+    play: async ({ canvasElement }) => {
+        const issues = shadow(panel(canvasElement), 'ha-ws-issue-list');
+        await waitFor(() =>
+            expect(shadowAll(issues, '.name')[0]).toBeVisible(),
+        );
     },
-    play: async ({ canvasElement, userEvent }) => {
-        const [server, entity, device, issues] = sections(canvasElement);
-        for (const section of [server, entity, device, issues]) {
-            await expect(details(section).open).toBe(false);
-        }
-        await userEvent.click(summary(entity));
-        await host<HaSidebarPanel>(
-            canvasElement,
-            'ha-ws-sidebar-panel',
-        ).openIssues();
-        await waitFor(() => expect(details(issues).open).toBe(true));
-        await expect(details(entity).open).toBe(true);
-        await expect(details(server).open).toBe(false);
-    },
-};
-
-const openAll: Story['play'] = async ({ canvasElement, userEvent }) => {
-    for (const section of sections(canvasElement)) {
-        await userEvent.click(summary(section));
-        await waitFor(() => expect(details(section).open).toBe(true));
-    }
 };
 
 export const Empty: Story = {
-    args: { servers: [], entities: [], devices: [], issues: [] },
-    play: openAll,
+    args: { servers: [], issues: [] },
+    play: async ({ canvasElement }) => {
+        const el = panel(canvasElement);
+        await waitFor(() => {
+            expect(
+                shadow(shadow(el, 'ha-ws-server-status-list'), 'p'),
+            ).toHaveTextContent('No server configured');
+            expect(
+                shadow(shadow(el, 'ha-ws-issue-list'), 'p'),
+            ).toHaveTextContent('No issues found');
+        });
+    },
 };
 
-export const AllIssuesHidden: Story = {
-    args: { ...Default.args, issues: ISSUES },
-    play: openAll,
-};
-
-export const ManyRows: Story = {
+export const ManyServers: Story = {
     args: {
         ...Default.args,
-        devices: Array.from({ length: 100 }, (_, i) => ({
+        servers: Array.from({ length: 12 }, (_, i) => ({
+            ...SERVERS[i % SERVERS.length],
             id: String(i),
-            name: `Device ${i}${i % 5 ? '' : ' with a name that is much too long for the sidebar'}`,
-            count: i,
         })),
-        issues: ISSUES,
     },
-    play: openAll,
 };

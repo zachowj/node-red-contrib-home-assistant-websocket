@@ -194,6 +194,27 @@ describe('homeAssistant client creation', function () {
             ).toEqual([false, true]);
         });
 
+        it('tells Comms when the server node closes', function () {
+            const onClose = vi.fn();
+            vi.mocked(Comms).mockImplementation(function () {
+                return { onClose } as never;
+            });
+            const node = makeNode('w0');
+
+            createHomeAssistantClient(node);
+            expect(onClose).not.toHaveBeenCalled();
+            for (const [event, listener] of vi.mocked(node.on).mock.calls) {
+                if (String(event) === 'close') {
+                    (listener as (removed: boolean, done: () => void) => void)(
+                        false,
+                        vi.fn(),
+                    );
+                }
+            }
+
+            expect(onClose).toHaveBeenCalledOnce();
+        });
+
         it('wires up Comms and ConnectionLog, and EditorContext only when enabled', function () {
             createHomeAssistantClient(makeNode('w1'));
             expect(Comms).toHaveBeenCalledOnce();

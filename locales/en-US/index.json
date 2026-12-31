@@ -715,11 +715,18 @@
         "failed_fetch": "Failed to fetch data",
         "fetching_data": "Fetching data..."
       },
-      "configs": {
-        "search_users": "Find uses"
+      "server": {
+        "none": "No server configured",
+        "not_deployed": "not deployed",
+        "disabled": "disabled",
+        "connected": "connected",
+        "starting": "starting",
+        "disconnected": "disconnected",
+        "home_assistant": "Home Assistant",
+        "integration": "Integration",
+        "not_installed": "not installed"
       },
       "stacks": {
-        "information": "Information",
         "issues": "Issues",
         "no_issues": "No issues found"
       },

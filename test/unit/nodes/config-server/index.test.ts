@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 
+import { RED } from '../../../../src/globals';
 import { homeAssistantConnections } from '../../../../src/homeAssistant';
+import configServerNode from '../../../../src/nodes/config-server';
 import {
+    buildNode,
     closeAllNodes,
     createServer,
     setupNodeHarnessGlobals,
@@ -30,6 +33,27 @@ describe('server config node', function () {
         expect(server.context().global.set).toHaveBeenCalledWith(
             'homeassistant',
         );
+    });
+
+    it('publishes that it is disconnected when it cannot make a client', async function () {
+        const publish = vi.fn();
+        RED.comms = { publish } as any;
+
+        expect(() =>
+            buildNode(
+                configServerNode,
+                { id: 'no-credentials', type: 'server' },
+                { host: '', access_token: '' },
+            ),
+        ).toThrow();
+
+        expect(publish).toHaveBeenCalledWith(
+            'homeassistant/connection/no-credentials',
+            { state: 'disconnected' },
+            true,
+        );
+
+        await closeAllNodes();
     });
 
     it('reports a failure to close the client and still finishes closing', async function () {

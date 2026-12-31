@@ -1,6 +1,7 @@
 import { EditorRED } from 'node-red';
 
 import { NodeType, PRINT_TO_DEBUG_TOPIC } from './const';
+import { updateConnection } from './editor/connection';
 import {
     updateAreas,
     updateDevices,
@@ -60,6 +61,8 @@ import ZoneEditor from './nodes/zone/editor';
 declare const RED: EditorRED;
 
 const subscriptions = {
+    // First: until it arrives, the sidebar says a server isn't deployed
+    'homeassistant/connection/#': updateConnection,
     'homeassistant/areas/#': updateAreas,
     'homeassistant/devices/#': updateDevices,
     'homeassistant/entity/#': updateEntity,

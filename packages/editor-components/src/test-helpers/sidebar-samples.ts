@@ -1,16 +1,22 @@
 /** Sample data for the sidebar's stories and tests. */
-import type { ConfigListItem } from '../components/HaSidebar/HaConfigList.js';
 import type { IssueListItem } from '../components/HaSidebar/HaIssueList.js';
+import type { ServerStatusItem } from '../components/HaSidebar/HaServerStatusList.js';
 import type { SidebarPanelLabels } from '../components/HaSidebar/HaSidebarPanel.js';
 
 export const LABELS: SidebarPanelLabels = {
-    servers: 'Server',
-    entities: 'Entity',
-    devices: 'Device',
-    issues: 'Issues',
-    entityType: 'Type',
-    searchUsers: 'Find uses',
+    servers: {
+        none: 'No server configured',
+        notDeployed: 'not deployed',
+        disabled: 'disabled',
+        connected: 'connected',
+        starting: 'starting',
+        disconnected: 'disconnected',
+        homeAssistant: 'Home Assistant',
+        integration: 'Integration',
+        notInstalled: 'not installed',
+    },
     issueList: {
+        title: 'Issues',
         empty: 'No issues found',
         showHidden: 'Show hidden',
         edit: 'Open Editor',
@@ -22,10 +28,23 @@ export const LABELS: SidebarPanelLabels = {
     },
 };
 
-export const ENTITIES: ConfigListItem[] = [
-    { id: 'door', name: 'Front door', count: 2, type: 'binary_sensor' },
-    { id: 'lamp', name: 'Porch lamp', count: 1, type: 'switch' },
-    { id: 'pump', name: 'Pump', count: 0, type: 'switch' },
+/** A server per kind of block: running, never deployed, and cut off */
+export const SERVERS: ServerStatusItem[] = [
+    {
+        id: 'home',
+        name: 'Home Assistant',
+        connection: {
+            state: 'connected',
+            haVersion: '2026.12.1',
+            integrationVersion: '5.1.0',
+        },
+    },
+    { id: 'new', name: 'New server' },
+    {
+        id: 'cabin',
+        name: 'Cabin',
+        connection: { state: 'disconnected', haVersion: '2026.11.3' },
+    },
 ];
 
 export const ISSUES: IssueListItem[] = [

@@ -76,8 +76,8 @@ export function createHomeAssistantClient(
             once: true,
         },
     );
-    // eslint-disable-next-line no-new
-    new Comms(node.id, homeAssistant, clientEvents);
+    const comms = new Comms(node.id, homeAssistant, clientEvents);
+    node.on('close', () => comms.onClose());
     // eslint-disable-next-line no-new
     new ConnectionLog(node, clientEvents);
     if (node.config.enableGlobalContextStore) {

@@ -51,7 +51,33 @@ const toSlimEntity = (
     };
 };
 
+/** A connection's payload, without the versions that aren't known. */
+const toConnection = (
+    state: ServerConnection['state'],
+    haVersion: string,
+    integrationVersion = NO_VERSION,
+): ServerConnection => {
+    const connection: ServerConnection = { state };
+    if (haVersion !== NO_VERSION) connection.haVersion = haVersion;
+    if (integrationVersion !== NO_VERSION) {
+        connection.integrationVersion = integrationVersion;
+    }
+    return connection;
+};
+
 export default class Comms {
+    /** Also for a server without a client, which has no `Comms`. */
+    static publishConnection(
+        serverId: string,
+        connection: ServerConnection,
+    ): void {
+        RED.comms.publish(
+            `homeassistant/connection/${serverId}`,
+            connection,
+            true,
+        );
+    }
+
     readonly #clientEvents: ClientEvents;
     readonly #homeAssistant: HomeAssistant;
     readonly #serverId: string;
@@ -105,13 +131,23 @@ export default class Comms {
         if (isHomeAssistantRunning) state = 'connected';
         else if (isConnected) state = 'starting';
 
-        const connection: ServerConnection = { state };
         const { version, integrationVersion } = this.#homeAssistant;
-        if (version !== NO_VERSION) connection.haVersion = version;
-        if (integrationVersion !== NO_VERSION) {
-            connection.integrationVersion = integrationVersion;
-        }
-        this.publish('connection', connection);
+        Comms.publishConnection(
+            this.#serverId,
+            toConnection(state, version, integrationVersion),
+        );
+    }
+
+    /**
+     * The retained state outlives a server that isn't started again, such as a
+     * disabled one.
+     */
+    onClose(): void {
+        const { version } = this.#homeAssistant;
+        Comms.publishConnection(
+            this.#serverId,
+            toConnection('disconnected', version),
+        );
     }
 
     onAreaRegistryUpdate(areas: HassArea[]): void {

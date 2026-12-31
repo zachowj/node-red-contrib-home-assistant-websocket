@@ -7,6 +7,7 @@ import {
     Credentials,
 } from '../../homeAssistant';
 import { NodeDone, ServerNode, ServerNodeConfig } from '../../types/nodes';
+import Comms from './Comms';
 
 export default function configServerNode(
     this: ServerNode<Credentials>,
@@ -15,7 +16,13 @@ export default function configServerNode(
     createNode(this, config);
     this.config = migrate(config);
 
-    createHomeAssistantClient(this);
+    try {
+        createHomeAssistantClient(this);
+    } catch (error) {
+        // It is deployed, though nothing else will say anything about it
+        Comms.publishConnection(this.id, { state: 'disconnected' });
+        throw error;
+    }
 
     this.on(NodeEvent.Close, (_removed: boolean, done: NodeDone) => {
         closeHomeAssistant(this.id)

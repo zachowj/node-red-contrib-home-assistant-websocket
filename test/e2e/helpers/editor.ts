@@ -1,6 +1,7 @@
 import type { NodeIssue } from '@ha-websocket/editor-components/components/HaSidebar/HaIssueList';
 import { expect, Page, test as base } from '@playwright/test';
 
+import type { ServerConnection } from '../../../src/types/home-assistant';
 import { SERVER_ID } from '../env';
 import { seedData, seedDeviceRoutes } from '../seed';
 
@@ -151,6 +152,20 @@ export async function setCompanionVersion(
 ): Promise<void> {
     await subscribed(page, ['integration']);
     await publishComms(page, { integration: { version } });
+}
+
+/** Delivers a server's connection status, as its retained topic would. */
+export async function publishConnection(
+    page: Page,
+    connection: ServerConnection,
+    serverId = SERVER_ID,
+): Promise<void> {
+    // What the server sends on subscribing would otherwise replace this
+    await page.waitForFunction(
+        (topic) => (window as any).e2eComms.received.includes(topic),
+        `homeassistant/connection/${serverId}`,
+    );
+    await publishComms(page, { connection }, serverId);
 }
 
 export interface SeedIssue {

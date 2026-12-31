@@ -79,6 +79,8 @@ const byFlow = (items: readonly IssueListItem[]) =>
 
 /** The texts of an `HaIssueList`, already translated. */
 export interface IssueListLabels {
+    /** The list's heading */
+    title: string;
     empty: string;
     showHidden: string;
     edit: string;
@@ -127,12 +129,31 @@ export class HaIssueList extends LitElement {
                 line-height: 20px;
             }
 
+            /* A band, to tell it from the flow names under it */
+            .header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0 10px;
+                padding: 5px 10px;
+                border-bottom: 1px solid var(--nrwc-border-color, #ccc);
+                background: var(--nrwc-section-header-background, #f3f3f3);
+                color: var(--nrwc-section-header-color, #444);
+            }
+
+            h2 {
+                margin: 0;
+                font-size: 14px;
+                font-weight: bold;
+            }
+
             label {
                 display: flex;
                 align-items: center;
                 gap: 5px;
-                width: fit-content;
-                padding: 5px 5px 10px;
+                margin: 0 0 0 auto;
+                font-size: 12px;
                 cursor: pointer;
             }
 
@@ -154,6 +175,13 @@ export class HaIssueList extends LitElement {
                 margin: 0;
                 padding: 0;
                 list-style: none;
+            }
+
+            p {
+                padding: 12px 10px;
+                color: var(--nrwc-text-color-secondary, #888);
+                font-size: 12px;
+                text-align: center;
             }
 
             .row {
@@ -425,35 +453,38 @@ export class HaIssueList extends LitElement {
                 count + byType(issues).filter((group) => group.hidden).length,
             0,
         );
-        return html`${
-            hidden
-                ? html`<label>
-                      <input
-                          type="checkbox"
-                          .checked=${this._showHidden}
-                          @change=${(e: Event) => {
-                              this._showHidden = (
-                                  e.target as HTMLInputElement
-                              ).checked;
-                          }}
-                      />${this.labels?.showHidden} (${hidden})</label
-                  >`
-                : nothing
-        }
-        ${this.items.length === 0 ? html`<p>${this.labels?.empty}</p>` : nothing}
-        ${repeat(
-            byFlow(items),
-            ({ flow }) => flow?.id,
-            (group) =>
-                html`${group.flow ? html`<h3>${group.flow.name}</h3>` : nothing}
-                    <ul>
-                        ${repeat(
-                            group.items,
-                            ({ id }) => id,
-                            (item) => this._renderItem(item),
-                        )}
-                    </ul>`,
-        )}`;
+        return html`<div class="header">
+                <h2>${this.labels?.title}</h2>
+                ${
+                    hidden
+                        ? html`<label>
+                              <input
+                                  type="checkbox"
+                                  .checked=${this._showHidden}
+                                  @change=${(e: Event) => {
+                                      this._showHidden = (
+                                          e.target as HTMLInputElement
+                                      ).checked;
+                                  }}
+                              />${this.labels?.showHidden} (${hidden})</label
+                          >`
+                        : nothing
+                }
+            </div>
+            ${items.length === 0 ? html`<p>${this.labels?.empty}</p>` : nothing}
+            ${repeat(
+                byFlow(items),
+                ({ flow }) => flow?.id,
+                (group) =>
+                    html`${group.flow ? html`<h3>${group.flow.name}</h3>` : nothing}
+                        <ul>
+                            ${repeat(
+                                group.items,
+                                ({ id }) => id,
+                                (item) => this._renderItem(item),
+                            )}
+                        </ul>`,
+            )}`;
     }
 }
 
