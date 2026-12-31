@@ -2,6 +2,7 @@ import { HassEntityStates, HassServices } from 'home-assistant-js-websocket';
 import { throttle } from 'lodash';
 
 import ClientEvents from '../../common/events/ClientEvents';
+import { NO_VERSION } from '../../const';
 import { RED } from '../../globals';
 import { HaEvent } from '../../homeAssistant';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -14,6 +15,7 @@ import {
     HassFloor,
     HassLabel,
     HassStateChangedEvent,
+    ServerConnection,
     SlimHassDevice,
     SlimHassEntity,
     SlimHassEntityRegistryEntry,
@@ -68,12 +70,17 @@ export default class Comms {
         );
 
         this.startListeners();
+        // Says "disconnected" for a server that never gets as far as an event
+        this.onConnectionChanged();
     }
 
     startListeners(): void {
         this.#clientEvents.addListeners(this, [
             ['ha_events:state_changed', this.onStateChanged],
             [ClientEvent.Integration, this.onIntegrationEvent],
+            [ClientEvent.Open, this.onConnectionChanged],
+            [ClientEvent.Running, this.onConnectionChanged],
+            [ClientEvent.Close, this.onConnectionChanged],
             [ClientEvent.StatesLoaded, this.onStatesLoaded],
             [HaEvent.AreaRegistryUpdated, this.onAreaRegistryUpdate],
             [HaEvent.DeviceRegistryUpdated, this.onDeviceRegistryUpdate],
@@ -90,6 +97,21 @@ export default class Comms {
             data,
             retain,
         );
+    }
+
+    onConnectionChanged(): void {
+        const { isConnected, isHomeAssistantRunning } = this.#homeAssistant;
+        let state: ServerConnection['state'] = 'disconnected';
+        if (isHomeAssistantRunning) state = 'connected';
+        else if (isConnected) state = 'starting';
+
+        const connection: ServerConnection = { state };
+        const { version, integrationVersion } = this.#homeAssistant;
+        if (version !== NO_VERSION) connection.haVersion = version;
+        if (integrationVersion !== NO_VERSION) {
+            connection.integrationVersion = integrationVersion;
+        }
+        this.publish('connection', connection);
     }
 
     onAreaRegistryUpdate(areas: HassArea[]): void {
@@ -144,6 +166,7 @@ export default class Comms {
             event: eventType,
             version: this.#homeAssistant.integrationVersion,
         });
+        this.onConnectionChanged();
     }
 
     onServicesUpdated(services: HassServices): void {
