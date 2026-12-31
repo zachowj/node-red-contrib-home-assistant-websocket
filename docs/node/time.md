@@ -47,6 +47,14 @@ When selected the time to trigger will be random selected from the scheduled tim
 
 If selected the node will only use the time portion of the date string to schedule the node and will trigger at that time each day. Otherwise, the node will only trigger once at the given day and time.
 
+### Ignore unknown and unavailable
+
+- Type: `boolean`
+
+When selected nothing is scheduled, and no error is reported, while the value of the property is `unknown` or `unavailable`, or the property is missing from an entity with one of those states. The node status shows which. A time that was already scheduled is cancelled, so it is lost if the entity is still unavailable when it would have fired. The node schedules again once the entity has a time.
+
+A missing property on any other entity, an entity that doesn't exist and other invalid values still report an error.
+
 <!-- @include: @snippets/node/expose-as.md -->
 
 ## Outputs

@@ -15,6 +15,14 @@ import {
 import { TimeNode, TimeNodeProperties } from '.';
 
 const DEFAULT_PROPERTY = 'state';
+const UNAVAILABLE_STATUS = 'home-assistant.status.unavailable';
+
+// The status of each value or entity state that the node can be told to ignore
+// A Map, so that only these exact strings match
+const IGNORED_STATUS = new Map<unknown, string>([
+    ['unavailable', UNAVAILABLE_STATUS],
+    ['unknown', 'ha-time.status.unknown'],
+]);
 
 export default class TimeController extends ExposedOutputController<
     TimeNode,
@@ -51,16 +59,11 @@ export default class TimeController extends ExposedOutputController<
     }
 
     #checkValidDateString(str?: string | number) {
-        if (
-            str === undefined ||
-            str === 'unavailable' ||
-            (typeof str !== 'string' && typeof str !== 'number')
-        ) {
-            throw new ConfigError(
-                str === 'unavailable'
-                    ? 'home-assistant.status.unavailable'
-                    : 'ha-time.status.invalid_property',
-            );
+        if (str === 'unavailable') {
+            throw new ConfigError(UNAVAILABLE_STATUS);
+        }
+        if (typeof str !== 'string' && typeof str !== 'number') {
+            throw new ConfigError('ha-time.status.invalid_property');
         }
     }
 
@@ -80,6 +83,16 @@ export default class TimeController extends ExposedOutputController<
 
     #getEntity() {
         return this.homeAssistant.websocket.getState(this.node.config.entityId);
+    }
+
+    /**
+     * The status to show for a schedule attempt that is to be ignored. A
+     * missing value takes the state of its entity.
+     */
+    #getIgnoredStatus(value: unknown, entity?: { state: string }) {
+        if (!this.node.config.ignoreUnknownUnavailable) return;
+
+        return IGNORED_STATUS.get(value ?? entity?.state);
     }
 
     async #getOffset() {
@@ -211,6 +224,15 @@ export default class TimeController extends ExposedOutputController<
                 let offset;
 
                 this.#destoryCronjob();
+
+                const ignoredStatus = this.#getIgnoredStatus(
+                    dateString,
+                    entity,
+                );
+                if (ignoredStatus) {
+                    this.status.setFailed(ignoredStatus);
+                    return;
+                }
 
                 // Validate inputs
                 this.#checkValidDateString(dateString);

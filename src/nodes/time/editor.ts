@@ -39,6 +39,7 @@ interface TimeEditorNodeProperties extends EditorNodeProperties {
     saturday: boolean;
     exposeAsEntityConfig: string;
     ignorePastDate: boolean;
+    ignoreUnknownUnavailable: boolean;
 
     // deprecated but still needed for imports of old flows
     debugenabled: undefined;
@@ -112,6 +113,7 @@ const TimeEditor: EditorNodeDef<TimeEditorNodeProperties> = {
         friday: { value: true },
         saturday: { value: true },
         ignorePastDate: { value: true },
+        ignoreUnknownUnavailable: { value: true },
 
         // deprecated but still needed for imports of old flows
         debugenabled: { value: undefined },
