@@ -1,5 +1,9 @@
 import { PropertySelectorType } from '../common/const';
-import { addNotices, stateRulesDiffer } from '../upgradeNotices';
+import {
+    addNotices,
+    labelRulesDiffer,
+    stateRulesDiffer,
+} from '../upgradeNotices';
 
 export type Rule = {
     condition?: PropertySelectorType;
@@ -47,7 +51,9 @@ export default [
         up: (schema: any) =>
             addNotices(
                 { ...schema, version: 2 },
-                stateRulesDiffer(schema.rules) && 'state-rules',
+                (stateRulesDiffer(schema.rules) ||
+                    labelRulesDiffer(schema.rules)) &&
+                    'state-rules',
             ),
     },
 ];

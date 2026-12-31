@@ -88,6 +88,14 @@ describe('Upgrade notices', () => {
         ],
         ['an empty regex', rule('is', '', { valueType: 're' })],
         ['in a list of numbers', rule('includes', '1', { valueType: 'num' })],
+        [
+            'a label rule with is not',
+            rule('is_not', 'a', { condition: 'label_registry' }),
+        ],
+        [
+            'a label rule with does not include',
+            rule('does_not_include', 'a', { condition: 'label_registry' }),
+        ],
     ])('lists %s', (_, row) => {
         expect(noticesOf(node(row))).toEqual(['state-rules']);
     });
@@ -101,6 +109,10 @@ describe('Upgrade notices', () => {
         ['in group', rule('in_group', 'group.a')],
         ['JSONata', rule('jsonata', 'true')],
         ['a registry rule', rule('gt', 'b', { condition: 'area_registry' })],
+        [
+            'a label rule that names what to find',
+            rule('is', 'a', { condition: 'label_registry' }),
+        ],
     ])('lists none for %s', (_, row) => {
         expect(noticesOf(node(row))).toEqual([]);
     });
