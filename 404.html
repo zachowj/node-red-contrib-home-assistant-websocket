@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en-US" data-appearance="auto">
+  <head>
+    <script>
+      ;(() => {
+        const root = document.documentElement
+        // appearance is injected into this template at build time, so the very
+        // first paint can follow the site config instead of only the browser
+        // preferences and the storage
+        const appearance = root.dataset.appearance || 'auto'
+        const prefersDark = window.matchMedia(
+          '(prefers-color-scheme: dark)',
+        ).matches
+        let isDark = false
+
+        if (appearance === 'force-dark') {
+          isDark = true
+        } else if (appearance === 'force-light') {
+          isDark = false
+        } else if (appearance === 'force-auto') {
+          isDark = prefersDark
+        } else {
+          // `light` and `dark` only set the initial value, the stored
+          // preference still wins
+          const fallback =
+            appearance === 'light' || appearance === 'dark'
+              ? appearance
+              : 'auto'
+          const preference =
+            localStorage.getItem('vuepress-color-scheme') || fallback
+
+          isDark = preference === 'auto' ? prefersDark : preference === 'dark'
+        }
+
+        root.dataset.theme = isDark ? 'dark' : 'light'
+      })()
+    </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="generator" content="VuePress 2.0.0-rc.33" />
+    <style>
+      :root {
+        --vp-c-bg: #fff;
+      }
+
+      html[data-theme='dark'] {
+        --vp-c-bg: #1b1b1f;
+      }
+
+      html,
+      body {
+        background-color: var(--vp-c-bg);
+      }
+
+      /* the theme css is loaded asynchronously, so the first paint has to use
+         the theme text color to avoid a flash of the browser default color */
+      body {
+        color: #3c3c43;
+      }
+
+      html[data-theme='dark'] body {
+        color: #dfdfd6;
+      }
+    </style>
+    <link rel="icon" href="/node-red-contrib-home-assistant-websocket/favicon.ico" size="32x32"><link rel="icon" href="/node-red-contrib-home-assistant-websocket/icon.svg" type="image/svg+xml"><title>node-red-contrib-home-assistant-websocket</title><meta name="description" content="A suite of nodes that seamlessly integrates Home Assistant with Node-RED">
+    <link rel="preload" href="/node-red-contrib-home-assistant-websocket/assets/style-CD2DfviG.css" as="style"><link rel="stylesheet" href="/node-red-contrib-home-assistant-websocket/assets/style-CD2DfviG.css">
+    <link rel="modulepreload" href="/node-red-contrib-home-assistant-websocket/assets/app-DISiGmCE.js"><link rel="modulepreload" href="/node-red-contrib-home-assistant-websocket/assets/404.html-Dbu6qZcI.js">
+    
+  </head>
+  <body>
+    <div id="app"><!--[--><div class="vp-theme-container" data-v-fbcba40f><!--[--><!--]--><!--[--><span tabindex="-1" data-v-1473d4b7></span><a href="#vp-content" class="vp-skip-link visually-hidden" data-v-1473d4b7>Skip to content</a><!--]--><!----><header class="vp-nav" data-v-fbcba40f data-v-c30ef691><div class="vp-navbar top" data-v-c30ef691 data-v-8d2a2ee6><div class="wrapper" data-v-8d2a2ee6><div class="container" data-v-8d2a2ee6><div class="title" data-v-8d2a2ee6><div class="vp-navbar-title" data-v-8d2a2ee6 data-v-0cde8212><a class="route-link title" href="/node-red-contrib-home-assistant-websocket/" title="HA Nodes" data-v-0cde8212><!--[--><!--]--><!--[--><img class="vp-image logo" src="/node-red-contrib-home-assistant-websocket/logo-256.png" alt data-v-b2f73da1><!--]--><span dir="auto" data-v-0cde8212>HA Nodes</span><!--[--><!--]--></a></div></div><div class="content" data-v-8d2a2ee6><div class="content-body" data-v-8d2a2ee6><!--[--><!--]--><div class="vp-navbar-search search" data-v-8d2a2ee6 data-v-72581958><form class="vp-search-bar" role="search" data-v-72581958><input type="search" role="combobox" placeholder="Search" aria-label="Search" aria-autocomplete="list" aria-expanded="false" aria-controls="search-box-v-0-suggestions" autocomplete="off" spellcheck="false" value><!----></form></div><nav aria-label="Main Navigation" class="vp-nav-menu vp-navbar-menu menu" data-v-8d2a2ee6 data-v-9e73e738><ul class="list" data-v-9e73e738><!--[--><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/getting-started.html" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Getting Started</span><!--]--></a></li><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/guides/action.html" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Guides</span><!--]--></a></li><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/node/" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Nodes</span><!--]--></a></li><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/cookbook/" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Cookbook</span><!--]--></a></li><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/custom-integration/" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Integration</span><!--]--></a></li><li class="" data-v-9e73e738><a class="route-link vp-link link vp-nav-menu-link vp-navbar-menu-link" href="/node-red-contrib-home-assistant-websocket/scrubber/" data-v-9e73e738 data-v-44e1a5ac data-v-3f353c40><!--[--><!----><span dir="auto" data-v-44e1a5ac>Scrubber</span><!--]--></a></li><li class="" data-v-9e73e738><div class="vp-flyout vp-nav-menu-group vp-navbar-menu-group" data-v-9e73e738 data-v-20c6bcf9 data-v-9a257800><button type="button" class="button" aria-expanded="false" aria-controls="v-2" data-v-9a257800><span class="text" data-v-9a257800><!----><span dir="auto" data-v-9a257800>Help</span><span class="vpi-chevron-down text-icon" aria-hidden="true" data-v-9a257800></span></span></button><div class="menu" id="v-2" data-v-9a257800><div class="vp-menu" data-v-9a257800 data-v-0dc401a4><ul class="items" data-v-0dc401a4><!--[--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="route-link vp-link link" href="/node-red-contrib-home-assistant-websocket/faq.html" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>FAQ</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="route-link vp-link link" href="/node-red-contrib-home-assistant-websocket/help/diagnostics.html" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Diagnostics</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="route-link vp-link link" href="/node-red-contrib-home-assistant-websocket/help/issues.html" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Issues</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="route-link vp-link link" href="/node-red-contrib-home-assistant-websocket/help/breaking-changes.html" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Breaking Changes</span><!--]--></a></li><!--]--><!--]--></ul><!--[--><!--]--></div></div></div></li><li class="" data-v-9e73e738><div class="vp-flyout vp-nav-menu-group vp-navbar-menu-group" data-v-9e73e738 data-v-20c6bcf9 data-v-9a257800><button type="button" class="button" aria-expanded="false" aria-controls="v-4" data-v-9a257800><span class="text" data-v-9a257800><!----><span dir="auto" data-v-9a257800>Community</span><span class="vpi-chevron-down text-icon" aria-hidden="true" data-v-9a257800></span></span></button><div class="menu" id="v-4" data-v-9a257800><div class="vp-menu" data-v-9a257800 data-v-0dc401a4><ul class="items" data-v-0dc401a4><!--[--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="vp-link link vp-external-link-icon" href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket/discussions" target="_blank" rel="noreferrer" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Discussions</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="vp-link link vp-external-link-icon" href="https://discord.gg/QNdsZgNBnU" target="_blank" rel="noreferrer" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Discord</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="vp-link link vp-external-link-icon" href="https://github.com/zachowj/node-red-contrib-home-assistant-websocket" target="_blank" rel="noreferrer" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>GitHub</span><!--]--></a></li><!--]--><!--[--><li class="vp-menu-link" data-v-0dc401a4 data-v-4f1d4298><a class="route-link vp-link link" href="/node-red-contrib-home-assistant-websocket/contributing/development.html" data-v-4f1d4298 data-v-3f353c40><!--[--><!----><span dir="auto" data-v-4f1d4298>Contributing</span><!--]--></a></li><!--]--><!--]--></ul><!--[--><!--]--></div></div></div></li><!--]--></ul></nav><!----><div class="vp-nav-appearance vp-navbar-appearance appearance" data-v-8d2a2ee6 data-v-bff41f05><!----><button class="vp-switch vp-switch-appearance" type="button" role="switch" title="Switch to dark theme" aria-checked="false" aria-label="Appearance" data-v-bff41f05 data-v-b02affc5 data-v-c96ad98f><span class="check" data-v-c96ad98f><span class="icon" data-v-c96ad98f><!--[--><span class="vpi-sun sun" aria-hidden="true" data-v-b02affc5></span><span class="vpi-moon moon" aria-hidden="true" data-v-b02affc5></span><!--]--></span></span></button></div><!----><!----><!--[--><!--]--><button type="button" class="vp-navbar-hamburger hamburger" aria-label="Menu" aria-expanded="false" data-v-8d2a2ee6 data-v-3555a68a><span class="container" aria-hidden="true" data-v-3555a68a><span class="top" data-v-3555a68a></span><span class="middle" data-v-3555a68a></span><span class="bottom" data-v-3555a68a></span></span></button></div></div></div></div><div class="divider" data-v-8d2a2ee6><div class="divider-line" data-v-8d2a2ee6></div></div></div><!----></header><div class="vp-local-nav empty fixed" data-v-fbcba40f data-v-9ef8ece2><div class="container" data-v-9ef8ece2><!----><div class="vp-local-nav-outline-dropdown" style="--vp-vh:0px;" data-allow-mismatch="style" data-v-9ef8ece2 data-v-63a95fdf><button type="button" data-v-63a95fdf>Return to top</button><!----></div></div></div><!----><div class="vp-content" id="vp-content" vp-content data-v-fbcba40f data-v-46e435df><!--[--><div class="vp-not-found" data-v-46e435df data-v-e76e9b44><p class="code" data-v-e76e9b44>404</p><h1 class="title" data-v-e76e9b44><bdi data-v-e76e9b44>PAGE NOT FOUND</bdi></h1><div class="divider" data-v-e76e9b44></div><blockquote class="quote" data-v-e76e9b44><bdi data-v-e76e9b44>But if you don&#39;t change your direction, and if you keep looking, you may end up where you are heading.</bdi></blockquote><div class="action" data-v-e76e9b44><a class="link" href="/node-red-contrib-home-assistant-websocket/" data-v-e76e9b44><bdi data-v-e76e9b44>Take me home</bdi></a></div></div><!--]--></div><!----><!--[--><!--]--></div><!--[--><!----><!--]--><!--]--></div>
+    <script type="module" src="/node-red-contrib-home-assistant-websocket/assets/app-DISiGmCE.js" defer></script>
+  </body>
+</html>
