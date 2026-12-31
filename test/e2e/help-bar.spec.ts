@@ -57,3 +57,18 @@ for (const [id, name] of NODES) {
         ).toBeVisible();
     });
 }
+
+test.describe('in an editor that is in German', () => {
+    test.use({ locale: 'de-DE' });
+
+    test('the tray asks for help with the translation', async ({ editor }) => {
+        await openNode(editor, 'api-default');
+
+        await expect(
+            editor.locator('#dialog-form ha-ws-help-bar a.translate'),
+        ).toHaveAttribute(
+            'href',
+            'https://hosted.weblate.org/projects/node-red-contrib-home-assistant-websocket/editor/de/',
+        );
+    });
+});

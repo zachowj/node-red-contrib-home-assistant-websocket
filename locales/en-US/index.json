@@ -426,7 +426,9 @@
       "lookingForHelp": "Looking for help?",
       "documentation": "Documentation",
       "discussions": "Github Discussions",
-      "discord": "Join Discord"
+      "discord": "Join Discord",
+      "improveTranslation": "Help improve this translation",
+      "translateInto": "Help translate into __language__"
     },
     "webhookId": {
       "copy": "Copy webhook URL",
