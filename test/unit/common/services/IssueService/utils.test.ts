@@ -4,7 +4,6 @@ import { describe, expect, it, test } from 'vitest';
 import { IssueType } from '../../../../../src/common/services/IssueService/const';
 import {
     getServerId,
-    includesIssue,
     isDynamicValue,
     isHomeAssistantNode,
     isIssuesEqual,
@@ -25,32 +24,6 @@ describe('utils', function () {
         it('should return node.server when node type is not Server', function () {
             const node = { server: 'server1' } as BaseNodeProperties;
             expect(getServerId(node)).toEqual('server1');
-        });
-    });
-
-    describe('includesIssue', function () {
-        it('should return true when the issue is included in the array', function () {
-            const issues = [
-                { type: IssueType.EntityId, identity: '1', message: 'test' },
-            ];
-            const issue = {
-                type: IssueType.EntityId,
-                identity: '1',
-                message: 'test',
-            };
-            expect(includesIssue(issues, issue)).toEqual(true);
-        });
-
-        it('should return false when the issue is not included in the array', function () {
-            const issues = [
-                { type: IssueType.EntityId, identity: '1', message: 'test' },
-            ];
-            const issue = {
-                type: IssueType.EntityId,
-                identity: '2',
-                message: 'test',
-            };
-            expect(includesIssue(issues, issue)).toEqual(false);
         });
     });
 

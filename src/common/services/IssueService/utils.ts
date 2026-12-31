@@ -7,6 +7,7 @@ import { isString } from '../../../helpers/assert';
 import { containsMustache, isNodeRedEnvVar } from '../../../helpers/utils';
 import { homeAssistantConnections } from '../../../homeAssistant';
 import HomeAssistant from '../../../homeAssistant/HomeAssistant';
+import { parseActionName } from '../../../nodes/action/shared';
 import { BaseNodeProperties } from '../../../types/nodes';
 import { Issue, IssueUpdate } from '.';
 
@@ -45,23 +46,21 @@ export function getServerId(node: BaseNodeProperties): string | undefined {
     return node.server;
 }
 
-/**
- * Check if the issue is included in the array of issues.
- *
- * @param issues  The array of issues to check
- * @param issue  The issue to check for
- * @returns {boolean}  True if the issue is included in the array of issues
- */
-export function includesIssue(issues: Issue[], issue: Issue): boolean {
-    return issues.some((i) => isSameIssue(i, issue));
-}
-
 export function isIssuesEqual(a: Issue[], b: Issue[]): boolean {
     if (a.length !== b.length) {
         return false;
     }
 
     return a.every((issue, index) => isSameIssue(issue, b[index]));
+}
+
+/** The action a config names, in any case; `undefined` when not known. */
+export function findAction<Action>(
+    name: string,
+    actions: Record<string, Record<string, Action>>,
+): Action | undefined {
+    const { domain, service } = parseActionName(name);
+    return actions[domain.trim()]?.[service.trim()];
 }
 
 /**

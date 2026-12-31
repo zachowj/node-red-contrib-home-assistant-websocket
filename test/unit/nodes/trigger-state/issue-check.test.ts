@@ -1,5 +1,5 @@
 import { NodeAPI } from 'node-red';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { IdSelectorType } from '../../../../src/common/const';
@@ -11,7 +11,6 @@ import {
     TypedInputTypes,
 } from '../../../../src/const';
 import { setRED } from '../../../../src/globals';
-import { homeAssistantConnections } from '../../../../src/homeAssistant';
 import { TriggerStateProperties } from '../../../../src/nodes/trigger-state';
 import {
     ComparatorPropertyType,
@@ -22,7 +21,6 @@ import {
     TargetType,
 } from '../../../../src/nodes/trigger-state/const';
 import issueCheck from '../../../../src/nodes/trigger-state/issue-check';
-import { entity, seed } from '../../../helpers/controllerTestUtils';
 
 const SERVER_ID = 'trigger-state-issue-check-server';
 
@@ -72,92 +70,35 @@ describe('trigger-state issueCheck', () => {
             (key: string, params?: Record<string, unknown>) =>
                 `${key}:${JSON.stringify(params)}`,
         ) as unknown as NodeAPI['_'];
-        (nodeApi as any).nodes = {
-            getNode: (id: string) => (id === SERVER_ID ? { id } : null),
-        };
         setRED(nodeApi);
-
-        const { homeAssistant, websocket } = seed({
-            'light.known': entity('light.known', 'on'),
-            'sensor.known': entity('sensor.known', '42'),
-        });
-        vi.spyOn(websocket, 'isStatesLoaded', 'get').mockReturnValue(true);
-        homeAssistantConnections.set(SERVER_ID, homeAssistant);
     });
 
-    afterEach(() => {
-        homeAssistantConnections.delete(SERVER_ID);
-    });
-
-    it('reports a StateId issue when a constraint targets an unknown entity_id', () => {
-        const issues = issueCheck(
+    it('names an unmigrated string of an entity whole', () => {
+        const { references } = issueCheck(
             makeConfig({
-                constraints: [
-                    makeConstraint({
-                        targetType: TargetType.EntityId,
-                        targetValue: 'sensor.missing',
-                    }),
-                ],
+                entities: { entity: 'light.known' } as any,
             }),
         );
 
-        expect(issues).toEqual([
-            {
-                type: IssueType.StateId,
-                identity: 'sensor.missing',
-                message:
-                    'home-assistant.service.issue.entity_not_found:{"entity_id":"sensor.missing"}',
-            },
-        ]);
+        expect(references).toEqual([{ kind: 'entity', ids: ['light.known'] }]);
     });
 
-    it('reports no issues for a known constraint target or a this_entity constraint', () => {
-        const issues = issueCheck(
+    it('names its watched entities and the entities its rows target', () => {
+        const { references } = issueCheck(
             makeConfig({
                 constraints: [
-                    makeConstraint({
-                        targetType: TargetType.EntityId,
-                        targetValue: 'sensor.known',
-                    }),
+                    makeConstraint({ targetValue: 'sensor.target' }),
                     makeConstraint({
                         targetType: TargetType.ThisEntity,
-                        targetValue: 'sensor.does_not_exist',
+                        targetValue: 'sensor.ignored',
                     }),
+                    makeConstraint({ targetValue: '' }),
                 ],
             }),
         );
 
-        expect(issues).toEqual([]);
-    });
-
-    it('deduplicates an unknown entity referenced by multiple constraints or watched entities', () => {
-        const issues = issueCheck(
-            makeConfig({
-                entities: {
-                    [IdSelectorType.Entity]: ['light.known', 'sensor.dup'],
-                    [IdSelectorType.Substring]: [],
-                    [IdSelectorType.Regex]: [],
-                },
-                constraints: [
-                    makeConstraint({
-                        targetType: TargetType.EntityId,
-                        targetValue: 'sensor.missing',
-                    }),
-                    makeConstraint({
-                        targetType: TargetType.EntityId,
-                        targetValue: 'sensor.missing',
-                    }),
-                    makeConstraint({
-                        targetType: TargetType.EntityId,
-                        targetValue: 'sensor.dup',
-                    }),
-                ],
-            }),
-        );
-
-        expect(issues.map((i) => i.identity)).toEqual([
-            'sensor.dup',
-            'sensor.missing',
+        expect(references).toEqual([
+            { kind: 'entity', ids: ['light.known', 'sensor.target'] },
         ]);
     });
 
@@ -192,7 +133,7 @@ describe('trigger-state issueCheck', () => {
         it.each(['<', '<=', '>', '>='] as ComparatorType[])(
             'reports %s in a condition and in an output',
             (comparatorType) => {
-                const issues = issueCheck(
+                const { issues } = issueCheck(
                     makeConfig({
                         constraints: [
                             thisEntity({
@@ -212,7 +153,7 @@ describe('trigger-state issueCheck', () => {
         );
 
         it('reports nothing for includes or does not include', () => {
-            const issues = issueCheck(
+            const { issues } = issueCheck(
                 makeConfig({
                     constraints: [
                         thisEntity({ comparatorType: ComparatorType.Includes }),
@@ -229,7 +170,7 @@ describe('trigger-state issueCheck', () => {
         });
 
         it('reports any comparator on a cast state', () => {
-            const issues = issueCheck(
+            const { issues } = issueCheck(
                 makeConfig({
                     stateType: TransformType.Home_Assistant_Boolean,
                     constraints: [
@@ -251,7 +192,7 @@ describe('trigger-state issueCheck', () => {
         });
 
         it('reports nothing for an output that is always sent', () => {
-            const issues = issueCheck(
+            const { issues } = issueCheck(
                 makeConfig({
                     customOutputs: [
                         output({

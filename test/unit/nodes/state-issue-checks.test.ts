@@ -1,150 +1,38 @@
-import { NodeAPI } from 'node-red';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mock } from 'vitest-mock-extended';
+import { describe, expect, it } from 'vitest';
 
-import type { Issue } from '../../../src/common/services/IssueService';
-import { IssueType } from '../../../src/common/services/IssueService/const';
-import { NodeType } from '../../../src/const';
-import { setRED } from '../../../src/globals';
-import { homeAssistantConnections } from '../../../src/homeAssistant';
-import currentStateCheck, {
-    isCurrentStateNodeProperties,
-} from '../../../src/nodes/current-state/issue-check';
-import getHistoryCheck, {
-    isGetHistoryNodeProperties,
-} from '../../../src/nodes/get-history/issue-check';
-import pollStateCheck, {
-    isPollStateNodeProperties,
-} from '../../../src/nodes/poll-state/issue-check';
-import zoneCheck, {
-    isZoneNodeProperties,
-} from '../../../src/nodes/zone/issue-check';
-import { entity, seed } from '../../helpers/controllerTestUtils';
+import getHistoryCheck from '../../../src/nodes/get-history/issue-check';
+import zoneCheck from '../../../src/nodes/zone/issue-check';
 
-const SERVER_ID = 'state-issue-check-server';
-const NOT_FOUND = 'home-assistant.service.issue.entity_not_found';
+describe('get-history references', () => {
+    const check = (entityIdType: string) =>
+        getHistoryCheck({ entityIdType, entityId: 'light.a' } as any);
 
-type Check = (config: any) => Issue[];
-
-beforeEach(() => {
-    const nodeApi = mock<NodeAPI>();
-    nodeApi._ = vi.fn(
-        (key: string, params?: Record<string, unknown>) =>
-            `${key}:${JSON.stringify(params)}`,
-    ) as unknown as NodeAPI['_'];
-    (nodeApi as any).nodes = {
-        getNode: (id: string) => (id === SERVER_ID ? { id } : null),
-    };
-    setRED(nodeApi);
-
-    const { homeAssistant, websocket } = seed({
-        'light.known': entity('light.known', 'on'),
-        'zone.home': entity('zone.home', 'zoning'),
-    });
-    // seed() leaves the private statesLoaded flag false
-    vi.spyOn(websocket, 'isStatesLoaded', 'get').mockReturnValue(true);
-    homeAssistantConnections.set(SERVER_ID, homeAssistant);
-});
-
-afterEach(() => {
-    homeAssistantConnections.delete(SERVER_ID);
-});
-
-describe('entity existence checks', () => {
-    const base = { id: 'n1', server: SERVER_ID };
-    const cases: [string, Check, Record<string, unknown>, string][] = [
-        [
-            'current-state',
-            currentStateCheck,
-            { state_type: 'str' },
-            'entity_id',
-        ],
-        ['poll-state', pollStateCheck, {}, 'entityId'],
-        [
-            'get-history',
-            getHistoryCheck,
-            { entityIdType: 'equals' },
-            'entityId',
-        ],
-    ];
-
-    describe.each(cases)('%s', (_name, check, extra, prop) => {
-        it('reports nothing for a known entity', () => {
-            expect(check({ ...base, ...extra, [prop]: 'light.known' })).toEqual(
-                [],
-            );
-        });
-
-        it('reports an unknown entity', () => {
-            const issues = check({ ...base, ...extra, [prop]: 'light.gone' });
-
-            expect(issues).toEqual([
-                expect.objectContaining({
-                    type: IssueType.StateId,
-                    identity: 'light.gone',
-                    message: expect.stringContaining(NOT_FOUND),
-                }),
-            ]);
-        });
-
-        it('ignores an empty entity id', () => {
-            expect(check({ ...base, ...extra, [prop]: '' })).toEqual([]);
+    it('names the entity it matches exactly', () => {
+        expect(check('equals')).toEqual({
+            references: [{ kind: 'entity', ids: 'light.a' }],
         });
     });
+
+    it.each(['includes', 'startsWith', 'regex'])(
+        'names nothing when it matches by %s',
+        (entityIdType) => {
+            expect(check(entityIdType)).toEqual({});
+        },
+    );
 });
 
-describe('get-history', () => {
-    it.each([
-        ['entityIdType is not equals', { entityIdType: 'includes' }],
-        ['entityId is not set', { entityIdType: 'equals', entityId: '' }],
-    ])('skips the check when %s', (_label, extra) => {
+describe('zone references', () => {
+    it('names its zones apart from its entities', () => {
         expect(
-            getHistoryCheck({
-                id: 'n1',
-                server: SERVER_ID,
-                entityId: 'light.gone',
-                ...extra,
+            zoneCheck({
+                entities: ['person.a'],
+                zones: ['zone.home'],
             } as any),
-        ).toEqual([]);
-    });
-});
-
-describe('zone', () => {
-    const config = (entities: string[], zones: string[]) =>
-        ({ id: 'n1', server: SERVER_ID, entities, zones }) as any;
-
-    it('reports nothing when entities and zones exist', () => {
-        expect(zoneCheck(config(['light.known'], ['zone.home']))).toEqual([]);
-    });
-
-    it('reports a missing entity and a missing zone separately', () => {
-        const issues = zoneCheck(config(['light.gone'], ['zone.gone']));
-
-        expect(issues).toEqual([
-            expect.objectContaining({
-                type: IssueType.StateId,
-                identity: 'light.gone',
-                message: expect.stringContaining(NOT_FOUND),
-            }),
-            expect.objectContaining({
-                type: IssueType.StateId,
-                identity: 'zone.gone',
-                message: expect.stringContaining(
-                    'home-assistant.service.issue.zone_not_found',
-                ),
-            }),
-        ]);
-    });
-});
-
-describe('node type guards', () => {
-    it.each([
-        ['current-state', isCurrentStateNodeProperties, NodeType.CurrentState],
-        ['get-history', isGetHistoryNodeProperties, NodeType.GetHistory],
-        ['poll-state', isPollStateNodeProperties, NodeType.PollState],
-        ['zone', isZoneNodeProperties, NodeType.Zone],
-    ])('%s guard matches only its own type', (_name, guard, type) => {
-        expect(guard({ type } as any)).toBe(true);
-        expect(guard({ type: NodeType.Tag } as any)).toBe(false);
+        ).toEqual({
+            references: [
+                { kind: 'entity', ids: ['person.a'] },
+                { kind: 'entity', ids: ['zone.home'], role: 'zone' },
+            ],
+        });
     });
 });

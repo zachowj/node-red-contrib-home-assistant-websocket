@@ -273,6 +273,260 @@ describe('IssueService', () => {
         });
     });
 
+    describe('references', () => {
+        // What Home Assistant has; each row adds its thing to it
+        let has: Set<string>;
+        let services: Record<string, Record<string, any>>;
+
+        beforeEach(async () => {
+            has = new Set();
+            services = { light: { turn_on: { fields: {} } } };
+            const lookup = (kind: string) => (id: string) =>
+                has.has(`${kind}:${id}`) ? { id } : undefined;
+            Object.assign(websocket, {
+                getState: lookup('entity'),
+                getDevice: lookup('device'),
+                getArea: lookup('area'),
+                getFloor: lookup('floor'),
+                getLabel: lookup('label'),
+                getServices: () => services,
+                getStates: () =>
+                    Object.fromEntries(
+                        [...has]
+                            .filter((id) => id.startsWith('tag:'))
+                            .map((id) => [
+                                `tag.${id.slice(4)}`,
+                                {
+                                    entity_id: `tag.${id.slice(4)}`,
+                                    attributes: { tag_id: id.slice(4) },
+                                },
+                            ]),
+                    ),
+            });
+            await init();
+        });
+
+        const node = (type: string, config: Record<string, unknown>) => ({
+            id: 'n',
+            type,
+            z: 'tab1',
+            server: 'srv1',
+            ...config,
+        });
+        const action = (config: Record<string, unknown>) =>
+            node('api-call-service', {
+                action: 'light.turn_on',
+                data: '',
+                ...config,
+            });
+        const messages = () =>
+            updates?.flatMap(({ issues }) =>
+                issues.map(({ type, message }) => [type, message]),
+            );
+        const message = (key: string, data: Record<string, string>) =>
+            `home-assistant.service.issue.${key}:${JSON.stringify(data)}`;
+        const appears = (thing: string, event: string, data?: unknown) => {
+            has.add(thing);
+            eventBus.emit(event, data);
+        };
+        const entityAppears = () =>
+            appears('entity:x.y', 'ha_events:state_changed:x.y', {
+                entity_id: 'x.y',
+            });
+        const tagChanged = (entityId: string, tagId: string) =>
+            [
+                'ha_events:state_changed',
+                {
+                    entity_id: entityId,
+                    event: { new_state: { attributes: { tag_id: tagId } } },
+                },
+            ] as const;
+        const entityRow = (type: string, config: Record<string, unknown>) => ({
+            name: `entity of ${type}`,
+            config: node(type, config),
+            issue: [
+                'stateId',
+                message('entity_not_found', { entity_id: 'x.y' }),
+            ],
+            appear: entityAppears,
+        });
+
+        it.each([
+            entityRow('api-current-state', { entity_id: 'x.y' }),
+            entityRow('poll-state', { entityId: 'x.y' }),
+            entityRow('ha-time', { entityId: 'x.y' }),
+            entityRow('ha-events-calendar', { entityId: 'x.y' }),
+            entityRow('server-state-changed', {
+                entities: { entity: ['x.y'] },
+            }),
+            entityRow('ha-wait-until', { entities: { entity: ['x.y'] } }),
+            entityRow('trigger-state', { entities: { entity: ['x.y'] } }),
+            entityRow('api-get-history', {
+                entityIdType: 'equals',
+                entityId: 'x.y',
+            }),
+            entityRow('ha-zone', { entities: ['x.y'], zones: [] }),
+            {
+                name: 'zone',
+                config: node('ha-zone', { entities: [], zones: ['x.y'] }),
+                issue: [
+                    'stateId',
+                    message('zone_not_found', { zone_id: 'x.y' }),
+                ],
+                appear: entityAppears,
+            },
+            {
+                name: 'target entity',
+                config: action({ entityId: ['x.y'] }),
+                issue: [
+                    'stateId',
+                    message('target_entity_not_found', { entity_id: 'x.y' }),
+                ],
+                appear: entityAppears,
+            },
+            {
+                name: 'device',
+                config: node('ha-device', { device: 'd1' }),
+                issue: [
+                    'deviceId',
+                    message('device_not_found', { device_id: 'd1' }),
+                ],
+                appear: () => appears('device:d1', 'devices_updated'),
+            },
+            {
+                name: 'target device',
+                config: action({ deviceId: ['d1'] }),
+                issue: [
+                    'deviceId',
+                    message('target_device_not_found', { device_id: 'd1' }),
+                ],
+                appear: () => appears('device:d1', 'devices_updated'),
+            },
+            {
+                name: 'target area',
+                config: action({ areaId: ['a1'] }),
+                issue: [
+                    'areaId',
+                    message('target_area_not_found', { area_id: 'a1' }),
+                ],
+                appear: () => appears('area:a1', 'areas_updated'),
+            },
+            {
+                name: 'target floor',
+                config: action({ floorId: ['f1'] }),
+                issue: [
+                    'floorId',
+                    message('target_floor_not_found', { floor_id: 'f1' }),
+                ],
+                appear: () => appears('floor:f1', 'floors_updated'),
+            },
+            {
+                name: 'target label',
+                config: action({ labelId: ['l1'] }),
+                issue: [
+                    'labelId',
+                    message('target_label_not_found', { label_id: 'l1' }),
+                ],
+                appear: () => appears('label:l1', 'labels_updated'),
+            },
+            {
+                name: 'action',
+                config: action({ action: 'light.new' }),
+                issue: [
+                    'invalidAction',
+                    message('invalid_action', { action: 'light.new' }),
+                ],
+                appear: () => {
+                    services.light.new = {};
+                    eventBus.emit('services_updated', services);
+                },
+            },
+            {
+                name: 'tag',
+                config: node('ha-tag', { tags: ['t1'] }),
+                issue: ['tagId', message('tag_not_found', { tag_id: 't1' })],
+                appear: () => appears('tag:t1', ...tagChanged('tag.t1', 't1')),
+            },
+        ])(
+            'raises the issue of a missing $name and clears it when it appears',
+            ({ config, issue, appear }) => {
+                flows.push(config);
+                fullDeploy();
+                expect(messages()).toEqual([issue]);
+
+                appear();
+
+                expect(updates).toEqual([]);
+                expect(
+                    eventBus.eventNames().flatMap((e) => eventBus.listeners(e)),
+                ).toEqual([]);
+            },
+        );
+
+        it.each([
+            ['an entity that is no tag', 'sensor.tag', 't1'],
+            ['another tag', 'tag.t2', 't2'],
+        ])(
+            'does not read the states again on a change of %s',
+            (_, entityId, tagId) => {
+                flows.push(node('ha-tag', { tags: ['t1'] }));
+                fullDeploy();
+                const getStates = vi.spyOn(websocket, 'getStates');
+                has.add('tag:t1');
+
+                eventBus.emit(...tagChanged(entityId, tagId));
+
+                expect(getStates).not.toHaveBeenCalled();
+                expect(issueIds()).toEqual(['n']);
+            },
+        );
+
+        it('checks the entity_id target again when the actions update', () => {
+            services.light.turn_on.fields.entity_id = {};
+            has.add('entity:light.a');
+            flows.push(action({ entityId: ['light.a'] }));
+            fullDeploy();
+            expect(messages()).toEqual([
+                [
+                    'entityId',
+                    message('entity_id_target_data', { entity_id: 'light.a' }),
+                ],
+            ]);
+
+            delete services.light.turn_on.fields.entity_id;
+            eventBus.emit('services_updated', services);
+
+            expect(updates).toEqual([]);
+        });
+
+        it('reports a thing named twice once', () => {
+            flows.push(action({ entityId: ['x.y', 'x.y'] }));
+            fullDeploy();
+
+            expect(messages()).toHaveLength(1);
+        });
+
+        // eslint-disable-next-line no-template-curly-in-string
+        it.each(['{{payload}}', '${ENTITY}'])(
+            'raises nothing for %s',
+            (value) => {
+                flows.push(
+                    action({
+                        action: value,
+                        entityId: [value],
+                        deviceId: [value],
+                        areaId: [value],
+                        floorId: [value],
+                        labelId: [value],
+                    }),
+                );
+                fullDeploy();
+
+                expect(updates).toEqual([]);
+            },
+        );
+    });
+
     describe('periodic check', () => {
         beforeEach(() => {
             vi.useFakeTimers();
