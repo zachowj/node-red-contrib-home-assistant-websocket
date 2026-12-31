@@ -414,7 +414,9 @@
       "lookingForHelp": "Hľadáte pomoc?",
       "documentation": "Dokumentácia",
       "discussions": "Diskusie na Github",
-      "discord": "Pripojiť sa na Discord"
+      "discord": "Pripojiť sa na Discord",
+      "improveTranslation": "Pomôžte zlepšiť tento preklad",
+      "translateInto": "Pomôžte s prekladom do jazyka __language__"
     },
     "actionConvert": {
       "assigns": "Výraz v Dátach priraďuje premennú, ktorú môže čítať iná hodnota.",
@@ -437,7 +439,8 @@
       "noTriggers": "Žiadne spúšťače",
       "unknown": "neznáme",
       "failedToFetchTriggers": "Nepodarilo sa načítať spúšťače.",
-      "chooseDevice": "Vyberte zariadenie"
+      "chooseDevice": "Vyberte zariadenie",
+      "failedToFetchCapabilities": "Nepodarilo sa načítať schopnosti zariadenia."
     },
     "webhookId": {
       "copy": "Kopírovať URL webhooku",
@@ -488,7 +491,9 @@
       "invalid_context_store": "Neplatné úložisko kontextu",
       "invalid_event": "Neplatná udalosť",
       "save_hidden_issue": "Nie je možné uložiť skrytý problém",
-      "storage_migration": "Nie je možné potvrdiť migráciu úložiska"
+      "storage_migration": "Nie je možné potvrdiť migráciu úložiska",
+      "invalid_hidden_issue": "Neplatný skrytý problém",
+      "dismiss_notice": "Upozornenie na aktualizáciu sa nedá zavrieť"
     },
     "common": {
       "attribute_key": "Kľúč atribútu",
@@ -541,7 +546,7 @@
     "service": {
       "issue": {
         "device_not_found": "Zariadenie __device_id__ nebolo nájdené",
-        "entity_id_target_data": "ID entity '__entity_id__' by pre vybranú akciu malo byť v dátach, nie v cieľoch. Ak akcia prijíma jedinú entitu, volanie zlyhá.",
+        "entity_id_target_data": "ID entity '__entity_id__' by pre vybranú akciu malo byť v dátach, nie v cieľoch. Do verzie 2.0 uzol presunie jedinú entitu za vás. Zoznam zostane v cieľoch a ak akcia prijíma jedinú entitu, volanie zlyhá.",
         "entity_not_found": "Entita __entity_id__ nebola nájdená",
         "invalid_action": "Akcia __action__ nebola nájdená",
         "no_response": "Žiadna odpoveď zo servera",
@@ -553,7 +558,26 @@
         "target_label_not_found": "Cieľový štítok __label_id__ nebol nájdený",
         "tooltip_description": "Uzly Home Assistant s problémami",
         "unexpected": "Neočekávaná chyba (__status__) __message__",
-        "zone_not_found": "Zóna __zone_id__ nebola nájdená"
+        "zone_not_found": "Zóna __zone_id__ nebola nájdená",
+        "failed_to_hide": "Nepodarilo sa skryť problém uzla __node_id__",
+        "failed_to_show_issue": "Nepodarilo sa zobraziť problém uzla __node_id__",
+        "issue_hidden": "Problém uzla __node_id__ bol skrytý",
+        "issue_shown": "Problém uzla __node_id__ sa znova zobrazuje",
+        "outdated_locked": "Zastaraný uzol v uzamknutom toku. Odomknite tok a potom použite Aktualizovať uzly Home Assistant."
+      },
+      "upgrade_notice": {
+        "blank-entity": "Tento uzol sa môže správať inak: prázdna položka entity sa predtým zhodovala s každou entitou a teraz sa nezhoduje so žiadnou.",
+        "client-events": "Tento uzol sa môže správať inak: teraz posiela aj udalosti connecting, connected, disconnected a error.",
+        "conditions": "Tento uzol sa môže správať inak: niektoré jeho podmienky po aktualizácii porovnávajú odlišne.",
+        "habool-rows": "Tento uzol sa môže správať inak: riadky s typom Home Assistant State Boolean porovnávajú odlišne.",
+        "input-action-domain-service": "Prijaté msg.payload.domain alebo msg.payload.service, ktoré už nie sú podporované. Posielajte namiesto toho msg.payload.action, napríklad \"light.turn_on\".",
+        "input-wait-until-comparison": "Prijaté msg.payload.property, comparator, value alebo valueType, ktoré budú v 2.0 odstránené. Posielajte namiesto toho msg.payload.conditions.",
+        "input-wait-until-entity": "Prijaté msg.payload.entityId, entity_id alebo entityIdFilterType, ktoré budú v 2.0 odstránené. Posielajte namiesto toho msg.payload.entities.",
+        "pre1-for": "Tento uzol zachováva časovanie poľa Po dobu z verzie pred 1.0. Ak chcete nové časovanie, vypnite Použiť Po dobu spred 1.0.",
+        "state-rules": "Tento uzol sa môže správať inak: niektoré jeho pravidlá vyhľadávania po aktualizácii porovnávajú odlišne.",
+        "dismiss": "Zavrieť upozornenie na aktualizáciu",
+        "failed_to_dismiss": "Nepodarilo sa zavrieť upozornenie na aktualizáciu",
+        "read_more": "Nekompatibilné zmeny"
       }
     },
     "status": {
@@ -603,7 +627,9 @@
         "node_schema_updated": "Schéma uzla bola aktualizovaná.",
         "shared_entity": "Tieto uzly boli skonvertované vnútri podtoku. Home Assistant dostane pre každý novú entitu, spoločnú pre všetky inštancie podtoku:",
         "title": "Aktualizovať uzly Home Assistant",
-        "warning": "Odporúča sa zálohovať vaše toky pred aktualizáciou všetkých uzlov Home Assistant."
+        "warning": "Odporúča sa zálohovať vaše toky pred aktualizáciou všetkých uzlov Home Assistant.",
+        "locked_flows": "V uzamknutých tokoch. Ak chcete aktualizovať uzly toku, odomknite ho.",
+        "may_differ": "môže sa správať inak"
       },
       "no_data": "Z Home Assistant zatiaľ nie sú žiadne údaje: nasaďte konfiguráciu servera alebo skontrolujte pripojenie",
       "notifications": {
@@ -742,6 +768,9 @@
     "status": {
       "action_called": "__domain__.__service__ volané",
       "queued": "vo fronte: __count__"
+    },
+    "warning": {
+      "entity_id_target_deprecated": "Táto akcia prijíma entity_id ako pole, nie ako cieľ, preto bolo odoslané v dátach. Nastavte entity_id v poliach akcie alebo v dátach: od 2.0 ho uzol prestane presúvať."
     }
   },
   "ha-api": {
@@ -970,7 +999,9 @@
       "ignore_prev_state_unknown": "Predchádzajúci stav je neznámy",
       "ignore_state_change_event_when": "Ignorovať udalosť zmeny stavu, keď:",
       "output_on_connect": "Výstup pri pripojení",
-      "output_only_on_state_change": "Aktuálny stav sa rovná predchádzajúcemu stavu"
+      "output_only_on_state_change": "Aktuálny stav sa rovná predchádzajúcemu stavu",
+      "pre1_for": "Použiť Po dobu spred 1.0",
+      "pre1_for_help": "Časovač spustí alebo zruší iba zmena stavu. V 2.0 bude odstránené; po vypnutí sa už nedá znova zapnúť."
     },
     "node": {
       "name": "udalosti: stav",
@@ -1164,7 +1195,8 @@
       "sunday": "Nedeľa",
       "thursday": "Štvrtok",
       "tuesday": "Utorok",
-      "wednesday": "Streda"
+      "wednesday": "Streda",
+      "ignore_unknown_unavailable": "Ignorovať neznáme a nedostupné"
     },
     "node": {
       "name": "čas"
@@ -1175,7 +1207,8 @@
       "invalid_property": "Neplatná vlastnosť",
       "next_at": "Ďalej o __nextTime__",
       "sent": "Odoslané",
-      "sent_and_next": "Odoslané o __sentTime__ Ďalšie o __nextTime__"
+      "sent_and_next": "Odoslané o __sentTime__ Ďalšie o __nextTime__",
+      "unknown": "Neznáme"
     }
   },
   "trigger-state": {
@@ -1205,6 +1238,27 @@
         "blocked": "blokované",
         "always": "vždy odosielané"
       }
+    },
+    "copy": {
+      "button": "Vytvoriť kópiu Events: state",
+      "heading": "Kópia Events: state",
+      "copy": "Kopírovať do schránky",
+      "copied": "Skopírované do schránky",
+      "copy_failed": "Kopírovanie sa nepodarilo. Označte text a skopírujte ho sami.",
+      "note": {
+        "import": "Skopírujte toto a potom to importujte z ponuky Node-RED. Tento uzol zostane bez zmeny.",
+        "wires": "Prepojenia sa nekopírujú.",
+        "customOutputs": "Vlastné výstupy sa nekopírujú.",
+        "input": "Events: state nemá vstup, takže neprijíma správy na zapnutie, vypnutie ani testovanie.",
+        "debug": "Events: state nemá možnosť ladenia.",
+        "failedComparators": "Správa na výstupe zlyhania nemá failedComparators.",
+        "missingProperty": "Podmienka „is not“ alebo „not in“ pri chýbajúcej vlastnosti teraz zlyhá.",
+        "eventData": "msg.data si zachováva tvar, ale bez origin, time_fired a context.",
+        "constraint": "Podmienka __row__ sa nekopíruje: Events: state ju nedokáže otestovať.",
+        "missingEntity": "Ak entita, ktorú podmienka číta, neexistuje, správa ide na výstup zlyhania namiesto vyvolania chyby.",
+        "removedEntity": "Odstránenie sledovanej entity teraz pošle správu.",
+        "lookedUp": "Podmienka __row__ porovnáva s vyhľadanou hodnotou: skontrolujte ju, pretože text a čísla sa teraz môžu porovnávať inak."
+      }
     }
   },
   "ha-update-config": {
@@ -1221,7 +1275,9 @@
     "error": {
       "entity_not_found": "Entita (__entityId__) nebola nájdená",
       "no_entities_provided": "Musí byť poskytnutá aspoň jedna entita",
-      "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__"
+      "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__",
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value a msg.payload.valueType už nie sú podporované. Použite namiesto nich msg.payload.conditions.",
+      "invalid_conditions": "Neplatná hodnota pre __path__"
     },
     "label": {
       "check_current_state": "Skontrolovať proti aktuálnemu stavu"
@@ -1235,6 +1291,10 @@
       "timed_out": "vypršal časový limit",
       "true": "pravda",
       "waiting": "čakanie"
+    },
+    "warning": {
+      "comparison_deprecated": "msg.payload.property, msg.payload.comparator, msg.payload.value a msg.payload.valueType sú zastarané a v 2.0 budú odstránené. Použite namiesto nich msg.payload.conditions.",
+      "entity_id_deprecated": "msg.payload.entityId, msg.payload.entity_id a msg.payload.entityIdFilterType sú zastarané a v 2.0 budú odstránené. Použite namiesto nich msg.payload.entities, napríklad \"light.kitchen\"."
     }
   },
   "ha-webhook": {
