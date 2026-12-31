@@ -1,9 +1,9 @@
-import type { Issue } from '../../common/services/IssueService';
-import { getInvalidIds } from '../../common/services/IssueService/check';
 import { IssueType } from '../../common/services/IssueService/const';
-import { NodeType } from '../../const';
+import type {
+    NodeCheck,
+    NodeIssue,
+} from '../../common/services/IssueService/references';
 import { RED } from '../../globals';
-import { NodeProperties } from '../../types/nodes';
 import { TriggerStateProperties } from '.';
 import { isCastConstraint, isCastOutput, isListComparator } from './castState';
 import { ComparatorPropertyType, TargetType } from './const';
@@ -16,7 +16,7 @@ function haboolProblem(comparatorType: string, castState: boolean) {
     }
 }
 
-function getHaboolIssues(config: TriggerStateProperties): Issue[] {
+function getHaboolIssues(config: TriggerStateProperties): NodeIssue[] {
     const conditions = (config.constraints ?? []).map((row, index) => ({
         kind: 'condition',
         index,
@@ -53,34 +53,22 @@ function getHaboolIssues(config: TriggerStateProperties): Issue[] {
     );
 }
 
-export default function issueCheck(config: TriggerStateProperties): Issue[] {
-    const issues: Issue[] = [];
-
+export default function issueCheck(config: TriggerStateProperties): NodeCheck {
     const constraintTargetIds = (config.constraints ?? [])
         .filter((c) => c.targetType === TargetType.EntityId && c.targetValue)
         .map((c) => c.targetValue);
-    const invalidIds = getInvalidIds(IssueType.StateId, config, [
-        ...new Set([
-            ...(config.entities?.entity ?? []),
-            ...constraintTargetIds,
-        ]),
-    ]);
-    for (const id of invalidIds) {
-        const message = RED._(`home-assistant.service.issue.entity_not_found`, {
-            entity_id: id,
-        });
-        issues.push({
-            type: IssueType.StateId,
-            message,
-            identity: id,
-        });
-    }
 
-    return [...issues, ...getHaboolIssues(config)];
-}
-
-export function isTriggerStateProperties(
-    node: NodeProperties,
-): node is TriggerStateProperties {
-    return node.type === NodeType.TriggerState;
+    return {
+        references: [
+            {
+                kind: 'entity',
+                ids: [
+                    // a string in some unmigrated configs
+                    ...[config.entities?.entity ?? []].flat(),
+                    ...constraintTargetIds,
+                ],
+            },
+        ],
+        issues: getHaboolIssues(config),
+    };
 }

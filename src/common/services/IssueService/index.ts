@@ -8,54 +8,29 @@ import {
     upgradeNoticesOf,
 } from '../../../helpers/migrate';
 import { isConfigNode } from '../../../helpers/node';
-import { HaEvent } from '../../../homeAssistant';
 import HomeAssistant from '../../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../../homeAssistant/Websocket';
-import actionIssueCheck, {
-    isActionNodeProperties,
-} from '../../../nodes/action/issue-check';
-import currentStateIssueCheck, {
-    isCurrentStateNodeProperties,
-} from '../../../nodes/current-state/issue-check';
-import deviceIssueCheck, {
-    isDeviceNodeProperties,
-} from '../../../nodes/device/issue-check';
-import eventsCalendarIssueCheck, {
-    isEventsCalendarNodeProperties,
-} from '../../../nodes/events-calendar/issue-check';
-import eventsStateIssueCheck, {
-    isEventsStateNodeProperties,
-} from '../../../nodes/events-state/issue-check';
-import getHistoryIssueCheck, {
-    isGetHistoryNodeProperties,
-} from '../../../nodes/get-history/issue-check';
-import pollStateIssueCheck, {
-    isPollStateNodeProperties,
-} from '../../../nodes/poll-state/issue-check';
-import tagIssueCheck, {
-    isTagNodeProperties,
-} from '../../../nodes/tag/issue-check';
-import timeIssueCheck, {
-    isTimeNodeProperties,
-} from '../../../nodes/time/issue-check';
-import triggerStateIssueCheck, {
-    isTriggerStateProperties,
-} from '../../../nodes/trigger-state/issue-check';
-import waitUntilIssueCheck, {
-    isWaitUntilNodeProperties,
-} from '../../../nodes/wait-until/issue-check';
-import zoneIssueCheck, {
-    isZoneNodeProperties,
-} from '../../../nodes/zone/issue-check';
+import actionIssueCheck from '../../../nodes/action/issue-check';
+import currentStateIssueCheck from '../../../nodes/current-state/issue-check';
+import deviceIssueCheck from '../../../nodes/device/issue-check';
+import eventsCalendarIssueCheck from '../../../nodes/events-calendar/issue-check';
+import eventsStateIssueCheck from '../../../nodes/events-state/issue-check';
+import getHistoryIssueCheck from '../../../nodes/get-history/issue-check';
+import pollStateIssueCheck from '../../../nodes/poll-state/issue-check';
+import tagIssueCheck from '../../../nodes/tag/issue-check';
+import timeIssueCheck from '../../../nodes/time/issue-check';
+import triggerStateIssueCheck from '../../../nodes/trigger-state/issue-check';
+import waitUntilIssueCheck from '../../../nodes/wait-until/issue-check';
+import zoneIssueCheck from '../../../nodes/zone/issue-check';
 import { HassStateChangedEvent } from '../../../types/home-assistant';
-import { BaseNodeProperties, NodeProperties } from '../../../types/nodes';
+import { BaseNodeProperties } from '../../../types/nodes';
 import storageService from '../../services/StorageService';
 import upgradeNotices from '../../services/UpgradeNotices';
 import { IssueType } from './const';
+import { FoundIssue, getCheckIssues, NodeCheck } from './references';
 import {
     getHomeAssistant,
     getServerId,
-    includesIssue,
     isHomeAssistantDataLoaded,
     isHomeAssistantNode,
     isIssuesEqual,
@@ -71,19 +46,9 @@ enum DeploymentType {
     Nodes = 'nodes',
 }
 
-const IssueTypeToRegistryEventMap = {
-    [IssueType.AreaId]: HaEvent.AreaRegistryUpdated,
-    [IssueType.DeviceId]: HaEvent.DeviceRegistryUpdated,
-    [IssueType.FloorId]: HaEvent.FloorRegistryUpdated,
-    [IssueType.LabelId]: HaEvent.LabelRegistryUpdated,
-} as const;
-
 type IssueListener = (event?: HassStateChangedEvent) => void;
 
-export interface Issue {
-    type: IssueType;
-    message: string;
-    identity: string;
+export interface Issue extends FoundIssue {
     hide?: boolean;
     unsubscribe?: IssueListener;
 }
@@ -115,6 +80,22 @@ interface FlowsStartedEvent {
 }
 
 const SIX_HOURS = 6 * 60 * 60 * 1000;
+
+// What each node type states about itself; other types are not checked
+const nodeChecks: Partial<Record<NodeType, (config: any) => NodeCheck>> = {
+    [NodeType.Action]: actionIssueCheck,
+    [NodeType.CurrentState]: currentStateIssueCheck,
+    [NodeType.Device]: deviceIssueCheck,
+    [NodeType.EventsCalendar]: eventsCalendarIssueCheck,
+    [NodeType.EventsState]: eventsStateIssueCheck,
+    [NodeType.GetHistory]: getHistoryIssueCheck,
+    [NodeType.PollState]: pollStateIssueCheck,
+    [NodeType.Tag]: tagIssueCheck,
+    [NodeType.Time]: timeIssueCheck,
+    [NodeType.TriggerState]: triggerStateIssueCheck,
+    [NodeType.WaitUntil]: waitUntilIssueCheck,
+    [NodeType.Zone]: zoneIssueCheck,
+};
 
 class IssueService {
     #initialized = false;
@@ -373,37 +354,12 @@ class IssueService {
         }
     }
 
-    // Define a mapping of node type check functions to issue check functions
-    #issueCheckMap: [
-        (node: NodeProperties) => boolean,
-        (node: any) => Issue[],
-    ][] = [
-        [isActionNodeProperties, actionIssueCheck],
-        [isCurrentStateNodeProperties, currentStateIssueCheck],
-        [isDeviceNodeProperties, deviceIssueCheck],
-        [isEventsCalendarNodeProperties, eventsCalendarIssueCheck],
-        [isEventsStateNodeProperties, eventsStateIssueCheck],
-        [isGetHistoryNodeProperties, getHistoryIssueCheck],
-        [isPollStateNodeProperties, pollStateIssueCheck],
-        [isTagNodeProperties, tagIssueCheck],
-        [isTimeNodeProperties, timeIssueCheck],
-        [isTriggerStateProperties, triggerStateIssueCheck],
-        [isWaitUntilNodeProperties, waitUntilIssueCheck],
-        [isZoneNodeProperties, zoneIssueCheck],
-    ] as const;
-
     // Check for issues on a node
-    #checkForIssues(node: BaseNodeProperties): Issue[] {
-        let issues: Issue[] = [];
-
-        for (const [checkFn, issueFn] of this.#issueCheckMap) {
-            if (checkFn(node)) {
-                issues = issueFn(node);
-                break;
-            }
-        }
+    #checkForIssues(node: BaseNodeProperties) {
+        const check = nodeChecks[node.type as NodeType];
+        const issues: Issue[] = check ? getCheckIssues(node, check(node)) : [];
         const outdated = this.#outdatedLockedIssue(node);
-        if (outdated) issues = [...issues, outdated];
+        if (outdated) issues.push(outdated);
 
         if (issues.length) {
             this.#listenForIssueEvents(node, issues);
@@ -411,8 +367,6 @@ class IssueService {
         } else {
             this.#removeIssue(node.id);
         }
-
-        return issues;
     }
 
     // Listen for events to check if the issue is fixed on the Home Assistant side
@@ -423,52 +377,13 @@ class IssueService {
         }
 
         for (const issue of issues) {
-            switch (issue.type) {
-                case IssueType.StateId: {
-                    // listen for state changes to check if the issue is fixed
-                    const eventName = `ha_events:state_changed:${issue.identity}`;
-                    const onEvent = (event?: HassStateChangedEvent) => {
-                        if (event?.entity_id === issue.identity) {
-                            const foundIssues = this.#checkForIssues(node);
-                            // if the issue is still present, keep listening
-                            if (!includesIssue(foundIssues, issue)) {
-                                issue.unsubscribe?.();
-                            }
-                        }
-                    };
-                    this.#addListener(ha, issue, eventName, onEvent);
-                    break;
-                }
-                case IssueType.AreaId:
-                case IssueType.DeviceId:
-                case IssueType.EntityId:
-                case IssueType.FloorId:
-                case IssueType.LabelId:
-                    this.#listenForRegistryEvent(ha, issue, node);
-                    break;
-            }
+            if (!issue.recheck) continue;
+            const { event, isRelevant } = issue.recheck;
+            // The check replaces or removes these issues and their listeners
+            this.#addListener(ha, issue, event, (data) => {
+                if (!isRelevant || isRelevant(data)) this.#checkForIssues(node);
+            });
         }
-    }
-
-    // Listen for registry events to check if the issue is fixed on the Home Assistant side
-    #listenForRegistryEvent(
-        ha: HomeAssistant,
-        issue: Issue,
-        node: BaseNodeProperties,
-    ) {
-        const event =
-            IssueTypeToRegistryEventMap[
-                issue.type as keyof typeof IssueTypeToRegistryEventMap
-            ];
-        // listen for registry changes to check if the issue is fixed
-        const onEvent = () => {
-            const foundIssues = this.#checkForIssues(node);
-            // if the issue is still present, keep listening
-            if (!includesIssue(foundIssues, issue)) {
-                issue.unsubscribe?.();
-            }
-        };
-        this.#addListener(ha, issue, event, onEvent);
     }
 
     #setIssue(nodeId: string, issues: Issue[]) {

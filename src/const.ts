@@ -27,6 +27,7 @@ export const STATE_RUNNING = 4;
 export const SERVER_ADD = '_ADD_';
 export const PRINT_TO_DEBUG_TOPIC = 'home-assistant-print-to-debug';
 export const TAGS_ALL = '__ALL_TAGS__';
+export const TAGS_ENTITY_PREFIX = 'tag.';
 
 export enum DeviceCapabilityType {
     Boolean = 'boolean',
