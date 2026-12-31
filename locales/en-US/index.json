@@ -724,10 +724,11 @@
         "no_issues": "No issues found"
       },
       "issues": {
-        "show_hidden": "Show Hidden",
+        "show_hidden": "Show hidden",
         "open_editor": "Open Editor",
         "hide_issue": "Hide",
         "show_issue": "Show",
+        "global": "Global",
         "find_node": "Find in Workspace"
       }
     }

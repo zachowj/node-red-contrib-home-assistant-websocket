@@ -19,6 +19,8 @@ declare const RED: EditorRED;
 
 const ICONS_URL = 'icons/node-red-contrib-home-assistant-websocket/';
 const FONT_AWESOME = 'font-awesome/';
+/** The heading of the config nodes: no flow has an empty id */
+const GLOBAL_FLOW_ID = '';
 
 function getConfigs(type: NodeType): ConfigListItem[] {
     const configs: ConfigListItem[] = [];
@@ -47,19 +49,64 @@ function getIcon(icon: unknown): IssueListItem['icon'] {
     return character ? { character } : undefined;
 }
 
-function toListItem({ nodeId, issues, notices }: Issue): IssueListItem {
+function toListItem(
+    { nodeId, issues, notices }: Issue,
+    flows: Flow[],
+): IssueListItem {
     // None when the node is deleted and that isn't deployed yet
     const node = RED.nodes.node(nodeId) as any;
+    const flowId = node?._def.category === 'config' ? GLOBAL_FLOW_ID : node?.z;
     return {
         id: nodeId,
         name: node ? RED.utils.getNodeLabel(node, nodeId) : nodeId,
         issues,
         notices,
+        flow: flows.find(({ id }) => id === flowId),
         missing: !node,
         locked: isLocked(node),
         color: node?._def.color,
         icon: getIcon(node?._def.icon),
     };
+}
+
+type Flow = NonNullable<IssueListItem['flow']>;
+
+/**
+ * The headings of the issue list, in its order: the flows as their tabs are,
+ * the subflows by name, then the config nodes.
+ */
+function getFlows(): Flow[] {
+    // Typed as objects, but they are ids
+    const order = RED.nodes.getWorkspaceOrder() as unknown as string[];
+    const tabs = order.map((id) => ({
+        id,
+        name: (RED.nodes.workspace(id) as any).label,
+    }));
+    const subflows: Flow[] = [];
+    RED.nodes.eachSubflow(({ id, name }: any) => {
+        subflows.push({ id, name });
+        return true;
+    });
+
+    return [
+        ...tabs,
+        ...subflows.sort((a, b) => a.name.localeCompare(b.name)),
+        {
+            id: GLOBAL_FLOW_ID,
+            name: i18n('home-assistant.sidebar.issues.global'),
+        },
+    ];
+}
+
+/** The nodes with issues, those of a flow together. A gone node has none. */
+function getIssueItems(): IssueListItem[] {
+    const flows = getFlows();
+    const position = ({ flow }: IssueListItem) =>
+        flows.findIndex(({ id }) => id === flow?.id);
+
+    return getIssues()
+        .map((issue) => toListItem(issue, flows))
+        .sort((a, b) => position(a) - position(b));
 }
 
 /** Shows `message` as text: `RED.notify` takes a string as HTML. */
@@ -159,13 +206,20 @@ function getLabels(): SidebarPanelLabels {
     };
 }
 
-// What changes the lists: a node's name, whether it exists, a config's users
+// What changes the lists: a node's name and flow, whether it exists, a config's
+// users, a flow's name and place
 const WORKSPACE_EVENTS = [
     'nodes:add',
     'nodes:remove',
     'nodes:change',
     'workspace:clear',
     'flows:change',
+    'flows:add',
+    'flows:remove',
+    'flows:reorder',
+    'subflows:add',
+    'subflows:remove',
+    'subflows:change',
 ];
 
 /** The sidebar's content, which follows the workspace. */
@@ -204,7 +258,7 @@ export function createPanel(): HaSidebarPanel {
         panel.devices = getConfigs(NodeType.DeviceConfig);
     };
     const refreshIssues = () => {
-        panel.issues = getIssues().map(toListItem);
+        panel.issues = getIssueItems();
     };
     let refreshTimer: number | undefined;
     const refresh = () => {

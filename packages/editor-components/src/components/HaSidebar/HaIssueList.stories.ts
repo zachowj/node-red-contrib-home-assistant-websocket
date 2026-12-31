@@ -17,8 +17,8 @@ interface Args {
 }
 
 const names = (canvasElement: HTMLElement) =>
-    shadowAll(host(canvasElement, 'ha-ws-issue-list'), '.name').map(
-        (el) => el.textContent,
+    shadowAll(host(canvasElement, 'ha-ws-issue-list'), '.name').map((el) =>
+        el.textContent?.trim(),
     );
 
 const meta: Meta<Args> = {
@@ -46,7 +46,7 @@ export const Default: Story = {
     args: { items: [ISSUES[0]] },
     play: async ({ canvasElement, userEvent, args }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
-        const [edit, find, hide] = shadowAll(el, 'button');
+        const [find, edit, hide] = shadowAll(el, 'button');
         await userEvent.click(edit);
         await expect(args.onEdit).toHaveBeenLastCalledWith({ id: 'action' });
         await userEvent.click(find);
@@ -60,10 +60,30 @@ export const Default: Story = {
     },
 };
 
+/** Two flows and a config node, under their headings */
+export const Grouped: Story = {
+    args: {
+        items: [
+            { ...ISSUES[0], flow: { id: 'f1', name: 'Lights' } },
+            { ...ISSUES[1], flow: { id: 'f2', name: 'Doors' } },
+            { ...NOTICE, flow: { id: '', name: 'Global' } },
+        ],
+    },
+    play: async ({ canvasElement }) => {
+        const el = host(canvasElement, 'ha-ws-issue-list');
+        await expect(
+            shadowAll(el, 'h3').map((heading) => heading.textContent),
+        ).toEqual(['Lights', 'Global']);
+        await expect(shadow(el, 'input')).not.toBeChecked();
+    },
+};
+
 export const AllIssuesHidden: Story = {
     args: { items: ISSUES },
     play: async ({ canvasElement, userEvent, args }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
+        await userEvent.click(shadow(el, 'input'));
+        await waitFor(() => expect(names(canvasElement)).toHaveLength(2));
         await userEvent.click(shadow(el, 'li.hidden .group button'));
         await expect(args.onToggle).toHaveBeenLastCalledWith({
             id: 'tag',
@@ -75,8 +95,6 @@ export const AllIssuesHidden: Story = {
         await waitFor(() =>
             expect(names(canvasElement)).toEqual(['Turn on the lamp']),
         );
-        await userEvent.click(shadow(el, 'input'));
-        await waitFor(() => expect(names(canvasElement)).toHaveLength(2));
     },
 };
 
@@ -84,7 +102,7 @@ export const MissingNode: Story = {
     args: { items: ISSUES.map((item) => ({ ...item, missing: true })) },
     play: async ({ canvasElement, userEvent, args }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
-        const [edit, find, hide] = shadowAll(el, 'button');
+        const [find, edit, hide] = shadowAll(el, 'button');
         await expect(edit).toBeDisabled();
         await expect(find).toBeDisabled();
         await userEvent.click(hide);

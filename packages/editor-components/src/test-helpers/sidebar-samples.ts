@@ -12,7 +12,7 @@ export const LABELS: SidebarPanelLabels = {
     searchUsers: 'Find uses',
     issueList: {
         empty: 'No issues found',
-        showHidden: 'Show Hidden',
+        showHidden: 'Show hidden',
         edit: 'Open Editor',
         find: 'Find in Workspace',
         hide: 'Hide',
