@@ -330,10 +330,13 @@ export class Storage {
         return true;
     }
 
-    public async saveIssues(ids: string[]): Promise<void> {
+    /** `hiddenTypes` takes the place of the node ids an older release hid. */
+    public async saveIssues(
+        hiddenTypes: Record<string, string[]>,
+    ): Promise<void> {
         await this.whenReady();
         await this.#backend!.update((data) => {
-            data.issues.hidden = [...ids];
+            data.issues = { hidden: [], hiddenTypes };
         });
     }
 
@@ -353,6 +356,10 @@ export class Storage {
 
     public getIssues(): string[] {
         return this.#backend?.getIssues() ?? [];
+    }
+
+    public getHiddenTypes(): Record<string, string[]> {
+        return this.#backend?.getHiddenTypes() ?? {};
     }
 }
 

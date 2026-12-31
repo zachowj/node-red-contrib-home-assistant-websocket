@@ -12,17 +12,21 @@ import {
 import issueService, {
     IssueUpdate,
 } from '../../../../../src/common/services/IssueService';
+import { IssueType } from '../../../../../src/common/services/IssueService/const';
 import { setRED } from '../../../../../src/globals';
 import { homeAssistantConnections } from '../../../../../src/homeAssistant';
 
-const storage = vi.hoisted(() => ({ hidden: [] as string[] }));
+const storage = vi.hoisted(() => ({
+    hiddenTypes: {} as Record<string, string[]>,
+}));
 
 vi.mock('../../../../../src/common/services/StorageService', () => ({
     default: {
-        getIssues: () => storage.hidden,
+        getIssues: () => [],
+        getHiddenTypes: () => structuredClone(storage.hiddenTypes),
         getNotices: () => ({ dismissed: {}, inputs: {} }),
-        saveIssues: (ids: string[]) => {
-            storage.hidden = ids;
+        saveIssues: (types: Record<string, string[]>) => {
+            storage.hiddenTypes = types;
             return Promise.resolve();
         },
         whenReady: () => Promise.resolve(),
@@ -96,7 +100,7 @@ describe('IssueService hidden issues', () => {
 
     it('stays hidden when the issue resolves and comes back', async () => {
         deploy();
-        await issueService.toggleIssueHiddenStatus('act1');
+        await issueService.setIssueHidden('act1', IssueType.DeviceId, true);
 
         deviceExists = true;
         eventBus.emit('devices_updated', []);
@@ -110,11 +114,20 @@ describe('IssueService hidden issues', () => {
     });
 
     it('forgets deleted nodes when flows start', async () => {
-        await issueService.toggleIssueHiddenStatus('deleted-node');
-        expect(storage.hidden).toEqual(['act1', 'deleted-node']);
+        await issueService.setIssueHidden(
+            'deleted-node',
+            IssueType.TagId,
+            true,
+        );
+        expect(Object.keys(storage.hiddenTypes)).toEqual([
+            'act1',
+            'deleted-node',
+        ]);
 
         deploy();
 
-        await vi.waitFor(() => expect(storage.hidden).toEqual(['act1']));
+        await vi.waitFor(() =>
+            expect(storage.hiddenTypes).toEqual({ act1: ['deviceId'] }),
+        );
     });
 });

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
 import { IdSelectorType } from '../../../../src/common/const';
-import { IssueType } from '../../../../src/common/services/IssueService';
+import { IssueType } from '../../../../src/common/services/IssueService/const';
 import { TransformType } from '../../../../src/common/TransformState';
 import {
     ComparatorType,

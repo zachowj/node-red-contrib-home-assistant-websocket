@@ -82,9 +82,9 @@ function failureText(
 ): string {
     switch (error.status) {
         case 500:
-            return hide
-                ? issueText('failed_to_hide', { issue_id: nodeId })
-                : issueText('failed_to_show', { node_id: nodeId });
+            return issueText(hide ? 'failed_to_hide' : 'failed_to_show_issue', {
+                node_id: nodeId,
+            });
         case 0:
             return issueText('no_response');
         default:
@@ -96,25 +96,29 @@ function failureText(
 }
 
 /**
- * Hides a node, or shows it again. The server then sends the list of issues,
- * and only that changes the panel.
+ * Hides a node's issues of a type, or shows them again. The server then sends
+ * the list of issues, and only that changes the panel.
  */
-async function toggleHidden(nodeId: string, hide: boolean) {
+async function setHidden(nodeId: string, type: string, hide: boolean) {
     try {
-        await adminPost('homeassistant/issues/hidden', { issue: nodeId });
+        await adminPost('homeassistant/issues/hidden', {
+            node: nodeId,
+            type,
+            hidden: hide,
+        });
     } catch (error) {
         notify(failureText(error as AdminRequestError, nodeId, hide), {
             type: 'error',
         });
         return;
     }
-    const message = hide
-        ? issueText('issue_hidden', { issue_id: nodeId })
-        : issueText('issues_shown', { node_id: nodeId });
+    const message = issueText(hide ? 'issue_hidden' : 'issue_shown', {
+        node_id: nodeId,
+    });
     notify(message, { type: 'success', id: `issue${nodeId}`, timeout: 2000 });
 }
 
-/** Like `toggleHidden`, the panel changes once the server sends the list. */
+/** Like `setHidden`, the panel changes once the server sends the list. */
 async function dismissNotice(nodeId: string, notice: string) {
     try {
         await adminPost('homeassistant/issues/notices/dismiss', {
@@ -189,8 +193,9 @@ export function createPanel(): HaSidebarPanel {
     onId<{ id: string; notice: string }>('issue-dismiss', ({ id, notice }) =>
         dismissNotice(id, notice),
     );
-    onId<{ id: string; hide: boolean }>('issue-toggle', ({ id, hide }) =>
-        toggleHidden(id, hide),
+    onId<{ id: string; type: string; hide: boolean }>(
+        'issue-toggle',
+        ({ id, type, hide }) => setHidden(id, type, hide),
     );
 
     const refreshConfigs = () => {

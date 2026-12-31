@@ -3,6 +3,7 @@ import debug from 'debug';
 import { NextFunction, Request, Response } from 'express';
 
 import issueService from './common/services/IssueService';
+import { IssueType } from './common/services/IssueService/const';
 import storageService from './common/services/StorageService';
 import { NO_VERSION, NodeType } from './const';
 import { RED } from './globals';
@@ -307,9 +308,20 @@ async function postHandleHiddenIssue(
     req: CustomRequest,
     res: Response,
 ): Promise<void> {
-    const issue = req.body.issue;
+    const { node, type, hidden } = req.body;
+    if (
+        typeof node !== 'string' ||
+        !node ||
+        !Object.values(IssueType).includes(type) ||
+        typeof hidden !== 'boolean'
+    ) {
+        res.status(400).json({
+            error: RED._('home-assistant.route_error.invalid_hidden_issue'),
+        });
+        return;
+    }
     try {
-        await issueService.toggleIssueHiddenStatus(issue);
+        await issueService.setIssueHidden(node, type, hidden);
         res.json({});
     } catch (error) {
         RED.log.error(error as Error);

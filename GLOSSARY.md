@@ -72,9 +72,9 @@ _Avoid_: entity selector (that is Home Assistant's form field), entity filter, t
 A problem found in a node's config, such as an entity that Home Assistant doesn't have. A node can have several.
 _Avoid_: warning, error
 
-**Hidden node**:
-A node whose issues, current and future, are left out of the issue count until it is shown again. Hiding applies to the node, not to one of its issues, and not to its upgrade notices.
-_Avoid_: hidden issue, ignored issue
+**Hidden issue**:
+A node's issues of one type, current and future, that are left out of the issue count until they are shown again. Hiding applies to a node and an issue type, not to one issue, and not to the node's upgrade notices.
+_Avoid_: hidden node, ignored issue
 
 **Upgrade notice**:
 A per-node entry saying that a release changed something the node relies on: it may behave differently after its flow upgrade, or it has received an old message input. The user can dismiss it on its own, apart from the node's issues.

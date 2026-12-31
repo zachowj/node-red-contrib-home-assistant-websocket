@@ -34,7 +34,13 @@ export interface NoticeData {
 
 export interface StorageData {
     nodes: { [key: string]: NodeData };
-    issues: { hidden: string[] };
+    issues: {
+        // Node ids hidden as a whole by an older release. It stays a list of
+        // strings, so that such a release can still load this data.
+        hidden: string[];
+        // Hidden issue types by node id
+        hiddenTypes?: Record<string, string[]>;
+    };
     notices?: NoticeData;
 }
 

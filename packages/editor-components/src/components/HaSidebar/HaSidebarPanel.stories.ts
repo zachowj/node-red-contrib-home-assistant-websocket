@@ -86,7 +86,7 @@ export const Empty: Story = {
     play: openAll,
 };
 
-export const HiddenNode: Story = {
+export const AllIssuesHidden: Story = {
     args: { ...Default.args, issues: ISSUES },
     play: openAll,
 };

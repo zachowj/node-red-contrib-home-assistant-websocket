@@ -1,5 +1,6 @@
-import { Issue, IssueType } from '../../common/services/IssueService';
+import type { Issue } from '../../common/services/IssueService';
 import { getInvalidIds } from '../../common/services/IssueService/check';
+import { IssueType } from '../../common/services/IssueService/const';
 import { NodeType } from '../../const';
 import { RED } from '../../globals';
 import { NodeProperties } from '../../types/nodes';
