@@ -29,7 +29,7 @@ On this node a value to compare with can also be a property of the input message
 <!-- @include: @snippets/node/conditions.md -->
 
 ::: tip Upgrading from If State
-Existing **If State** checks and the **State Type** are converted to conditions when a flow is upgraded. **For** is kept. Some checks behave differently:
+Existing **If State** checks and the **State Type** are converted to conditions when a flow is upgraded. **For** is kept, unless the If State operator was not `is`, `is not`, `in` or `not in`: those never used it, so it is cleared. Some checks behave differently:
 
 - With the Home Assistant State Boolean **value type**, `is` was always false and `is not` always passed. They now work as `is true` and `is false`.
 - With that value type and a Home Assistant State Boolean or `boolean` state type, `in` never matched and `not in` always passed. They now test the converted state, so with the Home Assistant State Boolean state type, `on` passes `in` and fails `not in`.
