@@ -11,7 +11,6 @@ import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     inputs,
     inputSchema,
@@ -22,6 +21,7 @@ import SentenceInputController from '../../../../src/nodes/sentence/SentenceInpu
 import SentenceIntegration from '../../../../src/nodes/sentence/SentenceIntegration';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { sendInput } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -38,7 +38,7 @@ function setup(config: Partial<SentenceNodeProperties> = {}) {
         debug: vi.fn(),
     }) as unknown as SentenceNode;
 
-    const websocket = mock<WebsocketAPI>({ isConnected: true });
+    const websocket = fakeWebsocket({ isConnected: true });
     websocket.send.mockResolvedValue(undefined as never);
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,

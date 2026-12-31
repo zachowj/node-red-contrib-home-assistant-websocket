@@ -13,9 +13,7 @@ import { EntityType } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI, {
-    ClientState,
-} from '../../../../src/homeAssistant/Websocket';
+import { ClientState } from '../../../../src/homeAssistant/Websocket';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
 import {
     inputs,
@@ -26,11 +24,11 @@ import {
 import UpdateConfigController from '../../../../src/nodes/update-config/UpdateConfigController';
 import { NodeDone, NodeMessage, NodeSend } from '../../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
-const websocket = mock<WebsocketAPI>();
-websocket.integrationFeatures = [];
+const websocket = fakeWebsocket();
 const homeAssistant = new HomeAssistant({
     websocketAPI: websocket,
     httpAPI: mock<HttpAPI>(),

@@ -5,13 +5,14 @@ import { mock, MockProxy } from 'vitest-mock-extended';
 import HomeAssistant from '../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../src/homeAssistant/Http';
 import WebsocketAPI from '../../../src/homeAssistant/Websocket';
+import { fakeWebsocket } from '../../helpers/fakeWebsocket';
 
 describe('HomeAssistant entity refs', function () {
     let homeAssistant: HomeAssistant;
     let websocket: MockProxy<WebsocketAPI>;
 
     beforeEach(function () {
-        websocket = mock<WebsocketAPI>();
+        websocket = fakeWebsocket();
         homeAssistant = new HomeAssistant({
             websocketAPI: websocket,
             httpAPI: mock<HttpAPI>(),
@@ -81,7 +82,7 @@ describe('HomeAssistant entity refs', function () {
 
 describe('HomeAssistant integration features', function () {
     it("are the websocket's", function () {
-        const websocket = mock<WebsocketAPI>();
+        const websocket = fakeWebsocket();
         websocket.integrationFeatures = ['values'];
         const homeAssistant = new HomeAssistant({
             websocketAPI: websocket,

@@ -84,6 +84,7 @@ export interface Container {
     /** Its web server, published on a random localhost port. */
     url: string;
     isRunning: () => Promise<boolean>;
+    restart: () => Promise<unknown>;
     logs: () => Promise<string>;
 }
 
@@ -91,11 +92,18 @@ export interface Container {
  * Creates a Home Assistant container of its own with `configuration`, runs
  * `use` against it and removes it, also when `use` fails or the check is
  * interrupted.
+ *
+ * `port` fixes the localhost port, which otherwise changes on a restart.
+ * `copy` puts host files into the container before it starts.
  */
 export async function withContainer<T>(
     image: string,
     configuration: string,
     use: (container: Container) => Promise<T>,
+    {
+        port,
+        copy = [],
+    }: { port?: number; copy?: { from: string; to: string }[] } = {},
 ): Promise<T> {
     const name = `ha-check-${randomBytes(4).toString('hex')}`;
     const remove = () => docker(['rm', '--force', '--volumes', name]);
@@ -122,7 +130,7 @@ export async function withContainer<T>(
             '--name',
             name,
             '--publish',
-            '127.0.0.1::8123',
+            `127.0.0.1:${port ?? ''}:8123`,
             // no name resolves, so a made-up account reaches nobody
             '--dns',
             '127.0.0.1',
@@ -136,6 +144,9 @@ export async function withContainer<T>(
         await created;
         // copied, not mounted, so no root-owned files are left on the host
         await docker(['cp', file, `${name}:/config/configuration.yaml`]);
+        for (const { from, to } of copy) {
+            await docker(['cp', from, `${name}:${to}`]);
+        }
         await docker(['start', name]);
         const address = await docker(['port', name, '8123/tcp']);
         return await use({
@@ -147,6 +158,7 @@ export async function withContainer<T>(
                     '{{.State.Running}}',
                     name,
                 ])) === 'true',
+            restart: () => docker(['restart', name]),
             logs: () => docker(['logs', '--tail', '40', name]),
         });
     } finally {

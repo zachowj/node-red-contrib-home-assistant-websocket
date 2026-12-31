@@ -16,8 +16,8 @@ import { EntityType } from '../../../../src/const';
 import { setRED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 import { translateKey } from '../../../helpers/translate';
 
 const REJECTED = { code: 'invalid_format', message: 'Not a number' };
@@ -46,8 +46,7 @@ function createSetup(
         haConfig: [],
     } as unknown as EntityConfigNode['config'];
     entityConfigNode.context.mockReturnValue(mock());
-    const websocket = mock<WebsocketAPI>();
-    websocket.integrationFeatures = [];
+    const websocket = fakeWebsocket();
     websocket.integrationVersion = '5.1.0';
     const homeAssistant = new HomeAssistant({
         websocketAPI: websocket,

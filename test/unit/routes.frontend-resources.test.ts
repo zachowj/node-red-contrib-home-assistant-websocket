@@ -14,6 +14,7 @@ import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../src/homeAssistant/Http';
 import WebsocketAPI, { ClientEvent } from '../../src/homeAssistant/Websocket';
 import { createRoutes } from '../../src/routes';
+import { fakeWebsocket } from '../helpers/fakeWebsocket';
 
 type Message = { type: string; [key: string]: unknown };
 
@@ -55,7 +56,7 @@ describe('frontend resource routes', () => {
         connected = true;
         componentLoaded = undefined;
         respond = () => ({ resources: {} });
-        websocket = mock<WebsocketAPI>();
+        websocket = fakeWebsocket();
         Object.defineProperty(websocket, 'isConnected', {
             get: () => connected,
         });

@@ -1,7 +1,7 @@
 import ConfigError from '../../common/errors/ConfigError';
 import BidirectionalIntegration, {
     IntegrationMessage,
-} from '../../common/integration/BidrectionalIntegration';
+} from '../../common/integration/BidirectionalIntegration';
 import { MessageType } from '../../common/integration/Integration';
 import { DeviceCapabilityType } from '../../const';
 import {

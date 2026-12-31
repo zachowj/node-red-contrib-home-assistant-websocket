@@ -14,6 +14,7 @@
     "bench:states": "vitest bench --run --reporter=verbose test/performance/states.bench.ts",
     "build": "node build.mjs build",
     "check:ha": "node scripts/check-ha.mjs",
+    "check:wire": "node scripts/check-wire.mjs",
     "coverage:patch": "node scripts/coverage-patch.mjs",
     "dev": "node build.mjs start",
     "docs:dev": "vuepress dev docs",
@@ -35,7 +36,7 @@
     "test:watch": "vitest",
     "tray-shot": "bash scripts/tray-shot.sh",
     "ui-shot": "bash scripts/ui-shot.sh",
-    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha && tsc -p scripts/profile-states"
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.editor.json && tsc -p packages/editor-components && tsc -p packages/migrations && tsc -p scripts/check-ha && tsc -p scripts/check-wire && tsc -p scripts/profile-states"
   },
   "repository": {
     "type": "git",

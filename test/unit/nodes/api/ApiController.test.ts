@@ -13,7 +13,6 @@ import { TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     ApiNode,
     ApiNodeProperties,
@@ -25,6 +24,7 @@ import { ApiMethod, ApiProtocol } from '../../../../src/nodes/api/const';
 import { NodeMessage } from '../../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { sendInput } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -58,7 +58,7 @@ function setup(config: Partial<ApiNodeProperties> = {}) {
         debug: vi.fn(),
     }) as unknown as ApiNode;
 
-    const websocket = mock<WebsocketAPI>({ isConnected: true });
+    const websocket = fakeWebsocket({ isConnected: true });
     websocket.send.mockResolvedValue({ ok: true } as never);
     const http = mock<HttpAPI>();
     for (const method of Object.values(ApiMethod)) {

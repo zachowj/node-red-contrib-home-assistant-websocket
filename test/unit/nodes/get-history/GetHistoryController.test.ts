@@ -19,7 +19,6 @@ import Status from '../../../../src/common/status/Status';
 import { RED } from '../../../../src/globals';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import {
     GetHistoryNode,
     GetHistoryNodeProperties,
@@ -34,6 +33,7 @@ import GetHistoryController from '../../../../src/nodes/get-history/GetHistoryCo
 import { NodeMessage } from '../../../../src/types/nodes';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
 import { sendInput } from '../../../helpers/controllerTestUtils';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -79,7 +79,7 @@ function setup(config: Config = {}) {
         debug: vi.fn(),
     }) as unknown as GetHistoryNode;
 
-    const websocket = mock<WebsocketAPI>({ isConnected: true });
+    const websocket = fakeWebsocket({ isConnected: true });
     websocket.getStates.mockReturnValue({
         [ENTITY_ID]: {},
         'sensor.outside_temperature': {},

@@ -13,9 +13,9 @@ import { NO_VERSION } from '../../../../src/const';
 import { HaEvent } from '../../../../src/homeAssistant';
 import HomeAssistant from '../../../../src/homeAssistant/HomeAssistant';
 import HttpAPI from '../../../../src/homeAssistant/Http';
-import WebsocketAPI from '../../../../src/homeAssistant/Websocket';
 import { EntityConfigNode } from '../../../../src/nodes/entity-config';
 import { setupControllerTestHarnessGlobals } from '../../../helpers/controllerTestHarness';
+import { fakeWebsocket } from '../../../helpers/fakeWebsocket';
 
 setupControllerTestHarnessGlobals();
 
@@ -36,8 +36,7 @@ function createIntegration(
     entityConfigNode.config = {
         server: 'server_1',
     } as EntityConfigNode['config'];
-    const websocket = mock<WebsocketAPI>();
-    websocket.integrationFeatures = [];
+    const websocket = fakeWebsocket();
     websocket.integrationVersion = integrationVersion;
     websocket.waitForIntegration.mockImplementation(
         async () => websocket.integrationVersion !== NO_VERSION,
