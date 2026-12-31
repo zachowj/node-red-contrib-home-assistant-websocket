@@ -12,7 +12,7 @@ The entity id of the entity to poll for.
 
 - Type: `number`
 
-The amount of time between checking/sending updates.
+The amount of time between checking/sending updates. It's at least one second: a shorter interval logs a warning and polls once a second.
 
 ### Conditions
 

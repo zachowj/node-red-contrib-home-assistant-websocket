@@ -8,12 +8,12 @@ The Get Entities node retrieves entities based on specific search criteria, with
 
 All specified criteria must be met for an entity to be considered valid.
 
-Rules that test the entity's state or another property of its state object compare values the way [conditions](/node/current-state.md#conditions) do, so a rule and a condition with the same operator and value give the same result. This includes rules sent in `msg.payload.rules`. `in group` and JSONata rules, and the device, area, floor and label rules, work as before.
+Rules that test the entity's state or another property of its state object compare values the way [conditions](/node/current-state.md#conditions) do, so a rule and a condition with the same operator and value give the same result. This includes rules sent in `msg.payload.rules`. `in group` and JSONata rules, and the device, area and floor rules, work as before. For label rules, see the note below.
 
 An area, floor, or area-label rule uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
 
 ::: tip Upgrading from 0.x
-Some state rules behave differently:
+Some rules behave differently:
 
 - The greater than and less than operators only compare numbers. Text always fails.
   - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata rule instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
