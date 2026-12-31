@@ -715,11 +715,7 @@
         "failed_fetch": "Falha ao buscar os dados",
         "fetching_data": "Buscando dados..."
       },
-      "configs": {
-        "search_users": "Localizar usos"
-      },
       "stacks": {
-        "information": "Informações",
         "issues": "Problemas",
         "no_issues": "Nenhum problema encontrado"
       },

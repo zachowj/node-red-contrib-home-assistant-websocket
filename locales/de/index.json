@@ -715,11 +715,7 @@
         "failed_fetch": "Daten konnten nicht abgerufen werden",
         "fetching_data": "Daten werden abgerufen..."
       },
-      "configs": {
-        "search_users": "Verwendungen suchen"
-      },
       "stacks": {
-        "information": "Information",
         "issues": "Probleme",
         "no_issues": "Keine Probleme gefunden"
       },

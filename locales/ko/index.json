@@ -715,11 +715,7 @@
         "failed_fetch": "데이터를 가져오지 못했습니다",
         "fetching_data": "데이터 가져오는 중..."
       },
-      "configs": {
-        "search_users": "사용 위치 찾기"
-      },
       "stacks": {
-        "information": "정보",
         "issues": "문제",
         "no_issues": "발견된 문제 없음"
       },

@@ -715,11 +715,7 @@
         "failed_fetch": "Не удалось получить данные",
         "fetching_data": "Получение данных..."
       },
-      "configs": {
-        "search_users": "Найти использования"
-      },
       "stacks": {
-        "information": "Информация",
         "issues": "Проблемы",
         "no_issues": "Проблем не найдено"
       },

@@ -715,11 +715,7 @@
         "failed_fetch": "Nepodarilo sa načítať údaje",
         "fetching_data": "Načítavanie údajov..."
       },
-      "configs": {
-        "search_users": "Nájsť použitia"
-      },
       "stacks": {
-        "information": "Informácie",
         "issues": "Problémy",
         "no_issues": "Žiadne problémy nenájdené"
       },

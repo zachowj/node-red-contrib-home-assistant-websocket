@@ -715,11 +715,7 @@
         "failed_fetch": "データの取得に失敗しました",
         "fetching_data": "データを取得中..."
       },
-      "configs": {
-        "search_users": "使用箇所を検索"
-      },
       "stacks": {
-        "information": "情報",
         "issues": "問題",
         "no_issues": "問題は見つかりません"
       },
