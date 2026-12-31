@@ -24,6 +24,7 @@ import {
     getEntityTargets,
     setEntityTargets,
 } from '../../editor/entity-targets-row';
+import { setupEventsStateCopy } from '../../editor/events-state-copy';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
 import { bindPortMap } from '../../editor/node-red/fields';
@@ -177,6 +178,22 @@ const TriggerStateEditor: EditorNodeDef<TriggerStateEditorNodeProperties> = {
         outputs.value = this.customOutputs.map((row) => ({ ...row }));
         bindPortMap(outputs);
         setEntityTargets('entity-list', this.entities);
+
+        // What the form says now, saved or not
+        const value = (id: string) => element<HTMLInputElement>(id).value;
+        const checked = (id: string) => element<HTMLInputElement>(id).checked;
+        setupEventsStateCopy('trigger-state-copy', () => ({
+            name: value('node-input-name'),
+            server: value('node-input-server'),
+            exposeAsEntityConfig: value('node-input-exposeAsEntityConfig'),
+            entities: getEntityTargets('entity-list'),
+            constraints: savedConstraints(conditions.value),
+            customOutputs: outputs.value,
+            outputInitially: checked('node-input-outputInitially'),
+            stateType: value('node-input-stateType'),
+            enableInput: checked('node-input-enableInput'),
+            debugEnabled: checked('node-input-debugEnabled'),
+        }));
     },
     oneditsave: function () {
         element<HTMLInputElement>('node-input-inputs').value = inputCount(

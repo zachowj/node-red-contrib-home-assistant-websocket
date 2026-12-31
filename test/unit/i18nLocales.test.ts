@@ -91,7 +91,7 @@ const BUILT_AT_RUN_TIME = [
     /^editor-components\.deviceForm\.failedToFetch/,
     /^editor-components\.entityConfigForm\./,
     /^home-assistant\.conditions\.state_option\./,
-    /^trigger-state\.issue\./,
+    /^trigger-state\.(issue|copy)\./,
 ];
 
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

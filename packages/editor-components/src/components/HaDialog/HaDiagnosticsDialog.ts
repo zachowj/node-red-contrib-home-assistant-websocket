@@ -1,14 +1,15 @@
 import '../HaAlert/HaAlert.js';
 import './HaDialog.js';
 
-import { css, html, LitElement, nothing } from 'lit';
+import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { property, query } from 'lit/decorators.js';
 
 import { defineElement } from '../../utils/define-element.js';
 
 /**
- * The dialog with the environment data for a bug report. Set `text` again once
- * the data is there. Copying is up to the owner: set `error` if it fails.
+ * A dialog with text to copy, such as the environment data for a bug report or
+ * a node to import, with `notes` listed above it. Set `text` again once it is
+ * there. Copying is up to the owner: set `error` if it fails.
  *
  * Tag: `<ha-ws-diagnostics-dialog>`
  *
@@ -23,6 +24,12 @@ export class HaDiagnosticsDialog extends LitElement {
 
         ha-ws-dialog {
             --dialog-width: 452px;
+        }
+
+        ul {
+            margin: 0 0 10px;
+            padding-left: 20px;
+            color: var(--nrwc-text-color, #555);
         }
 
         textarea {
@@ -52,6 +59,8 @@ export class HaDiagnosticsDialog extends LitElement {
 
     @property() error = '';
 
+    @property({ attribute: false }) notes: string[] = [];
+
     @property({ attribute: 'copy-label' }) copyLabel = '';
 
     @property({ attribute: 'close-label' }) closeLabel = '';
@@ -59,6 +68,11 @@ export class HaDiagnosticsDialog extends LitElement {
     @property({ type: Boolean, reflect: true }) open = false;
 
     @query('textarea') private readonly _textarea!: HTMLTextAreaElement;
+
+    override updated(changed: PropertyValues<this>): void {
+        // or a long text is shown from its end, where setting it leaves the caret
+        if (changed.has('text')) this._textarea.setSelectionRange(0, 0);
+    }
 
     private _onAction(e: CustomEvent<{ action: string }>): void {
         e.stopPropagation();
@@ -91,6 +105,13 @@ export class HaDiagnosticsDialog extends LitElement {
                     ? html`<ha-ws-alert role="alert"
                           >${this.error}</ha-ws-alert
                       >`
+                    : nothing
+            }
+            ${
+                this.notes.length
+                    ? html`<ul>
+                          ${this.notes.map((note) => html`<li>${note}</li>`)}
+                      </ul>`
                     : nothing
             }
             <textarea

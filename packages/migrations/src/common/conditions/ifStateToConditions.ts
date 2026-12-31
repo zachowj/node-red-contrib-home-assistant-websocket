@@ -6,7 +6,7 @@ import type {
     Operator,
 } from './types';
 
-const casts: Record<string, Comparison['cast']> = {
+export const casts: Record<string, Comparison['cast']> = {
     num: 'number',
     bool: 'boolean',
     habool: 'ha_boolean',
@@ -25,6 +25,9 @@ const operators: Record<string, Operator> = {
     '<': 'lt',
     '<=': 'lte',
 };
+
+/** The comparators that pass when the value isn't the one given. */
+export const negatedComparators = ['is_not', 'does_not_include'];
 
 /** A comparison stored in the old format, on a property of the entity. */
 export interface OldComparison {
@@ -57,7 +60,7 @@ export function comparisonToCondition({
 
     // The Home Assistant boolean type has no value of its own
     if (valueType === 'habool') {
-        const negated = ['is_not', 'does_not_include'].includes(operator);
+        const negated = negatedComparators.includes(operator);
         return leaf(negated ? 'is_false' : 'is_true', []);
     }
 

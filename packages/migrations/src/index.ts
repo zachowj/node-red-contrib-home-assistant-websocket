@@ -6,4 +6,5 @@ export * from './migrate';
 export * from './nodes/get-entities';
 export * from './nodes/trigger-state';
 export { repointScope } from './repoint';
+export * from './triggerStateCopy';
 export * from './upgradeFlow';

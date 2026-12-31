@@ -42,6 +42,7 @@ describe('ha-ws-diagnostics-dialog', () => {
         el.text = 'Version: 1';
         await el.updateComplete;
         expect(textarea.value).toBe('Version: 1');
+        expect(textarea.selectionStart).toBe(0);
     });
 
     it('gives the text as it stands to copy, and stays open', async () => {
@@ -63,6 +64,20 @@ describe('ha-ws-diagnostics-dialog', () => {
         expect(alert()!.textContent!.trim()).toBe('Unable to copy');
         expect(alert()!.getAttribute('role')).toBe('alert');
         expect(el.shadowRoot!.querySelector('textarea')).not.toBeNull();
+    });
+
+    it('lists its notes', async () => {
+        const { el } = await mount();
+        expect(el.shadowRoot!.querySelector('ul')).toBeNull();
+
+        el.notes = ['Wires are not copied.', 'Debug is <gone>.'];
+        await el.updateComplete;
+
+        expect(
+            [...el.shadowRoot!.querySelectorAll('li')].map(
+                (li) => li.textContent,
+            ),
+        ).toEqual(el.notes);
     });
 
     it.each([

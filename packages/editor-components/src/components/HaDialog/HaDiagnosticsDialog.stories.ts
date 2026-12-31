@@ -14,6 +14,7 @@ import type { HaDiagnosticsDialog } from './HaDiagnosticsDialog.js';
 
 interface Args {
     error?: string;
+    notes?: string[];
     text: string;
     onCopy: (detail: { text: string }) => void;
 }
@@ -40,6 +41,7 @@ const meta: Meta<Args> = {
             copy-label="Copy to clipboard"
             close-label="Close"
             .error=${args.error ?? ''}
+            .notes=${args.notes ?? []}
             .text=${args.text}
             @copy-text=${(e: CustomEvent) => args.onCopy(e.detail)}
         ></ha-ws-diagnostics-dialog>
@@ -78,5 +80,20 @@ export const CopyFailed: Story = {
         );
         await el.updateComplete;
         await expect(shadow(el, 'ha-ws-alert')).toHaveTextContent(args.error!);
+    },
+};
+
+export const Notes: Story = {
+    args: {
+        notes: ['Wires are not copied.', 'Custom outputs are not copied.'],
+    },
+    play: async ({ canvasElement, args }) => {
+        host<HTMLButtonElement>(canvasElement, 'button').click();
+        const el = host<HaDiagnosticsDialog>(
+            canvasElement,
+            'ha-ws-diagnostics-dialog',
+        );
+        await el.updateComplete;
+        await expect(shadowAll(el, 'li')).toHaveLength(args.notes!.length);
     },
 };
