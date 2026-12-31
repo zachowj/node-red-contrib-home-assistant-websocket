@@ -145,7 +145,7 @@ export class HaIssueList extends LitElement {
 
             .group {
                 display: flex;
-                align-items: flex-end;
+                align-items: flex-start;
                 gap: 5px;
                 margin: 1px 5px 0;
                 padding: 0 5px;
@@ -166,7 +166,7 @@ export class HaIssueList extends LitElement {
             }
 
             .group button {
-                margin-bottom: 3px;
+                margin-top: 3px;
             }
 
             .icon {

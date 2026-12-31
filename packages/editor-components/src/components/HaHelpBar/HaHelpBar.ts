@@ -103,7 +103,7 @@ export class HaHelpBar extends LitElement {
                                     })
                                   : t('helpBar.improveTranslation')
                           }`,
-                          nothing,
+                          undefined,
                           'translate',
                       )
                     : nothing
