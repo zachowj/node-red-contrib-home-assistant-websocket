@@ -12,16 +12,22 @@ import { dialogButtonStyles } from '../HaDialog/dialog-button-styles.js';
 const BREAKING_CHANGES_URL =
     'https://zachowj.github.io/node-red-contrib-home-assistant-websocket/help/breaking-changes.html';
 
+/** One of a node's issues */
+export interface NodeIssue {
+    type: string;
+    message: string;
+    /** Whether the user hid it */
+    hidden: boolean;
+}
+
 /** A node with issues or upgrade notices */
 export interface IssueListItem {
     /** The node's id */
     id: string;
     name: string;
-    messages: readonly string[];
+    issues: readonly NodeIssue[];
     /** Upgrade notices, each dismissed on its own */
     notices?: readonly { id: string; message: string }[];
-    /** Whether the user hid this node's issues */
-    hidden: boolean;
     /** Whether the node is gone, so it can't be edited or found */
     missing: boolean;
     /** Whether the node's flow is locked, so it can't be edited */
@@ -30,6 +36,18 @@ export interface IssueListItem {
     /** The node's icon: an image, or a character of the page's Font Awesome */
     icon?: { url: string } | { character: string };
 }
+
+/** Whether all the node's issues are hidden. A node without any isn't. */
+const isHidden = ({ issues }: IssueListItem) =>
+    issues.length > 0 && issues.every(({ hidden }) => hidden);
+
+/** The issues, with those of a type next to each other */
+const byType = (issues: readonly NodeIssue[]) => {
+    const types = [...new Set(issues.map(({ type }) => type))];
+    return types.flatMap((type) =>
+        issues.filter((issue) => issue.type === type),
+    );
+};
 
 /** The texts of an `HaIssueList`, already translated. */
 export interface IssueListLabels {
@@ -45,9 +63,11 @@ export interface IssueListLabels {
 }
 
 /**
- * Nodes with their issues and upgrade notices, in the order given. A checkbox,
- * ticked at first, shows the hidden issues too. It keeps its state when `items`
- * changes. Hiding covers a node's issues, not its notices. A missing node can
+ * Nodes with their issues and upgrade notices, in the order given. A node's
+ * issues of the same type are listed together, and it is hidden when all its
+ * issues are. A checkbox, ticked at first, shows the hidden nodes too. It keeps
+ * its state when `items` changes. Hiding covers a node's issues, not its
+ * notices. A missing node can
  * only be hidden, shown or have a notice dismissed, and a locked one has no
  * edit button.
  *
@@ -253,7 +273,8 @@ export class HaIssueList extends LitElement {
 
     private _renderItem(item: IssueListItem) {
         const { labels } = this;
-        const { hidden, messages, notices = [] } = item;
+        const { issues, notices = [] } = item;
+        const hidden = isHidden(item);
         const greyed = hidden && !notices.length;
         return html`<li class=${classMap({ hidden: greyed })}>
             <div
@@ -276,7 +297,7 @@ export class HaIssueList extends LitElement {
                 }
                 ${this._button('search', labels?.find, item, 'issue-find')}
                 ${
-                    messages.length
+                    issues.length
                         ? this._button(
                               hidden ? 'eyeSlash' : 'eye',
                               hidden ? labels?.show : labels?.hide,
@@ -291,7 +312,9 @@ export class HaIssueList extends LitElement {
                 ${
                     hidden && !this._showHidden
                         ? nothing
-                        : messages.map((message) => html`<li>${message}</li>`)
+                        : byType(issues).map(
+                              ({ message }) => html`<li>${message}</li>`,
+                          )
                 }
                 ${notices.map((notice) => this._renderNotice(item, notice))}
             </ul>
@@ -302,7 +325,7 @@ export class HaIssueList extends LitElement {
         const items = this._showHidden
             ? this.items
             : this.items.filter(
-                  ({ hidden, notices }) => !hidden || notices?.length,
+                  (item) => !isHidden(item) || item.notices?.length,
               );
         return html`<label>
                 <input

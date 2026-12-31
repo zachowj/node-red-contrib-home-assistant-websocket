@@ -47,15 +47,14 @@ function getIcon(icon: unknown): IssueListItem['icon'] {
     return character ? { character } : undefined;
 }
 
-function toListItem({ nodeId, messages, hide, notices }: Issue): IssueListItem {
+function toListItem({ nodeId, issues, notices }: Issue): IssueListItem {
     // None when the node is deleted and that isn't deployed yet
     const node = RED.nodes.node(nodeId) as any;
     return {
         id: nodeId,
         name: node ? RED.utils.getNodeLabel(node, nodeId) : nodeId,
-        messages,
+        issues,
         notices,
-        hidden: hide,
         missing: !node,
         locked: isLocked(node),
         color: node?._def.color,

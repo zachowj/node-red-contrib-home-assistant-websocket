@@ -43,7 +43,7 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {
-    args: { items: ISSUES.filter(({ hidden }) => !hidden) },
+    args: { items: [ISSUES[0]] },
     play: async ({ canvasElement, userEvent, args }) => {
         const el = host(canvasElement, 'ha-ws-issue-list');
         const [edit, find, hide] = shadowAll(el, 'button');

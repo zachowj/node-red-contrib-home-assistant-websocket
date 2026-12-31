@@ -8,6 +8,7 @@ import {
     loadEditor,
     publishIssues,
     recordComms,
+    type SeedIssue,
     test,
     watchErrors,
 } from './helpers/editor';
@@ -296,15 +297,32 @@ test.describe('open sidebar lists', () => {
 });
 
 test.describe('sidebar issues', () => {
+    const nodeIssue = (type: string, message: string, hidden = false) => ({
+        type,
+        message,
+        hidden,
+    });
+    /** The published list once every node is hidden, or shown */
+    const setHidden = (issues: SeedIssue[], hidden: boolean) =>
+        issues.map((node) => ({
+            ...node,
+            issues: node.issues.map((issue) => ({ ...issue, hidden })),
+        }));
     const ISSUES = [
         {
             nodeId: 'action-default',
-            messages: ['Entity light.gone', 'Area attic'],
-            hide: false,
+            issues: [
+                nodeIssue('entityId', 'Entity light.gone'),
+                nodeIssue('areaId', 'Area attic'),
+                nodeIssue('entityId', 'Entity light.lost'),
+            ],
         },
         // Below the fold of another flow
-        { nodeId: 'events-state-tree', messages: ['Label x'], hide: false },
-        { nodeId: 'tag-lists', messages: ['Tag old'], hide: true },
+        {
+            nodeId: 'events-state-tree',
+            issues: [nodeIssue('labelId', 'Label x')],
+        },
+        { nodeId: 'tag-lists', issues: [nodeIssue('tagId', 'Tag old', true)] },
     ];
 
     async function openIssues(page: Page) {
@@ -320,6 +338,7 @@ test.describe('sidebar issues', () => {
         const { issue, section } = await openIssues(editor);
         await expect(issue('default').getByRole('listitem')).toHaveText([
             'Entity light.gone',
+            'Entity light.lost',
             'Area attic',
         ]);
         await expect(issue('condition tree').getByRole('listitem')).toHaveText([
@@ -334,7 +353,7 @@ test.describe('sidebar issues', () => {
     test('are listed by id when their node is gone', async ({ editor }) => {
         const { issue } = await openIssues(editor);
         await publishIssues(editor, [
-            { nodeId: 'gone', messages: ['Tag old'], hide: false },
+            { nodeId: 'gone', issues: [nodeIssue('tagId', 'Tag old')] },
             ...ISSUES,
         ]);
         await expect(issue('gone').getByRole('listitem')).toHaveText([
@@ -425,10 +444,7 @@ test.describe('sidebar issues', () => {
         ).toBeVisible();
 
         // The server then sends the list again. The checkbox keeps its state
-        await publishIssues(
-            editor,
-            ISSUES.map((issue) => ({ ...issue, hide: true })),
-        );
+        await publishIssues(editor, setHidden(ISSUES, true));
         await expect(issue('default')).toBeHidden();
         await showHidden.check();
         await expect(issue('default')).toBeVisible();
@@ -454,10 +470,7 @@ test.describe('sidebar issues', () => {
         ).toBeVisible();
         // Until the server sends the list, it is what it was
         await expect(hide).toHaveAccessibleName('Show: tag-lists');
-        await publishIssues(
-            editor,
-            ISSUES.map((issue) => ({ ...issue, hide: false })),
-        );
+        await publishIssues(editor, setHidden(ISSUES, false));
         await expect(hide).toHaveAccessibleName('Hide: tag-lists');
     });
 
@@ -528,10 +541,7 @@ test.describe('sidebar issues', () => {
         await issueCount.click();
         await expect(listed).toBeVisible();
 
-        await publishIssues(
-            editor,
-            ISSUES.map((issue) => ({ ...issue, hide: true })),
-        );
+        await publishIssues(editor, setHidden(ISSUES, true));
         await expect(issueCount).toBeHidden();
         await publishIssues(editor, ISSUES.slice(0, 1));
         await expect(issueCount).toHaveText(/^\s*1\s*$/);
@@ -946,8 +956,13 @@ test.describe('a locked flow', () => {
         await publishIssues(page, [
             {
                 nodeId: 'old-action',
-                messages: ['Outdated node on a locked flow.'],
-                hide: false,
+                issues: [
+                    {
+                        type: 'outdatedLocked',
+                        message: 'Outdated node on a locked flow.',
+                        hidden: false,
+                    },
+                ],
             },
         ]);
         await openSidebar(page);

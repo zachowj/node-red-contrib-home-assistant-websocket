@@ -104,7 +104,9 @@ describe('IssueService hidden issues', () => {
 
         deviceExists = false;
         deploy();
-        expect(updates).toMatchObject([{ nodeId: 'act1', hide: true }]);
+        expect(updates).toMatchObject([
+            { nodeId: 'act1', issues: [{ hidden: true }] },
+        ]);
     });
 
     it('forgets deleted nodes when flows start', async () => {

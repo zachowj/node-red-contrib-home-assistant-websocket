@@ -102,8 +102,7 @@ export interface Issue {
 
 export interface IssueUpdate {
     nodeId: string;
-    messages: string[];
-    hide: boolean;
+    issues: { type: IssueType; message: string; hidden: boolean }[];
     /** Upgrade notices, which are dismissed one by one. */
     notices: { id: string; message: string }[];
 }
@@ -528,10 +527,13 @@ class IssueService {
         const nodeIds = new Set([...this.#issues.keys(), ...notices.keys()]);
         const issues = Array.from(nodeIds, (nodeId) => ({
             nodeId,
-            messages: (this.#issues.get(nodeId) ?? []).map(
-                (issue) => issue.message,
+            issues: (this.#issues.get(nodeId) ?? []).map(
+                ({ type, message }) => ({
+                    type,
+                    message,
+                    hidden: this.#hiddenIssues.has(nodeId),
+                }),
             ),
-            hide: this.#hiddenIssues.has(nodeId),
             notices: (notices.get(nodeId) ?? []).map((id) => ({
                 id,
                 message: RED._(`home-assistant.service.upgrade_notice.${id}`),
