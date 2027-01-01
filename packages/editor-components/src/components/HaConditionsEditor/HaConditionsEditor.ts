@@ -192,6 +192,9 @@ export class HaConditionsEditor extends LitElement {
         /* ===== Base Styles ===== */
         :host {
             display: block;
+            /* A tight label over each field, as in HaTargetList's rows */
+            --nrwc-stacked-label-line-height: 14px;
+            --nrwc-stacked-label-gap: 2px;
             font-family: var(
                 --nrwc-font-family,
                 'Helvetica Neue',
@@ -366,7 +369,7 @@ export class HaConditionsEditor extends LitElement {
         .condition-field {
             display: flex;
             flex-direction: column;
-            gap: 4px; /* as under a stacked form row's label */
+            gap: var(--nrwc-stacked-label-gap);
             flex: 1 1 180px;
             min-width: 0;
             overflow: hidden;
@@ -399,6 +402,7 @@ export class HaConditionsEditor extends LitElement {
             font-size: 11px;
             color: var(--nrwc-text-color-placeholder, #666);
             font-weight: 500;
+            line-height: var(--nrwc-stacked-label-line-height);
         }
 
         .condition-field select {
@@ -422,10 +426,15 @@ export class HaConditionsEditor extends LitElement {
         .values-container {
             display: flex;
             flex-direction: column;
-            gap: 4px; /* as under a stacked form row's label */
+            gap: 4px;
             flex: 1 1 180px;
             min-width: 0;
             overflow: hidden;
+        }
+
+        /* Only the label is pulled in; the values keep their space */
+        .values-container > label {
+            margin-bottom: calc(var(--nrwc-stacked-label-gap) - 4px);
         }
 
         .value-row {
