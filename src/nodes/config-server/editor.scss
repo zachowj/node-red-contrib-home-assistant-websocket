@@ -1,3 +1,19 @@
 .home-assistant:has(> #ha-server-settings) {
     margin: 0 !important;
 }
+
+// the combobox has no border of its own; match the text fields around it
+#node-config-input-host {
+    box-sizing: border-box;
+    height: 34px;
+    border: 1px solid var(--red-ui-form-input-border-color, #ccc);
+    border-radius: 4px;
+    background: var(--red-ui-form-input-background, #fff);
+
+    &:focus-within {
+        border-color: var(
+            --red-ui-form-input-focus-color,
+            rgba(85, 150, 230, 0.8)
+        );
+    }
+}
