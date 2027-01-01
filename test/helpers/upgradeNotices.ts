@@ -39,6 +39,14 @@ export function itListsConditionDifferences(type: NodeType, version: number) {
     it.each([
         ['is true', condition('is_true', '', 'str', { values: [] })],
         ['is false', condition('is_false', '', 'str', { values: [] })],
+        [
+            'is a msg value, on the entity ID',
+            condition('is', 'x', 'msg', { property: 'entity_id' }),
+        ],
+        [
+            'in a looked up value, on the entity ID',
+            condition('in', 'x', 'flow', { property: 'entity_id' }),
+        ],
         ['a number cast', condition('is', '1', 'num', { cast: 'number' })],
         [
             'a boolean cast',
@@ -52,6 +60,13 @@ export function itListsConditionDifferences(type: NodeType, version: number) {
         ['is an entity value', condition('is', 'attributes.x', 'entity')],
         ['not in a looked up value', condition('not_in', 'x', 'global')],
         ['an empty regex', condition('regex', '')],
+        [
+            'starts with on the entity ID with a number cast',
+            condition('starts_with', 'a', 'str', {
+                property: 'entity_id',
+                cast: 'number',
+            }),
+        ],
         [
             'starts with on an attribute',
             condition('starts_with', 'a', 'str', {
@@ -73,9 +88,22 @@ export function itListsConditionDifferences(type: NodeType, version: number) {
     it.each([
         ['is text', condition('is', 'on')],
         ['is not text', condition('is_not', 'on')],
+        ...['flow', 'global', 'jsonata', 'entity', 'prevEntity'].flatMap(
+            (valueType) =>
+                ['is', 'is_not'].map((operator): [string, object] => [
+                    `${operator} a ${valueType} value, on the entity ID`,
+                    condition(operator, 'x', valueType, {
+                        property: 'entity_id',
+                    }),
+                ]),
+        ),
         ['greater than a number', condition('gt', '1', 'num')],
         ['in typed text', condition('in', 'on')],
         ['starts with on the state', condition('starts_with', 'a')],
+        [
+            'starts with on the entity ID',
+            condition('starts_with', 'a', 'str', { property: 'entity_id' }),
+        ],
         ['a regex', condition('regex', '^a')],
         [
             'a disabled condition',

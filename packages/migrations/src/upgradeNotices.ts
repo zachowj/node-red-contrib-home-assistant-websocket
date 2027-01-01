@@ -55,9 +55,10 @@ function comparesDifferently(
     if (cast === 'number' || cast === 'boolean') return true;
 
     const types = values.map(({ valueType }) => valueType);
+    // Other properties may be missing, or hold something else than text
+    const alwaysText = property === 'state' || property === 'entity_id';
     // A missing property fails now, also a negated test
-    const canBeMissing =
-        missingFails && property !== 'state' && property !== 'entity_id';
+    const canBeMissing = missingFails && !alwaysText;
     // Values that can be of another type than the text they were compared with
     const unknownTypes = [...lookedUp, 'entity', 'prevEntity'];
 
@@ -75,7 +76,14 @@ function comparesDifferently(
         case 'is_not':
             return (
                 (operator === 'is_not' && canBeMissing) ||
-                types.some((type) => unknownTypes.includes(type))
+                // No number equals an entity ID, as a state can. A missing
+                // parent of a msg property was an error before
+                types.some((type) =>
+                    (property === 'entity_id'
+                        ? ['msg']
+                        : unknownTypes
+                    ).includes(type),
+                )
             );
         case 'in':
         case 'not_in':
@@ -87,7 +95,8 @@ function comparesDifferently(
                 )
             );
         case 'starts_with':
-            return property !== 'state';
+            // Anything but text failed before
+            return !alwaysText;
         case 'regex':
             return values[0]?.value === '';
         default:
