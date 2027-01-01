@@ -89,6 +89,17 @@ describe('Upgrade notices', () => {
         ['an empty regex', rule('is', '', { valueType: 're' })],
         ['in a list of numbers', rule('includes', '1', { valueType: 'num' })],
         [
+            'starts with on an attribute',
+            rule('starts_with', 'a', { property: 'attributes.x' }),
+        ],
+        [
+            'an affected rule beside an unaffected one',
+            [
+                rule('starts_with', 'light.', { property: 'entity_id' }),
+                rule('gt', 'b'),
+            ],
+        ],
+        [
             'a label rule with is not',
             rule('is_not', 'a', { condition: 'label_registry' }),
         ],
@@ -96,12 +107,16 @@ describe('Upgrade notices', () => {
             'a label rule with does not include',
             rule('does_not_include', 'a', { condition: 'label_registry' }),
         ],
-    ])('lists %s', (_, row) => {
-        expect(noticesOf(node(row))).toEqual(['state-rules']);
+    ])('lists %s', (_, rows) => {
+        expect(noticesOf(node(...[rows].flat()))).toEqual(['state-rules']);
     });
 
     it.each([
         ['a text rule', rule('is', 'on')],
+        [
+            'starts with on the entity ID',
+            rule('starts_with', 'light.', { property: 'entity_id' }),
+        ],
         [
             'is not on a missing attribute, which failed before too',
             rule('is_not', 'a', { property: 'attributes.x' }),
