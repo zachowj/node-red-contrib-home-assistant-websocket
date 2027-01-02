@@ -47,12 +47,15 @@ These have their own operators, and compare in their own way:
 The rules of earlier versions are converted to conditions when a flow is upgraded, and find the same entities. Compared with 0.x, some of them behave differently:
 
 - The greater than and less than operators only compare numbers. Text always fails.
-  - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata condition instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
+  - A saved rule that compared `last_changed` or `last_updated` as text is converted to a JSONata condition that still does. In `msg.payload.rules` or a new condition, use JSONata, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
+- `timeSinceChangedMs` is no longer added to the entities, so an output entity doesn't have it. A saved rule that compared it is converted to a JSONata condition; one in `msg.payload.rules` finds nothing.
 - `contains` and `does not contain` rules on a text, such as a label's `name`, used to find nothing. They now search the text.
 - `in` rules on `aliases` used to find nothing, as did `does not include` rules. Both now test the aliases.
 - `contains` and `does not contain` rules on `aliases` become `in` and `not in`, which split their value on commas.
 - `is` and `is not` with a `msg`, `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
 - A label rule with `is not` or `does not include` now matches only when none of the entity's labels, its device's or its area's match, so it also finds entities without labels. Before, one other label was enough.
+- A device or floor rule with `is not` also finds a `null` value, such as the `name_by_user` of a device that was never renamed, and a floor `level` of `0`. Before, neither matched any rule.
+- A floor `level` typed as text now matches the number.
 - `starts with` on a property that isn't text, such as a number attribute, compares it as text instead of reporting an error.
 - `in` with a value that isn't set finds nothing, and `not in` finds every entity that has the property, instead of reporting an error.
 - An empty regex matches nothing instead of everything.

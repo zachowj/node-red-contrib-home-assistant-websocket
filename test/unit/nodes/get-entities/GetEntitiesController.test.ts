@@ -166,7 +166,6 @@ describe('GetEntitiesController', function () {
             list: 'on,off',
             items: ['on', 'off'],
             count: 4,
-            cutoff: '2000-01-01T00:00:00+00:00',
         };
 
         it.each([
@@ -187,7 +186,6 @@ describe('GetEntitiesController', function () {
                 '200',
                 T.Number,
             ),
-            rule(P.State, 'last_changed', C.IsGreaterThan, 'cutoff', T.Message),
             rule(P.State, 'state', C.Includes, 'on, off'),
             rule(P.State, 'state', C.DoesNotInclude, 'on, off'),
             rule(P.State, 'state', C.Includes, 'list', T.Message),
@@ -210,20 +208,47 @@ describe('GetEntitiesController', function () {
             },
         );
 
-        it('compares order only for numbers, so a date always fails', async function () {
+        it('compares a date as text, as 0.x did', async function () {
+            const after = (value: string, valueType = T.String) =>
+                rule(
+                    P.State,
+                    'last_changed',
+                    C.IsGreaterThan,
+                    value,
+                    valueType,
+                );
+            const all = await find();
+
+            expect(await find(after('2000-01-01'))).toEqual(all);
+            expect(await find(after('9999-01-01'))).toEqual([]);
             expect(
                 await findWith(
-                    message,
-                    rule(
-                        P.State,
-                        'last_changed',
-                        C.IsGreaterThan,
-                        'cutoff',
-                        T.Message,
-                    ),
+                    { payload: '2000-01-01' },
+                    after('payload', T.Message),
                 ),
-            ).toEqual([]);
+            ).toEqual(all);
         });
+
+        it.each([
+            ['a number', { payload: 5 }],
+            ['nothing', {}],
+        ])(
+            'finds nothing comparing a date with %s from the message',
+            async function (_, message) {
+                expect(
+                    await findWith(
+                        message,
+                        rule(
+                            P.State,
+                            'last_changed',
+                            C.IsLessThan,
+                            'payload',
+                            T.Message,
+                        ),
+                    ),
+                ).toEqual([]);
+            },
+        );
 
         it('compares a msg number as a number', async function () {
             expect(
@@ -278,6 +303,14 @@ describe('GetEntitiesController', function () {
                     },
                 }),
             ).toEqual(['sensor.fridge']);
+        });
+
+        it('only compares order for numbers in msg.payload.rules', async function () {
+            const rules = [
+                rule(P.State, 'last_changed', C.IsGreaterThan, '2000-01-01'),
+            ];
+
+            expect(await findWith({ payload: { rules } })).toEqual([]);
         });
     });
 
@@ -740,6 +773,57 @@ describe('GetEntitiesController', function () {
             async function (value) {
                 expect(
                     await find(level(C.IsGreaterThanOrEqual, value)),
+                ).toEqual([]);
+            },
+        );
+    });
+
+    // Every seeded state was last changed just now
+    describe('timeSinceChangedMs rules', function () {
+        const elapsed = (
+            logic: ComparatorType,
+            value: string,
+            valueType = T.Number,
+        ) => rule(P.State, 'timeSinceChangedMs', logic, value, valueType);
+
+        it.each([
+            [C.IsLessThan, '60000', T.Number],
+            [C.IsLessThanOrEqual, '60000', T.String],
+            [C.IsNot, '-1', T.Number],
+        ])('%s %s passes', async function (logic, value, valueType) {
+            expect(await find(elapsed(logic, value, valueType))).toEqual(
+                await find(),
+            );
+        });
+
+        it.each([
+            [C.IsGreaterThan, '60000'],
+            [C.IsGreaterThanOrEqual, '60000'],
+            [C.Is, '-1'],
+        ])('%s %s fails', async function (logic, value) {
+            expect(await find(elapsed(logic, value))).toEqual([]);
+        });
+
+        it.each([60000, '60000'])(
+            'reads %j from the message',
+            async function (payload) {
+                expect(
+                    await findWith(
+                        { payload },
+                        elapsed(C.IsLessThan, 'payload', T.Message),
+                    ),
+                ).toEqual(await find());
+            },
+        );
+
+        it.each([{}, { payload: 'soon' }])(
+            'finds nothing with %j as the message',
+            async function (message) {
+                expect(
+                    await findWith(
+                        message,
+                        elapsed(C.IsLessThan, 'payload', T.Message),
+                    ),
                 ).toEqual([]);
             },
         );

@@ -7,7 +7,7 @@ import {
     comparisonToCondition,
     type OldComparison,
 } from './common/conditions/ifStateToConditions';
-import { isRegistryCondition } from './common/conditions/registry';
+import { isNullable, isRegistryCondition } from './common/conditions/registry';
 import type { ConditionGroup, Operator } from './common/conditions/types';
 
 export type UpgradeNotice =
@@ -160,6 +160,33 @@ export function stateRulesDiffer(rules: any[] | undefined): boolean {
                 },
                 false,
             ),
+    );
+}
+
+/**
+ * A `timeSinceChangedMs` rule that couldn't be kept as it was: the property
+ * is no longer added to the states.
+ */
+export function elapsedRulesDiffer(rules: any[] | undefined): boolean {
+    return (rules ?? []).some(
+        (rule) =>
+            (rule.condition === undefined ||
+                rule.condition === 'state_object') &&
+            rule.property === 'timeSinceChangedMs' &&
+            rule.logic !== 'jsonata',
+    );
+}
+
+/** "is not" now also finds a `null` value, and a level of 0. */
+export function nullRulesDiffer(root: ConditionGroup): boolean {
+    return enabledLeaves(root).some(
+        (leaf) =>
+            leaf.condition !== 'jsonata' &&
+            isRegistryCondition(leaf) &&
+            // Labels have a notice of their own
+            leaf.condition !== 'label' &&
+            leaf.operator === 'is_not' &&
+            isNullable(leaf.condition, leaf.property),
     );
 }
 

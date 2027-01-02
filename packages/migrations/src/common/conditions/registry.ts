@@ -52,7 +52,7 @@ const orderOperators = (to: RegistryOperator): Replacements => ({
 });
 
 /** Whether Home Assistant can send `null` for a property. */
-const isNullable = (type: RegistryType, property: string): boolean =>
+export const isNullable = (type: RegistryType, property: string): boolean =>
     !['id', 'area_id', 'floor_id', 'label_id', 'aliases'].includes(property) &&
     // A device's name can be null, the other registries' can't
     (property !== 'name' || type === 'device');

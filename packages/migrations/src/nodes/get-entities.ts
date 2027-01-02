@@ -1,3 +1,4 @@
+import { keepOldRuleResults } from '../common/conditions/keepOldRuleResults';
 import {
     isRegistryCondition,
     listOperators,
@@ -7,7 +8,9 @@ import type { Condition, ConditionGroup } from '../common/conditions/types';
 import { PropertySelectorType } from '../common/const';
 import {
     addNotices,
+    elapsedRulesDiffer,
     labelRulesDiffer,
+    nullRulesDiffer,
     stateRulesDiffer,
 } from '../upgradeNotices';
 
@@ -75,13 +78,19 @@ export default [
     {
         // Upgrade notices
         version: 2,
-        up: (schema: any) =>
-            addNotices(
+        up: (schema: any) => {
+            // What the next version converts
+            const rules: Rule[] = (schema.rules ?? []).map(keepOldRuleResults);
+
+            return addNotices(
                 { ...schema, version: 2 },
-                (stateRulesDiffer(schema.rules) ||
-                    labelRulesDiffer(schema.rules)) &&
+                (stateRulesDiffer(rules) ||
+                    elapsedRulesDiffer(rules) ||
+                    nullRulesDiffer(rulesToConditions(rules)) ||
+                    labelRulesDiffer(rules)) &&
                     'state-rules',
-            ),
+            );
+        },
     },
     {
         // The rules become a condition tree that finds the same entities
@@ -89,7 +98,9 @@ export default [
         up: (schema: any) => ({
             ...schema,
             version: 3,
-            conditions: askListsWithIn(rulesToConditions(schema.rules ?? [])),
+            conditions: askListsWithIn(
+                rulesToConditions((schema.rules ?? []).map(keepOldRuleResults)),
+            ),
             rules: undefined,
         }),
     },
