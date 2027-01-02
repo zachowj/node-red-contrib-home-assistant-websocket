@@ -15,6 +15,7 @@ import currentStateIssueCheck from '../../../nodes/current-state/issue-check';
 import deviceIssueCheck from '../../../nodes/device/issue-check';
 import eventsCalendarIssueCheck from '../../../nodes/events-calendar/issue-check';
 import eventsStateIssueCheck from '../../../nodes/events-state/issue-check';
+import getEntitiesIssueCheck from '../../../nodes/get-entities/issue-check';
 import getHistoryIssueCheck from '../../../nodes/get-history/issue-check';
 import pollStateIssueCheck from '../../../nodes/poll-state/issue-check';
 import tagIssueCheck from '../../../nodes/tag/issue-check';
@@ -88,6 +89,7 @@ const nodeChecks: Partial<Record<NodeType, (config: any) => NodeCheck>> = {
     [NodeType.Device]: deviceIssueCheck,
     [NodeType.EventsCalendar]: eventsCalendarIssueCheck,
     [NodeType.EventsState]: eventsStateIssueCheck,
+    [NodeType.GetEntities]: getEntitiesIssueCheck,
     [NodeType.GetHistory]: getHistoryIssueCheck,
     [NodeType.PollState]: pollStateIssueCheck,
     [NodeType.Tag]: tagIssueCheck,

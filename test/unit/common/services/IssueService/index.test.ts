@@ -390,6 +390,7 @@ describe('IssueService', () => {
             conditionRow('ha-wait-until', {
                 entities: { entity: ['light.a'] },
             }),
+            conditionRow('ha-get-entities', {}),
             entityRow('api-current-state', { entity_id: 'x.y' }),
             entityRow('poll-state', { entityId: 'x.y' }),
             entityRow('ha-time', { entityId: 'x.y' }),

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import currentStateCheck from '../../../src/nodes/current-state/issue-check';
 import eventsStateCheck from '../../../src/nodes/events-state/issue-check';
+import getEntitiesCheck from '../../../src/nodes/get-entities/issue-check';
 import getHistoryCheck from '../../../src/nodes/get-history/issue-check';
 import pollStateCheck from '../../../src/nodes/poll-state/issue-check';
 import waitUntilCheck from '../../../src/nodes/wait-until/issue-check';
@@ -85,6 +86,14 @@ describe('condition entity references', () => {
             });
         },
     );
+
+    it('get entities names those of its enabled conditions', () => {
+        expect(getEntitiesCheck({ conditions } as any)).toEqual({
+            references: [
+                { kind: 'entity', ids: ['light.condition', 'light.nested'] },
+            ],
+        });
+    });
 
     it.each([
         ['current state', currentStateCheck, { entity_id: 'light.node' }],
