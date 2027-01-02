@@ -29,8 +29,8 @@ pnpm bench:states       # state-map benchmarks (test/performance)
 pnpm profile:states [ref...]   # Node-RED CPU spent on state updates, per ref (`.`, `pr/<number>`, any git ref; default origin/main and the working tree); a little over a minute; run it alone, and read a PR's diff first, since its code runs here
 pnpm check:ha           # check the action form's values against a Home Assistant image (Docker): every shipped field, and calls to a throwaway container; --latest, --layer selector|service; takes about 5 minutes; CI runs it weekly with --latest; known differences in scripts/check-ha/exceptions.ts, per-field samples and undeclared required fields in field-samples.ts
 pnpm check:wire         # package and custom integration together on a Home Assistant image (Docker), through a restart; --package <ref|version>, --integration <repo>, --integration-ref <ref>; run it after a wire protocol change, with each side old
-pnpm tray-shot [--seeded] [--dark] [--open <selector>] <node id>...   # build, then save a PNG of each fixture node's edit tray, config nodes included (test-results/tray-shots/)
-pnpm ui-shot [--dark] <script>   # the same for anything else: a script sets up a dialog or the sidebar and calls shot(name, element?); see scripts/ui-shot.sh
+pnpm tray-shot [--ref <git ref>] [--seeded] [--dark] [--open <selector>] <node id>...   # build, then save a PNG of each fixture node's edit tray, config nodes included (test-results/tray-shots/)
+pnpm ui-shot [--ref <git ref>] [--dark] <script>   # the same for anything else: a script sets up a dialog or the sidebar and calls shot(name, element?); see scripts/ui-shot.sh
 pnpm typecheck          # tsc over server, editor, packages and scripts; test files are not covered
 pnpm lint               # typecheck + eslint + prettier --check
 pnpm lint:fix
@@ -42,7 +42,7 @@ Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vites
 
 Before you push a pull request branch, run `pnpm coverage:patch` and cover the lines it reports.
 
-When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. For an editor UI change, attach before and after screenshots (`pnpm tray-shot`) with `--attach './shot.png#alt text'` on `gh pr create` or `gh pr edit`. The title and every commit message must be Conventional Commits, with `!` for a breaking change (not one to an alpha or beta node, ADR 0014): a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
+When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. For an editor UI change, attach before and after screenshots (`pnpm tray-shot`, with `--ref origin/main` for the before) with `--attach './shot.png#alt text'` on `gh pr create` or `gh pr edit`. The title and every commit message must be Conventional Commits, with `!` for a breaking change (not one to an alpha or beta node, ADR 0014): a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
 
 ## Coding standards
 

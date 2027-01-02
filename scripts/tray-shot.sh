@@ -1,20 +1,31 @@
 #!/usr/bin/env bash
 # Saves a PNG of each node's edit tray, from the e2e fixtures, after a fresh build.
 #
-#   pnpm tray-shot [--seeded] [--dark] [--open <selector>] <node id>...
+#   pnpm tray-shot [--ref <git ref>] [--seeded] [--dark] [--open <selector>] <node id>...
 #
 # Node ids are fixture ids (test/e2e/fixtures/*.json). --seeded fills the comms
 # stores from test/e2e/seed.ts first, so pickers and action fields have data,
 # and mocks the device node's triggers and actions. --dark uses Node-RED's dark
 # theme. --open clicks the first match of a selector, such as '#event button',
-# and saves the whole page.
+# and saves the whole page. --ref shoots that ref instead, such as origin/main
+# for a before picture, and adds @<ref> to the file names. It installs and builds
+# the ref in a temporary worktree, so it runs its code, and uses its fixtures.
+# Give it before the other options.
 # Prints the PNG paths (test-results/tray-shots/).
 set -euo pipefail
 
 usage() {
-    sed -n '2,11p' "$0" >&2
+    sed -n '2,14p' "$0" >&2
     exit 2
 }
+
+if [ "${1-}" = --ref ]; then
+    [ $# -gt 2 ] || usage
+    cd "$(dirname "$0")/.."
+    source scripts/shot-ref.sh
+    shot_ref "$2" tray "${@:3}"
+    exit
+fi
 
 seeded=0
 dark=0
