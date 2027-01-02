@@ -69,6 +69,37 @@ describe('sensor availability integration', function () {
         expect(done).toHaveBeenCalledOnce();
     });
 
+    it('omits Available when msg has no parent for its path', async function () {
+        const harness = createControllerHarness({
+            kind: 'sensor',
+            configOverrides: {
+                available: 'payload.available',
+                availableType: TypedInputTypes.Message,
+                state: '21.4',
+                stateType: TypedInputTypes.String,
+                attributes: [
+                    {
+                        property: 'source',
+                        value: 'node',
+                        valueType: TypedInputTypes.String,
+                    },
+                ],
+            },
+        });
+        const { done } = await harness.asyncInput({ topic: 'no-payload' });
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(harness.websocket.send).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                state: '21.4',
+                attributes: { source: 'node' },
+            }),
+        );
+        expect(harness.websocket.send.mock.calls[0][0]).not.toHaveProperty(
+            'available',
+        );
+    });
+
     it.each([
         { id: 'C1-false', value: false, available: false },
         { id: 'C1-false-str', value: 'false', available: false },
