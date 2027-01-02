@@ -394,6 +394,21 @@ describe('get entities rules become conditions', () => {
             }),
         ],
         [
+            'a date with an operator that has no order',
+            rule('is', 'x', { property: 'last_changed' }),
+        ],
+        [
+            'time since changed compared with a word',
+            rule('gt', 'soon', { property: 'timeSinceChangedMs' }),
+        ],
+        [
+            'time since changed compared with JSONata',
+            rule('gt', '1000*60', {
+                property: 'timeSinceChangedMs',
+                valueType: 'jsonata',
+            }),
+        ],
+        [
             'a date compared with a number',
             rule('lt', '5', { property: 'last_changed', valueType: 'num' }),
         ],

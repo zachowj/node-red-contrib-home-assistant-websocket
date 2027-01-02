@@ -169,8 +169,8 @@ export function stateRulesDiffer(rules: any[] | undefined): boolean {
  * A rule that still reads `timeSinceChangedMs`, which is no longer added to
  * the states: one that couldn't be converted, or a JSONata rule.
  */
-export function elapsedRulesDiffer(rules: any[] | undefined): boolean {
-    return (rules ?? []).some(
+export function elapsedRulesDiffer(rules: any[]): boolean {
+    return rules.some(
         (rule) =>
             isStateRule(rule) &&
             (rule.logic === 'jsonata'
