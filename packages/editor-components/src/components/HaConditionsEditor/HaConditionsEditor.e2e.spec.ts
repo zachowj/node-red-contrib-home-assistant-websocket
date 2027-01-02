@@ -6,7 +6,11 @@ import { commands, userEvent } from 'vitest/browser';
 
 import { setHaDataSource } from '../../data/ha-data-source.js';
 import { installFakeHaDataSource } from '../../test-helpers/fake-ha-data-source.js';
-import type { ConditionType } from '../../utils/condition-types.js';
+import {
+    type ConditionType,
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
+} from '../../utils/condition-types.js';
 import type {
     BaseCondition,
     ConditionNode,
@@ -298,6 +302,36 @@ describe('ha-ws-conditions-editor drag', () => {
         expect(changes).toHaveLength(1);
         expect(all(el, '.condition-row')).toHaveLength(3);
         expect(all(el, '.sortable-drag-over')).toHaveLength(0);
+    });
+
+    it('drags get entities conditions with what they hold', async () => {
+        const area: ConditionNode = {
+            condition: 'area',
+            property: 'aliases',
+            operator: 'contains',
+            values: [{ value: 'den', valueType: 'str' }],
+            enabled: false,
+        };
+        const tested: ConditionNode = {
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'entity_id',
+            operator: 'in_group',
+            values: [{ value: 'group.lights', valueType: 'str' }],
+        };
+        const { el, changes } = await mountWatched([]);
+        el.conditionTypes = getEntitiesConditionTypes();
+        el.valueTypes = GET_ENTITIES_VALUE_TYPES;
+        el.setConditions({ condition: 'and', conditions: [area, tested] });
+        await settle(el);
+        await new Promise(requestAnimationFrame);
+
+        await commands.dragSlowly(handle(0), row(1));
+
+        await expect
+            .poll(() => el.getConditions())
+            .toStrictEqual({ condition: 'and', conditions: [tested, area] });
+        expect(changes).toHaveLength(1);
     });
 
     it('moves a condition out of a nested group', async () => {

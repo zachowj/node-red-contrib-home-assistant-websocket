@@ -19,11 +19,12 @@ import Sortable from 'sortablejs';
 
 import {
     CASTS,
+    type ComparisonFieldDef,
+    comparisonOperators,
     type ConditionFieldDef,
     type ConditionType,
     findType,
     isOffered,
-    OPERATORS,
     operatorValueCount,
     resolveConditionTypes,
 } from '../../utils/condition-types.js';
@@ -60,6 +61,8 @@ export type {
 export {
     contextConditionType,
     CURRENT_STATE,
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
     isValidConditions,
 } from '../../utils/condition-types.js';
 
@@ -111,13 +114,16 @@ interface OpenMenu {
  * and the property suggestions. `node-entity-id` is the one entity a node is set
  * to read: the property field of a type with no entity field of its own
  * suggests only its properties, or those of every entity when it is empty or
- * names no known entity, such as a mustache template. A select field with one
- * option has no control, and new conditions store that option. A node editor validates the stored tree with
- * `isValidConditions(root, types)`.
+ * names no known entity, such as a mustache template. A select field holds a
+ * state or a property from a fixed list; with one option it has no control, and
+ * new conditions store that option. A comparison field can have its own
+ * operators and value types, as get entities' types do
+ * (`getEntitiesConditionTypes()` and `GET_ENTITIES_VALUE_TYPES`). A node editor
+ * validates the stored tree with `isValidConditions(root, types)`.
  *
  * The editors share a clipboard. Paste is disabled where the copied condition,
- * or anything in it, uses a condition type, state choice, Context source or
- * value type the instance doesn't offer. A type with no state choice offers the
+ * or anything in it, uses a condition type, state choice, Context source,
+ * operator or value type the instance doesn't offer. A type with no state choice offers the
  * current state only.
  *
  * `getValues()`, `setValues()` and `value` work with jQuery's `.val()`.
@@ -814,7 +820,10 @@ export class HaConditionsEditor extends LitElement {
             case 'typed-property':
                 return { property: '', propertyType: field.types[0] };
             case 'comparison':
-                return { operator: 'is', values: [this._newValue()] };
+                return {
+                    operator: comparisonOperators(field)[0].value,
+                    values: [this._newValue(field)],
+                };
             case 'expression':
                 return { expression: '' };
         }
@@ -908,8 +917,21 @@ export class HaConditionsEditor extends LitElement {
 
     // ===== Value Management =====
 
-    private _newValue(): ConditionValue {
-        const [type = 'str'] = this.valueTypes;
+    /** The comparison field of a condition's type, if it has one. */
+    private _comparisonOf({
+        condition,
+    }: BaseCondition): ComparisonFieldDef | undefined {
+        return findType(this._types, condition)?.fields.find(
+            (field) => field.type === 'comparison',
+        );
+    }
+
+    private _valueTypesOf(field?: ComparisonFieldDef) {
+        return field?.valueTypes ?? this.valueTypes;
+    }
+
+    private _newValue(field?: ComparisonFieldDef): ConditionValue {
+        const [type = 'str'] = this._valueTypesOf(field);
         return {
             value: '',
             valueType: typeof type === 'string' ? type : type.value,
@@ -919,11 +941,12 @@ export class HaConditionsEditor extends LitElement {
     private _padValues(
         values: ConditionValue[],
         length: number,
+        field?: ComparisonFieldDef,
     ): ConditionValue[] {
         const missing = Math.max(0, length - values.length);
         return [
             ...values,
-            ...Array.from({ length: missing }, () => this._newValue()),
+            ...Array.from({ length: missing }, () => this._newValue(field)),
         ];
     }
 
@@ -931,24 +954,29 @@ export class HaConditionsEditor extends LitElement {
      * The values with a row: the stored ones, padded to what the operator
      * needs. An operator that takes none has no rows.
      */
-    private _shownValues({
-        operator = '',
-        values = [],
-    }: BaseCondition): ConditionValue[] {
-        const count = operatorValueCount(operator);
+    private _shownValues(condition: BaseCondition): ConditionValue[] {
+        const { operator = '', values = [] } = condition;
+        const field = this._comparisonOf(condition);
+        const count = operatorValueCount(operator, field);
         if (count === 0) return [];
-        return this._padValues(values, count === 'many' ? 1 : (count ?? 0));
+        return this._padValues(
+            values,
+            count === 'many' ? 1 : (count ?? 0),
+            field,
+        );
     }
 
     /** The values to store when the user picks `operator`. */
     private _valuesFor(
         operator: string,
-        values: ConditionValue[] = [],
+        condition: BaseCondition,
     ): ConditionValue[] {
-        const count = operatorValueCount(operator);
+        const { values = [] } = condition;
+        const field = this._comparisonOf(condition);
+        const count = operatorValueCount(operator, field);
         if (count === undefined) return values;
-        if (count === 'many') return this._padValues(values, 1);
-        return this._padValues(values.slice(0, count), count);
+        if (count === 'many') return this._padValues(values, 1, field);
+        return this._padValues(values.slice(0, count), count, field);
     }
 
     private _freshLeaf(path: ConditionPath): BaseCondition {
@@ -1216,11 +1244,8 @@ export class HaConditionsEditor extends LitElement {
     /** Why what is on the clipboard can't be pasted here, if it can't. */
     private _pasteRestriction(): Partial<MenuItem> | undefined {
         const clipboard = HaConditionsEditor._sharedClipboard;
-        const valueTypes = this.valueTypes.map((type) =>
-            typeof type === 'string' ? type : type.value,
-        );
         return !clipboard ||
-            isOffered(clipboard.condition, this._types, valueTypes)
+            isOffered(clipboard.condition, this._types, this.valueTypes)
             ? undefined
             : { disabledReason: t('menu.pasteUnsupported') };
     }
@@ -1623,7 +1648,7 @@ export class HaConditionsEditor extends LitElement {
                     field.options,
                     (value) =>
                         this._updateCondition(path, { [field.key]: value }),
-                    'choice',
+                    field.key === 'state' ? 'choice' : '',
                 );
             case 'entity':
                 return html`<div class="condition-field entity">
@@ -1693,7 +1718,7 @@ export class HaConditionsEditor extends LitElement {
         current: string,
         options: { value: string; label: string }[],
         onPick: (value: string) => void,
-        width: 'choice' | 'operator' | 'cast',
+        width: 'choice' | 'operator' | 'cast' | '',
     ): TemplateResult {
         const known = options.some((o) => o.value === current);
         const offered = known
@@ -1753,22 +1778,17 @@ export class HaConditionsEditor extends LitElement {
         condition: BaseCondition,
     ): TemplateResult {
         const operator = condition.operator ?? '';
+        const field = this._comparisonOf(condition);
         return html`
             ${this._renderSelect(
                 `${id}-operator`,
                 t('common.operator'),
                 operator,
-                OPERATORS.map((value) => ({
-                    value,
-                    label: t(`common.comparator.${value}`),
-                })),
+                comparisonOperators(field),
                 (value) =>
                     this._updateCondition(path, {
                         operator: value,
-                        values: this._valuesFor(
-                            value,
-                            this._freshLeaf(path).values,
-                        ),
+                        values: this._valuesFor(value, this._freshLeaf(path)),
                     }),
                 'operator',
             )}
@@ -1796,7 +1816,8 @@ export class HaConditionsEditor extends LitElement {
         condition: BaseCondition,
     ): TemplateResult | typeof nothing {
         const values = this._shownValues(condition);
-        const count = operatorValueCount(condition.operator ?? '');
+        const field = this._comparisonOf(condition);
+        const count = operatorValueCount(condition.operator ?? '', field);
         if (values.length === 0 && count !== 'many') return nothing;
 
         const label = t(
@@ -1820,7 +1841,7 @@ export class HaConditionsEditor extends LitElement {
                     html`<div class="value-row">
                         <ha-ws-typed-input
                             .label=${t('common.value')}
-                            .types=${this.valueTypes}
+                            .types=${this._valueTypesOf(field)}
                             .type=${val.valueType}
                             .value=${val.value}
                             @value-changed=${(e: CustomEvent<TypedValue>) =>
@@ -1859,7 +1880,7 @@ export class HaConditionsEditor extends LitElement {
                           type="button"
                           class="btn btn-small"
                           @click=${() =>
-                              change((all) => [...all, this._newValue()])}
+                              change((all) => [...all, this._newValue(field)])}
                       >
                           ${t('conditions.addValue')}
                       </button>`

@@ -40,6 +40,10 @@ export const registryComparators: Record<RegistryOperator, ComparatorType> = {
     is_not_null: ComparatorType.IsNotNull,
 };
 
+/** How many values a registry operator takes. */
+export const registryValueCount = (operator: RegistryOperator): 0 | 1 =>
+    operator === 'is_null' || operator === 'is_not_null' ? 0 : 1;
+
 export function isRegistryCondition(
     condition: LeafCondition,
 ): condition is RegistryCondition {

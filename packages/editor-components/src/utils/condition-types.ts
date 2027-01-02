@@ -3,6 +3,16 @@
  * built-in types, the operators, and the shape check of a stored tree.
  */
 import {
+    conditionValueTypes,
+    registryComparators,
+    registryProperties,
+    type RegistryType,
+    registryValueCount,
+    registryValueTypes,
+} from '@ha-websocket/migrations';
+
+import type { TypedInputType } from '../components/NRTypedInput/NRTypedInput.js';
+import {
     type BaseCondition,
     type ConditionNode,
     isLogicalCondition,
@@ -10,12 +20,12 @@ import {
 import { t } from './translate.js';
 
 /**
- * A fixed choice, stored under `key`. With one option there is no control, only
- * the stored value.
+ * A fixed choice, stored under `key`: a state of the entity, or a property from
+ * a fixed list. With one option there is no control, only the stored value.
  */
 export interface SelectFieldDef {
     type: 'select';
-    key: 'state';
+    key: 'state' | 'property';
     label: string;
     options: { value: string; label: string }[];
     default?: string;
@@ -41,11 +51,23 @@ export interface TypedPropertyFieldDef {
     types: string[];
 }
 
+export interface OperatorOption {
+    value: string;
+    /** Already translated. */
+    label: string;
+    /** How many values it takes; `'many'` is one or more. */
+    values: number | 'many';
+}
+
 /** The `operator`, its `values` and the `cast` of the actual value. */
 export interface ComparisonFieldDef {
     type: 'comparison';
     /** Offers the cast, for a value read from an entity's state. */
     cast?: boolean;
+    /** The type's own operators, in place of the built-in ones. */
+    operators?: OperatorOption[];
+    /** The types its values can have, in place of the editor's. */
+    valueTypes?: (string | TypedInputType)[];
 }
 
 /** A JSONata expression, stored as `expression`. */
@@ -102,13 +124,27 @@ function has(object: object, key: string): boolean {
     return Object.prototype.hasOwnProperty.call(object, key);
 }
 
-/** `undefined` for an operator we don't know. */
+/** What a comparison offers: its own operators, or the built-in ones. */
+export function comparisonOperators({
+    operators,
+}: Partial<ComparisonFieldDef> = {}): OperatorOption[] {
+    return (
+        operators ??
+        OPERATORS.map((value) => ({
+            value,
+            label: t(`common.comparator.${value}`),
+            values: OPERATOR_VALUE_COUNTS[value],
+        }))
+    );
+}
+
+/** `undefined` for an operator the comparison doesn't offer. */
 export function operatorValueCount(
     operator: string,
+    field?: ComparisonFieldDef,
 ): number | 'many' | undefined {
-    return has(OPERATOR_VALUE_COUNTS, operator)
-        ? OPERATOR_VALUE_COUNTS[operator as Operator]
-        : undefined;
+    return comparisonOperators(field).find(({ value }) => value === operator)
+        ?.values;
 }
 
 /** The built-in Context type, for a node that reads other sources too. */
@@ -154,6 +190,112 @@ const BUILTIN_TYPES: Record<BuiltinConditionType, () => ConditionType> = {
     }),
 };
 
+/** Gets an `entity` value from the entity being tested, by path. */
+const ENTITY_VALUE_TYPE = { value: 'entity', label: 'entity.' };
+
+/** The options of a list of value types. */
+const valueTypeOptions = (
+    types: readonly string[],
+): (string | TypedInputType)[] =>
+    types.map((type) => (type === 'entity' ? ENTITY_VALUE_TYPE : type));
+
+/** The value types of get entities' conditions, registry ones aside. */
+export const GET_ENTITIES_VALUE_TYPES = valueTypeOptions(conditionValueTypes);
+
+/**
+ * A property of the current state of the entity a search is testing. It is
+ * stored as the events: state node's triggering entity leaf.
+ */
+function testedEntityConditionType(): ConditionType {
+    return {
+        value: 'trigger_entity',
+        label: t('conditions.type.tested_entity'),
+        fields: [
+            // One option, so there is no control: only the stored state
+            {
+                type: 'select',
+                key: 'state',
+                label: '',
+                options: [{ value: CURRENT_STATE, label: '' }],
+            },
+            {
+                type: 'property',
+                label: t('common.property'),
+                default: 'state',
+            },
+            {
+                type: 'comparison',
+                cast: true,
+                operators: [
+                    ...comparisonOperators(),
+                    {
+                        value: 'in_group',
+                        label: t('ruleList.operator.inGroup'),
+                        values: 1,
+                    },
+                ],
+            },
+        ],
+    };
+}
+
+/** The Device, Area, Floor and Label types, which compare as registry rules. */
+function registryConditionTypes(): ConditionType[] {
+    const comparator = (name: string) => () => t(`common.comparator.${name}`);
+    const ruleList = (name: string) => () => t(`ruleList.operator.${name}`);
+    const labels: Record<keyof typeof registryComparators, () => string> = {
+        is: comparator('is'),
+        is_not: comparator('is_not'),
+        contains: comparator('contains'),
+        does_not_contain: ruleList('doesNotContain'),
+        in: comparator('in'),
+        not_in: comparator('not_in'),
+        starts_with: comparator('starts_with'),
+        is_null: ruleList('isNull'),
+        is_not_null: ruleList('isNotNull'),
+    };
+    const operators = (
+        Object.keys(registryComparators) as (keyof typeof registryComparators)[]
+    ).map((value) => ({
+        value,
+        label: labels[value](),
+        // `in` and `not_in` split their one value on commas
+        values: registryValueCount(value),
+    }));
+
+    return (Object.keys(registryProperties) as RegistryType[]).map((type) => ({
+        value: type,
+        label: t(`common.kind.${type}`),
+        fields: [
+            {
+                type: 'select',
+                key: 'property',
+                label: t('common.property'),
+                options: registryProperties[type].map((value) => ({
+                    value,
+                    label: value,
+                })),
+            },
+            {
+                type: 'comparison',
+                operators,
+                valueTypes: valueTypeOptions(registryValueTypes),
+            },
+        ],
+    }));
+}
+
+/** The types of get entities' conditions, in the order they are offered. */
+export function getEntitiesConditionTypes(): (string | ConditionType)[] {
+    return [
+        testedEntityConditionType(),
+        ...registryConditionTypes(),
+        'entity',
+        contextConditionType(['msg', 'flow', 'global']),
+        'jsonata',
+    ];
+}
+
 /** An unknown name gives a type with that name and no fields. */
 export function resolveConditionTypes(
     types: readonly (string | ConditionType)[],
@@ -181,8 +323,11 @@ function compiles(pattern: string): boolean {
     }
 }
 
-function isValidComparison({ operator = '', values }: BaseCondition): boolean {
-    const count = operatorValueCount(operator);
+function isValidComparison(
+    field: ComparisonFieldDef,
+    { operator = '', values }: BaseCondition,
+): boolean {
+    const count = operatorValueCount(operator, field);
     if (count === undefined) return false;
     // the key itself is required: the evaluator walks it for every operator
     if (!values) return false;
@@ -209,7 +354,7 @@ function isValidField(
         case 'typed-property':
             return !!condition.property && !!condition.propertyType;
         case 'comparison':
-            return isValidComparison(condition);
+            return isValidComparison(field, condition);
         case 'expression':
             return !!condition.expression?.trim();
     }
@@ -242,15 +387,19 @@ export function isValidConditions(
 /** A leaf with no `state` reads the current one, which is stored as `new`. */
 export const CURRENT_STATE = 'new';
 
+const valueTypeName = (type: string | TypedInputType): string =>
+    typeof type === 'string' ? type : type.value;
+
 /**
  * Whether these types and value types offer everything a tree uses: condition
- * types, state choices, Context sources and value types, disabled conditions
- * included. A type with no state choice offers the current state only.
+ * types, state choices, Context sources, operators and value types, disabled
+ * conditions included. A type with no state choice offers the current state
+ * only.
  */
 export function isOffered(
     condition: ConditionNode,
     types: readonly ConditionType[],
-    valueTypes: readonly string[],
+    valueTypes: readonly (string | TypedInputType)[],
 ): boolean {
     if (isLogicalCondition(condition)) {
         return condition.conditions.every((child) =>
@@ -260,16 +409,28 @@ export function isOffered(
     const type = findType(types, condition.condition);
     if (!type) return false;
 
-    const select = type.fields.find((field) => field.type === 'select');
+    const select = type.fields.find(
+        (field) => field.type === 'select' && field.key === 'state',
+    ) as SelectFieldDef | undefined;
     const states = select?.options.map((o) => o.value) ?? [CURRENT_STATE];
     const sources = type.fields.find(
         (field) => field.type === 'typed-property',
     )?.types;
-    const { state = CURRENT_STATE, propertyType, values = [] } = condition;
+    const comparison = type.fields.find((field) => field.type === 'comparison');
+    const offered = (comparison?.valueTypes ?? valueTypes).map(valueTypeName);
+    const {
+        state = CURRENT_STATE,
+        propertyType,
+        operator,
+        values = [],
+    } = condition;
 
     return (
         states.includes(state) &&
         (!sources || !propertyType || sources.includes(propertyType)) &&
-        values.every(({ valueType }) => valueTypes.includes(valueType))
+        (!comparison ||
+            !operator ||
+            operatorValueCount(operator, comparison) !== undefined) &&
+        values.every(({ valueType }) => offered.includes(valueType))
     );
 }

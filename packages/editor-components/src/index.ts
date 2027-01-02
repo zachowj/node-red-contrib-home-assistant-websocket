@@ -163,11 +163,16 @@ export type {
     EntityFieldDef,
     ExpressionFieldDef,
     Operator,
+    OperatorOption,
     PropertyFieldDef,
     SelectFieldDef,
     TypedPropertyFieldDef,
 } from './utils/condition-types.js';
-export { isValidConditions } from './utils/condition-types.js';
+export {
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
+    isValidConditions,
+} from './utils/condition-types.js';
 
 // <ha-ws-conditions-node-editor>
 export type {

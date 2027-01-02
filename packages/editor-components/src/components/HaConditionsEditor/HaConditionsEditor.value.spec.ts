@@ -845,3 +845,194 @@ describe('ha-ws-conditions-editor fields and buttons', () => {
         ).not.toContain('State');
     });
 });
+
+describe('ha-ws-conditions-editor with get entities types', () => {
+    const getEntities = async (...conditions: ConditionNode[]) => {
+        const { getEntitiesConditionTypes, GET_ENTITIES_VALUE_TYPES } =
+            await import('../../utils/condition-types.js');
+        return mount(tree(...conditions), {
+            conditionTypes: getEntitiesConditionTypes(),
+            valueTypes: GET_ENTITIES_VALUE_TYPES,
+        });
+    };
+
+    const optionValues = (el: HaConditionsEditor, label: string) =>
+        [...control<HTMLSelectElement>(el, label).options].map((o) => o.value);
+
+    const valueTypesOffered = (el: HaConditionsEditor) =>
+        valueInputs(el)[0].types.map((type) =>
+            typeof type === 'string' ? type : (type as { value: string }).value,
+        );
+
+    const registry = (
+        condition: string,
+        extra: Partial<BaseCondition> = {},
+    ): BaseCondition => ({
+        condition,
+        property: 'name',
+        operator: 'is',
+        values: [str('Kitchen')],
+        ...extra,
+    });
+
+    it('offers the types in the order get entities lists them', async () => {
+        const { el } = await getEntities();
+
+        await openAddMenu(el);
+
+        expect(menu(el).items.map((item) => item.label)).toEqual([
+            'Entity being tested',
+            'Device',
+            'Area',
+            'Floor',
+            'Label',
+            'Entity State',
+            'Context',
+            'JSONata',
+        ]);
+    });
+
+    it.each([
+        [
+            'device',
+            [
+                'hw_version',
+                'id',
+                'manufacturer',
+                'model',
+                'model_id',
+                'name',
+                'name_by_user',
+                'serial_number',
+                'sw_version',
+            ],
+        ],
+        ['area', ['aliases', 'area_id', 'name']],
+        ['floor', ['aliases', 'floor_id', 'level', 'name']],
+        ['label', ['description', 'label_id', 'name']],
+    ])('adds a %s condition with its own lists', async (type, properties) => {
+        const { el, emitted } = await getEntities();
+
+        await add(el, type);
+
+        expect(emitted.at(-1)!.conditions).toStrictEqual([
+            {
+                condition: type,
+                property: properties[0],
+                operator: 'is',
+                values: [str('')],
+            },
+        ]);
+        expect(optionValues(el, 'Property')).toEqual(properties);
+        expect(optionValues(el, 'Operator')).toEqual([
+            'is',
+            'is_not',
+            'contains',
+            'does_not_contain',
+            'in',
+            'not_in',
+            'starts_with',
+            'is_null',
+            'is_not_null',
+        ]);
+        expect(valueTypesOffered(el)).toEqual([
+            'str',
+            'jsonata',
+            'msg',
+            'flow',
+            'global',
+            'entity',
+        ]);
+    });
+
+    it('keeps one value for in, and none for is null', async () => {
+        const { el, emitted } = await getEntities(registry('area'));
+        const operator = 'Operator';
+
+        await pick(el, operator, 'not_in');
+        expect(valueInputs(el)).toHaveLength(1);
+
+        await pick(el, operator, 'is_null');
+        expect(valueInputs(el)).toHaveLength(0);
+        expect(emitted.at(-1)!.conditions[0]).toMatchObject({ values: [] });
+    });
+
+    it('offers the entity being tested casts and in group', async () => {
+        const { el, emitted } = await getEntities();
+
+        await add(el, 'trigger_entity');
+
+        expect(emitted.at(-1)!.conditions).toStrictEqual([
+            {
+                condition: 'trigger_entity',
+                state: 'new',
+                property: 'state',
+                operator: 'is',
+                values: [str('')],
+            },
+        ]);
+        expect(optionValues(el, 'Operator')).toContain('in_group');
+
+        await pick(el, 'Operator', 'in_group');
+        expect(valueInputs(el)).toHaveLength(1);
+
+        await act(el, 1, 'addCast');
+        await pick(el, 'Cast', 'number');
+        expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+            operator: 'in_group',
+            cast: 'number',
+        });
+    });
+
+    it('keeps disabled conditions and groups through duplicate, copy and paste', async () => {
+        const device = registry('device', { enabled: false });
+        const group = {
+            condition: 'or' as const,
+            enabled: false,
+            conditions: [registry('label')],
+        };
+        const { el, emitted } = await getEntities(device, group);
+
+        await act(el, 1, 'duplicate');
+        expect(emitted.at(-1)!.conditions).toStrictEqual([
+            device,
+            device,
+            group,
+        ]);
+
+        await act(el, 3, 'copy');
+        await act(el, 0, 'paste');
+        expect(emitted.at(-1)!.conditions.at(-1)).toStrictEqual(group);
+    });
+
+    const pasteDisabled = async (el: HaConditionsEditor) => {
+        all<HTMLButtonElement>(el, '.menu-button')[0].click();
+        await el.updateComplete;
+        const paste = menu(el).items.find((item) => item.value === 'paste') as {
+            disabledReason?: string;
+        };
+        return !!paste.disabledReason;
+    };
+
+    it.each([
+        ['a registry condition', registry('floor')],
+        [
+            'in group',
+            {
+                condition: 'trigger_entity',
+                state: 'new',
+                property: 'entity_id',
+                operator: 'in_group',
+                values: [str('group.lights')],
+            },
+        ],
+    ])('does not paste %s into another node', async (_, leaf) => {
+        const source = await getEntities(leaf);
+        await act(source.el, 1, 'copy');
+        const other = await mount(tree(context('a')), {
+            conditionTypes: [trigger, 'entity', 'context', 'jsonata'],
+        });
+
+        expect(await pasteDisabled(other.el)).toBe(true);
+    });
+});

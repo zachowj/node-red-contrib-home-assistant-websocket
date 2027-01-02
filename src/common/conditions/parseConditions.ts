@@ -1,20 +1,19 @@
-import { registryComparators, registryProperties } from '../../helpers/migrate';
+import {
+    conditionValueTypes,
+    registryComparators,
+    registryProperties,
+    registryValueCount,
+} from '../../helpers/migrate';
 import InputError from '../errors/InputError';
 import { operators } from './operators';
-import type { ConditionGroup, Operator, RegistryType } from './types';
+import type {
+    ConditionGroup,
+    Operator,
+    RegistryOperator,
+    RegistryType,
+} from './types';
 
-// What the node's editor offers. The format is public, so a value can be added
-// here but not removed.
-const VALUE_TYPES = [
-    'str',
-    'num',
-    'bool',
-    'msg',
-    'flow',
-    'global',
-    'jsonata',
-    'entity',
-];
+const VALUE_TYPES: readonly string[] = conditionValueTypes;
 const CASTS = ['string', 'number', 'boolean', 'ha_boolean'];
 const CONTEXTS = ['msg', 'flow', 'global'];
 const GROUPS = ['and', 'or', 'not'];
@@ -139,7 +138,7 @@ function findRegistryProblem(
     if (!has(registryComparators, operator)) return `${path}.operator`;
     if (cast !== undefined) return `${path}.cast`;
 
-    const min = operator === 'is_null' || operator === 'is_not_null' ? 0 : 1;
+    const min = registryValueCount(operator as RegistryOperator);
     // A list that needs no values can be left out
     return min === 0 && values === undefined
         ? undefined

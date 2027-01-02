@@ -5,6 +5,7 @@ export {
 } from './common/conditions/ifStateToConditions';
 export * from './common/conditions/registry';
 export * from './common/conditions/types';
+export * from './common/conditions/valueTypes';
 export * from './common/const';
 export * from './const';
 export * from './migrate';

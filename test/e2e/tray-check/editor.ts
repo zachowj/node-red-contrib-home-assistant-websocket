@@ -2,6 +2,11 @@
 // element is defined; add each new component to the template as it lands.
 import '@ha-websocket/editor-components';
 
+import {
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
+    type HaConditionsEditor,
+} from '@ha-websocket/editor-components';
 import type { EditorRED } from 'node-red';
 
 import { bindShowWhen } from '../../../src/editor/node-red/fields';
@@ -67,6 +72,47 @@ RED.nodes.registerType<TrayCheckProperties>('tray-check', {
                 }
             ).label = label;
         }
+        const search = document.getElementById(
+            'tray-check-search',
+        ) as HaConditionsEditor;
+        search.conditionTypes = getEntitiesConditionTypes();
+        search.valueTypes = GET_ENTITIES_VALUE_TYPES;
+        search.conditions = {
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'trigger_entity',
+                    state: 'new',
+                    property: 'entity_id',
+                    operator: 'in_group',
+                    values: [{ value: 'group.lights', valueType: 'str' }],
+                },
+                {
+                    condition: 'device',
+                    property: 'manufacturer',
+                    operator: 'in',
+                    values: [{ value: 'Acme, Globex', valueType: 'str' }],
+                },
+                {
+                    condition: 'area',
+                    property: 'name',
+                    operator: 'is',
+                    values: [{ value: 'Kitchen', valueType: 'str' }],
+                },
+                {
+                    condition: 'floor',
+                    property: 'level',
+                    operator: 'is_not_null',
+                    values: [],
+                },
+                {
+                    condition: 'label',
+                    property: 'name',
+                    operator: 'does_not_contain',
+                    values: [{ value: 'spare', valueType: 'str' }],
+                },
+            ],
+        };
         bindShowWhen(document.getElementById('dialog-form') as HTMLElement);
         input.type = this.valueType;
         input.value = this.value;
