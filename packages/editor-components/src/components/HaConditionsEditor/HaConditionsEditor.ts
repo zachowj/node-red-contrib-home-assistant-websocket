@@ -4,6 +4,7 @@ import '../NRMenu/NRMenu.js';
 import '../NRSelect/NRSelect.js';
 import '../NRTypedInput/NRTypedInput.js';
 
+import { isNullCheck } from '@ha-websocket/migrations';
 import {
     css,
     html,
@@ -25,7 +26,6 @@ import {
     type ConditionFieldDef,
     type ConditionType,
     findType,
-    ignoresCast,
     isOffered,
     operatorValueCount,
     resolveConditionTypes,
@@ -1352,7 +1352,7 @@ export class HaConditionsEditor extends LitElement {
         const type = findType(this._types, condition.condition);
         return (
             !this._showsCast(condition) &&
-            !ignoresCast((condition as BaseCondition).operator) &&
+            !isNullCheck((condition as BaseCondition).operator) &&
             !!type?.fields.some(
                 (field) => field.type === 'comparison' && field.cast,
             )
@@ -1823,7 +1823,7 @@ export class HaConditionsEditor extends LitElement {
             )}
             ${this._renderValues(path, condition)}
             ${
-                this._showsCast(condition) && !ignoresCast(operator)
+                this._showsCast(condition) && !isNullCheck(operator)
                     ? this._renderSelect(
                           `${id}-cast`,
                           t('conditions.field.cast'),
