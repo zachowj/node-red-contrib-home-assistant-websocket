@@ -9,6 +9,7 @@ import {
     mapInOrder,
     MaybeAsync,
 } from '../../helpers/maybeAsync';
+import { isNullCheck } from '../../helpers/migrate';
 import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
@@ -239,7 +240,7 @@ function compare(
     return andThen(resolved, (expected) =>
         operators[operator](
             // A cast would turn `null` into a value
-            operator === 'is_null' || operator === 'is_not_null'
+            isNullCheck(operator)
                 ? actual
                 : applyCast(actual, cast, ctx.haBooleans),
             expected,

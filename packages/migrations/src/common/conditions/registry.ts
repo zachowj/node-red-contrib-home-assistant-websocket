@@ -1,4 +1,5 @@
 import { ComparatorType } from '../../const';
+import { isNullCheck } from './operators';
 import type {
     LeafCondition,
     RegistryCondition,
@@ -42,7 +43,7 @@ export const registryComparators: Record<RegistryOperator, ComparatorType> = {
 
 /** How many values a registry operator takes. */
 export const registryValueCount = (operator: RegistryOperator): 0 | 1 =>
-    operator === 'is_null' || operator === 'is_not_null' ? 0 : 1;
+    isNullCheck(operator) ? 0 : 1;
 
 export function isRegistryCondition(
     condition: LeafCondition,

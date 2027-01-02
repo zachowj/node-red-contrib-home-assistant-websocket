@@ -4,6 +4,8 @@
  */
 import {
     conditionValueTypes,
+    type Operator as ConditionOperator,
+    operatorValueCounts,
     registryComparators,
     registryProperties,
     type RegistryType,
@@ -101,35 +103,17 @@ export const CASTS = ['string', 'number', 'boolean', 'ha_boolean'] as const;
 
 export type BuiltinConditionType = 'entity' | 'context' | 'jsonata';
 
-/** How many values each operator takes; `'many'` is one or more. */
-export const OPERATOR_VALUE_COUNTS = {
-    is: 1,
-    is_not: 1,
-    gt: 1,
-    gte: 1,
-    lt: 1,
-    lte: 1,
-    between: 2,
-    in: 'many',
-    not_in: 'many',
-    contains: 1,
-    does_not_contain: 1,
-    starts_with: 1,
-    ends_with: 1,
-    regex: 1,
-    is_true: 0,
-    is_false: 0,
-    is_null: 0,
-    is_not_null: 0,
-} as const satisfies Record<string, number | 'many'>;
+/** Offered only by get entities, and by no editor. */
+type UnofferedOperator = 'in_group' | 'is_set';
 
-export type Operator = keyof typeof OPERATOR_VALUE_COUNTS;
+export type Operator = Exclude<ConditionOperator, UnofferedOperator>;
 
-export const OPERATORS = Object.keys(OPERATOR_VALUE_COUNTS) as Operator[];
-
-/** A cast would turn `null` into a value, so these test the value as it is. */
-export const ignoresCast = (operator?: string): boolean =>
-    operator === 'is_null' || operator === 'is_not_null';
+/** The built-in operators, in the order they are offered. */
+export const OPERATORS = (
+    Object.keys(operatorValueCounts) as ConditionOperator[]
+).filter(
+    (value): value is Operator => value !== 'in_group' && value !== 'is_set',
+);
 
 /** `Object.hasOwn`, which the editor's `lib` doesn't have. */
 function has(object: object, key: string): boolean {
@@ -145,7 +129,7 @@ export function comparisonOperators({
         OPERATORS.map((value) => ({
             value,
             label: t(`common.comparator.${value}`),
-            values: OPERATOR_VALUE_COUNTS[value],
+            values: operatorValueCounts[value],
         }))
     );
 }

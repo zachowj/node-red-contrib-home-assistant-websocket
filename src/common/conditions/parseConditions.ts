@@ -1,5 +1,6 @@
 import {
     conditionValueTypes,
+    operatorValueCounts,
     registryComparators,
     registryProperties,
     registryValueCount,
@@ -50,20 +51,6 @@ function compiles(compile: () => unknown): boolean {
         return true;
     } catch {
         return false;
-    }
-}
-
-function valueCounts(operator: Operator): [min: number, max?: number] {
-    switch (operator) {
-        case 'is_true':
-        case 'is_false':
-        case 'is_null':
-        case 'is_not_null':
-            return [0];
-        case 'between':
-            return [2];
-        default:
-            return [1];
     }
 }
 
@@ -166,7 +153,8 @@ function findComparisonProblem(
     if (cast !== undefined && !CASTS.includes(cast as string)) {
         return `${path}.cast`;
     }
-    const [min] = valueCounts(operator as Operator);
+    const count = operatorValueCounts[operator as Operator];
+    const min = count === 'many' ? 1 : count;
     return findValuesProblem(values, min, path, checks, operator === 'regex');
 }
 
