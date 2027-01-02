@@ -7,7 +7,7 @@ import {
     comparisonToCondition,
     type OldComparison,
 } from './common/conditions/ifStateToConditions';
-import { isRegistryCondition } from './common/conditions/registry';
+import { isNullable, isRegistryCondition } from './common/conditions/registry';
 import type { ConditionGroup, Operator } from './common/conditions/types';
 
 export type UpgradeNotice =
@@ -140,11 +140,13 @@ const ruleOperators = [
     'is_false',
 ];
 
+const isStateRule = ({ condition }: { condition?: string }) =>
+    condition === undefined || condition === 'state_object';
+
 export function stateRulesDiffer(rules: any[] | undefined): boolean {
     return (rules ?? []).some(
         (rule) =>
-            (rule.condition === undefined ||
-                rule.condition === 'state_object') &&
+            isStateRule(rule) &&
             ruleOperators.includes(rule.logic) &&
             conditionsDiffer(
                 {
@@ -160,6 +162,33 @@ export function stateRulesDiffer(rules: any[] | undefined): boolean {
                 },
                 false,
             ),
+    );
+}
+
+/**
+ * A rule that still reads `timeSinceChangedMs`, which is no longer added to
+ * the states: one that couldn't be converted, or a JSONata rule.
+ */
+export function elapsedRulesDiffer(rules: any[]): boolean {
+    return rules.some(
+        (rule) =>
+            isStateRule(rule) &&
+            (rule.logic === 'jsonata'
+                ? String(rule.value).includes('timeSinceChangedMs')
+                : rule.property === 'timeSinceChangedMs'),
+    );
+}
+
+/** "is not" now also finds a `null` value, and a level of 0. */
+export function nullRulesDiffer(root: ConditionGroup): boolean {
+    return enabledLeaves(root).some(
+        (leaf) =>
+            leaf.condition !== 'jsonata' &&
+            isRegistryCondition(leaf) &&
+            // Labels have a notice of their own
+            leaf.condition !== 'label' &&
+            leaf.operator === 'is_not' &&
+            isNullable(leaf.condition, leaf.property),
     );
 }
 

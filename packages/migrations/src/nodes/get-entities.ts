@@ -1,13 +1,16 @@
+import { keepOldRuleResults } from '../common/conditions/keepOldRuleResults';
 import {
     isRegistryCondition,
-    replacedOperators,
+    listOperators,
 } from '../common/conditions/registry';
 import { rulesToConditions } from '../common/conditions/rulesToConditions';
 import type { Condition, ConditionGroup } from '../common/conditions/types';
 import { PropertySelectorType } from '../common/const';
 import {
     addNotices,
+    elapsedRulesDiffer,
     labelRulesDiffer,
+    nullRulesDiffer,
     stateRulesDiffer,
 } from '../upgradeNotices';
 
@@ -28,15 +31,13 @@ function askListsWithIn({ conditions, ...group }: ConditionGroup) {
         if (
             !('operator' in condition) ||
             !isRegistryCondition(condition) ||
+            condition.property !== 'aliases' ||
             (condition.operator !== 'contains' &&
                 condition.operator !== 'does_not_contain')
         ) {
             return condition;
         }
-        const operator = replacedOperators(condition.property)[
-            condition.operator
-        ];
-        return operator ? { ...condition, operator } : condition;
+        return { ...condition, operator: listOperators[condition.operator]! };
     };
     // Rules make one group of leaves
     return { ...group, conditions: conditions.map(swap) };
@@ -77,13 +78,19 @@ export default [
     {
         // Upgrade notices
         version: 2,
-        up: (schema: any) =>
-            addNotices(
+        up: (schema: any) => {
+            // What the next version converts
+            const rules: Rule[] = (schema.rules ?? []).map(keepOldRuleResults);
+
+            return addNotices(
                 { ...schema, version: 2 },
-                (stateRulesDiffer(schema.rules) ||
-                    labelRulesDiffer(schema.rules)) &&
+                (stateRulesDiffer(rules) ||
+                    elapsedRulesDiffer(rules) ||
+                    nullRulesDiffer(rulesToConditions(rules)) ||
+                    labelRulesDiffer(rules)) &&
                     'state-rules',
-            ),
+            );
+        },
     },
     {
         // The rules become a condition tree that finds the same entities
@@ -91,7 +98,9 @@ export default [
         up: (schema: any) => ({
             ...schema,
             version: 3,
-            conditions: askListsWithIn(rulesToConditions(schema.rules ?? [])),
+            conditions: askListsWithIn(
+                rulesToConditions((schema.rules ?? []).map(keepOldRuleResults)),
+            ),
             rules: undefined,
         }),
     },

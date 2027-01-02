@@ -970,7 +970,7 @@ describe('ha-ws-conditions-editor with get entities types', () => {
         expect(optionValues(el, 'Property')).toEqual(properties);
         expect(optionValues(el, 'Operator')).toEqual(
             isList
-                ? ['in', 'not_in', 'is_null', 'is_not_null']
+                ? ['in', 'not_in']
                 : [
                       'is',
                       'is_not',
@@ -999,12 +999,52 @@ describe('ha-ws-conditions-editor with get entities types', () => {
     it('offers a list property only what can match it', async () => {
         const { el } = await getEntities(aliases());
 
-        expect(optionValues(el, 'Operator')).toEqual([
-            'in',
-            'not_in',
-            'is_null',
-            'is_not_null',
-        ]);
+        expect(optionValues(el, 'Operator')).toEqual(['in', 'not_in']);
+    });
+
+    const text = [
+        'is',
+        'is_not',
+        'contains',
+        'does_not_contain',
+        'in',
+        'not_in',
+        'starts_with',
+    ];
+    const nullable = [...text, 'is_null', 'is_not_null'];
+
+    it.each([
+        ['device', 'id', text],
+        ['device', 'name', nullable],
+        ['area', 'area_id', text],
+        ['area', 'name', text],
+        ['floor', 'floor_id', text],
+        ['floor', 'name', text],
+        [
+            'floor',
+            'level',
+            [
+                'is',
+                'is_not',
+                'in',
+                'not_in',
+                'gt',
+                'gte',
+                'lt',
+                'lte',
+                'is_null',
+                'is_not_null',
+            ],
+        ],
+        ['label', 'label_id', text],
+        ['label', 'name', text],
+        ['label', 'description', nullable],
+    ])('offers a %s %s what can match it', async (type, property, offered) => {
+        const { el } = await getEntities(
+            registry(type, { property, operator: 'is' }),
+        );
+
+        expect(optionValues(el, 'Operator')).toEqual(offered);
     });
 
     it('keeps a stored operator a list is not offered, and stays valid', async () => {
@@ -1030,7 +1070,8 @@ describe('ha-ws-conditions-editor with get entities types', () => {
         ['starts_with', 'in'],
         ['is_not', 'not_in'],
         ['does_not_contain', 'not_in'],
-        ['is_null', 'is_null'],
+        ['is_null', 'in'],
+        ['is_not_null', 'not_in'],
     ])(
         'changes %s to %s when the property becomes a list',
         async (operator, expected) => {
@@ -1042,6 +1083,45 @@ describe('ha-ws-conditions-editor with get entities types', () => {
 
             expect(emitted.at(-1)!.conditions[0]).toMatchObject({
                 property: 'aliases',
+                operator: expected,
+            });
+        },
+    );
+
+    it.each([
+        ['contains', 'is'],
+        ['starts_with', 'is'],
+        ['does_not_contain', 'is_not'],
+    ])(
+        'changes %s to %s when the property becomes a level',
+        async (operator, expected) => {
+            const { el, emitted } = await getEntities(
+                registry('floor', { property: 'name', operator }),
+            );
+
+            await pick(el, 'Property', 'level');
+
+            expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+                property: 'level',
+                operator: expected,
+            });
+        },
+    );
+
+    it.each([
+        ['name', 'gt', 'is'],
+        ['aliases', 'lte', 'in'],
+    ])(
+        'changes a level to %s with %s to %s',
+        async (property, operator, expected) => {
+            const { el, emitted } = await getEntities(
+                registry('floor', { property: 'level', operator }),
+            );
+
+            await pick(el, 'Property', property);
+
+            expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+                property,
                 operator: expected,
             });
         },
@@ -1063,7 +1143,9 @@ describe('ha-ws-conditions-editor with get entities types', () => {
     });
 
     it('keeps one value for in, and none for is null', async () => {
-        const { el, emitted } = await getEntities(registry('area'));
+        const { el, emitted } = await getEntities(
+            registry('label', { property: 'description' }),
+        );
         const operator = 'Operator';
 
         await pick(el, operator, 'not_in');

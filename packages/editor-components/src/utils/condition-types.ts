@@ -255,6 +255,10 @@ function registryConditionTypes(): ConditionType[] {
         in: comparator('in'),
         not_in: comparator('not_in'),
         starts_with: comparator('starts_with'),
+        gt: comparator('gt'),
+        gte: comparator('gte'),
+        lt: comparator('lt'),
+        lte: comparator('lte'),
         is_null: comparator('is_null'),
         is_not_null: comparator('is_not_null'),
     };
@@ -285,7 +289,7 @@ function registryConditionTypes(): ConditionType[] {
                 operators,
                 valueTypes: valueTypeOptions(registryValueTypes),
                 replacedOperators: ({ property }) =>
-                    replacedOperators(property),
+                    replacedOperators(type, property),
             },
         ],
     }));

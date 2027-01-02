@@ -83,6 +83,10 @@ export type RegistryOperator =
     | 'in'
     | 'not_in'
     | 'starts_with'
+    | 'gt'
+    | 'gte'
+    | 'lt'
+    | 'lte'
     | 'is_null'
     | 'is_not_null';
 

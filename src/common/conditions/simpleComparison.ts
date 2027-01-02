@@ -1,9 +1,28 @@
 import { ComparatorType } from '../../const';
 import { isBoolean, isString } from '../../helpers/assert';
 
-function isAnyOf(actual: string | unknown[], list: string): boolean {
-    const values: unknown[] = list.split(',').map((s) => s.trim());
+/** A list's items are whole values, and a text is split on its commas. */
+function isAnyOf(
+    actual: string | unknown[],
+    list: string | unknown[],
+): boolean {
+    const values: unknown[] = Array.isArray(list)
+        ? list.map((item) => (typeof item === 'number' ? String(item) : item))
+        : list.split(',').map((s) => s.trim());
     return [actual].flat().some((item) => values.includes(item));
+}
+
+/** Both sides as numbers; a `null` or a blank or other text fails. */
+function inOrder(
+    a: unknown,
+    b: unknown,
+    test: (a: number, b: number) => boolean,
+): boolean {
+    const isNumeric = (value: unknown) =>
+        isString(value) &&
+        value.trim() !== '' &&
+        Number.isFinite(Number(value));
+    return isNumeric(a) && isNumeric(b) && test(Number(a), Number(b));
 }
 
 export function simpleComparison(
@@ -52,13 +71,13 @@ export function simpleComparison(
             );
 
         /**
-         * Whether `a` is one of the comma-separated values of `b`. A list
-         * passes when one of its items is.
+         * Whether `a` is one of the values of `b`, a list or a comma-separated
+         * text. A list `a` passes when one of its items is.
          */
         case ComparatorType.Includes:
             return (
                 (isString(a) || Array.isArray(a)) &&
-                isString(b) &&
+                (isString(b) || Array.isArray(b)) &&
                 isAnyOf(a, b)
             );
 
@@ -66,7 +85,7 @@ export function simpleComparison(
         case ComparatorType.DoesNotInclude:
             return (
                 (isString(a) || Array.isArray(a)) &&
-                isString(b) &&
+                (isString(b) || Array.isArray(b)) &&
                 !isAnyOf(a, b)
             );
 
@@ -76,6 +95,18 @@ export function simpleComparison(
          */
         case ComparatorType.StartsWith:
             return isString(a) && isString(b) && a.startsWith(b);
+
+        case ComparatorType.IsGreaterThan:
+            return inOrder(a, b, (x, y) => x > y);
+
+        case ComparatorType.IsGreaterThanOrEqual:
+            return inOrder(a, b, (x, y) => x >= y);
+
+        case ComparatorType.IsLessThan:
+            return inOrder(a, b, (x, y) => x < y);
+
+        case ComparatorType.IsLessThanOrEqual:
+            return inOrder(a, b, (x, y) => x <= y);
 
         case ComparatorType.IsNull:
             return a === null;

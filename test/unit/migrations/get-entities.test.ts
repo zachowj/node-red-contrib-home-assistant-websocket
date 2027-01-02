@@ -95,13 +95,27 @@ describe('Upgrade notices', () => {
     });
 
     it.each([
-        ['a date comparison', rule('lt', 'x', { valueType: 'msg' })],
+        ['a text comparison', rule('lt', 'x', { valueType: 'msg' })],
+        [
+            'timeSinceChangedMs with an operator that has no conversion',
+            rule('includes', '1', { property: 'timeSinceChangedMs' }),
+        ],
+        [
+            'a JSONata rule that reads timeSinceChangedMs',
+            rule('jsonata', '$entity().timeSinceChangedMs > 1'),
+        ],
+        [
+            'is not on a registry property that can be null',
+            rule('is_not', 'a', {
+                condition: 'device_registry',
+                property: 'name_by_user',
+            }),
+        ],
         [
             'a rule without a condition type',
             rule('gt', 'b', { condition: undefined }),
         ],
         ['an empty regex', rule('is', '', { valueType: 're' })],
-        ['in a list of numbers', rule('includes', '1', { valueType: 'num' })],
         [
             'starts with on an attribute',
             rule('starts_with', 'a', { property: 'attributes.x' }),
@@ -138,6 +152,22 @@ describe('Upgrade notices', () => {
         ['in group', rule('in_group', 'group.a')],
         ['JSONata', rule('jsonata', 'true')],
         ['a registry rule', rule('gt', 'b', { condition: 'area_registry' })],
+        ['in a list of numbers', rule('includes', '1', { valueType: 'num' })],
+        [
+            'a date comparison',
+            rule('lt', '2027-01-01', { property: 'last_changed' }),
+        ],
+        [
+            'a timeSinceChangedMs comparison',
+            rule('gt', '60000', { property: 'timeSinceChangedMs' }),
+        ],
+        [
+            'is not on a registry property that is never null',
+            rule('is_not', 'a', {
+                condition: 'area_registry',
+                property: 'name',
+            }),
+        ],
         [
             'a label rule that names what to find',
             rule('is', 'a', { condition: 'label_registry' }),
@@ -228,6 +258,19 @@ describe('get entities rules become conditions', () => {
         ]);
     });
 
+    it('leaves contains on a level, which the editor no longer offers', () => {
+        const { conditions } = migrateRules([
+            rule('cont', '1', {
+                condition: 'floor_registry',
+                property: 'level',
+            }),
+        ]);
+
+        expect(conditions.conditions).toMatchObject([
+            { condition: 'floor', property: 'level', operator: 'contains' },
+        ]);
+    });
+
     it('takes a rule with no condition type as a state rule', () => {
         const { conditions } = migrateRules([
             rule('is', 'Kitchen', {
@@ -269,5 +312,113 @@ describe('get entities rules become conditions', () => {
             condition: 'and',
             conditions: [],
         });
+    });
+
+    const elapsed = '$millis() - $toMillis($entity().last_changed) > 60000';
+    const guarded = (value: string) =>
+        `($v := ${value}; $type($v) = "string" ? $entity().last_changed < $v : false)`;
+
+    it.each([
+        [
+            'a typed time since changed',
+            rule('gt', '60000', { property: 'timeSinceChangedMs' }),
+            elapsed,
+        ],
+        [
+            'a typed date',
+            rule('lt', 'a "b"', { property: 'last_updated' }),
+            '$entity().last_updated < "a \\"b\\""',
+        ],
+        [
+            'a msg date',
+            rule('lt', 'payload.cut_off', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+            guarded('`payload`.`cut_off`'),
+        ],
+        [
+            'a flow date',
+            rule('<', 'cutoff', {
+                property: 'last_changed',
+                valueType: 'flow',
+            }),
+            guarded('$flowContext("cutoff")'),
+        ],
+        [
+            'a global date in a named store',
+            rule('lt', '#:(file)::cutoff', {
+                property: 'last_changed',
+                valueType: 'global',
+            }),
+            guarded('$globalContext("cutoff", "file")'),
+        ],
+        [
+            'a msg date with the msg prefix',
+            rule('lt', 'msg.payload', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+            guarded('`payload`'),
+        ],
+    ])('takes %s as a JSONata condition', (_, row, expression) => {
+        expect(migrateRules([row]).conditions.conditions).toEqual([
+            { condition: 'jsonata', expression },
+        ]);
+    });
+
+    it('takes a list of numbers as text', () => {
+        const { conditions } = migrateRules([
+            rule('includes', '1, 2', { valueType: 'num' }),
+        ]);
+
+        expect(conditions.conditions).toMatchObject([
+            { operator: 'in', values: [...value('1'), ...value('2')] },
+        ]);
+    });
+
+    it.each([
+        [
+            'a msg path that is not plain',
+            rule('lt', 'payload["a b"]', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+        ],
+        [
+            // Node-RED would take it for the message itself
+            'a msg path through a property called msg',
+            rule('lt', 'payload.msg', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+        ],
+        [
+            'a date with an operator that has no order',
+            rule('is', 'x', { property: 'last_changed' }),
+        ],
+        [
+            'time since changed compared with a word',
+            rule('gt', 'soon', { property: 'timeSinceChangedMs' }),
+        ],
+        [
+            'time since changed compared with JSONata',
+            rule('gt', '1000*60', {
+                property: 'timeSinceChangedMs',
+                valueType: 'jsonata',
+            }),
+        ],
+        [
+            'a date compared with a number',
+            rule('lt', '5', { property: 'last_changed', valueType: 'num' }),
+        ],
+        [
+            'a text is on time since changed',
+            rule('is', '5', { property: 'timeSinceChangedMs' }),
+        ],
+    ])('leaves %s as a comparison', (_, row) => {
+        expect(migrateRules([row]).conditions.conditions).toMatchObject([
+            { condition: 'trigger_entity' },
+        ]);
     });
 });

@@ -126,6 +126,14 @@ A rule with `is not` or `does not include` now matches only when none of the ent
 
 Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#conditions).
 
+#### _get entities_ device and floor rules
+
+A rule with `is not` now also finds a `null` value, such as the `name_by_user` of a device that was never renamed, and a floor `level` of `0`. Before, neither matched any rule. A floor `level` typed as text now matches the number, which it never did.
+
+#### _get entities_ `timeSinceChangedMs`
+
+The entities _get entities_ outputs no longer have `timeSinceChangedMs`: work it out from `last_changed`. Most saved rules that compared it are converted to a JSONata condition, and the ones that aren't are listed with the Home Assistant issues. Rules in `msg.payload.rules` and your own JSONata need `last_changed` instead.
+
 #### _trigger: state_ Home Assistant State Boolean
 
 `is` with **Home Assistant State Boolean** never matched and `is not` always matched. The type is now only offered with `in` and `not in`, and saved conditions and custom outputs are migrated:

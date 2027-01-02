@@ -25,7 +25,10 @@ export const registryProperties: Record<RegistryType, string[]> = {
     label: ['description', 'label_id', 'name'],
 };
 
-const listOperators: Partial<Record<RegistryOperator, RegistryOperator>> = {
+type Replacements = Partial<Record<RegistryOperator, RegistryOperator>>;
+
+/** `aliases` is a list of texts: these compare one text. */
+export const listOperators: Replacements = {
     is: 'in',
     is_not: 'not_in',
     contains: 'in',
@@ -33,14 +36,47 @@ const listOperators: Partial<Record<RegistryOperator, RegistryOperator>> = {
     starts_with: 'in',
 };
 
+/** A floor's `level` is a number: these search a text. */
+const numberOperators: Replacements = {
+    contains: 'is',
+    does_not_contain: 'is_not',
+    starts_with: 'is',
+};
+
+/** Only a number has an order. */
+const orderOperators = (to: RegistryOperator): Replacements => ({
+    gt: to,
+    gte: to,
+    lt: to,
+    lte: to,
+});
+
+/** Whether Home Assistant can send `null` for a property. */
+export const isNullable = (type: RegistryType, property: string): boolean =>
+    !['id', 'area_id', 'floor_id', 'label_id', 'aliases'].includes(property) &&
+    // A device's name can be null, the other registries' can't
+    (property !== 'name' || type === 'device');
+
 /**
  * The operators the editor doesn't offer for a property, each with the one it
- * offers in its place. `aliases` is a list of texts, the rest are one text.
+ * offers in its place. A stored one still runs.
  */
-export const replacedOperators = (
-    property?: string,
-): Partial<Record<RegistryOperator, RegistryOperator>> =>
-    property === 'aliases' ? listOperators : {};
+export function replacedOperators(
+    type: RegistryType,
+    property = '',
+): Replacements {
+    const isList = property === 'aliases';
+    return {
+        ...(isList && listOperators),
+        ...(property === 'level'
+            ? numberOperators
+            : orderOperators(isList ? 'in' : 'is')),
+        ...(!isNullable(type, property) && {
+            is_null: isList ? 'in' : 'is',
+            is_not_null: isList ? 'not_in' : 'is_not',
+        }),
+    };
+}
 
 /**
  * The operators of a registry condition, in the editor's order, and the rule
@@ -54,6 +90,10 @@ export const registryComparators: Record<RegistryOperator, ComparatorType> = {
     in: ComparatorType.Includes,
     not_in: ComparatorType.DoesNotInclude,
     starts_with: ComparatorType.StartsWith,
+    gt: ComparatorType.IsGreaterThan,
+    gte: ComparatorType.IsGreaterThanOrEqual,
+    lt: ComparatorType.IsLessThan,
+    lte: ComparatorType.IsLessThanOrEqual,
     is_null: ComparatorType.IsNull,
     is_not_null: ComparatorType.IsNotNull,
 };
