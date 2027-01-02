@@ -1,6 +1,6 @@
 import {
     isRegistryCondition,
-    replacedOperators,
+    listOperators,
 } from '../common/conditions/registry';
 import { rulesToConditions } from '../common/conditions/rulesToConditions';
 import type { Condition, ConditionGroup } from '../common/conditions/types';
@@ -28,15 +28,13 @@ function askListsWithIn({ conditions, ...group }: ConditionGroup) {
         if (
             !('operator' in condition) ||
             !isRegistryCondition(condition) ||
+            condition.property !== 'aliases' ||
             (condition.operator !== 'contains' &&
                 condition.operator !== 'does_not_contain')
         ) {
             return condition;
         }
-        const operator = replacedOperators(condition.property)[
-            condition.operator
-        ];
-        return operator ? { ...condition, operator } : condition;
+        return { ...condition, operator: listOperators[condition.operator]! };
     };
     // Rules make one group of leaves
     return { ...group, conditions: conditions.map(swap) };

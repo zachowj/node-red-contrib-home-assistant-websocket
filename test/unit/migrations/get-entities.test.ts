@@ -228,6 +228,19 @@ describe('get entities rules become conditions', () => {
         ]);
     });
 
+    it('leaves contains on a level, which the editor no longer offers', () => {
+        const { conditions } = migrateRules([
+            rule('cont', '1', {
+                condition: 'floor_registry',
+                property: 'level',
+            }),
+        ]);
+
+        expect(conditions.conditions).toMatchObject([
+            { condition: 'floor', property: 'level', operator: 'contains' },
+        ]);
+    });
+
     it('takes a rule with no condition type as a state rule', () => {
         const { conditions } = migrateRules([
             rule('is', 'Kitchen', {

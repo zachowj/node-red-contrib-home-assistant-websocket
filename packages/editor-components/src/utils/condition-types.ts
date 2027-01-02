@@ -285,7 +285,7 @@ function registryConditionTypes(): ConditionType[] {
                 operators,
                 valueTypes: valueTypeOptions(registryValueTypes),
                 replacedOperators: ({ property }) =>
-                    replacedOperators(property),
+                    replacedOperators(type, property),
             },
         ],
     }));

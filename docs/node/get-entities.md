@@ -38,6 +38,7 @@ These have their own operators, and compare in their own way:
 - `in` and `not in` split one value on commas, and never match part of a text. A value that resolves to a list, such as one from `msg` or JSONata, counts as each of its items, which aren't split.
 - `aliases` is a list, and is tested with `in` and `not in`: `in` passes when any alias is one of the values, and `not in` when none is. A message can also send `contains`, which passes when one alias is the whole value.
 - Numbers, such as a floor's `level`, are compared as text.
+- The editor offers a property only the operators that can make a difference: no `is null` or `is not null` for one that is never `null` (an ID, `aliases`, or the `name` of an area, floor or label), and no `contains`, `does not contain` or `starts with` for `level`. A message, or a flow saved with one, can still use them.
 - A condition fails, whatever the operator, for an entity without that device, area, floor or property. A property that is `null`, such as the `name_by_user` of a device that was never renamed, is compared like any other value.
 - An Area or Floor condition uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
 - A Label condition passes when a label of the entity, its device or its area matches. With `is not`, `does not contain` or `not in` it passes only when none of them does, so it also finds entities without labels. An entity that isn't in the entity registry fails.
