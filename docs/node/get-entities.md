@@ -20,6 +20,8 @@ A group stops being evaluated once its result is known: an `and` group at its fi
 - **Context**: a `flow` or `global` context value, or a property of the input message (`msg`).
 - **JSONata**: an expression that passes only when its result is `true`. `$entity()` returns the state of the entity being tested, and the input message's properties can be used by name, such as `payload`.
 
+An enabled **Entity State** condition that names an entity Home Assistant doesn't have is listed as an issue in the Home Assistant sidebar, and cleared once the entity appears.
+
 Values of the entity being tested, and of Entity State and Context conditions, are compared the way [current state's conditions](/node/current-state.md#conditions) compare them, with the same [casts](/node/current-state.md#cast). A value to compare with can also be a property of the input message (`msg`), or of the entity being tested (`entity.`).
 
 #### Device, Area, Floor and Label conditions
