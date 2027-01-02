@@ -14,15 +14,21 @@ A group stops being evaluated once its result is known: an `and` group at its fi
 
 #### Condition types
 
-- **Entity being tested**: a property of the current state of the entity being tested, for example `state`, `entity_id` or `attributes.brightness`. It also has the **in group** operator, which takes the entity ID of a group and passes when the property is one of the group's members.
+- **Entity being tested**: a property of the current state of the entity being tested, for example `state`, `entity_id` or `attributes.brightness`. It also has the **in group** operator, which passes when the property is one of a group's members. Pick the group, or take its entity ID from somewhere else, such as `msg`.
 - **Device**, **Area**, **Floor**, **Label**: a property of the device, area, floor or labels of the entity being tested. See [below](#device-area-floor-and-label-conditions).
 - **Entity State**: a property of another entity's current state.
-- **Context**: a `flow` or `global` context value, or a property of the input message (`msg`).
 - **JSONata**: an expression that passes only when its result is `true`. `$entity()` returns the state of the entity being tested, and the input message's properties can be used by name, such as `payload`.
 
 An enabled **Entity State** condition that names an entity Home Assistant doesn't have is listed as an issue in the Home Assistant sidebar, and cleared once the entity appears.
 
-Values of the entity being tested, and of Entity State and Context conditions, are compared the way [current state's conditions](/node/current-state.md#conditions) compare them, with the same [casts](/node/current-state.md#cast). A value to compare with can also be a property of the input message (`msg`), or of the entity being tested (`entity.`).
+Values of the entity being tested, and of Entity State conditions, are compared the way [current state's conditions](/node/current-state.md#conditions) compare them, with the same [casts](/node/current-state.md#cast). A value to compare with can also be a property of the input message (`msg`), or of the entity being tested (`entity.`).
+
+#### Testing the message or context
+
+Get entities has no Context condition. To test a value that isn't the entity's, such as to skip a condition when the message asks for it, use a JSONata condition:
+
+- A message property: `payload.mode = "all"`
+- A `flow` or `global` context value: `$flowContext("mode") = "all"` or `$globalContext("mode") = "all"`
 
 #### Device, Area, Floor and Label conditions
 
@@ -62,7 +68,7 @@ Autocomplete is available for all properties currently set on loaded entities.
 
 Override the configuration values by passing in a property with a valid value.
 
-- `conditions` (object or array): replaces the node's [conditions](#conditions), and wins over `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested. That condition can also use the `in_group` operator, with the entity ID of a group as its value.
+- `conditions` (object or array): replaces the node's [conditions](#conditions), and wins over `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested, except that `context` conditions give an error. A `trigger_entity` condition can also use the `in_group` operator, with the entity ID of a group as its value.
   - It can also hold `device`, `area`, `floor` and `label` conditions. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `is_null`, `is_not_null`) and one value in `values`, which `is_null` and `is_not_null` can leave out, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones the editor offers.
 - `rules` (array): deprecated, and **will be removed in 2.0**. Use `conditions`. Rules still find the same entities, and the node logs a warning and is listed with the Home Assistant issues. Ignored when `conditions` is sent.
   - `condition`: string (e.g., `state_object`, `label_registry`, `area_registry`, `device_registry`, `floor_registry`)

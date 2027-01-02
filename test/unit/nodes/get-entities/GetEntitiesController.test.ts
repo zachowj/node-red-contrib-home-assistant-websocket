@@ -1282,7 +1282,7 @@ describe('get entities msg.payload.conditions', function () {
         ).toEqual(['light.bedroom', 'switch.loose']);
     });
 
-    it('tests another entity and a context value', async function () {
+    it('tests another entity', async function () {
         const other = {
             condition: 'entity',
             entity: 'sensor.fridge',
@@ -1290,15 +1290,8 @@ describe('get entities msg.payload.conditions', function () {
             operator: 'is',
             values: [{ value: '4', valueType: 'str' }],
         };
-        const context = {
-            condition: 'context',
-            propertyType: 'msg',
-            property: 'topic',
-            operator: 'is',
-            values: [{ value: 'on', valueType: 'str' }],
-        };
 
-        expect(await found(group('and', other, context))).toEqual(all);
+        expect(await found(group('and', other))).toEqual(all);
         expect(await found(group('not', other))).toEqual([]);
     });
 
@@ -1365,6 +1358,13 @@ describe('get entities msg.payload.conditions', function () {
         ['null', null],
         ['a string', 'sunny'],
         ['an unknown type', { condition: 'time' }],
+        [
+            'a context condition',
+            leaf('topic', 'is', 'on', {
+                condition: 'context',
+                propertyType: 'msg',
+            }),
+        ],
         ['a previous state', leaf('state', 'is', 'on', { state: 'old' })],
         ['an unknown operator', leaf('state', 'is_null', 'on')],
         ['the operator only rules convert to', leaf('state', 'is_set', 'on')],

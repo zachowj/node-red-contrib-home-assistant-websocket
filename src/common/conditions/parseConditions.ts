@@ -25,7 +25,7 @@ export type CompileExpression = (expression: string) => void;
 export interface ParseOptions {
     /**
      * Allows what only get entities has: `in_group` on the entity being
-     * tested, and the registry conditions.
+     * tested, and the registry conditions. It has no context conditions.
      */
     forGetEntities?: boolean;
 }
@@ -75,7 +75,9 @@ function findProblem(
 
     const type = condition.condition as string;
     const isRegistry = checks.forGetEntities && has(registryProperties, type);
-    if (!GROUPS.includes(type) && !LEAVES.includes(type) && !isRegistry) {
+    const isLeaf =
+        LEAVES.includes(type) && !(checks.forGetEntities && type === 'context');
+    if (!GROUPS.includes(type) && !isLeaf && !isRegistry) {
         return `${path}.condition`;
     }
     // A disabled condition is never read, so it may be incomplete

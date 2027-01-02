@@ -155,6 +155,9 @@ export class HaEntitySelector extends HaRegistrySelector {
      */
     @property({ attribute: false }) filters: EntityFilter[] = [];
 
+    /** When set, only entities with this attribute are offered. */
+    @property({ attribute: 'required-attribute' }) requiredAttribute = '';
+
     /** The value is a regex matched against entity ids, not one of them. */
     @property({ type: Boolean }) regex = false;
 
@@ -227,11 +230,18 @@ export class HaEntitySelector extends HaRegistrySelector {
             ),
         );
         const facts = this._factsLookup();
+        const states = this.requiredAttribute
+            ? getHaDataSource()?.get(this.serverId, 'entities')
+            : undefined;
         return items.filter(
             (item) =>
                 allowed.has(item.value) &&
                 (domains.length === 0 ||
                     domains.some((d) => item.value.startsWith(`${d}.`))) &&
+                (!this.requiredAttribute ||
+                    !!states?.[item.value]?.attribute_names?.includes(
+                        this.requiredAttribute,
+                    )) &&
                 entityMatchesFilters(this.filters, facts(item.value)),
         );
     }

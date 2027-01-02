@@ -470,3 +470,34 @@ describe('ha-ws-entity-selector area and device', () => {
         expect(line(el)).toBe('Study › Desk · switch.office_tablet');
     });
 });
+
+/* eslint-disable camelcase -- Home Assistant's wire format */
+describe('ha-ws-entity-selector required attribute', () => {
+    it('offers only the entities that have it', async () => {
+        const source = installFakeHaDataSource();
+        const entity = (entity_id: string, ...attribute_names: string[]) => ({
+            entity_id,
+            state: 'on',
+            attribute_names,
+        });
+        source.set('server', 'entities', {
+            'group.lights': entity('group.lights', 'entity_id'),
+            'light.kitchen': entity('light.kitchen', 'brightness'),
+        });
+        const { el } = await mount({
+            items: undefined,
+            serverId: 'server',
+            requiredAttribute: 'entity_id',
+        });
+
+        field(el).click();
+        await el.updateComplete;
+        const listbox = el.shadowRoot!.querySelector<
+            HTMLElement & { items: { value: string }[] }
+        >('ha-ws-listbox')!;
+
+        expect(listbox.items.map((item) => item.value)).toEqual([
+            'group.lights',
+        ]);
+    });
+});
