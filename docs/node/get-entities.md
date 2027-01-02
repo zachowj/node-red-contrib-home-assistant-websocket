@@ -47,8 +47,8 @@ These have their own operators, and compare in their own way:
 The rules of earlier versions are converted to conditions when a flow is upgraded, and find the same entities. Compared with 0.x, some of them behave differently:
 
 - The greater than and less than operators only compare numbers. Text always fails.
-  - A saved rule that compared `last_changed` or `last_updated` as text is converted to a JSONata condition that still does. In `msg.payload.rules` or a new condition, use JSONata, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
-- `timeSinceChangedMs` is no longer added to the entities, so an output entity doesn't have it. A saved rule that compared it is converted to a JSONata condition; one in `msg.payload.rules` finds nothing.
+  - A saved rule that compared `last_changed` or `last_updated` with typed text, or a plain `msg`, `flow` or `global` path, is converted to a JSONata condition that does the same. In `msg.payload.rules` or a new condition, use JSONata, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
+- `timeSinceChangedMs` is no longer added to the entities, so an output entity doesn't have it. A saved rule that compared it with a typed value, or a plain `msg`, `flow` or `global` path, is converted to a JSONata condition. Any other rule that reads it, such as one in `msg.payload.rules`, needs `last_changed` instead.
 - `contains` and `does not contain` rules on a text, such as a label's `name`, used to find nothing. They now search the text.
 - `in` rules on `aliases` used to find nothing, as did `does not include` rules. Both now test the aliases.
 - `contains` and `does not contain` rules on `aliases` become `in` and `not in`, which split their value on commas.

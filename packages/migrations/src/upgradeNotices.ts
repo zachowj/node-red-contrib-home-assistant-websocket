@@ -140,11 +140,13 @@ const ruleOperators = [
     'is_false',
 ];
 
+const isStateRule = ({ condition }: { condition?: string }) =>
+    condition === undefined || condition === 'state_object';
+
 export function stateRulesDiffer(rules: any[] | undefined): boolean {
     return (rules ?? []).some(
         (rule) =>
-            (rule.condition === undefined ||
-                rule.condition === 'state_object') &&
+            isStateRule(rule) &&
             ruleOperators.includes(rule.logic) &&
             conditionsDiffer(
                 {
@@ -164,16 +166,16 @@ export function stateRulesDiffer(rules: any[] | undefined): boolean {
 }
 
 /**
- * A `timeSinceChangedMs` rule that couldn't be kept as it was: the property
- * is no longer added to the states.
+ * A rule that still reads `timeSinceChangedMs`, which is no longer added to
+ * the states: one that couldn't be converted, or a JSONata rule.
  */
 export function elapsedRulesDiffer(rules: any[] | undefined): boolean {
     return (rules ?? []).some(
         (rule) =>
-            (rule.condition === undefined ||
-                rule.condition === 'state_object') &&
-            rule.property === 'timeSinceChangedMs' &&
-            rule.logic !== 'jsonata',
+            isStateRule(rule) &&
+            (rule.logic === 'jsonata'
+                ? String(rule.value).includes('timeSinceChangedMs')
+                : rule.property === 'timeSinceChangedMs'),
     );
 }
 

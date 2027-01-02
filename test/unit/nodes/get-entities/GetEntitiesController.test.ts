@@ -816,6 +816,33 @@ describe('GetEntitiesController', function () {
             },
         );
 
+        it.each([{}, { payload: 'soon' }, { payload: '5' }])(
+            'is not passes with %j as the message, as 0.x did',
+            async function (message) {
+                expect(
+                    await findWith(
+                        message,
+                        elapsed(C.IsNot, 'payload', T.Message),
+                    ),
+                ).toEqual(await find());
+            },
+        );
+
+        it('is not a text passes', async function () {
+            expect(await find(elapsed(C.IsNot, '5', T.String))).toEqual(
+                await find(),
+            );
+        });
+
+        it('is never equals a text from the message', async function () {
+            expect(
+                await findWith(
+                    { payload: '0' },
+                    elapsed(C.Is, 'payload', T.Message),
+                ),
+            ).toEqual([]);
+        });
+
         it.each([{}, { payload: 'soon' }])(
             'finds nothing with %j as the message',
             async function (message) {

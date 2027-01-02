@@ -101,6 +101,10 @@ describe('Upgrade notices', () => {
             rule('includes', '1', { property: 'timeSinceChangedMs' }),
         ],
         [
+            'a JSONata rule that reads timeSinceChangedMs',
+            rule('jsonata', '$entity().timeSinceChangedMs > 1'),
+        ],
+        [
             'is not on a registry property that can be null',
             rule('is_not', 'a', {
                 condition: 'device_registry',
@@ -349,6 +353,14 @@ describe('get entities rules become conditions', () => {
             }),
             guarded('$globalContext("cutoff", "file")'),
         ],
+        [
+            'a msg date with the msg prefix',
+            rule('lt', 'msg.payload', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+            guarded('`payload`'),
+        ],
     ])('takes %s as a JSONata condition', (_, row, expression) => {
         expect(migrateRules([row]).conditions.conditions).toEqual([
             { condition: 'jsonata', expression },
@@ -369,6 +381,14 @@ describe('get entities rules become conditions', () => {
         [
             'a msg path that is not plain',
             rule('lt', 'payload["a b"]', {
+                property: 'last_changed',
+                valueType: 'msg',
+            }),
+        ],
+        [
+            // Node-RED would take it for the message itself
+            'a msg path through a property called msg',
+            rule('lt', 'payload.msg', {
                 property: 'last_changed',
                 valueType: 'msg',
             }),

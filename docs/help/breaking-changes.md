@@ -132,7 +132,7 @@ A rule with `is not` now also finds a `null` value, such as the `name_by_user` o
 
 #### _get entities_ `timeSinceChangedMs`
 
-The entities _get entities_ outputs no longer have `timeSinceChangedMs`: work it out from `last_changed`. A saved rule that compared it is converted to a JSONata condition, but one in `msg.payload.rules` finds nothing.
+The entities _get entities_ outputs no longer have `timeSinceChangedMs`: work it out from `last_changed`. Most saved rules that compared it are converted to a JSONata condition, and the ones that aren't are listed with the Home Assistant issues. Rules in `msg.payload.rules` and your own JSONata need `last_changed` instead.
 
 #### _trigger: state_ Home Assistant State Boolean
 

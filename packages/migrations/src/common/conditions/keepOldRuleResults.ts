@@ -35,12 +35,12 @@ const STORE_KEY = /^#:\((.*?)\)::(.*)$/;
 /** The JSONata that reads a value only known when the node runs. */
 function lookUp(value: string, valueType: string): string | undefined {
     if (valueType === 'msg') {
-        // Other paths mean something else to JSONata
-        return PLAIN_PATH.test(value)
-            ? value
-                  .split('.')
-                  .map((part) => `\`${part}\``)
-                  .join('.')
+        const path = value.replace(/^msg\./, '');
+        const parts = path.split('.');
+        // Other paths mean something else to JSONata, and Node-RED takes
+        // `msg` in an expression for the message itself
+        return PLAIN_PATH.test(path) && !parts.includes('msg')
+            ? parts.map((part) => `\`${part}\``).join('.')
             : undefined;
     }
     if (valueType !== 'flow' && valueType !== 'global') return undefined;
@@ -80,8 +80,10 @@ function elapsedExpression({
     const operator = ordered[logic] ?? equality[logic];
     if (!operator) return undefined;
 
-    // A number never equalled a text
-    if (equality[logic] && valueType !== 'num') return undefined;
+    // A number never equalled a text, so `is not` one passed every entity
+    if (valueType === 'str' && equality[logic]) {
+        return logic === ComparatorType.IsNot ? 'true' : undefined;
+    }
 
     if (valueType === 'num' || valueType === 'str') {
         const number = Number(value);
@@ -91,10 +93,17 @@ function elapsedExpression({
     }
 
     const source = lookUp(value, valueType);
-    const isNumber = `($type($v) = "string" ? $contains($v, /^\\d+(\\.\\d+)?$/) : $type($v) = "number")`;
-    return source
-        ? `($v := ${source}; ${isNumber} ? ${elapsed} ${operator} $number($v) : false)`
-        : undefined;
+    if (!source) return undefined;
+
+    // Equality was strict: only a number could equal it
+    if (equality[logic]) {
+        const otherwise = logic === ComparatorType.IsNot;
+        return `($v := ${source}; $type($v) = "number" ? ${elapsed} ${operator} $v : ${otherwise})`;
+    }
+
+    // Order took a number as text too
+    const isNumberExpression = `($type($v) = "string" ? $contains($v, /^\\d+(\\.\\d+)?$/) : $type($v) = "number")`;
+    return `($v := ${source}; ${isNumberExpression} ? ${elapsed} ${operator} $number($v) : false)`;
 }
 
 /** `rule`, or the one that finds what it did in 0.x. */
