@@ -332,8 +332,13 @@ export default class WaitUntil extends InputOutputController<
             config,
             message,
             entities,
-            stopWatching: entities.watch(this.#clientEvents, ({ event }) =>
-                this.#onEntityChange(wait, event.new_state ?? undefined),
+            stopWatching: entities.watch(
+                this.#clientEvents,
+                async ({ event }) => {
+                    // A removed entity has nothing to test
+                    if (!event.new_state) return;
+                    await this.#onEntityChange(wait, event.new_state);
+                },
             ),
             state: 'waiting',
         };

@@ -44,6 +44,9 @@ const ENTITY_ID = 'binary_sensor.back_door';
 const INTERVAL_ENTITY_ID = 'input_number.poll_seconds';
 const STATE_CHANGED = `${HA_EVENTS}:${HaEvent.StateChanged}:${ENTITY_ID}`;
 
+// A change that isn't a removal
+const CHANGE = { event: { new_state: {} } };
+
 const STATE_TO_PAYLOAD = [
     {
         property: 'payload',
@@ -393,6 +396,7 @@ describe('PollStateController', () => {
             );
             await harness.emit(
                 `${HA_EVENTS}:${HaEvent.StateChanged}:${INTERVAL_ENTITY_ID}`,
+                CHANGE,
             );
             await vi.advanceTimersByTimeAsync(10_000);
 
@@ -448,6 +452,7 @@ describe('PollStateController', () => {
             );
             await harness.emit(
                 `${HA_EVENTS}:${HaEvent.StateChanged}:${INTERVAL_ENTITY_ID}`,
+                CHANGE,
             );
             await vi.advanceTimersByTimeAsync(3_000);
 
@@ -554,7 +559,7 @@ describe('PollStateController', () => {
             await harness.start();
 
             harness.states[ENTITY_ID] = entity(ENTITY_ID, 'off');
-            await harness.emit(STATE_CHANGED);
+            await harness.emit(STATE_CHANGED, CHANGE);
 
             expect(sent(harness.node)).toEqual([
                 [{ payload: 'off', topic: ENTITY_ID }, null],
@@ -564,7 +569,7 @@ describe('PollStateController', () => {
         it('does not send when the state changes and output on changed is off', async () => {
             await harness.start();
 
-            await harness.emit(STATE_CHANGED);
+            await harness.emit(STATE_CHANGED, CHANGE);
 
             expect(harness.node.send).not.toHaveBeenCalled();
         });
@@ -574,7 +579,7 @@ describe('PollStateController', () => {
             await harness.start();
 
             await harness.close();
-            await harness.emit(STATE_CHANGED);
+            await harness.emit(STATE_CHANGED, CHANGE);
 
             expect(harness.node.send).not.toHaveBeenCalled();
         });

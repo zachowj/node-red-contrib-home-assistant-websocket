@@ -3,6 +3,10 @@ import { TypedInputTypes } from '../../const';
 import { getEntitiesFromJsonata } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
+import {
+    DeepReadonly,
+    HassStateChangedEvent,
+} from '../../types/home-assistant';
 import { TimeNode } from '.';
 import TimeController from './TimeController';
 
@@ -19,7 +23,10 @@ export function startListener(
 
     clientEvents.addListener(
         `ha_events:state_changed:${node.config.entityId}`,
-        controller.handleEvent.bind(controller),
+        ({ event }: DeepReadonly<HassStateChangedEvent>) => {
+            if (event.new_state) controller.handleEvent();
+            else controller.handleEntityRemoved();
+        },
     );
 
     if (
@@ -28,9 +35,12 @@ export function startListener(
     ) {
         const ids = getEntitiesFromJsonata(node.config.offset);
         ids.forEach((id) => {
+            // The node's own entity is listened to above
             clientEvents.addListener(
                 `ha_events:state_changed:${id}`,
-                controller.handleEvent.bind(controller),
+                ({ event }: DeepReadonly<HassStateChangedEvent>) => {
+                    if (event.new_state) controller.handleEvent();
+                },
             );
         });
     }

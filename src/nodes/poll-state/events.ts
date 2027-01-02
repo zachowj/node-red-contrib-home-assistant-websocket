@@ -6,6 +6,10 @@ import { getEntitiesFromJsonata } from '../../helpers/utils';
 import { HaEvent } from '../../homeAssistant';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import { ClientEvent } from '../../homeAssistant/Websocket';
+import {
+    DeepReadonly,
+    HassStateChangedEvent,
+} from '../../types/home-assistant';
 import { PollStateNode, PollStateNodeProperties } from '.';
 import PollStateController from './PollStateController';
 
@@ -24,10 +28,17 @@ export async function startListeners({
     node: PollStateNode;
     status: Status;
 }) {
+    // A removed entity is no change to act on
+    const unlessRemoved =
+        (handler: () => Promise<void>) =>
+        async ({ event }: DeepReadonly<HassStateChangedEvent>) => {
+            if (event.new_state) await handler();
+        };
+
     if (config.outputOnChanged) {
         clientEvents.addListener(
             `${HA_EVENTS}:${HaEvent.StateChanged}:${config.entityId}`,
-            controller.onTimer.bind(controller),
+            unlessRemoved(controller.onTimer.bind(controller)),
         );
     }
 
@@ -67,7 +78,7 @@ export async function startListeners({
         ids.forEach((id) => {
             clientEvents.addListener(
                 `${HA_EVENTS}:${HaEvent.StateChanged}:${id}`,
-                controller.onIntervalUpdate.bind(controller),
+                unlessRemoved(controller.onIntervalUpdate.bind(controller)),
             );
         });
     }

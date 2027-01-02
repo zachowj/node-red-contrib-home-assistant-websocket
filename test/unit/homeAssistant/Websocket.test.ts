@@ -676,13 +676,36 @@ describe('Websocket ignored messages', function () {
         expect(onServices).not.toHaveBeenCalled();
     });
 
+    it('passes on a removed entity and forgets its state', () => {
+        const onAll = vi.fn();
+        const onEntity = vi.fn();
+        eventBus.on('ha_events:all', onAll);
+        eventBus.on('ha_events:state_changed:sensor.a', onEntity);
+        const states = {
+            'sensor.a': entity('sensor.a', 'on'),
+        } as unknown as HassEntityStates;
+        websocket.states = states;
+
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: { entity_id: 'sensor.a', new_state: null },
+        } as unknown as HassEvent);
+
+        expect(onAll).toHaveBeenCalledOnce();
+        expect(onEntity).toHaveBeenCalledOnce();
+        expect(websocket.getState('sensor.a')).toBeUndefined();
+        expect(websocket.getStates()).toEqual({});
+        // A map handed out earlier is left alone
+        expect(states['sensor.a']).toBeDefined();
+    });
+
     it.each([
         { name: 'an event without data', event: { event_type: 'my_event' } },
         {
             name: 'a state_changed event without new_state',
             event: {
                 event_type: 'state_changed',
-                data: { entity_id: 'sensor.a', new_state: null },
+                data: { entity_id: 'sensor.a' },
             },
         },
     ])('drops $name', function ({ event }) {
