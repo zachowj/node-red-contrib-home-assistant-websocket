@@ -12,6 +12,7 @@ import InputService, {
 import JSONataService from '../../../../src/common/services/JSONataService';
 import NodeRedContextService from '../../../../src/common/services/NodeRedContextService';
 import TypedInputService from '../../../../src/common/services/TypedInputService';
+import upgradeNotices from '../../../../src/common/services/UpgradeNotices';
 import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
 import { setRED } from '../../../../src/globals';
@@ -262,6 +263,51 @@ describe('ActionController entity_id in the target', () => {
             'ha-action.warning.entity_id_target_deprecated',
         );
     });
+
+    // TODO: Remove in version 2.0
+    it.each([
+        {
+            name: 'a message target that is moved to the data',
+            target: { entity_id: 'light.kitchen' },
+            configured: undefined,
+            listed: true,
+        },
+        {
+            name: 'an entity_id sent in the data',
+            target: {},
+            payload: { data: { entity_id: 'light.kitchen' } },
+            configured: undefined,
+            listed: false,
+        },
+        // The periodic issue check already lists these
+        {
+            name: 'a configured target',
+            target: {},
+            configured: ['light.kitchen'],
+            listed: false,
+        },
+    ])(
+        'lists the node in the sidebar for $name: $listed',
+        async ({ target, payload = {}, configured, listed }) => {
+            const record = vi
+                .spyOn(upgradeNotices, 'recordInput')
+                .mockResolvedValue();
+            const { input, node } = setup({
+                action: 'homeassistant.reload_config_entry',
+                config: { entityId: configured },
+                target,
+                services,
+            });
+
+            await input({ payload });
+            await input({ payload });
+
+            // Each time, so that a dismissed entry comes back
+            const call = [node, 'input-action-entity-id-target'];
+            expect(record.mock.calls).toEqual(listed ? [call, call] : []);
+            record.mockRestore();
+        },
+    );
 
     it.each([
         {

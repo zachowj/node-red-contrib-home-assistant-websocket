@@ -9,6 +9,7 @@ import { inputErrorHandler } from '../../common/errors/inputErrorHandler';
 import NoConnectionError from '../../common/errors/NoConnectionError';
 import { DataSource } from '../../common/services/InputService';
 import { Provides } from '../../common/services/TypedInputService';
+import upgradeNotices from '../../common/services/UpgradeNotices';
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
 import { entityLookup, generateRenderTemplate } from '../../helpers/mustache';
@@ -75,6 +76,18 @@ export default class ActionController extends InputOutputController<
         );
         const { target } = call;
         const mergedData = call.data;
+
+        // TODO: Remove in version 2.0
+        // A configured target is listed by the issue check instead
+        if (
+            call.movedEntityIdToData &&
+            sources.payloadTarget?.entity_id !== undefined
+        ) {
+            upgradeNotices.recordInput(
+                this.node,
+                'input-action-entity-id-target',
+            );
+        }
 
         // TODO: Remove in version 2.0
         if (call.movedEntityIdToData && !this.#warnedEntityIdTarget) {
