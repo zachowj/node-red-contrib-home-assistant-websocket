@@ -3,25 +3,29 @@ import '@ha-websocket/editor-components/components/FormRow/NRSelectField';
 import '@ha-websocket/editor-components/components/FormRow/NRTextField';
 import '@ha-websocket/editor-components/components/FormRow/NRCompoundField';
 import '@ha-websocket/editor-components/components/FormRow/NRNumberField';
-import '@ha-websocket/editor-components/components/HaRuleList/HaRuleList';
+import '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import '@ha-websocket/editor-components/components/NRTypedInput/NRTypedInput';
 
-import type { HaRuleList } from '@ha-websocket/editor-components/components/HaRuleList/HaRuleList';
+import {
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
+    type HaConditionsEditor,
+} from '@ha-websocket/editor-components/components/HaConditionsEditor/HaConditionsEditor';
 import { getCurrentVersion } from '@ha-websocket/migrations';
 import { EditorNodeDef, EditorNodeProperties } from 'node-red';
 
-import { PropertySelectorType } from '../../common/const';
-import { ComparatorType, NodeType, TypedInputTypes } from '../../const';
+import type { ConditionGroup } from '../../common/conditions/types';
+import { NodeType, TypedInputTypes } from '../../const';
 import { element, findField } from '../../editor/element';
 import ha, { NodeCategory, NodeColor } from '../../editor/ha';
 import { i18n } from '../../editor/i18n';
+import { conditionsDefault } from '../../editor/node-conditions';
 import { OutputType } from './const';
-import { Rule } from './types';
 
 interface GetEntitiesEditorNodeProperties extends EditorNodeProperties {
     server: string;
     version: number;
-    rules: Rule[];
+    conditions: ConditionGroup;
     outputType: OutputType;
     outputEmptyResults: boolean;
     outputLocationType: string;
@@ -30,6 +34,7 @@ interface GetEntitiesEditorNodeProperties extends EditorNodeProperties {
     upgradeNotices: string[];
 
     // deprecated
+    rules: undefined;
     output_type: undefined;
     output_empty_results: undefined;
     output_location_type: undefined;
@@ -53,17 +58,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         server: { value: '', type: NodeType.Server, required: true },
         version: { value: getCurrentVersion(NodeType.GetEntities) },
         upgradeNotices: { value: [] },
-        rules: {
-            value: [
-                {
-                    condition: PropertySelectorType.State,
-                    property: '',
-                    logic: ComparatorType.Is,
-                    value: '',
-                    valueType: TypedInputTypes.String,
-                },
-            ],
-        },
+        conditions: conditionsDefault(getEntitiesConditionTypes),
         outputType: { value: OutputType.Array },
         outputEmptyResults: { value: false },
         outputLocationType: { value: TypedInputTypes.Message },
@@ -79,6 +74,7 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
         },
 
         // deprecated
+        rules: { value: undefined },
         output_type: { value: undefined },
         output_empty_results: { value: undefined },
         output_location_type: { value: undefined },
@@ -87,10 +83,16 @@ const GetEntitiesEditor: EditorNodeDef<GetEntitiesEditorNodeProperties> = {
     },
     oneditprepare: function () {
         ha.setup(this);
-        element<HaRuleList>('conditions-list').value = this.rules;
+        const conditions = element<HaConditionsEditor>(
+            'get-entities-conditions',
+        );
+        conditions.conditionTypes = getEntitiesConditionTypes();
+        conditions.valueTypes = GET_ENTITIES_VALUE_TYPES;
+        conditions.conditions = this.conditions;
     },
     oneditsave: function () {
-        this.rules = element<HaRuleList>('conditions-list').value;
+        this.conditions = element<HaConditionsEditor>('get-entities-conditions')
+            .value as ConditionGroup;
     },
 };
 

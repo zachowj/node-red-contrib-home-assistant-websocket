@@ -412,7 +412,6 @@ In an e2e test, find it with `libDialog(page, title)`.
   so wires stay with their output.
 - Home Assistant tags are `<ha-ws-tag-list>`, with its refresh button and "no
   tags found" alert. Set `allValue` to the value that means every tag.
-- get-entities' rules are `<ha-ws-rule-list>`, with its own add buttons.
 - Any other list is a component of its own in the package, built on
   `<ha-ws-editable-list>`. A node editor sets no `renderItem`.
 - A typed input is not its own row. Wrap it, with any other control of its row, in

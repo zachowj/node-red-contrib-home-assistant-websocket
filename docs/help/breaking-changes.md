@@ -124,7 +124,7 @@ A rule with `is not` or `does not include` now matches only when none of the ent
 
 #### _get entities_ state rules
 
-Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#search-criteria).
+Rules that test an entity's state object now compare values the way conditions do, for saved rules and for `msg.payload.rules`. Some rules find different entities, including those that compare dates with greater than or less than: see [the upgrade notes](/node/get-entities.md#conditions).
 
 #### _trigger: state_ Home Assistant State Boolean
 

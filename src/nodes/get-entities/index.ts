@@ -1,5 +1,6 @@
 import Joi from 'joi';
 
+import type { ConditionGroup } from '../../common/conditions/types';
 import { PropertySelectorType } from '../../common/const';
 import { createControllerDependencies } from '../../common/controllers/helpers';
 import InputService, { NodeInputs } from '../../common/services/InputService';
@@ -12,10 +13,9 @@ import { getHomeAssistant } from '../../homeAssistant';
 import { BaseNode, BaseNodeProperties } from '../../types/nodes';
 import { OutputType } from './const';
 import GetEntitiesController from './GetEntitiesController';
-import { Rule } from './types';
 
 export interface GetEntitiesNodeProperties extends BaseNodeProperties {
-    rules: Rule[];
+    conditions: ConditionGroup;
     outputType: OutputType;
     outputEmptyResults: boolean;
     outputLocationType: string;
@@ -48,9 +48,10 @@ export const inputs: NodeInputs = {
         messageProp: 'payload.outputResultsCount',
         configProp: 'outputResultsCount',
     },
+    // Neither has a `configProp`: `conditions` is only checked, and wins over
+    // `rules`, when the message sends it. The saved tree is read from the config
     rules: {
         messageProp: 'payload.rules',
-        configProp: 'rules',
     },
     conditions: {
         messageProp: 'payload.conditions',

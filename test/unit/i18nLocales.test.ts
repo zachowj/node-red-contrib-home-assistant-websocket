@@ -80,7 +80,6 @@ const BUILT_AT_RUN_TIME = [
     /^editor-components\.(stateConstraintList\.propertyType|customOutputList\.sendWhen)\./,
     // value entity: the palette name, `${type}.node.name`
     /^ha-(number|select|text|time-entity|sensor|binary-sensor)\.node\.name$/,
-    /^editor-components\.ruleList\.(addRule|property)\./,
     // unit of a duration field
     /^editor-components\.common\.(days|hours|minutes|seconds|milliseconds)$/,
     /^home-assistant\.label\.entity_state_cast\.option\./,

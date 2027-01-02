@@ -5,7 +5,7 @@ Node-RED nodes that react to and act on a Home Assistant instance. These terms d
 ## Conditions
 
 **Condition**:
-A test that passes or fails for an event: a leaf that applies an operator to one property of an entity, or a JSONata expression. A disabled condition is skipped as if it weren't there. A condition whose entity or property is missing fails.
+A test that passes or fails for an event, or for one entity of a get entities search: a leaf that applies an operator to one property of an entity, or a JSONata expression. Get entities also has leaves on a property of the device, area, floor or labels of the entity being tested. A disabled condition is skipped as if it weren't there. A condition whose entity or property is missing fails.
 _Avoid_: constraint, comparator, if-state
 
 **Condition group**:
@@ -19,6 +19,10 @@ _Avoid_: logic, comparator type, comparison
 **Triggering entity**:
 The entity whose state change started the current event. A condition can test its current or its previous state. On wait until it is the watched entity being checked, which hasn't changed when the current state is checked, and only its current state can be tested.
 _Avoid_: this entity, trigger entity
+
+**Entity being tested**:
+The entity a get entities search is testing its conditions against, one at a time. A condition can test its current state. It is stored as a **Triggering entity** condition, but no change of it started the event.
+_Avoid_: candidate entity, triggering entity (for get entities)
 
 **Cast**:
 The type a condition converts its actual value to before comparing: string, number, boolean or HA boolean. Each condition has its own.

@@ -242,17 +242,16 @@ function testedEntityConditionType(): ConditionType {
 /** The Device, Area, Floor and Label types, which compare as registry rules. */
 function registryConditionTypes(): ConditionType[] {
     const comparator = (name: string) => () => t(`common.comparator.${name}`);
-    const ruleList = (name: string) => () => t(`ruleList.operator.${name}`);
     const labels: Record<keyof typeof registryComparators, () => string> = {
         is: comparator('is'),
         is_not: comparator('is_not'),
         contains: comparator('contains'),
-        does_not_contain: ruleList('doesNotContain'),
+        does_not_contain: () => t('ruleList.operator.doesNotContain'),
         in: comparator('in'),
         not_in: comparator('not_in'),
         starts_with: comparator('starts_with'),
-        is_null: ruleList('isNull'),
-        is_not_null: ruleList('isNotNull'),
+        is_null: () => t('ruleList.operator.isNull'),
+        is_not_null: () => t('ruleList.operator.isNotNull'),
     };
     const operators = (
         Object.keys(registryComparators) as (keyof typeof registryComparators)[]

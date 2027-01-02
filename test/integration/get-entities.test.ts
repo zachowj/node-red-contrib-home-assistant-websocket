@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
-import { PropertySelectorType } from '../../src/common/const';
 import { createControllerDependencies } from '../../src/common/controllers/helpers';
 import ComparatorService from '../../src/common/services/ComparatorService';
 import Status from '../../src/common/status/Status';
-import { ComparatorType, TypedInputTypes } from '../../src/const';
 import GetEntitiesController from '../../src/nodes/get-entities/GetEntitiesController';
 import { setupControllerTestHarnessGlobals } from '../helpers/controllerTestHarness';
 import {
@@ -53,30 +51,24 @@ describe('get-entities label filters', function () {
                 { entity_id: 'light.solar_indoor', labels: ['solar'] } as never,
             ],
         ]);
-        const node = new FakeNode({});
+        const label = (operator: 'is' | 'is_not', value: string) => ({
+            condition: 'label' as const,
+            property: 'name',
+            operator,
+            values: [{ value, valueType: 'str' as const }],
+        });
+        const node = new FakeNode({
+            conditions: {
+                condition: 'and',
+                conditions: [label('is', 'solar'), label('is_not', 'outdoor')],
+            },
+        });
         // eslint-disable-next-line no-new
         new GetEntitiesController({
             node: node as any,
             status: mock<Status>(),
             inputService: inputService({
-                rules: {
-                    value: [
-                        {
-                            condition: PropertySelectorType.Label,
-                            property: 'name',
-                            logic: ComparatorType.Is,
-                            value: 'solar',
-                            valueType: TypedInputTypes.String,
-                        },
-                        {
-                            condition: PropertySelectorType.Label,
-                            property: 'name',
-                            logic: ComparatorType.IsNot,
-                            value: 'outdoor',
-                            valueType: TypedInputTypes.String,
-                        },
-                    ],
-                },
+                rules: { value: undefined },
                 outputType: { value: 'array' },
                 outputEmptyResults: { value: true },
                 outputLocationType: { value: 'msg' },

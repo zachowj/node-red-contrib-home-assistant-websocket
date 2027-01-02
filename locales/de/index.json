@@ -265,20 +265,6 @@
       "refreshTitle": "Tag-Liste aktualisieren"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "Bereich hinzufügen",
-        "device_registry": "Gerät hinzufügen",
-        "floor_registry": "Etage hinzufügen",
-        "label_registry": "Label hinzufügen",
-        "state_object": "Entität hinzufügen"
-      },
-      "property": {
-        "area_registry": "Bereichs­eigenschaft",
-        "device_registry": "Geräte­eigenschaft",
-        "floor_registry": "Etagen­eigenschaft",
-        "label_registry": "Label­eigenschaft",
-        "state_object": "Entitäts­eigenschaft"
-      },
       "operator": {
         "doesNotContain": "enthält nicht",
         "inGroup": "in Gruppe",

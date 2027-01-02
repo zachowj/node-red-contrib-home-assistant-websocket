@@ -265,20 +265,6 @@
       "refreshTitle": "태그 목록 새로 고침"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "영역 추가",
-        "device_registry": "기기 추가",
-        "floor_registry": "층 추가",
-        "label_registry": "라벨 추가",
-        "state_object": "구성요소 추가"
-      },
-      "property": {
-        "area_registry": "영역 속성",
-        "device_registry": "기기 속성",
-        "floor_registry": "층 속성",
-        "label_registry": "라벨 속성",
-        "state_object": "구성요소 속성"
-      },
       "operator": {
         "doesNotContain": "포함하지 않음",
         "inGroup": "그룹에 속함",

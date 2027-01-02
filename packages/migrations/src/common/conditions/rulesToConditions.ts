@@ -13,7 +13,7 @@ import type {
 } from './types';
 
 /** The state rule operators that are tested the way conditions test them. */
-export const conditionComparators = new Set<string>([
+const conditionComparators = new Set<string>([
     ComparatorType.Is,
     ComparatorType.IsNot,
     ComparatorType.IsLessThan,
@@ -71,7 +71,9 @@ function stateCondition({
     if (conditionComparators.has(logic)) {
         return comparisonToCondition({
             property,
-            operator: logic,
+            // A saved rule with a blank property only reported an error. It
+            // has to find nothing: `not` around a regex would pass everything
+            operator: property === '' && valueType === 're' ? 'is' : logic,
             value,
             valueType,
         });

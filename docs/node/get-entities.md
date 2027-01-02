@@ -4,24 +4,47 @@ The Get Entities node retrieves entities based on specific search criteria, with
 
 ## Configuration
 
-### Search Criteria
+### Conditions
 
-All specified criteria must be met for an entity to be considered valid.
+- Type: `condition tree`
 
-Rules that test the entity's state or another property of its state object compare values the way [conditions](/node/current-state.md#conditions) do, so a rule and a condition with the same operator and value give the same result. This includes rules sent in `msg.payload.rules`. `in group` and JSONata rules, and the device, area and floor rules, work as before. For label rules, see the note below.
+Every entity is tested against the conditions, and the node finds those that pass. Without conditions it finds every entity. Add one with **+ Add Condition**; **+ Add Group**, which nests conditions, appears once there is one.
 
-An area, floor, or area-label rule uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
+A group stops being evaluated once its result is known: an `and` group at its first failure, and an `or` or `not` group at its first pass. So put a condition that can report an error, such as a JSONata one, after those that rule entities out.
+
+#### Condition types
+
+- **Entity being tested**: a property of the current state of the entity being tested, for example `state`, `entity_id` or `attributes.brightness`. It also has the **in group** operator, which takes the entity ID of a group and passes when the property is one of the group's members.
+- **Device**, **Area**, **Floor**, **Label**: a property of the device, area, floor or labels of the entity being tested. See [below](#device-area-floor-and-label-conditions).
+- **Entity State**: a property of another entity's current state.
+- **Context**: a `flow` or `global` context value, or a property of the input message (`msg`).
+- **JSONata**: an expression that passes only when its result is `true`. `$entity()` returns the state of the entity being tested, and the input message's properties can be used by name, such as `payload`.
+
+Values of the entity being tested, and of Entity State and Context conditions, are compared the way [current state's conditions](/node/current-state.md#conditions) compare them, with the same [casts](/node/current-state.md#cast). A value to compare with can also be a property of the input message (`msg`), or of the entity being tested (`entity.`).
+
+#### Device, Area, Floor and Label conditions
+
+These have their own operators, and compare in their own way:
+
+- `contains` and `does not contain` only apply to a property that is a list, such as `aliases`.
+- `in` and `not in` split one value on commas, and never match part of a text.
+- Numbers, such as a floor's `level`, are compared as text.
+- A condition fails, whatever the operator, for an entity without that device, area, floor or property. A property that is `null`, such as the `name_by_user` of a device that was never renamed, is compared like any other value.
+- An Area or Floor condition uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
+- A Label condition passes when a label of the entity, its device or its area matches. With `is not` or `not in` it passes only when none of them does, so it also finds entities without labels. An entity that isn't in the entity registry fails.
 
 ::: tip Upgrading from 0.x
-Some rules behave differently:
+The rules of earlier versions are converted to conditions when a flow is upgraded, and find the same entities. Compared with 0.x, some of them behave differently:
 
 - The greater than and less than operators only compare numbers. Text always fails.
-  - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata rule instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
+  - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata condition instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
 - `is` and `is not` with a `msg`, `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
 - A label rule with `is not` or `does not include` now matches only when none of the entity's labels, its device's or its area's match, so it also finds entities without labels. Before, one other label was enough.
 - `starts with` on a property that isn't text, such as a number attribute, compares it as text instead of reporting an error.
 - `in` with a value that isn't set finds nothing, and `not in` finds every entity that has the property, instead of reporting an error.
 - An empty regex matches nothing instead of everything.
+
+A rule that was left without a property reported an error. As a condition it finds nothing, and the editor marks the node until the condition is completed or removed.
 
 :::
 
@@ -37,8 +60,8 @@ Autocomplete is available for all properties currently set on loaded entities.
 
 Override the configuration values by passing in a property with a valid value.
 
-- `conditions` (object or array): finds the entities that pass it, and is used instead of the node's rules and `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested. That condition can also use the `in_group` operator, with the entity ID of a group as its value. A group stops being evaluated once its result is known.
-  - It can also hold `device`, `area`, `floor` and `label` conditions, which test the device, area, floor or labels of the entity being tested the way the rules of the same kind do. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `is_null`, `is_not_null`) and one value in `values`, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones those rules offer.
+- `conditions` (object or array): replaces the node's [conditions](#conditions), and wins over `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested. That condition can also use the `in_group` operator, with the entity ID of a group as its value.
+  - It can also hold `device`, `area`, `floor` and `label` conditions. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `is_null`, `is_not_null`) and one value in `values`, which `is_null` and `is_not_null` can leave out, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones the editor offers.
 - `rules` (array): deprecated, and **will be removed in 2.0**. Use `conditions`. Rules still find the same entities, and the node logs a warning and is listed with the Home Assistant issues. Ignored when `conditions` is sent.
   - `condition`: string (e.g., `state_object`, `label_registry`, `area_registry`, `device_registry`, `floor_registry`)
   - `property`: string
@@ -57,27 +80,24 @@ To retrieve all entities with the device class `battery` on the `First floor` th
 
 ```json
 {
-  "rules": [
+  "conditions": [
     {
-      "condition": "state_object",
+      "condition": "trigger_entity",
       "property": "attributes.device_class",
-      "logic": "is",
-      "value": "battery",
-      "valueType": "str"
+      "operator": "is",
+      "values": [{ "value": "battery", "valueType": "str" }]
     },
     {
-      "condition": "floor_registry",
+      "condition": "floor",
       "property": "name",
-      "logic": "is",
-      "value": "First floor",
-      "valueType": "str"
+      "operator": "is",
+      "values": [{ "value": "First floor", "valueType": "str" }]
     },
     {
-      "condition": "label_registry",
+      "condition": "label",
       "property": "name",
-      "logic": "is_not",
-      "value": "not replaceable",
-      "valueType": "str"
+      "operator": "is_not",
+      "values": [{ "value": "not replaceable", "valueType": "str" }]
     }
   ]
 }

@@ -1,3 +1,4 @@
+import { rulesToConditions } from '../common/conditions/rulesToConditions';
 import { PropertySelectorType } from '../common/const';
 import {
     addNotices,
@@ -55,5 +56,15 @@ export default [
                     labelRulesDiffer(schema.rules)) &&
                     'state-rules',
             ),
+    },
+    {
+        // The rules become a condition tree that finds the same entities
+        version: 3,
+        up: (schema: any) => ({
+            ...schema,
+            version: 3,
+            conditions: rulesToConditions(schema.rules ?? []),
+            rules: undefined,
+        }),
     },
 ];

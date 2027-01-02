@@ -66,14 +66,14 @@ export async function evaluateConditions(
     root: ConditionGroup | undefined,
     ctx: ConditionContext,
 ): Promise<boolean> {
-    return testConditions(root, ctx);
+    return evaluateConditionsMaybeAsync(root, ctx);
 }
 
 /**
  * `evaluateConditions`, with a promise only where a value is asynchronous.
  * Without one, an error is thrown instead of rejected.
  */
-export function testConditions(
+export function evaluateConditionsMaybeAsync(
     root: ConditionGroup | undefined,
     ctx: ConditionContext,
 ): MaybeAsync<boolean> {

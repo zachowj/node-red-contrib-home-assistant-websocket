@@ -265,20 +265,6 @@
       "refreshTitle": "actualiser la liste des tags"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "ajouter une pièce",
-        "device_registry": "ajouter un appareil",
-        "floor_registry": "ajouter un étage",
-        "label_registry": "ajouter une étiquette",
-        "state_object": "ajouter une entité"
-      },
-      "property": {
-        "area_registry": "Propriété de pièce",
-        "device_registry": "Propriété d'appareil",
-        "floor_registry": "Propriété d'étage",
-        "label_registry": "Propriété d'étiquette",
-        "state_object": "Propriété d'entité"
-      },
       "operator": {
         "doesNotContain": "ne contient pas",
         "inGroup": "dans le groupe",
