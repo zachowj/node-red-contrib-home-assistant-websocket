@@ -12,6 +12,19 @@ function isAnyOf(
     return [actual].flat().some((item) => values.includes(item));
 }
 
+/** Both sides as numbers; a `null` or a blank or other text fails. */
+function inOrder(
+    a: unknown,
+    b: unknown,
+    test: (a: number, b: number) => boolean,
+): boolean {
+    const isNumeric = (value: unknown) =>
+        isString(value) &&
+        value.trim() !== '' &&
+        Number.isFinite(Number(value));
+    return isNumeric(a) && isNumeric(b) && test(Number(a), Number(b));
+}
+
 export function simpleComparison(
     operator: ComparatorType,
     a: unknown,
@@ -82,6 +95,18 @@ export function simpleComparison(
          */
         case ComparatorType.StartsWith:
             return isString(a) && isString(b) && a.startsWith(b);
+
+        case ComparatorType.IsGreaterThan:
+            return inOrder(a, b, (x, y) => x > y);
+
+        case ComparatorType.IsGreaterThanOrEqual:
+            return inOrder(a, b, (x, y) => x >= y);
+
+        case ComparatorType.IsLessThan:
+            return inOrder(a, b, (x, y) => x < y);
+
+        case ComparatorType.IsLessThanOrEqual:
+            return inOrder(a, b, (x, y) => x <= y);
 
         case ComparatorType.IsNull:
             return a === null;

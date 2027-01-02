@@ -423,13 +423,13 @@ describe('GetEntitiesController', function () {
             'reports a comparator a %s rule has no use for',
             async function (kind) {
                 const { node } = createGetEntities({
-                    rules: [rule(kind, 'name', C.IsLessThan, 'x')],
+                    rules: [rule(kind, 'name', C.InGroup, 'x')],
                 });
 
                 const { done } = await sendInput(node);
 
                 expect(done).toHaveBeenCalledExactlyOnceWith(
-                    new Error('Unknown comparator type: lt'),
+                    new Error('Unknown comparator type: in_group'),
                 );
             },
         );
@@ -707,6 +707,42 @@ describe('GetEntitiesController', function () {
                 ),
             ).toEqual(['light.bedroom']);
         });
+    });
+
+    // The fixtures have a floor at level 0 and one at level 1
+    describe('floor level order', function () {
+        const level = (logic: ComparatorType, value: string, type = T.String) =>
+            rule(P.Floor, 'level', logic, value, type);
+        const ground = ['light.kitchen', 'sensor.fridge'];
+        const upstairs = ['light.bedroom'];
+        const both = ['light.bedroom', ...ground];
+
+        it.each([
+            [C.IsGreaterThan, '0', upstairs],
+            [C.IsGreaterThanOrEqual, '0', both],
+            [C.IsLessThan, '1', ground],
+            [C.IsLessThanOrEqual, '1', both],
+        ])('level %s %s', async function (logic, value, expected) {
+            expect(await find(level(logic, value))).toEqual(expected);
+        });
+
+        it('compares a number from the message', async function () {
+            expect(
+                await findWith(
+                    { payload: 0 },
+                    level(C.IsGreaterThan, 'payload', T.Message),
+                ),
+            ).toEqual(upstairs);
+        });
+
+        it.each(['', ' ', 'up'])(
+            'finds nothing against %j, which is no number',
+            async function (value) {
+                expect(
+                    await find(level(C.IsGreaterThanOrEqual, value)),
+                ).toEqual([]);
+            },
+        );
     });
 
     describe('saved conditions', function () {

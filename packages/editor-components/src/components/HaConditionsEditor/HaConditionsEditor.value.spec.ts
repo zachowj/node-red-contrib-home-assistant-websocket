@@ -1023,7 +1023,18 @@ describe('ha-ws-conditions-editor with get entities types', () => {
         [
             'floor',
             'level',
-            ['is', 'is_not', 'in', 'not_in', 'is_null', 'is_not_null'],
+            [
+                'is',
+                'is_not',
+                'in',
+                'not_in',
+                'gt',
+                'gte',
+                'lt',
+                'lte',
+                'is_null',
+                'is_not_null',
+            ],
         ],
         ['label', 'label_id', text],
         ['label', 'name', text],
@@ -1092,6 +1103,25 @@ describe('ha-ws-conditions-editor with get entities types', () => {
 
             expect(emitted.at(-1)!.conditions[0]).toMatchObject({
                 property: 'level',
+                operator: expected,
+            });
+        },
+    );
+
+    it.each([
+        ['name', 'gt', 'is'],
+        ['aliases', 'lte', 'in'],
+    ])(
+        'changes a level to %s with %s to %s',
+        async (property, operator, expected) => {
+            const { el, emitted } = await getEntities(
+                registry('floor', { property: 'level', operator }),
+            );
+
+            await pick(el, 'Property', property);
+
+            expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+                property,
                 operator: expected,
             });
         },

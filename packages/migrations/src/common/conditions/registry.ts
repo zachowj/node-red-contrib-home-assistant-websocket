@@ -43,6 +43,14 @@ const numberOperators: Replacements = {
     starts_with: 'is',
 };
 
+/** Only a number has an order. */
+const orderOperators = (to: RegistryOperator): Replacements => ({
+    gt: to,
+    gte: to,
+    lt: to,
+    lte: to,
+});
+
 /** Whether Home Assistant can send `null` for a property. */
 const isNullable = (type: RegistryType, property: string): boolean =>
     !['id', 'area_id', 'floor_id', 'label_id', 'aliases'].includes(property) &&
@@ -60,7 +68,9 @@ export function replacedOperators(
     const isList = property === 'aliases';
     return {
         ...(isList && listOperators),
-        ...(property === 'level' && numberOperators),
+        ...(property === 'level'
+            ? numberOperators
+            : orderOperators(isList ? 'in' : 'is')),
         ...(!isNullable(type, property) && {
             is_null: isList ? 'in' : 'is',
             is_not_null: isList ? 'not_in' : 'is_not',
@@ -80,6 +90,10 @@ export const registryComparators: Record<RegistryOperator, ComparatorType> = {
     in: ComparatorType.Includes,
     not_in: ComparatorType.DoesNotInclude,
     starts_with: ComparatorType.StartsWith,
+    gt: ComparatorType.IsGreaterThan,
+    gte: ComparatorType.IsGreaterThanOrEqual,
+    lt: ComparatorType.IsLessThan,
+    lte: ComparatorType.IsLessThanOrEqual,
     is_null: ComparatorType.IsNull,
     is_not_null: ComparatorType.IsNotNull,
 };

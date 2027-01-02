@@ -37,7 +37,7 @@ These have their own operators, and compare in their own way:
 - `contains` and `does not contain` search for part of a text, such as `House` in `House Lights`. An empty value fails both.
 - `in` and `not in` split one value on commas, and never match part of a text. A value that resolves to a list, such as one from `msg` or JSONata, counts as each of its items, which aren't split.
 - `aliases` is a list, and is tested with `in` and `not in`: `in` passes when any alias is one of the values, and `not in` when none is. A message can also send `contains`, which passes when one alias is the whole value.
-- Numbers, such as a floor's `level`, are compared as text.
+- Numbers, such as a floor's `level`, are compared as text, except by `>`, `>=`, `<` and `<=`, which the editor offers for `level`. They compare numbers, and fail a `null` level.
 - The editor offers a property only the operators that can make a difference: no `is null` or `is not null` for one that is never `null` (an ID, `aliases`, or the `name` of an area, floor or label), and no `contains`, `does not contain` or `starts with` for `level`. A message, or a flow saved with one, can still use them.
 - A condition fails, whatever the operator, for an entity without that device, area, floor or property. A property that is `null`, such as the `name_by_user` of a device that was never renamed, is compared like any other value.
 - An Area or Floor condition uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
@@ -74,7 +74,7 @@ Autocomplete is available for all properties currently set on loaded entities.
 Override the configuration values by passing in a property with a valid value.
 
 - `conditions` (object or array): replaces the node's [conditions](#conditions), and wins over `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested, except that `context` conditions give an error. A `trigger_entity` condition can also use the `in_group` operator, with the entity ID of a group as its value.
-  - It can also hold `device`, `area`, `floor` and `label` conditions. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `is_null`, `is_not_null`) and one value in `values`, which `is_null` and `is_not_null` can leave out, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones the editor offers.
+  - It can also hold `device`, `area`, `floor` and `label` conditions. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `gt`, `gte`, `lt`, `lte`, `is_null`, `is_not_null`) and one value in `values`, which `is_null` and `is_not_null` can leave out, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones the editor offers.
 - `rules` (array): deprecated, and **will be removed in 2.0**. Use `conditions`. Rules find the same entities, except that `contains` also searches a text, and the node logs a warning and is listed with the Home Assistant issues. Ignored when `conditions` is sent.
   - `condition`: string (e.g., `state_object`, `label_registry`, `area_registry`, `device_registry`, `floor_registry`)
   - `property`: string

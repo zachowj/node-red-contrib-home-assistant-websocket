@@ -344,4 +344,21 @@ describe('operators', () => {
             });
         });
     });
+
+    describe('order', () => {
+        it('compares texts as numbers', () => {
+            expect(
+                simpleComparison(ComparatorType.IsGreaterThan, '10', '9'),
+            ).toBe(true);
+            expect(simpleComparison(ComparatorType.IsLessThan, '-1', '0')).toBe(
+                true,
+            );
+        });
+
+        it('fails a null, which is not 0', () => {
+            expect(simpleComparison(ComparatorType.IsLessThan, null, '1')).toBe(
+                false,
+            );
+        });
+    });
 });
