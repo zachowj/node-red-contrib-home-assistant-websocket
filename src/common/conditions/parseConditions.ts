@@ -57,6 +57,8 @@ function valueCounts(operator: Operator): [min: number, max?: number] {
     switch (operator) {
         case 'is_true':
         case 'is_false':
+        case 'is_null':
+        case 'is_not_null':
             return [0];
         case 'between':
             return [2];

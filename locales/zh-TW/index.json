@@ -152,6 +152,7 @@
       "comparator": {
         "between": "在之間",
         "contains": "包含",
+        "does_not_contain": "不包含",
         "ends_with": "結尾為",
         "gt": "大於",
         "gte": "大於或等於",
@@ -159,6 +160,8 @@
         "is": "等於",
         "is_false": "為假",
         "is_not": "不等於",
+        "is_not_null": "非空",
+        "is_null": "為空",
         "is_true": "為真",
         "lt": "小於",
         "lte": "小於或等於",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "不包含",
-        "inGroup": "在群組中",
-        "isNotNull": "非空",
-        "isNull": "為空"
+        "inGroup": "在群組中"
       }
     },
     "entityConfigForm": {

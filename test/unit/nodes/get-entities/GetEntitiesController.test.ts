@@ -1366,7 +1366,7 @@ describe('get entities msg.payload.conditions', function () {
             }),
         ],
         ['a previous state', leaf('state', 'is', 'on', { state: 'old' })],
-        ['an unknown operator', leaf('state', 'is_null', 'on')],
+        ['an unknown operator', leaf('state', 'sounds_like', 'on')],
         ['the operator only rules convert to', leaf('state', 'is_set', 'on')],
         [
             'in_group on another entity',

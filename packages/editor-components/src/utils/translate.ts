@@ -25,6 +25,8 @@ export const CORE_KEY_MAP = {
     'common.comparator.contains': 'node-red:switch.rules.cont',
     'common.comparator.is_false': 'node-red:switch.rules.false',
     'common.comparator.is_true': 'node-red:switch.rules.true',
+    'common.comparator.is_null': 'node-red:switch.rules.null',
+    'common.comparator.is_not_null': 'node-red:switch.rules.nnull',
     'common.comparator.regex': 'node-red:switch.rules.regex',
     'conditions.removeValue': 'editor:common.label.delete',
     // No core string reads just "Cut", "Paste" or "More options"

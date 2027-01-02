@@ -10,12 +10,15 @@ export type Operator =
     | 'in'
     | 'not_in'
     | 'contains'
+    | 'does_not_contain'
     | 'starts_with'
     | 'ends_with'
     | 'regex'
     | 'between'
     | 'is_true'
     | 'is_false'
+    | 'is_null'
+    | 'is_not_null'
     /** Only get entities offers it, for the entity being tested. */
     | 'in_group'
     /**

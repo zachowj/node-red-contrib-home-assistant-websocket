@@ -410,7 +410,7 @@ describe('ha-ws-conditions-editor values', () => {
         ]);
     });
 
-    it.each(['is_true', 'is_false'])(
+    it.each(['is_true', 'is_false', 'is_null', 'is_not_null'])(
         'stores and shows no values for %s',
         async (operator) => {
             const { el, emitted } = await mount(tree(context('a')));
@@ -510,6 +510,21 @@ describe('ha-ws-conditions-editor values', () => {
         expect(await menuValues(el)).not.toContain('addCast');
     });
 
+    it.each(['is_null', 'is_not_null'])(
+        'hides the cast, and keeps it, for %s',
+        async (operator) => {
+            const { el, emitted } = await mount(
+                tree(entityLeaf({ cast: 'number' })),
+            );
+
+            await pick(el, 'Operator', operator);
+
+            expect(() => control(el, 'Cast')).toThrow();
+            expect(await menuValues(el)).not.toContain('addCast');
+            expect(emitted[0].conditions[0]).toMatchObject({ cast: 'number' });
+        },
+    );
+
     it('translates the operators', async () => {
         const { el } = await mount(tree(context('a')));
 
@@ -524,11 +539,14 @@ describe('ha-ws-conditions-editor values', () => {
             'in',
             'not in',
             'contains',
+            'does not contain',
             'starts with',
             'ends with',
             'regex',
             'is true',
             'is false',
+            'is null',
+            'is not null',
         ]);
     });
 });

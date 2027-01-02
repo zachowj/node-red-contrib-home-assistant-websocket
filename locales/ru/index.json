@@ -152,6 +152,7 @@
       "comparator": {
         "between": "между",
         "contains": "содержит",
+        "does_not_contain": "не содержит",
         "ends_with": "заканчивается на",
         "gt": "больше",
         "gte": "больше или равно",
@@ -159,6 +160,8 @@
         "is": "равно",
         "is_false": "равно false",
         "is_not": "не равно",
+        "is_not_null": "не равно null",
+        "is_null": "равно null",
         "is_true": "равно true",
         "lt": "меньше",
         "lte": "меньше или равно",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "не содержит",
-        "inGroup": "в группе",
-        "isNotNull": "не равно null",
-        "isNull": "равно null"
+        "inGroup": "в группе"
       }
     },
     "entityConfigForm": {

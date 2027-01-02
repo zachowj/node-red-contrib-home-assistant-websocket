@@ -238,7 +238,10 @@ function compare(
 
     return andThen(resolved, (expected) =>
         operators[operator](
-            applyCast(actual, cast, ctx.haBooleans),
+            // A cast would turn `null` into a value
+            operator === 'is_null' || operator === 'is_not_null'
+                ? actual
+                : applyCast(actual, cast, ctx.haBooleans),
             expected,
             ctx.haBooleans,
         ),
