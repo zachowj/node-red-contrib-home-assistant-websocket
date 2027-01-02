@@ -15,6 +15,7 @@ import { i18n, i18nPlain } from '../i18n';
 import { isLocked } from '../isLocked';
 import { getIssues, Issue } from '../issues';
 import { adminPost, AdminRequestError } from '../node-red/requests';
+import { noticeSection } from './noticeSections';
 
 declare const RED: EditorRED;
 
@@ -61,7 +62,10 @@ function toListItem(
         id: nodeId,
         name: node ? RED.utils.getNodeLabel(node, nodeId) : nodeId,
         issues,
-        notices,
+        notices: notices?.map((notice) => ({
+            ...notice,
+            section: noticeSection(notice.id, node?.type),
+        })),
         flow: flows.find(({ id }) => id === flowId),
         missing: !node,
         locked: isLocked(node),

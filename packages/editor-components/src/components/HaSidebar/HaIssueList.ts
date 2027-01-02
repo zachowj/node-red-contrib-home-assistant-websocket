@@ -29,7 +29,12 @@ export interface IssueListItem {
     flow?: { id: string; name: string };
     issues: readonly NodeIssue[];
     /** Upgrade notices, each dismissed on its own */
-    notices?: readonly { id: string; message: string }[];
+    notices?: readonly {
+        id: string;
+        message: string;
+        /** The anchor of the Breaking Changes section about it */
+        section?: string;
+    }[];
     /** Whether the node is gone, so it can't be edited or found */
     missing: boolean;
     /** Whether the node's flow is locked, so it can't be edited */
@@ -335,12 +340,15 @@ export class HaIssueList extends LitElement {
 
     private _renderNotice(
         item: IssueListItem,
-        { id, message }: { id: string; message: string },
+        { id, message, section }: NonNullable<IssueListItem['notices']>[number],
     ) {
         const { labels } = this;
         return html`<li class="notice">
             ${message}
-            <a href=${BREAKING_CHANGES_URL} target="_blank" rel="noopener"
+            <a
+                href="${BREAKING_CHANGES_URL}${section ? `#${section}` : ''}"
+                target="_blank"
+                rel="noopener"
                 >${labels?.readMore}</a
             >
             <button

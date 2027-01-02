@@ -108,6 +108,10 @@ For example, an `in` or `not in` check with the **Home Assistant State Boolean**
 
 When a message has both `payload.entityId` and `payload.entity_id`, `payload.entityId` now wins. Before, `payload.entity_id` did. A message with only one of them works as before. See [Inputs](/node/current-state.md#inputs).
 
+#### _events: state_ conditions
+
+**If State** and **State Type** are replaced by [conditions](/node/events-state.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/events-state.md#conditions).
+
 #### _wait until_ conditions
 
 The **property**, **comparator** and **value** are replaced by [conditions](/node/wait-until.md#conditions). Saved flows are upgraded by themselves, and some checks behave differently: see [the upgrade notes](/node/wait-until.md#conditions).
