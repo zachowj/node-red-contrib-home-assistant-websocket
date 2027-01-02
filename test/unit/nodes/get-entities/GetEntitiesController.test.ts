@@ -782,6 +782,22 @@ describe('GetEntitiesController', function () {
     });
 
     describe('rules from the message', function () {
+        it.each([C.Is, C.IsNot])(
+            'finds nothing with %s on a rule that names no property',
+            async function (logic) {
+                const { node } = createGetEntities({
+                    outputEmptyResults: true,
+                });
+
+                const { send, done } = await sendInput(node, {
+                    payload: { rules: [{ logic, value: 'on' }] },
+                });
+
+                expect(done).toHaveBeenCalledExactlyOnceWith();
+                expect(send.mock.calls[0][0].payload).toEqual([]);
+            },
+        );
+
         it('msg.payload.rules replaces the configured rules', async function () {
             const { node } = createGetEntities({
                 rules: [rule(P.State, 'state', C.Is, 'on')],
@@ -999,6 +1015,141 @@ describe('GetEntitiesController', function () {
             });
 
             expect(send).toHaveBeenCalledExactlyOnceWith({ payload: 2 });
+        });
+    });
+
+    describe('work shared between entities', function () {
+        const jsonataRule = (expression: string) =>
+            rule(P.State, '', C.JSONata, expression, T.JSONata);
+
+        it('looks an unset msg parent up once for each message', async function () {
+            // Like Node-RED's, which throws when a parent isn't set
+            const get = vi
+                .spyOn(RED.util as any, 'getMessageProperty')
+                .mockImplementation(() => {
+                    throw new TypeError('msg.nope is undefined');
+                });
+            const { node } = createGetEntities({
+                rules: [
+                    rule(P.State, 'state', C.IsNot, 'nope.deeper', T.Message),
+                ],
+            });
+
+            const { send } = await sendInput(node);
+
+            // Every entity compares with no value
+            expect(ids(send.mock.calls[0][0].payload)).toHaveLength(5);
+            expect(get).toHaveBeenCalledTimes(1);
+            get.mockRestore();
+        });
+
+        it('compiles a JSONata expression once for each message', async function () {
+            const prepare = vi.spyOn(
+                RED.util as any,
+                'prepareJSONataExpression',
+            );
+            const { node } = createGetEntities({
+                rules: [
+                    jsonataRule('$entity().state = "on"'),
+                    rule(P.State, 'entity_id', C.IsNot, '"x"', T.JSONata),
+                ],
+            });
+
+            await sendInput(node);
+            await sendInput(node);
+
+            expect(prepare).toHaveBeenCalledTimes(4);
+            prepare.mockRestore();
+        });
+
+        it('gives overlapping messages their own bindings', async function () {
+            const { node } = createGetEntities({
+                rules: [jsonataRule('$entity().state = want')],
+                outputEmptyResults: true,
+            });
+
+            const [on, off] = await Promise.all([
+                sendInput(node, { want: 'on' } as NodeMessage),
+                sendInput(node, { want: 'off' } as NodeMessage),
+            ]);
+
+            expect(ids(on.send.mock.calls[0][0].payload)).toEqual([
+                'light.bedroom',
+                'switch.loose',
+            ]);
+            expect(ids(off.send.mock.calls[0][0].payload)).toEqual([
+                'light.kitchen',
+            ]);
+        });
+
+        it.each([
+            { name: 'state', condition: P.State, property: 'state' },
+            { name: 'label', condition: P.Label, property: 'name' },
+            { name: 'device', condition: P.Device, property: 'name' },
+        ])(
+            'reads a flow value of a $name rule once for each message',
+            async function ({ condition, property }) {
+                const { node } = createGetEntities({
+                    rules: [rule(condition, property, C.Is, 'want', T.Flow)],
+                    outputEmptyResults: true,
+                });
+                const get = vi.spyOn(node.flowStore, 'get');
+
+                await sendInput(node);
+                await sendInput(node);
+
+                expect(get).toHaveBeenCalledTimes(2);
+            },
+        );
+
+        it('does not read a value that no entity reaches', async function () {
+            const { node } = createGetEntities({
+                rules: [
+                    rule(P.State, 'state', C.Is, 'no such state'),
+                    rule(P.State, 'state', C.Is, 'want', T.Flow),
+                    rule(P.Device, 'name', C.Is, '$error("boom")', T.JSONata),
+                ],
+                outputType: 'count',
+            });
+            const get = vi.spyOn(node.flowStore, 'get');
+
+            const { send, done } = await sendInput(node);
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(send).toHaveBeenCalledExactlyOnceWith({ payload: 0 });
+            expect(get).not.toHaveBeenCalled();
+        });
+
+        it('reports an error of a value that an entity reaches', async function () {
+            const { node } = createGetEntities({
+                rules: [
+                    rule(P.State, 'state', C.Is, '$error("boom")', T.JSONata),
+                ],
+            });
+
+            const { send, done } = await sendInput(node);
+
+            expect(send).not.toHaveBeenCalled();
+            expect(done.mock.calls[0][0].message).toContain('boom');
+        });
+
+        it('finds entities by a registry entry that was updated', async function () {
+            const { node, websocket } = createGetEntities({
+                rules: [rule(P.Area, 'name', C.Is, 'Pantry')],
+                outputEmptyResults: true,
+            });
+            const before = await sendInput(node);
+
+            websocket.areas = websocket.areas.map((area) =>
+                area.area_id === 'kitchen' ? { ...area, name: 'Pantry' } : area,
+            );
+            const after = await sendInput(node);
+
+            expect(before.send.mock.calls[0][0].payload).toEqual([]);
+            expect(ids(after.send.mock.calls[0][0].payload)).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+            ]);
         });
     });
 });

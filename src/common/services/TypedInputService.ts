@@ -86,27 +86,59 @@ export function getRequiredProp(
     return PROP_BACKED_TYPES[valueType as keyof PropBackedTypes];
 }
 
+/** Types whose value is the same for every entity of one message. */
+const SAME_FOR_EVERY_ENTITY = new Set<TypedInputTypes>([
+    TypedInputTypes.Message,
+    TypedInputTypes.Flow,
+    TypedInputTypes.Global,
+    TypedInputTypes.String,
+    TypedInputTypes.Number,
+    TypedInputTypes.Boolean,
+]);
+
+type Lookup = { value: any } | { error: unknown };
+
 export default class TypedInputService {
     readonly #nodeConfig: object;
     readonly #context: NodeRedContext;
     readonly #jsonata: JSONata;
     readonly #haBooleans?: string[];
+    readonly #lookups?: Map<string, Lookup>;
 
     constructor({
         nodeConfig,
         context,
         jsonata,
         haBooleans,
+        lookups,
     }: {
         nodeConfig: object;
         context: NodeRedContext;
         jsonata: JSONata;
         haBooleans?: string[];
+        /** Keeps the values of one message, see `forMessage`. */
+        lookups?: Map<string, Lookup>;
     }) {
         this.#nodeConfig = nodeConfig;
         this.#context = context;
         this.#jsonata = jsonata;
         this.#haBooleans = haBooleans;
+        this.#lookups = lookups;
+    }
+
+    /**
+     * A service for testing many entities against one message: a value that
+     * is the same for each of them is looked up on first need and kept, as is
+     * the error of looking it up.
+     */
+    forMessage(jsonata: JSONata) {
+        return new TypedInputService({
+            nodeConfig: this.#nodeConfig,
+            context: this.#context,
+            jsonata,
+            haBooleans: this.#haBooleans,
+            lookups: new Map(),
+        });
     }
 
     async getValue(
@@ -114,6 +146,39 @@ export default class TypedInputService {
         valueType: TypedInputTypes,
         props: TypedInputProps = {},
     ) {
+        return this.resolve(value, valueType, props);
+    }
+
+    /** `getValue`, with a promise only for a value that is asynchronous. */
+    resolve(
+        value: string,
+        valueType: TypedInputTypes,
+        props: TypedInputProps = {},
+    ): any {
+        if (!this.#lookups || !SAME_FOR_EVERY_ENTITY.has(valueType)) {
+            return this.#resolve(value, valueType, props);
+        }
+
+        const key = `${valueType}:${value}`;
+        let lookup = this.#lookups.get(key);
+        if (!lookup) {
+            try {
+                lookup = { value: this.#resolve(value, valueType, props) };
+            } catch (error) {
+                lookup = { error };
+            }
+            this.#lookups.set(key, lookup);
+        }
+        if ('error' in lookup) throw lookup.error;
+
+        return lookup.value;
+    }
+
+    #resolve(
+        value: string,
+        valueType: TypedInputTypes,
+        props: TypedInputProps,
+    ): any {
         let val;
         switch (valueType) {
             case TypedInputTypes.Message:
@@ -143,7 +208,7 @@ export default class TypedInputService {
                     val = undefined;
                     break;
                 }
-                val = await this.#jsonata.evaluate(value, { ...props });
+                val = this.#jsonata.evaluate(value, { ...props });
                 break;
             case TypedInputTypes.Number:
                 val = Number(value);

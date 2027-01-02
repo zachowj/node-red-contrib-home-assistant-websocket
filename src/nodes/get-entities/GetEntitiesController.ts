@@ -1,14 +1,18 @@
 import { shuffle } from 'lodash';
 import selectn from 'selectn';
 
-import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { testConditions } from '../../common/conditions/evaluateConditions';
+import { ConditionGroup } from '../../common/conditions/types';
 import { PropertySelectorType } from '../../common/const';
 import InputOutputController, {
     InputOutputControllerOptions,
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import SendSplitMixin from '../../common/controllers/SendSplitMixin';
+import JSONataService from '../../common/services/JSONataService';
+import TypedInputService from '../../common/services/TypedInputService';
 import { ComparatorType, TypedInputTypes } from '../../const';
+import { andThen, isPromise, MaybeAsync } from '../../helpers/maybeAsync';
 import { comparisonToCondition } from '../../helpers/migrate';
 import { getDeviceAreaId } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
@@ -35,6 +39,15 @@ interface GetEntitiesControllerConstructor extends InputOutputControllerOptions<
 > {
     haBooleans: string[];
     homeAssistant: HomeAssistant;
+}
+
+/** What testing every entity against one message shares. */
+interface Search {
+    message: NodeMessage;
+    jsonataService: JSONataService;
+    typedInputService: TypedInputService;
+    /** The condition each state rule is tested as, once it has been needed. */
+    conditions: Map<Rule, ConditionGroup>;
 }
 
 /** The state rule operators that are tested the way conditions test them. */
@@ -174,12 +187,21 @@ export default class GetEntitiesController extends SendSplitController {
     }
 
     async #getEntities(
-        conditions: Rule[],
+        rules: Rule[],
         message: NodeMessage,
     ): Promise<DeepReadonly<HassEntity>[]> {
         const filteredEntities: DeepReadonly<HassEntity>[] = [];
         const states = this.#homeAssistant.websocket.getStates();
-        const sortedConditions = sortConditions(conditions);
+        const sortedRules = sortConditions(rules);
+
+        const jsonataService = this.jsonataService.forMessage();
+        const search: Search = {
+            message,
+            jsonataService,
+            typedInputService:
+                this.typedInputService.forMessage(jsonataService),
+            conditions: new Map(),
+        };
 
         const stateKeys = Object.keys(states);
         for (let i = 0; i < stateKeys.length; i++) {
@@ -192,14 +214,19 @@ export default class GetEntitiesController extends SendSplitController {
                 entityState.entity_id,
             );
 
-            const ruleMatched = await this.#checkConditions(
-                sortedConditions,
-                entityState,
-                entity,
-                message,
-            );
+            let matched = true;
+            for (let j = 0; matched && j < sortedRules.length; j++) {
+                const result = this.#checkRule(
+                    sortedRules[j],
+                    entityState,
+                    entity,
+                    search,
+                );
+                // Only wait for a rule that is asynchronous
+                matched = isPromise(result) ? await result : result;
+            }
 
-            if (ruleMatched && entityState) {
+            if (matched && entityState) {
                 filteredEntities.push(entityState);
             }
         }
@@ -207,78 +234,68 @@ export default class GetEntitiesController extends SendSplitController {
         return filteredEntities;
     }
 
-    async #checkConditions(
-        conditions: Rule[],
-        entityState: DeepReadonly<HassEntity>,
-        entity: DeepReadonly<HassEntityRegistryEntry> | undefined,
-        message: NodeMessage,
-    ): Promise<boolean> {
-        for (let i = 0; i < conditions.length; i++) {
-            const rule = conditions[i];
-            if (
-                rule.condition === PropertySelectorType.State ||
-                // If the condition is not set, it is a state condition
-                rule.condition === undefined
-            ) {
-                if (!(await this.#checkStateRule(rule, entityState, message))) {
-                    return false;
-                }
-            } else if (rule.condition === PropertySelectorType.Label) {
-                if (!entity) return false;
-
-                const labelCheck = await this.#checkLabelCondition(
-                    rule,
-                    entity,
-                    entityState,
-                    message,
-                );
-
-                if (!labelCheck) {
-                    return false;
-                }
-            } else {
-                const propertyValue = this.#getPropertyValue(
-                    rule.condition,
-                    rule.property,
-                    entity,
-                );
-                // A missing device, area or floor skips the entity; a null
-                // property, such as an unrenamed device's name_by_user, is
-                // compared like any other value
-                if (propertyValue === undefined) return false;
-
-                const result = simpleComparison(
-                    rule.logic as ComparatorType,
-                    asText(propertyValue),
-                    asText(
-                        await this.typedInputService.getValue(
-                            rule.value,
-                            rule.valueType as TypedInputTypes,
-                            {
-                                message,
-                                entity: entityState,
-                            },
-                        ),
-                    ),
-                );
-
-                if (!result) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    async #checkStateRule(
+    #checkRule(
         rule: Rule,
         entityState: DeepReadonly<HassEntity>,
-        message: NodeMessage,
-    ): Promise<boolean> {
+        entity: DeepReadonly<HassEntityRegistryEntry> | undefined,
+        search: Search,
+    ): MaybeAsync<boolean> {
+        if (
+            rule.condition === PropertySelectorType.State ||
+            // If the condition is not set, it is a state condition
+            rule.condition === undefined
+        ) {
+            return this.#checkStateRule(rule, entityState, search);
+        }
+
+        if (rule.condition === PropertySelectorType.Label) {
+            if (!entity) return false;
+
+            return this.#checkLabelCondition(rule, entity, entityState, search);
+        }
+
+        const propertyValue = this.#getPropertyValue(
+            rule.condition,
+            rule.property,
+            entity,
+        );
+        // A missing device, area or floor skips the entity; a null property,
+        // such as an unrenamed device's name_by_user, is compared like any
+        // other value
+        if (propertyValue === undefined) return false;
+
+        return andThen(this.#resolveValue(rule, entityState, search), (value) =>
+            simpleComparison(
+                rule.logic as ComparatorType,
+                asText(propertyValue),
+                asText(value),
+            ),
+        );
+    }
+
+    #resolveValue(
+        rule: Rule,
+        entityState: DeepReadonly<HassEntity>,
+        { message, typedInputService }: Search,
+    ): unknown {
+        return typedInputService.resolve(
+            rule.value,
+            rule.valueType as TypedInputTypes,
+            { message, entity: entityState },
+        );
+    }
+
+    #checkStateRule(
+        rule: Rule,
+        entityState: DeepReadonly<HassEntity>,
+        search: Search,
+    ): MaybeAsync<boolean> {
+        const { message, jsonataService, typedInputService } = search;
+
         if (conditionOperators.has(rule.logic)) {
-            return evaluateConditions(
-                {
+            let condition = search.conditions.get(rule);
+            if (!condition) {
+                condition = {
                     condition: 'and',
                     conditions: [
                         comparisonToCondition({
@@ -288,28 +305,26 @@ export default class GetEntitiesController extends SendSplitController {
                             valueType: rule.valueType,
                         }),
                     ],
-                },
-                {
-                    node: this.node,
-                    entity: entityState,
-                    message,
-                    getState: this.#homeAssistant.websocket.getState.bind(
-                        this.#homeAssistant.websocket,
-                    ),
-                    haBooleans: this.#haBooleans,
-                    jsonataService: this.jsonataService,
-                    typedInputService: this.typedInputService,
-                },
-            );
+                };
+                search.conditions.set(rule, condition);
+            }
+
+            return testConditions(condition, {
+                node: this.node,
+                entity: entityState,
+                message,
+                getState: this.#getState,
+                haBooleans: this.#haBooleans,
+                jsonataService,
+                typedInputService,
+            });
         }
 
         if (rule.logic === ComparatorType.JSONata) {
             if (!rule.value) return true;
-            const result = await this.jsonataService.evaluate(rule.value, {
-                message,
-                entity: entityState,
-            });
-            return result === true;
+            return jsonataService
+                .evaluate(rule.value, { message, entity: entityState })
+                .then((result) => result === true);
         }
 
         const value = selectn(rule.property, entityState);
@@ -320,14 +335,13 @@ export default class GetEntitiesController extends SendSplitController {
             const groupId =
                 rule.valueType === TypedInputTypes.Entity
                     ? selectn(rule.value, entityState)
-                    : await this.typedInputService.getValue(
-                          rule.value,
-                          rule.valueType as TypedInputTypes,
-                          { message, entity: entityState },
-                      );
-            const group = this.#homeAssistant.websocket.getState(groupId);
-            const members: unknown = selectn('attributes.entity_id', group);
-            return Array.isArray(members) && members.includes(value);
+                    : this.#resolveValue(rule, entityState, search);
+
+            return andThen(groupId, (id: string) => {
+                const group = this.#getState(id);
+                const members: unknown = selectn('attributes.entity_id', group);
+                return Array.isArray(members) && members.includes(value);
+            });
         }
 
         // An operator only the registry rules offer, such as is null, which
@@ -335,18 +349,25 @@ export default class GetEntitiesController extends SendSplitController {
         return Boolean(value);
     }
 
-    async #checkLabelCondition(
+    #getState = (entityId: string) =>
+        this.#homeAssistant.websocket.getState(entityId);
+
+    #checkLabelCondition(
         rule: Rule,
         entity: DeepReadonly<HassEntityRegistryEntry>,
         entityState: DeepReadonly<HassEntity>,
-        message: NodeMessage,
-    ): Promise<boolean> {
-        const value = await this.typedInputService.getValue(
-            rule.value,
-            rule.valueType as TypedInputTypes,
-            { message, entity: entityState },
+        search: Search,
+    ): MaybeAsync<boolean> {
+        return andThen(this.#resolveValue(rule, entityState, search), (value) =>
+            this.#hasLabel(rule, entity, value),
         );
+    }
 
+    #hasLabel(
+        rule: Rule,
+        entity: DeepReadonly<HassEntityRegistryEntry>,
+        value: unknown,
+    ): boolean {
         const labelIds = [
             ...(entity.labels ?? []),
             ...(this.#getDevice(entity)?.labels ?? []),
