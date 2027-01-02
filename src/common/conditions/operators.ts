@@ -67,11 +67,15 @@ export const operators: Record<Operator, OperatorTest> = {
     lte: numeric((a, b) => a <= b),
     between: numeric((a, min, max) => a >= min && a <= max, 2),
     contains: text((a, b) => a.includes(b)),
+    does_not_contain: text((a, b) => !a.includes(b)),
     starts_with: text((a, b) => a.startsWith(b)),
     ends_with: text((a, b) => a.endsWith(b)),
     regex: text((a, pattern) => new RegExp(pattern).test(a)),
     is_true: (actual, _, haBooleans) => isTrue(actual, haBooleans),
     is_false: (actual, _, haBooleans) => !isTrue(actual, haBooleans),
+    // A missing subject has already failed, so these only see a real value
+    is_null: (actual) => actual === null,
+    is_not_null: (actual) => actual !== null,
     /** The value is the group's members, looked up by the evaluator. */
     in_group: (actual, [members]) =>
         Array.isArray(members) && members.includes(actual),

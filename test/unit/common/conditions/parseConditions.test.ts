@@ -74,6 +74,9 @@ describe('parseConditions', () => {
             }),
         ],
         ['no values', leaf({ operator: 'is_true', values: [] })],
+        ['is null', leaf({ operator: 'is_null', values: [] })],
+        ['is not null', leaf({ operator: 'is_not_null', values: [] })],
+        ['does not contain', leaf({ operator: 'does_not_contain' })],
         [
             'two values',
             leaf({

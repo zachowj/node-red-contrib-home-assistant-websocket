@@ -113,16 +113,23 @@ export const OPERATOR_VALUE_COUNTS = {
     in: 'many',
     not_in: 'many',
     contains: 1,
+    does_not_contain: 1,
     starts_with: 1,
     ends_with: 1,
     regex: 1,
     is_true: 0,
     is_false: 0,
+    is_null: 0,
+    is_not_null: 0,
 } as const satisfies Record<string, number | 'many'>;
 
 export type Operator = keyof typeof OPERATOR_VALUE_COUNTS;
 
 export const OPERATORS = Object.keys(OPERATOR_VALUE_COUNTS) as Operator[];
+
+/** A cast would turn `null` into a value, so these test the value as it is. */
+export const ignoresCast = (operator: string): boolean =>
+    operator === 'is_null' || operator === 'is_not_null';
 
 /** `Object.hasOwn`, which the editor's `lib` doesn't have. */
 function has(object: object, key: string): boolean {
@@ -252,12 +259,12 @@ function registryConditionTypes(): ConditionType[] {
         is: comparator('is'),
         is_not: comparator('is_not'),
         contains: comparator('contains'),
-        does_not_contain: () => t('ruleList.operator.doesNotContain'),
+        does_not_contain: comparator('does_not_contain'),
         in: comparator('in'),
         not_in: comparator('not_in'),
         starts_with: comparator('starts_with'),
-        is_null: () => t('ruleList.operator.isNull'),
-        is_not_null: () => t('ruleList.operator.isNotNull'),
+        is_null: comparator('is_null'),
+        is_not_null: comparator('is_not_null'),
     };
     const operators = (
         Object.keys(registryComparators) as (keyof typeof registryComparators)[]

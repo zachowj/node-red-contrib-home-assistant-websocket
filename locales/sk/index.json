@@ -152,6 +152,7 @@
       "comparator": {
         "between": "medzi",
         "contains": "obsahuje",
+        "does_not_contain": "neobsahuje",
         "ends_with": "končí na",
         "gt": "väčšie ako",
         "gte": "väčšie alebo rovné",
@@ -159,6 +160,8 @@
         "is": "je",
         "is_false": "je nepravda",
         "is_not": "nie je",
+        "is_not_null": "nie je null",
+        "is_null": "je null",
         "is_true": "je pravda",
         "lt": "menšie ako",
         "lte": "menšie alebo rovné",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "neobsahuje",
-        "inGroup": "v skupine",
-        "isNotNull": "nie je null",
-        "isNull": "je null"
+        "inGroup": "v skupine"
       }
     },
     "entityConfigForm": {

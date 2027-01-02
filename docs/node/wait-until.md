@@ -123,8 +123,8 @@ A group has a `condition` of `and`, `or` or `not`, and its `conditions`. Every o
 | `context`        | `propertyType` (`msg`, `flow` or `global`), `property`, `operator`, `values` |
 | `jsonata`        | `expression`                                                                 |
 
-- `operator` is one of `is`, `is_not`, `gt`, `gte`, `lt`, `lte`, `between`, `in`, `not_in`, `contains`, `starts_with`, `ends_with`, `regex`, `is_true` and `is_false`.
-- `values` is a list of `{ "value": "...", "valueType": "..." }`. `between` takes two, `in` and `not_in` one or more, `is_true` and `is_false` none (`[]`), and the others one. A `value` is always a string. `valueType` is `str`, `num`, `bool`, `msg`, `flow`, `global`, `jsonata` or `entity`.
+- `operator` is one of `is`, `is_not`, `gt`, `gte`, `lt`, `lte`, `between`, `in`, `not_in`, `contains`, `does_not_contain`, `starts_with`, `ends_with`, `regex`, `is_true`, `is_false`, `is_null` and `is_not_null`.
+- `values` is a list of `{ "value": "...", "valueType": "..." }`. `between` takes two, `in` and `not_in` one or more, `is_true`, `is_false`, `is_null` and `is_not_null` none (`[]`), and the others one. A `value` is always a string. `valueType` is `str`, `num`, `bool`, `msg`, `flow`, `global`, `jsonata` or `entity`.
 - `cast` is `string`, `number`, `boolean` or `ha_boolean`.
 - A condition or group with `"enabled": false` is ignored.
 

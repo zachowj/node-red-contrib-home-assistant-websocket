@@ -152,6 +152,7 @@
       "comparator": {
         "between": "範囲内である",
         "contains": "要素に含む",
+        "does_not_contain": "要素に含まない",
         "ends_with": "末尾が一致",
         "gt": "より大きい",
         "gte": "以上",
@@ -159,6 +160,8 @@
         "is": "等しい",
         "is_false": "falseである",
         "is_not": "等しくない",
+        "is_not_null": "nullでない",
+        "is_null": "nullである",
         "is_true": "trueである",
         "lt": "より小さい",
         "lte": "以下",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "要素に含まない",
-        "inGroup": "グループ内",
-        "isNotNull": "nullでない",
-        "isNull": "nullである"
+        "inGroup": "グループ内"
       }
     },
     "entityConfigForm": {

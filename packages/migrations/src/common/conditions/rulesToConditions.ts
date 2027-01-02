@@ -88,8 +88,8 @@ function stateCondition({
         };
     }
 
-    // An operator only the registry rules offer, such as is null, which can
-    // come from msg.payload.rules. It passes a value that is set.
+    // An operator the state rules never offered, such as is null, which can
+    // come from msg.payload.rules. It passes a value that is set, as before.
     return { ...entity, property, operator: 'is_set', values: [] };
 }
 

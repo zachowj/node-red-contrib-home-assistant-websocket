@@ -152,6 +152,7 @@
       "comparator": {
         "between": "사이",
         "contains": "포함",
+        "does_not_contain": "포함하지 않음",
         "ends_with": "다음으로 끝남",
         "gt": "초과",
         "gte": "이상",
@@ -159,6 +160,8 @@
         "is": "같음",
         "is_false": "거짓",
         "is_not": "같지 않음",
+        "is_not_null": "null이 아님",
+        "is_null": "null임",
         "is_true": "참",
         "lt": "미만",
         "lte": "이하",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "포함하지 않음",
-        "inGroup": "그룹에 속함",
-        "isNotNull": "null이 아님",
-        "isNull": "null임"
+        "inGroup": "그룹에 속함"
       }
     },
     "entityConfigForm": {

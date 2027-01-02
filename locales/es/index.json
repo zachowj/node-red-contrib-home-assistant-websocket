@@ -152,6 +152,7 @@
       "comparator": {
         "between": "está entre",
         "contains": "contiene",
+        "does_not_contain": "no contiene",
         "ends_with": "termina con",
         "gt": "mayor que",
         "gte": "mayor o igual que",
@@ -159,6 +160,8 @@
         "is": "es",
         "is_false": "es falso",
         "is_not": "no es",
+        "is_not_null": "es no nulo",
+        "is_null": "es nulo",
         "is_true": "es verdadero",
         "lt": "menor que",
         "lte": "menor o igual que",
@@ -266,10 +269,7 @@
     },
     "ruleList": {
       "operator": {
-        "doesNotContain": "no contiene",
-        "inGroup": "en el grupo",
-        "isNotNull": "es no nulo",
-        "isNull": "es nulo"
+        "inGroup": "en el grupo"
       }
     },
     "entityConfigForm": {

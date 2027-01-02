@@ -56,6 +56,10 @@ describe('isValidConditions', () => {
         ['not_in', 3, true],
         ['is_true', 0, true],
         ['is_false', 0, true],
+        ['is_null', 0, true],
+        ['is_not_null', 0, true],
+        ['does_not_contain', 0, false],
+        ['does_not_contain', 1, true],
         ['nonsense', 1, false],
     ])('operator %s with %d values is valid: %s', (operator, count, ok) => {
         const values = Array.from({ length: count }, () => ({

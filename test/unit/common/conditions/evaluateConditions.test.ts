@@ -284,6 +284,17 @@ describe('evaluateConditions', () => {
             ['kitchen light', 'contains', ['chen'], true],
             [1234, 'contains', ['23'], true],
             ['kitchen', 'contains', [''], false],
+            ['kitchen light', 'does_not_contain', ['bath'], true],
+            ['kitchen light', 'does_not_contain', ['chen'], false],
+            [['kitchen', 'hall'], 'does_not_contain', ['chen'], false],
+            ['kitchen', 'does_not_contain', [''], false],
+            [null, 'is_null', [], true],
+            ['', 'is_null', [], false],
+            ['unknown', 'is_null', [], false],
+            ['unavailable', 'is_null', [], false],
+            [0, 'is_null', [], false],
+            [null, 'is_not_null', [], false],
+            ['', 'is_not_null', [], true],
             ['kitchen', 'starts_with', ['kit'], true],
             ['kitchen', 'starts_with', ['chen'], false],
             ['kitchen', 'starts_with', [''], false],
@@ -376,6 +387,22 @@ describe('evaluateConditions', () => {
                 evaluate(root, { entity: entity(true) }, ['on']),
             ).resolves.toBe(true);
         });
+
+        it.each<['number' | 'string' | 'boolean', Operator, boolean]>([
+            ['number', 'is_null', true],
+            ['string', 'is_null', true],
+            ['number', 'is_not_null', false],
+            ['boolean', 'is_not_null', false],
+        ])(
+            'ignores the %s cast before %s',
+            async (cast, operator, expected) => {
+                await expect(
+                    evaluate(and(leaf(operator, [], { cast })), {
+                        entity: entity(null),
+                    }),
+                ).resolves.toBe(expected);
+            },
+        );
 
         it('never casts the resolved value', async () => {
             await expect(
@@ -517,6 +544,9 @@ describe('evaluateConditions', () => {
             'not_in',
             'is_false',
             'regex',
+            'does_not_contain',
+            'is_null',
+            'is_not_null',
         ];
         const values = ['on'];
 
