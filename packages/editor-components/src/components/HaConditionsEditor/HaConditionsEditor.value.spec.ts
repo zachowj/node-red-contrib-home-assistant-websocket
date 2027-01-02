@@ -386,6 +386,18 @@ describe('ha-ws-conditions-editor condition types', () => {
 });
 
 describe('ha-ws-conditions-editor values', () => {
+    it.each([
+        ['no operator', undefined],
+        ['an unknown operator', 'sounds_like'],
+    ])('adds no value row for %s and no values', async (_, operator) => {
+        const stored = tree(context('a', { operator, values: [] }));
+        const { el, emitted } = await mount(structuredClone(stored));
+
+        expect(valueInputs(el)).toHaveLength(0);
+        expect(el.value).toStrictEqual(stored);
+        expect(emitted).toEqual([]);
+    });
+
     it('offers the value types of the instance, the first for a new value', async () => {
         const types = ['num', { value: 'entity', label: 'entity' }];
         const { el, emitted } = await mount(tree(), { valueTypes: types });
@@ -415,6 +427,20 @@ describe('ha-ws-conditions-editor values', () => {
             expect(emitted[1]).toStrictEqual(tree(context('')));
         },
     );
+
+    it('keeps every value for an operator that takes a list', async () => {
+        const values = [str('a'), str('b')];
+        const { el, emitted } = await mount(
+            tree(context('a', { operator: 'between', values })),
+        );
+
+        await pick(el, 'Operator', 'in');
+
+        expect(emitted[0]).toStrictEqual(
+            tree(context('a', { operator: 'in', values })),
+        );
+        expect(valueInputs(el)).toHaveLength(2);
+    });
 
     it('has two separate values for between', async () => {
         const { el, emitted } = await mount(tree(context('1')));
