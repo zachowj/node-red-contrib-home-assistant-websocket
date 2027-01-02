@@ -265,20 +265,6 @@
       "refreshTitle": "обновить список тегов"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "добавить пространство",
-        "device_registry": "добавить устройство",
-        "floor_registry": "добавить этаж",
-        "label_registry": "добавить метку",
-        "state_object": "добавить объект"
-      },
-      "property": {
-        "area_registry": "Свойство пространства",
-        "device_registry": "Свойство устройства",
-        "floor_registry": "Свойство этажа",
-        "label_registry": "Свойство метки",
-        "state_object": "Свойство объекта"
-      },
       "operator": {
         "doesNotContain": "не содержит",
         "inGroup": "в группе",

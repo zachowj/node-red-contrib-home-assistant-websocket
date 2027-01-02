@@ -2,6 +2,7 @@ import { cloneDeep } from 'lodash';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { evaluateConditions } from '../../../../src/common/conditions/evaluateConditions';
+import { ConditionGroup } from '../../../../src/common/conditions/types';
 import { PropertySelectorType } from '../../../../src/common/const';
 import upgradeNotices from '../../../../src/common/services/UpgradeNotices';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
@@ -280,6 +281,14 @@ describe('GetEntitiesController', function () {
         });
     });
 
+    // Saved, it only reported an error. Rules as conditions must not turn it
+    // into one that finds everything
+    it('a saved rule with no property finds nothing, negated regex too', async function () {
+        expect(
+            await find(rule(P.State, '', C.IsNot, '^O', 're' as never)),
+        ).toEqual([]);
+    });
+
     describe('state rules on the old comparisons', function () {
         // A group of the bedroom light and the fridge, added for these
         // tests, which the bedroom light also names in an attribute
@@ -409,6 +418,21 @@ describe('GetEntitiesController', function () {
                 await find(rule(P.Device, 'manufacturer', C.IsNot, 'Ikea')),
             ).toEqual(['sensor.fridge']);
         });
+
+        it.each([P.Device, P.Label])(
+            'reports a comparator a %s rule has no use for',
+            async function (kind) {
+                const { node } = createGetEntities({
+                    rules: [rule(kind, 'name', C.IsLessThan, 'x')],
+                });
+
+                const { done } = await sendInput(node);
+
+                expect(done).toHaveBeenCalledExactlyOnceWith(
+                    new Error('Unknown comparator type: lt'),
+                );
+            },
+        );
     });
 
     describe('area rules', function () {
@@ -650,6 +674,46 @@ describe('GetEntitiesController', function () {
             expect(
                 await find(rule(P.Label, 'name', C.IsNot, 'Night')),
             ).not.toContain('sun.sun');
+        });
+    });
+
+    describe('saved conditions', function () {
+        const kitchenOrBedroom: ConditionGroup = {
+            condition: 'or',
+            conditions: ['Kitchen', 'Bedroom'].map((value) => ({
+                condition: 'area',
+                property: 'name',
+                operator: 'is',
+                values: [{ value, valueType: 'str' }],
+            })),
+        };
+
+        it('finds what passes the condition tree', async function () {
+            const { node } = createGetEntities({
+                conditions: kitchenOrBedroom,
+            });
+
+            const { send } = await sendInput(node);
+
+            expect(ids(send.mock.calls[0][0].payload)).toEqual([
+                'light.bedroom',
+                'light.kitchen',
+                'sensor.fridge',
+            ]);
+        });
+
+        it.each([
+            ['conditions', { conditions: [] }],
+            ['rules', { rules: [] }],
+        ])('give way to msg.payload.%s', async function (_, payload) {
+            vi.spyOn(upgradeNotices, 'recordInput').mockResolvedValue();
+            const { node } = createGetEntities({
+                conditions: kitchenOrBedroom,
+            });
+
+            const { send } = await sendInput(node, { payload });
+
+            expect(send.mock.calls[0][0].payload).toHaveLength(5);
         });
     });
 

@@ -265,20 +265,6 @@
       "refreshTitle": "タグの一覧を更新"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "エリアを追加",
-        "device_registry": "デバイスを追加",
-        "floor_registry": "フロアを追加",
-        "label_registry": "ラベルを追加",
-        "state_object": "エンティティを追加"
-      },
-      "property": {
-        "area_registry": "エリアのプロパティ",
-        "device_registry": "デバイスのプロパティ",
-        "floor_registry": "フロアのプロパティ",
-        "label_registry": "ラベルのプロパティ",
-        "state_object": "エンティティのプロパティ"
-      },
       "operator": {
         "doesNotContain": "要素に含まない",
         "inGroup": "グループ内",

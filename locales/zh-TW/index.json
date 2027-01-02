@@ -265,20 +265,6 @@
       "refreshTitle": "重新整理 NFC 標籤清單"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "新增分區",
-        "device_registry": "新增裝置",
-        "floor_registry": "新增樓層",
-        "label_registry": "新增標籤",
-        "state_object": "新增實體"
-      },
-      "property": {
-        "area_registry": "分區屬性",
-        "device_registry": "裝置屬性",
-        "floor_registry": "樓層屬性",
-        "label_registry": "標籤屬性",
-        "state_object": "實體屬性"
-      },
       "operator": {
         "doesNotContain": "不包含",
         "inGroup": "在群組中",

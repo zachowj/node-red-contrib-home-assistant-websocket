@@ -12,35 +12,22 @@ import {
     test,
 } from './helpers/editor';
 
-/** Picks an option of the `ha-ws-select` with that label. */
-async function pick(list: Locator, label: string, option: string) {
-    await list
-        .getByRole('button', { name: new RegExp(`^${label}: `) })
-        .first()
-        .click();
-    await list.getByRole('option', { name: option, exact: true }).click();
+/** Adds a condition of that type to the root group. */
+async function addCondition(conditions: Locator, type: string) {
+    await conditions.getByRole('button', { name: '+ Add Condition' }).click();
+    await conditions.getByRole('menuitem', { name: type, exact: true }).click();
 }
 
-test('get entities saves edited and added rules and the result count', async ({
+test('get entities saves added conditions and the result count', async ({
     editor,
 }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'get-entities-default');
-    const list = editor.locator('#conditions-list');
-    const property = list.locator('ha-ws-property-combobox').first();
-    await property.getByRole('combobox').fill('attributes.friendly_name');
-    await list
-        .locator('ha-ws-typed-input')
-        .first()
-        .locator('input')
-        .fill('Kitchen');
-    await list.getByRole('button', { name: 'add area' }).click();
-    await pick(list, 'Area Property', 'name');
-    await list
-        .locator('ha-ws-typed-input')
-        .nth(1)
-        .locator('input')
-        .fill('Downstairs');
+    const conditions = editor.locator('#get-entities-conditions');
+    await addCondition(conditions, 'Entity being tested');
+    await conditions.locator('ha-ws-typed-input input').fill('on');
+    await addCondition(conditions, 'Area');
+    await conditions.locator('ha-ws-typed-input input').nth(1).fill('Kitchen');
     await pickOption(editor, '#node-input-outputType', 'split');
     await expect(editor.locator('#output_location')).toBeHidden();
     await pickOption(editor, '#node-input-outputType', 'random');
@@ -52,81 +39,93 @@ test('get entities saves edited and added rules and the result count', async ({
     expect(await exportNode(editor, 'get-entities-default')).toMatchObject({
         outputType: 'random',
         outputResultsCount: '4',
-        rules: [
-            {
-                condition: 'state_object',
-                property: 'attributes.friendly_name',
-                logic: 'is',
-                value: 'Kitchen',
-                valueType: 'str',
-            },
-            {
-                condition: 'area_registry',
-                property: 'name',
-                logic: 'is',
-                value: 'Downstairs',
-                valueType: 'str',
-            },
-        ],
+        conditions: {
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'trigger_entity',
+                    state: 'new',
+                    property: 'state',
+                    operator: 'is',
+                    values: [{ value: 'on', valueType: 'str' }],
+                },
+                {
+                    condition: 'area',
+                    property: 'aliases',
+                    operator: 'is',
+                    values: [{ value: 'Kitchen', valueType: 'str' }],
+                },
+            ],
+        },
     });
 });
 
-test('get entities suggests server properties and changes operator types', async ({
+test('get entities starts a new node with no conditions', async ({
     editor,
 }) => {
+    expect(
+        await editor.evaluate(
+            () =>
+                (RED.nodes.getType('ha-get-entities') as any).defaults
+                    .conditions.value,
+        ),
+    ).toEqual({ condition: 'and', conditions: [] });
+});
+
+test('get entities converts the rules of an older node', async ({ editor }) => {
     await seedCommsStores(editor);
-    await openNode(editor, 'get-entities-default');
-    const list = editor.locator('#conditions-list');
-    const property = list.locator('ha-ws-property-combobox');
-    await property.getByRole('combobox').fill('friendly');
-    await expect(property.locator('[role="option"]')).toContainText([
-        'attributes.friendly_name',
-    ]);
-    await pick(list, 'Operator', 'JSONata');
-    await expect(property).toHaveAttribute('disabled');
-    await expect(list.locator('ha-ws-typed-input')).toHaveJSProperty(
-        'type',
-        'jsonata',
-    );
-    await done(editor);
-    expect(await exportNode(editor, 'get-entities-default')).toMatchObject({
-        rules: [
+    await editor.evaluate(() => {
+        const [config] = RED.nodes.createExportableNodeSet([
+            RED.nodes.node('get-entities-default'),
+        ]);
+        const old = { ...config, conditions: undefined };
+        RED.nodes.import([
             {
-                condition: 'state_object',
-                property: '',
-                logic: 'jsonata',
-                value: '',
-                valueType: 'jsonata',
+                ...old,
+                id: 'get-entities-old',
+                version: 2,
+                rules: [
+                    {
+                        condition: 'floor_registry',
+                        property: 'name',
+                        logic: 'is',
+                        value: 'Upstairs',
+                        valueType: 'str',
+                    },
+                    {
+                        condition: 'state_object',
+                        property: 'state',
+                        logic: 'is',
+                        value: 'on',
+                        valueType: 'str',
+                    },
+                ],
             },
-        ],
+        ]);
     });
-});
-
-test('get entities keeps the value when the operator changes its type', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    await openNode(editor, 'get-entities-default');
-    const list = editor.locator('#conditions-list');
-    await list.locator('ha-ws-typed-input input').fill('5');
-    await pick(list, 'Operator', '<');
-    await done(editor);
-    expect(await exportNode(editor, 'get-entities-default')).toMatchObject({
-        rules: [{ logic: 'lt', value: '5', valueType: 'num' }],
+    // As a double click does: a node opened unselected is upgraded from inside
+    // its tray, which closes and reopens while openNode waits on it
+    await editor.evaluate(() => {
+        const node = RED.nodes.node('get-entities-old');
+        RED.workspaces.show(node.z);
+        RED.view.select({ nodes: [node] });
     });
-});
-
-test('get entities keeps a stored type it does not offer when the operator changes', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    await openNode(editor, 'get-entities-unknown');
-    await pick(editor.locator('#conditions-list'), 'Operator', '!=');
+    await openNode(editor, 'get-entities-old');
     await done(editor);
-    const { rules } = await exportNode(editor, 'get-entities-unknown');
-    expect(rules).toContainEqual(
-        expect.objectContaining({ logic: 'is_not', valueType: 'mystery' }),
-    );
+
+    const node = await exportNode(editor, 'get-entities-old');
+    expect(node).not.toHaveProperty('rules');
+    expect(node).toMatchObject({
+        version: 3,
+        upgradeNotices: [],
+        conditions: {
+            condition: 'and',
+            conditions: [
+                { condition: 'trigger_entity', property: 'state' },
+                { condition: 'floor', property: 'name' },
+            ],
+        },
+    });
 });
 
 test('get entities aligns its converted rows', async ({ editor }) => {
@@ -142,8 +141,14 @@ test('get entities property suggestions follow the server', async ({
 }) => {
     await seedCommsStores(editor);
     await openNode(editor, 'get-entities-default');
-    const property = editor.locator('#conditions-list ha-ws-property-combobox');
+    const conditions = editor.locator('#get-entities-conditions');
+    await addCondition(conditions, 'Entity being tested');
+    const property = conditions.locator('ha-ws-property-combobox');
     await expect(property).toHaveJSProperty('serverId', 'e2e-server');
+    await property.getByRole('combobox').fill('friendly');
+    await expect(property.locator('[role="option"]')).toContainText([
+        'attributes.friendly_name',
+    ]);
     await editor.waitForTimeout(600);
     await editor.locator('#node-input-server').selectOption('e2e-server-other');
     await expect(property).toHaveJSProperty('serverId', 'e2e-server-other');
@@ -170,22 +175,6 @@ test('get entities shows the rows of each output type', async ({ editor }) => {
             });
         }
     }
-});
-
-test('get entities saves the rules left after one is removed', async ({
-    editor,
-}) => {
-    await receiveData(editor);
-    await openNode(editor, 'get-entities-registries');
-    const list = editor.locator('#conditions-list');
-    await list.getByRole('button', { name: 'Remove' }).nth(1).click();
-    await done(editor);
-    const { rules } = await exportNode(editor, 'get-entities-registries');
-    expect(rules.map((rule: { condition: string }) => rule.condition)).toEqual([
-        'device_registry',
-        'floor_registry',
-        'label_registry',
-    ]);
 });
 
 test('get entities requires a whole result count only for random output', async ({

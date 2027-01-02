@@ -265,20 +265,6 @@
       "refreshTitle": "actualizar la lista de etiquetas NFC"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "añadir área",
-        "device_registry": "añadir dispositivo",
-        "floor_registry": "añadir planta",
-        "label_registry": "añadir etiqueta",
-        "state_object": "añadir entidad"
-      },
-      "property": {
-        "area_registry": "Propiedad de área",
-        "device_registry": "Propiedad de dispositivo",
-        "floor_registry": "Propiedad de planta",
-        "label_registry": "Propiedad de etiqueta",
-        "state_object": "Propiedad de entidad"
-      },
       "operator": {
         "doesNotContain": "no contiene",
         "inGroup": "en el grupo",

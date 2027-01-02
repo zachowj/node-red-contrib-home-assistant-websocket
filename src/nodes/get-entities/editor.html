@@ -15,8 +15,18 @@
     <input type="text" id="node-input-server" />
 </div>
 
-<div class="form-row ha-full-width">
-    <ha-ws-rule-list id="conditions-list"></ha-ws-rule-list>
+<div
+    class="form-row"
+    role="group"
+    aria-labelledby="get-entities-conditions-label"
+>
+    <label
+        id="get-entities-conditions-label"
+        data-i18n="home-assistant.conditions.label"
+    ></label>
+    <ha-ws-conditions-editor
+        id="get-entities-conditions"
+    ></ha-ws-conditions-editor>
 </div>
 
 <ha-ws-select-field

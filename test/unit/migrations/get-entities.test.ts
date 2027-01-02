@@ -6,6 +6,15 @@ import { noticesOf } from '../../helpers/upgradeNotices';
 
 isMigrationArray(migrations);
 
+const rule = (logic: string, value: string, extra = {}) => ({
+    condition: 'state_object',
+    property: 'state',
+    logic,
+    value,
+    valueType: 'str',
+    ...extra,
+});
+
 const VERSION_UNDEFINED = {
     id: 'node.id',
     type: 'ha-get-entities',
@@ -59,8 +68,21 @@ describe('Migrations - Get Entities Node', function () {
         const migratedSchema = migrate(VERSION_UNDEFINED);
         expect(migratedSchema).toEqual({
             ...VERSION_1,
-            version: 2,
+            version: 3,
             upgradeNotices: [],
+            rules: undefined,
+            conditions: {
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: '',
+                        operator: 'is',
+                        values: [{ value: '', valueType: 'str' }],
+                    },
+                ],
+            },
         });
     });
 });
@@ -70,14 +92,6 @@ describe('Upgrade notices', () => {
         type: NodeType.GetEntities,
         version: 1,
         rules,
-    });
-    const rule = (logic: string, value: string, extra = {}) => ({
-        condition: 'state_object',
-        property: 'state',
-        logic,
-        value,
-        valueType: 'str',
-        ...extra,
     });
 
     it.each([
@@ -136,5 +150,103 @@ describe('Upgrade notices', () => {
         expect(noticesOf({ type: NodeType.GetEntities, version: 1 })).toEqual(
             [],
         );
+    });
+});
+
+describe('get entities rules become conditions', () => {
+    const migrateRules = (rules?: unknown[]) =>
+        migrate({
+            type: NodeType.GetEntities,
+            version: 2,
+            upgradeNotices: [],
+            rules,
+        } as never) as unknown as Record<string, any>;
+    const value = (value: string, valueType = 'str') => [{ value, valueType }];
+
+    it('writes the conditions in the order the rules are tested in', () => {
+        const node = migrateRules([
+            rule('is', 'Ground', {
+                condition: 'floor_registry',
+                property: 'name',
+            }),
+            rule('is', 'on'),
+            rule('jsonata', 'true'),
+            rule('cont', 'a', {
+                condition: 'label_registry',
+                property: 'name',
+            }),
+        ]);
+
+        expect(node.version).toBe(3);
+        expect(node.rules).toBeUndefined();
+        expect(node.upgradeNotices).toEqual([]);
+        expect(node.conditions).toEqual({
+            condition: 'and',
+            conditions: [
+                {
+                    condition: 'label',
+                    property: 'name',
+                    operator: 'contains',
+                    values: value('a'),
+                },
+                {
+                    condition: 'trigger_entity',
+                    state: 'new',
+                    property: 'state',
+                    operator: 'is',
+                    values: value('on'),
+                },
+                { condition: 'jsonata', expression: 'true' },
+                {
+                    condition: 'floor',
+                    property: 'name',
+                    operator: 'is',
+                    values: value('Ground'),
+                },
+            ],
+        });
+    });
+
+    it('takes a rule with no condition type as a state rule', () => {
+        const { conditions } = migrateRules([
+            rule('is', 'Kitchen', {
+                condition: 'area_registry',
+                property: 'name',
+            }),
+            rule('is', 'on', { condition: undefined }),
+        ]);
+
+        expect(conditions.conditions).toMatchObject([
+            { condition: 'trigger_entity' },
+            { condition: 'area' },
+        ]);
+    });
+
+    it('keeps the error of a blank JSONata expression', () => {
+        const { conditions } = migrateRules([rule('jsonata', ' ')]);
+
+        expect(conditions.conditions).toEqual([
+            { condition: 'jsonata', expression: ' /**/' },
+        ]);
+    });
+
+    it('makes a rule of no known kind one that finds nothing', () => {
+        const { conditions } = migrateRules([
+            rule('is', 'x', { condition: 'zone_registry' }),
+        ]);
+
+        expect(conditions.conditions).toEqual([
+            { condition: 'device', property: '', operator: 'is', values: [] },
+        ]);
+    });
+
+    it.each([
+        ['no rules', []],
+        ['a node that never saved any', undefined],
+    ])('gives an empty root group for %s', (_, rules) => {
+        expect(migrateRules(rules).conditions).toEqual({
+            condition: 'and',
+            conditions: [],
+        });
     });
 });

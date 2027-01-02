@@ -10,17 +10,12 @@
     "z": "flow-get-entities",
     "name": "default",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [
-      {
-        "condition": "state_object",
-        "property": "",
-        "logic": "is",
-        "value": "",
-        "valueType": "str"
-      }
-    ],
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    },
     "outputType": "array",
     "outputEmptyResults": false,
     "outputLocationType": "msg",
@@ -36,87 +31,145 @@
     "z": "flow-get-entities",
     "name": "types",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "hello",
-        "valueType": "str"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "3",
-        "valueType": "num"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "false",
-        "valueType": "bool"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "sensor.*",
-        "valueType": "re"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "$entity().state",
-        "valueType": "jsonata"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "payload",
-        "valueType": "msg"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "#:(default)::value",
-        "valueType": "flow"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "value",
-        "valueType": "global"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "attributes.name",
-        "valueType": "entity"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "",
-        "valueType": "date"
-      },
-      {
-        "condition": "state_object",
-        "property": "attributes.temperature",
-        "logic": "is",
-        "value": "kept",
-        "valueType": "mystery"
-      }
-    ],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "hello",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "3",
+              "valueType": "num"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "false",
+              "valueType": "bool"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "regex",
+          "values": [
+            {
+              "value": "sensor.*",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "$entity().state",
+              "valueType": "jsonata"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "payload",
+              "valueType": "msg"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "#:(default)::value",
+              "valueType": "flow"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "value",
+              "valueType": "global"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "attributes.name",
+              "valueType": "entity"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "",
+              "valueType": "date"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.temperature",
+          "operator": "is",
+          "values": [
+            {
+              "value": "kept",
+              "valueType": "mystery"
+            }
+          ]
+        }
+      ]
+    },
     "outputType": "random",
     "outputEmptyResults": true,
     "outputLocationType": "flow",
@@ -132,38 +185,57 @@
     "z": "flow-get-entities",
     "name": "registries",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [
-      {
-        "condition": "device_registry",
-        "property": "manufacturer",
-        "logic": "is",
-        "value": "x",
-        "valueType": "entity"
-      },
-      {
-        "condition": "area_registry",
-        "property": "area_id",
-        "logic": "is",
-        "value": "x",
-        "valueType": "entity"
-      },
-      {
-        "condition": "floor_registry",
-        "property": "floor_id",
-        "logic": "is",
-        "value": "x",
-        "valueType": "entity"
-      },
-      {
-        "condition": "label_registry",
-        "property": "label_id",
-        "logic": "is",
-        "value": "x",
-        "valueType": "entity"
-      }
-    ],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "label",
+          "property": "label_id",
+          "operator": "is",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "entity"
+            }
+          ]
+        },
+        {
+          "condition": "device",
+          "property": "manufacturer",
+          "operator": "is",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "entity"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "area_id",
+          "operator": "is",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "entity"
+            }
+          ]
+        },
+        {
+          "condition": "floor",
+          "property": "floor_id",
+          "operator": "is",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "entity"
+            }
+          ]
+        }
+      ]
+    },
     "outputType": "count",
     "outputEmptyResults": false,
     "outputLocationType": "global",
@@ -179,136 +251,213 @@
     "z": "flow-get-entities",
     "name": "operators",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "lt",
-        "value": "2",
-        "valueType": "num"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "gte",
-        "value": "4",
-        "valueType": "num"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "includes",
-        "value": "sensor",
-        "valueType": "str"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "in_group",
-        "value": "group.missing",
-        "valueType": "str"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "jsonata",
-        "value": "$exists(entity)",
-        "valueType": "jsonata"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "is_not",
-        "value": "1",
-        "valueType": "str"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "lte",
-        "value": "1",
-        "valueType": "num"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "gt",
-        "value": "1",
-        "valueType": "num"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "does_not_include",
-        "value": "1",
-        "valueType": "str"
-      },
-      {
-        "condition": "state_object",
-        "property": "state",
-        "logic": "starts_with",
-        "value": "1",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "is_not",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "cont",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "does_not_cont",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "includes",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "does_not_include",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "starts_with",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "is_null",
-        "value": "x",
-        "valueType": "str"
-      },
-      {
-        "condition": "area_registry",
-        "property": "name",
-        "logic": "is_not_null",
-        "value": "x",
-        "valueType": "str"
-      }
-    ],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "lt",
+          "values": [
+            {
+              "value": "2",
+              "valueType": "num"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "gte",
+          "values": [
+            {
+              "value": "4",
+              "valueType": "num"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "in",
+          "values": [
+            {
+              "value": "sensor",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "in_group",
+          "values": [
+            {
+              "value": "group.missing",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "jsonata",
+          "expression": "$exists(entity)"
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is_not",
+          "values": [
+            {
+              "value": "1",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "lte",
+          "values": [
+            {
+              "value": "1",
+              "valueType": "num"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "gt",
+          "values": [
+            {
+              "value": "1",
+              "valueType": "num"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "not_in",
+          "values": [
+            {
+              "value": "1",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "starts_with",
+          "values": [
+            {
+              "value": "1",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "is_not",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "contains",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "does_not_contain",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "in",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "not_in",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "starts_with",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "is_null",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "name",
+          "operator": "is_not_null",
+          "values": [
+            {
+              "value": "x",
+              "valueType": "str"
+            }
+          ]
+        }
+      ]
+    },
     "outputType": "split",
     "outputEmptyResults": false,
     "outputLocationType": "msg",
@@ -324,9 +473,12 @@
     "z": "flow-get-entities",
     "name": "empty",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [],
+    "conditions": {
+      "condition": "and",
+      "conditions": []
+    },
     "outputType": "array",
     "outputEmptyResults": false,
     "outputLocationType": "msg",
@@ -342,30 +494,48 @@
     "z": "flow-get-entities",
     "name": "unknown",
     "server": "e2e-server",
-    "version": 2,
+    "version": 3,
     "upgradeNotices": [],
-    "rules": [
-      {
-        "condition": "state_object",
-        "property": "attributes.not_on_this_server",
-        "logic": "is",
-        "value": "kept",
-        "valueType": "mystery"
-      },
-      {
-        "condition": "area_registry",
-        "property": "mystery_property",
-        "logic": "mystery_logic",
-        "value": "kept",
-        "valueType": "str"
-      },
-      {
-        "property": "state",
-        "logic": "is",
-        "value": "no condition",
-        "valueType": "str"
-      }
-    ],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "attributes.not_on_this_server",
+          "operator": "is",
+          "values": [
+            {
+              "value": "kept",
+              "valueType": "mystery"
+            }
+          ]
+        },
+        {
+          "condition": "trigger_entity",
+          "state": "new",
+          "property": "state",
+          "operator": "is",
+          "values": [
+            {
+              "value": "no condition",
+              "valueType": "str"
+            }
+          ]
+        },
+        {
+          "condition": "area",
+          "property": "mystery_property",
+          "operator": "mystery_logic",
+          "values": [
+            {
+              "value": "kept",
+              "valueType": "str"
+            }
+          ]
+        }
+      ]
+    },
     "outputType": "array",
     "outputEmptyResults": false,
     "outputLocationType": "mystery",
@@ -373,6 +543,85 @@
     "outputResultsCount": "",
     "x": 200,
     "y": 420,
+    "wires": [[]]
+  },
+  {
+    "id": "get-entities-groups",
+    "type": "ha-get-entities",
+    "z": "flow-get-entities",
+    "name": "groups",
+    "server": "e2e-server",
+    "version": 3,
+    "upgradeNotices": [],
+    "conditions": {
+      "condition": "and",
+      "conditions": [
+        {
+          "condition": "or",
+          "conditions": [
+            {
+              "condition": "trigger_entity",
+              "state": "new",
+              "property": "entity_id",
+              "operator": "in_group",
+              "values": [
+                {
+                  "value": "group.lights",
+                  "valueType": "str"
+                }
+              ]
+            },
+            {
+              "condition": "entity",
+              "entity": "sun.sun",
+              "property": "state",
+              "operator": "is",
+              "values": [
+                {
+                  "value": "above_horizon",
+                  "valueType": "str"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "condition": "not",
+          "conditions": [
+            {
+              "condition": "context",
+              "property": "topic",
+              "propertyType": "msg",
+              "operator": "is",
+              "values": [
+                {
+                  "value": "x",
+                  "valueType": "str"
+                }
+              ]
+            },
+            {
+              "condition": "label",
+              "property": "name",
+              "operator": "is_not_null",
+              "values": [],
+              "enabled": false
+            }
+          ]
+        },
+        {
+          "condition": "jsonata",
+          "expression": "$entity().state = \"on\""
+        }
+      ]
+    },
+    "outputType": "array",
+    "outputEmptyResults": false,
+    "outputLocationType": "msg",
+    "outputLocation": "payload",
+    "outputResultsCount": 1,
+    "x": 200,
+    "y": 480,
     "wires": [[]]
   }
 ]

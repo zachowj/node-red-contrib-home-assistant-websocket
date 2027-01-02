@@ -4,10 +4,7 @@ export {
     type OldComparison,
 } from './common/conditions/ifStateToConditions';
 export * from './common/conditions/registry';
-export {
-    conditionComparators,
-    rulesToConditions,
-} from './common/conditions/rulesToConditions';
+export { rulesToConditions } from './common/conditions/rulesToConditions';
 export * from './common/conditions/types';
 export * from './common/conditions/valueTypes';
 export * from './common/const';

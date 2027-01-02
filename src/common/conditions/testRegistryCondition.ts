@@ -22,7 +22,7 @@ export type Registry = Pick<
  * A number as its text, so a numeric registry property such as a floor's
  * level matches the String value the editor offers.
  */
-export const asText = (value: unknown) =>
+const asText = (value: unknown) =>
     typeof value === 'number' ? String(value) : value;
 
 /** Tests the device, area, floor or labels of the entity being tested. */

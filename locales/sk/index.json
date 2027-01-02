@@ -265,20 +265,6 @@
       "refreshTitle": "obnoviť zoznam značiek"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "pridať oblasť",
-        "device_registry": "pridať zariadenie",
-        "floor_registry": "pridať poschodie",
-        "label_registry": "pridať štítok",
-        "state_object": "pridať entitu"
-      },
-      "property": {
-        "area_registry": "Vlastnosť oblasti",
-        "device_registry": "Vlastnosť zariadenia",
-        "floor_registry": "Vlastnosť poschodia",
-        "label_registry": "Vlastnosť štítku",
-        "state_object": "Vlastnosť entity"
-      },
       "operator": {
         "doesNotContain": "neobsahuje",
         "inGroup": "v skupine",

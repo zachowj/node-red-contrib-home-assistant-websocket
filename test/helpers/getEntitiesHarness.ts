@@ -1,4 +1,5 @@
 // Get entities on a small seeded house
+import { migrate, NodeType } from '@ha-websocket/migrations';
 import { vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
@@ -92,12 +93,21 @@ export function seedHouse() {
     return { homeAssistant, websocket };
 }
 
-export function createGetEntities(config: Record<string, unknown> = {}) {
+/** `rules` are saved ones, which the node gets as they are migrated. */
+export function createGetEntities({
+    rules = [],
+    ...config
+}: Record<string, unknown> = {}) {
     const node = new FakeOutputNode({
         name: 'get entities',
         server: 'server_1',
-        version: 1,
-        rules: [],
+        version: 3,
+        conditions: migrate({
+            type: NodeType.GetEntities,
+            version: 2,
+            upgradeNotices: [],
+            rules,
+        } as never).conditions,
         outputType: 'array',
         outputEmptyResults: false,
         outputLocationType: T.Message,

@@ -233,10 +233,6 @@ export type { Constraint, CustomOutput } from '@ha-websocket/migrations';
 // <ha-ws-tag-list>
 export { HaTagList } from './components/HaTagList/HaTagList.js';
 
-// <ha-ws-rule-list>
-export { HaRuleList } from './components/HaRuleList/HaRuleList.js';
-export type { Rule } from '@ha-websocket/migrations';
-
 // <ha-ws-output-properties>
 export type { OutputProperty } from './components/NROutputProperties/NROutputProperties.js';
 export { NROutputProperties } from './components/NROutputProperties/NROutputProperties.js';

@@ -265,20 +265,6 @@
       "refreshTitle": "atualizar a lista de tags"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "adicionar área",
-        "device_registry": "adicionar dispositivo",
-        "floor_registry": "adicionar andar",
-        "label_registry": "adicionar rótulo",
-        "state_object": "adicionar entidade"
-      },
-      "property": {
-        "area_registry": "Propriedade da área",
-        "device_registry": "Propriedade do dispositivo",
-        "floor_registry": "Propriedade do andar",
-        "label_registry": "Propriedade do rótulo",
-        "state_object": "Propriedade da entidade"
-      },
       "operator": {
         "doesNotContain": "não contém",
         "inGroup": "no grupo",

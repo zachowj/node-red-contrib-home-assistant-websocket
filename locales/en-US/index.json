@@ -278,20 +278,6 @@
       "refreshTitle": "refresh tag list"
     },
     "ruleList": {
-      "addRule": {
-        "area_registry": "add area",
-        "device_registry": "add device",
-        "floor_registry": "add floor",
-        "label_registry": "add label",
-        "state_object": "add entity"
-      },
-      "property": {
-        "area_registry": "Area Property",
-        "device_registry": "Device Property",
-        "floor_registry": "Floor Property",
-        "label_registry": "Label Property",
-        "state_object": "Entity Property"
-      },
       "operator": {
         "doesNotContain": "does not contain",
         "inGroup": "in group",
