@@ -75,4 +75,5 @@ export const operators: Record<Operator, OperatorTest> = {
     /** The value is the group's members, looked up by the evaluator. */
     in_group: (actual, [members]) =>
         Array.isArray(members) && members.includes(actual),
+    is_set: (actual) => Boolean(actual),
 };

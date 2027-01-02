@@ -157,6 +157,10 @@ Some actions, such as `logbook.log`, take `entity_id` as an action field, not as
 
 The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression. A node that receives `msg.payload.target.entity_id` and moves it is listed too, once it arrives.
 
+#### _get entities_ `msg.payload.rules`
+
+`msg.payload.rules` still works, with a warning in the log. **It will be removed in 2.0.** Use [`msg.payload.conditions`](/node/get-entities.md#payload) instead.
+
 #### _wait until_ old message inputs
 
 `msg.payload.entityId`, `entity_id`, `entityIdFilterType`, `property`, `comparator`, `value` and `valueType` still work, with a warning in the log. **They will be removed in 2.0.** Use [`msg.payload.entities`](/node/wait-until.md#payload) and [`msg.payload.conditions`](/node/wait-until.md#payload-conditions) instead:

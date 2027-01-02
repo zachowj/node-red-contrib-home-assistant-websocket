@@ -9,6 +9,7 @@ import storageService from '../StorageService';
 export type InputNotice =
     | 'input-action-domain-service'
     | 'input-action-entity-id-target'
+    | 'input-get-entities-rules'
     | 'input-wait-until-entity'
     | 'input-wait-until-comparison';
 

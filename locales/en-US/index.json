@@ -553,6 +553,7 @@
         "habool-rows": "This node may behave differently: rows that use the Home Assistant State Boolean type compare differently.",
         "input-action-domain-service": "Received msg.payload.domain or msg.payload.service, which are no longer supported. Send msg.payload.action instead, for example \"light.turn_on\".",
         "input-action-entity-id-target": "Received msg.payload.target.entity_id for an action that takes entity_id as a field, which the node will stop moving to the data in 2.0. Send msg.payload.data.entity_id instead.",
+        "input-get-entities-rules": "Received msg.payload.rules, which will be removed in 2.0. Send msg.payload.conditions instead.",
         "input-wait-until-comparison": "Received msg.payload.property, comparator, value or valueType, which will be removed in 2.0. Send msg.payload.conditions instead.",
         "input-wait-until-entity": "Received msg.payload.entityId, entity_id or entityIdFilterType, which will be removed in 2.0. Send msg.payload.entities instead.",
         "pre1-for": "This node keeps the timing of For from before 1.0. To use the new timing, turn off Use pre-1.0 For.",
@@ -1041,6 +1042,9 @@
     "status": {
       "number_of_results": "__count__ entities",
       "number_of_random_results": "__count__ random"
+    },
+    "warning": {
+      "rules_deprecated": "msg.payload.rules is deprecated and will be removed in 2.0. Send msg.payload.conditions instead."
     }
   },
   "api-get-history": {

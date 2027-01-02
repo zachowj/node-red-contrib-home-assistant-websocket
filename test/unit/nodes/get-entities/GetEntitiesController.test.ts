@@ -1,28 +1,21 @@
 import { cloneDeep } from 'lodash';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { mock } from 'vitest-mock-extended';
 
 import { evaluateConditions } from '../../../../src/common/conditions/evaluateConditions';
 import { PropertySelectorType } from '../../../../src/common/const';
-import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
-import InputService from '../../../../src/common/services/InputService';
-import Status from '../../../../src/common/status/Status';
+import upgradeNotices from '../../../../src/common/services/UpgradeNotices';
 import { ComparatorType, TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
 import { comparisonToCondition } from '../../../../src/helpers/migrate';
-import {
-    GetEntitiesNode,
-    inputs,
-    inputSchema,
-} from '../../../../src/nodes/get-entities';
-import GetEntitiesController from '../../../../src/nodes/get-entities/GetEntitiesController';
 import { Rule } from '../../../../src/nodes/get-entities/types';
 import { NodeMessage } from '../../../../src/types/nodes';
-import { entity, seed } from '../../../helpers/controllerTestUtils';
+import { entity } from '../../../helpers/controllerTestUtils';
 import {
-    FakeOutputNode,
-    setupOutputPropertiesRed,
-} from '../../../helpers/outputPropertiesHarness';
+    createGetEntities,
+    ids,
+    sendInput,
+} from '../../../helpers/getEntitiesHarness';
+import { setupOutputPropertiesRed } from '../../../helpers/outputPropertiesHarness';
 
 const T = TypedInputTypes;
 const C = ComparatorType;
@@ -35,127 +28,6 @@ const rule = (
     value = '',
     valueType: TypedInputTypes = T.String,
 ): Rule => ({ condition, property, logic, value, valueType });
-
-// Two floors, an area on each, and entities that find their area in
-// different ways
-function seedHouse() {
-    const { homeAssistant, websocket } = seed({
-        // Area from its device: bedroom, upstairs
-        'light.bedroom': entity('light.bedroom', 'on', { brightness: 200 }),
-        // Its own area overrides the device's: kitchen, ground
-        'light.kitchen': entity('light.kitchen', 'off'),
-        // Area from its device: kitchen, ground
-        'sensor.fridge': entity('sensor.fridge', '4', {
-            unit_of_measurement: '°C',
-        }),
-        // Registry entry with no device or area
-        'switch.loose': entity('switch.loose', 'on'),
-        // No registry entry
-        'sun.sun': entity('sun.sun', 'above_horizon'),
-    });
-    websocket.floors = [
-        { floor_id: 'ground', name: 'Ground', level: 0 },
-        { floor_id: 'upstairs', name: 'Upstairs', level: 1 },
-    ] as never;
-    websocket.areas = [
-        {
-            area_id: 'kitchen',
-            name: 'Kitchen',
-            floor_id: 'ground',
-            aliases: ['cooking'],
-            labels: ['food'],
-        },
-        {
-            area_id: 'bedroom',
-            name: 'Bedroom',
-            floor_id: 'upstairs',
-            aliases: [],
-            labels: [],
-        },
-    ] as never;
-    websocket.devices = [
-        {
-            id: 'lamp',
-            name: 'Lamp',
-            name_by_user: null,
-            manufacturer: 'Ikea',
-            area_id: 'bedroom',
-            labels: ['lighting'],
-        },
-        {
-            id: 'fridge',
-            name: 'Fridge',
-            name_by_user: 'Fridge sensor',
-            manufacturer: 'Aqara',
-            area_id: 'kitchen',
-            labels: [],
-        },
-    ] as never;
-    websocket.labels = [
-        { label_id: 'lighting', name: 'Lighting' },
-        { label_id: 'food', name: 'Food' },
-        { label_id: 'night', name: 'Night' },
-    ] as never;
-    const registry: Record<string, Record<string, unknown>> = {
-        'light.bedroom': { device_id: 'lamp', labels: ['night'] },
-        'light.kitchen': { device_id: 'lamp', area_id: 'kitchen', labels: [] },
-        'sensor.fridge': { device_id: 'fridge', labels: [] },
-        'switch.loose': { labels: [] },
-    };
-    websocket.entities = new Map(
-        Object.entries(registry).map(([entityId, entry]) => [
-            entityId,
-            { entity_id: entityId, ...entry } as never,
-        ]),
-    );
-
-    return { homeAssistant, websocket };
-}
-
-function createGetEntities(config: Record<string, unknown> = {}) {
-    const node = new FakeOutputNode({
-        name: 'get entities',
-        server: 'server_1',
-        version: 1,
-        rules: [],
-        outputType: 'array',
-        outputEmptyResults: false,
-        outputLocationType: T.Message,
-        outputLocation: 'payload',
-        outputResultsCount: 1,
-        ...config,
-    });
-    const { homeAssistant, websocket } = seedHouse();
-    const deps = createControllerDependencies(node as any, homeAssistant);
-    const status = mock<Status>();
-    // eslint-disable-next-line no-new
-    new GetEntitiesController({
-        ...deps,
-        haBooleans: ['on', 'yes'],
-        inputService: new InputService({
-            inputs,
-            nodeConfig: node.config as any,
-            schema: inputSchema,
-        }),
-        node: node as unknown as GetEntitiesNode,
-        status,
-    });
-
-    return { deps, node, status, websocket };
-}
-
-async function sendInput(node: FakeOutputNode, message: NodeMessage = {}) {
-    const send = vi.fn();
-    const done = vi.fn();
-    const [handler] = node.listeners('input') as ((
-        ...args: unknown[]
-    ) => Promise<void>)[];
-    await handler(message, send, done);
-    return { send, done };
-}
-
-const ids = (states: { entity_id: string }[]) =>
-    states.map((state) => state.entity_id);
 
 // The entity IDs a rule set finds, as an array output
 async function find(...rules: Rule[]) {
@@ -814,6 +686,55 @@ describe('GetEntitiesController', function () {
             ]);
         });
 
+        it('warns once and lists the node until rules stop being sent', async function () {
+            const recordInput = vi
+                .spyOn(upgradeNotices, 'recordInput')
+                .mockResolvedValue();
+            const { node } = createGetEntities();
+            const warn = vi.spyOn(node, 'warn');
+            const message = () => ({
+                payload: { rules: [rule(P.State, 'state', C.Is, 'on')] },
+            });
+
+            await sendInput(node, message());
+            await sendInput(node, message());
+
+            expect(warn).toHaveBeenCalledExactlyOnceWith(
+                'ha-get-entities.warning.rules_deprecated',
+            );
+            expect(recordInput).toHaveBeenCalledWith(
+                node,
+                'input-get-entities-rules',
+            );
+            recordInput.mockRestore();
+        });
+
+        it.each([
+            ['saved rules', {}],
+            [
+                'rules beside conditions',
+                {
+                    rules: [{ property: 'state', logic: 'is', value: 'on' }],
+                    conditions: [],
+                },
+            ],
+        ])('warns of and lists nothing for %s', async function (_, payload) {
+            const recordInput = vi
+                .spyOn(upgradeNotices, 'recordInput')
+                .mockResolvedValue();
+            const { node } = createGetEntities({
+                rules: [rule(P.State, 'state', C.Is, 'on')],
+            });
+            const warn = vi.spyOn(node, 'warn');
+
+            const { done } = await sendInput(node, { payload });
+
+            expect(done).toHaveBeenCalledExactlyOnceWith();
+            expect(warn).not.toHaveBeenCalled();
+            expect(recordInput).not.toHaveBeenCalled();
+            recordInput.mockRestore();
+        });
+
         it('fails invalid rules without sending', async function () {
             const { node } = createGetEntities();
 
@@ -1382,6 +1303,7 @@ describe('get entities msg.payload.conditions', function () {
         ['an unknown type', { condition: 'time' }],
         ['a previous state', leaf('state', 'is', 'on', { state: 'old' })],
         ['an unknown operator', leaf('state', 'is_null', 'on')],
+        ['the operator only rules convert to', leaf('state', 'is_set', 'on')],
         [
             'in_group on another entity',
             {

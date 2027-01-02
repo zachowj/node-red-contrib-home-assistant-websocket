@@ -17,7 +17,12 @@ export type Operator =
     | 'is_true'
     | 'is_false'
     /** Only get entities offers it, for the entity being tested. */
-    | 'in_group';
+    | 'in_group'
+    /**
+     * Passes a value that is truthy. No editor offers it and a message can't
+     * send it: only get entities' rules convert to it.
+     */
+    | 'is_set';
 
 export interface ConditionValue {
     value: string;
