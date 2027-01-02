@@ -312,3 +312,11 @@ test('leaves AltGr and Option characters to lib inputs', async ({ editor }) => {
         await taken(SHADOW_INPUT, { keyCode: 76, ctrlKey: true, altKey: true }),
     ).toBe(true);
 });
+
+test('shows the get entities condition types', async ({ editor }) => {
+    await expect(
+        editor.locator('#tray-check-search .condition-type-label'),
+    ).toHaveText(['Entity being tested', 'Device', 'Area', 'Floor', 'Label'], {
+        useInnerText: false,
+    });
+});

@@ -91,7 +91,8 @@
       "removeValue": "Remove value",
       "type": {
         "context": "Context",
-        "entity": "Entity State"
+        "entity": "Entity State",
+        "tested_entity": "Entity being tested"
       }
     },
     "fieldForm": {

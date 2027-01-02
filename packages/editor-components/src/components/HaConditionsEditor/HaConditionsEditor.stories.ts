@@ -14,7 +14,11 @@ import {
     shadow,
     shadowAll,
 } from '../../test-helpers/play.js';
-import type { ConditionType } from '../../utils/condition-types.js';
+import {
+    type ConditionType,
+    GET_ENTITIES_VALUE_TYPES,
+    getEntitiesConditionTypes,
+} from '../../utils/condition-types.js';
 import type { HaConditionsEditor } from './HaConditionsEditor.js';
 
 const source = installFakeHaDataSource();
@@ -520,6 +524,68 @@ export const NodeEntity: Story = {
                 expect(offered()).toEqual(['state', 'last_changed']),
             );
         });
+    },
+};
+
+/** Get entities' types: the entity being tested and the registry ones. */
+export const GetEntities: Story = {
+    render: () => html`
+        <ha-ws-conditions-editor
+            server-id="server"
+            .conditionTypes=${getEntitiesConditionTypes()}
+            .valueTypes=${GET_ENTITIES_VALUE_TYPES}
+            .conditions=${{
+                condition: 'and',
+                conditions: [
+                    {
+                        condition: 'trigger_entity',
+                        state: 'new',
+                        property: 'entity_id',
+                        operator: 'in_group',
+                        values: [{ value: 'group.lights', valueType: 'str' }],
+                    },
+                    {
+                        condition: 'device',
+                        property: 'manufacturer',
+                        operator: 'in',
+                        values: [{ value: 'Acme, Globex', valueType: 'str' }],
+                    },
+                    {
+                        condition: 'area',
+                        property: 'aliases',
+                        operator: 'contains',
+                        values: [{ value: 'den', valueType: 'str' }],
+                    },
+                    {
+                        condition: 'floor',
+                        property: 'level',
+                        operator: 'is_not_null',
+                        values: [],
+                    },
+                    {
+                        condition: 'label',
+                        property: 'name',
+                        operator: 'does_not_contain',
+                        values: [{ value: 'spare', valueType: 'str' }],
+                    },
+                ],
+            }}
+        ></ha-ws-conditions-editor>
+    `,
+    play: async ({ canvasElement }) => {
+        const el = editor(canvasElement);
+        const labels = rows(el).map((row) =>
+            row.querySelector('.condition-type-label')!.textContent!.trim(),
+        );
+        await expect(labels).toEqual([
+            'Entity being tested',
+            'Device',
+            'Area',
+            'Floor',
+            'Label',
+        ]);
+        // is not null takes no value
+        await expect(rows(el)[3].querySelector('.values-container')).toBeNull();
     },
 };
 
