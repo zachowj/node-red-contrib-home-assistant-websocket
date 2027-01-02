@@ -1,6 +1,6 @@
-import { operators } from '../../common/conditions/operators';
-import type { ConditionGroup, Operator } from '../../common/conditions/types';
-import InputError from '../../common/errors/InputError';
+import InputError from '../errors/InputError';
+import { operators } from './operators';
+import type { ConditionGroup, Operator } from './types';
 
 // What the node's editor offers. The format is public, so a value can be added
 // here but not removed.
@@ -21,6 +21,15 @@ const LEAVES = ['trigger_entity', 'entity', 'context', 'jsonata'];
 
 /** Throws on a JSONata expression that doesn't compile. */
 export type CompileExpression = (expression: string) => void;
+
+export interface ParseOptions {
+    /** Whether the entity being tested can be tested with `in_group`. */
+    inGroup?: boolean;
+}
+
+interface Checks extends ParseOptions {
+    compile: CompileExpression;
+}
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -53,7 +62,7 @@ function valueCounts(operator: Operator): [min: number, max?: number] {
 function findProblem(
     condition: unknown,
     path: string,
-    compile: CompileExpression,
+    checks: Checks,
 ): string | undefined {
     if (!isObject(condition)) return path;
 
@@ -67,12 +76,13 @@ function findProblem(
     if (GROUPS.includes(type)) {
         const { conditions } = condition;
         if (!Array.isArray(conditions)) return `${path}.conditions`;
-        return findListProblem(conditions, `${path}.conditions`, compile);
+        return findListProblem(conditions, `${path}.conditions`, checks);
     }
 
     if (type === 'jsonata') {
         const { expression } = condition;
-        return isFilled(expression) && compiles(() => compile(expression))
+        return isFilled(expression) &&
+            compiles(() => checks.compile(expression))
             ? undefined
             : `${path}.expression`;
     }
@@ -92,28 +102,30 @@ function findProblem(
         return `${path}.propertyType`;
     }
 
-    return findComparisonProblem(condition, path, compile);
+    return findComparisonProblem(condition, path, checks);
 }
 
 function findListProblem(
     conditions: unknown[],
     path: string,
-    compile: CompileExpression,
+    checks: Checks,
 ): string | undefined {
     for (const [index, condition] of conditions.entries()) {
-        const problem = findProblem(condition, `${path}[${index}]`, compile);
+        const problem = findProblem(condition, `${path}[${index}]`, checks);
         if (problem) return problem;
     }
 }
 
 function findComparisonProblem(
-    { operator, values, cast }: Record<string, unknown>,
+    { condition, operator, values, cast }: Record<string, unknown>,
     path: string,
-    compile: CompileExpression,
+    checks: Checks,
 ): string | undefined {
     if (
         typeof operator !== 'string' ||
-        !Object.prototype.hasOwnProperty.call(operators, operator)
+        !Object.prototype.hasOwnProperty.call(operators, operator) ||
+        (operator === 'in_group' &&
+            !(checks.inGroup && condition === 'trigger_entity'))
     ) {
         return `${path}.operator`;
     }
@@ -132,7 +144,8 @@ function findComparisonProblem(
         }
         if (
             typeof value !== 'string' ||
-            (valueType === 'jsonata' && !compiles(() => compile(value))) ||
+            (valueType === 'jsonata' &&
+                !compiles(() => checks.compile(value))) ||
             (operator === 'regex' &&
                 valueType === 'str' &&
                 (value === '' || !compiles(() => new RegExp(value))))
@@ -149,15 +162,17 @@ function findComparisonProblem(
 export function parseConditions(
     value: unknown,
     compile: CompileExpression,
+    options: ParseOptions = {},
 ): ConditionGroup {
     const path = 'msg.payload.conditions';
+    const checks = { ...options, compile };
     const problem = Array.isArray(value)
-        ? findListProblem(value, path, compile)
-        : findProblem(value, path, compile);
+        ? findListProblem(value, path, checks)
+        : findProblem(value, path, checks);
 
     if (problem) {
         throw new InputError(
-            ['ha-wait-until.error.invalid_conditions', { path: problem }],
+            ['home-assistant.error.invalid_conditions', { path: problem }],
             'home-assistant.status.error',
         );
     }

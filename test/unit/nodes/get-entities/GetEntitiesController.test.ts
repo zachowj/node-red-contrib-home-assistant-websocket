@@ -1153,3 +1153,258 @@ describe('GetEntitiesController', function () {
         });
     });
 });
+
+describe('get entities msg.payload.conditions', function () {
+    const leaf = (
+        property: string,
+        operator: string,
+        value: string,
+        extra: Record<string, unknown> = {},
+    ) => ({
+        condition: 'trigger_entity',
+        property,
+        operator,
+        values: [{ value, valueType: 'str' }],
+        ...extra,
+    });
+    const group = (condition: string, ...conditions: unknown[]) => ({
+        condition,
+        conditions,
+    });
+    const isOn = leaf('state', 'is', 'on');
+    const isOff = leaf('state', 'is', 'off');
+    const broken = { condition: 'jsonata', expression: '$notAFunction()' };
+
+    async function run(
+        conditions: unknown,
+        payload: Record<string, unknown> = {},
+        config: Record<string, unknown> = {},
+    ) {
+        const context = createGetEntities({
+            outputEmptyResults: true,
+            ...config,
+        });
+        const message = { topic: 'on', payload: { ...payload, conditions } };
+        const { send, done } = await sendInput(context.node, message);
+        return { ...context, send, done };
+    }
+
+    async function found(
+        conditions: unknown,
+        payload?: Record<string, unknown>,
+        config?: Record<string, unknown>,
+    ) {
+        const { send, done } = await run(conditions, payload, config);
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        return ids(send.mock.calls[0][0].payload);
+    }
+
+    const all = [
+        'light.bedroom',
+        'light.kitchen',
+        'sensor.fridge',
+        'switch.loose',
+        'sun.sun',
+    ];
+
+    it('finds the entities that pass and, or and not groups', async function () {
+        const isLight = leaf('entity_id', 'starts_with', 'light.');
+
+        expect(await found(group('and', isLight, isOn))).toEqual([
+            'light.bedroom',
+        ]);
+        expect(await found(group('or', isOff, isOn))).toEqual([
+            'light.bedroom',
+            'light.kitchen',
+            'switch.loose',
+        ]);
+        expect(await found(group('not', isOff, isLight))).toEqual([
+            'sensor.fridge',
+            'switch.loose',
+            'sun.sun',
+        ]);
+        expect(
+            await found(group('and', group('or', isOff, isOn), isLight)),
+        ).toEqual(['light.bedroom', 'light.kitchen']);
+    });
+
+    it('accepts a list, or a single condition', async function () {
+        expect(await found(isOff)).toEqual(['light.kitchen']);
+        expect(
+            await found([isOn, leaf('entity_id', 'contains', 'loose')]),
+        ).toEqual(['switch.loose']);
+    });
+
+    it('casts the value of the entity being tested', async function () {
+        expect(
+            await found(
+                leaf('state', 'is', '4', { cast: 'string', state: 'new' }),
+            ),
+        ).toEqual(['sensor.fridge']);
+        expect(
+            await found({
+                condition: 'trigger_entity',
+                property: 'state',
+                cast: 'ha_boolean',
+                operator: 'is_true',
+                values: [],
+            }),
+        ).toEqual(['light.bedroom', 'switch.loose']);
+    });
+
+    it.each([
+        ['str', 'group.lights'],
+        ['msg', 'payload.group'],
+        ['entity', 'attributes.group'],
+    ])('finds the members of a %s group', async function (valueType, value) {
+        const context = createGetEntities({ outputEmptyResults: true });
+        const states = context.websocket.getStates() as Record<string, any>;
+        states['light.kitchen'].attributes.group = 'group.lights';
+        states['group.lights'] = entity('group.lights', 'on', {
+            entity_id: ['light.kitchen'],
+        });
+        const { send } = await sendInput(context.node, {
+            payload: {
+                group: 'group.lights',
+                conditions: {
+                    ...leaf('entity_id', 'in_group', value),
+                    values: [{ value, valueType }],
+                },
+            },
+        });
+
+        expect(ids(send.mock.calls[0][0].payload)).toEqual(['light.kitchen']);
+    });
+
+    it('finds nothing in a group that does not exist', async function () {
+        expect(
+            await found(leaf('entity_id', 'in_group', 'group.none')),
+        ).toEqual([]);
+    });
+
+    it('gives a JSONata condition $entity() and msg', async function () {
+        expect(
+            await found(
+                { condition: 'jsonata', expression: '$entity().state = want' },
+                {},
+            ),
+        ).toEqual([]);
+        expect(
+            await found({
+                condition: 'jsonata',
+                expression: '$entity().state = topic',
+            }),
+        ).toEqual(['light.bedroom', 'switch.loose']);
+    });
+
+    it('tests another entity and a context value', async function () {
+        const other = {
+            condition: 'entity',
+            entity: 'sensor.fridge',
+            property: 'state',
+            operator: 'is',
+            values: [{ value: '4', valueType: 'str' }],
+        };
+        const context = {
+            condition: 'context',
+            propertyType: 'msg',
+            property: 'topic',
+            operator: 'is',
+            values: [{ value: 'on', valueType: 'str' }],
+        };
+
+        expect(await found(group('and', other, context))).toEqual(all);
+        expect(await found(group('not', other))).toEqual([]);
+    });
+
+    it.each([
+        ['an empty root', group('and')],
+        ['an empty list', []],
+        ['only disabled conditions', group('and', { ...isOn, enabled: false })],
+        [
+            'a disabled group',
+            group('and', { ...group('or', isOn), enabled: false }),
+        ],
+    ])('finds every entity with %s', async function (_, conditions) {
+        expect(await found(conditions)).toEqual(all);
+    });
+
+    it('skips a disabled condition', async function () {
+        expect(
+            await found(group('and', isOff, { ...broken, enabled: false })),
+        ).toEqual(['light.kitchen']);
+    });
+
+    const never = leaf('state', 'is', 'never');
+    const always = leaf('entity_id', 'contains', '.');
+
+    it.each([
+        ['and', group('and', never, broken), []],
+        ['or', group('or', always, broken), all],
+        ['not', group('not', always, broken), []],
+        ['nested', group('or', group('not', never), broken), all],
+        [
+            'asynchronous',
+            group('or', { condition: 'jsonata', expression: 'true' }, broken),
+            all,
+        ],
+    ])(
+        'stops evaluating an %s group once its result is known',
+        async function (_, conditions, expected) {
+            expect(await found(conditions)).toEqual(expected);
+        },
+    );
+
+    it('reports the error of a condition it has to evaluate', async function () {
+        const { send, done } = await run(group('and', always, broken));
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(expect.any(Error));
+        expect(send).not.toHaveBeenCalled();
+    });
+
+    it('wins over saved rules and msg.payload.rules', async function () {
+        const saved = rule(P.State, 'state', C.Is, 'on');
+
+        expect(await found(isOff, {}, { rules: [saved] })).toEqual([
+            'light.kitchen',
+        ]);
+        expect(await found(isOff, { rules: [saved] })).toEqual([
+            'light.kitchen',
+        ]);
+        expect(await found(isOff, { rules: 'ignored' })).toEqual([
+            'light.kitchen',
+        ]);
+    });
+
+    it.each([
+        ['null', null],
+        ['a string', 'sunny'],
+        ['an unknown type', { condition: 'time' }],
+        ['a previous state', leaf('state', 'is', 'on', { state: 'old' })],
+        ['an unknown operator', leaf('state', 'is_null', 'on')],
+        [
+            'in_group on another entity',
+            {
+                ...leaf('state', 'in_group', 'group.lights'),
+                condition: 'entity',
+                entity: 'sun.sun',
+            },
+        ],
+    ])('rejects %s', async function (_, conditions) {
+        const { send, done, status } = await run(conditions);
+
+        expect(done).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                message: expect.stringContaining('invalid_conditions'),
+            }),
+        );
+        expect(send).not.toHaveBeenCalled();
+        expect(status.setFailed).toHaveBeenCalled();
+    });
+
+    it('keeps the other output types', async function () {
+        const { send } = await run(isOn, { outputType: 'count' });
+
+        expect(send.mock.calls[0][0].payload).toBe(2);
+    });
+});

@@ -72,4 +72,7 @@ export const operators: Record<Operator, OperatorTest> = {
     regex: text((a, pattern) => new RegExp(pattern).test(a)),
     is_true: (actual, _, haBooleans) => isTrue(actual, haBooleans),
     is_false: (actual, _, haBooleans) => !isTrue(actual, haBooleans),
+    /** The value is the group's members, looked up by the evaluator. */
+    in_group: (actual, [members]) =>
+        Array.isArray(members) && members.includes(actual),
 };

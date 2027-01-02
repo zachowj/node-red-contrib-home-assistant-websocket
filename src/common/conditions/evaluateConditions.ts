@@ -3,7 +3,12 @@ import selectn from 'selectn';
 
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
-import { andThen, mapInOrder, MaybeAsync } from '../../helpers/maybeAsync';
+import {
+    andThen,
+    isPromise,
+    mapInOrder,
+    MaybeAsync,
+} from '../../helpers/maybeAsync';
 import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
@@ -30,6 +35,8 @@ export interface ConditionContext {
     haBooleans: string[];
     jsonataService: JSONataService;
     typedInputService: TypedInputService;
+    /** Stops evaluating a group once its result is known. */
+    shortCircuit?: boolean;
 }
 
 const PLAIN_PATH = /^\w+(\.\w+)*$/;
@@ -93,6 +100,8 @@ function evaluateGroup(
     group: ConditionGroup,
     ctx: ConditionContext,
 ): MaybeAsync<boolean | undefined> {
+    if (ctx.shortCircuit) return evaluateUntilKnown(group, ctx);
+
     // Every child is evaluated, so an error in any leaf surfaces
     const children = mapInOrder(group.conditions, (child) =>
         evaluate(child, ctx),
@@ -111,6 +120,40 @@ function evaluateGroup(
                 return !results.some(Boolean);
         }
     });
+}
+
+/**
+ * `evaluateGroup`, up to the first child that settles the result: a failure
+ * for `and`, a pass for `or` and `not`.
+ */
+function evaluateUntilKnown(
+    group: ConditionGroup,
+    ctx: ConditionContext,
+    from = 0,
+    present = false,
+): MaybeAsync<boolean | undefined> {
+    const settling = group.condition !== 'and';
+    const settled = group.condition === 'or';
+
+    for (let i = from; i < group.conditions.length; i++) {
+        const result = evaluate(group.conditions[i], ctx);
+        if (isPromise<boolean | undefined>(result)) {
+            return result.then((value) =>
+                value === settling
+                    ? settled
+                    : evaluateUntilKnown(
+                          group,
+                          ctx,
+                          i + 1,
+                          present || value !== undefined,
+                      ),
+            );
+        }
+        if (result === settling) return settled;
+        present ||= result !== undefined;
+    }
+
+    return present ? !settled : undefined;
 }
 
 function evaluateLeaf(
@@ -168,13 +211,15 @@ function compare(
     const resolved = mapInOrder(values, ({ value, valueType }) => {
         const isLookup = !['str', 'num', 'bool', 're'].includes(valueType);
 
-        return andThen(resolveValue(value, valueType, ctx), (expected) =>
-            isLookup &&
-            typeof expected === 'string' &&
-            (operator === 'in' || operator === 'not_in')
+        return andThen(resolveValue(value, valueType, ctx), (expected) => {
+            if (operator === 'in_group') return groupMembers(expected, ctx);
+
+            return isLookup &&
+                typeof expected === 'string' &&
+                (operator === 'in' || operator === 'not_in')
                 ? new LookedUpText(expected)
-                : expected,
-        );
+                : expected;
+        });
     });
 
     return andThen(resolved, (expected) =>
@@ -184,6 +229,12 @@ function compare(
             ctx.haBooleans,
         ),
     );
+}
+
+function groupMembers(groupId: unknown, ctx: ConditionContext): unknown {
+    if (typeof groupId !== 'string') return undefined;
+
+    return selectn('attributes.entity_id', ctx.getState(groupId));
 }
 
 function applyCast(

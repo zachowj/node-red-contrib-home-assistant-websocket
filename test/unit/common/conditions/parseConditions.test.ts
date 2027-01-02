@@ -1,8 +1,8 @@
 import { NodeAPI } from 'node-red';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { parseConditions } from '../../../../src/common/conditions/parseConditions';
 import { setRED } from '../../../../src/globals';
-import { parseConditions } from '../../../../src/nodes/wait-until/parseConditions';
 
 const compile = vi.fn((expression: string) => {
     if (expression === 'bad(') throw new Error('Syntax error');
@@ -124,7 +124,7 @@ describe('parseConditions', () => {
         ['a blank regex', leaf({ operator: 'regex', values: [value('')] })],
     ])('rejects %s', (_name, input) => {
         expect(() => parse(input)).toThrow(
-            'ha-wait-until.error.invalid_conditions',
+            'home-assistant.error.invalid_conditions',
         );
     });
 });

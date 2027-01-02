@@ -37,6 +37,7 @@ Autocomplete is available for all properties currently set on loaded entities.
 
 Override the configuration values by passing in a property with a valid value.
 
+- `conditions` (object or array): finds the entities that pass it, and is used instead of the node's rules and `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested. That condition can also use the `in_group` operator, with the entity ID of a group as its value. A group stops being evaluated once its result is known.
 - `rules` (array)
   - `condition`: string (e.g., `state_object`, `label_registry`, `area_registry`, `device_registry`, `floor_registry`)
   - `property`: string

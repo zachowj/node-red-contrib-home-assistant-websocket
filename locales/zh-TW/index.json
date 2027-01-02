@@ -484,7 +484,8 @@
       "updating_entity": "更新實體時發生錯誤。錯誤訊息：__error__",
       "updating_entity_failed": "更新實體時發生錯誤。__error__",
       "user_not_admin": "使用者必須具有 Home Assistant 的管理員權限",
-      "companion_version_unsupported": "需要 Node-RED 自訂整合 __min_version__ 或更新版本（目前連線：__version__）。請更新整合。"
+      "companion_version_unsupported": "需要 Node-RED 自訂整合 __min_version__ 或更新版本（目前連線：__version__）。請更新整合。",
+      "invalid_conditions": "__path__ 的值無效"
     },
     "route_error": {
       "change_context_store": "無法變更上下文儲存區",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "找不到實體（__entityId__）",
       "no_entities_provided": "必須至少提供一個實體",
       "invalid_timeout": "無效的逾時值：__timeout__",
-      "comparison_removed": "不再支援 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。請改用 msg.payload.conditions。",
-      "invalid_conditions": "__path__ 的值無效"
+      "comparison_removed": "不再支援 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。請改用 msg.payload.conditions。"
     },
     "label": {
       "check_current_state": "同時比對目前狀態"

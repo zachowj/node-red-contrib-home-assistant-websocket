@@ -52,6 +52,9 @@ export const inputs: NodeInputs = {
         messageProp: 'payload.rules',
         configProp: 'rules',
     },
+    conditions: {
+        messageProp: 'payload.conditions',
+    },
 };
 
 // convert enum to array of strings
@@ -71,8 +74,13 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
         .label('outputLocationType'),
     outputLocation: Joi.string().label('outputLocation'),
     outputResultsCount: Joi.number().label('outputResultsCount'),
-    rules: Joi.array()
-        .items(
+    // Checked by `parseConditions`
+    conditions: Joi.any(),
+    rules: Joi.when('conditions', {
+        is: Joi.any().required(),
+        // Ignored, so not checked
+        then: Joi.any(),
+        otherwise: Joi.array().items(
             Joi.object({
                 condition: Joi.string().valid(
                     ...Object.values(PropertySelectorType),
@@ -90,8 +98,8 @@ export const inputSchema: Joi.ObjectSchema = Joi.object({
                     '',
                 ),
             }),
-        )
-        .label('rules'),
+        ),
+    }).label('rules'),
 });
 
 export default function getEntitiesNode(
