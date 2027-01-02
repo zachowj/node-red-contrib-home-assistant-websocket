@@ -42,7 +42,7 @@ Before each commit, husky runs lint-staged: `eslint --fix`, prettier, and `vites
 
 Before you push a pull request branch, run `pnpm coverage:patch` and cover the lines it reports.
 
-When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. The title and every commit message must be Conventional Commits, with `!` for a breaking change (not one to an alpha or beta node, ADR 0014): a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
+When you open a pull request, write its body from `.github/PULL_REQUEST_TEMPLATE.md` (`gh pr create --body` skips it) and delete the sections that don't apply. Under Testing, list only what was actually run. For an editor UI change, attach before and after screenshots (`pnpm tray-shot`) with `--attach './shot.png#alt text'` on `gh pr create` or `gh pr edit`. The title and every commit message must be Conventional Commits, with `!` for a breaking change (not one to an alpha or beta node, ADR 0014): a squash merge uses the title, a rebase merge the commits. CI fails on a bad title and only warns on a bad commit message.
 
 ## Coding standards
 

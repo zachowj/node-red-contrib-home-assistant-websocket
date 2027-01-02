@@ -3,7 +3,6 @@ import { readFileSync } from 'fs';
 import { set as lodashSet } from 'lodash';
 import { NodeAPI } from 'node-red';
 import { join } from 'path';
-import selectn from 'selectn';
 import { beforeAll, vi } from 'vitest';
 import { mock, MockProxy } from 'vitest-mock-extended';
 
@@ -33,6 +32,7 @@ import {
     ServerNodeConfig,
 } from '../../src/types/nodes';
 import { fakeWebsocket } from './fakeWebsocket';
+import { getMessageProperty } from './getMessageProperty';
 
 type NodeKind = 'sensor' | 'binary_sensor';
 
@@ -124,8 +124,7 @@ export function setupTestRed() {
     );
     (nodeApiStub as any).util = {
         evaluateJSONataExpression: vi.fn(),
-        getMessageProperty: (message: NodeMessage, property: string) =>
-            selectn(property, message),
+        getMessageProperty,
         parseContextStore: (property: string) => ({
             key: property,
             store: undefined,
