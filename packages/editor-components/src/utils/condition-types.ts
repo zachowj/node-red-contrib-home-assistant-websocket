@@ -57,6 +57,11 @@ export interface OperatorOption {
     label: string;
     /** How many values it takes; `'many'` is one or more. */
     values: number | 'many';
+    /**
+     * A `str` value is picked from the entities that are groups. The other
+     * value types stay beside the picker, numbers and booleans aside.
+     */
+    picker?: 'group';
 }
 
 /** The `operator`, its `values` and the `cast` of the actual value. */
@@ -232,6 +237,7 @@ function testedEntityConditionType(): ConditionType {
                         value: 'in_group',
                         label: t('ruleList.operator.inGroup'),
                         values: 1,
+                        picker: 'group',
                     },
                 ],
             },
@@ -290,7 +296,6 @@ export function getEntitiesConditionTypes(): (string | ConditionType)[] {
         testedEntityConditionType(),
         ...registryConditionTypes(),
         'entity',
-        contextConditionType(['msg', 'flow', 'global']),
         'jsonata',
     ];
 }

@@ -1,6 +1,7 @@
 import '../HaPropertyCombobox/HaPropertyCombobox.js';
 import '../HaSelector/HaEntitySelector.js';
 import '../NRMenu/NRMenu.js';
+import '../NRSelect/NRSelect.js';
 import '../NRTypedInput/NRTypedInput.js';
 
 import {
@@ -48,6 +49,8 @@ import {
     updateConditionAtPath,
 } from '../../utils/condition-utils.js';
 import { defineElement } from '../../utils/define-element.js';
+import { FIXED_VALUE } from '../../utils/field-schema.js';
+import { focusControl, sourceItems } from '../../utils/field-sources.js';
 import { t } from '../../utils/translate.js';
 import type { MenuItem, MenuSelectDetail } from '../NRMenu/NRMenu.js';
 import type { TypedInputType } from '../NRTypedInput/NRTypedInput.js';
@@ -65,6 +68,9 @@ export {
     getEntitiesConditionTypes,
     isValidConditions,
 } from '../../utils/condition-types.js';
+
+/** Value types a picked ID can't have. */
+const UNPICKABLE_TYPES = ['num', 'bool', 're'];
 
 /** What a typed input reports. */
 type TypedValue = { type: string; value: string };
@@ -450,9 +456,18 @@ export class HaConditionsEditor extends LitElement {
             min-width: 0;
         }
 
-        .value-row ha-ws-typed-input {
+        .value-row ha-ws-typed-input,
+        .value-row ha-ws-entity-selector {
             flex: 1 1 0%;
             min-width: 0;
+        }
+
+        .value-row > .source::part(button) {
+            background: var(--nrwc-background-subtle, #f7f7f7);
+        }
+
+        .value-row > .source::part(button):hover {
+            background: var(--nrwc-background-hover, #e6e6e6);
         }
 
         ha-ws-menu.add-menu::part(item) {
@@ -966,6 +981,12 @@ export class HaConditionsEditor extends LitElement {
         );
     }
 
+    private _pickerOf(operator: string, field?: ComparisonFieldDef) {
+        return comparisonOperators(field).find(
+            ({ value }) => value === operator,
+        )?.picker;
+    }
+
     /** The values to store when the user picks `operator`. */
     private _valuesFor(
         operator: string,
@@ -976,7 +997,13 @@ export class HaConditionsEditor extends LitElement {
         const count = operatorValueCount(operator, field);
         if (count === undefined) return values;
         if (count === 'many') return this._padValues(values, 1, field);
-        return this._padValues(values.slice(0, count), count, field);
+        const kept = this._padValues(values.slice(0, count), count, field);
+        if (!this._pickerOf(operator, field)) return kept;
+        return kept.map((entry) =>
+            UNPICKABLE_TYPES.includes(entry.valueType)
+                ? this._newValue(field)
+                : entry,
+        );
     }
 
     private _freshLeaf(path: ConditionPath): BaseCondition {
@@ -1830,6 +1857,12 @@ export class HaConditionsEditor extends LitElement {
                 values: next(this._shownValues(this._freshLeaf(path))),
             });
 
+        if (this._pickerOf(condition.operator ?? '', field)) {
+            return this._renderGroupValue(condition, values[0], field, (next) =>
+                change(() => [next]),
+            );
+        }
+
         // An expression needs the room
         const full = values.some(({ valueType }) =>
             EXPRESSION_TYPES.includes(valueType),
@@ -1887,6 +1920,114 @@ export class HaConditionsEditor extends LitElement {
                     : nothing
             }
         </div>`;
+    }
+
+    /**
+     * A group's ID: an entity picker with a button that says where else the
+     * value comes from, or a typed input for those other sources.
+     */
+    private _renderGroupValue(
+        condition: BaseCondition,
+        { value, valueType }: ConditionValue,
+        field: ComparisonFieldDef | undefined,
+        onChange: (value: ConditionValue) => void,
+    ): TemplateResult {
+        const name = `${condition.id}-group`;
+        const types = this._valueTypesOf(field).filter((type) => {
+            const id = typeof type === 'string' ? type : type.value;
+            return id !== 'str' && !UNPICKABLE_TYPES.includes(id);
+        });
+        const toSource = (source: string) => {
+            onChange({ value: '', valueType: source });
+            this.updateComplete.then(() =>
+                focusControl(this.shadowRoot!, name),
+            );
+        };
+        const picked = valueType === 'str';
+        return html`<div
+            class="values-container ${
+                EXPRESSION_TYPES.includes(valueType) ? 'full' : ''
+            }"
+        >
+            <label>${t('common.value')}</label>
+            <div class="value-row">
+                ${
+                    picked
+                        ? html`<ha-ws-entity-selector
+                                  data-control=${name}
+                                  stacked
+                                  required-attribute="entity_id"
+                                  .placeholder=${t('common.value')}
+                                  .serverId=${this.serverId}
+                                  .value=${value}
+                                  @value-changed=${(
+                                      e: CustomEvent<{ value: string }>,
+                                  ) => {
+                                      if (e.detail.value === value) return;
+                                      onChange({
+                                          value: e.detail.value,
+                                          valueType,
+                                      });
+                                  }}
+                              ></ha-ws-entity-selector>
+                              <ha-ws-select
+                                  class="source"
+                                  hide-arrow
+                                  .label=${`${t('common.value')}: ${t('fieldForm.source.label')}`}
+                                  .items=${this._groupSources(types)}
+                                  .value=${FIXED_VALUE}
+                                  @value-changed=${(
+                                      e: CustomEvent<{ value: string }>,
+                                  ) => {
+                                      if (e.detail.value !== FIXED_VALUE) {
+                                          toSource(e.detail.value);
+                                      }
+                                  }}
+                              ></ha-ws-select>`
+                        : html`<ha-ws-typed-input
+                              data-control=${name}
+                              .label=${t('common.value')}
+                              .types=${[
+                                  {
+                                      value: 'str',
+                                      label: t('fieldForm.source.value'),
+                                      hasValue: false,
+                                  },
+                                  ...types,
+                              ]}
+                              .type=${valueType}
+                              .value=${value}
+                              @value-changed=${(e: CustomEvent<TypedValue>) => {
+                                  const { type } = e.detail;
+                                  if (type === 'str') return toSource(type);
+                                  onChange({
+                                      value: e.detail.value,
+                                      valueType: type,
+                                  });
+                              }}
+                          ></ha-ws-typed-input>`
+                }
+            </div>
+        </div>`;
+    }
+
+    /** The source button's items: the picker, then the other value types. */
+    private _groupSources(types: (string | TypedInputType)[]) {
+        const known = sourceItems();
+        return [
+            ...known.filter((item) => item.value === FIXED_VALUE),
+            ...types.map((type) => {
+                if (typeof type !== 'string') {
+                    return { value: type.value, label: type.label };
+                }
+                return (
+                    known.find((item) => item.value === type) ?? {
+                        value: type,
+                        label: type,
+                    }
+                );
+            }),
+        ];
     }
 
     /** A leaf; one of a type this instance doesn't have shows its name only. */

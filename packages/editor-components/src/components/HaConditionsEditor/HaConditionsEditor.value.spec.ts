@@ -913,7 +913,6 @@ describe('ha-ws-conditions-editor with get entities types', () => {
             'Floor',
             'Label',
             'Entity State',
-            'Context',
             'JSONata',
         ]);
     });
@@ -1000,7 +999,7 @@ describe('ha-ws-conditions-editor with get entities types', () => {
         expect(optionValues(el, 'Operator')).toContain('in_group');
 
         await pick(el, 'Operator', 'in_group');
-        expect(valueInputs(el)).toHaveLength(1);
+        expect(all(el, '.value-row ha-ws-entity-selector')).toHaveLength(1);
 
         await act(el, 1, 'addCast');
         await pick(el, 'Cast', 'number');
@@ -1008,6 +1007,106 @@ describe('ha-ws-conditions-editor with get entities types', () => {
             operator: 'in_group',
             cast: 'number',
         });
+    });
+
+    it('picks the group, or takes it from another source', async () => {
+        const { el, emitted } = await getEntities({
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'entity_id',
+            operator: 'is',
+            values: [{ value: '4', valueType: 'num' }],
+        });
+        const saved = () =>
+            (emitted.at(-1)!.conditions[0] as BaseCondition).values;
+        const inRow = (selector: string) =>
+            all(el, `.value-row ${selector}`)[0];
+
+        // a number can't name a group
+        await pick(el, 'Operator', 'in_group');
+        expect(saved()).toStrictEqual([str('')]);
+
+        const picker = inRow('ha-ws-entity-selector');
+        expect(picker.getAttribute('required-attribute')).toBe('entity_id');
+        await report(el, picker, { value: 'group.lights' });
+        expect(saved()).toStrictEqual([str('group.lights')]);
+
+        const source = inRow('.source') as Element & {
+            items: { value: string }[];
+        };
+        expect(source.items.map((item) => item.value)).toEqual([
+            'value',
+            'jsonata',
+            'msg',
+            'flow',
+            'global',
+            'entity',
+        ]);
+        await report(el, source, { value: 'msg' });
+        expect(saved()).toStrictEqual([{ value: '', valueType: 'msg' }]);
+
+        const [input] = valueInputs(el);
+        await report(el, input, { type: 'msg', value: 'group' });
+        expect(saved()).toStrictEqual([{ value: 'group', valueType: 'msg' }]);
+
+        await report(el, input, { type: 'str', value: '' });
+        expect(saved()).toStrictEqual([str('')]);
+        expect(all(el, '.value-row ha-ws-entity-selector')).toHaveLength(1);
+    });
+
+    it('keeps the picker through what changes nothing', async () => {
+        const inGroup = {
+            condition: 'trigger_entity',
+            state: 'new',
+            property: 'entity_id',
+            operator: 'in_group',
+            values: [str('group.lights')],
+        };
+        const { el, emitted } = await getEntities(inGroup, {
+            ...inGroup,
+            values: [{ value: 'groups[0]', valueType: 'jsonata' }],
+        });
+        const [picker] = all(el, '.value-row ha-ws-entity-selector');
+        const [source] = all(el, '.value-row .source');
+
+        await report(el, picker, { value: 'group.lights' });
+        await report(el, source, { value: 'value' });
+
+        expect(emitted).toEqual([]);
+        // an expression has a line to itself
+        expect(all(el, '.values-container.full')).toHaveLength(1);
+    });
+
+    it('names a value type it has no source label for', async () => {
+        const { getEntitiesConditionTypes } =
+            await import('../../utils/condition-types.js');
+        const types = getEntitiesConditionTypes();
+        const tested = types[0] as ConditionType;
+        for (const field of tested.fields) {
+            if (field.type === 'comparison') delete field.valueTypes;
+        }
+        const { el } = await mount(
+            tree(
+                {
+                    condition: 'trigger_entity',
+                    operator: 'in_group',
+                    values: [str('group.lights')],
+                },
+                { condition: 'trigger_entity', values: [str('left over')] },
+            ),
+            { conditionTypes: types, valueTypes: ['str', 'prevEntity'] },
+        );
+        const [source] = all<Element & { items: unknown[] }>(
+            el,
+            '.value-row .source',
+        );
+
+        expect(source.items.at(-1)).toEqual({
+            value: 'prevEntity',
+            label: 'prevEntity',
+        });
+        // with no operator there is nothing to pick a group for
+        expect(valueInputs(el)).toHaveLength(1);
     });
 
     it('keeps disabled conditions and groups through duplicate, copy and paste', async () => {
