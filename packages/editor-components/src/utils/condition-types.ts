@@ -128,7 +128,7 @@ export type Operator = keyof typeof OPERATOR_VALUE_COUNTS;
 export const OPERATORS = Object.keys(OPERATOR_VALUE_COUNTS) as Operator[];
 
 /** A cast would turn `null` into a value, so these test the value as it is. */
-export const ignoresCast = (operator: string): boolean =>
+export const ignoresCast = (operator?: string): boolean =>
     operator === 'is_null' || operator === 'is_not_null';
 
 /** `Object.hasOwn`, which the editor's `lib` doesn't have. */

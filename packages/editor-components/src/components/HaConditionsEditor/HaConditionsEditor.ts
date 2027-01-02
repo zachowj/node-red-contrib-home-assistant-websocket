@@ -1352,7 +1352,7 @@ export class HaConditionsEditor extends LitElement {
         const type = findType(this._types, condition.condition);
         return (
             !this._showsCast(condition) &&
-            !ignoresCast((condition as BaseCondition).operator ?? '') &&
+            !ignoresCast((condition as BaseCondition).operator) &&
             !!type?.fields.some(
                 (field) => field.type === 'comparison' && field.cast,
             )
