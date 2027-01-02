@@ -12,12 +12,18 @@ import InputOutputController, {
     InputProperties,
 } from '../../common/controllers/InputOutputController';
 import SendSplitMixin from '../../common/controllers/SendSplitMixin';
+import { DataSource, ParsedMessage } from '../../common/services/InputService';
 import JSONataService from '../../common/services/JSONataService';
 import TypedInputService from '../../common/services/TypedInputService';
+import upgradeNotices from '../../common/services/UpgradeNotices';
 import { ComparatorType, TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
 import { andThen, isPromise, MaybeAsync } from '../../helpers/maybeAsync';
-import { comparisonToCondition } from '../../helpers/migrate';
+import {
+    comparisonToCondition,
+    conditionComparators,
+    rulesToConditions,
+} from '../../helpers/migrate';
 import { getDeviceAreaId } from '../../helpers/utils';
 import HomeAssistant from '../../homeAssistant/HomeAssistant';
 import {
@@ -53,23 +59,6 @@ interface Search {
     conditions: Map<Rule, ConditionGroup>;
 }
 
-/** The state rule operators that are tested the way conditions test them. */
-const conditionOperators = new Set<string>([
-    ComparatorType.Is,
-    ComparatorType.IsNot,
-    ComparatorType.IsLessThan,
-    ComparatorType.IsLessThanOrEqual,
-    ComparatorType.IsGreaterThan,
-    ComparatorType.IsGreaterThanOrEqual,
-    ComparatorType.Includes,
-    ComparatorType.DoesNotInclude,
-    ComparatorType.Contains,
-    ComparatorType.StartsWith,
-    ComparatorType.Regex,
-    ComparatorType.IsTrue,
-    ComparatorType.IsFalse,
-]);
-
 const SendSplitController = SendSplitMixin(
     InputOutputController<GetEntitiesNode, GetEntitiesNodeProperties>,
 );
@@ -80,6 +69,7 @@ export default class GetEntitiesController extends SendSplitController {
     #currentDevice: DeepReadonly<HassDevice> | undefined;
     #currentArea: DeepReadonly<HassArea> | undefined;
     #currentFloor: DeepReadonly<HassFloor> | undefined;
+    #warnedRules = false;
 
     constructor(params: GetEntitiesControllerConstructor) {
         super(params);
@@ -95,23 +85,7 @@ export default class GetEntitiesController extends SendSplitController {
     }: InputProperties) {
         let noPayload = false;
 
-        const { value: conditions } = parsedMessage.conditions;
-        // `msg.payload.conditions` wins over any rules
-        const entities =
-            conditions === undefined
-                ? await this.#getEntities(parsedMessage.rules.value, message)
-                : await this.#findByConditions(
-                      parseConditions(
-                          conditions,
-                          (expression) =>
-                              RED.util.prepareJSONataExpression(
-                                  expression,
-                                  this.node,
-                              ),
-                          { forGetEntities: true },
-                      ),
-                      message,
-                  );
+        const entities = await this.#find(parsedMessage, message);
 
         let statusText: i18nKeyandParams = [
             'ha-get-entities.status.number_of_results',
@@ -193,6 +167,46 @@ export default class GetEntitiesController extends SendSplitController {
 
         send(message);
         done();
+    }
+
+    #find(
+        { conditions, rules }: ParsedMessage,
+        message: NodeMessage,
+    ): Promise<DeepReadonly<HassEntity>[]> {
+        // `msg.payload.conditions` wins over any rules
+        if (conditions.value !== undefined) {
+            return this.#findByConditions(
+                parseConditions(
+                    conditions.value,
+                    (expression) =>
+                        RED.util.prepareJSONataExpression(
+                            expression,
+                            this.node,
+                        ),
+                    { forGetEntities: true },
+                ),
+                message,
+            );
+        }
+
+        // TODO: Remove in version 2.0
+        if (rules.source === DataSource.Message) {
+            this.#reportOldRules();
+            return this.#findByConditions(
+                rulesToConditions(rules.value),
+                message,
+            );
+        }
+
+        return this.#getEntities(rules.value, message);
+    }
+
+    // TODO: Remove in version 2.0
+    #reportOldRules() {
+        upgradeNotices.recordInput(this.node, 'input-get-entities-rules');
+        if (this.#warnedRules) return;
+        this.#warnedRules = true;
+        this.node.warn(RED._('ha-get-entities.warning.rules_deprecated'));
     }
 
     async #findByConditions(
@@ -333,7 +347,7 @@ export default class GetEntitiesController extends SendSplitController {
     ): MaybeAsync<boolean> {
         const { message, jsonataService, typedInputService } = search;
 
-        if (conditionOperators.has(rule.logic)) {
+        if (conditionComparators.has(rule.logic)) {
             let condition = search.conditions.get(rule);
             if (!condition) {
                 condition = {

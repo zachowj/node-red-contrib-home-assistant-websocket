@@ -219,9 +219,15 @@ function compare(
     const resolved = mapInOrder(values, ({ value, valueType }) => {
         const isLookup = !['str', 'num', 'bool', 're'].includes(valueType);
 
-        return andThen(resolveValue(value, valueType, ctx), (expected) => {
-            if (operator === 'in_group') return groupMembers(expected, ctx);
+        // A group's ID is looked up as the in group rule did, which reports
+        // an unset `msg` parent
+        if (operator === 'in_group') {
+            return andThen(lookUpValue(value, valueType, ctx), (groupId) =>
+                groupMembers(groupId, ctx),
+            );
+        }
 
+        return andThen(resolveValue(value, valueType, ctx), (expected) => {
             return isLookup &&
                 typeof expected === 'string' &&
                 (operator === 'in' || operator === 'not_in')
@@ -240,9 +246,7 @@ function compare(
 }
 
 function groupMembers(groupId: unknown, ctx: ConditionContext): unknown {
-    if (typeof groupId !== 'string') return undefined;
-
-    return selectn('attributes.entity_id', ctx.getState(groupId));
+    return selectn('attributes.entity_id', ctx.getState(groupId as string));
 }
 
 function applyCast(
@@ -269,23 +273,28 @@ function resolveValue(
     valueType: ConditionValue['valueType'],
     ctx: ConditionContext,
 ): unknown {
-    // Here `entity`/`prevEntity` are a path into the state, not the whole object
-    if (valueType === 'entity') return selectn(value, ctx.entity);
-    if (valueType === 'prevEntity') return selectn(value, ctx.prevEntity);
-
     try {
-        return ctx.typedInputService.resolve(
-            value,
-            valueType as TypedInputTypes,
-            {
-                entity: ctx.entity,
-                message: ctx.message,
-                prevEntity: ctx.prevEntity,
-            },
-        );
+        return lookUpValue(value, valueType, ctx);
     } catch (err) {
         // Node-RED throws when a parent of a `msg` property isn't set
         if (valueType === 'msg' && err instanceof TypeError) return undefined;
         throw err;
     }
+}
+
+/** `resolveValue`, with the error of an unset `msg` parent. */
+function lookUpValue(
+    value: string,
+    valueType: ConditionValue['valueType'],
+    ctx: ConditionContext,
+): unknown {
+    // Here `entity`/`prevEntity` are a path into the state, not the whole object
+    if (valueType === 'entity') return selectn(value, ctx.entity);
+    if (valueType === 'prevEntity') return selectn(value, ctx.prevEntity);
+
+    return ctx.typedInputService.resolve(value, valueType as TypedInputTypes, {
+        entity: ctx.entity,
+        message: ctx.message,
+        prevEntity: ctx.prevEntity,
+    });
 }

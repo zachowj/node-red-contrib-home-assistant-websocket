@@ -152,6 +152,8 @@ function findComparisonProblem(
 ): string | undefined {
     if (
         !has(operators, operator) ||
+        // Only for converted rules
+        operator === 'is_set' ||
         (operator === 'in_group' &&
             !(checks.forGetEntities && condition === 'trigger_entity'))
     ) {
