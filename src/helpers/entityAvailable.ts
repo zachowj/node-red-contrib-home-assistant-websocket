@@ -41,9 +41,17 @@ export async function resolveAvailable(
         availableType = 'str';
     }
 
-    const raw = await typedInputService.getValue(available, availableType, {
-        message,
-    });
+    let raw: unknown;
+    try {
+        raw = await typedInputService.getValue(available, availableType, {
+            message,
+        });
+    } catch (error) {
+        // Node-RED throws for a `msg` property whose parent is unset
+        if (availableType !== 'msg' || !(error instanceof TypeError)) {
+            throw error;
+        }
+    }
 
     // Path/context missing — omit Available from this update
     if (raw === undefined) {

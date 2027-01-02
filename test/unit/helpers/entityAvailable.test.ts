@@ -27,6 +27,21 @@ describe('entityAvailable helpers', function () {
             );
         });
 
+        it('passes on a lookup error other than an unset parent', async function () {
+            const error = new Error('Invalid property expression');
+
+            await expect(
+                resolveAvailable(
+                    { getValue: vi.fn().mockRejectedValue(error) } as any,
+                    {
+                        available: { value: 'a[' },
+                        availableType: { value: 'msg' },
+                    } as any,
+                    {},
+                ),
+            ).rejects.toBe(error);
+        });
+
         it('shows a JSON value for objects', async function () {
             const red = mockDeep<NodeAPI>();
             red._.mockImplementation(

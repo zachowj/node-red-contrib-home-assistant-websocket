@@ -35,6 +35,37 @@ describe('binary_sensor availability integration', function () {
         );
     });
 
+    it('omits Available when msg has no parent for its path', async function () {
+        const harness = createControllerHarness({
+            kind: 'binary_sensor',
+            configOverrides: {
+                available: 'payload.available',
+                availableType: TypedInputTypes.Message,
+                state: 'on',
+                stateType: TypedInputTypes.String,
+                attributes: [
+                    {
+                        property: 'source',
+                        value: 'node',
+                        valueType: TypedInputTypes.String,
+                    },
+                ],
+            },
+        });
+        const { done } = await harness.asyncInput({ topic: 'no-payload' });
+
+        expect(done).toHaveBeenCalledExactlyOnceWith();
+        expect(harness.websocket.send).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({
+                state: 'on',
+                attributes: { source: 'node' },
+            }),
+        );
+        expect(harness.websocket.send.mock.calls[0][0]).not.toHaveProperty(
+            'available',
+        );
+    });
+
     it('no-ops when all values resolve missing', async function () {
         const harness = createControllerHarness({
             kind: 'binary_sensor',
