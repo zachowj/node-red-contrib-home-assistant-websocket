@@ -468,6 +468,7 @@
       "integration_not_loaded": "Integration not loaded",
       "invalid_auth": "Invalid access token for WebSocket",
       "invalid_available": "Available value \"__value__\" is invalid; expected a boolean (true/false, yes/no, on/off, enable/disable, 0/1)",
+      "invalid_conditions": "Invalid value for __path__",
       "invalid_for_value": "Invalid for value: __value__",
       "invalid_regex": "Invalid regex: __regex__",
       "invalid_value_version": "Home Assistant sent __source__ without a valid value version: __version__",
@@ -1283,7 +1284,6 @@
   "ha-wait-until": {
     "error": {
       "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value and msg.payload.valueType are no longer supported. Use msg.payload.conditions instead.",
-      "invalid_conditions": "Invalid value for __path__",
       "entity_not_found": "Entity (__entityId__) could not be found",
       "no_entities_provided": "At least one entity must be provided",
       "invalid_timeout": "Invalid value for timeout: __timeout__"

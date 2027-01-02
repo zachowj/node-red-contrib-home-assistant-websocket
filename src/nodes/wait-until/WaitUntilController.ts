@@ -2,6 +2,7 @@ import Joi from 'joi';
 import { NodeMessage } from 'node-red';
 
 import { evaluateConditions } from '../../common/conditions/evaluateConditions';
+import { parseConditions } from '../../common/conditions/parseConditions';
 import type { ConditionGroup } from '../../common/conditions/types';
 import { IdSelectorType } from '../../common/const';
 import InputOutputController, {
@@ -28,7 +29,6 @@ import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeDone, NodeSend } from '../../types/nodes';
 import { WaitUntilNode, WaitUntilNodeProperties, WaitUntilProperties } from '.';
 import { hasOldComparison, hasOldEntities, oldConditions } from './oldInputs';
-import { parseConditions } from './parseConditions';
 
 interface WaitUntilControllerConstructor extends InputOutputControllerOptions<
     WaitUntilNode,

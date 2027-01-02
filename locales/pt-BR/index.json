@@ -484,7 +484,8 @@
       "updating_entity": "Erro ao atualizar a entidade. Mensagem de erro: __error__",
       "updating_entity_failed": "Erro ao atualizar a entidade. __error__",
       "user_not_admin": "O usuário precisa ter privilégios de administrador no Home Assistant",
-      "companion_version_unsupported": "A integração personalizada do Node-RED __min_version__ ou superior é necessária (conectado: __version__). Atualize a integração."
+      "companion_version_unsupported": "A integração personalizada do Node-RED __min_version__ ou superior é necessária (conectado: __version__). Atualize a integração.",
+      "invalid_conditions": "Valor inválido para __path__"
     },
     "route_error": {
       "change_context_store": "Não foi possível alterar o armazenamento de contexto",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "Entidade (__entityId__) não encontrada",
       "no_entities_provided": "Pelo menos uma entidade deve ser informada",
       "invalid_timeout": "Valor inválido para o tempo limite: __timeout__",
-      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value e msg.payload.valueType não são mais suportados. Use msg.payload.conditions no lugar.",
-      "invalid_conditions": "Valor inválido para __path__"
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value e msg.payload.valueType não são mais suportados. Use msg.payload.conditions no lugar."
     },
     "label": {
       "check_current_state": "Verificar o estado atual"

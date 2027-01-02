@@ -484,7 +484,8 @@
       "updating_entity": "Chyba pri aktualizácii entity. Chybová správa: __error__",
       "updating_entity_failed": "Chyba pri aktualizácii entity. __error__",
       "user_not_admin": "Používateľ musí mať administrátorské oprávnenia v Home Assistant",
-      "companion_version_unsupported": "Vyžaduje sa vlastná integrácia Node-RED verzie __min_version__ alebo novšej (pripojená: __version__). Aktualizujte integráciu."
+      "companion_version_unsupported": "Vyžaduje sa vlastná integrácia Node-RED verzie __min_version__ alebo novšej (pripojená: __version__). Aktualizujte integráciu.",
+      "invalid_conditions": "Neplatná hodnota pre __path__"
     },
     "route_error": {
       "change_context_store": "Nie je možné zmeniť úložisko kontextu",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "Entita (__entityId__) nebola nájdená",
       "no_entities_provided": "Musí byť poskytnutá aspoň jedna entita",
       "invalid_timeout": "Neplatná hodnota pre časový limit: __timeout__",
-      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value a msg.payload.valueType už nie sú podporované. Použite namiesto nich msg.payload.conditions.",
-      "invalid_conditions": "Neplatná hodnota pre __path__"
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value a msg.payload.valueType už nie sú podporované. Použite namiesto nich msg.payload.conditions."
     },
     "label": {
       "check_current_state": "Skontrolovať proti aktuálnemu stavu"

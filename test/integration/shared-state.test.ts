@@ -105,6 +105,7 @@ describe('shared websocket state is never changed by nodes', function () {
                 outputLocationType: { value: 'msg' },
                 outputLocation: { value: 'payload' },
                 outputResultsCount: { value: 1 },
+                conditions: { value: undefined },
             }),
             comparatorService: mock<ComparatorService>(),
             ...createControllerDependencies(node as any, homeAssistant),

@@ -82,6 +82,7 @@ describe('get-entities label filters', function () {
                 outputLocationType: { value: 'msg' },
                 outputLocation: { value: 'payload' },
                 outputResultsCount: { value: 1 },
+                conditions: { value: undefined },
             }),
             comparatorService: mock<ComparatorService>(),
             ...createControllerDependencies(node as any, homeAssistant),

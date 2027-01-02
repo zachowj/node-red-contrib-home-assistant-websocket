@@ -2,6 +2,7 @@ import { shuffle } from 'lodash';
 import selectn from 'selectn';
 
 import { testConditions } from '../../common/conditions/evaluateConditions';
+import { parseConditions } from '../../common/conditions/parseConditions';
 import { ConditionGroup } from '../../common/conditions/types';
 import { PropertySelectorType } from '../../common/const';
 import InputOutputController, {
@@ -12,6 +13,7 @@ import SendSplitMixin from '../../common/controllers/SendSplitMixin';
 import JSONataService from '../../common/services/JSONataService';
 import TypedInputService from '../../common/services/TypedInputService';
 import { ComparatorType, TypedInputTypes } from '../../const';
+import { RED } from '../../globals';
 import { andThen, isPromise, MaybeAsync } from '../../helpers/maybeAsync';
 import { comparisonToCondition } from '../../helpers/migrate';
 import { getDeviceAreaId } from '../../helpers/utils';
@@ -99,10 +101,23 @@ export default class GetEntitiesController extends SendSplitController {
     }: InputProperties) {
         let noPayload = false;
 
-        const entities = await this.#getEntities(
-            parsedMessage.rules.value,
-            message,
-        );
+        const { value: conditions } = parsedMessage.conditions;
+        // `msg.payload.conditions` wins over any rules
+        const entities =
+            conditions === undefined
+                ? await this.#getEntities(parsedMessage.rules.value, message)
+                : await this.#findByConditions(
+                      parseConditions(
+                          conditions,
+                          (expression) =>
+                              RED.util.prepareJSONataExpression(
+                                  expression,
+                                  this.node,
+                              ),
+                          { inGroup: true },
+                      ),
+                      message,
+                  );
 
         let statusText: i18nKeyandParams = [
             'ha-get-entities.status.number_of_results',
@@ -184,6 +199,37 @@ export default class GetEntitiesController extends SendSplitController {
 
         send(message);
         done();
+    }
+
+    async #findByConditions(
+        conditions: ConditionGroup,
+        message: NodeMessage,
+    ): Promise<DeepReadonly<HassEntity>[]> {
+        const filteredEntities: DeepReadonly<HassEntity>[] = [];
+        const jsonataService = this.jsonataService.forMessage();
+        const typedInputService =
+            this.typedInputService.forMessage(jsonataService);
+
+        for (const entityState of Object.values(
+            this.#homeAssistant.websocket.getStates(),
+        )) {
+            const result = testConditions(conditions, {
+                node: this.node,
+                entity: entityState,
+                message,
+                getState: this.#getState,
+                haBooleans: this.#haBooleans,
+                jsonataService,
+                typedInputService,
+                shortCircuit: true,
+            });
+            // Only wait for a condition that is asynchronous
+            if (isPromise(result) ? await result : result) {
+                filteredEntities.push(entityState);
+            }
+        }
+
+        return filteredEntities;
     }
 
     async #getEntities(

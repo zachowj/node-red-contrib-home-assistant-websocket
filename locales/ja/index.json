@@ -484,7 +484,8 @@
       "updating_entity": "エンティティの更新中にエラーが発生しました。エラーメッセージ: __error__",
       "updating_entity_failed": "エンティティの更新中にエラーが発生しました。__error__",
       "user_not_admin": "Home Assistantの管理者権限を持つユーザーが必要です",
-      "companion_version_unsupported": "Node-REDカスタム統合 __min_version__ 以上が必要です（接続中: __version__）。統合を更新してください。"
+      "companion_version_unsupported": "Node-REDカスタム統合 __min_version__ 以上が必要です（接続中: __version__）。統合を更新してください。",
+      "invalid_conditions": "__path__の値が無効です"
     },
     "route_error": {
       "change_context_store": "コンテキストストアを変更できません",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "エンティティ（__entityId__）が見つかりません",
       "no_entities_provided": "エンティティを1つ以上指定してください",
       "invalid_timeout": "タイムアウトの値が無効です: __timeout__",
-      "comparison_removed": "msg.payload.property、msg.payload.comparator、msg.payload.value、msg.payload.valueTypeはサポートが終了しました。代わりにmsg.payload.conditionsを使ってください。",
-      "invalid_conditions": "__path__の値が無効です"
+      "comparison_removed": "msg.payload.property、msg.payload.comparator、msg.payload.value、msg.payload.valueTypeはサポートが終了しました。代わりにmsg.payload.conditionsを使ってください。"
     },
     "label": {
       "check_current_state": "現在の状態も確認"

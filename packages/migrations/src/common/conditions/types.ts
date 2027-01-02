@@ -15,7 +15,9 @@ export type Operator =
     | 'regex'
     | 'between'
     | 'is_true'
-    | 'is_false';
+    | 'is_false'
+    /** Only get entities offers it, for the entity being tested. */
+    | 'in_group';
 
 export interface ConditionValue {
     value: string;

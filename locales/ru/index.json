@@ -484,7 +484,8 @@
       "updating_entity": "Ошибка обновления объекта. Сообщение об ошибке: __error__",
       "updating_entity_failed": "Ошибка обновления объекта. __error__",
       "user_not_admin": "Пользователю требуются права администратора в Home Assistant",
-      "companion_version_unsupported": "Требуется пользовательская интеграция Node-RED версии __min_version__ или новее (подключена версия: __version__). Обновите интеграцию."
+      "companion_version_unsupported": "Требуется пользовательская интеграция Node-RED версии __min_version__ или новее (подключена версия: __version__). Обновите интеграцию.",
+      "invalid_conditions": "Недопустимое значение для __path__"
     },
     "route_error": {
       "change_context_store": "Не удается сменить хранилище контекста",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "Объект (__entityId__) не найден",
       "no_entities_provided": "Нужно указать хотя бы один объект",
       "invalid_timeout": "Недопустимое значение тайм-аута: __timeout__",
-      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value и msg.payload.valueType больше не поддерживаются. Используйте вместо них msg.payload.conditions.",
-      "invalid_conditions": "Недопустимое значение для __path__"
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value и msg.payload.valueType больше не поддерживаются. Используйте вместо них msg.payload.conditions."
     },
     "label": {
       "check_current_state": "Проверять и текущее состояние"

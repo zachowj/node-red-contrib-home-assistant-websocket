@@ -484,7 +484,8 @@
       "updating_entity": "更新实体出错。错误信息：__error__",
       "updating_entity_failed": "更新实体出错。__error__",
       "user_not_admin": "用户需要在 Home Assistant中拥有管理员权限",
-      "companion_version_unsupported": "需要 Node-RED 自定义集成 __min_version__ 或更高版本（当前连接：__version__）。请更新该集成。"
+      "companion_version_unsupported": "需要 Node-RED 自定义集成 __min_version__ 或更高版本（当前连接：__version__）。请更新该集成。",
+      "invalid_conditions": "__path__ 的值无效"
     },
     "route_error": {
       "change_context_store": "无法更改上下文存储",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "找不到实体（__entityId__）",
       "no_entities_provided": "必须提供至少一个实体",
       "invalid_timeout": "无效的超时值：__timeout__",
-      "comparison_removed": "不再支持 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。请改用 msg.payload.conditions。",
-      "invalid_conditions": "__path__ 的值无效"
+      "comparison_removed": "不再支持 msg.payload.property、msg.payload.comparator、msg.payload.value 和 msg.payload.valueType。请改用 msg.payload.conditions。"
     },
     "label": {
       "check_current_state": "检查当前状态"

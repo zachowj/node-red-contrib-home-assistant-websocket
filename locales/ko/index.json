@@ -484,7 +484,8 @@
       "updating_entity": "구성요소 업데이트 오류. 오류 메시지: __error__",
       "updating_entity_failed": "구성요소 업데이트 오류. __error__",
       "user_not_admin": "사용자에게 Home Assistant 관리자 권한이 필요합니다",
-      "companion_version_unsupported": "Node-RED 사용자 지정 통합 구성요소 __min_version__ 이상이 필요합니다(연결된 버전: __version__). 통합 구성요소를 업데이트하세요."
+      "companion_version_unsupported": "Node-RED 사용자 지정 통합 구성요소 __min_version__ 이상이 필요합니다(연결된 버전: __version__). 통합 구성요소를 업데이트하세요.",
+      "invalid_conditions": "__path__의 값이 잘못되었습니다"
     },
     "route_error": {
       "change_context_store": "컨텍스트 저장소를 변경할 수 없습니다",
@@ -1272,8 +1273,7 @@
       "entity_not_found": "구성요소(__entityId__)를 찾을 수 없습니다",
       "no_entities_provided": "구성요소를 하나 이상 지정해야 합니다",
       "invalid_timeout": "잘못된 제한 시간 값: __timeout__",
-      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value, msg.payload.valueType은 더 이상 지원하지 않습니다. 대신 msg.payload.conditions를 사용하세요.",
-      "invalid_conditions": "__path__의 값이 잘못되었습니다"
+      "comparison_removed": "msg.payload.property, msg.payload.comparator, msg.payload.value, msg.payload.valueType은 더 이상 지원하지 않습니다. 대신 msg.payload.conditions를 사용하세요."
     },
     "label": {
       "check_current_state": "현재 상태도 확인"
