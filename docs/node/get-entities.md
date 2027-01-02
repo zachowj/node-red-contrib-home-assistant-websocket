@@ -34,18 +34,22 @@ Get entities has no Context condition. To test a value that isn't the entity's, 
 
 These have their own operators, and compare in their own way:
 
-- `contains` and `does not contain` only apply to a property that is a list, such as `aliases`.
+- `contains` and `does not contain` search for part of a text, such as `House` in `House Lights`. An empty value fails both.
 - `in` and `not in` split one value on commas, and never match part of a text.
+- `aliases` is a list, and is tested with `in` and `not in`: `in` passes when any alias is one of the values, and `not in` when none is. A message can also send `contains`, which passes when one alias is the whole value.
 - Numbers, such as a floor's `level`, are compared as text.
 - A condition fails, whatever the operator, for an entity without that device, area, floor or property. A property that is `null`, such as the `name_by_user` of a device that was never renamed, is compared like any other value.
 - An Area or Floor condition uses the entity's own area when it has one. Otherwise it uses the device's area. A child device with no area of its own counts as being in its parent's area.
-- A Label condition passes when a label of the entity, its device or its area matches. With `is not` or `not in` it passes only when none of them does, so it also finds entities without labels. An entity that isn't in the entity registry fails.
+- A Label condition passes when a label of the entity, its device or its area matches. With `is not`, `does not contain` or `not in` it passes only when none of them does, so it also finds entities without labels. An entity that isn't in the entity registry fails.
 
 ::: tip Upgrading from 0.x
 The rules of earlier versions are converted to conditions when a flow is upgraded, and find the same entities. Compared with 0.x, some of them behave differently:
 
 - The greater than and less than operators only compare numbers. Text always fails.
   - This includes dates and times, such as `last_changed`, which Home Assistant sends as text. A rule such as `last_changed` `<` `msg.cutoff` used to compare them as text and now finds nothing. Use a JSONata condition instead, for example `$toMillis($entity().last_changed) < $millis() - 86400000` for entities that haven't changed in the last 24 hours.
+- `contains` and `does not contain` rules on a text, such as a label's `name`, used to find nothing. They now search the text.
+- `in` rules on `aliases` used to find nothing, as did `does not include` rules. Both now test the aliases.
+- `contains` and `does not contain` rules on `aliases` become `in` and `not in`, which split their value on commas.
 - `is` and `is not` with a `msg`, `flow`, `global` or JSONata number compare as numbers, so `5` matches the state `"5"`.
 - A label rule with `is not` or `does not include` now matches only when none of the entity's labels, its device's or its area's match, so it also finds entities without labels. Before, one other label was enough.
 - `starts with` on a property that isn't text, such as a number attribute, compares it as text instead of reporting an error.
@@ -70,7 +74,7 @@ Override the configuration values by passing in a property with a valid value.
 
 - `conditions` (object or array): replaces the node's [conditions](#conditions), and wins over `rules`. Takes the same forms and format as [wait until's `payload.conditions`](/node/wait-until.md#payload-conditions), where `trigger_entity` means the entity being tested, except that `context` conditions give an error. A `trigger_entity` condition can also use the `in_group` operator, with the entity ID of a group as its value.
   - It can also hold `device`, `area`, `floor` and `label` conditions. Each has a `property`, an `operator` (`is`, `is_not`, `contains`, `does_not_contain`, `in`, `not_in`, `starts_with`, `is_null`, `is_not_null`) and one value in `values`, which `is_null` and `is_not_null` can leave out, such as `{ "condition": "area", "property": "name", "operator": "is", "values": [{ "value": "Kitchen", "valueType": "str" }] }`. The properties are the ones the editor offers.
-- `rules` (array): deprecated, and **will be removed in 2.0**. Use `conditions`. Rules still find the same entities, and the node logs a warning and is listed with the Home Assistant issues. Ignored when `conditions` is sent.
+- `rules` (array): deprecated, and **will be removed in 2.0**. Use `conditions`. Rules find the same entities, except that `contains` also searches a text, and the node logs a warning and is listed with the Home Assistant issues. Ignored when `conditions` is sent.
   - `condition`: string (e.g., `state_object`, `label_registry`, `area_registry`, `device_registry`, `floor_registry`)
   - `property`: string
   - `logic`: string

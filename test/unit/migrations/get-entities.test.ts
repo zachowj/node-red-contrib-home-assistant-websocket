@@ -207,6 +207,27 @@ describe('get entities rules become conditions', () => {
         });
     });
 
+    it.each([
+        ['cont', 'aliases', 'in'],
+        ['does_not_cont', 'aliases', 'not_in'],
+        // A text is searched
+        ['cont', 'name', 'contains'],
+        ['does_not_cont', 'name', 'does_not_contain'],
+    ])('takes %s on %s as %s', (logic, property, operator) => {
+        const { conditions } = migrateRules([
+            rule(logic, 'Lounge', { condition: 'area_registry', property }),
+        ]);
+
+        expect(conditions.conditions).toEqual([
+            {
+                condition: 'area',
+                property,
+                operator,
+                values: value('Lounge'),
+            },
+        ]);
+    });
+
     it('takes a rule with no condition type as a state rule', () => {
         const { conditions } = migrateRules([
             rule('is', 'Kitchen', {

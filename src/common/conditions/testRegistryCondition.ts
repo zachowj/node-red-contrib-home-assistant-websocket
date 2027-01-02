@@ -117,6 +117,7 @@ function areaOf(
 /** The label operators that pass only when their opposite matches no label. */
 const NEGATED_OPERATORS: Partial<Record<RegistryOperator, RegistryOperator>> = {
     is_not: 'is',
+    does_not_contain: 'contains',
     not_in: 'in',
 };
 
@@ -139,16 +140,22 @@ function hasLabel(
     ];
     const opposite = NEGATED_OPERATORS[operator];
     const positive = opposite ?? operator;
+    // Text is searched for a number as its text. An empty value fails
+    // `contains` and its opposite alike, which negating would not
+    const value = positive === 'contains' ? asText(expected) : expected;
+    if (positive === 'contains' && (typeof value !== 'string' || !value)) {
+        return false;
+    }
 
     const matched = labelIds.some((labelId) => {
         const label = registry.getLabel(labelId);
         if (!label) return false;
 
-        // Unlike the other registry conditions, nothing is turned into text
+        // Unlike the other registry conditions, the property isn't turned into text
         return simpleComparison(
             registryComparators[positive] ?? positive,
             label[property as keyof HassLabel],
-            expected,
+            value,
         );
     });
 

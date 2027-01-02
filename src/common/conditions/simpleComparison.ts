@@ -1,6 +1,11 @@
 import { ComparatorType } from '../../const';
 import { isBoolean, isString } from '../../helpers/assert';
 
+function isAnyOf(actual: string | unknown[], list: string): boolean {
+    const values: unknown[] = list.split(',').map((s) => s.trim());
+    return [actual].flat().some((item) => values.includes(item));
+}
+
 export function simpleComparison(
     operator: ComparatorType,
     a: unknown,
@@ -29,62 +34,40 @@ export function simpleComparison(
             return a !== b;
 
         /**
-         * Determines whether the array `a` contains the element `b`.
-         *
-         * @param a - The array to search within. If not an array, the function returns `false`.
-         * @param b - The element to search for in the array `a`.
-         * @returns `true` if `a` is an array and contains `b`, otherwise `false`.
+         * Whether the text `a` has the text `b` in it, or the list `a` has `b`
+         * as an item. An empty `b` is in no text.
          */
         case ComparatorType.Contains:
-            return Array.isArray(a) && a.includes(b);
+            if (Array.isArray(a)) return a.includes(b);
+            return isString(a) && isString(b) && b !== '' && a.includes(b);
 
-        /**
-         * Determines whether the first value does not contain the second value.
-         * Internally, this negates the result of the 'Contains' comparator.
-         *
-         * @param a - The value to be checked for containment.
-         * @param b - The value to check for within 'a'.
-         * @returns True if 'a' does not contain 'b'; otherwise, false.
-         */
+        /** The opposite of `Contains`. A `null` text has nothing in it. */
         case ComparatorType.DoesNotContain:
-            return Array.isArray(a) && !a.includes(b);
-
-        /**
-         * Determines if the string `a` is included in the comma-separated list represented by string `b`.
-         *
-         * Both `a` and `b` must be strings; otherwise, the function returns `false`.
-         * The function splits `b` by commas, trims whitespace from each item, and checks if `a` matches any item.
-         *
-         * @param a - The value to search for in the list.
-         * @param b - A comma-separated string representing the list of possible values.
-         * @returns `true` if `a` is found in the list derived from `b`, otherwise `false`.
-         */
-        case ComparatorType.Includes:
+            if (Array.isArray(a)) return !a.includes(b);
             return (
-                isString(a) &&
+                (isString(a) || a === null) &&
                 isString(b) &&
-                b
-                    .split(',')
-                    .map((s) => s.trim())
-                    .includes(a)
+                b !== '' &&
+                !a?.includes(b)
             );
 
         /**
-         * Determines whether the first value does not include the second value.
-         * This is the logical negation of the 'includes' comparator.
-         *
-         * @param a - The value to be checked for inclusion.
-         * @param b - The value to check for within `a`.
-         * @returns `true` if `a` does not include `b`, otherwise `false`.
+         * Whether `a` is one of the comma-separated values of `b`. A list
+         * passes when one of its items is.
          */
+        case ComparatorType.Includes:
+            return (
+                (isString(a) || Array.isArray(a)) &&
+                isString(b) &&
+                isAnyOf(a, b)
+            );
+
+        /** The opposite of `Includes`. */
         case ComparatorType.DoesNotInclude:
             return (
-                isString(a) &&
+                (isString(a) || Array.isArray(a)) &&
                 isString(b) &&
-                !b
-                    .split(',')
-                    .map((s) => s.trim())
-                    .includes(a)
+                !isAnyOf(a, b)
             );
 
         /* Checks if a string starts with another string.

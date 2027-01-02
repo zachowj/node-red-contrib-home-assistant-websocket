@@ -72,8 +72,8 @@ export type RegistryType = 'device' | 'area' | 'floor' | 'label';
 
 /**
  * A registry condition compares as get entities' registry rules did, so these
- * aren't `Operator`s: `contains` only applies to a list, and `in` splits one
- * value on commas and never matches part of a text.
+ * aren't `Operator`s: `in` splits one value on commas, never matches part of a
+ * text, and passes a list when one of its items matches.
  */
 export type RegistryOperator =
     | 'is'

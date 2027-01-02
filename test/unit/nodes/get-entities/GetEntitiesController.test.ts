@@ -1426,9 +1426,12 @@ describe('get entities msg.payload.conditions', function () {
             ['starts_with', 'Ik', lamp],
             // Never part of a text
             ['in', 'Ikea Hue', []],
-            // Only a list contains something
-            ['contains', 'Ik', []],
-            ['does_not_contain', 'Ik', []],
+            // Part of a text
+            ['contains', 'ke', lamp],
+            ['does_not_contain', 'ke', ['sensor.fridge']],
+            // An empty value fails both
+            ['contains', '', []],
+            ['does_not_contain', '', []],
         ])(
             'compares a property with %s %s',
             async function (operator, value, expected) {
@@ -1440,14 +1443,48 @@ describe('get entities msg.payload.conditions', function () {
             },
         );
 
-        it('tests a list with contains and does_not_contain', async function () {
-            const aliases = (operator: string) =>
-                registry('area', 'aliases', operator, 'cooking');
+        it.each([
+            ['in', 'pantry, cooking', inKitchen],
+            ['not_in', 'pantry, cooking', ['light.bedroom']],
+            // A whole item, never part of one
+            ['in', 'cook', []],
+            // msg.payload.rules and messages can still ask a list
+            ['contains', 'cooking', inKitchen],
+            ['contains', 'cook', []],
+            ['does_not_contain', 'cooking', ['light.bedroom']],
+        ])('tests a list with %s %s', async function (op, value, expected) {
+            expect(await found(registry('area', 'aliases', op, value))).toEqual(
+                expected,
+            );
+        });
 
-            expect(await found(aliases('contains'))).toEqual(inKitchen);
-            expect(await found(aliases('does_not_contain'))).toEqual([
-                'light.bedroom',
+        it('passes does_not_contain for a null property', async function () {
+            const nickname = (operator: string) =>
+                registry('device', 'name_by_user', operator, 'sensor');
+
+            expect(await found(nickname('contains'))).toEqual([
+                'sensor.fridge',
             ]);
+            expect(await found(nickname('does_not_contain'))).toEqual(lamp);
+        });
+
+        it('passes a negated label operator only when no label matches', async function () {
+            const label = (operator: string, value: string) =>
+                registry('label', 'name', operator, value);
+            const night = await found(label('contains', 'Nigh'));
+            const rest = await found(label('does_not_contain', 'Nigh'));
+
+            expect(night).toEqual(['light.bedroom']);
+            expect(rest).not.toContain('light.bedroom');
+            expect(rest.length).toBeGreaterThan(0);
+            expect(await found(label('does_not_contain', ''))).toEqual([]);
+            const number = { value: '5', valueType: T.Number };
+            expect(
+                await found({
+                    ...label('does_not_contain', ''),
+                    values: [number],
+                }),
+            ).toContain('light.bedroom');
         });
 
         it('compares a null property like any other value', async function () {
