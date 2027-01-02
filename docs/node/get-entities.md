@@ -35,7 +35,7 @@ Get entities has no Context condition. To test a value that isn't the entity's, 
 These have their own operators, and compare in their own way:
 
 - `contains` and `does not contain` search for part of a text, such as `House` in `House Lights`. An empty value fails both.
-- `in` and `not in` split one value on commas, and never match part of a text.
+- `in` and `not in` split one value on commas, and never match part of a text. A value that resolves to a list, such as one from `msg` or JSONata, counts as each of its items, which aren't split.
 - `aliases` is a list, and is tested with `in` and `not in`: `in` passes when any alias is one of the values, and `not in` when none is. A message can also send `contains`, which passes when one alias is the whole value.
 - Numbers, such as a floor's `level`, are compared as text.
 - A condition fails, whatever the operator, for an entity without that device, area, floor or property. A property that is `null`, such as the `name_by_user` of a device that was never renamed, is compared like any other value.

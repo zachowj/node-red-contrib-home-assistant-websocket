@@ -677,6 +677,38 @@ describe('GetEntitiesController', function () {
         });
     });
 
+    describe('a looked up list of registry values', function () {
+        const list = (logic: ComparatorType, property: string, type = P.Area) =>
+            rule(type, property, logic, 'payload', T.Message);
+
+        it('in takes each item as one whole value', async function () {
+            const message = { payload: ['Kitchen', 'Bedroom, Office'] };
+
+            expect(await findWith(message, list(C.Includes, 'name'))).toEqual([
+                'light.kitchen',
+                'sensor.fridge',
+            ]);
+        });
+
+        it('not in leaves out each item', async function () {
+            expect(
+                await findWith(
+                    { payload: ['night', 'food'] },
+                    list(C.DoesNotInclude, 'label_id', P.Label),
+                ),
+            ).toEqual(['switch.loose']);
+        });
+
+        it('in takes numbers as their text', async function () {
+            expect(
+                await findWith(
+                    { payload: [1] },
+                    list(C.Includes, 'level', P.Floor),
+                ),
+            ).toEqual(['light.bedroom']);
+        });
+    });
+
     describe('saved conditions', function () {
         const kitchenOrBedroom: ConditionGroup = {
             condition: 'or',
