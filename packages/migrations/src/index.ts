@@ -3,6 +3,7 @@ export {
     comparisonToCondition,
     type OldComparison,
 } from './common/conditions/ifStateToConditions';
+export * from './common/conditions/registry';
 export * from './common/conditions/types';
 export * from './common/const';
 export * from './const';

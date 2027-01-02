@@ -59,6 +59,34 @@ export interface JsonataCondition extends Enableable {
     expression: string;
 }
 
+/** What a registry condition reads of the entity being tested. */
+export type RegistryType = 'device' | 'area' | 'floor' | 'label';
+
+/**
+ * A registry condition compares as get entities' registry rules did, so these
+ * aren't `Operator`s: `contains` only applies to a list, and `in` splits one
+ * value on commas and never matches part of a text.
+ */
+export type RegistryOperator =
+    | 'is'
+    | 'is_not'
+    | 'contains'
+    | 'does_not_contain'
+    | 'in'
+    | 'not_in'
+    | 'starts_with'
+    | 'is_null'
+    | 'is_not_null';
+
+/** Only get entities offers it. */
+export interface RegistryCondition extends Enableable {
+    condition: RegistryType;
+    property: string;
+    operator: RegistryOperator;
+    /** One value, which `is_null` and `is_not_null` can leave out. */
+    values?: ConditionValue[];
+}
+
 export interface ConditionGroup extends Enableable {
     condition: 'and' | 'or' | 'not';
     // The tree is recursive: one of the two types has to come first
@@ -70,6 +98,7 @@ export type LeafCondition =
     | TriggerEntityCondition
     | EntityCondition
     | ContextCondition
-    | JsonataCondition;
+    | JsonataCondition
+    | RegistryCondition;
 
 export type Condition = ConditionGroup | LeafCondition;

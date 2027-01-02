@@ -3,6 +3,8 @@ import selectn from 'selectn';
 
 import { testConditions } from '../../common/conditions/evaluateConditions';
 import { parseConditions } from '../../common/conditions/parseConditions';
+import { simpleComparison } from '../../common/conditions/simpleComparison';
+import { asText } from '../../common/conditions/testRegistryCondition';
 import { ConditionGroup } from '../../common/conditions/types';
 import { PropertySelectorType } from '../../common/const';
 import InputOutputController, {
@@ -32,7 +34,6 @@ import { NodeMessage } from '../../types/nodes';
 import { GetEntitiesNode, GetEntitiesNodeProperties } from '.';
 import { OutputType } from './const';
 import { sortConditions } from './helpers';
-import { simpleComparison } from './operators';
 import { Rule } from './types';
 
 interface GetEntitiesControllerConstructor extends InputOutputControllerOptions<
@@ -68,13 +69,6 @@ const conditionOperators = new Set<string>([
     ComparatorType.IsTrue,
     ComparatorType.IsFalse,
 ]);
-
-/**
- * A number as its text, so a numeric registry property such as a floor's
- * level matches the String value the editor offers.
- */
-const asText = (value: unknown) =>
-    typeof value === 'number' ? String(value) : value;
 
 const SendSplitController = SendSplitMixin(
     InputOutputController<GetEntitiesNode, GetEntitiesNodeProperties>,
@@ -114,7 +108,7 @@ export default class GetEntitiesController extends SendSplitController {
                                   expression,
                                   this.node,
                               ),
-                          { inGroup: true },
+                          { forGetEntities: true },
                       ),
                       message,
                   );
@@ -221,6 +215,7 @@ export default class GetEntitiesController extends SendSplitController {
                 haBooleans: this.#haBooleans,
                 jsonataService,
                 typedInputService,
+                registry: this.#homeAssistant.websocket,
                 shortCircuit: true,
             });
             // Only wait for a condition that is asynchronous

@@ -1,6 +1,7 @@
+import { registryComparators, registryProperties } from '../../helpers/migrate';
 import InputError from '../errors/InputError';
 import { operators } from './operators';
-import type { ConditionGroup, Operator } from './types';
+import type { ConditionGroup, Operator, RegistryType } from './types';
 
 // What the node's editor offers. The format is public, so a value can be added
 // here but not removed.
@@ -23,8 +24,11 @@ const LEAVES = ['trigger_entity', 'entity', 'context', 'jsonata'];
 export type CompileExpression = (expression: string) => void;
 
 export interface ParseOptions {
-    /** Whether the entity being tested can be tested with `in_group`. */
-    inGroup?: boolean;
+    /**
+     * Allows what only get entities has: `in_group` on the entity being
+     * tested, and the registry conditions.
+     */
+    forGetEntities?: boolean;
 }
 
 interface Checks extends ParseOptions {
@@ -33,6 +37,10 @@ interface Checks extends ParseOptions {
 
 const isObject = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const has = (record: object, key: unknown): key is string =>
+    typeof key === 'string' &&
+    Object.prototype.hasOwnProperty.call(record, key);
 
 const isFilled = (value: unknown): value is string =>
     typeof value === 'string' && value.trim() !== '';
@@ -67,7 +75,8 @@ function findProblem(
     if (!isObject(condition)) return path;
 
     const type = condition.condition as string;
-    if (!GROUPS.includes(type) && !LEAVES.includes(type)) {
+    const isRegistry = checks.forGetEntities && has(registryProperties, type);
+    if (!GROUPS.includes(type) && !LEAVES.includes(type) && !isRegistry) {
         return `${path}.condition`;
     }
     // A disabled condition is never read, so it may be incomplete
@@ -77,6 +86,10 @@ function findProblem(
         const { conditions } = condition;
         if (!Array.isArray(conditions)) return `${path}.conditions`;
         return findListProblem(conditions, `${path}.conditions`, checks);
+    }
+
+    if (isRegistry) {
+        return findRegistryProblem(condition, path, checks);
     }
 
     if (type === 'jsonata') {
@@ -116,16 +129,32 @@ function findListProblem(
     }
 }
 
+function findRegistryProblem(
+    { condition, property, operator, values, cast }: Record<string, unknown>,
+    path: string,
+    checks: Checks,
+): string | undefined {
+    const properties = registryProperties[condition as RegistryType];
+    if (!properties.includes(property as string)) return `${path}.property`;
+    if (!has(registryComparators, operator)) return `${path}.operator`;
+    if (cast !== undefined) return `${path}.cast`;
+
+    const min = operator === 'is_null' || operator === 'is_not_null' ? 0 : 1;
+    // A list that needs no values can be left out
+    return min === 0 && values === undefined
+        ? undefined
+        : findValuesProblem(values, min, path, checks);
+}
+
 function findComparisonProblem(
     { condition, operator, values, cast }: Record<string, unknown>,
     path: string,
     checks: Checks,
 ): string | undefined {
     if (
-        typeof operator !== 'string' ||
-        !Object.prototype.hasOwnProperty.call(operators, operator) ||
+        !has(operators, operator) ||
         (operator === 'in_group' &&
-            !(checks.inGroup && condition === 'trigger_entity'))
+            !(checks.forGetEntities && condition === 'trigger_entity'))
     ) {
         return `${path}.operator`;
     }
@@ -133,6 +162,16 @@ function findComparisonProblem(
         return `${path}.cast`;
     }
     const [min] = valueCounts(operator as Operator);
+    return findValuesProblem(values, min, path, checks, operator === 'regex');
+}
+
+function findValuesProblem(
+    values: unknown,
+    min: number,
+    path: string,
+    checks: Checks,
+    isRegex = false,
+): string | undefined {
     if (!Array.isArray(values) || values.length < min) return `${path}.values`;
 
     for (const [index, entry] of values.entries()) {
@@ -146,7 +185,7 @@ function findComparisonProblem(
             typeof value !== 'string' ||
             (valueType === 'jsonata' &&
                 !compiles(() => checks.compile(value))) ||
-            (operator === 'regex' &&
+            (isRegex &&
                 valueType === 'str' &&
                 (value === '' || !compiles(() => new RegExp(value))))
         ) {

@@ -8,5 +8,8 @@ export type {
     JsonataCondition,
     LeafCondition,
     Operator,
+    RegistryCondition,
+    RegistryOperator,
+    RegistryType,
     TriggerEntityCondition,
 } from '../../helpers/migrate';

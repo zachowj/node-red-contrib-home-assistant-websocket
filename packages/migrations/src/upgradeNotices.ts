@@ -7,6 +7,7 @@ import {
     comparisonToCondition,
     type OldComparison,
 } from './common/conditions/ifStateToConditions';
+import { isRegistryCondition } from './common/conditions/registry';
 import type { ConditionGroup, Operator } from './common/conditions/types';
 
 export type UpgradeNotice =
@@ -111,6 +112,7 @@ export function conditionsDiffer(
     return enabledLeaves(root).some(
         (leaf) =>
             leaf.condition !== 'jsonata' &&
+            !isRegistryCondition(leaf) &&
             comparesDifferently(
                 leaf.operator,
                 leaf.property,

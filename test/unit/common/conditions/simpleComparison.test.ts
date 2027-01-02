@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import { simpleComparison } from '../../../../src/common/conditions/simpleComparison';
 import { ComparatorType } from '../../../../src/const';
-import { simpleComparison } from '../../../../src/nodes/get-entities/operators';
 
 describe('operators', () => {
     describe('isEqual', () => {

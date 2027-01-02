@@ -15,6 +15,7 @@ import { NodeMessage } from '../../types/nodes';
 import JSONataService from '../services/JSONataService';
 import TypedInputService from '../services/TypedInputService';
 import { LookedUpText, operators } from './operators';
+import { Registry, testRegistryCondition } from './testRegistryCondition';
 import {
     Comparison,
     Condition,
@@ -35,6 +36,8 @@ export interface ConditionContext {
     haBooleans: string[];
     jsonataService: JSONataService;
     typedInputService: TypedInputService;
+    /** For registry conditions, which only get entities has. */
+    registry?: Registry;
     /** Stops evaluating a group once its result is known. */
     shortCircuit?: boolean;
 }
@@ -177,6 +180,11 @@ function evaluateLeaf(
             const actual = resolveValue(leaf.property, leaf.propertyType, ctx);
             return andThen(actual, (value) => compare(leaf, value, ctx));
         }
+        case 'device':
+        case 'area':
+        case 'floor':
+        case 'label':
+            return testRegistryCondition(leaf, ctx);
         case 'jsonata': {
             if (!leaf.expression.trim()) return undefined;
             return ctx.jsonataService
