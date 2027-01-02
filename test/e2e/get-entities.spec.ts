@@ -52,7 +52,7 @@ test('get entities saves added conditions and the result count', async ({
                 {
                     condition: 'area',
                     property: 'aliases',
-                    operator: 'is',
+                    operator: 'in',
                     values: [{ value: 'Kitchen', valueType: 'str' }],
                 },
             ],

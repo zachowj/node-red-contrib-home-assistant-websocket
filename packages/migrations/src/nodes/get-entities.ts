@@ -1,4 +1,9 @@
+import {
+    isRegistryCondition,
+    replacedOperators,
+} from '../common/conditions/registry';
 import { rulesToConditions } from '../common/conditions/rulesToConditions';
+import type { Condition, ConditionGroup } from '../common/conditions/types';
 import { PropertySelectorType } from '../common/const';
 import {
     addNotices,
@@ -13,6 +18,29 @@ export type Rule = {
     value: string;
     valueType: string;
 };
+
+/**
+ * A list's `contains` rules as `in`, which the editor offers in their place.
+ * Only stored rules: a message's are tested as they are.
+ */
+function askListsWithIn({ conditions, ...group }: ConditionGroup) {
+    const swap = (condition: Condition): Condition => {
+        if (
+            !('operator' in condition) ||
+            !isRegistryCondition(condition) ||
+            (condition.operator !== 'contains' &&
+                condition.operator !== 'does_not_contain')
+        ) {
+            return condition;
+        }
+        const operator = replacedOperators(condition.property)[
+            condition.operator
+        ];
+        return operator ? { ...condition, operator } : condition;
+    };
+    // Rules make one group of leaves
+    return { ...group, conditions: conditions.map(swap) };
+}
 
 export default [
     {
@@ -63,7 +91,7 @@ export default [
         up: (schema: any) => ({
             ...schema,
             version: 3,
-            conditions: rulesToConditions(schema.rules ?? []),
+            conditions: askListsWithIn(rulesToConditions(schema.rules ?? [])),
             rules: undefined,
         }),
     },

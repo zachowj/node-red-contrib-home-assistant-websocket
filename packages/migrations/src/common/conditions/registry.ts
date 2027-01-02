@@ -25,6 +25,23 @@ export const registryProperties: Record<RegistryType, string[]> = {
     label: ['description', 'label_id', 'name'],
 };
 
+const listOperators: Partial<Record<RegistryOperator, RegistryOperator>> = {
+    is: 'in',
+    is_not: 'not_in',
+    contains: 'in',
+    does_not_contain: 'not_in',
+    starts_with: 'in',
+};
+
+/**
+ * The operators the editor doesn't offer for a property, each with the one it
+ * offers in its place. `aliases` is a list of texts, the rest are one text.
+ */
+export const replacedOperators = (
+    property?: string,
+): Partial<Record<RegistryOperator, RegistryOperator>> =>
+    property === 'aliases' ? listOperators : {};
+
 /**
  * The operators of a registry condition, in the editor's order, and the rule
  * comparator each one compares as.

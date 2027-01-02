@@ -11,6 +11,7 @@ import {
     type RegistryType,
     registryValueCount,
     registryValueTypes,
+    replacedOperators,
 } from '@ha-websocket/migrations';
 
 import type { TypedInputType } from '../components/NRTypedInput/NRTypedInput.js';
@@ -75,6 +76,13 @@ export interface ComparisonFieldDef {
     operators?: OperatorOption[];
     /** The types its values can have, in place of the editor's. */
     valueTypes?: (string | TypedInputType)[];
+    /**
+     * The operators this condition isn't offered, each with the one a change
+     * of its other fields picks in its place. A stored one stays valid.
+     */
+    replacedOperators?: (
+        condition: BaseCondition,
+    ) => Partial<Record<string, string>>;
 }
 
 /** A JSONata expression, stored as `expression`. */
@@ -276,6 +284,8 @@ function registryConditionTypes(): ConditionType[] {
                 type: 'comparison',
                 operators,
                 valueTypes: valueTypeOptions(registryValueTypes),
+                replacedOperators: ({ property }) =>
+                    replacedOperators(property),
             },
         ],
     }));

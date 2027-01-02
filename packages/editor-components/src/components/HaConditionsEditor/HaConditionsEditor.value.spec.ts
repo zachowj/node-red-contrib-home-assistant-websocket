@@ -958,26 +958,31 @@ describe('ha-ws-conditions-editor with get entities types', () => {
 
         await add(el, type);
 
+        const isList = properties[0] === 'aliases';
         expect(emitted.at(-1)!.conditions).toStrictEqual([
             {
                 condition: type,
                 property: properties[0],
-                operator: 'is',
+                operator: isList ? 'in' : 'is',
                 values: [str('')],
             },
         ]);
         expect(optionValues(el, 'Property')).toEqual(properties);
-        expect(optionValues(el, 'Operator')).toEqual([
-            'is',
-            'is_not',
-            'contains',
-            'does_not_contain',
-            'in',
-            'not_in',
-            'starts_with',
-            'is_null',
-            'is_not_null',
-        ]);
+        expect(optionValues(el, 'Operator')).toEqual(
+            isList
+                ? ['in', 'not_in', 'is_null', 'is_not_null']
+                : [
+                      'is',
+                      'is_not',
+                      'contains',
+                      'does_not_contain',
+                      'in',
+                      'not_in',
+                      'starts_with',
+                      'is_null',
+                      'is_not_null',
+                  ],
+        );
         expect(valueTypesOffered(el)).toEqual([
             'str',
             'jsonata',
@@ -986,6 +991,75 @@ describe('ha-ws-conditions-editor with get entities types', () => {
             'global',
             'entity',
         ]);
+    });
+
+    const aliases = (extra: Partial<BaseCondition> = {}) =>
+        registry('area', { property: 'aliases', operator: 'in', ...extra });
+
+    it('offers a list property only what can match it', async () => {
+        const { el } = await getEntities(aliases());
+
+        expect(optionValues(el, 'Operator')).toEqual([
+            'in',
+            'not_in',
+            'is_null',
+            'is_not_null',
+        ]);
+    });
+
+    it('keeps a stored operator a list is not offered, and stays valid', async () => {
+        const { el, emitted } = await getEntities(aliases({ operator: 'is' }));
+        const { isValidConditions, getEntitiesConditionTypes } =
+            await import('../../utils/condition-types.js');
+
+        expect(control<HTMLSelectElement>(el, 'Operator').value).toBe('is');
+        expect(optionLabels(el, 'Operator')[0]).toBe('is');
+        expect(optionValues(el, 'Operator')).toContain('is');
+        expect(emitted).toEqual([]);
+        expect(
+            isValidConditions(
+                tree(aliases({ operator: 'is' })),
+                getEntitiesConditionTypes(),
+            ),
+        ).toBe(true);
+    });
+
+    it.each([
+        ['is', 'in'],
+        ['contains', 'in'],
+        ['starts_with', 'in'],
+        ['is_not', 'not_in'],
+        ['does_not_contain', 'not_in'],
+        ['is_null', 'is_null'],
+    ])(
+        'changes %s to %s when the property becomes a list',
+        async (operator, expected) => {
+            const { el, emitted } = await getEntities(
+                registry('area', { operator }),
+            );
+
+            await pick(el, 'Property', 'aliases');
+
+            expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+                property: 'aliases',
+                operator: expected,
+            });
+        },
+    );
+
+    it('gives a condition with no operator none on a property change', async () => {
+        const { el, emitted } = await getEntities(
+            registry('area', { operator: undefined }),
+        );
+
+        await pick(el, 'Property', 'aliases');
+
+        expect(emitted.at(-1)!.conditions[0]).toMatchObject({
+            property: 'aliases',
+        });
+        expect(
+            (emitted.at(-1)!.conditions[0] as BaseCondition).operator,
+        ).toBeUndefined();
     });
 
     it('keeps one value for in, and none for is null', async () => {

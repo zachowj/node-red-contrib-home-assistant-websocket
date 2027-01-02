@@ -817,7 +817,9 @@ export class HaConditionsEditor extends LitElement {
         if (getLogicalGroupAtPath(this._internalConditions, path)) {
             this._addConditionAtPath(
                 path,
-                condition as unknown as BaseCondition,
+                this._withOfferedOperator(
+                    condition as unknown as BaseCondition,
+                ),
             );
         }
     }
@@ -843,6 +845,20 @@ export class HaConditionsEditor extends LitElement {
             case 'expression':
                 return { expression: '' };
         }
+    }
+
+    /** The condition with an operator it is offered. */
+    private _withOfferedOperator(condition: BaseCondition): BaseCondition {
+        const field = this._comparisonOf(condition);
+        const operator =
+            field?.replacedOperators?.(condition)[condition.operator ?? ''];
+        return operator
+            ? {
+                  ...condition,
+                  operator,
+                  values: this._valuesFor(operator, condition),
+              }
+            : condition;
     }
 
     private _scrollToConditionById(id: string | null) {
@@ -1676,7 +1692,13 @@ export class HaConditionsEditor extends LitElement {
                     condition[field.key] ?? '',
                     field.options,
                     (value) =>
-                        this._updateCondition(path, { [field.key]: value }),
+                        this._updateCondition(
+                            path,
+                            this._withOfferedOperator({
+                                ...this._freshLeaf(path),
+                                [field.key]: value,
+                            }),
+                        ),
                     field.key === 'state' ? 'choice' : '',
                 );
             case 'entity':
@@ -1808,12 +1830,16 @@ export class HaConditionsEditor extends LitElement {
     ): TemplateResult {
         const operator = condition.operator ?? '';
         const field = this._comparisonOf(condition);
+        const replaced = field?.replacedOperators?.(condition) ?? {};
         return html`
             ${this._renderSelect(
                 `${id}-operator`,
                 t('common.operator'),
                 operator,
-                comparisonOperators(field),
+                // a stored operator keeps its name
+                comparisonOperators(field).filter(
+                    ({ value }) => value === operator || !replaced[value],
+                ),
                 (value) =>
                     this._updateCondition(path, {
                         operator: value,
