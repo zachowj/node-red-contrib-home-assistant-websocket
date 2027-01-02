@@ -371,6 +371,20 @@ describe('ha-ws-issue-list', () => {
         ]);
     });
 
+    it('links a notice to its section', async () => {
+        const [notice] = NOTICE.notices!;
+        const { el } = await mount([
+            {
+                ...NOTICE,
+                notices: [{ ...notice, section: 'events-all-client-events' }],
+            },
+        ]);
+
+        expect(all<HTMLAnchorElement>(el, 'a')[0].href).toMatch(
+            /breaking-changes\.html#events-all-client-events$/,
+        );
+    });
+
     it('shows a notice before it has its labels', async () => {
         const el = document.createElement('ha-ws-issue-list') as HaIssueList;
         el.items = [NOTICE];
