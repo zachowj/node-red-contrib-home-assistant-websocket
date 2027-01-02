@@ -51,7 +51,7 @@ export function versionCheckOnEditPrepare(
 ) {
     // `versionCheck` replaced the node as this tray was opening
     if (wasReplaced(node)) {
-        RED.tray.close();
+        closeOpeningTray();
         return;
     }
     if (!needsUpgrade(node) || isLocked(node)) return;
@@ -74,8 +74,19 @@ export function versionCheckOnEditPrepare(
     }
 
     RED.nodes.dirty(true);
-    RED.tray.close();
+    closeOpeningTray();
     RED.notify(i18n('home-assistant.ui.migrations.node_schema_updated'));
+}
+
+/**
+ * Closes the tray whose `oneditprepare` is running, once Node-RED has finished
+ * opening it. Closing destroys the edit panes 250ms later, which a delayed
+ * resize of the opening tray must not come after. Node-RED starts that resize's
+ * timer two timeouts from now, so closing three from now keeps the order,
+ * however long the tray takes to build.
+ */
+function closeOpeningTray() {
+    setTimeout(() => setTimeout(() => setTimeout(() => RED.tray.close())));
 }
 
 function migrateNode(node: EditorNodeInstance<HassNodeProperties>) {

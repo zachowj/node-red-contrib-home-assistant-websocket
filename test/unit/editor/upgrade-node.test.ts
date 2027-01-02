@@ -278,8 +278,10 @@ describe('upgradeEditorNode', () => {
         const oldNode = editor.node('e1');
         upgradeEditorNode(oldNode);
         const flow = editor.flow();
+        vi.useFakeTimers();
 
         versionCheckOnEditPrepare(oldNode);
+        vi.runAllTimers();
 
         expect(RED.tray.close).toHaveBeenCalledOnce();
         expect(editor.flow()).toStrictEqual(flow);
