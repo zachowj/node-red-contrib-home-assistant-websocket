@@ -1,0 +1,50 @@
+import { ComparatorType } from '../../const';
+import type {
+    LeafCondition,
+    RegistryCondition,
+    RegistryOperator,
+    RegistryType,
+} from './types';
+
+/** The properties each registry condition can test, in the editor's order. */
+export const registryProperties: Record<RegistryType, string[]> = {
+    device: [
+        'hw_version',
+        'id',
+        'manufacturer',
+        'model',
+        'model_id',
+        'name',
+        'name_by_user',
+        'serial_number',
+        'sw_version',
+    ],
+    area: ['aliases', 'area_id', 'name'],
+    floor: ['aliases', 'floor_id', 'level', 'name'],
+    label: ['description', 'label_id', 'name'],
+};
+
+/**
+ * The operators of a registry condition, in the editor's order, and the rule
+ * comparator each one compares as.
+ */
+export const registryComparators: Record<RegistryOperator, ComparatorType> = {
+    is: ComparatorType.Is,
+    is_not: ComparatorType.IsNot,
+    contains: ComparatorType.Contains,
+    does_not_contain: ComparatorType.DoesNotContain,
+    in: ComparatorType.Includes,
+    not_in: ComparatorType.DoesNotInclude,
+    starts_with: ComparatorType.StartsWith,
+    is_null: ComparatorType.IsNull,
+    is_not_null: ComparatorType.IsNotNull,
+};
+
+export function isRegistryCondition(
+    condition: LeafCondition,
+): condition is RegistryCondition {
+    return Object.prototype.hasOwnProperty.call(
+        registryProperties,
+        condition.condition,
+    );
+}

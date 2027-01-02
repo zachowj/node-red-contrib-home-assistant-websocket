@@ -1402,6 +1402,216 @@ describe('get entities msg.payload.conditions', function () {
         expect(status.setFailed).toHaveBeenCalled();
     });
 
+    describe('device, area, floor and label conditions', function () {
+        const registry = (
+            condition: string,
+            property: string,
+            operator: string,
+            value?: string,
+            valueType: string = T.String,
+        ) => ({
+            condition,
+            property,
+            operator,
+            values: value === undefined ? [] : [{ value, valueType }],
+        });
+        const lamp = ['light.bedroom', 'light.kitchen'];
+        // The area's own, else the device's
+        const inKitchen = ['light.kitchen', 'sensor.fridge'];
+
+        it.each([
+            ['device', 'manufacturer', 'Ikea', lamp],
+            ['area', 'name', 'Kitchen', inKitchen],
+            ['floor', 'name', 'Ground', inKitchen],
+            ['label', 'name', 'Night', ['light.bedroom']],
+        ])(
+            'finds entities by a %s property',
+            async function (condition, property, value, expected) {
+                expect(
+                    await found(registry(condition, property, 'is', value)),
+                ).toEqual(expected);
+            },
+        );
+
+        it.each([
+            ['is_not', 'Ikea', ['sensor.fridge']],
+            ['in', 'Ikea, Hue', lamp],
+            ['not_in', 'Ikea, Hue', ['sensor.fridge']],
+            ['starts_with', 'Ik', lamp],
+            // Never part of a text
+            ['in', 'Ikea Hue', []],
+            // Only a list contains something
+            ['contains', 'Ik', []],
+            ['does_not_contain', 'Ik', []],
+        ])(
+            'compares a property with %s %s',
+            async function (operator, value, expected) {
+                expect(
+                    await found(
+                        registry('device', 'manufacturer', operator, value),
+                    ),
+                ).toEqual(expected);
+            },
+        );
+
+        it('tests a list with contains and does_not_contain', async function () {
+            const aliases = (operator: string) =>
+                registry('area', 'aliases', operator, 'cooking');
+
+            expect(await found(aliases('contains'))).toEqual(inKitchen);
+            expect(await found(aliases('does_not_contain'))).toEqual([
+                'light.bedroom',
+            ]);
+        });
+
+        it('compares a null property like any other value', async function () {
+            const nickname = (operator: string, value?: string) =>
+                registry('device', 'name_by_user', operator, value);
+
+            expect(await found(nickname('is_null'))).toEqual(lamp);
+            expect(await found(nickname('is_not_null'))).toEqual([
+                'sensor.fridge',
+            ]);
+            expect(await found(nickname('is_not', 'Lamp'))).toEqual([
+                ...lamp,
+                'sensor.fridge',
+            ]);
+        });
+
+        it.each([
+            ['is_null', lamp],
+            ['is_not_null', ['sensor.fridge']],
+        ])('takes %s with no values', async function (operator, expected) {
+            const condition = {
+                condition: 'device',
+                property: 'name_by_user',
+                operator,
+            };
+
+            expect(await found(condition)).toEqual(expected);
+        });
+
+        it('compares a number as its text', async function () {
+            for (const valueType of [T.String, T.Number]) {
+                expect(
+                    await found(
+                        registry('floor', 'level', 'is', '0', valueType),
+                    ),
+                ).toEqual(inKitchen);
+            }
+        });
+
+        it.each([
+            ['device', 'name', 'is_not'],
+            ['area', 'name', 'not_in'],
+            ['floor', 'name', 'is_not'],
+            ['area', 'aliases', 'does_not_contain'],
+            ['device', 'name', 'is_not_null'],
+        ])(
+            'fails a missing %s %s whatever the operator, here %s',
+            async function (condition, property, operator) {
+                // No device, area or floor, or no registry entry
+                const matched = await found(
+                    registry(condition, property, operator, 'x'),
+                );
+
+                expect(matched).not.toContain('switch.loose');
+                expect(matched).not.toContain('sun.sun');
+            },
+        );
+
+        it('fails a missing property, without reading the value', async function () {
+            expect(
+                await found(
+                    registry(
+                        'device',
+                        'serial_number',
+                        'is_not',
+                        '$error("boom")',
+                        T.JSONata,
+                    ),
+                ),
+            ).toEqual([]);
+        });
+
+        it('matches a label of the entity, its device or its area', async function () {
+            const id = (operator: string, value: string) =>
+                registry('label', 'label_id', operator, value);
+
+            expect(await found(id('is', 'night'))).toEqual(['light.bedroom']);
+            expect(await found(id('is', 'lighting'))).toEqual(lamp);
+            expect(await found(id('is', 'food'))).toEqual(inKitchen);
+        });
+
+        it('passes a negated label only when none matches', async function () {
+            expect(
+                await found(
+                    registry('label', 'label_id', 'not_in', 'night, food'),
+                ),
+            ).toEqual(['switch.loose']);
+            expect(
+                await found(registry('label', 'name', 'is_not', 'Lighting')),
+            ).toEqual(['sensor.fridge', 'switch.loose']);
+        });
+
+        it.each([
+            ['msg', 'topic'],
+            ['jsonata', '$entity().state = "on" ? "Ikea" : ""'],
+        ])('reads a %s value', async function (valueType, value) {
+            const context = createGetEntities({ outputEmptyResults: true });
+            const { send } = await sendInput(context.node, {
+                topic: 'Ikea',
+                payload: {
+                    conditions: registry(
+                        'device',
+                        'manufacturer',
+                        'is',
+                        value,
+                        valueType,
+                    ),
+                },
+            });
+
+            expect(ids(send.mock.calls[0][0].payload)).toEqual(
+                valueType === 'msg' ? lamp : ['light.bedroom'],
+            );
+        });
+
+        it('can be grouped with other conditions', async function () {
+            expect(
+                await found(
+                    group(
+                        'or',
+                        group(
+                            'and',
+                            registry('floor', 'floor_id', 'is', 'ground'),
+                            isOff,
+                        ),
+                        group('not', registry('area', 'name', 'is_not_null')),
+                    ),
+                ),
+            ).toEqual(['light.kitchen', 'switch.loose', 'sun.sun']);
+        });
+
+        it.each([
+            ['an unknown property', registry('area', 'floor_id', 'is', 'x')],
+            ['another operator', registry('device', 'name', 'regex', 'x')],
+            ['a missing value', registry('device', 'name', 'is')],
+            [
+                'a cast',
+                { ...registry('floor', 'level', 'is', '0'), cast: 'number' },
+            ],
+        ])('rejects %s', async function (_, conditions) {
+            const { done } = await run(conditions);
+
+            expect(done).toHaveBeenCalledExactlyOnceWith(
+                expect.objectContaining({
+                    message: expect.stringContaining('invalid_conditions'),
+                }),
+            );
+        });
+    });
+
     it('keeps the other output types', async function () {
         const { send } = await run(isOn, { outputType: 'count' });
 

@@ -32,6 +32,19 @@ describe('parseConditions', () => {
         expect(parse(tree)).toEqual(tree);
     });
 
+    it('allows a registry condition for get entities only', () => {
+        const area = {
+            condition: 'area',
+            property: 'name',
+            operator: 'is',
+            values: [value('Kitchen')],
+        };
+        expect(
+            parseConditions(area, compile, { forGetEntities: true }),
+        ).toEqual(and(area));
+        expect(() => parse(area)).toThrow('invalid_conditions');
+    });
+
     it('wraps a single condition', () => {
         expect(parse(leaf())).toEqual(and(leaf()));
     });
