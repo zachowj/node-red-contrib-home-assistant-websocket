@@ -35,7 +35,14 @@ export function startListener(
         });
     }
 
+    // Named after this node, because every node on the server shares the event
+    // bus: a state_changed topic would reach the others with no event
     if (homeAssistant.isHomeAssistantRunning) {
-        clientEvents.emit(`ha_events:state_changed:${node.config.entityId}`);
+        const startEvent = `time:start:${node.id}`;
+        clientEvents.addListener(
+            startEvent,
+            controller.handleEvent.bind(controller),
+        );
+        clientEvents.emit(startEvent);
     }
 }
