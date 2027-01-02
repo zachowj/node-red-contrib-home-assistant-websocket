@@ -155,7 +155,7 @@ _wait until_ handles its list of entities differently:
 
 Some actions, such as `logbook.log`, take `entity_id` as an action field, not as a target. A single entity in **Targets**, or a string in `msg.payload.target.entity_id`, is still sent in the data when the data has no `entity_id`, with a warning in the log. A list stays in the targets, so the call fails if the action takes a single entity. **This will be removed in 2.0.** Remove the entity from the targets and set `entity_id` in the action fields or the data.
 
-The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression.
+The nodes to check are listed with the Home Assistant issues, but not those that get the action or the target from a message, or whose data isn't plain JSON, such as a JSONata expression. A node that receives `msg.payload.target.entity_id` and moves it is listed too, once it arrives.
 
 #### _wait until_ old message inputs
 

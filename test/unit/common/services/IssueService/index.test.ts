@@ -1060,6 +1060,23 @@ describe('IssueService', () => {
             expect(noticesOf('a')).toEqual(['input-action-domain-service']);
         });
 
+        it('keeps an old input over the periodic check', async () => {
+            vi.useFakeTimers();
+            flows.push(eventsAll('a', { eventType: 'x' }));
+            await init();
+            fullDeploy();
+            await (
+                await notices()
+            ).recordInput({ id: 'a' } as any, 'input-action-entity-id-target');
+
+            await vi.advanceTimersByTimeAsync(SIX_HOURS);
+
+            expect(noticesOf('a')).toEqual(['input-action-entity-id-target']);
+            expect(storage.notices.inputs).toEqual({
+                a: ['input-action-entity-id-target'],
+            });
+        });
+
         it('saves an input once when it arrives twice at once', async () => {
             await init();
             const { default: storageService } =
