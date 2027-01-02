@@ -39,7 +39,7 @@ describe('binary_sensor availability integration', function () {
         const harness = createControllerHarness({
             kind: 'binary_sensor',
             configOverrides: {
-                available: 'payload.available',
+                available: 'available',
                 availableType: TypedInputTypes.Message,
             },
         });

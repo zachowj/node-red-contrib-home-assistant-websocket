@@ -2,7 +2,6 @@ import { EventEmitter } from 'events';
 import jsonata from 'jsonata';
 import { set as lodashSet } from 'lodash';
 import { NodeAPI } from 'node-red';
-import selectn from 'selectn';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { mock } from 'vitest-mock-extended';
 
@@ -13,6 +12,7 @@ import { setRED } from '../../src/globals';
 import HomeAssistant from '../../src/homeAssistant/HomeAssistant';
 import { NodeMessage, OutputProperty } from '../../src/types/nodes';
 import { fakeExposedNode } from './controllerTestUtils';
+import { getMessageProperty } from './getMessageProperty';
 
 export const HA_BOOLEANS = ['on', 'yes'];
 
@@ -48,8 +48,7 @@ export function setupOutputPropertiesRed() {
     (nodeApi as any).util = {
         evaluateNodeProperty: (value: string, type: string) =>
             type === 'env' ? { X: 'x-value' }[value] : value,
-        getMessageProperty: (message: NodeMessage, property: string) =>
-            selectn(property, message),
+        getMessageProperty,
         setObjectProperty: (msg: NodeMessage, property: string, value: any) =>
             lodashSet(msg, property, value),
         parseContextStore: (property: string) => ({

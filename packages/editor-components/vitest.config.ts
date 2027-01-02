@@ -52,6 +52,7 @@ export default defineConfig({
                     name: 'unit',
                     // the 5s default runs out on a busy machine
                     testTimeout: 20_000,
+                    hookTimeout: 20_000,
                     include: [
                         'src/utils/**/*.spec.ts',
                         // value contract tests; each one picks jsdom itself

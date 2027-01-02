@@ -51,7 +51,7 @@ describe('sensor availability integration', function () {
         const harness = createControllerHarness({
             kind: 'sensor',
             configOverrides: {
-                available: 'payload.available',
+                available: 'available',
                 availableType: TypedInputTypes.Message,
             },
         });
