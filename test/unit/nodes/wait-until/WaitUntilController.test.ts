@@ -393,10 +393,9 @@ describe('WaitUntilController', () => {
         expect(done).toHaveBeenCalledWith();
     });
 
-    it('compares a removed entity as having no state', async () => {
+    it('ignores a removed entity', async () => {
         vi.mocked(evaluateConditions).mockResolvedValue(false);
-        const { clientEvents, node, onInput, parsedMessage } =
-            createTestContext();
+        const { clientEvents, onInput, parsedMessage } = createTestContext();
 
         await onInput({
             message: { payload: { entity_id: 'light.kitchen' } },
@@ -408,10 +407,7 @@ describe('WaitUntilController', () => {
             event: { entity_id: 'light.kitchen', new_state: null },
         });
 
-        expect(vi.mocked(evaluateConditions)).toHaveBeenCalledWith(
-            node.config.conditions,
-            expect.objectContaining({ entity: undefined }),
-        );
+        expect(vi.mocked(evaluateConditions)).not.toHaveBeenCalled();
     });
 
     describe('when the timeout is building its output', () => {

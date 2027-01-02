@@ -237,6 +237,8 @@ export default class TimeController extends ExposedOutputController<
                 // Validate inputs
                 this.#checkValidDateString(dateString);
                 offset = await this.#getOffset();
+                // Removed while the offset was worked out
+                if (entity && !this.#getEntity()) continue;
                 const digits =
                     typeof dateString === 'string'
                         ? parseTime(dateString)
@@ -316,6 +318,12 @@ export default class TimeController extends ExposedOutputController<
         } finally {
             this.#isProcessing = false;
         }
+    }
+
+    // The schedule came from the entity's state, so it goes with the entity
+    handleEntityRemoved() {
+        this.#destoryCronjob();
+        this.status.setFailed('home-assistant.status.not_found');
     }
 
     handleEvent() {

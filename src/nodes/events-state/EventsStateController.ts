@@ -99,6 +99,13 @@ export default class EventsStateController extends ExposedOutputController<
         evt: DeepReadonly<HassStateChangedEvent>,
         runAll = false,
     ): Promise<void> {
+        // A removed entity sends nothing, but its For can't go on
+        if (!evt.event.new_state) {
+            return this.#entityQueue.enqueue(evt.entity_id, async () =>
+                this.#onEntityRemoved(evt.entity_id),
+            );
+        }
+
         if (
             this.isEnabled === false ||
             !this.homeAssistant.isHomeAssistantRunning ||
@@ -112,6 +119,18 @@ export default class EventsStateController extends ExposedOutputController<
         return this.#entityQueue.enqueue(evt.entity_id, () =>
             this.#handleStateChanged(evt, runAll, timesDisabled),
         );
+    }
+
+    #onEntityRemoved(entityId: string) {
+        const wasWaiting = this.#timers.get(entityId)?.phase === 'waiting';
+        this.#clearTimer(entityId);
+        // Drops the waiting status, unless another entity is still waiting
+        if (
+            wasWaiting &&
+            ![...this.#timers.values()].some(({ phase }) => phase === 'waiting')
+        ) {
+            this.status.set(undefined, { isIdle: true });
+        }
     }
 
     get #hasEnabledConditions(): boolean {

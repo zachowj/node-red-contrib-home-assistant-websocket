@@ -189,7 +189,9 @@ describe('the status of an exposed node', function () {
         await emit(ClientEvent.Close);
         expect(shownStatus(node)).toEqual(disconnected);
 
-        eventBus.emit(`ha_events:state_changed:${node.config.entityId}`);
+        eventBus.emit(`ha_events:state_changed:${node.config.entityId}`, {
+            event: { new_state: {} },
+        });
         await flush();
         expect(shownStatus(node)).toEqual(disconnected);
 
@@ -216,7 +218,9 @@ describe('the status of an exposed node', function () {
             const setTime = async (state: string) => {
                 const { entityId } = built.node.config;
                 built.websocket.states[entityId].state = state;
-                built.eventBus.emit(`ha_events:state_changed:${entityId}`);
+                built.eventBus.emit(`ha_events:state_changed:${entityId}`, {
+                    event: { new_state: {} },
+                });
                 await flush();
             };
             await setTime('12:30:00');

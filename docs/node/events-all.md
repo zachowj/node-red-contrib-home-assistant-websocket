@@ -37,6 +37,11 @@ What until Home Assistant has reported its state as `running` before outputting 
 
 <!-- @include: @snippets/node/expose-as.md -->
 
+## Removed entities
+
+A `state_changed` event is also output when an entity is removed from Home
+Assistant. Its `new_state` is `null`, so check for that before reading from it.
+
 ## Outputs
 
 Value types:

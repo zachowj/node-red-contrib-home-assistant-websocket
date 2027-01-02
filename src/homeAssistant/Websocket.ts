@@ -209,6 +209,18 @@ export default class Websocket {
         this.#stateUpdates.clear();
     }
 
+    #removeState(entityId: string) {
+        this.#stateUpdates.delete(entityId);
+        if (this.#entityStateCache) {
+            this.#entityStateCache.delete(entityId);
+        } else if (entityId in this.#states) {
+            // Previously returned maps may be shared
+            const states = { ...this.#states };
+            delete states[entityId];
+            this.#states = states;
+        }
+    }
+
     #emitEvent(event: string, data?: DeepReadonly<object | string>) {
         return this.#eventBus.emit(event, data);
     }
@@ -686,10 +698,15 @@ export default class Websocket {
 
         if (eventType === HaEvent.StateChanged) {
             const state = event?.event?.new_state;
-            // Validate a minimum state_changed event
-            if (state && entityId) {
+            // Validate a minimum state_changed event. A null state is a
+            // removed entity
+            if (state !== undefined && entityId) {
                 // Subscription maps and previously returned snapshots may be shared.
-                this.#stateUpdates.set(entityId, state);
+                if (state) {
+                    this.#stateUpdates.set(entityId, state);
+                } else {
+                    this.#removeState(entityId);
+                }
                 this.#entityStateSnapshot = undefined;
             } else {
                 debug(
