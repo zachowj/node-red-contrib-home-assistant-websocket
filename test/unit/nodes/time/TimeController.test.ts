@@ -10,6 +10,7 @@ import {
 import { mock } from 'vitest-mock-extended';
 
 import { createControllerDependencies } from '../../../../src/common/controllers/helpers';
+import JSONataService from '../../../../src/common/services/JSONataService';
 import Status from '../../../../src/common/status/Status';
 import { TypedInputTypes } from '../../../../src/const';
 import { RED } from '../../../../src/globals';
@@ -624,6 +625,30 @@ describe('TimeController', function () {
 
             expect(node.send).not.toHaveBeenCalled();
             expect(await firesAt(node, at(14))).toBe(true);
+        });
+
+        it('schedules nothing for an entity removed while the offset is worked out', async function () {
+            let resolveOffset: (offset: number) => void = () => {};
+            const evaluate = vi
+                .spyOn(JSONataService.prototype, 'evaluate')
+                .mockReturnValue(
+                    new Promise((resolve) => (resolveOffset = resolve)),
+                );
+            const { controller, node, websocket } = createTime('13:00', {
+                offset: '1',
+                offsetType: T.JSONata,
+            });
+            await schedule(controller);
+
+            websocket.states = {};
+            controller.handleEntityRemoved();
+            resolveOffset(0);
+            await advanceTo(at(14));
+
+            expect(node.send).not.toHaveBeenCalled();
+            expect(node.error).not.toHaveBeenCalled();
+            expect(vi.getTimerCount()).toBe(0);
+            evaluate.mockRestore();
         });
 
         it('sends nothing while the exposed switch is off', async function () {

@@ -133,6 +133,33 @@ describe('Websocket entity state store', function () {
         expect(before['sensor.a'].state).toBe('on');
     });
 
+    it('forgets a removed entity before the store does', function () {
+        onEntityMessage({
+            a: { 'sensor.a': fullState('on'), 'sensor.b': fullState('on') },
+        });
+        const before = websocket.getStates();
+
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: { entity_id: 'sensor.a', new_state: null },
+        } as unknown as HassEvent);
+
+        expect(websocket.getState('sensor.a')).toBeUndefined();
+        expect(Object.keys(websocket.getStates())).toEqual(['sensor.b']);
+        expect(before['sensor.a'].state).toBe('on');
+    });
+
+    it('ignores the removal of an entity it does not have', function () {
+        websocket.states = {};
+
+        websocket.onClientEvents({
+            event_type: 'state_changed',
+            data: { entity_id: 'sensor.gone', new_state: null },
+        } as unknown as HassEvent);
+
+        expect(websocket.getStates()).toEqual({});
+    });
+
     it('clears pending state_changed updates when an incremental subscription update arrives', function () {
         onEntityMessage({ a: { 'sensor.a': fullState('on') } });
         websocket.onClientEvents({

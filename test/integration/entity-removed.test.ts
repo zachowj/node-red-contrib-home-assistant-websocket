@@ -92,13 +92,52 @@ describe('a removed entity', () => {
             for: '5',
             forType: 'num',
             forUnits: 'seconds',
+            conditions: { condition: 'and', conditions: [] },
         });
 
         await change('warm');
+        expect(vi.getTimerCount()).toBe(1);
+
         await change(null);
+        expect(vi.getTimerCount()).toBe(0);
         await vi.advanceTimersByTimeAsync(10_000);
 
         expect(node.send).not.toHaveBeenCalled();
+    });
+
+    it('keeps the For of another entity running', async () => {
+        const otherId = 'sensor.hall_temperature';
+        const { eventBus } = createServer({});
+        const node = buildNode(
+            eventsStateNode,
+            fixtureConfig('events-state', 'events-state-default', {
+                server: SERVER_ID,
+                ...watching({ entity: [ENTITY_ID, otherId] }),
+                outputInitially: false,
+                for: '5',
+                forType: 'num',
+                forUnits: 'seconds',
+                conditions: { condition: 'and', conditions: [] },
+            }),
+        );
+        const emit = async (id: string, state: string | null) => {
+            eventBus.emit(`ha_events:state_changed:${id}`, {
+                entity_id: id,
+                event: {
+                    entity_id: id,
+                    old_state: entity(id, 'before'),
+                    new_state: state === null ? null : entity(id, state),
+                },
+            });
+            await vi.advanceTimersByTimeAsync(0);
+        };
+
+        await emit(ENTITY_ID, 'warm');
+        await emit(otherId, 'warm');
+        await emit(ENTITY_ID, null);
+        await vi.advanceTimersByTimeAsync(5_000);
+
+        expect(node.send).toHaveBeenCalledOnce();
     });
 
     it('sends nothing from poll state', async () => {
@@ -114,6 +153,36 @@ describe('a removed entity', () => {
 
         expect(node.send).not.toHaveBeenCalled();
         expect(node.error).not.toHaveBeenCalled();
+    });
+
+    it("reschedules the time node when its offset's entity changes, not when it is removed", async () => {
+        const offsetId = 'input_number.offset';
+        const { eventBus } = createServer({
+            [ENTITY_ID]: entity(ENTITY_ID, DATE),
+        });
+        const node = buildNode(
+            timeNode,
+            fixtureConfig('time', 'time-default', {
+                server: SERVER_ID,
+                entityId: ENTITY_ID,
+                offset: `$entities("${offsetId}").state`,
+                offsetType: 'jsonata',
+            }),
+        );
+        await vi.advanceTimersByTimeAsync(0);
+        node.status.mockClear();
+
+        eventBus.emit(`ha_events:state_changed:${offsetId}`, {
+            event: { new_state: null },
+        });
+        await vi.advanceTimersByTimeAsync(0);
+
+        expect(node.status).not.toHaveBeenCalled();
+
+        eventBus.emit(`ha_events:state_changed:${offsetId}`, {
+            event: { new_state: entity(offsetId, '1') },
+        });
+        await vi.waitFor(() => expect(node.status).toHaveBeenCalled());
     });
 
     it("cancels the time node's schedule until the entity returns", async () => {
