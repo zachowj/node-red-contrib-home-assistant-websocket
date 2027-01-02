@@ -116,6 +116,26 @@ interface IntegrationWaiter {
     arm: () => void;
 }
 
+const registryIndexes = new WeakMap<object, Map<unknown, unknown>>();
+
+/**
+ * The entry of a registry list with an ID. The list is indexed on first use; a
+ * registry update brings a new list, so the index follows it.
+ */
+function findById<T, K extends keyof T>(
+    registry: T[],
+    key: K,
+    id: T[K],
+): T | undefined {
+    let index = registryIndexes.get(registry) as Map<T[K], T> | undefined;
+    if (!index) {
+        index = new Map(registry.map((entry) => [entry[key], entry]));
+        registryIndexes.set(registry, index);
+    }
+
+    return index.get(id);
+}
+
 export default class Websocket {
     readonly #config: WebsocketConfig;
     readonly #eventBus: EventEmitter;
@@ -885,7 +905,7 @@ export default class Websocket {
     }
 
     getArea(areaId: string): DeepReadonly<HassArea> | undefined {
-        return this.areas.find((area) => area.area_id === areaId);
+        return findById(this.areas, 'area_id', areaId);
     }
 
     getDevices(): DeepReadonly<HassDevices> {
@@ -893,7 +913,7 @@ export default class Websocket {
     }
 
     getDevice(deviceId: string): DeepReadonly<HassDevice> | undefined {
-        return this.devices.find((device) => device.id === deviceId);
+        return findById(this.devices, 'id', deviceId);
     }
 
     async getDeviceActions(deviceId?: string): Promise<HassDeviceActions> {
@@ -959,7 +979,7 @@ export default class Websocket {
     }
 
     getFloor(floorId: string): DeepReadonly<HassFloor> | undefined {
-        return this.floors.find((floor) => floor.floor_id === floorId);
+        return findById(this.floors, 'floor_id', floorId);
     }
 
     getLabels(): DeepReadonly<HassLabel[]> {
@@ -967,7 +987,7 @@ export default class Websocket {
     }
 
     getLabel(labelId: string): DeepReadonly<HassLabel> | undefined {
-        return this.labels.find((label) => label.label_id === labelId);
+        return findById(this.labels, 'label_id', labelId);
     }
 
     getStates(): DeepReadonly<HassEntityStates> {

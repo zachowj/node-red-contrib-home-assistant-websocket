@@ -3,6 +3,7 @@ import selectn from 'selectn';
 
 import { TypedInputTypes } from '../../const';
 import { RED } from '../../globals';
+import { andThen, mapInOrder, MaybeAsync } from '../../helpers/maybeAsync';
 import { isHaBoolean, parseValueToBoolean } from '../../helpers/utils';
 import { DeepReadonly, HassEntity } from '../../types/home-assistant';
 import { NodeMessage } from '../../types/nodes';
@@ -31,6 +32,20 @@ export interface ConditionContext {
     typedInputService: TypedInputService;
 }
 
+const PLAIN_PATH = /^\w+(\.\w+)*$/;
+
+/** `selectn`, without the cost of parsing a plain path for every entity. */
+function selectProperty(path: string, subject: unknown) {
+    // selectn takes the parts of a path too, which its types leave out
+    return selectn(
+        // A rule from msg.payload.rules can leave its property out
+        (typeof path === 'string' && PLAIN_PATH.test(path)
+            ? path.split('.')
+            : path) as string,
+        subject,
+    );
+}
+
 const warnedNodes = new WeakSet<Node>();
 
 /**
@@ -41,16 +56,27 @@ export async function evaluateConditions(
     root: ConditionGroup | undefined,
     ctx: ConditionContext,
 ): Promise<boolean> {
+    return testConditions(root, ctx);
+}
+
+/**
+ * `evaluateConditions`, with a promise only where a value is asynchronous.
+ * Without one, an error is thrown instead of rejected.
+ */
+export function testConditions(
+    root: ConditionGroup | undefined,
+    ctx: ConditionContext,
+): MaybeAsync<boolean> {
     if (!root) return true;
 
-    return (await evaluate(root, ctx)) ?? true;
+    return andThen(evaluate(root, ctx), (passed) => passed ?? true);
 }
 
 /** `undefined` means the condition is absent and its parent skips it. */
-async function evaluate(
+function evaluate(
     condition: Condition,
     ctx: ConditionContext,
-): Promise<boolean | undefined> {
+): MaybeAsync<boolean | undefined> {
     if (condition.enabled === false) return undefined;
 
     switch (condition.condition) {
@@ -63,36 +89,38 @@ async function evaluate(
     }
 }
 
-async function evaluateGroup(
+function evaluateGroup(
     group: ConditionGroup,
     ctx: ConditionContext,
-): Promise<boolean | undefined> {
-    const results: boolean[] = [];
+): MaybeAsync<boolean | undefined> {
     // Every child is evaluated, so an error in any leaf surfaces
-    for (const child of group.conditions) {
-        const result = await evaluate(child, ctx);
-        if (result !== undefined) results.push(result);
-    }
-    if (results.length === 0) return undefined;
+    const children = mapInOrder(group.conditions, (child) =>
+        evaluate(child, ctx),
+    );
 
-    switch (group.condition) {
-        case 'and':
-            return results.every(Boolean);
-        case 'or':
-            return results.some(Boolean);
-        case 'not':
-            return !results.some(Boolean);
-    }
+    return andThen(children, (all) => {
+        const results = all.filter((result) => result !== undefined);
+        if (results.length === 0) return undefined;
+
+        switch (group.condition) {
+            case 'and':
+                return results.every(Boolean);
+            case 'or':
+                return results.some(Boolean);
+            case 'not':
+                return !results.some(Boolean);
+        }
+    });
 }
 
-async function evaluateLeaf(
+function evaluateLeaf(
     leaf: LeafCondition,
     ctx: ConditionContext,
-): Promise<boolean | undefined> {
+): MaybeAsync<boolean | undefined> {
     switch (leaf.condition) {
         case 'trigger_entity': {
             const subject = leaf.state === 'old' ? ctx.prevEntity : ctx.entity;
-            return compare(leaf, selectn(leaf.property, subject), ctx);
+            return compare(leaf, selectProperty(leaf.property, subject), ctx);
         }
         case 'entity': {
             const subject = ctx.getState(leaf.entity);
@@ -100,24 +128,21 @@ async function evaluateLeaf(
                 warnMissingEntity(leaf.entity, ctx.node);
                 return false;
             }
-            return compare(leaf, selectn(leaf.property, subject), ctx);
+            return compare(leaf, selectProperty(leaf.property, subject), ctx);
         }
         case 'context': {
-            const actual = await resolveValue(
-                leaf.property,
-                leaf.propertyType,
-                ctx,
-            );
-            return compare(leaf, actual, ctx);
+            const actual = resolveValue(leaf.property, leaf.propertyType, ctx);
+            return andThen(actual, (value) => compare(leaf, value, ctx));
         }
         case 'jsonata': {
             if (!leaf.expression.trim()) return undefined;
-            const result = await ctx.jsonataService.evaluate(leaf.expression, {
-                entity: ctx.entity,
-                message: ctx.message,
-                prevEntity: ctx.prevEntity,
-            });
-            return result === true;
+            return ctx.jsonataService
+                .evaluate(leaf.expression, {
+                    entity: ctx.entity,
+                    message: ctx.message,
+                    prevEntity: ctx.prevEntity,
+                })
+                .then((result) => result === true);
         }
     }
 }
@@ -132,31 +157,32 @@ function warnMissingEntity(entityId: string, node: Node) {
     );
 }
 
-async function compare(
+function compare(
     { operator, values, cast }: Comparison,
     actual: unknown,
     ctx: ConditionContext,
-): Promise<boolean> {
+): MaybeAsync<boolean> {
     // A missing subject fails whatever the operator
     if (actual === undefined) return false;
 
-    const expected = [];
-    for (const { value, valueType } of values) {
-        const resolved = await resolveValue(value, valueType, ctx);
+    const resolved = mapInOrder(values, ({ value, valueType }) => {
         const isLookup = !['str', 'num', 'bool', 're'].includes(valueType);
-        expected.push(
-            isLookup &&
-                typeof resolved === 'string' &&
-                (operator === 'in' || operator === 'not_in')
-                ? new LookedUpText(resolved)
-                : resolved,
-        );
-    }
 
-    return operators[operator](
-        applyCast(actual, cast, ctx.haBooleans),
-        expected,
-        ctx.haBooleans,
+        return andThen(resolveValue(value, valueType, ctx), (expected) =>
+            isLookup &&
+            typeof expected === 'string' &&
+            (operator === 'in' || operator === 'not_in')
+                ? new LookedUpText(expected)
+                : expected,
+        );
+    });
+
+    return andThen(resolved, (expected) =>
+        operators[operator](
+            applyCast(actual, cast, ctx.haBooleans),
+            expected,
+            ctx.haBooleans,
+        ),
     );
 }
 
@@ -179,17 +205,17 @@ function applyCast(
     }
 }
 
-async function resolveValue(
+function resolveValue(
     value: string,
     valueType: ConditionValue['valueType'],
     ctx: ConditionContext,
-): Promise<unknown> {
+): unknown {
     // Here `entity`/`prevEntity` are a path into the state, not the whole object
     if (valueType === 'entity') return selectn(value, ctx.entity);
     if (valueType === 'prevEntity') return selectn(value, ctx.prevEntity);
 
     try {
-        return await ctx.typedInputService.getValue(
+        return ctx.typedInputService.resolve(
             value,
             valueType as TypedInputTypes,
             {

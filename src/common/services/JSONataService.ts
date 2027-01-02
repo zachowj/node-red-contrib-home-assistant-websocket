@@ -38,42 +38,74 @@ function isJSONataError(error: unknown): error is JSONataError {
 export default class JSONataService {
     readonly #homeAssistant?: HomeAssistant;
     readonly #node: Node;
+    readonly #compiled?: Map<string, Expression>;
 
     constructor({
         homeAssistant,
         node,
+        compiled,
     }: {
         homeAssistant?: HomeAssistant;
         node: Node;
+        /** Keeps each expression once compiled, see `forMessage`. */
+        compiled?: Map<string, Expression>;
     }) {
         this.#homeAssistant = homeAssistant;
         this.#node = node;
+        this.#compiled = compiled;
     }
 
-    async evaluate(expression: string, objs: Record<string, any> = {}) {
-        let expr: Expression;
+    /**
+     * A service that compiles each expression once, for one message's
+     * evaluations. An evaluation sets the bindings of the compiled expression,
+     * so await it before the next one, and don't share it between messages.
+     */
+    forMessage() {
+        return new JSONataService({
+            homeAssistant: this.#homeAssistant,
+            node: this.#node,
+            compiled: new Map(),
+        });
+    }
+
+    #compile(expression: string): Expression {
+        let expr = this.#compiled?.get(expression);
+        if (expr) return expr;
+
         try {
-            expr = RED.util.prepareJSONataExpression(expression, this.#node);
+            expr = RED.util.prepareJSONataExpression(
+                expression,
+                this.#node,
+            ) as Expression;
         } catch (err) {
             if (isJSONataError(err)) {
                 throw new JSONataError(err);
             }
             throw err;
         }
-        const { entity, message, prevEntity } = objs;
-
         expr.assign('areas', this.areas.bind(this));
         expr.assign('areaDevices', this.areaDevices.bind(this));
         expr.assign('areaEntities', this.areaEntities.bind(this));
         expr.assign('deviceEntities', this.deviceEntities.bind(this));
         expr.assign('device', this.device.bind(this));
-        expr.assign('entity', () => entity);
         expr.assign('entities', (val: string) => {
             if (!val) {
                 return this.#homeAssistant?.websocket?.getStates();
             }
             return this.#homeAssistant?.websocket?.getState(val);
         });
+        expr.assign('randomNumber', random);
+        expr.assign('sampleSize', sampleSize);
+        this.#compiled?.set(expression, expr);
+
+        return expr;
+    }
+
+    async evaluate(expression: string, objs: Record<string, any> = {}) {
+        const expr = this.#compile(expression);
+        const { entity, message, prevEntity } = objs;
+
+        expr.assign('entity', () => entity);
         expr.assign('outputData', (obj: string) => {
             if (!obj) {
                 const filtered = Object.keys(objs).reduce(
@@ -92,8 +124,6 @@ export default class JSONataService {
             return objs[obj];
         });
         expr.assign('prevEntity', () => prevEntity);
-        expr.assign('randomNumber', random);
-        expr.assign('sampleSize', sampleSize);
 
         try {
             // await here to catch JSONataError
